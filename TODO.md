@@ -2412,7 +2412,10 @@ Moving content onto one shared effect language. The design is at
       is, so an attribute or skill hold on a summon changes nothing on its
       derived stats until it has a sheet.
     - **Found during 2a, waiting on Olaf:**
-      - **The main-hand weapon's damage and accuracy count twice** (found in
+      - [x] *Fixed 2026-11-27 (Olaf: "a" — the sheet counts it): combat no
+        longer adds a sheet weapon's stats again (`CombatUnit._weapon_on_sheet`);
+        a summon's bare `equipped_weapon` still counts in combat.*
+        ~~**The main-hand weapon's damage and accuracy count twice**~~ (found in
         2b task 1). `ItemSystem.calculate_equipment_stats` adds the weapon's
         `stats.damage` and `stats.accuracy` into `derived.damage` and
         `derived.accuracy`, and then `CombatUnit.get_attack_damage` and

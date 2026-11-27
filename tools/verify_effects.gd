@@ -12,7 +12,7 @@ var failures: int = 0
 ## which would then find no failures and report OK having verified nothing.
 ## Each check calls _done() as its last line; _ready() compares the count.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 110
+const EXPECTED_CHECKS: int = 111
 
 var grid: CombatGrid
 
@@ -158,6 +158,7 @@ func _ready() -> void:
 	_check_pressure_modify()
 	_check_sheet_shows_temporary_changes()
 	_check_statuses_stack_by_default()
+	_check_a_weapon_counts_once()
 
 	# Stage 2b, Task 10: building states, comedown, upkeep.
 	_check_mantra_state_example()
@@ -2207,6 +2208,19 @@ const STATUS_CHANGED_NUMBERS: Dictionary = {
 	"Ranged_Attack_Debuff_50": {"party": {"accuracy": -50.0}, "enemy": {"accuracy": -50.0}},
 }
 
+## The reference enemy carries a spear. Its damage total fell when the weapon
+## stopped counting twice (owner ruling 2026-11-27), and its damage_pct (3%)
+## then rounds these flat damage statuses one point differently, rounding up
+## where it used to round down. The status data
+## is unchanged; only this unit's damage step moved. Every other number of
+## these statuses, and the party unit, still compare against the baseline.
+const WEAPON_COUNTED_ONCE_DAMAGE: Dictionary = {
+	"Ancestors_Blessing": 4.0, "Blessed_Shot": 16.0, "Bloodlust": 6.0,
+	"Divine_Champion": 9.0, "Divinely_Inspired": 9.0, "Mirthful": 6.0,
+	"Rage": 6.0, "Ranged_Damage_Debuff_50": -10.0, "Strength_Buff": 4.0,
+	"Strengthened": 6.0, "Yaksha_Strength": 14.0,
+}
+
 ## The words CombatUnit._get_status_stat_bonus turned into numbers. That table
 ## is gone, so a status still carrying one of these would do nothing; each
 ## must have become a `while_active` modify. (range_bonus / range_penalty were
@@ -2279,6 +2293,9 @@ func _check_status_numbers_match_baseline() -> void:
 			var want: Dictionary = baseline[name].get(kind, {})
 			if STATUS_CHANGED_NUMBERS.has(name):
 				want = STATUS_CHANGED_NUMBERS[name][kind]
+			if kind == "enemy" and WEAPON_COUNTED_ONCE_DAMAGE.has(name):
+				want = want.duplicate()
+				want["damage"] = WEAPON_COUNTED_ONCE_DAMAGE[name]
 			var got: Dictionary = StatusMeasure.measure_one(self, grid, name, kind)
 			if not _same_changes(got, want):
 				shown += 1
@@ -3319,6 +3336,49 @@ func _end_named(unit: Node, status_name: String) -> void:
 	for e in unit.status_effects.duplicate():
 		if str(e.get("status", "")) == status_name:
 			CombatManager._end_status(unit, e, "removed")
+
+## The main-hand weapon's damage and accuracy are part of the character sheet
+## (ItemSystem.calculate_equipment_stats folds them into derived). Combat used
+## to add the weapon's stats a second time, so a +6 accuracy spear gave +12.
+## Owner ruling 2026-11-27: the sheet counts it, combat does not add it again.
+## A unit with no sheet weapon (a summon's bare `equipped_weapon`) still
+## fights with its weapon's numbers.
+func _check_a_weapon_counts_once() -> void:
+	var unit := _make_unit(Vector2i(5, 5))
+	var weapon_id: String = ItemSystem.generate_weapon("spear", "common")
+	if weapon_id == "":
+		_fail("could not generate a spear to test with")
+		_cleanup([unit])
+		_done()
+		return
+	unit.character_data["equipment"]["weapon_set_1"] = {"main": weapon_id, "off": ""}
+	unit.character_data["active_weapon_set"] = 1
+	CharacterSystem.update_derived_stats(unit.character_data)
+	# get_item hands out a copy; the generated weapon itself lives here.
+	var stats: Dictionary = ItemSystem._runtime_items[weapon_id]["stats"]
+	var acc0: int = unit.get_accuracy()
+	var dmg0: int = unit.get_attack_damage()
+	stats["accuracy"] = int(stats.get("accuracy", 0)) + 10
+	stats["damage"] = int(stats.get("damage", 0)) + 10
+	CharacterSystem.update_derived_stats(unit.character_data)
+	if unit.get_accuracy() - acc0 != 10:
+		_fail("+10 weapon accuracy raised accuracy by %d, wanted 10" % (unit.get_accuracy() - acc0))
+	if unit.get_attack_damage() - dmg0 != 10:
+		_fail("+10 weapon damage raised attack damage by %d, wanted 10"
+			% (unit.get_attack_damage() - dmg0))
+	stats["accuracy"] = int(stats["accuracy"]) - 10
+	stats["damage"] = int(stats["damage"]) - 10
+	# No sheet weapon: a bare equipped_weapon still counts.
+	var summon := _make_unit(Vector2i(6, 5))
+	summon.character_data["equipped_weapon"] = {"name": "Claw", "type": "unarmed",
+		"stats": {"damage": 0, "accuracy": 0}}
+	var sacc0: int = summon.get_accuracy()
+	summon.character_data["equipped_weapon"]["stats"]["accuracy"] = 10
+	if summon.get_accuracy() - sacc0 != 10:
+		_fail("a summon's own weapon accuracy no longer counts (%+d)"
+			% (summon.get_accuracy() - sacc0))
+	_cleanup([unit, summon])
+	_done()
 
 # ── Stage 2b, Task 10: building states, comedown, upkeep ────────────────────
 

@@ -479,6 +479,19 @@ const NON_COMBAT_HELD_TYPES: Array[String] = ["focus", "tool"]
 
 
 ## Get the equipped main-hand weapon data
+## True when the weapon this unit attacks with is an item in its character
+## sheet's equipment, whose stats ItemSystem.calculate_equipment_stats has
+## already folded into `derived` — so combat must not add them again. False
+## for a bare `equipped_weapon` (summons, probes), a natural weapon, and fists.
+func _weapon_on_sheet() -> bool:
+	if character_data.has("equipped_weapon") or not ItemSystem or not character_data.has("equipment"):
+		return false
+	var weapon_id: String = ItemSystem.get_equipped_item(character_data, "weapon_main")
+	if weapon_id == "":
+		return false
+	return not str(ItemSystem.get_item(weapon_id).get("type", "")) in NON_COMBAT_HELD_TYPES
+
+
 func get_equipped_weapon() -> Dictionary:
 	# A unit with no character sheet (a summon, an illusion, a verifier's
 	# probe) may carry its attack as a bare `equipped_weapon` dictionary. A
@@ -618,7 +631,10 @@ func get_attack_range() -> int:
 ## Weapon skill bonuses are now included in derived.accuracy via CharacterSystem.update_derived_stats()
 func get_accuracy() -> int:
 	var derived = character_data.get("derived", {})
-	var weapon_acc = get_equipped_weapon().get("stats", {}).get("accuracy", 0)
+	# A weapon from the sheet's equipment is already in derived.accuracy
+	# (ItemSystem.calculate_equipment_stats); only a weapon the sheet does not
+	# hold — a summon's bare equipped_weapon — adds its own here.
+	var weapon_acc = 0 if _weapon_on_sheet() else get_equipped_weapon().get("stats", {}).get("accuracy", 0)
 	var ammo_acc = get_selected_ammo().get("accuracy_bonus", 0) if is_ranged_weapon() else 0
 	var total: int = derived.get("accuracy", 0) + weapon_acc + ammo_acc + CombatManager.get_continuous_stat_bonus(self, "accuracy") + mantra_stat_bonuses.get("accuracy", 0) + _get_stat_modifier_bonus("accuracy") + get_pack_bonus() + _get_conditional_perk_bonus("accuracy")
 	return int(round(ValuePaths.apply_to(self, "stat.accuracy", total)))
@@ -688,6 +704,11 @@ func get_attack_damage() -> int:
 	if weapon.has("damage_min"):
 		# Natural weapon — roll from range; Unarmed skill bonus flows through derived.damage below
 		weapon_damage = randi_range(weapon.get("damage_min", 1), weapon.get("damage_max", weapon.get("damage_min", 1)))
+	elif _weapon_on_sheet():
+		# The sheet already counts this weapon's damage in derived.damage
+		# (added below); adding stats.damage here too counted it twice
+		# (owner ruling 2026-11-27: the sheet counts it).
+		weapon_damage = 0
 	else:
 		weapon_damage = weapon.get("stats", {}).get("damage", 2)
 	var base_damage = weapon_damage
