@@ -734,3 +734,46 @@ Names and details that differ from, or fill in, 4.4, 4.6 and 10.3.
 - Scroll casts (`CombatManager._use_scroll`) do not go through `cast_spell`,
   so they do not fire `casts`; see TODO.md section 17.
 - Known gaps are listed in TODO.md section 17, "Found during 2b".
+
+### 10.6 Stage 3 scope: three sub-stages (approved 2026-11-27)
+
+Stage 3 (§6) is larger than all of 2b (377 spells, 152 with `special`, 262
+`special` keys, about 40 named blocks), so it runs as three sub-stages. Each
+ends with `verify_all.sh` green and a playable fight, and deletes the readers
+it replaces.
+
+**Approaches considered.** One stage, as §6 wrote it, mixes "same numbers"
+with "spells get stronger", so a fight played in the middle tells nothing.
+Splitting by school keeps the old readers alive until the last school moves
+(a seventh format living alongside, §2 anti-goal). Splitting by kind of
+change (chosen) lets each sub-stage be checked against one rule.
+
+- **3a: convert, numbers preserved.** Every spell's named blocks (`damage`,
+  `damage_type`, `heal`, `duration`, `statuses_caused`, `statuses_removed`,
+  `status_ops`, `aoe`, `save_type`/`on_failed_save`/`on_passed_save`,
+  `summon`, `zone`, `push`/`reposition`/`scatter`/`translocate`,
+  `resurrection`, `on_kill`, `damage_per_turn`, `cost_modifier`,
+  `damage_modifier`, `mana_cost` → `cost`) become `target`, `area`, `save`
+  and `effects` (§4.3), through a re-runnable migration script and a
+  captured per-spell baseline. Casting, tooltips, CONTENT.md and AI scoring
+  read only the effect list; the old block readers are deleted. `special`
+  stays untouched in 3a. Also in 3a, from TODO §17 "Carried into stage 3":
+  kill reward and bleeding-out on `kill`, `target_pos` for ground-aimed
+  spells, push damage type, Ritual's save DC and `dc_stat`, zone shape
+  validation, split truncation, dispel moving onto `categories` (retiring
+  `dispellable` / `dispel_methods`); scroll casts fire `casts`; and the 15
+  number-named statuses are renamed (no number in a name; tier words
+  `Minor` / `Major` … only where one effect comes in several strengths; the
+  data holds the number and the tooltip shows it).
+- **3b: the missing mechanics.** The ~45 spells whose `special` promises
+  something nothing built (chain, drain, `bonus_vs`, scaling, conditions,
+  cascade, spread …) get it, in the effect language. Stale keys are dropped,
+  flavour moves to `notes`, new numbers go in the placeholder table of
+  `SPELL_REVIEW_2026-11.md` (§7). After 3b `special` is gone and the
+  validator rejects it.
+- **3c: delivery and propagation.** `delivery` (bolt, projectile, beam,
+  touch) and `propagation` (§4.5) as data, with every propagation number a
+  value path, so a status or item can grant a chain or a pierce.
+
+Owner rulings already binding on all three: every character uses the same
+systems (enemies cast through the same path); effects stack by default.
