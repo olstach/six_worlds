@@ -932,6 +932,17 @@ for _st in load("resources/data/statuses.json")["statuses"]:
         err("status-shape", _m)
 
 
+# Spell shape (stage 3a): check_spell() mirrors EffectVocab.validate_spell. It
+# runs only on spells already in the migrated shape (those with `effects`);
+# the old blocks are tolerated until Task 4 converts every spell and removes
+# this gate.
+from effect_check import check_spell  # noqa: E402
+for _sid, _sp in load("resources/data/spells.json")["spells"].items():
+    if isinstance(_sp, dict) and "effects" in _sp:
+        for _m in check_spell(_sp, f"spell '{_sid}'"):
+            err("spell-shape", _m)
+
+
 # ── Resurrection ─────────────────────────────────────────────────────────────
 _res_src = open(os.path.join(ROOT, "scripts/combat/resurrection.gd"), encoding="utf-8").read()
 _tiers = _gd_list(_res_src, "TIERS")

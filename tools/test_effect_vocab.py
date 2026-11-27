@@ -4,7 +4,7 @@
 # so the two validators are held to one standard.
 import json, os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from effect_check import check_effect, check_effects, check_status, check_aura, check_zone, OPS_PY, MODES_PY, FLAGS as FLAGS_PY
+from effect_check import check_effect, check_effects, check_status, check_aura, check_zone, check_spell, SAVE_TIERS, VOCAB_SAVE_TIERS, SAVE_STATS, SAVE_ATTRIBUTES, AREA_SHAPES, OPS_PY, MODES_PY, FLAGS as FLAGS_PY
 
 VALID = [
     {"op": "damage", "amount": 20, "type": "fire"},
@@ -367,11 +367,89 @@ class EffectVocabTests(unittest.TestCase):
             self.assertNotEqual(check_effect(dict(base, amount=amount), "t"), [], amount)
         self.assertEqual(check_effect(dict(base, amount={"from": "caster.affinity.water"}), "t"), [])
 
+    # ── Spells (Stage 3a, Task 2) ───────────────────────────────────────────
+    def test_spell_valid(self):
+        self.assertEqual(check_spell(SPELL_OK, "s"), [])
+
+    def test_spell_save_nothing_reads_is_fine(self):
+        # 23 spells carry a save no effect uses today; 3a keeps that.
+        sp = dict(SPELL_OK, save={"stat": "constitution", "tier": "hard"},
+                  effects=[{"op": "damage", "amount": 10, "type": "fire"}])
+        self.assertEqual(check_spell(sp, "s"), [])
+
+    def test_spell_two_branches_share_one_save(self):
+        sp = dict(SPELL_OK, save={"stat": "constitution", "tier": "hard"}, effects=[
+            {"op": "kill", "on_save": "fail"},
+            {"op": "damage", "amount": 5, "type": "black", "on_save": "pass"}])
+        self.assertEqual(check_spell(sp, "s"), [])
+
+    def test_spell_tolerates_legacy_and_world_fields(self):
+        sp = dict(SPELL_OK, mana_cost=40, damage=10, translocate={"x": 1})
+        self.assertEqual(check_spell(sp, "s"), [])
+
+    def test_spell_rejects(self):
+        def bad(**over):
+            d = json.loads(json.dumps(SPELL_OK))
+            d.update(over)
+            return d
+        cases = {
+            "unknown field": bad(flavour="x"),
+            "on_save without save": bad(effects=[{"op": "kill", "on_save": "fail"}]),
+            "effect with its own save": bad(save={"stat": "constitution", "tier": "hard"},
+                effects=[{"op": "kill", "save": {"stat": "constitution", "tier": "hard"}}]),
+            "bad area shape": bad(area={"shape": "blob", "size": 2}),
+            "bad area size": bad(area={"shape": "circle", "size": "huge"}),
+            "bad area origin": bad(area={"shape": "circle", "size": 2, "origin": "moon"}),
+            "bad save tier": bad(save={"stat": "constitution", "tier": "legendary"}),
+            "bad save stat": bad(save={"stat": "wisdom", "tier": "hard"}),
+            "cost not a number": bad(cost={"mana": "lots"}),
+            "bad target type": bad(target={"type": "nearby"}),
+            "bad eligible": bad(target={"type": "single", "eligible": "cats"}),
+            "bad range": bad(target={"type": "single", "range": "far"}),
+            "bad duration": bad(duration="forever"),
+            "bad effect": bad(effects=[{"op": "explode"}]),
+        }
+        for label, d in cases.items():
+            self.assertNotEqual(check_spell(d, "s"), [], label)
+
+    def test_spell_area_battlefield_and_durations(self):
+        for dur in (3, "spellpower", "until_save", "permanent", "until_destroyed"):
+            self.assertEqual(check_spell(dict(SPELL_OK, duration=dur), "s"), [], dur)
+        self.assertEqual(check_spell(dict(SPELL_OK, area={"shape": "band", "size": "battlefield"}), "s"), [])
+
+    def test_vocab_lists_match_the_engine(self):
+        # The vocabulary restates SaveSystem's tiers and attributes: keep them one.
+        self.assertEqual(sorted(VOCAB_SAVE_TIERS), sorted(SAVE_TIERS))
+        self.assertEqual(sorted(SAVE_STATS), sorted(SAVE_ATTRIBUTES))
+        # Every AoEResolver match arm is an approved shape, and nothing else.
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        src = open(os.path.join(root, "scripts/autoload/aoe_resolver.gd")).read()
+        body = src.split("match shape:", 1)[1].split("_:\n", 1)[0]
+        import re
+        arms = set(re.findall(r'"([a-z_]+)"', "".join(l for l in body.split("\n") if re.match(r"\t\t\"", l))))
+        self.assertEqual(arms, set(AREA_SHAPES))
+
+    def test_zone_area_and_duration(self):
+        base = {"name": "Z", "affects": "all",
+                "on_enter": [{"op": "damage", "amount": 3, "type": "fire"}]}
+        self.assertEqual(check_zone(dict(base, area={"shape": "circle", "size": 1}, duration=3), "z"), [])
+        self.assertNotEqual(check_zone(dict(base, area={"shape": "blob", "size": 1}), "z"), [])
+        self.assertNotEqual(check_zone(dict(base, duration="forever"), "z"), [])
+
     def test_live_statuses_validate(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         for st in json.load(open(os.path.join(root, "resources/data/statuses.json")))["statuses"]:
             self.assertEqual(check_status(st, st["name"]), [], st["name"])
 
+
+SPELL_OK = {"name": "Bolt", "schools": ["Air", "Sorcery"], "level": 3, "theme": "storm",
+            "tags": [], "description": "x",
+            "cost": {"mana": 40},
+            "target": {"type": "single", "eligible": "enemy", "range": 4},
+            "area": {"shape": "circle", "size": 2, "origin": "target"},
+            "duration": "spellpower",
+            "effects": [{"op": "damage", "amount": 20, "type": "lightning"},
+                        {"op": "status", "action": "apply", "status": "Burning", "chance": 25}]}
 
 STATUS_MINIMAL = {"name": "Held", "icon": "x", "polarity": "negative",
                   "categories": ["control"], "scope": "combat",

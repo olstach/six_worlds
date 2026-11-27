@@ -137,6 +137,21 @@ SUMMON_FROM = _gd_list(_vocab_src, "SUMMON_FROM")
 SAVE_FIELDS = _gd_list(_vocab_src, "SAVE_FIELDS")
 AURA_FIELDS = _gd_list(_vocab_src, "AURA_FIELDS")
 ZONE_FIELDS = _gd_list(_vocab_src, "ZONE_FIELDS")
+SPELL_FIELDS = _gd_list(_vocab_src, "SPELL_FIELDS")
+WORLD_SPELL_FIELDS = _gd_list(_vocab_src, "WORLD_SPELL_FIELDS")
+LEGACY_SPELL_FIELDS = _gd_list(_vocab_src, "LEGACY_SPELL_FIELDS")
+COST_FIELDS = _gd_list(_vocab_src, "COST_FIELDS")
+TARGET_FIELDS = _gd_list(_vocab_src, "TARGET_FIELDS")
+TARGET_TYPES = _gd_list(_vocab_src, "TARGET_TYPES")
+TARGET_ELIGIBLE = _gd_list(_vocab_src, "TARGET_ELIGIBLE")
+TARGET_RANGE_WORDS = _gd_list(_vocab_src, "TARGET_RANGE_WORDS")
+AREA_SHAPES = _gd_list(_vocab_src, "AREA_SHAPES")
+AREA_FIELDS = _gd_list(_vocab_src, "AREA_FIELDS")
+AREA_ORIGINS = _gd_list(_vocab_src, "AREA_ORIGINS")
+AREA_SIZE_WORDS = _gd_list(_vocab_src, "AREA_SIZE_WORDS")
+VOCAB_SAVE_TIERS = _gd_list(_vocab_src, "SAVE_TIERS")   # == SAVE_TIERS below (tested)
+SAVE_STATS = _gd_list(_vocab_src, "SAVE_STATS")
+DURATION_WORDS = _gd_list(_vocab_src, "DURATION_WORDS")
 READ_TIME_NAMESPACES = _gd_list(_vocab_src, "READ_TIME_NAMESPACES")
 READ_TIME_MODES = _gd_list(_vocab_src, "READ_TIME_MODES")
 PER_TURN_OPS = _gd_list(_vocab_src, "PER_TURN_OPS")
@@ -243,10 +258,15 @@ def _j(items):
 
 
 # ── Public API ──────────────────────────────────────────────────────────────
-def check_effect(effect, where, intercepting=False):
+# check_effect's `spell_ctx`: where the effect sits (mirrors EffectVocab's consts).
+NOT_SPELL, SPELL_NO_SAVE, SPELL_SAVE = 0, 1, 2
+
+
+def check_effect(effect, where, intercepting=False, spell_ctx=NOT_SPELL):
     """Validate one effect dict; returns error strings, empty when valid.
     `intercepting`: the effect sits in a trigger in INTERCEPT_TRIGGERS, the one
-    place INTERCEPT_OPS may appear."""
+    place INTERCEPT_OPS may appear. `spell_ctx`: SPELL_NO_SAVE / SPELL_SAVE when
+    the effect sits in a spell (on_save then needs the spell's own save)."""
     errs = []
     op = effect.get("op")
     if not isinstance(op, str) or op not in OPS_PY:
@@ -260,7 +280,7 @@ def check_effect(effect, where, intercepting=False):
         if key not in allowed:
             errs.append(f"{where}: unknown field '{key}' on a {op} effect")
 
-    _validate_shared(effect, where, errs)
+    _validate_shared(effect, where, errs, spell_ctx)
     _validate_op(op, effect, where, errs)
     return errs
 
@@ -534,7 +554,9 @@ def check_effects(effects, where, intercepting=False):
 
 
 # ── Shared fields ───────────────────────────────────────────────────────────
-def _validate_shared(effect, where, errs):
+def _validate_shared(effect, where, errs, spell_ctx=NOT_SPELL):
+    if spell_ctx != NOT_SPELL and "save" in effect:
+        errs.append(f"{where}: a spell's save is the spell's own 'save', not an effect's")
     if "to" in effect and effect["to"] not in SELECTORS:
         errs.append(f"{where}: unknown 'to' '{effect['to']}' (approved: {_j(SELECTORS)})")
 
@@ -569,7 +591,7 @@ def _validate_shared(effect, where, errs):
     if "on_save" in effect:
         if effect["on_save"] not in ["fail", "pass"]:
             errs.append(f"{where}: 'on_save' must be \"fail\" or \"pass\"")
-        if "save" not in effect:
+        if "save" not in effect and spell_ctx != SPELL_SAVE:
             errs.append(f"{where}: 'on_save' without a 'save'")
 
     if "if" in effect:
@@ -1016,6 +1038,120 @@ def _check_inside_effect(e, label, errs):
             errs.append(f"{label}: a while_inside modify's amount is a number, a status borrow or a pct_of")
 
 
+def check_spell(spell, where):
+    """Validate one spells.json entry in the migrated shape (spec 4.3).
+
+    Mirror of EffectVocab.validate_spell. Legacy and overworld fields are
+    tolerated; any other unknown key fails. A spell may carry a `save` that no
+    effect reads."""
+    errs = []
+    for k in spell:
+        if str(k).startswith("_"):
+            continue
+        if k not in SPELL_FIELDS and k not in LEGACY_SPELL_FIELDS and k not in WORLD_SPELL_FIELDS:
+            errs.append(f"{where}: unknown spell field '{k}' (approved: {_j(SPELL_FIELDS)})")
+
+    if "cost" in spell:
+        cost = spell["cost"]
+        if not isinstance(cost, dict):
+            errs.append(f"{where}: 'cost' must be an object like {{\"mana\": 40}}")
+        else:
+            for k in cost:
+                if k not in COST_FIELDS:
+                    errs.append(f"{where}: unknown cost '{k}' (approved: {_j(COST_FIELDS)})")
+            if "mana" in cost and (not _is_number(cost["mana"]) or cost["mana"] < 0):
+                errs.append(f"{where}: cost.mana must be a number, 0 or more")
+
+    if "target" in spell:
+        _check_target(spell["target"], where + ".target", errs)
+    if "area" in spell:
+        _check_area(spell["area"], where + ".area", errs)
+    if "duration" in spell:
+        _check_spell_duration(spell["duration"], where + ".duration", errs)
+
+    has_save = "save" in spell
+    if has_save:
+        _check_spell_save(spell["save"], where + ".save", errs)
+
+    if "effects" in spell:
+        effects = spell["effects"]
+        if not isinstance(effects, list):
+            errs.append(f"{where}: 'effects' must be a list")
+        else:
+            ctx = SPELL_SAVE if has_save else SPELL_NO_SAVE
+            for i, e in enumerate(effects):
+                label = f"{where}.effects[{i}]"
+                if not isinstance(e, dict):
+                    errs.append(f"{label}: an effect must be an object")
+                else:
+                    errs.extend(check_effect(e, label, False, ctx))
+    return errs
+
+
+def _check_target(t, where, errs):
+    if not isinstance(t, dict):
+        errs.append(f"{where}: must be an object")
+        return
+    for k in t:
+        if k not in TARGET_FIELDS:
+            errs.append(f"{where}: unknown target field '{k}' (approved: {_j(TARGET_FIELDS)})")
+    if "type" not in t:
+        errs.append(f"{where}: needs a 'type'")
+    elif t["type"] not in TARGET_TYPES:
+        errs.append(f"{where}: unknown target type '{t['type']}' (approved: {_j(TARGET_TYPES)})")
+    if "eligible" in t and t["eligible"] not in TARGET_ELIGIBLE:
+        errs.append(f"{where}: unknown eligible '{t['eligible']}' (approved: {_j(TARGET_ELIGIBLE)})")
+    if "range" in t:
+        r = t["range"]
+        if not (_is_number(r) and r >= 0) and not (isinstance(r, str) and r in TARGET_RANGE_WORDS):
+            errs.append(f"{where}: range must be a number of tiles or one of {_j(TARGET_RANGE_WORDS)}")
+
+
+def _check_area(a, where, errs):
+    """An `area` block (a spell's or a zone's): shape, size, origin, width."""
+    if not isinstance(a, dict):
+        errs.append(f"{where}: must be an object")
+        return
+    for k in a:
+        if k not in AREA_FIELDS:
+            errs.append(f"{where}: unknown area field '{k}' (approved: {_j(AREA_FIELDS)})")
+    if "shape" not in a:
+        errs.append(f"{where}: needs a 'shape'")
+    elif a["shape"] not in AREA_SHAPES:
+        errs.append(f"{where}: unknown area shape '{a['shape']}' (approved: {_j(AREA_SHAPES)})")
+    if "size" in a:
+        sz = a["size"]
+        if not _is_number(sz) and not (isinstance(sz, str) and sz in AREA_SIZE_WORDS):
+            errs.append(f"{where}: size must be a number or {_j(AREA_SIZE_WORDS)}")
+    if "origin" in a and a["origin"] not in AREA_ORIGINS:
+        errs.append(f"{where}: unknown origin '{a['origin']}' (approved: {_j(AREA_ORIGINS)})")
+    if "width" in a and not _is_number(a["width"]):
+        errs.append(f"{where}: width must be a number")
+    if "safe_center" in a and not isinstance(a["safe_center"], bool):
+        errs.append(f"{where}: safe_center must be true or false")
+
+
+def _check_spell_duration(d, where, errs):
+    if _is_number(d):
+        if d < 0:
+            errs.append(f"{where}: duration cannot be negative")
+    elif not (isinstance(d, str) and d in DURATION_WORDS):
+        errs.append(f"{where}: duration must be a number or one of {_j(DURATION_WORDS)}")
+
+
+def _check_spell_save(s, where, errs):
+    if not isinstance(s, dict):
+        errs.append(f"{where}: must be {{stat, tier}}")
+        return
+    for k in s:
+        if k not in ("stat", "tier"):
+            errs.append(f"{where}: unknown save field '{k}' (approved: stat, tier)")
+    if str(s.get("stat", "")).lower() not in SAVE_STATS:
+        errs.append(f"{where}: save stat '{s.get('stat', '')}' is not an attribute (approved: {_j(SAVE_STATS)})")
+    if "tier" in s and s["tier"] not in VOCAB_SAVE_TIERS:
+        errs.append(f"{where}: save tier '{s['tier']}' unknown (approved: {_j(VOCAB_SAVE_TIERS)})")
+
+
 def check_aura(d, where):
     """Validate one auras.json definition; returns error strings."""
     errs = []
@@ -1051,6 +1187,10 @@ def check_zone(d, where):
         errs.append(f"{where}: zone drift '{d['drift']}' unknown")
     if "pair" in d and d["pair"] not in ZONE_PAIR_ROLES:
         errs.append(f"{where}: zone pair '{d['pair']}' unknown")
+    if "area" in d:
+        _check_area(d["area"], f"{where}.area", errs)
+    if "duration" in d:
+        _check_spell_duration(d["duration"], f"{where}.duration", errs)
     for trigger in ZONE_TRIGGERS:
         if trigger not in d:
             continue

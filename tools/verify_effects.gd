@@ -151,6 +151,9 @@ func _ready() -> void:
 	_check_aura_affliction_resistance()
 	_check_aura_zone_validation()
 
+	# Stage 3a, Task 2: the spell vocabulary.
+	_check_spell_validation()
+
 	# Stage 2b, Task 9: group targets, affinity and pressure as values.
 	_check_group_skill_hold()
 	_check_group_attributes_all()
@@ -3012,6 +3015,60 @@ func _check_aura_affliction_resistance() -> void:
 
 
 ## validate_aura / validate_zone refuse what could not work.
+## Stage 3a: EffectVocab.validate_spell accepts a migrated spell and refuses
+## the shapes the Python mirror refuses (tools/test_effect_vocab.py).
+func _check_spell_validation() -> void:
+	var ok: Dictionary = {"name": "Bolt", "schools": ["Air"], "level": 3,
+		"cost": {"mana": 40},
+		"target": {"type": "single", "eligible": "enemy", "range": 4},
+		"area": {"shape": "circle", "size": 2, "origin": "target"},
+		"duration": "spellpower",
+		"effects": [{"op": "damage", "amount": 20, "type": "lightning"}]}
+	if not EffectVocab.validate_spell(ok, "s").is_empty():
+		_fail("a plain migrated spell is refused: %s" % [EffectVocab.validate_spell(ok, "s")])
+	# A save nothing reads is fine; two branches share one spell save.
+	var saved: Dictionary = ok.duplicate(true)
+	saved["save"] = {"stat": "constitution", "tier": "hard"}
+	if not EffectVocab.validate_spell(saved, "s").is_empty():
+		_fail("a spell with an unread save is refused")
+	saved["effects"] = [{"op": "kill", "on_save": "fail"},
+		{"op": "damage", "amount": 5, "type": "black", "on_save": "pass"}]
+	if not EffectVocab.validate_spell(saved, "s").is_empty():
+		_fail("a two-branch save spell is refused: %s" % [EffectVocab.validate_spell(saved, "s")])
+	var legacy: Dictionary = ok.duplicate(true)
+	legacy["mana_cost"] = 40
+	legacy["translocate"] = {}
+	if not EffectVocab.validate_spell(legacy, "s").is_empty():
+		_fail("legacy and world spell fields are refused")
+	var bad: Dictionary = {
+		"unknown field": {"flavour": "x"},
+		"on_save without save": {"effects": [{"op": "kill", "on_save": "fail"}]},
+		"bad area shape": {"area": {"shape": "blob", "size": 2}},
+		"bad area size": {"area": {"shape": "circle", "size": "huge"}},
+		"bad save tier": {"save": {"stat": "constitution", "tier": "legendary"}},
+		"bad target type": {"target": {"type": "nearby"}},
+		"bad duration": {"duration": "forever"},
+		"bad cost": {"cost": {"mana": "lots"}},
+	}
+	for label in bad:
+		var d: Dictionary = ok.duplicate(true)
+		d.merge(bad[label], true)
+		if EffectVocab.validate_spell(d, "s").is_empty():
+			_fail("validate_spell accepted %s" % label)
+	# Zones: area and duration use the same checks.
+	var zone: Dictionary = {"name": "Z", "affects": "all",
+		"on_enter": [{"op": "damage", "amount": 3, "type": "fire"}]}
+	var zone_ok: Dictionary = zone.duplicate(true)
+	zone_ok["area"] = {"shape": "circle", "size": 1}
+	zone_ok["duration"] = 3
+	if not EffectVocab.validate_zone(zone_ok, "z").is_empty():
+		_fail("a zone with a valid area is refused")
+	var zone_bad: Dictionary = zone.duplicate(true)
+	zone_bad["area"] = {"shape": "blob", "size": 1}
+	if EffectVocab.validate_zone(zone_bad, "z").is_empty():
+		_fail("validate_zone accepted a bad area shape")
+
+
 func _check_aura_zone_validation() -> void:
 	var ok_aura: Dictionary = {"name": "A", "radius": 1, "affects": "allies", "while_inside": [
 		{"op": "modify", "value": "stat.dodge", "mode": "fortify", "amount": 3}]}

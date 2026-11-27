@@ -132,6 +132,87 @@ const SUMMON_FROM: Array[String] = ["corpse"]
 ## drop by `dc_drop_per_pass` each time that recipient passes it.
 const SAVE_FIELDS: Array[String] = ["stat", "tier", "dc", "dc_drop_per_pass"]
 
+# ── Spells (stage 3a) ────────────────────────────────────────────────────────
+
+## The keys a migrated spell may have (spec 4.3). `special` stays until 3b,
+## `upgrades` is data only (spec 9). Anything else fails as a typo.
+const SPELL_FIELDS: Array[String] = [
+	"name", "schools", "subschool", "level", "theme", "tags", "description", "notes",
+	"cost", "target", "area", "save", "duration", "effects", "on_kill", "domain",
+	"requires", "special", "upgrades",
+]
+
+## Overworld casts, read by main_menu as today. They move in stage 5.
+const WORLD_SPELL_FIELDS: Array[String] = [
+	"translocate", "map_target", "map_target_range", "reveal", "mob_effect",
+	"world_target", "provision",
+]
+
+## The old spell blocks. A spell still carrying one is accepted until Task 4
+## converts it and removes the gate in validate_data.py (which only runs the
+## spell check on spells that already have `effects`).
+const LEGACY_SPELL_FIELDS: Array[String] = [
+	"mana_cost", "damage", "damage_type", "heal", "statuses_caused", "statuses_removed",
+	"status_ops", "resource_ops", "aoe", "save_type", "save_tier", "on_failed_save",
+	"on_passed_save", "on_allies", "on_enemies", "requires_status", "summon",
+	"summon_count", "zone", "push", "reposition", "scatter", "resurrection", "aura",
+	"enemy_only", "range", "damage_per_turn", "cost_modifier", "damage_modifier",
+]
+
+## What a spell costs. Mana is the only cost the casting code charges.
+const COST_FIELDS: Array[String] = ["mana"]
+
+## The keys of a spell's `target` block: the three the game reads plus the
+## hints today's spell data carries for the targeting UI.
+const TARGET_FIELDS: Array[String] = [
+	"type", "eligible", "range", "projectile", "creates", "requires_two_points",
+	"requires_los", "origin", "min_count", "max_count", "count_scales_with",
+	"upgrade_scaling", "note",
+]
+
+## How a spell picks its target, as written in today's spells.json.
+const TARGET_TYPES: Array[String] = [
+	"single", "aoe", "ground", "self", "party", "corpse", "global", "multi_target",
+	"two_allies", "battlefield", "special",
+]
+
+## Who may be picked, as written in today's spells.json.
+const TARGET_ELIGIBLE: Array[String] = [
+	"enemy", "ally", "all", "self", "corpse", "ally_or_self", "any", "living_enemy",
+	"undead_enemy", "dead_ally", "others",
+]
+
+## `target.range` besides a number of tiles.
+const TARGET_RANGE_WORDS: Array[String] = ["melee"]
+
+## The shapes AoEResolver.get_tiles resolves today.
+const AREA_SHAPES: Array[String] = [
+	"circle", "nova", "around_caster", "line", "arc", "cone", "cone_forward", "cross",
+	"band", "vertical_line", "field_of_view",
+]
+
+## The keys of an `area` block.
+const AREA_FIELDS: Array[String] = ["shape", "size", "origin", "width", "safe_center"]
+
+## Where an area anchors (AoEResolver._resolve_origin). "ground" is "target".
+const AREA_ORIGINS: Array[String] = ["target", "caster", "ground"]
+
+## An area `size` that is not a number: the whole battlefield.
+const AREA_SIZE_WORDS: Array[String] = ["battlefield"]
+
+## The save tiers (SaveSystem.TIERS keys, which _spell_save reads).
+const SAVE_TIERS: Array[String] = ["easy", "normal", "hard", "brutal"]
+
+## The attributes a save may be rolled on (SaveSystem.ATTRIBUTES).
+const SAVE_STATS: Array[String] = [
+	"strength", "constitution", "finesse", "focus", "awareness", "charm", "luck",
+]
+
+## `duration` besides a number of turns: spellpower scales it, the rest are
+## open-ended until something happens.
+const DURATION_WORDS: Array[String] = ["spellpower", "until_save", "permanent", "until_destroyed"]
+
+
 ## The `to` field: who an effect hits, relative to its container.
 ## `source` is whoever set a status trigger off (the attacker, the mover).
 const SELECTORS: Array[String] = [
@@ -405,13 +486,23 @@ const ENEMY_DATA_DIR: String = "res://resources/data/enemies"
 const RACES_PATH: String = "res://resources/data/races.json"
 
 
+## Where an effect sits, for `validate`'s `spell_ctx`.
+const NOT_SPELL: int = 0
+const SPELL_NO_SAVE: int = 1
+const SPELL_SAVE: int = 2
+
+
 # ── Public API ───────────────────────────────────────────────────────────────
 
 ## Validate one effect. `where` names its location ("fireball.effects[2]") and
 ## prefixes every message. Returns human-readable errors; empty means valid.
 ## `intercepting` is true only for the effects of a trigger in
 ## INTERCEPT_TRIGGERS, the one place INTERCEPT_OPS may appear.
-static func validate(effect: Dictionary, where: String, intercepting: bool = false) -> Array[String]:
+## `spell_ctx` says the effect sits in a spell: SPELL_NO_SAVE or SPELL_SAVE.
+## A spell's save lives on the spell, so there `on_save` is allowed only when
+## the spell has one, and an effect carries no `save` of its own.
+static func validate(effect: Dictionary, where: String, intercepting: bool = false,
+		spell_ctx: int = NOT_SPELL) -> Array[String]:
 	var errs: Array[String] = []
 	var op = effect.get("op", null)
 	if typeof(op) != TYPE_STRING or not op in OPS:
@@ -428,7 +519,7 @@ static func validate(effect: Dictionary, where: String, intercepting: bool = fal
 		if not key in allowed:
 			errs.append("%s: unknown field '%s' on a %s effect" % [where, key, op])
 
-	_validate_shared(effect, where, errs)
+	_validate_shared(effect, where, errs, spell_ctx)
 	_validate_op(String(op), effect, where, errs)
 	return errs
 
@@ -756,6 +847,7 @@ const AURA_FIELDS: Array[String] = [
 const ZONE_FIELDS: Array[String] = [
 	"name", "affects", "trap", "pair", "drift",
 	"while_inside", "on_enter", "turn_start_inside", "turn_end_inside", "on_death_inside",
+	"area", "duration",
 ]
 
 ## What a read-time modify may change, and how.
@@ -771,6 +863,125 @@ const ZONE_SELECTORS: Array[String] = ["allies_in_area", "enemies_in_area", "all
 
 ## The borrowed values a read-time modify may use.
 const READ_TIME_BORROWS: Array[String] = ["status.value", "status.stacks"]
+
+
+## Validate one spells.json entry in the migrated shape (spec 4.3). Empty
+## means valid. The old blocks in LEGACY_SPELL_FIELDS and the overworld fields
+## in WORLD_SPELL_FIELDS are tolerated; any other unknown key fails.
+## A spell may carry a `save` that none of its effects read (23 do today).
+static func validate_spell(spell: Dictionary, where: String) -> Array[String]:
+	var errs: Array[String] = []
+	for key in spell:
+		if String(key).begins_with("_"):
+			continue
+		if not key in SPELL_FIELDS and not key in LEGACY_SPELL_FIELDS \
+				and not key in WORLD_SPELL_FIELDS:
+			errs.append("%s: unknown spell field '%s' (approved: %s)"
+				% [where, key, ", ".join(SPELL_FIELDS)])
+
+	if spell.has("cost"):
+		var cost = spell["cost"]
+		if typeof(cost) != TYPE_DICTIONARY:
+			errs.append("%s: 'cost' must be an object like {\"mana\": 40}" % where)
+		else:
+			for k in cost:
+				if not k in COST_FIELDS:
+					errs.append("%s: unknown cost '%s' (approved: %s)" % [where, k, ", ".join(COST_FIELDS)])
+			if cost.has("mana") and (not _is_number(cost["mana"]) or cost["mana"] < 0):
+				errs.append("%s: cost.mana must be a number, 0 or more" % where)
+
+	if spell.has("target"):
+		_validate_target(spell["target"], where + ".target", errs)
+	if spell.has("area"):
+		_validate_area(spell["area"], where + ".area", errs)
+	if spell.has("duration"):
+		_validate_spell_duration(spell["duration"], where + ".duration", errs)
+
+	var has_save: bool = spell.has("save")
+	if has_save:
+		_validate_spell_save(spell["save"], where + ".save", errs)
+
+	if spell.has("effects"):
+		var effects = spell["effects"]
+		if typeof(effects) != TYPE_ARRAY:
+			errs.append("%s: 'effects' must be a list" % where)
+		else:
+			var ctx: int = SPELL_SAVE if has_save else SPELL_NO_SAVE
+			for i in effects.size():
+				var label := "%s.effects[%d]" % [where, i]
+				if typeof(effects[i]) != TYPE_DICTIONARY:
+					errs.append("%s: an effect must be an object" % label)
+				else:
+					errs.append_array(validate(effects[i], label, false, ctx))
+	return errs
+
+
+## A spell's `target` block: type, eligible and range, plus the UI hints.
+static func _validate_target(t, where: String, errs: Array[String]) -> void:
+	if typeof(t) != TYPE_DICTIONARY:
+		errs.append("%s: must be an object" % where)
+		return
+	for k in t:
+		if not k in TARGET_FIELDS:
+			errs.append("%s: unknown target field '%s' (approved: %s)" % [where, k, ", ".join(TARGET_FIELDS)])
+	if not t.has("type"):
+		errs.append("%s: needs a 'type'" % where)
+	elif not t["type"] in TARGET_TYPES:
+		errs.append("%s: unknown target type '%s' (approved: %s)" % [where, t["type"], ", ".join(TARGET_TYPES)])
+	if t.has("eligible") and not t["eligible"] in TARGET_ELIGIBLE:
+		errs.append("%s: unknown eligible '%s' (approved: %s)" % [where, t["eligible"], ", ".join(TARGET_ELIGIBLE)])
+	if t.has("range"):
+		var r = t["range"]
+		if not (_is_number(r) and r >= 0) and not (typeof(r) == TYPE_STRING and r in TARGET_RANGE_WORDS):
+			errs.append("%s: range must be a number of tiles or one of %s" % [where, ", ".join(TARGET_RANGE_WORDS)])
+
+
+## An `area` block (a spell's, or a zone's): shape, size, origin, width.
+## Used for zones too, so it reports only; the caller says where.
+static func _validate_area(a, where: String, errs: Array[String]) -> void:
+	if typeof(a) != TYPE_DICTIONARY:
+		errs.append("%s: must be an object" % where)
+		return
+	for k in a:
+		if not k in AREA_FIELDS:
+			errs.append("%s: unknown area field '%s' (approved: %s)" % [where, k, ", ".join(AREA_FIELDS)])
+	if not a.has("shape"):
+		errs.append("%s: needs a 'shape'" % where)
+	elif not a["shape"] in AREA_SHAPES:
+		errs.append("%s: unknown area shape '%s' (approved: %s)" % [where, a["shape"], ", ".join(AREA_SHAPES)])
+	if a.has("size"):
+		var sz = a["size"]
+		if not _is_number(sz) and not (typeof(sz) == TYPE_STRING and sz in AREA_SIZE_WORDS):
+			errs.append("%s: size must be a number or %s" % [where, ", ".join(AREA_SIZE_WORDS)])
+	if a.has("origin") and not a["origin"] in AREA_ORIGINS:
+		errs.append("%s: unknown origin '%s' (approved: %s)" % [where, a["origin"], ", ".join(AREA_ORIGINS)])
+	if a.has("width") and not _is_number(a["width"]):
+		errs.append("%s: width must be a number" % where)
+	if a.has("safe_center") and typeof(a["safe_center"]) != TYPE_BOOL:
+		errs.append("%s: safe_center must be true or false" % where)
+
+
+## A spell's (or zone's) `duration`: turns, or one of DURATION_WORDS.
+static func _validate_spell_duration(d, where: String, errs: Array[String]) -> void:
+	if _is_number(d):
+		if d < 0:
+			errs.append("%s: duration cannot be negative" % where)
+	elif not (typeof(d) == TYPE_STRING and d in DURATION_WORDS):
+		errs.append("%s: duration must be a number or one of %s" % [where, ", ".join(DURATION_WORDS)])
+
+
+## A spell's own `save`: {stat, tier}. The DC is built from the caster's Focus.
+static func _validate_spell_save(s, where: String, errs: Array[String]) -> void:
+	if typeof(s) != TYPE_DICTIONARY:
+		errs.append("%s: must be {stat, tier}" % where)
+		return
+	for k in s:
+		if not k in ["stat", "tier"]:
+			errs.append("%s: unknown save field '%s' (approved: stat, tier)" % [where, k])
+	if not String(s.get("stat", "")).to_lower() in SAVE_STATS:
+		errs.append("%s: save stat '%s' is not an attribute (approved: %s)" % [where, s.get("stat", ""), ", ".join(SAVE_STATS)])
+	if s.has("tier") and not s["tier"] in SAVE_TIERS:
+		errs.append("%s: save tier '%s' unknown (approved: %s)" % [where, s["tier"], ", ".join(SAVE_TIERS)])
 
 
 ## Validate one auras.json definition. Empty means valid.
@@ -809,6 +1020,10 @@ static func validate_zone(def: Dictionary, where: String) -> Array[String]:
 		errs.append("%s: zone drift '%s' unknown" % [where, def["drift"]])
 	if def.has("pair") and not def["pair"] in Zone.PAIR_ROLES:
 		errs.append("%s: zone pair '%s' unknown" % [where, def["pair"]])
+	if def.has("area"):
+		_validate_area(def["area"], where + ".area", errs)
+	if def.has("duration"):
+		_validate_spell_duration(def["duration"], where + ".duration", errs)
 	for trigger in Zone.TRIGGERS:
 		if not def.has(trigger):
 			continue
@@ -906,7 +1121,10 @@ static func creature_tags() -> Array[String]:
 
 # ── Shared fields ────────────────────────────────────────────────────────────
 
-static func _validate_shared(effect: Dictionary, where: String, errs: Array[String]) -> void:
+static func _validate_shared(effect: Dictionary, where: String, errs: Array[String],
+		spell_ctx: int = NOT_SPELL) -> void:
+	if spell_ctx != NOT_SPELL and effect.has("save"):
+		errs.append("%s: a spell's save is the spell's own 'save', not an effect's" % where)
 	if effect.has("to") and not effect["to"] in SELECTORS:
 		errs.append("%s: unknown 'to' '%s' (approved: %s)" % [where, effect["to"], ", ".join(SELECTORS)])
 
@@ -941,7 +1159,7 @@ static func _validate_shared(effect: Dictionary, where: String, errs: Array[Stri
 	if effect.has("on_save"):
 		if not effect["on_save"] in ["fail", "pass"]:
 			errs.append("%s: 'on_save' must be \"fail\" or \"pass\"" % where)
-		if not effect.has("save"):
+		if not effect.has("save") and spell_ctx != SPELL_SAVE:
 			errs.append("%s: 'on_save' without a 'save'" % where)
 
 	if effect.has("if"):
