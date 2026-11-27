@@ -159,6 +159,10 @@ func _add(entries: Dictionary, key: String, spell: String, branch: int, setup: D
 	if not diffs.is_empty():
 		unstable.append("%s: %s" % [key, diffs[0]])
 	entries[key] = {"spell": spell, "branch": branch, "setup": setup, "trace": trace}
+	# A plain cast of a zone spell also pins the zone duration formula.
+	var turns: Dictionary = SpellMeasure.zone_turns_for(spell)
+	if not turns.is_empty():
+		entries[key]["zone_turns"] = turns
 
 
 func _layout_text(layout: Dictionary) -> Dictionary:

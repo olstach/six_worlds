@@ -224,6 +224,30 @@ static func has_save(spell: Dictionary) -> bool:
 	return false
 
 
+# ── The zone duration formula ────────────────────────────────────────────────
+
+## The spellpower bonuses zone_turns_for asks about. Every zone spell's
+## duration is "spellpower", and both reference casters' bonuses are far over
+## the 12-turn ceiling, so a cast alone always records 12; these points sit
+## below, at and above the 2..12 clamp and pin the formula itself.
+const ZONE_TURN_BONUSES: Array[int] = [0, 5, 10, 20]
+
+
+## For a spell that places a zone: CombatManager.zone_turns at each of
+## ZONE_TURN_BONUSES, as {"0": turns, "5": turns, ...}, asked with the same
+## container the cast hands it (today the spell itself, from get_spell). {}
+## for a spell that places no zone. A later task that moves the zone into a
+## different container must pass that container here, exactly as the cast does.
+static func zone_turns_for(spell_id: String) -> Dictionary:
+	var spell: Dictionary = CombatManager.get_spell(spell_id)
+	if not spell.has("zone"):
+		return {}
+	var out: Dictionary = {}
+	for bonus in ZONE_TURN_BONUSES:
+		out[str(bonus)] = CombatManager.zone_turns(spell, bonus)
+	return out
+
+
 # ── The measurement ──────────────────────────────────────────────────────────
 
 ## Measure `spell_id` (or "scroll:<id>", "overworld:<id>") with every save

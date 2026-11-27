@@ -1839,7 +1839,15 @@ func _check_spell_numbers_match_baseline() -> void:
 		var entry: Dictionary = entries[key]
 		var got: Dictionary = SpellMeasure.measure(self, grid, str(entry.get("spell", "")),
 			int(entry.get("branch", 0)), entry.get("setup", {}))
-		for diff in SpellMeasure.compare(entry.get("trace", {}), got):
+		var diffs: Array[String] = SpellMeasure.compare(entry.get("trace", {}), got)
+		# A zone spell's duration formula, asked directly at fixed bonuses,
+		# because every cast is over the 12-turn ceiling (see zone_turns_for).
+		var spell_id: String = str(entry.get("spell", ""))
+		if not spell_id.contains(":"):
+			for diff in SpellMeasure.compare(entry.get("zone_turns", {}),
+					SpellMeasure.zone_turns_for(spell_id)):
+				diffs.append("zone_turns." + diff)
+		for diff in diffs:
 			shown += 1
 			if shown <= 25:
 				_fail("%s: %s" % [key, diff])
