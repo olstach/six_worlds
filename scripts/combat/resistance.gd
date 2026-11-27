@@ -139,6 +139,7 @@ static func resists_affliction(unit: Node, affliction: String) -> bool:
 		pct = set_to
 	if pct <= 0.0:
 		return false
+	# Was randf() < clampf(...); the same except on an exact float tie.
 	return CombatManager.roll_under(clampf(pct / 100.0, 0.0, AFFLICTION_CAP) * 100.0)
 
 

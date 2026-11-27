@@ -6,16 +6,20 @@ extends Node
 ##
 ## Writes tools/fixtures/spell_baseline.json, which is committed and then never
 ## rewritten. It holds one entry per measurement, each a trace as
-## tools/spell_measure.gd describes:
-##   "<id>"             a spell whose save (if any) makes no difference
-##   "<id>@fail", "<id>@pass"   a spell with a save, once with every save
+## tools/spell_measure.gd describes. Every key ends in "|strong" or "|normal",
+## the reference caster it was cast by, and every entry stores the `setup` it
+## was measured with (caster, skill, level, aim, layout):
+##   "<id>|…"           a spell whose save (if any) makes no difference
+##   "<id>@fail|…", "<id>@pass|…"   a spell with a save, once with every save
 ##                      failing and once with every save passing. A spell is
 ##                      measured both ways when its data carries a save, or
 ##                      when the two branches come out different anyway.
-##   "scroll:<id>"      the scroll path (CombatManager._use_scroll) for one
+##   "scroll:<id>|…"    the scroll path (CombatManager._use_scroll) for one
 ##                      damage, one buff and one heal spell
-##   "overworld:<id>"   the map cast (main_menu _apply_overworld_spell) of
-##                      every out_of_combat spell with `heal` or `statuses_caused`
+##   "overworld:<id>|…" the map cast (main_menu resolve_pending_map_cast) of
+##                      every out_of_combat spell with `heal` or
+##                      `statuses_caused`; the other out_of_combat spells are
+##                      listed in `map_only_unmeasured`
 ##
 ## verify_spells.gd spell_numbers_match_baseline casts every entry again and
 ## compares. Running this again after the migration would only copy the new
@@ -44,36 +48,60 @@ func _ready() -> void:
 	var unstable: Array[String] = []
 	var both_ways: Array[String] = []
 	var failed: Array[String] = []
+	var map_only: Array[String] = []
 
 	var ids: Array[String] = CombatManager.get_all_spell_ids()
 	ids.sort()
 	for id in ids:
 		var spell: Dictionary = CombatManager.get_spell(id)
-		var aim: String = SpellMeasure.aim_for(spell)
-		var on_fail: Dictionary = SpellMeasure.measure(self, grid, id, 0, aim)
-		var on_pass: Dictionary = SpellMeasure.measure(self, grid, id, 1, aim)
-		if SpellMeasure.has_save(spell) or not SpellMeasure.compare(on_fail, on_pass).is_empty():
+		var runs: Dictionary = {}
+		var differs: bool = SpellMeasure.has_save(spell)
+		for kind in SpellMeasure.CASTERS:
+			var setup: Dictionary = SpellMeasure.setup_for(spell, kind)
+			var on_fail: Dictionary = SpellMeasure.measure(self, grid, id, 0, setup)
+			var on_pass: Dictionary = SpellMeasure.measure(self, grid, id, 1, setup)
+			runs[kind] = [setup, on_fail, on_pass]
+			if not SpellMeasure.compare(on_fail, on_pass).is_empty():
+				differs = true
+			if not bool(on_fail.success):
+				failed.append("%s|%s (%s)" % [id, kind, on_fail.reason])
+		if differs:
 			both_ways.append(id)
-			_add(entries, id + "@fail", id, 0, aim, on_fail, unstable)
-			_add(entries, id + "@pass", id, 1, aim, on_pass, unstable)
-		else:
-			_add(entries, id, id, 0, aim, on_fail, unstable)
-		if not bool(on_fail.success):
-			failed.append("%s (%s)" % [id, on_fail.reason])
+		# Let the frame end now and then: every measurement frees its units
+		# with queue_free, and thousands of casts in one frame overflow the
+		# engine's message queue.
+		await get_tree().process_frame
+		for kind in SpellMeasure.CASTERS:
+			var run: Array = runs[kind]
+			if differs:
+				_add(entries, "%s@fail|%s" % [id, kind], id, 0, run[0], run[1], unstable)
+				_add(entries, "%s@pass|%s" % [id, kind], id, 1, run[0], run[2], unstable)
+			else:
+				_add(entries, "%s|%s" % [id, kind], id, 0, run[0], run[1], unstable)
 
 	for id in SpellMeasure.SCROLL_SPELLS:
-		var aim: String = SpellMeasure.aim_for(CombatManager.get_spell(id))
+		var spell: Dictionary = CombatManager.get_spell(id)
 		var name: String = SpellMeasure.SCROLL_PREFIX + id
-		_add(entries, name, name, 0, aim, SpellMeasure.measure(self, grid, name, 0, aim), unstable)
+		for kind in SpellMeasure.CASTERS:
+			var setup: Dictionary = SpellMeasure.setup_for(spell, kind)
+			_add(entries, "%s|%s" % [name, kind], name, 0, setup,
+				SpellMeasure.measure(self, grid, name, 0, setup), unstable)
 
+	# Every spell with a map use: measured on the map when it heals or grants
+	# statuses, otherwise listed as `map_only_unmeasured` (teleports, reveals,
+	# mob effects need a live map) so the verifier can tell a new one apart.
 	for id in ids:
 		var spell: Dictionary = CombatManager.get_spell(id)
 		if not "out_of_combat" in spell.get("tags", []):
 			continue
 		if spell.get("heal", null) == null and spell.get("statuses_caused", []).is_empty():
+			map_only.append(id)
 			continue
 		var name: String = SpellMeasure.OVERWORLD_PREFIX + id
-		_add(entries, name, name, 0, "", SpellMeasure.measure(self, grid, name, 0), unstable)
+		for kind in SpellMeasure.CASTERS:
+			var setup: Dictionary = SpellMeasure.setup_for(spell, kind)
+			_add(entries, "%s|%s" % [name, kind], name, 0, setup,
+				SpellMeasure.measure(self, grid, name, 0, setup), unstable)
 
 	if not unstable.is_empty():
 		printerr("capture_spell_baseline: %d measurement(s) came out different twice "
@@ -91,15 +119,23 @@ func _ready() -> void:
 		"reference": {
 			"seed": SpellMeasure.SEED,
 			"hour": SpellMeasure.REFERENCE_HOUR,
-			"layout": _layout_text(),
-			"caster": "party sheet, Focus %d, %s at %d, %d mana, no perks"
+			"standard_layout": _layout_text(SpellMeasure.STANDARD_LAYOUT),
+			"push_layout": _layout_text(SpellMeasure.PUSH_LAYOUT),
+			"strong_caster": "party sheet, Focus %d, %s at %d, %d of %d mana, no perks"
 				% [SpellMeasure.CASTER_FOCUS, ", ".join(SpellMeasure.CASTER_SKILLS),
-					SpellMeasure.CASTER_SKILL_LEVEL, SpellMeasure.CASTER_MANA],
-			"probes": "blank sheets, %d max HP starting at %d, %d max mana at half"
+					SpellMeasure.CASTER_SKILL_LEVEL, SpellMeasure.STRONG_MAX_MANA / 2,
+					SpellMeasure.STRONG_MAX_MANA],
+			"normal_caster": "party sheet, Focus %d, the spell's first school at the "
+				% SpellMeasure.NORMAL_FOCUS + "spell's level (setup.skill/level), %d of %d mana"
+				% [SpellMeasure.NORMAL_MAX_MANA / 2, SpellMeasure.NORMAL_MAX_MANA],
+			"probes": "blank sheets, %d max HP starting at %d (the ally at %d), "
 				% [SpellMeasure.PROBE_MAX_HP, SpellMeasure.PROBE_HP_START,
-					SpellMeasure.PROBE_MAX_MANA],
+					SpellMeasure.ALLY_HP_START]
+				+ "%d max mana at half" % SpellMeasure.PROBE_MAX_MANA,
+			"push_walls_for_strong_caster": _tiles_text(SpellMeasure.PUSH_WALLS),
 			"preload": SpellMeasure.PRELOAD,
 		},
+		"map_only_unmeasured": map_only,
 		"entries": entries,
 	}
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(BASELINE_PATH.get_base_dir()))
@@ -116,18 +152,25 @@ func _ready() -> void:
 
 ## Record one measurement, after measuring it a second time to be sure it is
 ## stable.
-func _add(entries: Dictionary, key: String, spell: String, branch: int, aim: String,
+func _add(entries: Dictionary, key: String, spell: String, branch: int, setup: Dictionary,
 		trace: Dictionary, unstable: Array[String]) -> void:
-	var again: Dictionary = SpellMeasure.measure(self, CombatManager.combat_grid, spell, branch, aim)
+	var again: Dictionary = SpellMeasure.measure(self, CombatManager.combat_grid, spell, branch, setup)
 	var diffs: Array[String] = SpellMeasure.compare(trace, again)
 	if not diffs.is_empty():
 		unstable.append("%s: %s" % [key, diffs[0]])
-	entries[key] = {"spell": spell, "branch": branch, "aim": aim, "trace": trace}
+	entries[key] = {"spell": spell, "branch": branch, "setup": setup, "trace": trace}
 
 
-func _layout_text() -> Dictionary:
+func _layout_text(layout: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
-	for role in SpellMeasure.LAYOUT:
-		var v: Vector2i = SpellMeasure.LAYOUT[role]
+	for role in layout:
+		var v: Vector2i = layout[role]
 		out[role] = [v.x, v.y]
+	return out
+
+
+func _tiles_text(tiles: Array[Vector2i]) -> Array:
+	var out: Array = []
+	for v in tiles:
+		out.append([v.x, v.y])
 	return out

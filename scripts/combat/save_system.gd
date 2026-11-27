@@ -86,7 +86,10 @@ static func dc_for(attacker: Node, dc_stat: String, tier: String = "normal",
 		push_error("SaveSystem: unknown save tier '%s' — expected one of %s"
 			% [tier, ", ".join(TIERS.keys())])
 		tier = "normal"
-	return BASE_DC + _attribute_of(attacker, _norm(dc_stat)) + int(TIERS[tier]) + modifier
+	var dc: int = BASE_DC + _attribute_of(attacker, _norm(dc_stat)) + int(TIERS[tier]) + modifier
+	# A measuring tool records what the DC was built from (no-op in play).
+	CombatManager.measure_note(["dc", _norm(dc_stat), tier, modifier, dc])
+	return dc
 
 
 ## The defender's chance to resist, as 0.0-1.0.
@@ -111,6 +114,7 @@ static func roll(defender: Node, save_type: String, dc: int) -> Dictionary:
 			% save_type)
 	# A measuring tool may hold the die still (CombatManager.forced_save):
 	# a natural 1 always fails and a natural 20 always passes.
+	CombatManager.measure_note(["save", _norm(save_type), dc])
 	var die: int
 	if CombatManager.measure_mode and CombatManager.forced_save >= 0:
 		die = 20 if CombatManager.forced_save == 1 else 1

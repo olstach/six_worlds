@@ -11,30 +11,50 @@ extends RefCounted
 ## (stage 2b), whose unit helpers it borrows.
 ##
 ## How one measurement goes:
-##   1. A fresh scratch field is laid out (see LAYOUT): the reference caster,
-##      an enemy probe, an ally probe, a corpse and an empty tile, all one step
-##      from the caster so even a touch spell reaches.
+##   1. A fresh scratch field is laid out (see STANDARD_LAYOUT / PUSH_LAYOUT):
+##      the reference caster, five enemy probes, an ally probe, a corpse and an
+##      empty tile. The first enemy, the ally, the corpse and the empty tile
+##      are one step from the caster, so even a touch spell reaches; the other
+##      enemies are spread so that the size, shape and origin of an area decide
+##      which of them it catches.
 ##   2. CombatManager.measure_mode is switched on, so the dice hold still: no
 ##      ±15% variance, every percentage chance succeeds, every random pick takes
 ##      the first option, and every save goes the way `branch` says (0 = fails,
-##      1 = passes). The calendar is pinned to one day, because the moon and
-##      the weekday change spellpower.
+##      1 = passes). Every roll the cast ASKS for is still written down (the
+##      `rolls` key), so a changed chance, DC or pool shows. The calendar is
+##      pinned to one day, because the moon and the weekday change spellpower.
 ##   3. The RNG is seeded and the spell is cast the real way, through
 ##      CombatManager.cast_spell (or _use_scroll, or the overworld resolver).
 ##   4. What changed is written down — the trace — and the field is cleared.
 ##
+## Two reference casters (`setup.caster`):
+##   strong   every magic skill and Ritual at 10, Focus 20: everything a spell
+##            can scale with is switched on, so nothing that scales is zero
+##   normal   only the spell's own school skill, at the spell's level, Focus
+##            12: typical play, where the clamps and ceilings (zone turns,
+##            cost discounts) are not reached
+##
 ## The trace (every key is always present):
 ##   mana_spent  what the cast charged
-##   units       per reference unit: hp_delta, mana_delta, and `statuses`, the
-##               list it carries afterwards as [status, duration, value, stacks]
-##   spawned     units that were not there before, as [name, team, count, max_hp]
+##   units       per reference unit: hp_delta, mana_delta, `statuses` (the list
+##               it carries afterwards as [status, duration, value, stacks]) and
+##               `flags` (unit flags, stat modifiers, holds and metas the cast
+##               changed, as name -> value afterwards)
+##   spawned     units that were not there before, as
+##               [name, team, count, max_hp, [tiles]]
 ##   zones       zones on the ground afterwards, as [id, tiles, turns]
+##   terrain     tiles the cast changed, as [x, y, type, walkable, effect,
+##               effect_duration, effect_value, obstacle, obstacle_hp]
+##   obstacles   timed obstacles afterwards, as [[x, y], turns_left]
+##   guarded     guard redirections afterwards, as [ward, guard, chance, turns]
 ##   moved       reference units that changed tile, as [unit, from, to]
 ##   killed      reference units that died (or went down bleeding) in the cast
 ##   gold        gold the cast paid out
+##   rolls       every roll request, in order (CombatManager.measure_rolls)
 ##   success, reason   what cast_spell answered
 ##   log         the ordered list of what happened, "<unit>:<kind>", read from
-##               the cast's results (each result's effects_applied types)
+##               the cast's results (each result's effects_applied types). The
+##               unit names which probe each effect reached.
 
 const StatusMeasure = preload("res://tools/status_measure.gd")
 
@@ -51,29 +71,67 @@ const SEED: int = 20261127
 ## so every Fire spell is measured with the +20% weekday bonus.
 const REFERENCE_HOUR: int = 0
 
-## Where each reference unit stands. Spell distance is Manhattan, so every one
-## of them is exactly one step from the caster.
-const LAYOUT: Dictionary = {
+## Where each reference unit stands. Spell distance is Manhattan, so the first
+## enemy, the ally, the corpse and the ground tile are one step from the
+## caster. Aimed at `enemy`, the areas catch, for example:
+##   circle 2   enemy, enemy_2, enemy_5        circle 3   all five
+##   line 3     enemy_2, enemy_3 (a line starts one tile past where it is
+##              aimed, so it runs along the row behind `enemy`)
+##   line 2     enemy_2 only                   cone 3     enemy_2..enemy_4
+##   nova 2     enemy_5 (the ring misses the centre and enemy_2)
+const STANDARD_LAYOUT: Dictionary = {
 	"caster": Vector2i(20, 15),
 	"enemy": Vector2i(21, 15),
+	"enemy_2": Vector2i(22, 15),
+	"enemy_3": Vector2i(24, 15),
+	"enemy_4": Vector2i(23, 16),
+	"enemy_5": Vector2i(21, 13),
 	"ally": Vector2i(20, 16),
 	"corpse": Vector2i(19, 15),
 	"ground": Vector2i(20, 14),   # left empty: the tile a summon or a blink aims at
 }
 
-## Every reference unit has this much health and starts at 90% of it, so a
-## heal has room to show and no hit is cut short by running out of health.
-## It has to be this large: the reference caster's spellpower is in the
+## The layout for a spell that pushes. The field is moved left, and every
+## enemy stands on its own row with its push direction (AoEResolver._dir4,
+## straight away from the caster) pointing along that row (+x), so each lane
+## is clear for 30+ tiles and the normal caster's pushes travel their full
+## distance. For the strong caster, whose pushes would run to the edge of the
+## grid, a wall stands PUSH_WALL_STEP tiles down each lane (PUSH_WALLS): every
+## push is stopped at once and its slam is measured.
+const PUSH_LAYOUT: Dictionary = {
+	"caster": Vector2i(8, 15),
+	"enemy": Vector2i(9, 15),
+	"enemy_2": Vector2i(11, 14),
+	"enemy_3": Vector2i(12, 16),
+	"enemy_4": Vector2i(13, 17),
+	"enemy_5": Vector2i(13, 13),
+	"ally": Vector2i(8, 16),
+	"corpse": Vector2i(7, 15),
+	"ground": Vector2i(8, 14),
+}
+const PUSH_WALL_STEP: int = 1
+const PUSH_WALLS: Array[Vector2i] = [
+	Vector2i(10, 15), Vector2i(12, 14), Vector2i(13, 16), Vector2i(14, 17),
+	Vector2i(14, 13),
+]
+
+## Health. Every probe has PROBE_MAX_HP; the enemies, the caster and the
+## corpse's revival maximum sit at PROBE_HP_START, the ally at half, so a heal
+## never meets the max-HP cap. The strong caster's spellpower is in the
 ## thousands (Focus 20 and eleven skills at 10, through the skill curves), so
-## a capstone hits for tens of thousands, and a spell measured as "took all
-## the health there was" would hide whatever its real number became.
-## Probes carry mana in the same spirit, half full, for drains and transfers.
+## a capstone hits for tens of thousands; a spell measured as "took all the
+## health there was" would hide whatever its real number became.
 const PROBE_MAX_HP: int = 1000000
 const PROBE_HP_START: int = 900000
+const ALLY_HP_START: int = 500000
+## Mana: probes half full, for drains and transfers; casters half full of a
+## pool far larger than any drain, so mana a spell gives the caster is visible
+## in full.
 const PROBE_MAX_MANA: int = 100000
-const CASTER_MANA: int = 9999
+const STRONG_MAX_MANA: int = 1000000
+const NORMAL_MAX_MANA: int = 1000000
 
-## The reference caster: a party sheet with every magic skill and Ritual at 10
+## The strong caster: a party sheet with every magic skill and Ritual at 10
 ## and Focus 20. No perks, no talisman, so a perk hook never fires here; perk
 ## hooks are measured on their own in Task 3.
 const CASTER_SKILLS: Array[String] = [
@@ -82,6 +140,12 @@ const CASTER_SKILLS: Array[String] = [
 ]
 const CASTER_SKILL_LEVEL: int = 10
 const CASTER_FOCUS: int = 20
+## The normal caster: Focus 12 and the spell's first school's skill at the
+## spell's level (setup.skill / setup.level), nothing else.
+const NORMAL_FOCUS: int = 12
+
+## The two casters, in the order the fixture lists them.
+const CASTERS: Array[String] = ["strong", "normal"]
 
 ## Statuses each unit carries before the cast, so a cleanse, a dispel, a steal
 ## or a spell that feeds on Burning has something to work on. Applied the real
@@ -90,61 +154,47 @@ const PRELOAD: Dictionary = {
 	"caster": ["Poisoned"],
 	"enemy": ["Burning", "Hasted"],
 	"ally": ["Poisoned", "Burning", "Slowed", "Confused"],
-	"corpse": [],
 }
 const PRELOAD_DURATION: int = 5
 
 ## The roles, in the order the trace lists them.
-const ROLES: Array[String] = ["caster", "enemy", "ally", "corpse"]
+const ROLES: Array[String] = [
+	"caster", "enemy", "enemy_2", "enemy_3", "enemy_4", "enemy_5", "ally", "corpse",
+]
+const ENEMY_ROLES: Array[String] = ["enemy", "enemy_2", "enemy_3", "enemy_4", "enemy_5"]
 
 ## The three spells whose scroll path is recorded (damage, buff, heal).
 const SCROLL_SPELLS: Array[String] = ["firebolt", "bark_skin", "lesser_heal"]
+
+## The unit fields a cast may change that are not health, mana or statuses.
+const UNIT_FLAGS: Array[String] = [
+	"is_stealthed", "see_through_stealth", "corpse_destroyed", "taunt_active",
+	"taunt_duration", "will_miss_next_attack", "is_marked", "facing", "team",
+	"stat_modifiers", "pending_overcast_bonus", "temp_hp", "actions_remaining",
+	"intrinsic_auras", "active_mantras",
+]
 
 ## Kept between overworld measurements: the character sheet the map resolver
 ## lives on (scenes/ui/main_menu.tscn), instanced once.
 static var _menu: Node = null
 
 
-# ── The measurement ──────────────────────────────────────────────────────────
+# ── Set-up ───────────────────────────────────────────────────────────────────
 
-## Measure `spell_id` (or "scroll:<id>", "overworld:<id>") with every save
-## going `branch` (0 fails, 1 passes). `aim` names the reference tile to cast
-## at — "caster", "enemy", "ally", "corpse" or "ground"; empty works it out
-## from the spell's target (aim_for). The fixture stores the aim it used, so a
-## later change to how a spell describes its target cannot move the aim.
-static func measure(host: Node, grid: CombatGrid, spell_id: String, branch: int,
-		aim: String = "") -> Dictionary:
-	if spell_id.begins_with(OVERWORLD_PREFIX):
-		return _measure_overworld(host, spell_id.trim_prefix(OVERWORLD_PREFIX))
-
-	var by_scroll: bool = spell_id.begins_with(SCROLL_PREFIX)
-	var id: String = spell_id.trim_prefix(SCROLL_PREFIX)
-
-	var saved: Dictionary = _hold_still(branch)
-	_clear_field(grid)
-	var roles: Dictionary = _build_field(host, grid)
-	var caster: CombatUnit = roles["caster"]
-	var before: Dictionary = _snapshot(roles)
-	var gold_before: int = GameState.gold
-
-	var spell: Dictionary = CombatManager.get_spell(id)
-	if aim == "":
-		aim = aim_for(spell)
-	var at: Vector2i = LAYOUT.get(aim, LAYOUT["enemy"])
-
-	seed(SEED)
-	var result: Dictionary
-	if by_scroll:
-		var scroll: Dictionary = {"name": "Measured scroll", "type": "scroll",
-			"spell_id": id, "spell_bonus": 0}
-		result = CombatManager._use_scroll(caster, scroll, at)
-	else:
-		result = CombatManager.cast_spell(caster, id, at)
-
-	var trace: Dictionary = _trace(result, roles, before, GameState.gold - gold_before)
-	_clear_field(grid)
-	_let_go(saved)
-	return trace
+## How a spell is measured with caster `kind`: which caster, which of its
+## skills, where it is aimed and on which layout. Worked out from the spell's
+## data at capture and STORED in the fixture, so a later change to how a spell
+## describes itself cannot move the measurement.
+static func setup_for(spell: Dictionary, kind: String) -> Dictionary:
+	var schools: Array = spell.get("schools", [])
+	var school: String = str(schools[0]).to_lower() if not schools.is_empty() else ""
+	return {
+		"caster": kind,
+		"skill": str(CharacterSystem.SCHOOL_SKILLS.get(school, school)),
+		"level": mini(int(spell.get("level", 1)), 10),
+		"aim": aim_for(spell),
+		"layout": "push" if spell.has("push") else "standard",
+	}
 
 
 ## Which reference tile a spell is cast at, from its target block.
@@ -172,6 +222,49 @@ static func has_save(spell: Dictionary) -> bool:
 		if spell.get(side, {}).has("save_type"):
 			return true
 	return false
+
+
+# ── The measurement ──────────────────────────────────────────────────────────
+
+## Measure `spell_id` (or "scroll:<id>", "overworld:<id>") with every save
+## going `branch` (0 fails, 1 passes), set up as `setup` says (setup_for; an
+## empty setup is the strong caster's default for that spell).
+static func measure(host: Node, grid: CombatGrid, spell_id: String, branch: int,
+		setup: Dictionary = {}) -> Dictionary:
+	var id: String = spell_id.trim_prefix(OVERWORLD_PREFIX).trim_prefix(SCROLL_PREFIX)
+	var spell: Dictionary = CombatManager.get_spell(id)
+	if setup.is_empty():
+		setup = setup_for(spell, "strong")
+	if spell_id.begins_with(OVERWORLD_PREFIX):
+		return _measure_overworld(host, id, setup)
+
+	var saved: Dictionary = _hold_still(branch)
+	_clear_field(grid)
+	var layout: Dictionary = PUSH_LAYOUT if str(setup.get("layout", "")) == "push" \
+		else STANDARD_LAYOUT
+	var roles: Dictionary = _build_field(host, grid, setup, layout)
+	var caster: CombatUnit = roles["caster"]
+	var before: Dictionary = _snapshot(roles)
+	var ground_before: Dictionary = _terrain(grid)
+	var gold_before: int = GameState.gold
+	var at: Vector2i = layout.get(str(setup.get("aim", "enemy")), layout["enemy"])
+
+	CombatManager.measure_rolls.clear()
+	seed(SEED)
+	var result: Dictionary
+	if spell_id.begins_with(SCROLL_PREFIX):
+		var scroll: Dictionary = {"name": "Measured scroll", "type": "scroll",
+			"spell_id": id, "spell_bonus": 0}
+		result = CombatManager._use_scroll(caster, scroll, at)
+	else:
+		result = CombatManager.cast_spell(caster, id, at)
+
+	var trace: Dictionary = _trace(result, roles, before, ground_before, grid,
+		GameState.gold - gold_before)
+	CombatManager.measure_rolls.clear()
+	_clear_field(grid)
+	_let_go(saved)
+	return trace
 
 
 # ── Holding the dice and the calendar still ─────────────────────────────────
@@ -202,19 +295,29 @@ static func _let_go(saved: Dictionary) -> void:
 # ── The scratch field ────────────────────────────────────────────────────────
 
 ## Lay out the reference units and make the caster the unit whose turn it is.
-static func _build_field(host: Node, grid: CombatGrid) -> Dictionary:
+static func _build_field(host: Node, grid: CombatGrid, setup: Dictionary,
+		layout: Dictionary) -> Dictionary:
 	var roles: Dictionary = {}
-	roles["caster"] = _make_caster(host, grid)
-	roles["enemy"] = _make_probe(host, grid, "enemy", CombatManager.Team.ENEMY)
-	roles["ally"] = _make_probe(host, grid, "ally", CombatManager.Team.PLAYER)
-	var corpse: CombatUnit = _make_probe(host, grid, "corpse", CombatManager.Team.PLAYER)
+	roles["caster"] = _make_caster(host, grid, setup, layout["caster"])
+	for role in ENEMY_ROLES:
+		roles[role] = _make_probe(host, grid, role, CombatManager.Team.ENEMY, layout[role])
+	roles["ally"] = _make_probe(host, grid, "ally", CombatManager.Team.PLAYER, layout["ally"])
+	var ally: CombatUnit = roles["ally"]
+	ally.current_hp = ALLY_HP_START
+	ally.character_data["derived"]["current_hp"] = ALLY_HP_START
+	var corpse: CombatUnit = _make_probe(host, grid, "corpse", CombatManager.Team.PLAYER,
+		layout["corpse"])
 	corpse.is_dead = true
 	corpse.is_bleeding_out = false
 	corpse.current_hp = 0
 	corpse.character_data["derived"]["current_hp"] = 0
 	roles["corpse"] = corpse
 
-	for role in ROLES:
+	if str(setup.get("layout", "")) == "push" and str(setup.get("caster", "")) == "strong":
+		for wall in PUSH_WALLS:
+			grid.tiles[wall].walkable = false
+
+	for role in PRELOAD:
 		for status in PRELOAD[role]:
 			CombatManager._apply_status_effect(roles[role], status, PRELOAD_DURATION, 0, null)
 
@@ -225,56 +328,63 @@ static func _build_field(host: Node, grid: CombatGrid) -> Dictionary:
 	return roles
 
 
-## The reference caster's character sheet, on its own so the overworld party
-## can use the same one.
-static func caster_sheet() -> Dictionary:
+## The reference caster's character sheet (the overworld party uses it too).
+static func caster_sheet(setup: Dictionary) -> Dictionary:
 	var c: Dictionary = CharacterSystem.create_blank_character()
 	c["name"] = "RefCaster"
-	c["attributes"]["focus"] = CASTER_FOCUS
 	var skills: Dictionary = {}
-	for skill in CASTER_SKILLS:
-		skills[skill] = CASTER_SKILL_LEVEL
+	if str(setup.get("caster", "strong")) == "normal":
+		c["attributes"]["focus"] = NORMAL_FOCUS
+		if str(setup.get("skill", "")) != "":
+			skills[str(setup.skill)] = int(setup.get("level", 1))
+	else:
+		c["attributes"]["focus"] = CASTER_FOCUS
+		for skill in CASTER_SKILLS:
+			skills[skill] = CASTER_SKILL_LEVEL
 	c["skills"] = skills
 	c["perks"] = []
 	CharacterSystem.update_derived_stats(c)
 	return c
 
 
-static func _make_caster(host: Node, grid: CombatGrid) -> CombatUnit:
+static func _make_caster(host: Node, grid: CombatGrid, setup: Dictionary,
+		at: Vector2i) -> CombatUnit:
 	var unit := CombatUnit.new()
 	unit.unit_name = "RefCaster"
 	unit.team = CombatManager.Team.PLAYER
-	unit.character_data = caster_sheet()
+	unit.character_data = caster_sheet(setup)
 	host.add_child(unit)
-	_set_pools(unit, CASTER_MANA, CASTER_MANA)
-	StatusMeasure._place(unit, grid, LAYOUT["caster"])
+	var max_mana: int = NORMAL_MAX_MANA if str(setup.get("caster", "")) == "normal" \
+		else STRONG_MAX_MANA
+	_set_pools(unit, PROBE_HP_START, max_mana, max_mana / 2)
+	StatusMeasure._place(unit, grid, at)
 	return unit
 
 
-static func _make_probe(host: Node, grid: CombatGrid, role: String, team: int) -> CombatUnit:
+static func _make_probe(host: Node, grid: CombatGrid, role: String, team: int,
+		at: Vector2i) -> CombatUnit:
 	var unit := CombatUnit.new()
-	unit.unit_name = "Ref" + role.capitalize()
+	unit.unit_name = "Ref" + role.capitalize().replace(" ", "")
 	unit.team = team
 	unit.character_data = CharacterSystem.create_blank_character()
 	unit.character_data["name"] = unit.unit_name
 	unit.character_data["perks"] = []
 	CharacterSystem.update_derived_stats(unit.character_data)
 	host.add_child(unit)
-	_set_pools(unit, PROBE_MAX_MANA, PROBE_MAX_MANA / 2)
-	StatusMeasure._place(unit, grid, LAYOUT[role])
+	_set_pools(unit, PROBE_HP_START, PROBE_MAX_MANA, PROBE_MAX_MANA / 2)
+	StatusMeasure._place(unit, grid, at)
 	return unit
 
 
-## PROBE_MAX_HP health at PROBE_HP_START, mana as given, on the unit and its
-## sheet alike.
-static func _set_pools(unit: CombatUnit, max_mana: int, mana: int) -> void:
+## PROBE_MAX_HP health at `hp`, mana as given, on the unit and its sheet alike.
+static func _set_pools(unit: CombatUnit, hp: int, max_mana: int, mana: int) -> void:
 	unit.max_hp = PROBE_MAX_HP
-	unit.current_hp = PROBE_HP_START
+	unit.current_hp = hp
 	unit.max_mana = max_mana
 	unit.current_mana = mana
 	var d: Dictionary = unit.character_data["derived"]
 	d["max_hp"] = PROBE_MAX_HP
-	d["current_hp"] = unit.current_hp
+	d["current_hp"] = hp
 	d["max_mana"] = max_mana
 	d["current_mana"] = mana
 
@@ -304,22 +414,84 @@ static func _snapshot(roles: Dictionary) -> Dictionary:
 	for role in ROLES:
 		var u: CombatUnit = roles[role]
 		snap[role] = {"hp": u.current_hp, "mana": u.current_mana,
-			"pos": u.grid_position, "dead": u.is_dead, "down": u.is_bleeding_out}
+			"pos": u.grid_position, "dead": u.is_dead, "down": u.is_bleeding_out,
+			"flags": _flags(u, roles)}
 	return snap
 
 
+## A unit's UNIT_FLAGS, holds and metas, made JSON-safe.
+static func _flags(u: CombatUnit, roles: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for name in UNIT_FLAGS:
+		if name in u:
+			out[name] = _safe(u.get(name), roles)
+	var holds: Array = []
+	for h in u.effect_holds:
+		# source_id is a status instance id, a counter; left out on purpose.
+		holds.append([str(h.get("value", "")), str(h.get("mode", "")),
+			_safe(h.get("amount", 0), roles)])
+	out["effect_holds"] = holds
+	var metas: Array = []
+	for m in u.get_meta_list():
+		metas.append([str(m), _safe(u.get_meta(m), roles)])
+	metas.sort()
+	out["metas"] = metas
+	return out
+
+
+## A value as JSON can hold it: a reference unit by its role, any other node
+## as "unit:<name>", a tile as [x, y].
+static func _safe(v: Variant, roles: Dictionary) -> Variant:
+	if v is Node:
+		for role in roles:
+			if roles[role] == v:
+				return role
+		return "unit:" + str(v.get("unit_name")) if is_instance_valid(v) else "freed"
+	if v is Vector2i or v is Vector2:
+		return [int(v.x), int(v.y)]
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for k in v:
+			d[str(k)] = _safe(v[k], roles)
+		return d
+	if v is Array:
+		var a: Array = []
+		for item in v:
+			a.append(_safe(item, roles))
+		return a
+	if v is Object:
+		return str(v.get_class())
+	return v
+
+
+## Every tile's terrain state, keyed by tile.
+static func _terrain(grid: CombatGrid) -> Dictionary:
+	var out: Dictionary = {}
+	for pos in grid.tiles:
+		var t = grid.tiles[pos]
+		out[pos] = [pos.x, pos.y, t.type, t.walkable, t.effect, t.effect_duration,
+			t.effect_value, t.obstacle, t.obstacle_hp]
+	return out
+
+
 static func _trace(result: Dictionary, roles: Dictionary, before: Dictionary,
-		gold: int) -> Dictionary:
+		ground_before: Dictionary, grid: CombatGrid, gold: int) -> Dictionary:
 	var units: Dictionary = {}
 	var moved: Array = []
 	var killed: Array = []
 	for role in ROLES:
 		var u: CombatUnit = roles[role]
 		var was: Dictionary = before[role]
+		var flags_now: Dictionary = _flags(u, roles)
+		var changed: Dictionary = {}
+		for name in flags_now:
+			if JSON.stringify(flags_now[name]) != JSON.stringify(was.flags.get(name)):
+				changed[name] = flags_now[name]
 		units[role] = {
 			"hp_delta": u.current_hp - int(was.hp),
 			"mana_delta": u.current_mana - int(was.mana),
 			"statuses": status_list(u.status_effects),
+			"flags": changed,
 		}
 		if u.grid_position != was.pos:
 			moved.append([role, _xy(was.pos), _xy(u.grid_position)])
@@ -337,9 +509,10 @@ static func _trace(result: Dictionary, roles: Dictionary, before: Dictionary,
 			continue
 		var key: String = "%s|%d" % [unit.unit_name, unit.team]
 		if not groups.has(key):
-			groups[key] = [unit.unit_name, unit.team, 0, unit.max_hp]
+			groups[key] = [unit.unit_name, unit.team, 0, unit.max_hp, []]
 			order.append(key)
 		groups[key][2] += 1
+		groups[key][4].append(_xy(unit.grid_position))
 	var spawned: Array = []
 	for key in order:
 		spawned.append(groups[key])
@@ -349,14 +522,37 @@ static func _trace(result: Dictionary, roles: Dictionary, before: Dictionary,
 		zones.append([str(zone.get("id", "")), zone.get("tiles", {}).size(),
 			int(zone.get("turns_left", 0))])
 
+	var terrain: Array = []
+	var ground_now: Dictionary = _terrain(grid)
+	var tiles: Array = ground_now.keys()
+	tiles.sort()
+	for pos in tiles:
+		if ground_now[pos] != ground_before.get(pos):
+			terrain.append(ground_now[pos])
+
+	var obstacles: Array = []
+	for o in CombatManager._timed_obstacles:
+		obstacles.append([_safe(o.get("pos", Vector2i.ZERO), roles), int(o.get("turns_left", 0))])
+
+	var guarded: Array = []
+	for ward_id in CombatManager._guarded:
+		var g: Dictionary = CombatManager._guarded[ward_id]
+		var ward: Variant = instance_from_id(ward_id)
+		guarded.append([_safe(ward, roles), _safe(g.get("guard"), roles),
+			snappedf(float(g.get("chance", 0.0)), 0.001), int(g.get("turns_left", 0))])
+
 	return {
 		"mana_spent": int(result.get("mana_cost", 0)),
 		"units": units,
 		"spawned": spawned,
 		"zones": zones,
+		"terrain": terrain,
+		"obstacles": obstacles,
+		"guarded": guarded,
 		"moved": moved,
 		"killed": killed,
 		"gold": gold,
+		"rolls": _safe(CombatManager.measure_rolls, roles),
 		"success": bool(result.get("success", false)),
 		"reason": str(result.get("reason", "")),
 		"log": _log(result, roles),
@@ -406,14 +602,16 @@ static func _xy(v: Vector2i) -> Array:
 
 # ── The overworld cast ───────────────────────────────────────────────────────
 
-## Cast `id` on the map, through the character sheet's own resolver
-## (main_menu.gd _apply_overworld_spell, the function the Cast button calls
-## after it has charged the mana). The party is two: the reference caster and
-## an ally probe, both at half health and stamina, carrying the PRELOAD
-## statuses as overworld statuses at duration 3. Only units (with a
-## stamina_delta besides), gold, success and reason carry anything; the other
-## keys are present and empty, so every trace has one shape.
-static func _measure_overworld(host: Node, id: String) -> Dictionary:
+## Cast `id` on the map, through the character sheet's own path: the cast is
+## left pending and finished with main_menu.gd resolve_pending_map_cast, which
+## charges the mana and calls _apply_overworld_spell, as the map does once a
+## target is chosen. The party is two: the reference caster (setup.caster)
+## and an ally probe. Both have 10000 max HP at 1000 and 1000 max stamina at
+## 100, so no heal meets a cap, and carry the PRELOAD statuses as overworld
+## statuses at duration 3. units carry a stamina_delta besides; spawned,
+## zones and the other field keys are present and empty, so every trace has
+## one shape.
+static func _measure_overworld(host: Node, id: String, setup: Dictionary) -> Dictionary:
 	if _menu == null or not is_instance_valid(_menu):
 		_menu = load("res://scenes/ui/main_menu.tscn").instantiate()
 		host.add_child(_menu)
@@ -422,7 +620,7 @@ static func _measure_overworld(host: Node, id: String) -> Dictionary:
 	var saved_fallen: Array = CharacterSystem.fallen.duplicate()
 	var saved_gold: int = GameState.gold
 	CharacterSystem.party.clear()
-	var sheets: Dictionary = {"caster": caster_sheet(),
+	var sheets: Dictionary = {"caster": caster_sheet(setup),
 		"ally": CharacterSystem.create_blank_character()}
 	sheets["ally"]["name"] = "RefAlly"
 	CharacterSystem.update_derived_stats(sheets["ally"])
@@ -430,19 +628,27 @@ static func _measure_overworld(host: Node, id: String) -> Dictionary:
 	for role in ["caster", "ally"]:
 		var c: Dictionary = sheets[role]
 		var d: Dictionary = c["derived"]
-		d["current_hp"] = int(d.get("max_hp", 100) / 2)
-		d["current_stamina"] = int(d.get("max_stamina", 50) / 2)
+		d["max_hp"] = 10000
+		d["current_hp"] = 1000
+		d["max_stamina"] = 1000
+		d["current_stamina"] = 100
+		d["current_mana"] = 1000
 		var ow: Array = []
 		for status in PRELOAD[role]:
 			ow.append({"status": status, "duration": 3})
 		c["overworld_statuses"] = ow
-		before[role] = {"hp": int(d.current_hp), "mana": int(d.get("current_mana", 0)),
-			"stamina": int(d.current_stamina)}
+		before[role] = {"hp": 1000, "mana": 1000, "stamina": 100}
 		CharacterSystem.party.append(c)
 
 	var spell: Dictionary = CombatManager.get_spell(id)
+	CombatManager.measure_rolls.clear()
+	var was_mode: bool = CombatManager.measure_mode
+	CombatManager.measure_mode = true
 	# The toast text it returns is wording, not numbers, and is not recorded.
-	_menu._apply_overworld_spell(id, spell, CharacterSystem.party[0])
+	_menu._pending_map_cast = {"spell_id": id, "spell_data": spell,
+		"caster": CharacterSystem.party[0]}
+	_menu.resolve_pending_map_cast(Vector2i(-1, -1))
+	CombatManager.measure_mode = was_mode
 
 	var units: Dictionary = {}
 	for role in ["caster", "ally"]:
@@ -458,13 +664,16 @@ static func _measure_overworld(host: Node, id: String) -> Dictionary:
 			"statuses": statuses,
 		}
 	var gold: int = GameState.gold - saved_gold
+	var rolls: Array = CombatManager.measure_rolls.duplicate()
+	CombatManager.measure_rolls.clear()
 
 	CharacterSystem.party.assign(saved_party)
 	CharacterSystem.fallen.assign(saved_fallen)
 	GameState.gold = saved_gold
 	return {
-		"mana_spent": 0, "units": units, "spawned": [], "zones": [], "moved": [],
-		"killed": [], "gold": gold, "success": not spell.is_empty(),
+		"mana_spent": -int(units.caster.mana_delta), "units": units, "spawned": [],
+		"zones": [], "terrain": [], "obstacles": [], "guarded": [], "moved": [],
+		"killed": [], "gold": gold, "rolls": rolls, "success": not spell.is_empty(),
 		"reason": "" if not spell.is_empty() else "Unknown spell",
 		"log": [],
 	}

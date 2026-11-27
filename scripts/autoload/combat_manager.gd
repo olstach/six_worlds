@@ -235,12 +235,31 @@ var measure_mode: bool = false
 ## 1 makes every save pass. Ignored when measure_mode is off.
 var forced_save: int = -1
 
+## In measure mode, every roll the cast ASKED for, in order, so the baseline
+## sees the request even though the answer is held still:
+##   ["chance", pct]                       roll_under
+##   ["variance", spread]                  variance
+##   ["pick", size, chosen]                pick_index
+##   ["dc", stat, tier, modifier, dc]      SaveSystem.dc_for
+##   ["save", save_type, dc]               SaveSystem.roll
+## A 25% chance written as 0.25, or a DC that lost Ritual's bonus, shows here.
+## The measuring tool clears it before a cast. Nothing is noted when the mode
+## is off.
+var measure_rolls: Array = []
+
+
+## Note one roll request (measure mode only; see measure_rolls).
+func measure_note(entry: Array) -> void:
+	if measure_mode:
+		measure_rolls.append(entry)
+
 
 ## A percentage chance roll: true `pct` percent of the time (0–100).
 ## In measure mode it is true whenever the chance is above zero — "the 25%
 ## proc happened" — so a 0% chance still never fires.
 func roll_under(pct: float) -> bool:
 	if measure_mode:
+		measure_note(["chance", snappedf(pct, 0.001)])
 		return pct > 0.0
 	return randf() * 100.0 < pct
 
@@ -249,6 +268,7 @@ func roll_under(pct: float) -> bool:
 ## (spread 0.15 gives the usual ±15%). Exactly 1.0 in measure mode.
 func variance(spread: float) -> float:
 	if measure_mode:
+		measure_note(["variance", snappedf(spread, 0.001)])
 		return 1.0
 	return randf_range(1.0 - spread, 1.0 + spread)
 
@@ -260,6 +280,7 @@ func pick_index(size: int) -> int:
 	if size <= 0:
 		return 0
 	if measure_mode:
+		measure_note(["pick", size, 0])
 		return 0
 	return randi() % size
 
@@ -3075,6 +3096,7 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 	if damage > 0 and unit.has_status("Crystal_Diadem"):
 		var diadem_def = _status_effects.get("Crystal_Diadem", {})
 		var lose_chance: int = diadem_def.get("special", {}).get("chance_to_lose_on_damage_received", 50)
+		# Was randi() % 100 < n: the same chance, read from a randf() draw instead.
 		if roll_under(float(lose_chance)):
 			for i in range(unit.status_effects.size() - 1, -1, -1):
 				if unit.status_effects[i].get("status", "") == "Crystal_Diadem":
@@ -3195,6 +3217,7 @@ func _kill_unit(unit: Node) -> void:
 
 	# Risen Dead talisman perk: 15% chance the slain enemy rises as an allied undead
 	if killer != null and not killer.is_dead and _unit_has_talisman_perk(killer, "risen_dead"):
+		# Was randf() < 0.15; the same except on an exact float tie.
 		if roll_under(15.0) and combat_grid != null:
 			# Build a simplified undead enemy def from the dead unit's data
 			var risen_def: Dictionary = unit.character_data.duplicate(true)
@@ -3280,6 +3303,7 @@ func _kill_unit(unit: Node) -> void:
 			continue
 		if _grid_distance(dead_pos, lod_caster.grid_position) > 4:
 			continue
+		# Was randf() < 0.40; the same except on an exact float tie.
 		if roll_under(40.0):
 			var undead_template = ["zombie", "skeleton"][pick_index(2)]
 			_spawn_summoned_unit(lod_caster, undead_template, dead_pos, 0)
@@ -4217,6 +4241,7 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	for target in targets:
 		# Talisman: Magic Mirror — 10% chance to reflect hostile spells back at caster
 		if is_offensive and target != caster and _unit_has_talisman_perk(target, "magic_mirror"):
+			# Was randf() < 0.10; the same except on an exact float tie.
 			if roll_under(10.0):
 				# Reflect! Apply spell to caster instead
 				var reflect_result = _apply_spell_effects(caster, caster, spell, spellpower_bonus)
@@ -4783,6 +4808,7 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 				var chance: float = effective_status_chance(
 					caster.character_data if "character_data" in caster else {},
 					float(effect.get("chance", 100)))
+				# Was randf() * 100 <= chance; `<` now, so only an exact tie differs.
 				if roll_under(chance):
 					_apply_status_effect(target, status, duration, effect.get("value", 0), caster)
 					effect_result = {"type": "status", "status": status, "applied": true}
@@ -5033,6 +5059,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	# Measured Radiance: white damage spells have 25% chance to blind for 1 turn
 	if PerkSystem.has_perk(caster_char, "measured_radiance") and has_damage:
 		var is_white = element == "white" or schools.any(func(s): return s.to_lower() == "white")
+		# Was randf() < 0.25; the same except on an exact float tie.
 		if is_white and roll_under(25.0):
 			_apply_on_hit_status(target, "Blinded", 1, 0, caster)
 
@@ -5077,6 +5104,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	if PerkSystem.has_perk(caster_char, "tremor") and has_damage:
 		var is_earth_tr = schools.any(func(s): return s.to_lower() == "earth")
 		var is_aoe_tr = spell.get("targeting", "").begins_with("aoe")
+		# Was randf() < 0.25; the same except on an exact float tie.
 		if is_earth_tr and is_aoe_tr and roll_under(25.0):
 			_apply_on_hit_status(target, "Knocked_Down", 1, 0, caster)
 
@@ -5091,6 +5119,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	var has_push = result.effects_applied.any(func(e): return e.get("status", "") in ["Pushed", "Knocked_Back", "Pulled"])
 	if PerkSystem.has_perk(caster_char, "scattering_gust") and has_push:
 		var is_air_sg = schools.any(func(s): return s.to_lower() == "air")
+		# Was randf() < 0.25; the same except on an exact float tie.
 		if is_air_sg and roll_under(25.0):
 			_apply_on_hit_status(target, "Knocked_Down", 1, 0, caster)
 
@@ -5100,6 +5129,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 		var is_water_r = schools.any(func(s): return s.to_lower() == "water")
 		if is_water_r:
 			# Chance for knockdown in addition to the push
+			# Was randf() < 0.40; the same except on an exact float tie.
 			if roll_under(40.0):
 				_apply_on_hit_status(target, "Knocked_Down", 1, 0, caster)
 
@@ -5114,6 +5144,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	# Crystalline Edge (Earth 2): Earth damage spells have 20% chance to apply Brittle (-15% Armor, 2 turns)
 	if PerkSystem.has_perk(caster_char, "crystalline_edge") and has_damage:
 		var is_earth = schools.any(func(s): return s.to_lower() == "earth")
+		# Was randf() < 0.20; the same except on an exact float tie.
 		if is_earth and roll_under(20.0):
 			var brittle_amt = int(target.get_armor() * 0.15)
 			if brittle_amt > 0:
@@ -5138,6 +5169,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	if PerkSystem.has_perk(caster_char, "chain_spark") and has_damage:
 		# Lightning damage only: an Air spell dealing physical damage is not lightning.
 		var is_lightning = element == "lightning"
+		# Was randf() < 0.30; the same except on an exact float tie.
 		if is_lightning and roll_under(30.0):
 			var chain_targets = _get_enemies_in_range(target, 2)
 			chain_targets.erase(target)
@@ -5199,6 +5231,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 			if black_debuff_count >= 2 and not target.has_status("Feared"):
 				# Focus save vs DC 12 (simplified as 40% resist chance)
 				# The 40% is the resist, so the fear lands when that roll fails.
+				# Was randf() > 0.40; the same except on an exact float tie.
 				if not roll_under(40.0):
 					_apply_on_hit_status(target, "Feared", 2, 0, caster)
 
@@ -5358,6 +5391,7 @@ func _check_talisman_status_immunity(unit: Node, status: String) -> bool:
 	for perk_id in perks:
 		if perk_id in resist_map:
 			if status_lower in resist_map[perk_id]:
+				# Was randf() < 0.5; the same except on an exact float tie.
 				if roll_under(50.0):
 					return true
 
@@ -10233,19 +10267,22 @@ func _check_perk_status_immunity(unit: Node, status: String, source: Node = null
 			if unit.has_method("get_equipped_weapon"):
 				if unit.get_equipped_weapon().get("type", "") == "sword":
 					mental_resist_pct += 0.15
-		if mental_resist_pct > 0.0 and randf() < mental_resist_pct:
+		# Was randf() < mental_resist_pct; the same except on an exact float tie.
+		if mental_resist_pct > 0.0 and roll_under(mental_resist_pct * 100.0):
 			return true
 
 	# Empty Center: +25% save vs forced movement, stuns, knockdowns
 	var physical_cc = ["stunned", "knocked_down", "pushed", "pulled"]
 	if status_lower in physical_cc:
 		if PerkSystem.has_perk(char_data, "empty_center"):
-			if randf() < 0.25:
+			# Was randf() < 0.25; the same except on an exact float tie.
+			if roll_under(25.0):
 				return true
 
 	# Diamond Body while unarmored: +25% general status resistance
 	if PerkSystem.has_perk(char_data, "diamond_body") and _unit_is_unarmored(unit):
-		if randf() < 0.25:
+		# Was randf() < 0.25; the same except on an exact float tie.
+		if roll_under(25.0):
 			return true
 
 	# Laughing at the Abyss: immune to fear, despair, intimidation
@@ -10258,7 +10295,8 @@ func _check_perk_status_immunity(unit: Node, status: String, source: Node = null
 	var fear_pain = ["feared", "agonized", "pain"]
 	if status_lower in fear_pain:
 		if PerkSystem.has_perk(char_data, "bare_chest") and _unit_is_unarmored(unit, true):
-			if randf() < 0.25:
+			# Was randf() < 0.25; the same except on an exact float tie.
+			if roll_under(25.0):
 				return true
 
 	# Juggernaut: at 50%+ HP, immune to Slow, knockback, and forced movement
@@ -10273,7 +10311,8 @@ func _check_perk_status_immunity(unit: Node, status: String, source: Node = null
 	var pain_immune = ["stunned", "knocked_down", "exhausted"]
 	if status_lower in pain_immune:
 		if PerkSystem.has_perk(char_data, "pain_is_just_information"):
-			if randf() < 0.25:
+			# Was randf() < 0.25; the same except on an exact float tie.
+			if roll_under(25.0):
 				return true
 
 	# Unbroken Circle (Leadership 4): +15% mental status resistance with 2+ allies standing
@@ -10291,7 +10330,8 @@ func _check_perk_status_immunity(unit: Node, status: String, source: Node = null
 					if PerkSystem.has_perk(ally_char, "unbroken_circle"):
 						has_leader = true
 						break
-			if has_leader and randf() < ub_resist:
+			# Was randf() < ub_resist; the same except on an exact float tie.
+			if has_leader and roll_under(ub_resist * 100.0):
 				return true
 
 	return false
@@ -10594,7 +10634,8 @@ func _fire_perk_triggers(unit: Node, trigger: String, context: Dictionary = {}) 
 				and not unit._all_perk_conditions_met(effect.get("conditions", []), other):
 			continue
 		var chance: float = float(effect.get("chance", 100))
-		if chance < 100.0 and randf() * 100.0 > chance:
+		# Was randf() * 100 > chance; the same except on an exact float tie.
+		if chance < 100.0 and not roll_under(chance):
 			continue
 		_resolving_perk_trigger = true
 		_apply_trigger_effect(unit, entry.perk_id, effect.get("effect", {}), context)
