@@ -223,7 +223,7 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 		if ctx.caster != null and "character_data" in ctx.caster:
 			caster_data = ctx.caster.character_data
 		var chance: float = CombatManager.effective_status_chance(caster_data, float(effect["chance"]))
-		if not randf() * 100.0 < chance:
+		if not CombatManager.roll_under(chance):
 			return _entry(op, unit, false, "chance", 0.0)
 
 	# 4. `save`: rolled once per recipient, then reused.

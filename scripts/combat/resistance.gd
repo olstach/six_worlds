@@ -139,7 +139,7 @@ static func resists_affliction(unit: Node, affliction: String) -> bool:
 		pct = set_to
 	if pct <= 0.0:
 		return false
-	return randf() < clampf(pct / 100.0, 0.0, AFFLICTION_CAP)
+	return CombatManager.roll_under(clampf(pct / 100.0, 0.0, AFFLICTION_CAP) * 100.0)
 
 
 ## Resistance to HOW a hit arrived rather than what it is made of. `ranged` is

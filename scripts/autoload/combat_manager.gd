@@ -215,6 +215,54 @@ const SUMMON_TERRAIN_BONUS_PCT: float = 0.25
 # Combat rewards (filled before combat_ended signal, cleared on next combat start)
 var last_combat_rewards: Dictionary = {}
 
+
+# ── Measure mode: the dice held still, for the spell baseline ───────────────
+#
+# tools/spell_measure.gd casts every spell in a scratch fight and records
+# everything it does, so a later change can prove the numbers did not move.
+# That only works if the same cast does the same thing every time, so while
+# `measure_mode` is on:
+#   - the ±15% damage variance is exactly 1.0            (variance)
+#   - every percentage chance roll succeeds              (roll_under)
+#   - every random pick takes the first option           (pick_index)
+#   - every save follows `forced_save`                   (SaveSystem.roll)
+# With it off (always, in the game) each helper is the plain roll it replaced.
+
+## True only while a measuring tool is casting. Never set by the game.
+var measure_mode: bool = false
+
+## How saves land in measure mode: -1 rolls normally, 0 makes every save fail,
+## 1 makes every save pass. Ignored when measure_mode is off.
+var forced_save: int = -1
+
+
+## A percentage chance roll: true `pct` percent of the time (0–100).
+## In measure mode it is true whenever the chance is above zero — "the 25%
+## proc happened" — so a 0% chance still never fires.
+func roll_under(pct: float) -> bool:
+	if measure_mode:
+		return pct > 0.0
+	return randf() * 100.0 < pct
+
+
+## A damage variance multiplier between 1 - spread and 1 + spread
+## (spread 0.15 gives the usual ±15%). Exactly 1.0 in measure mode.
+func variance(spread: float) -> float:
+	if measure_mode:
+		return 1.0
+	return randf_range(1.0 - spread, 1.0 + spread)
+
+
+## A random index into a list of `size` options (a random status from a set,
+## a random free tile, a random direction). Always 0, the first option, in
+## measure mode, so a recorded cast does not depend on what else rolled first.
+func pick_index(size: int) -> int:
+	if size <= 0:
+		return 0
+	if measure_mode:
+		return 0
+	return randi() % size
+
 ## The summoning affinity a spell draws on, fighting on `overworld_terrain`
 ## (a MapManager.Terrain / Ground id), or {} when it gets none.
 ##
@@ -2583,8 +2631,8 @@ func _calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String
 		base_damage += height_bonus
 
 	# Variance ±15%
-	var variance = randf_range(0.85, 1.15)
-	var damage = int(base_damage * variance)
+	var spread_roll = randf_range(0.85, 1.15)
+	var damage = int(base_damage * spread_roll)
 
 	# Check for crit (include weapon oil crit bonus if active)
 	var crit_chance = attacker.get_crit_chance()
@@ -2795,9 +2843,8 @@ func calculate_magic_damage(caster: Node, target: Node, base_spell_damage: int, 
 	# Example: Firebolt(15) + spellpower 10 → 15+5+10=30, not 15+10+10=35
 	var base_damage = base_spell_damage + (spellpower / 2) + skill_bonus
 
-	# Variance ±15%
-	var variance = randf_range(0.85, 1.15)
-	var damage = int(base_damage * variance)
+	# Variance ±15% (exactly 1.0 in measure mode)
+	var damage = int(base_damage * variance(0.15))
 
 	# Feed the Fire (Fire 3): +20% fire spell damage vs Burning targets
 	var caster_char_ff = caster.character_data if "character_data" in caster else {}
@@ -3028,7 +3075,7 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 	if damage > 0 and unit.has_status("Crystal_Diadem"):
 		var diadem_def = _status_effects.get("Crystal_Diadem", {})
 		var lose_chance: int = diadem_def.get("special", {}).get("chance_to_lose_on_damage_received", 50)
-		if randi() % 100 < lose_chance:
+		if roll_under(float(lose_chance)):
 			for i in range(unit.status_effects.size() - 1, -1, -1):
 				if unit.status_effects[i].get("status", "") == "Crystal_Diadem":
 					_end_status(unit, unit.status_effects[i], "consumed")
@@ -3148,7 +3195,7 @@ func _kill_unit(unit: Node) -> void:
 
 	# Risen Dead talisman perk: 15% chance the slain enemy rises as an allied undead
 	if killer != null and not killer.is_dead and _unit_has_talisman_perk(killer, "risen_dead"):
-		if randf() < 0.15 and combat_grid != null:
+		if roll_under(15.0) and combat_grid != null:
 			# Build a simplified undead enemy def from the dead unit's data
 			var risen_def: Dictionary = unit.character_data.duplicate(true)
 			risen_def["name"] = "Risen " + unit.unit_name
@@ -3233,8 +3280,8 @@ func _kill_unit(unit: Node) -> void:
 			continue
 		if _grid_distance(dead_pos, lod_caster.grid_position) > 4:
 			continue
-		if randf() < 0.40:
-			var undead_template = ["zombie", "skeleton"][randi() % 2]
+		if roll_under(40.0):
+			var undead_template = ["zombie", "skeleton"][pick_index(2)]
 			_spawn_summoned_unit(lod_caster, undead_template, dead_pos, 0)
 			combat_log.emit("The Lord of Death claims %s's soul!" % unit.unit_name)
 			break  # Only one resurrection per death event
@@ -4170,7 +4217,7 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	for target in targets:
 		# Talisman: Magic Mirror — 10% chance to reflect hostile spells back at caster
 		if is_offensive and target != caster and _unit_has_talisman_perk(target, "magic_mirror"):
-			if randf() < 0.10:
+			if roll_under(10.0):
 				# Reflect! Apply spell to caster instead
 				var reflect_result = _apply_spell_effects(caster, caster, spell, spellpower_bonus)
 				reflect_result["reflected"] = true
@@ -4526,9 +4573,8 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 			if target.get_resistance(element) < 0:
 				total_damage = int(total_damage * 1.25)
 
-		# Variance ±15%
-		var variance = randf_range(0.85, 1.15)
-		total_damage = int(total_damage * variance)
+		# Variance ±15% (exactly 1.0 in measure mode)
+		total_damage = int(total_damage * variance(0.15))
 
 		# Magic_Shield / Golden_Defense: 25% spell damage reduction
 		if StatusRules.has_flag(target, "spell_damage_reduction"):
@@ -4712,8 +4758,7 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 				var element = effect.get("element", "physical")
 				var base_value = effect.get("base_value", 10)
 				var total_damage = base_value + bonus
-				var variance = randf_range(0.85, 1.15)
-				total_damage = int(total_damage * variance)
+				total_damage = int(total_damage * variance(0.15))
 				apply_damage(target, total_damage, element, caster)
 				effect_result = {"type": "damage", "amount": total_damage, "element": element}
 
@@ -4738,7 +4783,7 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 				var chance: float = effective_status_chance(
 					caster.character_data if "character_data" in caster else {},
 					float(effect.get("chance", 100)))
-				if randf() * 100 <= chance:
+				if roll_under(chance):
 					_apply_status_effect(target, status, duration, effect.get("value", 0), caster)
 					effect_result = {"type": "status", "status": status, "applied": true}
 				else:
@@ -4965,6 +5010,11 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	var caster_char = caster.character_data if "character_data" in caster else {}
 	var element = spell.get("damage_type", "")
 	var schools = spell.get("schools", [])
+	# A decoy's or a smoke cloud's result has no effects_applied list. Reading
+	# it was a script error that ended this function right here, so returning
+	# here is the same behaviour without the error.
+	if not result.has("effects_applied"):
+		return
 	var has_damage = result.effects_applied.any(func(e): return e.get("type") == "damage")
 	var has_debuff = result.effects_applied.any(func(e): return e.get("type") == "status")
 	# Elements here are damage TYPES (damage_types.json): there is no "air",
@@ -4983,7 +5033,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	# Measured Radiance: white damage spells have 25% chance to blind for 1 turn
 	if PerkSystem.has_perk(caster_char, "measured_radiance") and has_damage:
 		var is_white = element == "white" or schools.any(func(s): return s.to_lower() == "white")
-		if is_white and randf() < 0.25:
+		if is_white and roll_under(25.0):
 			_apply_on_hit_status(target, "Blinded", 1, 0, caster)
 
 	# Mental Aftershock: space damage spells apply -10% Focus and -3 Initiative for 2 turns
@@ -5027,7 +5077,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	if PerkSystem.has_perk(caster_char, "tremor") and has_damage:
 		var is_earth_tr = schools.any(func(s): return s.to_lower() == "earth")
 		var is_aoe_tr = spell.get("targeting", "").begins_with("aoe")
-		if is_earth_tr and is_aoe_tr and randf() < 0.25:
+		if is_earth_tr and is_aoe_tr and roll_under(25.0):
 			_apply_on_hit_status(target, "Knocked_Down", 1, 0, caster)
 
 	# Ashes Remember Heat (Fire 5): killing a burning enemy leaves burning terrain for 3 turns
@@ -5041,7 +5091,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	var has_push = result.effects_applied.any(func(e): return e.get("status", "") in ["Pushed", "Knocked_Back", "Pulled"])
 	if PerkSystem.has_perk(caster_char, "scattering_gust") and has_push:
 		var is_air_sg = schools.any(func(s): return s.to_lower() == "air")
-		if is_air_sg and randf() < 0.25:
+		if is_air_sg and roll_under(25.0):
 			_apply_on_hit_status(target, "Knocked_Down", 1, 0, caster)
 
 	# Riptide (Water 3): push/pull spells gain +1 tile displacement (applied to stat mod) + save vs knockdown
@@ -5050,7 +5100,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 		var is_water_r = schools.any(func(s): return s.to_lower() == "water")
 		if is_water_r:
 			# Chance for knockdown in addition to the push
-			if randf() < 0.40:
+			if roll_under(40.0):
 				_apply_on_hit_status(target, "Knocked_Down", 1, 0, caster)
 
 	# Mystic Healer (White 3 + Enchantment 2): single-target healing also applies a random minor buff (2 turns)
@@ -5059,12 +5109,12 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 		var is_white_mh = schools.any(func(s): return s.to_lower() == "white")
 		if is_white_mh:
 			var buffs = ["Strengthened", "Hastened", "Shielded", "Inspired"]
-			_apply_status_effect(target, buffs[randi() % buffs.size()], 2, 0, caster)
+			_apply_status_effect(target, buffs[pick_index(buffs.size())], 2, 0, caster)
 
 	# Crystalline Edge (Earth 2): Earth damage spells have 20% chance to apply Brittle (-15% Armor, 2 turns)
 	if PerkSystem.has_perk(caster_char, "crystalline_edge") and has_damage:
 		var is_earth = schools.any(func(s): return s.to_lower() == "earth")
-		if is_earth and randf() < 0.20:
+		if is_earth and roll_under(20.0):
 			var brittle_amt = int(target.get_armor() * 0.15)
 			if brittle_amt > 0:
 				_apply_on_hit_stat_modifier(target, "armor", -brittle_amt, 2)
@@ -5088,12 +5138,12 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	if PerkSystem.has_perk(caster_char, "chain_spark") and has_damage:
 		# Lightning damage only: an Air spell dealing physical damage is not lightning.
 		var is_lightning = element == "lightning"
-		if is_lightning and randf() < 0.30:
+		if is_lightning and roll_under(30.0):
 			var chain_targets = _get_enemies_in_range(target, 2)
 			chain_targets.erase(target)
 			chain_targets.erase(caster)
 			if not chain_targets.is_empty():
-				var chain_target = chain_targets[randi() % chain_targets.size()]
+				var chain_target = chain_targets[pick_index(chain_targets.size())]
 				var chain_dmg = int(result.get("damage", 0) * 0.50)
 				chain_dmg = maxi(1, chain_dmg)
 				apply_damage(chain_target, chain_dmg, "lightning")
@@ -5148,7 +5198,8 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 					black_debuff_count += 1
 			if black_debuff_count >= 2 and not target.has_status("Feared"):
 				# Focus save vs DC 12 (simplified as 40% resist chance)
-				if randf() > 0.40:
+				# The 40% is the resist, so the fear lands when that roll fails.
+				if not roll_under(40.0):
 					_apply_on_hit_status(target, "Feared", 2, 0, caster)
 
 	# Amplified Misfortune: black debuff spells also spread status effects to 1 adjacent enemy
@@ -5158,7 +5209,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 			var nearby = _get_enemies_in_range(target, 1)
 			nearby.erase(caster)
 			if not nearby.is_empty():
-				var splash = nearby[randi() % nearby.size()]
+				var splash = nearby[pick_index(nearby.size())]
 				for applied in result.effects_applied:
 					if applied.get("type") == "status":
 						var sname = applied.get("status", "")
@@ -5307,7 +5358,7 @@ func _check_talisman_status_immunity(unit: Node, status: String) -> bool:
 	for perk_id in perks:
 		if perk_id in resist_map:
 			if status_lower in resist_map[perk_id]:
-				if randf() < 0.5:
+				if roll_under(50.0):
 					return true
 
 	return false
@@ -5688,7 +5739,7 @@ func _run_status_trigger(unit: Node, entry: Dictionary, index: int, info: Dictio
 	for cond in trigger.get("if", []):
 		if not EffectResolver._condition_met(cond, ctx, unit):
 			return out
-	if trigger.has("chance") and not randf() * 100.0 < float(trigger["chance"]):
+	if trigger.has("chance") and not roll_under(float(trigger["chance"])):
 		return out
 	out.fired = true
 	var rest: Array = []
@@ -9177,7 +9228,7 @@ func _apply_save_gated(caster: Node, target: Node, spell: Dictionary,
 			"applied": true})
 	var pool: Array = branch.get("random_one_of", [])
 	if not pool.is_empty():
-		var chosen: String = pool[randi() % pool.size()]
+		var chosen: String = pool[pick_index(pool.size())]
 		_apply_status_effect(target, chosen, duration, 0, caster)
 		result.effects_applied.append({"type": "status", "status": chosen,
 			"applied": true})

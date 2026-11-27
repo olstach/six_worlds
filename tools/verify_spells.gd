@@ -15,7 +15,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 66
+const EXPECTED_CHECKS: int = 67
 
 
 func _ready() -> void:
@@ -103,6 +103,10 @@ func _ready() -> void:
 	_check_a_tornado_will_not_stay_put()
 	_check_a_zone_expires()
 	_check_zones_reuse_the_aura_payloads()
+
+	# Last, on purpose: it seeds the RNG before every cast, which would change
+	# the rolls every check after it sees.
+	_check_spell_numbers_match_baseline()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -1766,4 +1770,60 @@ func _check_zones_reuse_the_aura_payloads() -> void:
 	for aura_id in AuraSystem.definitions():
 		for msg in EffectVocab.validate_aura(AuraSystem.get_definition(aura_id), "aura %s" % aura_id):
 			_fail(msg)
+	_done()
+
+
+# ── Stage 3a, Task 1: the spell baseline ─────────────────────────────────────
+
+const SpellMeasure = preload("res://tools/spell_measure.gd")
+const SPELL_BASELINE_PATH: String = "res://tools/fixtures/spell_baseline.json"
+
+
+## Every spell does exactly what it did before stage 3a moved the spells onto
+## the effect language (tools/fixtures/spell_baseline.json, captured by
+## tools/capture_spell_baseline.gd). Each entry is cast again the real way —
+## cast_spell, _use_scroll or the overworld resolver — by the same reference
+## caster in measure mode, and the trace must match to the last point. A spell
+## in spells.json with no entry, or an entry for a spell that is gone, fails
+## too: the baseline has to cover everything or it proves nothing.
+func _check_spell_numbers_match_baseline() -> void:
+	var f := FileAccess.open(SPELL_BASELINE_PATH, FileAccess.READ)
+	if f == null:
+		_fail("cannot open %s — run tools/capture_spell_baseline.tscn (once, "
+			% SPELL_BASELINE_PATH + "before any spell changes)")
+		_done()
+		return
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	var entries: Dictionary = parsed.get("entries", {}) if parsed is Dictionary else {}
+	if entries.is_empty():
+		_fail("%s has no entries" % SPELL_BASELINE_PATH)
+
+	# Coverage: every spell in the database, and nothing that is not.
+	var covered: Dictionary = {}
+	for key in entries:
+		var spell: String = str(entries[key].get("spell", ""))
+		var bare: String = spell.trim_prefix(SpellMeasure.SCROLL_PREFIX) \
+			.trim_prefix(SpellMeasure.OVERWORLD_PREFIX)
+		if CombatManager.get_spell(bare).is_empty():
+			_fail("baseline entry %s names %s, which is gone from spells.json" % [key, bare])
+		if spell == bare:
+			covered[spell] = true
+	for id in CombatManager.get_all_spell_ids():
+		if not covered.has(id):
+			_fail("spell %s is not in the baseline (added after it was captured?)" % id)
+
+	# The numbers.
+	var keys: Array = entries.keys()
+	keys.sort()
+	var shown: int = 0
+	for key in keys:
+		var entry: Dictionary = entries[key]
+		var got: Dictionary = SpellMeasure.measure(self, grid, str(entry.get("spell", "")),
+			int(entry.get("branch", 0)), str(entry.get("aim", "")))
+		for diff in SpellMeasure.compare(entry.get("trace", {}), got):
+			shown += 1
+			if shown <= 25:
+				_fail("%s: %s" % [key, diff])
+	if shown > 25:
+		_fail("... and %d more spell differences" % (shown - 25))
 	_done()

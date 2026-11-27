@@ -66,7 +66,7 @@ static func distance_for(spec: Dictionary, source: Node) -> int:
 		tiles += int(source.get_spellpower() * per_sp)
 	var variance: int = int(spec.get("variance", 0))
 	if variance > 0:
-		tiles += randi() % (variance + 1)
+		tiles += CombatManager.pick_index(variance + 1)
 	return tiles
 
 
@@ -77,7 +77,7 @@ static func direction_for(spec: Dictionary, source: Node, unit: Node) -> Vector2
 			var dirs: Array[Vector2i] = [
 				Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 				Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
-			return dirs[randi() % dirs.size()]
+			return dirs[CombatManager.pick_index(dirs.size())]
 		"toward":
 			return AoEResolver._dir4(unit.grid_position, source.grid_position)
 		_:
@@ -139,7 +139,7 @@ static func destination(mode: String, unit: Node, source: Node, spec: Dictionary
 			var free: Array[Vector2i] = _free_ring(neighbour.grid_position, 1, grid, unit)
 			if free.is_empty():
 				return fail.call("they are hemmed in on every side")
-			return {"ok": true, "tile": free[randi() % free.size()], "swap_with": null,
+			return {"ok": true, "tile": free[CombatManager.pick_index(free.size())], "swap_with": null,
 				"reason": ""}
 
 		"scatter":
@@ -148,7 +148,7 @@ static func destination(mode: String, unit: Node, source: Node, spec: Dictionary
 				unit.grid_position, reach, grid, unit)
 			if options.is_empty():
 				return fail.call("nowhere to land")
-			return {"ok": true, "tile": options[randi() % options.size()],
+			return {"ok": true, "tile": options[CombatManager.pick_index(options.size())],
 				"swap_with": null, "reason": ""}
 
 	return fail.call("'%s' is not a placed mode" % mode)

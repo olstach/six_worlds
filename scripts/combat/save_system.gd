@@ -109,7 +109,13 @@ static func roll(defender: Node, save_type: String, dc: int) -> Dictionary:
 	if not is_valid_save_type(save_type):
 		push_error("SaveSystem: '%s' is not an attribute, so it cannot be saved with"
 			% save_type)
-	var die: int = randi() % 20 + 1
+	# A measuring tool may hold the die still (CombatManager.forced_save):
+	# a natural 1 always fails and a natural 20 always passes.
+	var die: int
+	if CombatManager.measure_mode and CombatManager.forced_save >= 0:
+		die = 20 if CombatManager.forced_save == 1 else 1
+	else:
+		die = randi() % 20 + 1
 	var total: int = die + _attribute_of(defender, _norm(save_type)) + _bonus_for(defender, _norm(save_type))
 	var success: bool = die == 20 or (die != 1 and total >= dc)
 	return {

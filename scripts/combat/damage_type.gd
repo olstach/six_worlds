@@ -143,7 +143,7 @@ static func concrete(name: String) -> String:
 	var choices: Array = get_type(name).get("choices", [])
 	if choices.is_empty():
 		return name
-	return str(choices[randi() % choices.size()])
+	return str(choices[CombatManager.pick_index(choices.size())])
 
 
 ## Does resistance apply to this type at all?
