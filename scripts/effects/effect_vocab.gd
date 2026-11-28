@@ -920,6 +920,13 @@ static func validate_spell(spell: Dictionary, where: String) -> Array[String]:
 					errs.append("%s: an effect must be an object" % label)
 				else:
 					errs.append_array(validate(effects[i], label, false, ctx))
+					# The cast adds the spellpower bonus to a spell's damage
+					# (SpellPipeline.damage), so its amount is the bare base.
+					var amount = effects[i].get("amount", null)
+					if effects[i].get("op") == "damage" and typeof(amount) == TYPE_DICTIONARY \
+							and amount.has("per_spellpower"):
+						errs.append("%s: a spell's damage amount is the bare base; the cast " % label
+							+ "adds the spellpower bonus itself, so per_spellpower would count it twice")
 	return errs
 
 

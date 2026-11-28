@@ -21,8 +21,11 @@ extends RefCounted
 ## spell baseline (tools/fixtures/spell_baseline.json) records it.
 
 
-## Deal a spell's damage to `target`. `amount` is the spell's base damage,
-## before the spellpower bonus (ctx.power) is added; `type` is a damage type
+## Deal a spell's damage to `target`. `amount` is the spell's BARE BASE damage:
+## the spellpower bonus (ctx.power) is added here, as it always was, so a
+## spell's `damage` effect must not carry `per_spellpower` in its amount (the
+## validator refuses it, EffectVocab.validate_spell) or spellpower would count
+## twice. `type` is a damage type
 ## name ("fire", or a compound like "fire_black") or a split
 ## {"fire": 0.5, "black": 0.5}. Returns the damage handed to apply_damage
 ## (before the target's resistance), which is what the old code logged.
@@ -218,15 +221,31 @@ static func placed_effects(spell: Dictionary) -> Array:
 	return out
 
 
-## A spell's effects in the shared language that land on each target: every
-## effect with an `op` that is not placed at a tile.
+## A spell's effects in the shared language that land on each target in turn:
+## those aimed at `to: "target"` (the default), not placed at a tile.
 static func target_effects(spell: Dictionary) -> Array:
 	var out: Array = []
 	for effect in spell.get("effects", []):
-		if typeof(effect) == TYPE_DICTIONARY and effect.has("op") \
-				and not str(effect["op"]) in EffectResolver.POSITION_OPS:
+		if _is_unplaced_op(effect) and str(effect.get("to", "target")) == "target":
 			out.append(effect)
 	return out
+
+
+## A spell's effects in the shared language that resolve ONCE per cast: those
+## whose `to` names its own recipients (enemies_in_area, caster, party ...),
+## not placed at a tile. Resolved per target, they would land once for every
+## target the cast has.
+static func cast_effects(spell: Dictionary) -> Array:
+	var out: Array = []
+	for effect in spell.get("effects", []):
+		if _is_unplaced_op(effect) and str(effect.get("to", "target")) != "target":
+			out.append(effect)
+	return out
+
+
+static func _is_unplaced_op(effect) -> bool:
+	return typeof(effect) == TYPE_DICTIONARY and effect.has("op") \
+		and not str(effect["op"]) in EffectResolver.POSITION_OPS
 
 
 ## The single type that stands for `type`: itself for a name, the part with

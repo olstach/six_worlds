@@ -1099,6 +1099,12 @@ def check_spell(spell, where):
                     errs.append(f"{label}: an effect must be an object")
                 else:
                     errs.extend(check_effect(e, label, False, ctx))
+                    # The cast adds the spellpower bonus to a spell's damage
+                    # (SpellPipeline.damage), so its amount is the bare base.
+                    amount = e.get("amount")
+                    if e.get("op") == "damage" and isinstance(amount, dict) and "per_spellpower" in amount:
+                        errs.append(f"{label}: a spell's damage amount is the bare base; the cast "
+                                    "adds the spellpower bonus itself, so per_spellpower would count it twice")
     return errs
 
 

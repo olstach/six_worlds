@@ -439,6 +439,14 @@ class EffectVocabTests(unittest.TestCase):
         bad = {"op": "kill", "save": {"stat": "constitution", "tier": "hard", "dc_stat": "wisdom"}}
         self.assertNotEqual(check_effect(bad, "t"), [])
 
+    def test_spell_damage_amount_is_bare_base(self):
+        dmg = {"op": "damage", "amount": {"base": 10, "per_spellpower": 0.5}, "type": "fire"}
+        self.assertNotEqual(check_spell(dict(SPELL_OK, effects=[dmg]), "s"), [])
+        # Outside a spell (a status, a zone) per_spellpower is fine.
+        self.assertEqual(check_effect(dmg, "t"), [])
+        # A plain number is the bare base.
+        self.assertEqual(check_spell(dict(SPELL_OK, effects=[{"op": "damage", "amount": 10, "type": "fire"}]), "s"), [])
+
     def test_vocab_lists_match_the_engine(self):
         # The vocabulary restates SaveSystem's tiers and attributes: keep them one.
         self.assertEqual(sorted(VOCAB_SAVE_TIERS), sorted(SAVE_TIERS))

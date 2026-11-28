@@ -745,8 +745,9 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 
 ## The save against `unit` for this container, rolling it the first time.
 ## A tier save's DC is built on the caster's `dc_stat` (Focus by default, as
-## spell saves are), plus the caster's status-chance bonus from Ritual
-## (CombatManager.status_save_dc_bonus), the same bonus a fixed-dc save adds.
+## spell saves are). The caster's Ritual (CombatManager.status_save_dc_bonus)
+## raises it when a status rides on the save (_tier_save_gates_status), the
+## same rule a spell's own save follows (SpellPipeline.save_gates_status).
 ##
 ## A save with a fixed `dc` (an aura's or zone's) uses that number plus the
 ## caster's status-chance bonus (CombatManager.status_save_dc_bonus), minus
@@ -768,10 +769,25 @@ static func _save_roll(save: Dictionary, ctx: EffectContext, unit: Node) -> Dict
 				unit.aura_save_passes[ctx.container_id] = passes + 1
 			ctx.save_result[key] = roll
 		else:
+			var ritual: int = CombatManager.status_save_dc_bonus(ctx.caster) \
+				if _tier_save_gates_status(ctx) else 0
 			var dc: int = SaveSystem.dc_for(ctx.caster, str(save.get("dc_stat", "focus")).to_lower(),
-				str(save.get("tier", "normal")), CombatManager.status_save_dc_bonus(ctx.caster))
+				str(save.get("tier", "normal")), ritual)
 			ctx.save_result[key] = SaveSystem.roll(unit, stat, dc)
 	return ctx.save_result[key]
+
+
+## True when one of the container's effects with its own `save` applies a
+## status on a failed save (on_save "fail", the default): then Ritual, which
+## makes statuses land more often, raises the DC.
+static func _tier_save_gates_status(ctx: EffectContext) -> bool:
+	for effect in ctx.effects:
+		if typeof(effect) == TYPE_DICTIONARY and effect.has("save") \
+				and str(effect.get("op", "")) == "status" \
+				and str(effect.get("action", "")) == "apply" \
+				and str(effect.get("on_save", "fail")) == "fail":
+			return true
+	return false
 
 
 ## How many times a `scale` applies ("per" in EffectVocab.SCALE_PER).

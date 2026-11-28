@@ -4240,22 +4240,36 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 
 	var results: Array[Dictionary] = []
 
+	# Who is standing before the spell lands, so its `on_kill` reward can be
+	# paid for each of them it brings down (_pay_kill_rewards), whichever of
+	# its effects does it.
+	var standing: Dictionary = _standing_targets(targets)
+
+	# ONE context for the whole cast: the cast's power (overcast, terrain and
+	# moon included), the tile it was aimed at, every target as its area, and
+	# one save cache, so a target is rolled for once per cast however many of
+	# the spell's effects read the save. `target` is moved from unit to unit
+	# below; between targets it is the unit aimed at.
+	var aimed: Node = null
+	for unit in targets:
+		if unit.grid_position == target_pos:
+			aimed = unit
+	if aimed == null and not targets.is_empty():
+		aimed = targets[0]
+	var cast_ctx := EffectContext.for_spell(caster, aimed, spell_id, spell, targets,
+		spellpower_bonus)
+	cast_ctx.power = spellpower_bonus
+	cast_ctx.target_pos = target_pos
+
 	# Effects in the shared effect language that are placed at a tile (summon,
 	# zone) happen once, at the tile the spell was aimed at, whoever stands
-	# there (SpellPipeline.placed_effects). Today's spells carry none; stage
-	# 3a Task 4 moves them over.
+	# there (SpellPipeline.placed_effects). Their entry names no target unit
+	# (`placed`), so nothing reading the results mistakes the caster for one.
+	# Today's spells carry none; stage 3a Task 4 moves them over.
 	var placed: Array = SpellPipeline.placed_effects(spell)
 	if not placed.is_empty():
-		var ground_ctx := EffectContext.for_spell(caster, null, spell_id, spell, targets,
-			spellpower_bonus)
-		ground_ctx.power = spellpower_bonus
-		ground_ctx.target_pos = target_pos
-		results.append({"target": caster, "effects_applied":
-			_resolver_log_entries(EffectResolver.resolve(placed, ground_ctx))})
-
-	# Who is standing before the spell lands, so its `on_kill` reward can be
-	# paid for each of them it brings down (_pay_kill_rewards).
-	var standing: Dictionary = _standing_targets(targets)
+		results.append({"target": null, "placed": true, "effects_applied":
+			_resolver_log_entries(EffectResolver.resolve(placed, cast_ctx))})
 	var is_offensive = _spell_is_offensive(spell)
 	for target in targets:
 		# Talisman: Magic Mirror — 10% chance to reflect hostile spells back at caster
@@ -4270,14 +4284,17 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 					target.show_combat_text("Reflected!", Color(0.6, 0.3, 1.0))
 				continue
 
-		# This target's context: the cast's power (overcast, terrain and moon
-		# included) and the tile it was aimed at.
-		var target_ctx := EffectContext.for_spell(caster, target, spell_id, spell, targets,
-			spellpower_bonus)
-		target_ctx.power = spellpower_bonus
-		target_ctx.target_pos = target_pos
-		var effect_result = _apply_spell_effects(caster, target, spell, spellpower_bonus, target_ctx)
+		# The cast's one context, aimed at this target for now.
+		var effect_result = _apply_spell_effects(caster, target, spell, spellpower_bonus, cast_ctx)
 		results.append(effect_result)
+
+	# Effects whose `to` picks its own recipients (enemies_in_area, caster,
+	# party ...) resolve once for the whole cast, not once per target.
+	var wide: Array = SpellPipeline.cast_effects(spell)
+	if not wide.is_empty():
+		cast_ctx.target = aimed
+		results.append({"target": null, "cast_wide": true, "effects_applied":
+			_resolver_log_entries(EffectResolver.resolve(wide, cast_ctx))})
 
 	_pay_kill_rewards(caster, spell, standing, results)
 
@@ -4596,6 +4613,8 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 	if ctx == null:
 		ctx = EffectContext.for_spell(caster, target, str(spell.get("id", "")), spell, [], bonus)
 		ctx.power = bonus      # even a negative one (for_spell reads -1 as "work it out")
+	else:
+		ctx.target = target    # the cast's one context, aimed at this target
 	var result = {
 		"target": target,
 		"effects_applied": []
@@ -4757,9 +4776,12 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 		_apply_spell_special(caster, target, spell, special, result)
 
 	# --- Effects in the shared effect language (stage 3a) ---
-	# Each runs through EffectResolver with this target's spell context, so a
-	# spell's damage, heal and save go through SpellPipeline. The ones placed
-	# at a tile (summon, zone) were resolved once by the cast, not here.
+	# The ones aimed at `to: target` run through EffectResolver with the
+	# spell context aimed at this target, so a spell's damage, heal and save
+	# go through SpellPipeline. The cast resolves the rest once: the ones
+	# placed at a tile (summon, zone) and the ones whose `to` picks its own
+	# recipients (SpellPipeline.cast_effects). A scroll or an arrow, which has
+	# no cast, resolves only these per-target ones (stage 3a Task 5).
 	var shared_effects: Array = SpellPipeline.target_effects(spell)
 	if not shared_effects.is_empty():
 		result.effects_applied.append_array(
@@ -9245,6 +9267,8 @@ func _apply_save_gated(caster: Node, target: Node, spell: Dictionary,
 	var roll: Dictionary
 	# An instant kill does not work on a boss (spec §7): the boss is not rolled
 	# for and takes the passed-save branch instead.
+	# The old block has no `immune` list, so this is the `kill` op's default
+	# (["boss"]); the new path reads the effect's own list (SpellPipeline).
 	if bool(spell.get("on_failed_save", {}).get("instant_kill", false)) \
 			and "boss" in EffectResolver.unit_tags(target):
 		combat_log.emit("%s cannot be undone outright." % target.unit_name)
@@ -9310,26 +9334,38 @@ func _standing_targets(targets: Array) -> Dictionary:
 ## is dead or bleeding out now. The reward is logged in that target's result.
 ## A target already down before the cast pays nothing, so finishing off a
 ## bleeding-out enemy is not paid twice.
+## A unit with no result of its own (felled by a placed or cast-wide effect)
+## gets a result entry for the reward.
 func _pay_kill_rewards(caster: Node, spell: Dictionary, standing: Dictionary,
 		results: Array) -> void:
 	var on_kill: Dictionary = spell.get("on_kill", {})
 	if on_kill.is_empty():
 		return
-	for result in results:
-		var target = result.get("target", null)
-		if target == null or not standing.has(target) or not is_instance_valid(target):
+	for unit in standing.keys():
+		if not is_instance_valid(unit) or unit.is_alive():
 			continue
-		if not target.is_alive():
-			standing.erase(target)
-			_grant_kill_reward(caster, target, on_kill, result)
+		standing.erase(unit)
+		var logged: Dictionary = {}
+		for result in results:
+			if result.get("target", null) == unit:
+				logged = result
+				break
+		if logged.is_empty():
+			logged = {"target": unit, "effects_applied": []}
+			results.append(logged)
+		_grant_kill_reward(caster, unit, on_kill, logged)
 
 
-## Today's result shape for the effect resolver's log: one effects_applied
-## entry per resolver entry, with the op as its `type`.
-func _resolver_log_entries(log: Array[Dictionary]) -> Array:
+## The effect resolver's log as effects_applied entries: one per resolver
+## entry, of type "effect" with the op, the recipient's name and the outcome.
+## Its own type, so listeners that read the old entry shapes ("damage" with an
+## `element`, "status" with a `status`) pass over it; stage 3a Task 4 settles
+## the log.
+func _resolver_log_entries(entries: Array[Dictionary]) -> Array:
 	var out: Array = []
-	for entry in log:
-		out.append({"type": str(entry.get("op", "")), "applied": entry.get("applied", false),
+	for entry in entries:
+		out.append({"type": "effect", "op": str(entry.get("op", "")),
+			"to": str(entry.get("to", "")), "applied": entry.get("applied", false),
 			"amount": entry.get("amount", 0.0), "reason": entry.get("reason", "")})
 	return out
 

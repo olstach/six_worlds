@@ -12,7 +12,7 @@ var failures: int = 0
 ## which would then find no failures and report OK having verified nothing.
 ## Each check calls _done() as its last line; _ready() compares the count.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 123
+const EXPECTED_CHECKS: int = 125
 
 var grid: CombatGrid
 
@@ -167,6 +167,8 @@ func _ready() -> void:
 	_check_target_pos_set_for_ground()
 	_check_side_condition()
 	_check_target_has_status_condition()
+	_check_one_context_per_cast()
+	_check_kill_in_a_status_spares_bosses()
 
 	# Stage 2b, Task 9: group targets, affinity and pressure as values.
 	_check_group_skill_hold()
@@ -3899,6 +3901,11 @@ func _check_ritual_dc_on_tier_saves() -> void:
 		"duration": 2, "save": {"stat": "constitution", "tier": "normal"}}], {})
 	if own != plain + bonus:
 		_fail("an effect's tier save with Ritual 5: DC %d, wanted %d" % [own, plain + bonus])
+	# Only damage rides on it: no status lands, so Ritual stays out (ruling M6).
+	var own_hurt: int = _dc_of(caster, foe, [{"op": "damage", "amount": 1, "type": "fire",
+		"save": {"stat": "constitution", "tier": "normal"}}], {})
+	if own_hurt != plain:
+		_fail("an effect's tier save guarding only damage: DC %d, wanted %d (no Ritual)" % [own_hurt, plain])
 	var spell_save := {"stat": "constitution", "tier": "normal"}
 	var gated: int = _dc_of(caster, foe, [{"op": "status", "action": "apply", "status": "Slowed",
 		"duration": 2, "on_save": "fail"}], spell_save)
@@ -3932,6 +3939,16 @@ func _check_spell_save_dc_stat() -> void:
 	if EffectVocab.validate_spell({"name": "x", "schools": ["Air"], "level": 1,
 			"save": {"stat": "focus", "dc_stat": "wisdom"}}, "s").is_empty():
 		_fail("a spell save with dc_stat wisdom is accepted")
+	# A spell's damage amount is the bare base: the cast adds the spellpower
+	# bonus (SpellPipeline.damage), so per_spellpower would count it twice.
+	if EffectVocab.validate_spell({"name": "x", "schools": ["Air"], "level": 1, "effects": [
+			{"op": "damage", "amount": {"base": 10, "per_spellpower": 0.5}, "type": "lightning"}]},
+			"s").is_empty():
+		_fail("a spell damage amount with per_spellpower is accepted")
+	var bare: Array[String] = EffectVocab.validate_spell({"name": "x", "schools": ["Air"], "level": 1,
+		"effects": [{"op": "damage", "amount": 10, "type": "lightning"}]}, "s")
+	if not bare.is_empty():
+		_fail("a spell damage with a bare base amount is refused: %s" % [bare])
 	_cleanup([caster, foe])
 	_done()
 
@@ -3968,9 +3985,9 @@ func _check_kill_gives_reward_and_finishes_bleeding_out() -> void:
 	var downed := _make_unit(Vector2i(8, 8), CombatManager.Team.ENEMY)
 	downed.is_bleeding_out = true
 	downed.current_hp = 0
-	var log := EffectResolver.resolve([{"op": "kill"}], _ctx(caster, downed))
-	if not downed.is_dead or not log[0].applied:
-		_fail("kill on a bleeding-out unit: dead %s, log %s" % [downed.is_dead, log])
+	var entries := EffectResolver.resolve([{"op": "kill"}], _ctx(caster, downed))
+	if not downed.is_dead or not entries[0].applied:
+		_fail("kill on a bleeding-out unit: dead %s, log %s" % [downed.is_dead, entries])
 
 	# Through a real cast: a temporary spell in the shared language.
 	var victim := _make_unit(Vector2i(3, 2), CombatManager.Team.ENEMY)
@@ -4059,6 +4076,11 @@ func _check_target_pos_set_for_ground() -> void:
 	CombatManager.current_unit_index = 0
 	var aim := Vector2i(4, 3)
 	var cast: Dictionary = CombatManager.cast_spell(caster, "__verify_cloud", aim)
+	# The placed effect's entry names no unit, so no listener takes the
+	# caster for a target.
+	for r in cast.get("results", []):
+		if r.get("target", null) != null or not r.get("placed", false):
+			_fail("a placed effect's result should be {target: null, placed: true}: %s" % [r])
 	CombatManager._spell_database.erase("__verify_cloud")
 	CombatManager.turn_order.clear()
 	var found := false
@@ -4118,4 +4140,81 @@ func _check_target_has_status_condition() -> void:
 			"if": [{"target_has_status": "Not_A_Status"}]}, "t").is_empty():
 		_fail("target_has_status with an unknown status is accepted")
 	_cleanup([caster, foe])
+	_done()
+
+
+## Through a real cast_spell, a three-target area spell with a save uses ONE
+## context: each target is rolled for once, a `to: enemies_in_area` damage
+## lands once on each unit (not once per target per target), and a
+## `to: caster` heal lands once.
+func _check_one_context_per_cast() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	caster.character_data["skills"]["earth_magic"] = 1
+	CharacterSystem.update_derived_stats(caster.character_data)
+	caster.current_hp = 50
+	var foes: Array = [_make_unit(Vector2i(5, 2), CombatManager.Team.ENEMY),
+		_make_unit(Vector2i(6, 2), CombatManager.Team.ENEMY),
+		_make_unit(Vector2i(5, 3), CombatManager.Team.ENEMY)]
+	CombatManager._spell_database["__verify_quake"] = {"name": "Quake",
+		"schools": ["Earth"], "level": 1, "mana_cost": 0,
+		"target": {"type": "single", "eligible": "enemy", "range": 5},
+		"aoe": {"type": "circle", "size": 2, "origin": "target"},
+		"save": {"stat": "constitution", "tier": "normal"},
+		"effects": [
+			{"op": "status", "action": "apply", "status": "Slowed", "duration": 2, "on_save": "fail"},
+			{"op": "damage", "amount": 1, "type": "ice", "to": "enemies_in_area", "on_save": "pass"},
+			{"op": "damage", "amount": 10, "type": "fire", "to": "enemies_in_area"},
+			{"op": "heal", "amount": 5, "to": "caster"}]}
+	caster.actions_remaining = 2
+	CombatManager.turn_order = [caster]
+	CombatManager.current_unit_index = 0
+	var fire_hits: Dictionary = {}
+	var heals: Array = [0]
+	var on_hit := func(u: Node, _amount: int, type: String) -> void:
+		if type == "fire":
+			fire_hits[u] = int(fire_hits.get(u, 0)) + 1
+	var on_heal := func(u: Node, _amount: int) -> void:
+		if u == caster:
+			heals[0] += 1
+	CombatManager.unit_damaged.connect(on_hit)
+	CombatManager.unit_healed.connect(on_heal)
+	_measure_on(-1)      # real dice, every roll noted
+	var cast: Dictionary = CombatManager.cast_spell(caster, "__verify_quake", Vector2i(5, 2))
+	var rolled: int = _save_rolls()
+	_measure_off()
+	CombatManager.unit_damaged.disconnect(on_hit)
+	CombatManager.unit_healed.disconnect(on_heal)
+	CombatManager._spell_database.erase("__verify_quake")
+	CombatManager.turn_order.clear()
+	if not cast.get("success", false) or cast.get("targets", []).size() != 3:
+		_fail("the quake cast: success %s, %d targets (wanted 3)"
+			% [cast.get("success", false), cast.get("targets", []).size()])
+	if rolled != 3:
+		_fail("three targets, two effects reading the save: %d save rolls, wanted 3" % rolled)
+	for u in foes:
+		if int(fire_hits.get(u, 0)) != 1:
+			_fail("enemies_in_area fire hit %s %d times, wanted once" % [u.unit_name, int(fire_hits.get(u, 0))])
+		u.status_effects.clear()
+	if heals[0] != 1:
+		_fail("the to: caster heal landed %d times, wanted once" % heals[0])
+	_cleanup([caster] + foes)
+	_done()
+
+
+## The boss rule holds for a `kill` from any container: Doom's way of
+## killing is a status that kills when it runs out (an `expire` trigger).
+func _check_kill_in_a_status_spares_bosses() -> void:
+	var doomed := _with_test_status({"polarity": "negative", "triggers": [
+		{"on": "expire", "effects": [{"op": "kill"}]}]})
+	var boss := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
+	var mook := _make_unit(Vector2i(6, 5), CombatManager.Team.ENEMY)
+	_make_boss(boss)
+	for u in [boss, mook]:
+		CombatManager._apply_status_effect(u, doomed, 1)
+		CombatManager._process_status_effects(u)
+	if not boss.is_alive():
+		_fail("a status's expiry kill felled a boss")
+	if mook.is_alive():
+		_fail("a status's expiry kill left a non-boss standing (the check proves nothing)")
+	_cleanup([boss, mook])
 	_done()
