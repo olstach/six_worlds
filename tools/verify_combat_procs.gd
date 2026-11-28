@@ -234,29 +234,50 @@ func _check_ritual_raises_status_save_dc() -> void:
 		_fail("Ritual moved an active skill's status DC by %d, expected %d"
 			% [skill_gap, expected])
 
-	# Spells: only when the save gates a status.
-	var spell: Dictionary = {"dc_stat": "focus"}
-	var gated_gap: int = int(CombatManager._spell_save(ritualist, target, spell, "focus", true).dc) \
-		- int(CombatManager._spell_save(plain, target, spell, "focus", true).dc)
+	# Spells: only when the save gates a status. (Stage 3a Task 4 setup
+	# change: asked through the spell's own save, SpellPipeline.save_roll, as
+	# a cast does, rather than the old _spell_save / _save_gates_status pair.)
+	var silence: Array = [{"op": "status", "action": "apply", "status": "Silenced", "on_save": "fail"}]
+	var execute: Array = [{"op": "kill", "on_save": "fail"}]
+	var gated_gap: int = _spell_save_dc(ritualist, target, silence) \
+		- _spell_save_dc(plain, target, silence)
 	if gated_gap != expected:
 		_fail("Ritual moved a status-gating spell save by %d, expected %d"
 			% [gated_gap, expected])
-	var plain_gap: int = int(CombatManager._spell_save(ritualist, target, spell, "focus").dc) \
-		- int(CombatManager._spell_save(plain, target, spell, "focus").dc)
+	var plain_gap: int = _spell_save_dc(ritualist, target, execute) \
+		- _spell_save_dc(plain, target, execute)
 	if plain_gap != 0:
 		_fail("Ritual moved a save with no status riding on it by %d" % plain_gap)
 
 	# And the decision of which spells count.
-	if not CombatManager._save_gates_status({"on_failed_save": {"statuses": ["Silenced"]}}):
+	var draw: Array = [{"op": "pick_one", "on_save": "fail",
+		"of": [{"op": "status", "action": "apply", "status": "Feared"}]}]
+	if not _save_gates(silence):
 		_fail("a save that silences on failure is not treated as gating a status")
-	if not CombatManager._save_gates_status({"on_failed_save": {"random_one_of": ["Feared"]}}):
+	if not _save_gates(draw):
 		_fail("a save that draws a random status is not treated as gating one")
-	if CombatManager._save_gates_status({"on_failed_save": {"instant_kill": true}}):
+	if _save_gates(execute):
 		_fail("an instant-kill save counts as a status — Ritual would make executions easier")
 
 	for u in [ritualist, plain, target]:
 		u.free()
 	_done()
+
+
+## The DC of a spell save {stat focus, tier normal} with `effects`, cast by
+## `caster` at `target`, the way a cast rolls it (SpellPipeline.save_roll).
+func _spell_save_dc(caster: Node, target: Node, effects: Array) -> int:
+	var spell: Dictionary = {"id": "verify_ritual_save", "schools": [],
+		"save": {"stat": "focus", "tier": "normal"}, "effects": effects}
+	var ctx: EffectContext = CombatManager.spell_effects_context(caster, spell, 0)
+	return int(SpellPipeline.save_roll(ctx, target).dc)
+
+
+## Whether a spell with `effects` lets Ritual raise its save's DC.
+func _save_gates(effects: Array) -> bool:
+	var spell: Dictionary = {"id": "verify_ritual_save", "schools": [],
+		"save": {"stat": "focus", "tier": "normal"}, "effects": effects}
+	return SpellPipeline.save_gates_status(CombatManager.spell_effects_context(null, spell, 0))
 
 
 ## Comedy's other half. loot_chance_pct was written by Comedy and by the
@@ -633,7 +654,8 @@ func _check_on_hit_procs_spare_the_fallen() -> void:
 func _check_spell_riders_and_imbued_arrows_spare_the_fallen() -> void:
 	var caster := _team_unit(0)
 	caster.character_data["perks"].append({"id": "touch_of_gloom"})
-	var black_spell := {"schools": ["Black"], "damage_type": "black"}
+	var black_spell := {"schools": ["Black"],
+		"effects": [{"op": "damage", "amount": 1, "type": "black"}]}
 	var cast_result := {"effects_applied": [{"type": "status", "status": "Weakened"}]}
 
 	var fallen := _team_unit(1)

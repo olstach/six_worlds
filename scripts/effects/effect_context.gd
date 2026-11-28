@@ -55,10 +55,6 @@ var save_result: Dictionary = {}
 ## for every effect with an `on_save` (spec §4.3). Empty when the container is
 ## not a spell or the spell has no save.
 var save_spec: Dictionary = {}
-## Whether the caster's Ritual raises that save's DC: -1 means "work it out
-## from the effects" (a fail-branch status applies), 0 no, 1 yes. The old
-## spell block reader sets it, as it always decided this itself.
-var save_ritual: int = -1
 
 ## The spells.json entry, when the container is a spell (else empty). The
 ## spell pipeline reads its `save_dc_modifier`, `on_kill` and damage formula.

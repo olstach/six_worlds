@@ -671,12 +671,12 @@ func _on_tile_hovered(grid_pos: Vector2i) -> void:
 	if current_action_mode == ActionMode.CAST_SPELL and not selected_spell.is_empty():
 		var targeting = selected_spell.get("targeting", "single")
 		if targeting == "aoe":
-			var aoe_def = selected_spell.get("aoe", {"type": "circle", "size": 2})
+			var aoe_def = selected_spell.get("area", {"shape": "circle", "size": 2})
 			var caster = CombatManager.get_current_unit()
 			if caster:
 				# cone_forward ignores the hover tile — direction locked to facing
 				var aim_pos := grid_pos
-				if aoe_def.get("type", "") == "cone_forward":
+				if AoEResolver.shape_of(aoe_def) == "cone_forward":
 					aim_pos = caster.grid_position + caster.facing
 				combat_grid.show_aoe_shape_preview(aoe_def, caster.grid_position, aim_pos)
 			else:
@@ -689,7 +689,7 @@ func _on_tile_hovered(grid_pos: Vector2i) -> void:
 			var spell_id = selected_item.get("spell_id", "")
 			var spell = CombatManager.get_spell(spell_id)
 			if not spell.is_empty() and spell.get("targeting", "") == "aoe":
-				var aoe_def = spell.get("aoe", {"type": "circle", "size": 2})
+				var aoe_def = spell.get("area", {"shape": "circle", "size": 2})
 				var caster = CombatManager.get_current_unit()
 				if caster:
 					combat_grid.show_aoe_shape_preview(aoe_def, caster.grid_position, grid_pos)
@@ -1036,7 +1036,7 @@ func _build_spell_tooltip(spell: Dictionary) -> String:
 
 	# Stats line
 	var stats_parts: Array[String] = []
-	stats_parts.append("%d MP" % spell.get("mana_cost", 0))
+	stats_parts.append("%d MP" % SpellInfo.mana_cost(spell))
 	stats_parts.append("Range %d" % spell.get("range", 1))
 	lines.append(" | ".join(stats_parts))
 
@@ -1053,7 +1053,7 @@ func _build_spell_tooltip(spell: Dictionary) -> String:
 		"single_corpse":
 			target_text = "Downed Ally"
 		"aoe":
-			var aoe_def = spell.get("aoe", {"type": "circle", "size": 2})
+			var aoe_def = spell.get("area", {"shape": "circle", "size": 2})
 			target_text = AoEResolver.describe(aoe_def)
 		"all_enemies":
 			target_text = "All Enemies"
@@ -1112,7 +1112,7 @@ func _build_spell_tooltip(spell: Dictionary) -> String:
 				lines.append("Remove %d negative effect(s)" % count)
 
 	# Summon info
-	var summon_id = spell.get("summon", "")
+	var summon_id: String = SpellInfo.summon_of(spell)
 	if summon_id != "":
 		lines.append("Summons: " + summon_id.replace("_", " "))
 
@@ -1150,8 +1150,8 @@ func _on_spell_selected(spell: Dictionary) -> void:
 	# Get valid targets and full range area
 	var valid_targets = CombatManager.get_spell_targets(unit, spell.id)
 	var range_area: Array[Vector2i]
-	var aoe_sel: Dictionary = spell_data.get("aoe", {})
-	if spell_data.get("targeting") == "aoe" and aoe_sel.get("type", "") == "cone_forward":
+	var aoe_sel: Dictionary = spell_data.get("area", {})
+	if spell_data.get("targeting") == "aoe" and AoEResolver.shape_of(aoe_sel) == "cone_forward":
 		# cone_forward is locked to the caster's facing — highlight the actual cone
 		# silhouette instead of a spell-range circle.
 		range_area = AoEResolver.get_tiles(aoe_sel, unit.grid_position,
@@ -1166,14 +1166,14 @@ func _on_spell_selected(spell: Dictionary) -> void:
 	# Log with range info
 	var range_text = "Range: %d" % spell_range
 	if spell_data.get("targeting") == "aoe":
-		var aoe_def = spell_data.get("aoe", {"type": "circle", "size": 2})
+		var aoe_def = spell_data.get("area", {"shape": "circle", "size": 2})
 		range_text += ", %s" % AoEResolver.describe(aoe_def)
 
 	if valid_targets.is_empty():
 		_log_message("No valid targets in range for %s (%s)" % [spell.name, range_text])
 	elif spell_data.get("targeting") == "ground":
-		if spell_data.has("summon"):
-			var summon_name = spell_data.get("summon", "unknown").replace("_", " ")
+		if SpellInfo.summon_of(spell_data) != "":
+			var summon_name = SpellInfo.summon_of(spell_data).replace("_", " ")
 			_log_message("Select tile to summon %s (%s)..." % [summon_name, range_text])
 		else:
 			_log_message("Select tile for %s (%s)..." % [spell.name, range_text])
@@ -3693,7 +3693,7 @@ func _ai_spell_kind(spell: Dictionary) -> String:
 	var targeting: String = str(spell.get("targeting", "single"))
 	var eligible: String = str(spell.get("target", {}).get("eligible", "enemy"))
 	# "heal" is a number of HP (or "full"); the tag covers heals by formula
-	var heal_value = spell.get("heal")
+	var heal_value = SpellInfo.heal_of(spell)
 	var heals: bool = (heal_value != null and not str(heal_value) in ["", "0", "false"]) \
 			or "heal" in spell.get("tags", [])
 	var helps: bool = targeting in ["self", "single_ally"] \
@@ -3705,7 +3705,7 @@ func _ai_spell_kind(spell: Dictionary) -> String:
 			return "attack"
 		"ground":
 			# Summons, decoys, clouds — but not a teleport of the caster itself
-			if spell.get("reposition", {}).get("self", false):
+			if SpellInfo.moves_caster(spell):
 				return ""
 			return "attack"
 	return ""
@@ -3726,14 +3726,13 @@ func _ai_spells_of_kind(unit: CombatUnit, kind: String) -> Array[Dictionary]:
 
 ## A spell's base damage for ranking, 0 when it has none (or a formula).
 func _ai_spell_damage(spell: Dictionary) -> float:
-	var dmg = spell.get("damage")
-	return float(dmg) if dmg is int or dmg is float else 0.0
+	return float(SpellInfo.damage_of(spell))
 
 
 ## True if `target` already carries every status the spell causes — recasting
 ## would only refresh it. A spell that causes no status never counts as worn.
 func _ai_spell_already_on(spell: Dictionary, target: Node) -> bool:
-	var statuses: Array = spell.get("statuses_caused", [])
+	var statuses: Array[String] = SpellInfo.statuses_applied(spell)
 	if statuses.is_empty():
 		return false
 	for status_name in statuses:
@@ -3766,7 +3765,7 @@ func _ai_units_on(tiles: Array, units: Array) -> Array[Node]:
 
 ## The tiles an AoE spell aimed at `center` covers.
 func _ai_aoe_tiles(unit: CombatUnit, spell: Dictionary, center: Vector2i) -> Array:
-	var aoe_def: Dictionary = spell.get("aoe", {"type": "circle", "size": 2, "origin": "target"})
+	var aoe_def: Dictionary = spell.get("area", {"shape": "circle", "size": 2, "origin": "target"})
 	var grid_sz = combat_grid.grid_size if combat_grid else Vector2i(16, 10)
 	return AoEResolver.get_tiles(aoe_def, unit.grid_position, center, grid_sz)
 
@@ -3873,7 +3872,7 @@ func _ai_try_buff_spell(unit: CombatUnit, opponents: Array[Node], ai: Dictionary
 	allies.sort_custom(func(a, b): return front.call(a) < front.call(b))
 
 	for spell in _ai_spells_of_kind(unit, "buff"):
-		if spell.get("statuses_caused", []).is_empty():
+		if SpellInfo.statuses_applied(spell).is_empty():
 			continue
 		var wanting: Array[Node] = []
 		for ally in allies:

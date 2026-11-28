@@ -9153,9 +9153,9 @@ func _pay_kill_rewards(caster: Node, spell: Dictionary, standing: Dictionary,
 
 ## The effect resolver's log as effects_applied entries: one per resolver
 ## entry, of type "effect" with the op, the recipient's name and the outcome.
-## Its own type, so listeners that read the old entry shapes ("damage" with an
-## `element`, "status" with a `status`) pass over it; stage 3a Task 4 settles
-## the log.
+## Used for the effects a cast resolves once for all its targets (their `to`
+## picks the recipients, so an entry is not one target's); a target's own
+## effects report in the old entry shapes instead (_spell_log_entries).
 func _resolver_log_entries(entries: Array[Dictionary]) -> Array:
 	var out: Array = []
 	for entry in entries:

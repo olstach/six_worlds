@@ -368,7 +368,7 @@ func _check_buff_is_not_recast() -> void:
 	var caster := _make_caster(Vector2i(5, 5), CombatManager.Team.ENEMY, "enchanter", ["bark_skin"])
 	var front := _make_unit(Vector2i(7, 5), CombatManager.Team.ENEMY)
 	var foe := _make_unit(Vector2i(8, 5), CombatManager.Team.PLAYER)
-	var status: String = CombatManager.get_spell("bark_skin").get("statuses_caused", [""])[0]
+	var status: String = SpellInfo.statuses_applied(CombatManager.get_spell("bark_skin"))[0]
 	_give_turn(caster)
 	var ai := EnemySystem.get_ai(caster.character_data)
 	if not arena._ai_try_buff_spell(caster, _opponents([foe]), ai):
@@ -389,7 +389,7 @@ func _check_buff_is_not_recast() -> void:
 func _check_curse_is_not_recast() -> void:
 	var hexer := _make_caster(Vector2i(5, 5), CombatManager.Team.ENEMY, "hexer", ["curse"])
 	var foe := _make_unit(Vector2i(7, 5), CombatManager.Team.PLAYER)
-	for status in CombatManager.get_spell("curse").get("statuses_caused", []):
+	for status in SpellInfo.statuses_applied(CombatManager.get_spell("curse")):
 		CombatManager._apply_status_effect(foe, status, 5)
 	_give_turn(hexer)
 	var spells := CombatManager.get_castable_spells(hexer)

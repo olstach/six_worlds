@@ -459,18 +459,20 @@ func _build_spell_description(spell_data: Dictionary) -> String:
 	if "description" in spell_data:
 		parts.append(spell_data.description)
 
-	if spell_data.get("damage") != null:
-		var dtype = spell_data.get("damage_type", "magical")
-		var base_dmg: int = int(spell_data.damage)
-		var actual_dmg: int = base_dmg + int(spellpower / 2)
+	# What the spell does, from its effects (SpellInfo).
+	if SpellInfo.deals_damage(spell_data):
+		var dtype: String = SpellInfo.damage_type_of(spell_data)
+		var actual_dmg: int = SpellInfo.damage_of(spell_data) + int(spellpower / 2)
 		parts.append("Damage: %d (%s)" % [actual_dmg, dtype.capitalize()])
 
-	if spell_data.get("heal") != null:
-		var base_heal: int = int(spell_data.heal)
-		var actual_heal: int = base_heal + int(spellpower / 2)
+	var heal = SpellInfo.heal_of(spell_data)
+	if heal is String:
+		parts.append("Heals: in full")
+	elif heal != null:
+		var actual_heal: int = int(heal) + int(spellpower / 2)
 		parts.append("Heals: %d" % actual_heal)
 
-	var statuses = spell_data.get("statuses_caused", [])
+	var statuses: Array[String] = SpellInfo.statuses_applied(spell_data)
 	if not statuses.is_empty():
 		parts.append("Inflicts: %s" % ", ".join(statuses))
 
@@ -478,11 +480,10 @@ func _build_spell_description(spell_data: Dictionary) -> String:
 	var range_val = target.get("range", "ranged")
 	parts.append("Range: %s" % str(range_val).capitalize())
 
-	if "aoe" in spell_data:
-		var aoe = spell_data.aoe
-		parts.append("AoE %s, radius %d" % [aoe.get("type", "area"), aoe.get("base_size", 1)])
+	if "area" in spell_data:
+		parts.append("Area: %s" % AoEResolver.describe(spell_data.area))
 
-	var mana_cost = spell_data.get("mana_cost", 0)
+	var mana_cost: int = SpellInfo.mana_cost(spell_data)
 	if mana_cost > 0:
 		parts.append("Mana: %d" % mana_cost)
 

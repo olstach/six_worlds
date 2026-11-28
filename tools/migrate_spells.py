@@ -403,8 +403,12 @@ def migrate_one(sid, sp):
 
     # Read by nothing: removed, and said so.
     if sp.get("damage_per_turn"):
-        _note(notes, "Unbuilt: damage_per_turn was set, and nothing read it; the damage "
-                     "over time is the applied status's own periodic tick.")
+        if sp.get("statuses_caused"):
+            _note(notes, "Unbuilt: damage_per_turn was set, and nothing read it; any "
+                         "damage over time is the applied status's own periodic tick.")
+        else:
+            _note(notes, "Unbuilt: damage_per_turn was set, and nothing read it; the "
+                         "spell applies no status, so nothing deals damage each turn.")
     if "cost_modifier" in sp:
         _note(notes, f"Unbuilt: cost_modifier {sp['cost_modifier']} was set, and nothing "
                      "read it; the mana cost is the number in cost.")

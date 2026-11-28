@@ -1653,7 +1653,7 @@ func _check_hold_on_unbought_skill_counts_fully() -> void:
 
 	# (a) school-matched mana reduction from a bonus-only skill
 	var mud: Dictionary = CombatManager.get_spell("mud")   # Water + Enchantment
-	var cost: int = int(mud.get("mana_cost", 0))
+	var cost: int = SpellInfo.mana_cost(mud)
 	if CombatManager.apply_skill_mana_reduction(u, mud, cost) != cost:
 		_fail("no magic skills: mud should cost its full %d" % cost)
 	var water_mcr: Dictionary = PerkSystem._base_bonuses["water_magic"]["stats"]["mana_cost_reduction"]
@@ -3051,11 +3051,17 @@ func _check_spell_validation() -> void:
 		{"op": "damage", "amount": 5, "type": "black", "on_save": "pass"}]
 	if not EffectVocab.validate_spell(saved, "s").is_empty():
 		_fail("a two-branch save spell is refused: %s" % [EffectVocab.validate_spell(saved, "s")])
+	# Stage 3a Task 4 changed this expectation on purpose: the old blocks were
+	# tolerated until every spell was migrated; now nothing reads them, so a
+	# spell carrying one is refused. The overworld fields are still fine.
+	var world: Dictionary = ok.duplicate(true)
+	world["translocate"] = {}
+	if not EffectVocab.validate_spell(world, "s").is_empty():
+		_fail("world spell fields are refused")
 	var legacy: Dictionary = ok.duplicate(true)
 	legacy["mana_cost"] = 40
-	legacy["translocate"] = {}
-	if not EffectVocab.validate_spell(legacy, "s").is_empty():
-		_fail("legacy and world spell fields are refused")
+	if EffectVocab.validate_spell(legacy, "s").is_empty():
+		_fail("an old spell block (mana_cost) is accepted")
 	var bad: Dictionary = {
 		"unknown field": {"flavour": "x"},
 		"on_save without save": {"effects": [{"op": "kill", "on_save": "fail"}]},
@@ -3995,7 +4001,7 @@ func _check_kill_gives_reward_and_finishes_bleeding_out() -> void:
 	caster.character_data["skills"]["earth_magic"] = 1
 	CharacterSystem.update_derived_stats(caster.character_data)
 	CombatManager._spell_database["__verify_gilding"] = {"name": "Gilding",
-		"schools": ["Earth"], "level": 1, "mana_cost": 0,
+		"schools": ["Earth"], "level": 1, "cost": {"mana": 0},
 		"target": {"type": "single", "eligible": "enemy", "range": 3},
 		"save": {"stat": "constitution", "tier": "normal"},
 		"on_kill": {"gold": {"pct_of_xp_worth": 25}},
@@ -4068,7 +4074,7 @@ func _check_target_pos_set_for_ground() -> void:
 	CharacterSystem.update_derived_stats(caster.character_data)
 	CombatManager.active_zones.clear()
 	CombatManager._spell_database["__verify_cloud"] = {"name": "Cloud",
-		"schools": ["Earth"], "level": 1, "mana_cost": 0,
+		"schools": ["Earth"], "level": 1, "cost": {"mana": 0},
 		"target": {"type": "ground", "range": 4},
 		"effects": [{"op": "zone", "zone": "poison_cloud"}]}
 	caster.actions_remaining = 2
@@ -4156,9 +4162,9 @@ func _check_one_context_per_cast() -> void:
 		_make_unit(Vector2i(6, 2), CombatManager.Team.ENEMY),
 		_make_unit(Vector2i(5, 3), CombatManager.Team.ENEMY)]
 	CombatManager._spell_database["__verify_quake"] = {"name": "Quake",
-		"schools": ["Earth"], "level": 1, "mana_cost": 0,
+		"schools": ["Earth"], "level": 1, "cost": {"mana": 0},
 		"target": {"type": "single", "eligible": "enemy", "range": 5},
-		"aoe": {"type": "circle", "size": 2, "origin": "target"},
+		"area": {"shape": "circle", "size": 2, "origin": "target"},
 		"save": {"stat": "constitution", "tier": "normal"},
 		"effects": [
 			{"op": "status", "action": "apply", "status": "Slowed", "duration": 2, "on_save": "fail"},

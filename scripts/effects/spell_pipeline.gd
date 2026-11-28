@@ -9,19 +9,14 @@ extends RefCounted
 ## say. When a spell heals, Healing Waters, Karmic Bond, Lingering Warmth and
 ## Purifying Stream do. Those hooks used to live inside
 ## CombatManager._apply_spell_effects, so only the old spell blocks could reach
-## them. They live here now, and both paths call these functions:
-##   * the old block reader (_apply_spell_effects, until stage 3a Task 4)
-##   * EffectResolver, whenever ctx.container_kind == "spell"
-## so a spell deals the same numbers whichever path carries it.
+## them. They live here now, and EffectResolver calls them whenever
+## ctx.container_kind == "spell", so every spell effect meets them.
 ##
 ## Perks are NOT migrated to the effect language (spec §4.6); they are simply
 ## called from one place.
 ##
 ## Every roll here goes through CombatManager.variance / SaveSystem, so the
 ## spell baseline (tools/fixtures/spell_baseline.json) records it.
-##
-## Since stage 3a Task 4 every spell is written as effects, so the old block
-## reader is gone and EffectResolver is the only caller of damage() and heal().
 
 
 ## Deal a spell's damage to `target`. `amount` is the spell's BARE BASE damage:
@@ -168,14 +163,11 @@ static func save_roll(ctx: EffectContext, target: Node) -> Dictionary:
 	return roll
 
 
-## Whether the caster's Ritual raises this save's DC: ctx.save_ritual when the
-## caller says (the old block reader does), otherwise true when one of the
+## Whether the caster's Ritual raises this save's DC: true when one of the
 ## spell's fail-branch effects applies a status.
 ## A `pick_one` group on the failed save counts when one of its members
 ## applies a status (Rain of Mud's blind / slow / disarm).
 static func save_gates_status(ctx: EffectContext) -> bool:
-	if ctx.save_ritual >= 0:
-		return ctx.save_ritual == 1
 	for effect in ctx.effects:
 		if typeof(effect) != TYPE_DICTIONARY or str(effect.get("on_save", "")) != "fail":
 			continue

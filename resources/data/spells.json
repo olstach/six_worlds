@@ -1798,7 +1798,7 @@
         "triggers_focus_save": true
       },
       "description": "1 physical damage per turn, disrupts mantras/rituals with focus saves",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "infect": {
       "name": "Infect",
@@ -2014,7 +2014,7 @@
         "poisons": true
       },
       "description": "Cursed ground debuffs all stats and poisons those standing on it",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "spore_explosion": {
       "name": "Spore Explosion",
@@ -3002,7 +3002,7 @@
         "dispellable": true
       },
       "description": "Trap in place for turns, sustained physical damage, dispellable",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "blizzard": {
       "name": "Blizzard",
@@ -3585,7 +3585,7 @@
         "damage_increases_each_turn": true
       },
       "description": "Poison DoT that increases each turn",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "pervasive_chill": {
       "name": "Pervasive Chill",
@@ -3769,7 +3769,7 @@
         "upgrade_scaling": "+1_radius_per_tier"
       },
       "description": "Hold enemies in AoE, water damage per turn, Strength save to escape, slowed after escape",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "miasma": {
       "name": "Miasma",
@@ -3831,7 +3831,7 @@
         "heavy_sinks_to_low_ground": true
       },
       "description": "Persistent poison cloud, damage + poisoned + slowed",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "wilting_curse": {
       "name": "Wilting Curse",
@@ -3929,7 +3929,7 @@
         "spreads_to_adjacent_enemies_each_turn": true
       },
       "description": "Disease that spreads between adjacent enemies each turn, poison damage + diseased (stat penalties + DoT)",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "vajra_strike": {
       "name": "Vajra Strike",
@@ -5901,7 +5901,7 @@
         }
       ],
       "description": "Fire DoT, internal",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "hellhound": {
       "name": "Hellhound",
@@ -5972,7 +5972,7 @@
         "damage_scales_with_debuffs_on_target": true
       },
       "description": "Fire DoT that deals more damage for each debuff on target",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "fire_devil": {
       "name": "Fire Devil",
@@ -7661,7 +7661,7 @@
         }
       ],
       "description": "Silence + physical damage over time, Constitution save",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "deathfog": {
       "name": "Deathfog",
@@ -8822,7 +8822,7 @@
         "prevents_teleport_flee": true
       },
       "description": "Dagger orbits target, continuous damage, can't teleport or flee",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "intervention": {
       "name": "Intervention",
@@ -11102,7 +11102,7 @@
         "debuff_all_attributes": true
       },
       "description": "Debuff all attributes and deal black damage over time",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },
     "zombie": {
       "name": "Zombie",
@@ -12619,7 +12619,7 @@
       },
       "description": "Summon a persistent cloud of scalding fog. Each turn a creature spends inside it, the damage grows: turn_in_fog × 5 fire damage — light at first, searing by the end",
       "domain": "steam",
-      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the damage over time is the applied status's own periodic tick."
+      "notes": "Unbuilt: damage_per_turn was set, and nothing read it; the spell applies no status, so nothing deals damage each turn."
     },
     "cloudstep": {
       "name": "Cloudstep",

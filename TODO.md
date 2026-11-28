@@ -2538,6 +2538,11 @@ Moving content onto one shared effect language. The design is at
       their own damage type.
     - Zone `aoe` and `duration` shapes are not validated yet.
     - A damage-type split truncates each part, losing up to 1 point.
+  - [ ] **Stage 3a, spells (in progress).** Task 4 (2026-11-28): every spell
+        is `cost`, `target`, `area`, `save` and `effects`
+        (`tools/migrate_spells.py`; `docs/plans/SPELL_MIGRATION_2026-11.md`),
+        combat casting resolves the effects, and the old block readers are
+        deleted. Questions about a spell go through `SpellInfo`.
 - [ ] **Perk normalization**: the ~175 hard-coded `has_perk` branches and the
       ~101 `combat_data` active perks, moved onto the same vocabulary. Olaf asks
       for this once effect normalization is finished; not before.
@@ -2650,6 +2655,34 @@ promise from the status's description.
 | Water_Walking | `can_walk_on_water` | walking on water (`immune_to_water_terrain` works) |
 | Precision | `range_bonus` | +range: there is no `stat.range` and no getter reads one |
 | Range_Debuff | `range_penalty` | -range: same |
+
+**Spell keys never built** (found in the stage 3a spell migration,
+`docs/plans/SPELL_MIGRATION_2026-11.md`). Nothing read these, so they are
+removed from `spells.json` and each spell carries `notes: "Unbuilt: ..."`.
+Build the mechanic in 3b, or cut the promise from the description.
+
+| Key | Spells | What it promised |
+|---|---|---|
+| `damage_per_turn` | insect_swarm, blighted_ground, drown, festering_wound, hands_of_the_drowned, miasma, plague_waters, boiling_blood, soul_burn, suffocate, wrathful_binding, pervasive_rot, scalding_fog | damage every turn (only a status the spell applies ticks; scalding_fog applies none) |
+| `cost_modifier` | keen_edge (1.5), slashing_blade (1.5), blade_barrier (1.5), golden_blade (2.25), razor_storm (1.5), midas_touch (1.33) | a cost multiplier (the mana cost already includes it) |
+| `damage_modifier` | slashing_blade (1.5), blade_barrier (1.5), golden_blade (2.25), razor_storm (1.5) | a damage multiplier (the damage number already includes it) |
+
+**Spell saves nothing reads** (stage 3a: "save unbuilt → 3b"). These 23 spells
+carry a `save`, but no effect has an `on_save`, so their statuses always land:
+tangleroot, earthen_pit, petrify, flash_freeze, hands_of_the_drowned,
+wilting_curse, vajra_binding, charm, berserk, dominate, suffocate, phantasm,
+void_stare, confusion, forgetfulness, chaos, dread, pacify, song_of_peace,
+turn_undead, hands_of_the_damned, flash_of_radiance, sonic_boom. Give each
+status effect `on_save: fail` (3b), and the tooltips the save.
+
+**Spell targeting that does nothing useful** (stage 3a kept it as it was):
+target types `party`, `corpse`, `multi_target`, `two_allies` and `special`
+find no combat targets; eligibles `self`, `ally_or_self`, `all`, `any`,
+`living_enemy` and `undead_enemy` on a single-target spell use the enemy
+picker; `global` ignores the living/undead filter; a summon on a spell aimed
+at a unit (stone_shell, stone_prison) never resolves; six areas were authored
+as centred on the caster and are anchored at the target. The list, spell by
+spell, is in the migration doc.
 
 # Part II — Designs waiting to be built
 
