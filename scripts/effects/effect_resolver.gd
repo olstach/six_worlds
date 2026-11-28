@@ -41,6 +41,14 @@ const POSITION_OPS: Array[String] = ["summon", "zone"]
 ## one entry per effect per recipient (one entry for a refused effect).
 static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	# A spell's save and push slam look at the whole list (see ctx.effects).
+	if ctx.effects.is_empty():
+		ctx.effects = effects
+	# In a spell, the save is the spell's own (ctx.save_spec), so `on_save` is
+	# valid only when there is one, and an effect may carry no `save` itself.
+	var spell_ctx: int = EffectVocab.NOT_SPELL
+	if ctx.container_kind == "spell":
+		spell_ctx = EffectVocab.SPELL_NO_SAVE if ctx.save_spec.is_empty() else EffectVocab.SPELL_SAVE
 	for i in effects.size():
 		var effect = effects[i]
 		var where: String = "%s %s effects[%d]" % [ctx.container_kind, ctx.container_id, i]
@@ -50,7 +58,7 @@ static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 			continue
 		var op: String = str(effect.get("op", "?"))
 		# Rule 0: an effect the vocabulary rejects never runs.
-		var errs: Array[String] = EffectVocab.validate(effect, where)
+		var errs: Array[String] = EffectVocab.validate(effect, where, false, spell_ctx)
 		if not errs.is_empty():
 			push_error("EffectResolver: refusing an invalid effect: %s" % errs[0])
 			out.append(_entry(op, null, false, "invalid: " + errs[0], 0.0))
@@ -207,7 +215,7 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 
 	# A position op may have no unit at all (a ground-aimed cast); `if` and
 	# `save` need one.
-	if unit == null and (effect.has("if") or effect.has("save")):
+	if unit == null and (effect.has("if") or effect.has("save") or effect.has("on_save")):
 		push_error("EffectResolver: %s has `if`/`save` but no target unit" % op)
 		return _entry(op, null, false, "no target unit for if/save", 0.0)
 
@@ -226,8 +234,14 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 		if not CombatManager.roll_under(chance):
 			return _entry(op, unit, false, "chance", 0.0)
 
-	# 4. `save`: rolled once per recipient, then reused.
-	if effect.has("save"):
+	# 4. `save`: rolled once per recipient, then reused. In a spell the save is
+	# the spell's own, rolled by SpellPipeline.save on the first `on_save`.
+	if ctx.container_kind == "spell" and effect.has("on_save"):
+		var spell_passed: bool = SpellPipeline.save(ctx, unit)
+		var spell_wanted: String = str(effect["on_save"])
+		if (spell_wanted == "fail" and spell_passed) or (spell_wanted == "pass" and not spell_passed):
+			return _entry(op, unit, false, "save %s" % ("passed" if spell_passed else "failed"), 0.0)
+	elif effect.has("save"):
 		var roll: Dictionary = _save_roll(effect["save"], ctx, unit)
 		var wanted: String = str(effect.get("on_save", "fail"))
 		var passed: bool = bool(roll.get("success", false))
@@ -307,35 +321,76 @@ const NO_ZERO_DAMAGE_KINDS: Array[String] = ["status", "aura", "zone"]
 
 
 ## Typed damage through CombatManager.apply_damage (resistance, absorption and
-## on-hit reactions all live there). A split type hits once per part.
+## on-hit reactions all live there). A split type hits once per part, the
+## points shared out by largest remainder (split_amount), so none is lost.
+## A SPELL's damage goes through SpellPipeline.damage instead: the spellpower
+## bonus, the caster's perks, variance and spell shields (see that file).
 ## In a NO_ZERO_DAMAGE_KINDS container nothing at all happens for an amount
 ## below 1, as no status ever dealt zero damage on purpose.
 ## A status's own damage names no dealer (ctx.anonymous_damage), and a status
 ## tick gets its applier's damage-over-time bonuses (ctx.dot_tick).
 static func _do_damage(effect: Dictionary, ctx: EffectContext, unit: Node, m: float) -> Dictionary:
 	var type = effect["type"]
+	if ctx.container_kind == "spell":
+		var dealt: int = SpellPipeline.damage(ctx, unit, m, type)
+		return _entry("damage", unit, true, "", float(dealt))
 	var dealer: Node = null if ctx.anonymous_damage else ctx.caster
 	if ctx.dot_tick and typeof(type) == TYPE_STRING:
 		m = float(CombatManager.status_tick_damage(ctx.caster, str(type), int(m)))
 	if int(m) <= 0 and ctx.container_kind in NO_ZERO_DAMAGE_KINDS:
 		return _entry("damage", unit, false, "no damage", 0.0)
 	if typeof(type) == TYPE_DICTIONARY:
-		for part in type:
-			CombatManager.apply_damage(unit, int(m * float(type[part])), str(part), dealer)
+		var parts: Dictionary = split_amount(int(m), type)
+		for part in parts:
+			CombatManager.apply_damage(unit, int(parts[part]), str(part), dealer)
 	else:
 		CombatManager.apply_damage(unit, int(m), str(type), dealer)
 	return _entry("damage", unit, true, "", m)
+
+
+## Share `total` points out over a damage-type split {"fire": 0.5, "black": 0.5}
+## so that no point is lost: each part gets the whole points of its share, and
+## the points left over go one each to the parts with the largest fractions
+## (the first listed on a tie). This is the "largest remainder" method:
+##   10 split 0.5/0.5 -> 5 + 5;   7 split 0.5/0.5 -> 4 + 3 (was 3 + 3).
+## Returns part -> points, in the split's own order.
+static func split_amount(total: int, split: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var fractions: Array = []           # [fraction, order, part]
+	var given: int = 0
+	var order: int = 0
+	for part in split:
+		var exact: float = float(total) * float(split[part])
+		var whole: int = int(floor(exact))
+		out[part] = whole
+		given += whole
+		fractions.append([exact - whole, order, part])
+		order += 1
+	# Largest fraction first; on a tie, the part listed first.
+	fractions.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var left: int = total - given
+	var i: int = 0
+	while left > 0 and not fractions.is_empty():
+		out[fractions[i % fractions.size()][2]] += 1
+		left -= 1
+		i += 1
+	return out
 
 
 ## Heal HP (CombatUnit.heal applies healing_pct), then let the heal clear any
 ## persistent damage whose cleared_by accepts this school and level. A
 ## status's heal over time, or an aura's or zone's heal, is not a spell's
 ## heal, so it clears nothing.
+## A SPELL's heal goes through SpellPipeline.heal: half the spellpower bonus,
+## Healing Waters, Karmic Bond, Lingering Warmth and Purifying Stream.
 static func _do_heal(ctx: EffectContext, unit: Node, m: float) -> Dictionary:
 	if not unit.has_method("heal"):
 		push_error("EffectResolver: %s cannot be healed" % unit)
 		return _entry("heal", unit, false, "cannot be healed", 0.0)
-	unit.heal(int(m))
+	if ctx.container_kind == "spell":
+		m = float(SpellPipeline.heal(ctx, unit, m))
+	else:
+		unit.heal(int(m))
 	if ValuePaths.is_party_unit(unit) and not ctx.container_kind in ["status", "aura", "zone"]:
 		_clear_damage(unit, "heal", {"school": ctx.all_schools(), "level": ctx.level})
 	return _entry("heal", unit, true, "", m)
@@ -482,8 +537,9 @@ static func _do_status(effect: Dictionary, ctx: EffectContext, unit: Node) -> Di
 
 ## Forced movement through CombatManager: push and pull via _apply_push (as a
 ## spell's `push` block), every other mode via reposition() aimed at the
-## context's target tile. A blocked push slams the unit for its blocked_damage
-## (physical), as cast_spell does.
+## context's target tile. A blocked push slams the unit for its blocked_damage,
+## in the spell's own damage type (its first damage effect; physical when it
+## has none, or outside a spell: SpellPipeline.slam_type).
 ## A placed mode (scatter, teleport ...) reads how far it may go from `range`,
 ## which a `move` effect has no field for, so its `tiles` is passed on as the
 ## range (Heavenly Counterflow's scatter of 2 tiles).
@@ -498,7 +554,7 @@ static func _do_move(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dict
 		moved = CombatManager._apply_push(ctx.caster, unit, spec)
 		var slam: int = int(moved.get("blocked_damage", 0))
 		if slam > 0 and unit.is_alive():
-			CombatManager.apply_damage(unit, slam, "physical", ctx.caster)
+			CombatManager.apply_damage(unit, slam, SpellPipeline.slam_type(ctx), ctx.caster)
 			CombatManager.combat_log.emit("%s is slammed into an obstacle!" % unit.unit_name)
 	else:
 		var aim: Vector2i = ctx.target.grid_position if ctx.target != null else unit.grid_position
@@ -511,6 +567,9 @@ static func _do_move(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dict
 ## (lethal true damage: the unit starts bleeding out, then dies, as ever).
 ## `immune` (default ["boss"]) lists creature tags that refuse it: a refused
 ## kill does nothing at all, says so in the combat log and records "immune".
+## (In a spell, a fail-branch kill never gets this far against an immune unit:
+## SpellPipeline.save passes it, so it takes the pass branch instead.)
+## A unit already bleeding out is finished: it dies at once.
 static func _do_kill(effect: Dictionary, unit: Node) -> Dictionary:
 	var immune: Array = effect.get("immune", ["boss"])
 	var tags: Array[String] = unit_tags(unit)
@@ -518,8 +577,12 @@ static func _do_kill(effect: Dictionary, unit: Node) -> Dictionary:
 		if str(tag) in tags:
 			CombatManager.combat_log.emit("%s cannot be undone outright." % unit.unit_name)
 			return _entry("kill", unit, false, "immune", 0.0)
-	if not unit.is_alive():     # dead or already bleeding out
+	if "is_dead" in unit and unit.is_dead:
 		return _entry("kill", unit, false, "already dead", 0.0)
+	if "is_bleeding_out" in unit and unit.is_bleeding_out:
+		CombatManager.combat_log.emit("%s is undone." % unit.unit_name)
+		CombatManager._kill_unit(unit)
+		return _entry("kill", unit, true, "", 0.0)
 	CombatManager.combat_log.emit("%s is undone." % unit.unit_name)
 	CombatManager.apply_damage(unit, unit.current_hp + unit.max_hp, "true")
 	return _entry("kill", unit, true, "", 0.0)
@@ -666,6 +729,12 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 			return arg in unit_tags(unit)
 		"target_lacks":
 			return not _condition_met({"target_has": arg}, ctx, unit)
+		"target_has_status":
+			return unit.has_method("has_status") and unit.has_status(arg)
+		"target_side":
+			# Judged against the caster's team, as the *_in_area selectors are.
+			var ally: bool = _same_team(unit, ctx.caster)
+			return ally if arg == "ally" else not ally
 		"spell_school":
 			# The spell that set a `casts` trigger off carries its schools in
 			# the event ("fire", "sorcery"...), lower case.
@@ -675,7 +744,9 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 
 
 ## The save against `unit` for this container, rolling it the first time.
-## The DC is built on the caster's Focus, as spell saves are by default.
+## A tier save's DC is built on the caster's `dc_stat` (Focus by default, as
+## spell saves are), plus the caster's status-chance bonus from Ritual
+## (CombatManager.status_save_dc_bonus), the same bonus a fixed-dc save adds.
 ##
 ## A save with a fixed `dc` (an aura's or zone's) uses that number plus the
 ## caster's status-chance bonus (CombatManager.status_save_dc_bonus), minus
@@ -697,7 +768,8 @@ static func _save_roll(save: Dictionary, ctx: EffectContext, unit: Node) -> Dict
 				unit.aura_save_passes[ctx.container_id] = passes + 1
 			ctx.save_result[key] = roll
 		else:
-			var dc: int = SaveSystem.dc_for(ctx.caster, "focus", str(save.get("tier", "normal")))
+			var dc: int = SaveSystem.dc_for(ctx.caster, str(save.get("dc_stat", "focus")).to_lower(),
+				str(save.get("tier", "normal")), CombatManager.status_save_dc_bonus(ctx.caster))
 			ctx.save_result[key] = SaveSystem.roll(unit, stat, dc)
 	return ctx.save_result[key]
 

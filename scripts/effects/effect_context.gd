@@ -51,6 +51,24 @@ var schools: Array[String] = []
 ## exactly one branch (spec §4.3). Use save_for() to read it.
 var save_result: Dictionary = {}
 
+## A spell's own `save` ({stat, tier, dc_stat}), read by SpellPipeline.save
+## for every effect with an `on_save` (spec §4.3). Empty when the container is
+## not a spell or the spell has no save.
+var save_spec: Dictionary = {}
+## Whether the caster's Ritual raises that save's DC: -1 means "work it out
+## from the effects" (a fail-branch status applies), 0 no, 1 yes. The old
+## spell block reader sets it, as it always decided this itself.
+var save_ritual: int = -1
+
+## The spells.json entry, when the container is a spell (else empty). The
+## spell pipeline reads its `save_dc_modifier`, `on_kill` and damage formula.
+var spell: Dictionary = {}
+## The container's whole effect list. A spell's save looks at all of it (is
+## there a fail-branch kill? a fail-branch status?), and so does a push slam
+## (which type is the first damage?), even while only part of the list is
+## being resolved. EffectResolver.resolve fills it when it is empty.
+var effects: Array = []
+
 ## When set, `fortify` / `drain` / `set` / `multiply` register their holds under
 ## this source id (a status sets it to its own id, so the hold is released when
 ## the status ends). When empty those modes are refused, because a hold nobody
@@ -110,9 +128,11 @@ func save_for(unit: Node) -> Dictionary:
 
 
 ## A context for `caster` casting `spell` (a spells.json entry) at `target`,
-## with `power` worked out the way spell damage works it out today.
+## with `power` worked out the way spell damage works it out today. A caller
+## that has already worked the power out (the cast, with its overcast, terrain
+## and moon bonuses) passes it as `power`; -1 means "work it out here".
 static func for_spell(caster: Node, target: Node, spell_id: String, spell: Dictionary,
-		area: Array = []) -> EffectContext:
+		area: Array = [], power: int = -1) -> EffectContext:
 	var ctx := EffectContext.new()
 	ctx.caster = caster
 	ctx.target = target
@@ -125,6 +145,11 @@ static func for_spell(caster: Node, target: Node, spell_id: String, spell: Dicti
 	# Keep them all: a heal tagged White + Water clears either school's damage.
 	for each_school in spell_schools:
 		ctx.schools.append(String(each_school).to_lower())
-	if caster != null and caster.has_method("get_spellpower"):
+	ctx.spell = spell
+	ctx.save_spec = spell.get("save", {})
+	ctx.effects = spell.get("effects", [])
+	if power >= 0:
+		ctx.power = power
+	elif caster != null and caster.has_method("get_spellpower"):
 		ctx.power = CombatManager._calculate_spell_bonus(caster, spell)
 	return ctx

@@ -93,6 +93,7 @@ SHARED_FIELDS = _gd_list(_vocab_src, "SHARED_FIELDS")
 SCALE_PER = _gd_list(_vocab_src, "SCALE_PER")
 SCALE_STATUS_STACK_PREFIX = _gd_string(_vocab_src, "SCALE_STATUS_STACK_PREFIX")
 CONDITION_KEYS = _gd_list(_vocab_src, "CONDITION_KEYS")
+TARGET_SIDES = _gd_list(_vocab_src, "TARGET_SIDES")
 SPELL_SCHOOLS = _gd_list(_vocab_src, "SPELL_SCHOOLS")
 UPKEEP_RESOURCES = _gd_list(_vocab_src, "UPKEEP_RESOURCES")
 UPKEEP_PER = _gd_list(_vocab_src, "UPKEEP_PER")
@@ -151,6 +152,7 @@ AREA_ORIGINS = _gd_list(_vocab_src, "AREA_ORIGINS")
 AREA_SIZE_WORDS = _gd_list(_vocab_src, "AREA_SIZE_WORDS")
 VOCAB_SAVE_TIERS = _gd_list(_vocab_src, "SAVE_TIERS")   # == SAVE_TIERS below (tested)
 SAVE_STATS = _gd_list(_vocab_src, "SAVE_STATS")
+SPELL_SAVE_FIELDS = _gd_list(_vocab_src, "SPELL_SAVE_FIELDS")
 DURATION_WORDS = _gd_list(_vocab_src, "DURATION_WORDS")
 READ_TIME_NAMESPACES = _gd_list(_vocab_src, "READ_TIME_NAMESPACES")
 READ_TIME_MODES = _gd_list(_vocab_src, "READ_TIME_MODES")
@@ -575,9 +577,13 @@ def _validate_shared(effect, where, errs, spell_ctx=NOT_SPELL):
                     errs.append(f"{where}: unknown save field '{k}' (approved: {_j(SAVE_FIELDS)})")
             if str(s.get("stat", "")).lower() not in SAVE_ATTRIBUTES:
                 errs.append(f"{where}: save stat '{s.get('stat', '')}' is not an attribute")
+            if "dc_stat" in s and str(s["dc_stat"]).lower() not in SAVE_ATTRIBUTES:
+                errs.append(f"{where}: save dc_stat '{s['dc_stat']}' is not an attribute")
             if "dc" in s:
                 if "tier" in s:
                     errs.append(f"{where}: a save has a 'tier' or a 'dc', not both")
+                if "dc_stat" in s:
+                    errs.append(f"{where}: a fixed 'dc' is not built on a dc_stat")
                 if not _is_number(s["dc"]):
                     errs.append(f"{where}: save dc must be a number")
                 if "dc_drop_per_pass" in s and not _is_number(s["dc_drop_per_pass"]):
@@ -999,6 +1005,14 @@ def _condition_error(cond):
             if arg.lower() in SPELL_SCHOOLS:
                 return ""
             return f"spell_school '{arg}' is not a school ({_j(SPELL_SCHOOLS)})"
+        if key == "target_has_status":
+            if not _status_error(arg):
+                return ""
+            return f"target_has_status '{arg}' is not a status"
+        if key == "target_side":
+            if arg in TARGET_SIDES:
+                return ""
+            return f"target_side '{arg}' must be one of {_j(TARGET_SIDES)}"
         return f"unknown condition form '{key}' (approved: {_j(CONDITION_KEYS)})"
     return f"a condition is a name or a one-key object, got {cond}"
 
@@ -1144,8 +1158,10 @@ def _check_spell_save(s, where, errs):
         errs.append(f"{where}: must be {{stat, tier}}")
         return
     for k in s:
-        if k not in ("stat", "tier"):
-            errs.append(f"{where}: unknown save field '{k}' (approved: stat, tier)")
+        if k not in SPELL_SAVE_FIELDS:
+            errs.append(f"{where}: unknown save field '{k}' (approved: {_j(SPELL_SAVE_FIELDS)})")
+    if "dc_stat" in s and str(s["dc_stat"]).lower() not in SAVE_STATS:
+        errs.append(f"{where}: save dc_stat '{s['dc_stat']}' is not an attribute (approved: {_j(SAVE_STATS)})")
     if str(s.get("stat", "")).lower() not in SAVE_STATS:
         errs.append(f"{where}: save stat '{s.get('stat', '')}' is not an attribute (approved: {_j(SAVE_STATS)})")
     if "tier" in s and s["tier"] not in VOCAB_SAVE_TIERS:

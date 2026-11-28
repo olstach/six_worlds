@@ -417,6 +417,28 @@ class EffectVocabTests(unittest.TestCase):
             self.assertEqual(check_spell(dict(SPELL_OK, duration=dur), "s"), [], dur)
         self.assertEqual(check_spell(dict(SPELL_OK, area={"shape": "band", "size": "battlefield"}), "s"), [])
 
+    # ── Stage 3a, Task 3: spell context conditions and dc_stat ──────────────
+    def test_side_and_status_conditions(self):
+        heal = {"op": "heal", "amount": 5}
+        for cond in ({"target_side": "ally"}, {"target_side": "enemy"},
+                     {"target_has_status": "Slowed"}):
+            self.assertEqual(check_effect(dict(heal, **{"if": [cond]}), "t"), [], cond)
+        for cond in ({"target_side": "neutral"}, {"target_has_status": "Not_A_Status"},
+                     {"target_has_status": "negative"}):
+            self.assertNotEqual(check_effect(dict(heal, **{"if": [cond]}), "t"), [], cond)
+
+    def test_dc_stat(self):
+        self.assertEqual(check_spell(dict(SPELL_OK, save={"stat": "focus", "tier": "hard",
+                                                          "dc_stat": "charm"}), "s"), [])
+        self.assertNotEqual(check_spell(dict(SPELL_OK, save={"stat": "focus",
+                                                             "dc_stat": "wisdom"}), "s"), [])
+        tier = {"op": "kill", "save": {"stat": "constitution", "tier": "hard", "dc_stat": "strength"}}
+        self.assertEqual(check_effect(tier, "t"), [])
+        fixed = {"op": "kill", "save": {"stat": "constitution", "dc": 14, "dc_stat": "strength"}}
+        self.assertNotEqual(check_effect(fixed, "t"), [])
+        bad = {"op": "kill", "save": {"stat": "constitution", "tier": "hard", "dc_stat": "wisdom"}}
+        self.assertNotEqual(check_effect(bad, "t"), [])
+
     def test_vocab_lists_match_the_engine(self):
         # The vocabulary restates SaveSystem's tiers and attributes: keep them one.
         self.assertEqual(sorted(VOCAB_SAVE_TIERS), sorted(SAVE_TIERS))

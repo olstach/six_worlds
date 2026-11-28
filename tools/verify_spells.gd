@@ -924,11 +924,13 @@ func _check_a_kill_can_pay_gold() -> void:
 	victim.character_data["xp_earned"] = 2000
 
 	var before: int = GameState.gold
-	var spell: Dictionary = CombatManager.get_spell("midas_touch")
+	# Through a real cast path (a scroll): since stage 3a the cast pays a
+	# spell's on_kill for each target it brought down, not the effect code.
 	for _i in 12:
 		victim.is_dead = false
+		victim.is_bleeding_out = false
 		victim.current_hp = victim.max_hp
-		CombatManager._apply_spell_effects(caster, victim, spell, 0)
+		CombatManager._use_scroll(caster, {"spell_id": "midas_touch"}, victim.grid_position)
 	if GameState.gold <= before:
 		_fail("midas_touch killed its target repeatedly and paid no gold")
 	GameState.gold = before
@@ -949,8 +951,9 @@ func _check_gold_scales_with_what_was_killed() -> void:
 		var before: int = GameState.gold
 		for _i in 12:
 			victim.is_dead = false
+			victim.is_bleeding_out = false
 			victim.current_hp = victim.max_hp
-			CombatManager._apply_spell_effects(caster, victim, spell, 0)
+			CombatManager._use_scroll(caster, {"spell_id": spell.id}, victim.grid_position)
 		earned.append(GameState.gold - before)
 		GameState.gold = before
 		_cleanup([victim])
@@ -959,6 +962,9 @@ func _check_gold_scales_with_what_was_killed() -> void:
 	# plain ">" is not enough: a nat 20 always saves, so the two runs kill
 	# slightly different numbers of times and a flat, unscaled reward can come
 	# out ahead on kill count alone.
+	if earned[0] <= 0:
+		_fail("midas_touch paid nothing for 12 casts at a 100-xp target, so "
+			+ "the scaling comparison below would prove nothing")
 	if earned[1] < earned[0] * 10:
 		_fail("killing a 5000-xp enemy paid %d and a 100-xp one paid %d — the "
 			% [earned[1], earned[0]] + "reward is not scaling with what died")
@@ -1778,6 +1784,35 @@ func _check_zones_reuse_the_aura_payloads() -> void:
 const SpellMeasure = preload("res://tools/spell_measure.gd")
 const SPELL_BASELINE_PATH: String = "res://tools/fixtures/spell_baseline.json"
 
+## Deliberate changes to the baseline, by entry key ("<spell>@<branch>|<caster>"
+## as in the fixture), as {trace path: new value}; the path is dotted the way
+## SpellMeasure.compare reports a difference ("units.enemy.hp_delta"). The
+## fixture itself is never recaptured: what a stage meant to change is
+## written here, next to why, as stage 2b's STATUS_CHANGED_NUMBERS does.
+##
+## Stage 3a Task 3 (split truncation, spec §4.2): EMPTY on purpose. The
+## largest-remainder split changes only a damage `type` written as a split
+## ({"fire": 0.5, "black": 0.5}), and no spell has one yet: the six compound
+## spells (shrapnel_blast, meteor_shower, cursed_flame, balefire, hellfire,
+## funeral_pyre) name a compound type ("fire_black"), which arrives as the
+## component the target resists least (Resistance.concrete_type) and is never
+## split. The kill-on-bosses rule changes nothing either: no probe is a boss.
+const SPELL_CHANGED_NUMBERS: Dictionary = {}
+
+
+## The baseline trace of `key`, with its SPELL_CHANGED_NUMBERS applied.
+func _expected_trace(key: String, trace: Dictionary) -> Dictionary:
+	if not SPELL_CHANGED_NUMBERS.has(key):
+		return trace
+	var want: Dictionary = trace.duplicate(true)
+	for path in SPELL_CHANGED_NUMBERS[key]:
+		var parts: PackedStringArray = str(path).split(".")
+		var node: Dictionary = want
+		for i in parts.size() - 1:
+			node = node[parts[i]]
+		node[parts[parts.size() - 1]] = SPELL_CHANGED_NUMBERS[key][path]
+	return want
+
 
 ## Every spell does exactly what it did before stage 3a moved the spells onto
 ## the effect language (tools/fixtures/spell_baseline.json, captured by
@@ -1839,7 +1874,8 @@ func _check_spell_numbers_match_baseline() -> void:
 		var entry: Dictionary = entries[key]
 		var got: Dictionary = SpellMeasure.measure(self, grid, str(entry.get("spell", "")),
 			int(entry.get("branch", 0)), entry.get("setup", {}))
-		var diffs: Array[String] = SpellMeasure.compare(entry.get("trace", {}), got)
+		var diffs: Array[String] = SpellMeasure.compare(
+			_expected_trace(str(key), entry.get("trace", {})), got)
 		# A zone spell's duration formula, asked directly at fixed bonuses,
 		# because every cast is over the 12-turn ceiling (see zone_turns_for).
 		var spell_id: String = str(entry.get("spell", ""))

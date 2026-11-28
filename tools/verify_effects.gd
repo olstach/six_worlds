@@ -12,7 +12,7 @@ var failures: int = 0
 ## which would then find no failures and report OK having verified nothing.
 ## Each check calls _done() as its last line; _ready() compares the count.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 111
+const EXPECTED_CHECKS: int = 123
 
 var grid: CombatGrid
 
@@ -153,6 +153,20 @@ func _ready() -> void:
 
 	# Stage 3a, Task 2: the spell vocabulary.
 	_check_spell_validation()
+
+	# Stage 3a, Task 3: the resolver's spell context.
+	_check_spell_ctx_damage_uses_pipeline()
+	_check_spell_ctx_heal_uses_pipeline()
+	_check_one_roll_two_branches()
+	_check_ritual_dc_on_tier_saves()
+	_check_spell_save_dc_stat()
+	_check_kill_spares_bosses()
+	_check_kill_gives_reward_and_finishes_bleeding_out()
+	_check_push_slam_uses_spell_type()
+	_check_split_keeps_every_point()
+	_check_target_pos_set_for_ground()
+	_check_side_condition()
+	_check_target_has_status_condition()
 
 	# Stage 2b, Task 9: group targets, affinity and pressure as values.
 	_check_group_skill_hold()
@@ -3724,4 +3738,384 @@ func _check_upkeep_end_is_an_expiry() -> void:
 		_fail("comedown duration: %d after upkeep, %d after expiry; wanted 2 both"
 			% [by_upkeep, by_expiry])
 	_cleanup([a, b])
+	_done()
+
+
+# ── Stage 3a, Task 3: the resolver's spell context ──────────────────────────
+
+## A spell context for `spell` with no spellpower bonus, so numbers stay plain.
+func _spell_ctx(caster: CombatUnit, target: CombatUnit, spell: Dictionary,
+		area: Array = []) -> EffectContext:
+	return EffectContext.for_spell(caster, target, "verify_spell", spell, area, 0)
+
+
+## Measure mode on: variance is exactly 1.0, chances land, and the save goes
+## the way `forced` says (0 fails, 1 passes, -1 rolls a real die). Every roll
+## asked for is noted in CombatManager.measure_rolls.
+func _measure_on(forced: int) -> void:
+	CombatManager.measure_mode = true
+	CombatManager.forced_save = forced
+	CombatManager.measure_rolls.clear()
+
+
+func _measure_off() -> void:
+	CombatManager.measure_mode = false
+	CombatManager.forced_save = -1
+	CombatManager.measure_rolls.clear()
+
+
+## How many save dice were rolled since _measure_on.
+func _save_rolls() -> int:
+	var n: int = 0
+	for entry in CombatManager.measure_rolls:
+		if str(entry[0]) == "save":
+			n += 1
+	return n
+
+
+## A damage effect in a spell goes through SpellPipeline: a Chains of
+## Suffering caster's black damage is +15% against a debuffed target. The same
+## effect resolved by a status gets no such bonus.
+func _check_spell_ctx_damage_uses_pipeline() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	caster.character_data["perks"] = ["chains_of_suffering"]
+	var foe := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
+	foe.status_effects.append({"status": "Slowed", "duration": 3})
+	foe.max_hp = 1000       # room for more than 100 damage
+	foe.current_hp = 1000
+	var hit := [{"op": "damage", "amount": 100, "type": "black"}]
+	_measure_on(-1)
+	EffectResolver.resolve(hit, _spell_ctx(caster, foe, {"schools": ["Black"], "level": 1}))
+	var spell_loss: int = 1000 - foe.current_hp
+	foe.current_hp = 1000
+	var status_ctx := _ctx(caster, foe, "black")
+	status_ctx.container_kind = "status"
+	EffectResolver.resolve(hit, status_ctx)
+	var status_loss: int = 1000 - foe.current_hp
+	_measure_off()
+	if spell_loss != int(100 * 1.15):
+		_fail("spell black 100 with Chains of Suffering vs a debuffed foe: lost %d, wanted %d"
+			% [spell_loss, int(100 * 1.15)])
+	if status_loss != 100:
+		_fail("status black 100: lost %d, wanted 100 (no spell perks)" % status_loss)
+	_cleanup([caster, foe])
+	_done()
+
+
+## A heal in a spell goes through SpellPipeline: Healing Waters makes a Water
+## spell's heal 15% bigger; a status's heal does not get it.
+func _check_spell_ctx_heal_uses_pipeline() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	caster.character_data["perks"] = ["healing_waters"]
+	var friend := _make_unit(Vector2i(3, 3), CombatManager.Team.PLAYER)
+	var mend := [{"op": "heal", "amount": 40}]
+	friend.current_hp = 30
+	EffectResolver.resolve(mend, _spell_ctx(caster, friend, {"schools": ["Water"], "level": 1}))
+	var spell_gain: int = friend.current_hp - 30
+	friend.current_hp = 30
+	var status_ctx := _ctx(caster, friend, "water")
+	status_ctx.container_kind = "status"
+	EffectResolver.resolve(mend, status_ctx)
+	var status_gain: int = friend.current_hp - 30
+	if spell_gain != int(40 * 1.15):
+		_fail("spell water heal 40 with Healing Waters: +%d, wanted %d" % [spell_gain, int(40 * 1.15)])
+	if status_gain != 40:
+		_fail("status heal 40: +%d, wanted 40" % status_gain)
+	_cleanup([caster, friend])
+	_done()
+
+
+## The spell's own save, rolled once per target and read by every `on_save`:
+## a failed save lands only the fail branch (a status), a passed one only the
+## pass branch (damage). A real roll is made once per target, not per effect.
+func _check_one_roll_two_branches() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	var foe := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
+	var foe2 := _make_unit(Vector2i(6, 5), CombatManager.Team.ENEMY)
+	var spell := {"schools": ["Black"], "level": 1,
+		"save": {"stat": "constitution", "tier": "normal"},
+		"effects": [
+			{"op": "status", "action": "apply", "status": "Slowed", "duration": 2,
+				"on_save": "fail", "to": "enemies_in_area"},
+			{"op": "damage", "amount": 10, "type": "fire", "on_save": "pass",
+				"to": "enemies_in_area"}]}
+	for forced in [0, 1]:
+		for u in [foe, foe2]:
+			u.status_effects.clear()
+			u.current_hp = 100
+		_measure_on(forced)
+		EffectResolver.resolve(spell.effects, _spell_ctx(caster, foe, spell, [foe, foe2]))
+		_measure_off()
+		for u in [foe, foe2]:
+			var slowed: bool = u.has_status("Slowed")
+			var hurt: bool = u.current_hp < 100
+			if forced == 0 and (not slowed or hurt):
+				_fail("failed save: wanted only the status (slowed %s, HP %d)" % [slowed, u.current_hp])
+			if forced == 1 and (slowed or not hurt):
+				_fail("passed save: wanted only the damage (slowed %s, HP %d)" % [slowed, u.current_hp])
+	# A real die: one roll per target, two targets, two rolls.
+	_measure_on(-1)
+	EffectResolver.resolve(spell.effects, _spell_ctx(caster, foe, spell, [foe, foe2]))
+	var rolled: int = _save_rolls()
+	_measure_off()
+	if rolled != 2:
+		_fail("two targets, two effects reading one save: %d rolls, wanted 2" % rolled)
+	for u in [foe, foe2]:
+		u.status_effects.clear()
+	_cleanup([caster, foe, foe2])
+	_done()
+
+
+## The DC a save is rolled against, for `effects` with `save_spec` (a spell
+## save) or none (each effect's own).
+func _dc_of(caster: CombatUnit, foe: CombatUnit, effects: Array, spell_save: Dictionary) -> int:
+	var ctx: EffectContext
+	if spell_save.is_empty():
+		ctx = _ctx(caster, foe)
+	else:
+		ctx = _spell_ctx(caster, foe, {"schools": ["Black"], "level": 1,
+			"save": spell_save, "effects": effects})
+	_measure_on(0)
+	EffectResolver.resolve(effects, ctx)
+	_measure_off()
+	foe.status_effects.clear()
+	return int(ctx.save_for(foe).get("dc", -1))
+
+
+## Ritual raises a tier-based save's DC by today's amount
+## (CombatManager.status_save_dc_bonus), as it already did a fixed-dc save:
+## an effect's own tier save, and a spell save with a status riding on it.
+## A spell save that only guards an instant kill stays without it, as today.
+func _check_ritual_dc_on_tier_saves() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	caster.character_data["skills"]["ritual"] = 5
+	CharacterSystem.update_derived_stats(caster.character_data)
+	var foe := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
+	var bonus: int = CombatManager.status_save_dc_bonus(caster)
+	if bonus <= 0:
+		_fail("fixture: Ritual 5 gives no status save DC bonus")
+	var plain: int = SaveSystem.dc_for(caster, "focus", "normal", 0)
+	var own: int = _dc_of(caster, foe, [{"op": "status", "action": "apply", "status": "Slowed",
+		"duration": 2, "save": {"stat": "constitution", "tier": "normal"}}], {})
+	if own != plain + bonus:
+		_fail("an effect's tier save with Ritual 5: DC %d, wanted %d" % [own, plain + bonus])
+	var spell_save := {"stat": "constitution", "tier": "normal"}
+	var gated: int = _dc_of(caster, foe, [{"op": "status", "action": "apply", "status": "Slowed",
+		"duration": 2, "on_save": "fail"}], spell_save)
+	if gated != plain + bonus:
+		_fail("a spell save gating a status with Ritual 5: DC %d, wanted %d" % [gated, plain + bonus])
+	var deadly: int = _dc_of(caster, foe, [{"op": "kill", "on_save": "fail"}], spell_save)
+	if deadly != plain:
+		_fail("a spell save guarding only a kill: DC %d, wanted %d (no Ritual)" % [deadly, plain])
+	foe.current_hp = 100
+	_cleanup([caster, foe])
+	_done()
+
+
+## `dc_stat` names the caster's attribute the DC is built on; Focus by default.
+func _check_spell_save_dc_stat() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	caster.character_data["attributes"]["charm"] = 18
+	caster.character_data["attributes"]["focus"] = 10
+	CharacterSystem.update_derived_stats(caster.character_data)
+	var foe := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
+	var hurt := [{"op": "damage", "amount": 1, "type": "fire", "on_save": "fail"}]
+	var by_focus: int = _dc_of(caster, foe, hurt, {"stat": "focus", "tier": "normal"})
+	var by_charm: int = _dc_of(caster, foe, hurt, {"stat": "focus", "tier": "normal", "dc_stat": "charm"})
+	if by_focus != SaveSystem.dc_for(caster, "focus", "normal", 0):
+		_fail("spell save DC defaults to Focus: %d" % by_focus)
+	if by_charm != SaveSystem.dc_for(caster, "charm", "normal", 0) or by_charm == by_focus:
+		_fail("dc_stat charm: DC %d (focus DC %d)" % [by_charm, by_focus])
+	if not EffectVocab.validate_spell({"name": "x", "schools": ["Air"], "level": 1,
+			"save": {"stat": "focus", "tier": "normal", "dc_stat": "charm"}}, "s").is_empty():
+		_fail("a spell save with dc_stat is refused")
+	if EffectVocab.validate_spell({"name": "x", "schools": ["Air"], "level": 1,
+			"save": {"stat": "focus", "dc_stat": "wisdom"}}, "s").is_empty():
+		_fail("a spell save with dc_stat wisdom is accepted")
+	_cleanup([caster, foe])
+	_done()
+
+
+## A boss facing a fail-branch `kill` takes the pass branch instead (spec §7):
+## alive, and hurt by the pass-branch damage. A non-boss falls.
+func _check_kill_spares_bosses() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	var boss := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
+	var mook := _make_unit(Vector2i(6, 5), CombatManager.Team.ENEMY)
+	_make_boss(boss)
+	var spell := {"schools": ["Black"], "level": 1,
+		"save": {"stat": "constitution", "tier": "hard"},
+		"effects": [{"op": "kill", "on_save": "fail"},
+			{"op": "damage", "amount": 10, "type": "fire", "on_save": "pass"}]}
+	_measure_on(0)       # every save fails
+	EffectResolver.resolve(spell.effects, _spell_ctx(caster, boss, spell))
+	EffectResolver.resolve(spell.effects, _spell_ctx(caster, mook, spell))
+	_measure_off()
+	if not boss.is_alive():
+		_fail("a fail-branch kill felled a boss")
+	if boss.current_hp != 90:
+		_fail("the boss should take the pass branch's 10 fire: HP %d" % boss.current_hp)
+	if mook.is_alive():
+		_fail("a fail-branch kill on a failed save left a non-boss standing")
+	_cleanup([caster, boss, mook])
+	_done()
+
+
+## `kill` finishes a unit that is already bleeding out, and a cast pays its
+## spell's `on_kill` gold for each target the cast brought down.
+func _check_kill_gives_reward_and_finishes_bleeding_out() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	var downed := _make_unit(Vector2i(8, 8), CombatManager.Team.ENEMY)
+	downed.is_bleeding_out = true
+	downed.current_hp = 0
+	var log := EffectResolver.resolve([{"op": "kill"}], _ctx(caster, downed))
+	if not downed.is_dead or not log[0].applied:
+		_fail("kill on a bleeding-out unit: dead %s, log %s" % [downed.is_dead, log])
+
+	# Through a real cast: a temporary spell in the shared language.
+	var victim := _make_unit(Vector2i(3, 2), CombatManager.Team.ENEMY)
+	victim.character_data["xp_earned"] = 2000
+	caster.character_data["skills"]["earth_magic"] = 1
+	CharacterSystem.update_derived_stats(caster.character_data)
+	CombatManager._spell_database["__verify_gilding"] = {"name": "Gilding",
+		"schools": ["Earth"], "level": 1, "mana_cost": 0,
+		"target": {"type": "single", "eligible": "enemy", "range": 3},
+		"save": {"stat": "constitution", "tier": "normal"},
+		"on_kill": {"gold": {"pct_of_xp_worth": 25}},
+		"effects": [{"op": "kill", "on_save": "fail"}]}
+	caster.actions_remaining = 2
+	CombatManager.turn_order = [caster]
+	CombatManager.current_unit_index = 0
+	var gold_before: int = GameState.gold
+	_measure_on(0)
+	var cast: Dictionary = CombatManager.cast_spell(caster, "__verify_gilding", victim.grid_position)
+	_measure_off()
+	var paid: int = GameState.gold - gold_before
+	GameState.gold = gold_before
+	CombatManager._spell_database.erase("__verify_gilding")
+	CombatManager.turn_order.clear()
+	if not cast.get("success", false):
+		_fail("the gilding cast failed: %s" % cast.get("reason", ""))
+	if victim.is_alive():
+		_fail("the gilding cast's kill left its target standing")
+	if paid != 500:
+		_fail("on_kill 25%% of 2000 xp: paid %d gold, wanted 500" % paid)
+	_cleanup([caster, downed, victim])
+	_done()
+
+
+## A push in a spell slams for the spell's own damage type (its first damage
+## effect), not physical.
+func _check_push_slam_uses_spell_type() -> void:
+	var caster := _make_unit(Vector2i(5, 5), CombatManager.Team.PLAYER)
+	var foe := _make_unit(Vector2i(6, 5), CombatManager.Team.ENEMY)
+	var wall := _make_unit(Vector2i(7, 5), CombatManager.Team.ENEMY)
+	var spell := {"schools": ["Fire"], "level": 1, "effects": [
+		{"op": "damage", "amount": 5, "type": "fire"},
+		{"op": "move", "mode": "push", "tiles": 1, "blocked_damage": 10}]}
+	var types: Array[String] = []
+	var grab := func(u: Node, _amount: int, type: String) -> void:
+		if u == foe:
+			types.append(type)
+	CombatManager.unit_damaged.connect(grab)
+	EffectResolver.resolve([spell.effects[1]], _spell_ctx(caster, foe, spell))
+	CombatManager.unit_damaged.disconnect(grab)
+	if types != ["fire"]:
+		_fail("a fire spell's blocked push slammed for %s, wanted [fire]" % [types])
+	_cleanup([caster, foe, wall])
+	_done()
+
+
+## A damage-type split loses no points: largest remainder.
+func _check_split_keeps_every_point() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	var foe := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
+	for amount in [10, 7]:
+		foe.current_hp = 100
+		EffectResolver.resolve([{"op": "damage", "amount": amount,
+			"type": {"fire": 0.5, "black": 0.5}}], _ctx(caster, foe))
+		if 100 - foe.current_hp != amount:
+			_fail("%d split fire/black: lost %d" % [amount, 100 - foe.current_hp])
+	var parts: Dictionary = EffectResolver.split_amount(7, {"fire": 0.5, "black": 0.5})
+	if int(parts["fire"]) != 4 or int(parts["black"]) != 3:
+		_fail("7 split 0.5/0.5: %s, wanted fire 4, black 3" % [parts])
+	_cleanup([caster, foe])
+	_done()
+
+
+## A ground-aimed spell's effects see the tile it was aimed at
+## (ctx.target_pos): a zone lands there with nobody standing on it.
+func _check_target_pos_set_for_ground() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	caster.character_data["skills"]["earth_magic"] = 1
+	CharacterSystem.update_derived_stats(caster.character_data)
+	CombatManager.active_zones.clear()
+	CombatManager._spell_database["__verify_cloud"] = {"name": "Cloud",
+		"schools": ["Earth"], "level": 1, "mana_cost": 0,
+		"target": {"type": "ground", "range": 4},
+		"effects": [{"op": "zone", "zone": "poison_cloud"}]}
+	caster.actions_remaining = 2
+	CombatManager.turn_order = [caster]
+	CombatManager.current_unit_index = 0
+	var aim := Vector2i(4, 3)
+	var cast: Dictionary = CombatManager.cast_spell(caster, "__verify_cloud", aim)
+	CombatManager._spell_database.erase("__verify_cloud")
+	CombatManager.turn_order.clear()
+	var found := false
+	for zone in CombatManager.active_zones:
+		if zone.id == "poison_cloud" and (zone.tiles as Dictionary).has(aim):
+			found = true
+	if not cast.get("success", false) or not found:
+		_fail("a ground-aimed zone spell: success %s, zone at %s %s"
+			% [cast.get("success", false), aim, found])
+	CombatManager.active_zones.clear()
+	_cleanup([caster])
+	_done()
+
+
+## `target_side: ally | enemy` gates an effect by whose side the recipient
+## is on, judged against the caster.
+func _check_side_condition() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	var friend := _make_unit(Vector2i(3, 3), CombatManager.Team.PLAYER)
+	var foe := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
+	friend.current_hp = 50
+	foe.current_hp = 50
+	var mend := [{"op": "heal", "amount": 5, "if": [{"target_side": "ally"}]}]
+	var on_friend := EffectResolver.resolve(mend, _ctx(caster, friend))
+	var on_foe := EffectResolver.resolve(mend, _ctx(caster, foe))
+	if _applied(on_friend) != 1 or friend.current_hp != 55:
+		_fail("target_side ally on an ally: %s, HP %d" % [on_friend, friend.current_hp])
+	if _applied(on_foe) != 0 or foe.current_hp != 50:
+		_fail("target_side ally on an enemy: %s, HP %d" % [on_foe, foe.current_hp])
+	var hurt := [{"op": "damage", "amount": 5, "type": "fire", "if": [{"target_side": "enemy"}]}]
+	EffectResolver.resolve(hurt, _ctx(caster, friend))
+	EffectResolver.resolve(hurt, _ctx(caster, foe))
+	if friend.current_hp != 55 or foe.current_hp != 45:
+		_fail("target_side enemy: ally HP %d (want 55), enemy HP %d (want 45)"
+			% [friend.current_hp, foe.current_hp])
+	if EffectVocab.validate({"op": "heal", "amount": 1, "if": [{"target_side": "neutral"}]}, "t").is_empty():
+		_fail("target_side neutral is accepted")
+	_cleanup([caster, friend, foe])
+	_done()
+
+
+## `target_has_status: <name>` holds when the recipient carries that status
+## (a spell's `requires_status`).
+func _check_target_has_status_condition() -> void:
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	var foe := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
+	var hurt := [{"op": "damage", "amount": 5, "type": "fire", "if": [{"target_has_status": "Slowed"}]}]
+	EffectResolver.resolve(hurt, _ctx(caster, foe))
+	if foe.current_hp != 100:
+		_fail("target_has_status Slowed on an unslowed foe: HP %d" % foe.current_hp)
+	foe.status_effects.append({"status": "Slowed", "duration": 3})
+	EffectResolver.resolve(hurt, _ctx(caster, foe))
+	if foe.current_hp != 95:
+		_fail("target_has_status Slowed on a slowed foe: HP %d" % foe.current_hp)
+	foe.status_effects.clear()
+	if EffectVocab.validate({"op": "heal", "amount": 1,
+			"if": [{"target_has_status": "Not_A_Status"}]}, "t").is_empty():
+		_fail("target_has_status with an unknown status is accepted")
+	_cleanup([caster, foe])
 	_done()

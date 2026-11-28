@@ -2233,8 +2233,10 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 					% [attacker.unit_name, imbued.get("name", imbued_id)])
 			elif not imbued.is_empty():
 				var bonus: int = _calculate_spell_bonus(attacker, imbued)
+				var imbue_standing: Dictionary = _standing_targets([defender])
 				var delivered: Dictionary = _apply_spell_effects(
 					attacker, defender, imbued, bonus)
+				_pay_kill_rewards(attacker, imbued, imbue_standing, [delivered])
 				result["imbued_spell"] = imbued_id
 				result["imbued_result"] = delivered
 				combat_log.emit("%s's arrow carries %s home."
@@ -4237,6 +4239,23 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 		combat_log.emit("%s's spell answers to nothing." % caster.unit_name)
 
 	var results: Array[Dictionary] = []
+
+	# Effects in the shared effect language that are placed at a tile (summon,
+	# zone) happen once, at the tile the spell was aimed at, whoever stands
+	# there (SpellPipeline.placed_effects). Today's spells carry none; stage
+	# 3a Task 4 moves them over.
+	var placed: Array = SpellPipeline.placed_effects(spell)
+	if not placed.is_empty():
+		var ground_ctx := EffectContext.for_spell(caster, null, spell_id, spell, targets,
+			spellpower_bonus)
+		ground_ctx.power = spellpower_bonus
+		ground_ctx.target_pos = target_pos
+		results.append({"target": caster, "effects_applied":
+			_resolver_log_entries(EffectResolver.resolve(placed, ground_ctx))})
+
+	# Who is standing before the spell lands, so its `on_kill` reward can be
+	# paid for each of them it brings down (_pay_kill_rewards).
+	var standing: Dictionary = _standing_targets(targets)
 	var is_offensive = _spell_is_offensive(spell)
 	for target in targets:
 		# Talisman: Magic Mirror — 10% chance to reflect hostile spells back at caster
@@ -4251,8 +4270,16 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 					target.show_combat_text("Reflected!", Color(0.6, 0.3, 1.0))
 				continue
 
-		var effect_result = _apply_spell_effects(caster, target, spell, spellpower_bonus)
+		# This target's context: the cast's power (overcast, terrain and moon
+		# included) and the tile it was aimed at.
+		var target_ctx := EffectContext.for_spell(caster, target, spell_id, spell, targets,
+			spellpower_bonus)
+		target_ctx.power = spellpower_bonus
+		target_ctx.target_pos = target_pos
+		var effect_result = _apply_spell_effects(caster, target, spell, spellpower_bonus, target_ctx)
 		results.append(effect_result)
+
+	_pay_kill_rewards(caster, spell, standing, results)
 
 	# Create ground effects for AoE spells that deal elemental damage
 	if targeting == "aoe":
@@ -4551,7 +4578,12 @@ func _calculate_status_duration(caster: Node, spell: Dictionary, bonus: int) -> 
 
 ## Apply spell effects to a target
 ## Reads directly from spells.json format: damage, damage_type, heal, statuses_caused
-func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: int) -> Dictionary:
+##
+## `ctx` is the cast's context for this target (EffectContext.for_spell, with
+## the cast's power and target_pos). A caller without one (a scroll, an imbued
+## arrow, a test) leaves it null and one is made here from `bonus`.
+func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: int,
+		ctx: EffectContext = null) -> Dictionary:
 	# `incoming_spell` triggers answer an offensive spell before it lands.
 	# Magic_Mirror's (50%) reflects it back at the caster; target == caster
 	# afterwards, so a mirrored caster can't bounce it again.
@@ -4561,6 +4593,9 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 			combat_log.emit("%s's magic mirror hurls the spell back at %s!" % [target.unit_name, caster.unit_name])
 			return _apply_spell_effects(caster, caster, spell, bonus)
 
+	if ctx == null:
+		ctx = EffectContext.for_spell(caster, target, str(spell.get("id", "")), spell, [], bonus)
+		ctx.power = bonus      # even a negative one (for_spell reads -1 as "work it out")
 	var result = {
 		"target": target,
 		"effects_applied": []
@@ -4584,38 +4619,11 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 
 	var base_damage: int = SpellDamage.resolve(spell, caster, target)
 	if base_damage > 0:
+		# The perks, variance and shields a spell's damage meets live in
+		# SpellPipeline, shared with the effect resolver's spell context.
 		var element = spell.get("damage_type", "physical")
-		var total_damage = int(base_damage) + bonus
-
-		# Chains of Suffering: +15% Black spell damage vs targets with any debuff
-		var caster_char = caster.character_data if "character_data" in caster else {}
-		if element == "black" and PerkSystem.has_perk(caster_char, "chains_of_suffering"):
-			if target.status_effects.size() > 0:
-				total_damage = int(total_damage * 1.15)
-
-		# Elementalist: +25% damage when targeting an elemental weakness (negative resistance)
-		if PerkSystem.has_perk(caster_char, "elementalist"):
-			if target.get_resistance(element) < 0:
-				total_damage = int(total_damage * 1.25)
-
-		# Variance ±15% (exactly 1.0 in measure mode)
-		total_damage = int(total_damage * variance(0.15))
-
-		# Magic_Shield / Golden_Defense: 25% spell damage reduction
-		if StatusRules.has_flag(target, "spell_damage_reduction"):
-			total_damage = int(total_damage * 0.75)
-
-		# Lord of Death DY: empowered summons deal 30% bonus spell damage
-		if "lord_of_death_empowered" in caster and caster.lord_of_death_empowered:
-			total_damage = int(total_damage * 1.3)
-
-		apply_damage(target, total_damage, element, caster)
+		var total_damage: int = SpellPipeline.damage(ctx, target, base_damage, element)
 		result.effects_applied.append({"type": "damage", "amount": total_damage, "element": element})
-
-		# A status_stacks formula is paid for with the status it counted.
-		var spent: String = SpellDamage.consumes_status(spell)
-		if spent != "":
-			_remove_status_by_name(target, spent)
 
 	# --- Forced movement (from spell.push and spell.scatter) ---
 	#
@@ -4653,37 +4661,13 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 				"range": scatter_spec["range"]})
 
 	# --- Direct healing (from spell.heal) ---
+	# Healing Waters, Karmic Bond, Lingering Warmth and Purifying Stream are
+	# SpellPipeline.heal's, shared with the effect resolver's spell context.
 	var base_heal = spell.get("heal", null)
 	if base_heal != null and (base_heal is int or base_heal is float):
 		if int(base_heal) > 0:
-			var total_heal = int(base_heal) + int(bonus * 0.5)
-			# Healing Waters (Water 1): Water healing spells are 15% more effective
-			var caster_char_hw = caster.character_data if "character_data" in caster else {}
-			var is_water_heal = spell.get("schools", []).any(func(s): return s.to_lower() == "water")
-			if is_water_heal and PerkSystem.has_perk(caster_char_hw, "healing_waters"):
-				total_heal = int(total_heal * 1.15)
-			target.heal(total_heal)
-			unit_healed.emit(target, total_heal)
+			var total_heal: int = SpellPipeline.heal(ctx, target, base_heal)
 			result.effects_applied.append({"type": "heal", "amount": total_heal})
-			# Karmic_Bond: healing one bonded unit flows to the other(s) at 75%
-			if StatusRules.has_flag(target, "share_healing_75_percent"):
-				var shared_heal: int = int(total_heal * 0.75)
-				if shared_heal > 0:
-					for other in all_units:
-						if other == target or not other.is_alive():
-							continue
-						if StatusRules.has_flag(other, "share_healing_75_percent"):
-							other.heal(shared_heal)
-							unit_healed.emit(other, shared_heal)
-							combat_log.emit("The karmic bond carries %d healing to %s." % [shared_heal, other.unit_name])
-			# Lingering Warmth (White 3): healing spells also apply regeneration (15% of heal over 3 turns)
-			var is_white_heal = spell.get("schools", []).any(func(s): return s.to_lower() == "white")
-			if is_white_heal and PerkSystem.has_perk(caster_char_hw, "lingering_warmth"):
-				var regen_per_turn = maxi(1, int(total_heal * 0.15 / 3))
-				_apply_status_effect(target, "Regenerating", 3, regen_per_turn, caster)
-			# Purifying Stream (Water 2): Water healing spells also remove 1 negative status effect
-			if is_water_heal and PerkSystem.has_perk(caster_char_hw, "purifying_stream"):
-				_cleanse_status_effects(target, 1)
 
 	# --- Status effects (from spell.statuses_caused) ---
 	var statuses = spell.get("statuses_caused", [])
@@ -4772,9 +4756,20 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 	if not special.is_empty():
 		_apply_spell_special(caster, target, spell, special, result)
 
+	# --- Effects in the shared effect language (stage 3a) ---
+	# Each runs through EffectResolver with this target's spell context, so a
+	# spell's damage, heal and save go through SpellPipeline. The ones placed
+	# at a tile (summon, zone) were resolved once by the cast, not here.
+	var shared_effects: Array = SpellPipeline.target_effects(spell)
+	if not shared_effects.is_empty():
+		result.effects_applied.append_array(
+			_resolver_log_entries(EffectResolver.resolve(shared_effects, ctx)))
+
 	# --- Legacy effects array support (for future hand-crafted spells) ---
 	var effects = spell.get("effects", [])
 	for effect in effects:
+		if typeof(effect) == TYPE_DICTIONARY and effect.has("op"):
+			continue    # the shared effect language, resolved above
 		var effect_type = effect.get("type", "")
 		var effect_result = {}
 
@@ -7983,9 +7978,11 @@ func _use_scroll(user: Node, item: Dictionary, target_pos: Vector2i) -> Dictiona
 
 	# Apply effects using existing spell effect system
 	var results: Array[Dictionary] = []
+	var standing: Dictionary = _standing_targets(targets)
 	for target in targets:
 		var effect_result = _apply_spell_effects(user, target, spell, scroll_bonus)
 		results.append(effect_result)
+	_pay_kill_rewards(user, spell, standing, results)
 
 	return {
 		"success": true,
@@ -9245,8 +9242,15 @@ func _save_gates_status(spell: Dictionary) -> bool:
 func _apply_save_gated(caster: Node, target: Node, spell: Dictionary,
 		bonus: int, result: Dictionary) -> void:
 	var save_attr: String = String(spell.get("save_type", "constitution")).to_lower()
-	var roll: Dictionary = _spell_save(caster, target, spell, save_attr,
-		_save_gates_status(spell))
+	var roll: Dictionary
+	# An instant kill does not work on a boss (spec §7): the boss is not rolled
+	# for and takes the passed-save branch instead.
+	if bool(spell.get("on_failed_save", {}).get("instant_kill", false)) \
+			and "boss" in EffectResolver.unit_tags(target):
+		combat_log.emit("%s cannot be undone outright." % target.unit_name)
+		roll = {"success": true, "roll": 0, "dc": 0, "spared": true}
+	else:
+		roll = _spell_save(caster, target, spell, save_attr, _save_gates_status(spell))
 	var branch: Dictionary = spell.get(
 		"on_passed_save" if roll.success else "on_failed_save", {})
 	result.effects_applied.append({"type": "save", "passed": roll.success,
@@ -9287,7 +9291,47 @@ func _apply_save_gated(caster: Node, target: Node, spell: Dictionary,
 		combat_log.emit("%s is undone." % target.unit_name)
 		apply_damage(target, target.current_hp + target.max_hp, "true")
 		result.effects_applied.append({"type": "instant_kill", "target": target})
-		_grant_kill_reward(caster, target, spell.get("on_kill", {}), result)
+		# The spell's on_kill reward is paid by the cast, for every target it
+		# brought down (_pay_kill_rewards), not only for an instant kill.
+
+
+## The targets of a cast that are still standing (alive, not bleeding out)
+## before it lands, as unit -> true. See _pay_kill_rewards.
+func _standing_targets(targets: Array) -> Dictionary:
+	var standing: Dictionary = {}
+	for target in targets:
+		if target != null and is_instance_valid(target) and target.is_alive():
+			standing[target] = true
+	return standing
+
+
+## Pay `spell`'s `on_kill` reward for each target the cast brought down: one
+## that was standing before it landed (`standing`, from _standing_targets) and
+## is dead or bleeding out now. The reward is logged in that target's result.
+## A target already down before the cast pays nothing, so finishing off a
+## bleeding-out enemy is not paid twice.
+func _pay_kill_rewards(caster: Node, spell: Dictionary, standing: Dictionary,
+		results: Array) -> void:
+	var on_kill: Dictionary = spell.get("on_kill", {})
+	if on_kill.is_empty():
+		return
+	for result in results:
+		var target = result.get("target", null)
+		if target == null or not standing.has(target) or not is_instance_valid(target):
+			continue
+		if not target.is_alive():
+			standing.erase(target)
+			_grant_kill_reward(caster, target, on_kill, result)
+
+
+## Today's result shape for the effect resolver's log: one effects_applied
+## entry per resolver entry, with the op as its `type`.
+func _resolver_log_entries(log: Array[Dictionary]) -> Array:
+	var out: Array = []
+	for entry in log:
+		out.append({"type": str(entry.get("op", "")), "applied": entry.get("applied", false),
+			"amount": entry.get("amount", 0.0), "reason": entry.get("reason", "")})
+	return out
 
 
 ## What a kill pays out, beyond the usual end-of-combat rewards.
@@ -9375,15 +9419,19 @@ func _apply_resource_op(caster: Node, target: Node, spec: Dictionary,
 ## status landing, and Ritual stays out of it.
 func _spell_save(caster: Node, target: Node, spell: Dictionary,
 		save_type: String, gates_status: bool = false) -> Dictionary:
-	var modifier: int = int(spell.get("save_dc_modifier", 0))
-	if gates_status:
-		modifier += status_save_dc_bonus(caster)
-	var dc: int = SaveSystem.dc_for(
-		caster,
-		String(spell.get("dc_stat", "focus")).to_lower(),
-		String(spell.get("save_tier", "normal")),
-		modifier)
-	return SaveSystem.roll(target, save_type, dc)
+	# One fresh context per call: the old blocks roll each of their saves
+	# (a side branch, the save gate) on its own, and keep doing so.
+	var ctx := EffectContext.new()
+	ctx.caster = caster
+	ctx.target = target
+	ctx.container_kind = "spell"
+	ctx.container_id = str(spell.get("id", ""))
+	ctx.spell = spell
+	ctx.save_spec = {"stat": save_type,
+		"tier": String(spell.get("save_tier", "normal")),
+		"dc_stat": String(spell.get("dc_stat", "focus"))}
+	ctx.save_ritual = 1 if gates_status else 0
+	return SpellPipeline.save_roll(ctx, target)
 
 
 ## Roll a save against an active skill, reading the same fields out of its

@@ -127,10 +127,11 @@ const RESIST_GROUPS: Array[String] = ["all_elemental", "all", "magic"]
 ## the effect is aimed at, which must be dead (Grave Soil's raise).
 const SUMMON_FROM: Array[String] = ["corpse"]
 
-## The fields of a `save`: {stat, tier} builds the DC from the caster's Focus;
-## {stat, dc} is a fixed DC (plus the applier's status-chance bonus), which may
-## drop by `dc_drop_per_pass` each time that recipient passes it.
-const SAVE_FIELDS: Array[String] = ["stat", "tier", "dc", "dc_drop_per_pass"]
+## The fields of a `save`: {stat, tier} builds the DC from the caster's
+## `dc_stat` (Focus when it is left out); {stat, dc} is a fixed DC. Both add
+## the applier's status-chance bonus (Ritual). A fixed DC may drop by
+## `dc_drop_per_pass` each time that recipient passes it.
+const SAVE_FIELDS: Array[String] = ["stat", "tier", "dc", "dc_drop_per_pass", "dc_stat"]
 
 # ── Spells (stage 3a) ────────────────────────────────────────────────────────
 
@@ -238,7 +239,13 @@ const SCALE_STATUS_STACK_PREFIX: String = "status_stack:"
 const CONDITIONS: Array[String] = CombatStats.PERK_CONDITIONS
 ## `target_lacks` is the opposite of `target_has`: a retaliation that only
 ## stuns someone not already stunned.
-const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks", "spell_school"]
+## `target_has_status` is true when the recipient carries that very status (a
+## spell's old `requires_status`); `target_side` is "ally" or "enemy", judged
+## against the caster's team (a spell's old `on_allies` / `on_enemies`).
+const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks", "spell_school",
+	"target_has_status", "target_side"]
+## What a `target_side` condition may name.
+const TARGET_SIDES: Array[String] = ["ally", "enemy"]
 
 ## The schools a `spell_school` condition may name (lower case; spells.json
 ## writes them capitalised and the comparison ignores case). It is true when
@@ -970,14 +977,18 @@ static func _validate_spell_duration(d, where: String, errs: Array[String]) -> v
 		errs.append("%s: duration must be a number or one of %s" % [where, ", ".join(DURATION_WORDS)])
 
 
-## A spell's own `save`: {stat, tier}. The DC is built from the caster's Focus.
+## A spell's own `save`: {stat, tier, dc_stat}. The DC is built from the
+## caster's `dc_stat`, Focus when it is left out (SpellPipeline.save).
+const SPELL_SAVE_FIELDS: Array[String] = ["stat", "tier", "dc_stat"]
 static func _validate_spell_save(s, where: String, errs: Array[String]) -> void:
 	if typeof(s) != TYPE_DICTIONARY:
 		errs.append("%s: must be {stat, tier}" % where)
 		return
 	for k in s:
-		if not k in ["stat", "tier"]:
-			errs.append("%s: unknown save field '%s' (approved: stat, tier)" % [where, k])
+		if not k in SPELL_SAVE_FIELDS:
+			errs.append("%s: unknown save field '%s' (approved: %s)" % [where, k, ", ".join(SPELL_SAVE_FIELDS)])
+	if s.has("dc_stat") and not String(s["dc_stat"]).to_lower() in SAVE_STATS:
+		errs.append("%s: save dc_stat '%s' is not an attribute (approved: %s)" % [where, s["dc_stat"], ", ".join(SAVE_STATS)])
 	if not String(s.get("stat", "")).to_lower() in SAVE_STATS:
 		errs.append("%s: save stat '%s' is not an attribute (approved: %s)" % [where, s.get("stat", ""), ", ".join(SAVE_STATS)])
 	if s.has("tier") and not s["tier"] in SAVE_TIERS:
@@ -1143,9 +1154,13 @@ static func _validate_shared(effect: Dictionary, where: String, errs: Array[Stri
 					errs.append("%s: unknown save field '%s' (approved: %s)" % [where, k, ", ".join(SAVE_FIELDS)])
 			if not String(s.get("stat", "")).to_lower() in SaveSystem.ATTRIBUTES:
 				errs.append("%s: save stat '%s' is not an attribute" % [where, s.get("stat", "")])
+			if s.has("dc_stat") and not String(s["dc_stat"]).to_lower() in SaveSystem.ATTRIBUTES:
+				errs.append("%s: save dc_stat '%s' is not an attribute" % [where, s["dc_stat"]])
 			if s.has("dc"):
 				if s.has("tier"):
 					errs.append("%s: a save has a 'tier' or a 'dc', not both" % where)
+				if s.has("dc_stat"):
+					errs.append("%s: a fixed 'dc' is not built on a dc_stat" % where)
 				if not _is_number(s["dc"]):
 					errs.append("%s: save dc must be a number" % where)
 				if s.has("dc_drop_per_pass") and not _is_number(s["dc_drop_per_pass"]):
@@ -1574,6 +1589,14 @@ static func _condition_error(cond) -> String:
 				if arg.to_lower() in SPELL_SCHOOLS:
 					return ""
 				return "spell_school '%s' is not a school (%s)" % [arg, ", ".join(SPELL_SCHOOLS)]
+			"target_has_status":
+				if _status_error(arg).is_empty():
+					return ""
+				return "target_has_status '%s' is not a status" % arg
+			"target_side":
+				if arg in TARGET_SIDES:
+					return ""
+				return "target_side '%s' must be one of %s" % [arg, ", ".join(TARGET_SIDES)]
 		return "unknown condition form '%s' (approved: %s)" % [key, ", ".join(CONDITION_KEYS)]
 	return "a condition is a name or a one-key object, got %s" % [cond]
 
