@@ -4260,11 +4260,11 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 
 	_pay_kill_rewards(caster, spell, standing, results)
 
-	# Create ground effects for AoE spells that deal elemental damage: over the
-	# spell's area size (2 for a size that is not a number of tiles, such as
-	# "battlefield", as before).
+	# Create ground effects for AoE spells that deal damage (or slam into
+	# walls, SpellInfo.ground_damage_type): over the spell's area size (2 for
+	# a size that is not a number of tiles, such as "battlefield", as before).
 	if targeting == "aoe":
-		var spell_damage_type: String = SpellInfo.damage_type_of(spell)
+		var spell_damage_type: String = SpellInfo.ground_damage_type(spell)
 		if spell_damage_type != "":
 			var raw_size = spell.get("area", {}).get("size", 2)
 			var aoe_radius: int = int(raw_size) if (raw_size is int or raw_size is float) \

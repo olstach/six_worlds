@@ -43,7 +43,9 @@ static func is_unconditional(effect: Dictionary) -> bool:
 	return not effect.has("if") and not effect.has("on_save")
 
 
-## The first `damage` effect that lands on every target, or {}.
+## The spell's first `damage` effect, or {}: its own hit, whatever gates it
+## (a save branch, a condition), but not a `plain` amount such as Deathfog's
+## passed-save share of health, which is not the spell's damage.
 static func _first_damage(spell: Dictionary) -> Dictionary:
 	for effect in effects_of(spell):
 		if typeof(effect) == TYPE_DICTIONARY and str(effect.get("op", "")) == "damage" \
@@ -76,6 +78,23 @@ static func damage_type_of(spell: Dictionary) -> String:
 	if effect.is_empty():
 		return ""
 	return SpellPipeline.primary_type(effect.get("type", "physical"))
+
+
+## The damage type an area spell's blast chips the ground with
+## (CombatManager._create_ground_effects_from_damage): its damage type, or,
+## for a spell whose only harm is a shove into a wall (Gust of Wind), the
+## slam's physical, as the old `damage_type` of a 0-damage push spell said.
+## "" when the spell harms nothing.
+static func ground_damage_type(spell: Dictionary) -> String:
+	var dtype: String = damage_type_of(spell)
+	if dtype != "":
+		return dtype
+	for effect in effects_of(spell):
+		if typeof(effect) == TYPE_DICTIONARY and str(effect.get("op", "")) == "move" \
+				and str(effect.get("mode", "")) in ["push", "pull"] \
+				and int(effect.get("blocked_damage", 0)) > 0:
+			return "physical"
+	return ""
 
 
 ## The spell's heal: the amount of its first heal effect (a number, or

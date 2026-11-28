@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 69
+const EXPECTED_CHECKS: int = 70
 
 
 func _ready() -> void:
@@ -107,6 +107,7 @@ func _ready() -> void:
 
 	_check_no_legacy_spell_fields()
 	_check_battlefield_area_is_full_width()
+	_check_gust_of_wind_chips_obstacles()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
 	# the rolls every check after it sees.
@@ -1872,6 +1873,29 @@ func _check_battlefield_area_is_full_width() -> void:
 	elif AoEResolver._resolve_size(t_area, field) != field.x:
 		_fail("tsunami's area resolves to size %d, wanted %d"
 			% [AoEResolver._resolve_size(t_area, field), field.x])
+	_done()
+
+
+## Gust of Wind deals no damage of its own, only a shove into a wall, and its
+## blast has always chipped every obstacle within 4 tiles of where it was
+## aimed for 10 (CombatManager._create_ground_effects_from_damage, physical).
+## The old `damage_type: physical` said so; SpellInfo.ground_damage_type
+## reads the push's slam now.
+func _check_gust_of_wind_chips_obstacles() -> void:
+	var caster := _make_unit(Vector2i(5, 5), 0, 12)
+	var aim := Vector2i(7, 5)
+	var rock := Vector2i(7, 8)          # 3 tiles from the aim point
+	var tile = grid.tiles[rock]
+	var was: Array = [tile.obstacle, tile.obstacle_hp]
+	tile.obstacle = CombatGrid.ObstacleType.ROCK
+	tile.obstacle_hp = 50
+	_cast_as(caster, "gust_of_wind", aim)
+	if tile.obstacle_hp != 40:
+		_fail("gust_of_wind left an obstacle 3 tiles from its aim at %d HP, wanted 40 (chipped for 10)"
+			% tile.obstacle_hp)
+	tile.obstacle = was[0]
+	tile.obstacle_hp = was[1]
+	_cleanup([caster])
 	_done()
 
 

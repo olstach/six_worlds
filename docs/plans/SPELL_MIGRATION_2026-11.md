@@ -200,10 +200,13 @@ it.
 - **Spell heals clear lasting damage** their `cleared_by` accepts, on party
   members, as the heal op always did (spec §4.2); the old spell `heal` block
   did not. Not visible in the baseline (the probes are not party members).
-- **Ground chips from damage type.** `sonic_boom` (damage 35, no
-  `damage_type`) now has the type its damage always used, physical, so an area
-  cast chips obstacles (10) in its radius; `gust_of_wind` (`damage: 0`) has no
-  damage effect any more and no longer does. Its slam is still physical.
+- **Sonic Boom chips the ground** (accepted ruling, review of Task 4). Its
+  damage (35, no `damage_type`) was always physical; now that the damage
+  effect names the type, an area cast chips every obstacle in its radius for
+  10 (`_create_ground_effects_from_damage`), which it never did. Gust of Wind
+  (`damage: 0`, no damage effect) keeps its old chip: the ground type falls
+  back to the slam's physical for a spell whose only harm is a push into a
+  wall (`SpellInfo.ground_damage_type`; check `gust_of_wind_chips_obstacles`).
 - **The kill op finishes a bleeding-out target** where the old instant kill
   left it bleeding (Task 3's note). Midas Touch, Deathfog and Liberate are
   on `kill` now. No baseline target is bleeding out, so nothing moved.

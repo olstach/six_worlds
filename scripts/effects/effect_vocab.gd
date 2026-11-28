@@ -1457,7 +1457,7 @@ static func _validate_status(effect: Dictionary, where: String, errs: Array[Stri
 	if action == "transfer" and not effect.has("onto"):
 		errs.append("%s: a transfer needs 'onto' (who receives the statuses)" % where)
 	if action == "convert":
-		if effect.get("into", "") not in STATUS_INTO:
+		if not effect.get("into", "") in STATUS_INTO:
 			errs.append("%s: convert 'into' must be one of %s" % [where, ", ".join(STATUS_INTO)])
 		if not _is_number(effect.get("per_status", null)):
 			errs.append("%s: convert needs a number 'per_status'" % where)

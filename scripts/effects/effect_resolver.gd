@@ -340,6 +340,10 @@ const NO_ZERO_DAMAGE_KINDS: Array[String] = ["status", "aura", "zone"]
 static func _do_damage(effect: Dictionary, ctx: EffectContext, unit: Node, m: float) -> Dictionary:
 	var type = effect["type"]
 	if bool(effect.get("plain", false)):
+		# At least 1 when anything is owed, as the old passed-save share was
+		# (maxi(1, max_hp * pct / 100)).
+		if m > 0.0:
+			m = maxf(1.0, floorf(m))
 		if typeof(type) == TYPE_DICTIONARY:
 			var shares: Dictionary = split_amount(int(m), type)
 			for part in shares:
@@ -462,6 +466,9 @@ static func _do_modify(effect: Dictionary, ctx: EffectContext, unit: Node, m: fl
 					return _entry("modify", unit, false, "absorb needs a caster", 0.0)
 				var taken: int = _resource_drain(unit, name, int(m))
 				_resource_restore(ctx.caster, name, taken)
+				if taken > 0:
+					CombatManager.combat_log.emit("%s draws %d %s from %s."
+						% [ctx.caster.unit_name, taken, name, unit.unit_name])
 				return _entry("modify", unit, true, "", float(taken))
 
 	# Persistent harm, and what undoes it.
