@@ -19,7 +19,10 @@ extends RefCounted
 ## Every effect-and-recipient pair adds one entry to the returned log:
 ##   {"op", "to": unit_name, "applied": bool, "reason": String, "amount": float}
 ## `reason` says why an entry did not apply ("chance", "save passed" ...), so a
-## caller or a test can see what happened without re-deriving it.
+## caller or a test can see what happened without re-deriving it. Some ops add
+## a `detail` dictionary with what they did (a move's slam, the units a
+## summon made, the count a status operation moved), which the spell cast
+## turns into its report (CombatManager._spell_log_entries).
 ##
 ## Every op in EffectVocab.OPS is built. status, move, kill, summon, zone and
 ## resurrect only DELEGATE: each calls the CombatManager function that cast_spell
@@ -273,6 +276,8 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			return _do_resurrect(effect, ctx, unit)
 		"attack":
 			return _do_attack(effect, ctx, unit)
+		"pick_one":
+			return _do_pick_one(effect, ctx, unit)
 	push_error("EffectResolver: op '%s' is not built yet" % op)
 	return _entry(op, unit, false, "op '%s' not built yet" % op, 0.0)
 
@@ -329,8 +334,19 @@ const NO_ZERO_DAMAGE_KINDS: Array[String] = ["status", "aura", "zone"]
 ## below 1, as no status ever dealt zero damage on purpose.
 ## A status's own damage names no dealer (ctx.anonymous_damage), and a status
 ## tick gets its applier's damage-over-time bonuses (ctx.dot_tick).
+## `plain: true` is damage as written, with none of a spell's additions (no
+## spellpower bonus, variance, caster perks or spell shields) and no dealer:
+## Deathfog's passed save costs a quarter of the victim's health, no more.
 static func _do_damage(effect: Dictionary, ctx: EffectContext, unit: Node, m: float) -> Dictionary:
 	var type = effect["type"]
+	if bool(effect.get("plain", false)):
+		if typeof(type) == TYPE_DICTIONARY:
+			var shares: Dictionary = split_amount(int(m), type)
+			for part in shares:
+				CombatManager.apply_damage(unit, int(shares[part]), str(part))
+		else:
+			CombatManager.apply_damage(unit, int(m), str(type))
+		return _entry("damage", unit, true, "", float(int(m)))
 	if ctx.container_kind == "spell":
 		var dealt: int = SpellPipeline.damage(ctx, unit, m, type)
 		return _entry("damage", unit, true, "", float(dealt))
@@ -514,15 +530,24 @@ static func _do_status(effect: Dictionary, ctx: EffectContext, unit: Node) -> Di
 			var mine: String = keeper if keeper == "" or i == 0 else "%s#%d" % [keeper, i]
 			if CombatManager._apply_status_effect(unit, str(effect["status"]), duration, 0, ctx.caster, mine):
 				landed = true
-		if not landed:
-			return _entry("status", unit, false, "resisted", 0.0)
-		return _entry("status", unit, true, "", float(duration))
-	# Any other action: today's status_ops shape is {op, select, from, to, on}.
-	# The recipient plays "target", so `on` and `from` default to it.
+		var applied_entry: Dictionary = _entry("status", unit, true, "", float(duration)) if landed \
+			else _entry("status", unit, false, "resisted", 0.0)
+		applied_entry["detail"] = {"action": "apply", "status": str(effect["status"])}
+		return applied_entry
+	# Any other action is a status operation (CombatManager._apply_status_op,
+	# whose spec is {op, select, on, from, to, ...}). The recipient plays
+	# "target": a remove or convert acts on it (`on`), a steal or transfer
+	# takes from it unless `from` says otherwise, and `onto` names who
+	# receives (a steal's default is the caster).
 	var op_spec: Dictionary = effect.duplicate(true)
 	op_spec["op"] = action
-	for shared in ["action", "to", "if", "chance", "save", "on_save"]:
+	for shared in ["action", "to", "if", "chance", "save", "on_save", "onto"]:
 		op_spec.erase(shared)
+	op_spec["on"] = "target"
+	if not op_spec.has("from"):
+		op_spec["from"] = "target"
+	if effect.has("onto"):
+		op_spec["to"] = effect["onto"]
 	var result: Dictionary = {"effects_applied": []}
 	CombatManager._apply_status_op(ctx.caster, unit, op_spec, result)
 	# Each op reports how much it did: `removed` for a remove, `count` for the
@@ -530,9 +555,15 @@ static func _do_status(effect: Dictionary, ctx: EffectContext, unit: Node) -> Di
 	var done: int = 0
 	for logged in result.effects_applied:
 		done += int(logged.get("removed", logged.get("count", 0)))
+	if action == "remove" and ctx.container_kind == "spell":
+		SpellPipeline.cleansed(ctx, unit, done)
+	var out: Dictionary
 	if done <= 0:
-		return _entry("status", unit, false, "nothing to remove", 0.0)
-	return _entry("status", unit, true, "", float(done))
+		out = _entry("status", unit, false, "nothing to remove", 0.0)
+	else:
+		out = _entry("status", unit, true, "", float(done))
+	out["detail"] = {"action": action, "count": done}
+	return out
 
 
 ## Forced movement through CombatManager: push and pull via _apply_push (as a
@@ -543,24 +574,63 @@ static func _do_status(effect: Dictionary, ctx: EffectContext, unit: Node) -> Di
 ## A placed mode (scatter, teleport ...) reads how far it may go from `range`,
 ## which a `move` effect has no field for, so its `tiles` is passed on as the
 ## range (Heavenly Counterflow's scatter of 2 tiles).
+##
+## Who moves, and where to:
+##   push, pull, scatter   the recipient. A unit that is down (dead or
+##                         bleeding out) is not moved: there is nobody left
+##                         standing to shove, as a spell's push always said.
+##   behind, adjacent, swap   the CASTER, placed relative to the recipient
+##                         (Behind You, Burrow, Space Swap): the recipient is
+##                         who the caster steps behind, beside, or trades with.
+##   teleport              the recipient, to the tile the container was aimed
+##                         at (ctx.position()): Blink is `to: caster`.
+## A spell's slam names no dealer, as the old push block's never did.
+## The entry's `detail` says what happened: {mode, ok, slam, slam_type, lost}.
 static func _do_move(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dictionary:
 	var spec: Dictionary = effect.duplicate()
 	for shared in ["op", "to", "if", "chance", "save", "on_save"]:
 		spec.erase(shared)
-	if spec.has("tiles") and not spec.has("range") and not Repositioning.is_travelled(str(spec["mode"])):
+	var mode: String = str(spec["mode"])
+	if spec.has("tiles") and not spec.has("range") and not Repositioning.is_travelled(mode):
 		spec["range"] = spec["tiles"]
+	var detail: Dictionary = {"mode": mode, "ok": false, "slam": 0, "slam_type": "", "lost": 0}
+	if mode in ["push", "pull", "scatter"] and not _alive(unit):
+		var down: Dictionary = _entry("move", unit, false, "down", 0.0)
+		down["detail"] = detail
+		return down
 	var moved: Dictionary
-	if spec["mode"] in ["push", "pull"]:
+	if mode in ["push", "pull"]:
 		moved = CombatManager._apply_push(ctx.caster, unit, spec)
 		var slam: int = int(moved.get("blocked_damage", 0))
-		if slam > 0 and unit.is_alive():
-			CombatManager.apply_damage(unit, slam, SpellPipeline.slam_type(ctx), ctx.caster)
+		if slam > 0:
+			var slam_type: String = SpellPipeline.slam_type(ctx)
+			var dealer: Node = null if ctx.container_kind == "spell" else ctx.caster
+			CombatManager.apply_damage(unit, slam, slam_type, dealer)
 			CombatManager.combat_log.emit("%s is slammed into an obstacle!" % unit.unit_name)
+			detail["slam"] = slam
+			detail["slam_type"] = slam_type
+		detail["lost"] = int(moved.get("lost", 0))
+	elif mode in CASTER_MOVES:
+		if ctx.caster == null:
+			return _entry("move", unit, false, "no caster to move", 0.0)
+		moved = CombatManager.reposition(ctx.caster, spec, ctx.caster, unit.grid_position)
+	elif mode == "teleport":
+		var at: Vector2i = ctx.position()
+		if at == EffectContext.NO_POS:
+			at = unit.grid_position
+		moved = CombatManager.reposition(unit, spec, ctx.caster, at)
 	else:
 		var aim: Vector2i = ctx.target.grid_position if ctx.target != null else unit.grid_position
 		moved = CombatManager.reposition(unit, spec, ctx.caster, aim)
-	return _entry("move", unit, bool(moved.get("ok", false)), str(moved.get("reason", "")),
-		float(moved.get("moved", 0)))
+	detail["ok"] = bool(moved.get("ok", false))
+	var out: Dictionary = _entry("move", unit, bool(moved.get("ok", false)),
+		str(moved.get("reason", "")), float(moved.get("moved", 0)))
+	out["detail"] = detail
+	return out
+
+
+## Placed modes in which the caster moves, relative to the effect's recipient.
+const CASTER_MOVES: Array[String] = ["behind", "adjacent", "swap"]
 
 
 ## Outright death, the same two lines _apply_save_gated uses for instant_kill
@@ -619,33 +689,46 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 		push_error("EffectResolver: summon '%s' has no %s to fight for" % [what, effect.get("owner", "caster")])
 		return _placed_entry("summon", what, false, "no owner", 0.0)
 	var made: int = 0
+	var results: Array = []
 	for i in maxi(1, int(effect.get("count", 1))):
 		var spawned: Dictionary = CombatManager._spawn_summoned_unit(
 			owner, what, at, ctx.power)
+		results.append(spawned)
 		if spawned.get("success", false):
 			made += 1
-	return _placed_entry("summon", what, made > 0, "" if made > 0 else "no space for summon", float(made))
+	var out: Dictionary = _placed_entry("summon", what, made > 0,
+		"" if made > 0 else "no space for summon", float(made))
+	# What _spawn_summoned_unit answered for each, for the cast's report.
+	out["detail"] = {"spawned": results}
+	return out
 
 
 ## Lay a zone on the ground with CombatManager.place_zone. Footprint and turns
-## come from CombatManager.zone_footprint / zone_turns, the same functions
-## cast_spell uses for spell.zone, reading the effect's `aoe` and `duration`.
+## come from CombatManager.zone_footprint / zone_turns, reading the effect's
+## `aoe` and `duration`. In a spell, an effect with no `aoe` of its own covers
+## the spell's `area` (Miasma's cloud is the size of its blast).
 static func _do_zone(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 	var what: String = str(effect["zone"])
 	var at: Vector2i = ctx.position()
 	if at == EffectContext.NO_POS:
 		return _no_position("zone", what)
-	var tiles: Array = CombatManager.zone_footprint(effect, ctx.caster, at)
+	var shape_from: Dictionary = effect
+	if not effect.has("aoe") and ctx.container_kind == "spell" and ctx.spell.has("area"):
+		shape_from = ctx.spell
+	var tiles: Array = CombatManager.zone_footprint(shape_from, ctx.caster, at)
 	var turns: int = CombatManager.zone_turns(effect, ctx.power)
 	var placed: bool = CombatManager.place_zone(what, tiles, ctx.caster, turns)
-	return _placed_entry("zone", what, placed, "" if placed else "the ground will not hold it", float(tiles.size()))
+	var out: Dictionary = _placed_entry("zone", what, placed,
+		"" if placed else "the ground will not hold it", float(tiles.size()))
+	out["detail"] = {"tiles": tiles.size()}
+	return out
 
 
 ## Raise the dead through CombatManager._apply_resurrection (tier, hp_pct and
 ## scope as a spell's `resurrection` block). Applied only if someone rose.
 static func _do_resurrect(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dictionary:
 	var spec: Dictionary = {"tier": effect["tier"]}
-	for key in ["hp_pct", "scope"]:
+	for key in ["hp_pct", "scope", "cleanse"]:
 		if effect.has(key):
 			spec[key] = effect[key]
 	var result: Dictionary = {"effects_applied": []}
@@ -657,7 +740,19 @@ static func _do_resurrect(effect: Dictionary, ctx: EffectContext, unit: Node) ->
 			raised += 1
 		else:
 			why = str(item.get("reason", ""))
-	return _entry("resurrect", unit, raised > 0, why, float(raised))
+	var out: Dictionary = _entry("resurrect", unit, raised > 0, why, float(raised))
+	# _apply_resurrection's own report, one entry per unit raised (or why not).
+	out["detail"] = {"reported": result.effects_applied}
+	return out
+
+
+## A `pick_one` group: one of its `of` effects, picked with
+## CombatManager.pick_index (so measure mode can pin it), resolved on this
+## recipient. The group's `if`, `chance` and save were already asked.
+static func _do_pick_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dictionary:
+	var members: Array = effect["of"]
+	var chosen: Dictionary = members[CombatManager.pick_index(members.size())]
+	return _resolve_one(chosen, ctx, unit)
 
 
 ## A free weapon attack by the caster at `victim` (the trigger's source), at

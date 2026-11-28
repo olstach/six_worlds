@@ -305,7 +305,8 @@ func _pick_random_spell(schools: Array, level: int, already_known: Array) -> Str
 		if spell_id in already_known:
 			continue
 		var spell = _spell_database[spell_id]
-		if spell.get("enemy_only", false):
+		# A spell only enemies use (Burrow) is tagged so; nobody learns it.
+		if "enemy_only" in spell.get("tags", []):
 			continue
 		if int(spell.get("level", 0)) != level:
 			continue
@@ -348,7 +349,8 @@ func pick_random_spell_for_party(school: String, level: int) -> String:
 		if spell_id in known_by_all:
 			continue
 		var spell = _spell_database[spell_id]
-		if spell.get("enemy_only", false):
+		# A spell only enemies use (Burrow) is tagged so; nobody learns it.
+		if "enemy_only" in spell.get("tags", []):
 			continue
 		if int(spell.get("level", 0)) != level:
 			continue

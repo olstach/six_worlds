@@ -10,12 +10,19 @@ FILE = "resources/data/spells.json"
 
 
 def _damage(sp: dict) -> str:
-    d = sp.get("damage")
-    if isinstance(d, dict):                      # a formula, not a number
-        d = d.get("formula", "formula")
-    if d in (None, ""):
-        return ""
-    return f"{d} {sp.get('damage_type', '')}".strip()
+    """The spell's first damage effect: "45 fire", or "formula fire" for an
+    amount that is not a plain number (a share of the target's health ...)."""
+    for e in sp.get("effects", []):
+        if not isinstance(e, dict) or e.get("op") != "damage" or e.get("plain"):
+            continue
+        d = e.get("amount")
+        if not isinstance(d, (int, float)) or isinstance(d, bool):
+            d = "formula"
+        t = e.get("type", "")
+        if isinstance(t, dict):                  # a split: its parts
+            t = "/".join(t)
+        return f"{d} {t}".strip()
+    return ""
 
 
 def _target(sp: dict) -> str:
@@ -28,7 +35,7 @@ def _target(sp: dict) -> str:
 def _context(sp: dict) -> str:
     parts = [" + ".join(map(str, sp.get("schools", []))),
              f"L{sp.get('level', '?')}",
-             f"{sp.get('mana_cost', '?')} mana",
+             f"{sp.get('cost', {}).get('mana', '?')} mana",
              _target(sp), _damage(sp)]
     return clean(" · ".join(p for p in parts if p))
 

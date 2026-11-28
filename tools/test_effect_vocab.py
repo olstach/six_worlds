@@ -383,9 +383,60 @@ class EffectVocabTests(unittest.TestCase):
             {"op": "damage", "amount": 5, "type": "black", "on_save": "pass"}])
         self.assertEqual(check_spell(sp, "s"), [])
 
-    def test_spell_tolerates_legacy_and_world_fields(self):
-        sp = dict(SPELL_OK, mana_cost=40, damage=10, translocate={"x": 1})
+    def test_spell_tolerates_world_fields_refuses_legacy(self):
+        # Stage 3a Task 4: the old blocks are migrated and nothing reads them,
+        # so a spell still carrying one fails; the overworld fields stay.
+        self.assertEqual(check_spell(dict(SPELL_OK, translocate={"x": 1}), "s"), [])
+        for legacy in ({"mana_cost": 40}, {"damage": 10}, {"aoe": {"type": "circle"}},
+                       {"statuses_caused": ["Burning"]}, {"on_failed_save": {}}):
+            self.assertNotEqual(check_spell(dict(SPELL_OK, **legacy), "s"), [], legacy)
+
+    # ── Stage 3a, Task 4: what the migrated spells needed ───────────────────
+    def test_pick_one(self):
+        burn = {"op": "status", "action": "apply", "status": "Burning"}
+        slow = {"op": "status", "action": "apply", "status": "Slowed"}
+        sp = dict(SPELL_OK, save={"stat": "finesse"},
+                  effects=[{"op": "pick_one", "on_save": "fail", "of": [burn, slow]}])
         self.assertEqual(check_spell(sp, "s"), [])
+        for bad in ([], "x", [dict(burn, on_save="fail")], [dict(burn, to="caster")],
+                    [{"op": "zone", "zone": "mud"}], [{"op": "explode"}],
+                    [{"op": "pick_one", "of": [burn]}]):
+            self.assertNotEqual(check_effect({"op": "pick_one", "of": bad}, "t"), [], bad)
+
+    def test_plain_damage(self):
+        dmg = {"op": "damage", "amount": {"pct_of": "target.max_hp", "value": 25},
+               "type": "poison", "plain": True}
+        self.assertEqual(check_effect(dmg, "t"), [])
+        self.assertNotEqual(check_effect(dict(dmg, plain="yes"), "t"), [])
+
+    def test_status_op_fields(self):
+        sel = {"tag": "all_negative"}
+        ok = [{"op": "status", "action": "transfer", "select": sel, "from": "target",
+               "onto": "nearest_enemy"},
+              {"op": "status", "action": "steal", "select": {"tag": "positive"}},
+              {"op": "status", "action": "convert", "select": sel, "into": "damage",
+               "per_status": 12, "damage_type": "white", "radius": 2}]
+        for e in ok:
+            self.assertEqual(check_effect(e, "t"), [], e)
+        bad = [{"op": "status", "action": "transfer", "select": sel},             # no onto
+               {"op": "status", "action": "transfer", "select": sel, "onto": "moon"},
+               {"op": "status", "action": "remove", "select": sel, "onto": "caster"},
+               {"op": "status", "action": "convert", "select": sel, "into": "gold",
+                "per_status": 1},
+               {"op": "status", "action": "convert", "select": sel, "into": "damage"},
+               {"op": "status", "action": "remove", "select": sel, "per_status": 3},
+               {"op": "status", "action": "convert", "select": sel, "into": "damage",
+                "per_status": 1, "damage_type": "cheese"}]
+        for e in bad:
+            self.assertNotEqual(check_effect(e, "t"), [], e)
+
+    def test_move_per_spellpower_and_resurrect_cleanse(self):
+        self.assertEqual(check_effect({"op": "move", "mode": "push", "tiles": 1,
+                                       "per_spellpower": 0.08}, "t"), [])
+        self.assertNotEqual(check_effect({"op": "move", "mode": "push",
+                                          "per_spellpower": "lots"}, "t"), [])
+        self.assertEqual(check_effect({"op": "resurrect", "tier": "revive", "cleanse": True}, "t"), [])
+        self.assertNotEqual(check_effect({"op": "resurrect", "tier": "revive", "cleanse": 1}, "t"), [])
 
     def test_spell_rejects(self):
         def bad(**over):
@@ -413,7 +464,7 @@ class EffectVocabTests(unittest.TestCase):
             self.assertNotEqual(check_spell(d, "s"), [], label)
 
     def test_spell_area_battlefield_and_durations(self):
-        for dur in (3, "spellpower", "until_save", "permanent", "until_destroyed"):
+        for dur in (3, "spellpower", "until_save", "permanent", "until_destroyed", "combat"):
             self.assertEqual(check_spell(dict(SPELL_OK, duration=dur), "s"), [], dur)
         self.assertEqual(check_spell(dict(SPELL_OK, area={"shape": "band", "size": "battlefield"}), "s"), [])
 

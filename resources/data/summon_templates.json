@@ -2058,6 +2058,22 @@
         "fungal",
         "undead"
       ]
+    },
+    "Cloud_Serpent": {
+      "display_name": "Cloud Serpent",
+      "base_hp": 30,
+      "base_mana": 0,
+      "base_stamina": 40,
+      "actions": 2,
+      "base_damage": 8,
+      "damage_type": "physical",
+      "base_initiative": 10,
+      "base_movement": 3,
+      "base_dodge": 10,
+      "base_armor": 0,
+      "base_crit": 5,
+      "base_accuracy": 0,
+      "resistances": {}
     }
   }
 }

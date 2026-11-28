@@ -792,125 +792,26 @@ for _group in ("skill_perks", "cross_perks"):
             "the perk could never be taken")
 
 
-# ── Spell damage and saves ───────────────────────────────────────────────────
+# ── Spells ──────────────────────────────────────────────────────────────────
 #
-# Two failures that leave no trace at runtime. A `damage` value the resolver
-# cannot read is skipped by a type guard, so the spell deals nothing and says
-# nothing — seven spells shipped that way, two of them 225-mana capstones. And
-# `save` is a plausible misspelling of `save_type` that nothing reads, so the
-# spell rolls no save while its description promises one.
+# Since stage 3a Task 4 a spell is `cost`, `target`, `area`, `save` and
+# `effects` (spec 4.3). check_spell() below, the mirror of
+# EffectVocab.validate_spell, checks every one of them: an unreadable damage
+# amount, an unknown save stat, a status that does not exist, an old block
+# (`damage`, `save_type`, `statuses_removed` ...) nothing reads any more. The
+# checks that used to sit here, one per old block, went with the blocks.
 _spells_all = load("resources/data/spells.json")["spells"]
 _spells = {k: v for k, v in _spells_all.items()
            if not k.startswith("_") and isinstance(v, dict)}
-
-_sd_src = open(os.path.join(ROOT, "scripts/combat/spell_damage.gd"), encoding="utf-8").read()
-_m = re.search(r"const FORMULAS[^=]*=\s*\[(.*?)\]", _sd_src, re.S)
-_formulas = set(re.findall(r'"([^"]+)"', _m.group(1))) if _m else set()
-if not _formulas:
-    err("data->code", "could not read SpellDamage.FORMULAS — spell damage unchecked")
 
 _ss_src = open(os.path.join(ROOT, "scripts/combat/save_system.gd"), encoding="utf-8").read()
 _m = re.search(r"const ATTRIBUTES[^=]*=\s*\[(.*?)\]", _ss_src, re.S)
 _save_attrs = set(re.findall(r'"([^"]+)"', _m.group(1))) if _m else set()
 
-for _sid, _sp in _spells.items():
-    _dm = _sp.get("damage")
-    if _dm is not None and not isinstance(_dm, (int, float)):
-        if not isinstance(_dm, dict):
-            err("data->code", f"spell '{_sid}' has {type(_dm).__name__} in `damage`; "
-                "the resolver skips anything that is not a number or a formula block")
-        elif _dm.get("formula") not in _formulas:
-            err("data->code", f"spell '{_sid}' uses damage formula "
-                f"'{_dm.get('formula')}', which is not in SpellDamage.FORMULAS — "
-                "it would resolve to zero damage")
-    if "save" in _sp:
-        err("data->code", f"spell '{_sid}' uses `save`; the field is read as "
-            "`save_type`, so this spell rolls no save at all")
-    _st = _sp.get("save_type")
-    if _st and _save_attrs and _st.lower() not in _save_attrs:
-        err("data->code", f"spell '{_sid}' has save_type '{_st}', which is not a "
-            "SaveSystem attribute — SaveSystem.roll() refuses it")
-    if _sp.get("requires_status") and _sp["requires_status"] not in _status_names:
-        err("data->code", f"spell '{_sid}' requires status "
-            f"'{_sp['requires_status']}', which does not exist")
 
-
-# ── Repositioning ────────────────────────────────────────────────────────────
-#
-# An unknown mode moves nobody while the effect reports success, which is the
-# same silent failure the `damage` type guard produced.
-_rp_src = open(os.path.join(ROOT, "scripts/combat/repositioning.gd"), encoding="utf-8").read()
-_m = re.search(r"const MODES[^=]*=\s*\[(.*?)\]", _rp_src, re.S)
-_modes = set(re.findall(r'"([^"]+)"', _m.group(1))) if _m else set()
-if not _modes:
-    err("data->code", "could not read Repositioning.MODES — reposition blocks unchecked")
-
-for _sid, _sp in _spells.items():
-    _rp = _sp.get("reposition")
-    if not isinstance(_rp, dict):
-        if _rp is not None:
-            err("data->code", f"spell '{_sid}' has a non-object `reposition`")
-        continue
-    if _rp.get("mode") not in _modes:
-        err("data->code", f"spell '{_sid}' uses reposition mode "
-            f"'{_rp.get('mode')}', which is not in Repositioning.MODES — "
-            "the unit would not move and the spell would report success")
-    if _rp.get("mover") not in (None, "caster", "target"):
-        err("data->code", f"spell '{_sid}' has mover '{_rp.get('mover')}'; "
-            "only 'caster' and 'target' are resolved")
-
-
-# ── Status operations ────────────────────────────────────────────────────────
-#
-# An unknown op or an unrecognised selector tag changes nothing while the spell
-# reports success — the same silent shape as the damage and reposition guards.
-_so_src = open(os.path.join(ROOT, "scripts/combat/status_ops.gd"), encoding="utf-8").read()
 def _gd_list(src, name):
     m = re.search(r"const %s[^=]*=\s*\[(.*?)\]" % name, src, re.S)
     return set(re.findall(r'"([^"]+)"', m.group(1))) if m else set()
-
-_ops = _gd_list(_so_src, "OPS")
-_tags = _gd_list(_so_src, "TAGS")
-if not _ops or not _tags:
-    err("data->code", "could not read StatusOps.OPS/TAGS — status ops unchecked")
-
-# Read from the resolver's own match arms rather than restated here, so a role
-# added in code is a role the data may use, and one removed stops validating.
-_role_src = open(os.path.join(ROOT, "scripts/autoload/combat_manager.gd"), encoding="utf-8").read()
-_m_roles = re.search(r"func _units_for_role.*?\n\treturn \[target\]", _role_src, re.S)
-_roles = set(re.findall(r'^\t\t"(\w+)":', _m_roles.group(0), re.M)) if _m_roles else set()
-if not _roles:
-    err("data->code", "could not read the roles from _units_for_role() — status "
-        "op roles unchecked")
-for _sid, _sp in _spells.items():
-    for _op in _sp.get("status_ops", []):
-        if _op.get("op") not in _ops:
-            err("data->code", f"spell '{_sid}' uses status op '{_op.get('op')}', "
-                "which is not in StatusOps.OPS — nothing would perform it")
-        _sel = _op.get("select", {})
-        if not _sel.get("names") and not _sel.get("tag"):
-            err("data->code", f"spell '{_sid}' has a status op selecting neither "
-                "names nor a tag, so it picks nothing")
-        if _sel.get("tag") and _sel["tag"] not in _tags:
-            err("data->code", f"spell '{_sid}' selects status tag "
-                f"'{_sel['tag']}', which is not in StatusOps.TAGS")
-        for _nm in _sel.get("names", []):
-            if _nm not in _status_names:
-                err("data->code", f"spell '{_sid}' selects status '{_nm}', "
-                    "which does not exist")
-        for _field in ("on", "from", "to"):
-            if _op.get(_field) and _op[_field] not in _roles:
-                err("data->code", f"spell '{_sid}' status op names role "
-                    f"'{_op[_field]}' for `{_field}`, which is not resolved")
-
-# `statuses_removed` mixes literal status names with group tags. Both must
-# resolve, or the entry silently selects nothing.
-for _sid, _sp in _spells.items():
-    for _entry in _sp.get("statuses_removed", []):
-        _e = str(_entry)
-        if _e not in _tags and _e not in _status_names:
-            err("data->code", f"spell '{_sid}' removes '{_e}', which is neither "
-                "a status nor a StatusOps tag — it removes nothing")
 
 
 # ── Effect vocabulary ────────────────────────────────────────────────────────
@@ -932,81 +833,17 @@ for _st in load("resources/data/statuses.json")["statuses"]:
         err("status-shape", _m)
 
 
-# Spell shape (stage 3a): check_spell() mirrors EffectVocab.validate_spell. It
-# runs only on spells already in the migrated shape (those with `effects`);
-# the old blocks are tolerated until Task 4 converts every spell and removes
-# this gate.
+# Spell shape (stage 3a): check_spell() mirrors EffectVocab.validate_spell and
+# runs on every spell. Since Task 4 every spell is in the migrated shape, so an
+# old block left anywhere fails here.
 from effect_check import check_spell  # noqa: E402
 for _sid, _sp in load("resources/data/spells.json")["spells"].items():
-    if isinstance(_sp, dict) and "effects" in _sp:
+    if isinstance(_sp, dict):
         for _m in check_spell(_sp, f"spell '{_sid}'"):
             err("spell-shape", _m)
 
-
-# ── Resurrection ─────────────────────────────────────────────────────────────
-_res_src = open(os.path.join(ROOT, "scripts/combat/resurrection.gd"), encoding="utf-8").read()
-_tiers = _gd_list(_res_src, "TIERS")
-_scopes = _gd_list(_res_src, "SCOPES")
-if not _tiers or not _scopes:
-    err("data->code", "could not read Resurrection.TIERS/SCOPES — unchecked")
-
+# A spell's on_kill is an object ({"gold": {...}}).
 for _sid, _sp in _spells.items():
-    _rs = _sp.get("resurrection")
-    if _rs is None:
-        continue
-    if not isinstance(_rs, dict):
-        err("data->code", f"spell '{_sid}' has a non-object `resurrection`")
-        continue
-    if _rs.get("tier", "revive") not in _tiers:
-        err("data->code", f"spell '{_sid}' uses resurrection tier "
-            f"'{_rs.get('tier')}', which is not in Resurrection.TIERS")
-    if _rs.get("scope", "single") not in _scopes:
-        err("data->code", f"spell '{_sid}' uses resurrection scope "
-            f"'{_rs.get('scope')}', which is not in Resurrection.SCOPES")
-    if not isinstance(_rs.get("hp_pct", 100), int):
-        err("data->code", f"spell '{_sid}' has a non-integer resurrection hp_pct")
-
-
-# ── Save gates, kill rewards and resource operations ────────────────────────
-_ro_src = open(os.path.join(ROOT, "scripts/combat/resource_ops.gd"), encoding="utf-8").read()
-_res_modes = _gd_list(_ro_src, "MODES")
-_res_kinds = set(re.findall(r'^\t"([a-z]+)":\s*\{"current"', _ro_src, re.M))
-if not _res_modes or not _res_kinds:
-    err("data->code", "could not read ResourceOps.MODES/RESOURCES — unchecked")
-
-_gate_keys = {"statuses", "random_one_of", "damage", "damage_pct_of_max_hp",
-              "instant_kill"}
-for _sid, _sp in _spells.items():
-    for _side in ("on_failed_save", "on_passed_save"):
-        _branch = _sp.get(_side)
-        if _branch is None:
-            continue
-        if not isinstance(_branch, dict):
-            err("data->code", f"spell '{_sid}' has a non-object `{_side}`")
-            continue
-        if not _sp.get("save_type"):
-            err("data->code", f"spell '{_sid}' declares `{_side}` but no "
-                "`save_type`, so there is no roll to gate it on")
-        for _k in _branch:
-            if _k not in _gate_keys:
-                err("data->code", f"spell '{_sid}' `{_side}` carries '{_k}', "
-                    "which _apply_save_gated does not resolve")
-        for _st in list(_branch.get("statuses", [])) + list(_branch.get("random_one_of", [])):
-            if _st not in _status_names:
-                err("data->code", f"spell '{_sid}' `{_side}` names status "
-                    f"'{_st}', which does not exist")
-
-    for _op in _sp.get("resource_ops", []):
-        if _op.get("op") not in _res_modes:
-            err("data->code", f"spell '{_sid}' uses resource op "
-                f"'{_op.get('op')}', which is not in ResourceOps.MODES")
-        if _op.get("resource") not in _res_kinds:
-            err("data->code", f"spell '{_sid}' moves resource "
-                f"'{_op.get('resource')}', which is not in ResourceOps.RESOURCES")
-        if not _op.get("amount"):
-            err("data->code", f"spell '{_sid}' has a resource op with no "
-                "`amount`, so it moves nothing")
-
     _ok = _sp.get("on_kill")
     if _ok is not None and not isinstance(_ok, dict):
         err("data->code", f"spell '{_sid}' has a non-object `on_kill`")
@@ -1157,23 +994,8 @@ for _section in ("skill_perks", "cross_perks"):
             _check_abilities("perk", _pid, _pk.get("grants_movement_ability"))
 
 
-# ── Per-team branches and expiry summons ────────────────────────────────────
+# ── Expiry summons ──────────────────────────────────────────────────────────
 _summon_templates = load("resources/data/summon_templates.json")["templates"]
-for _sid, _sp in _spells.items():
-    for _side in ("on_allies", "on_enemies"):
-        _b = _sp.get(_side)
-        if _b is None:
-            continue
-        if not isinstance(_b, dict):
-            err("data->code", f"spell '{_sid}' has a non-object `{_side}`")
-            continue
-        for _st in _b.get("statuses", []):
-            if _st not in _status_names:
-                err("data->code", f"spell '{_sid}' `{_side}` names status "
-                    f"'{_st}', which does not exist")
-        if _b.get("save_type") and _save_attrs and _b["save_type"].lower() not in _save_attrs:
-            err("data->code", f"spell '{_sid}' `{_side}` saves on "
-                f"'{_b['save_type']}', which is not an attribute")
 
 # (A status that hatches something when it runs out says so with an `expire`
 # trigger's `summon` effect, which check_status() checks against the templates.)
@@ -1341,18 +1163,17 @@ for _zid in sorted(_zone_ids):
     for _m in check_zone(_zones[_zid], f"zone '{_zid}'"):
         err("data->code", _m)
 
-# Every zone a spell names must exist, and every zone must be reachable.
+# Every zone must be reachable. A spell places one with a `zone` effect (the
+# effect's existence is check_spell's), whose footprint is the spell's `area`.
 _named_zones = set()
 for _sid, _sp in _spells.items():
-    _z = _sp.get("zone")
-    if not _z:
-        continue
-    _named_zones.add(str(_z))
-    if _z not in _zone_ids:
-        err("data->code", f"spell '{_sid}' places unknown zone '{_z}'")
-    if not _sp.get("aoe"):
-        err("data->code", f"spell '{_sid}' places a zone but has no `aoe` "
-            "block, so the zone would have no footprint")
+    for _e in _sp.get("effects", []):
+        if not isinstance(_e, dict) or _e.get("op") != "zone":
+            continue
+        _named_zones.add(str(_e.get("zone", "")))
+        if not _sp.get("area") and not _e.get("aoe"):
+            err("data->code", f"spell '{_sid}' places a zone but has no `area`, "
+                "so the zone would fall back to a circle of 2 it never asked for")
 # Perks place zones too, through a `create_terrain` active skill.
 _perks_for_zones = load("resources/data/perks.json")
 for _section in ("skill_perks", "cross_perks"):
@@ -1479,8 +1300,8 @@ for _aid in sorted(_aura_ids - _named):
 # turns a sweep into a burst without anything going red.
 _shapes = set()
 for _sp in load("resources/data/spells.json")["spells"].values():
-    if isinstance(_sp, dict) and isinstance(_sp.get("aoe"), dict):
-        _shapes.add(str(_sp["aoe"].get("type", "circle")))
+    if isinstance(_sp, dict) and isinstance(_sp.get("area"), dict):
+        _shapes.add(str(_sp["area"].get("shape", "circle")))
 for _section in ("skill_perks", "cross_perks"):
     for _pk in perks_data.get(_section, {}).values():
         if not isinstance(_pk, dict):

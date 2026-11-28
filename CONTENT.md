@@ -5923,7 +5923,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Yaksha Lord** `yaksha_lord` — Earth + Summoning · L9 · 225 mana · ground
   - desc: Summon a powerful yaksha lord
   - theme: stone
-- **Implosion** `implosion` — Earth + Sorcery · L9 · 225 mana · single enemy · spellpower crushing
+- **Implosion** `implosion` — Earth + Sorcery · L9 · 225 mana · single enemy · formula crushing
   - desc: Massive single-target damage, scales heavily with spellpower
   - theme: stone
 - **Meteor Shower** `meteor_shower` — Earth + Fire + Sorcery · L9 · 225 mana · aoe enemy · 150 physical_fire
@@ -6327,7 +6327,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Ember** `ember` — Fire + Sorcery · L1 · 15 mana · single enemy
   - desc: Re-ignite enemies who were burning recently (within 2 turns)
   - theme: fire
-- **Smoke Cloud** `smoke_cloud` — Fire + Earth + Sorcery · L1 · 15 mana · ground
+- **Smoke Cloud** `smoke_cloud` — Fire + Earth + Sorcery · L1 · 15 mana · ground 4
   - desc: Blocks line of sight
   - theme: smoke
 - **Cauterize** `cauterize` — Fire + White · L1 · 15 mana · single ally · 5 fire
@@ -6366,7 +6366,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fire Lotus** `fire_lotus` — Fire + Sorcery · L3 · 40 mana · aoe enemy · 25 fire
   - desc: Nova - ring damage, safe center
   - theme: fire
-- **Spontaneous Combustion** `spontaneous_combustion` — Fire + Sorcery · L3 · 40 mana · single enemy · status_stacks fire
+- **Spontaneous Combustion** `spontaneous_combustion` — Fire + Sorcery · L3 · 40 mana · single enemy · 0 fire
   - desc: Burning enemy explodes, removes burning stacks
   - theme: fire
 - **Blinding Light** `blinding_light` — Fire + White · L3 · 40 mana · aoe enemy
@@ -6590,7 +6590,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Eerie Dirge** `eerie_dirge` — Air + Space + Enchantment · L3 · 75 mana · single enemy
   - desc: -2 CON and -2 FCS for spellpower-based duration. A low, sourceless tone that unsettles the body and mind.
   - theme: sound
-- **Sonic Boom** `sonic_boom` — Air + Space + Sorcery · L3 · 75 mana · ground · 35
+- **Sonic Boom** `sonic_boom` — Air + Space + Sorcery · L3 · 75 mana · ground · 35 physical
   - desc: Moderate space damage in a 2-tile radius around the caster. CON save or stunned 1 turn.
   - theme: sound
 - **Sense Danger** `sense_danger` — Air + Sorcery · L3 · 40 mana · self
@@ -6611,7 +6611,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Apsara** `apsara` — Air + White + Summoning · L5 · 75 mana · ground
   - desc: Summon an apsara that heals allies and charms enemies
   - theme: wind
-- **Gust of Wind** `gust_of_wind` — Air + Sorcery · L5 · 75 mana · aoe enemy · 0 physical
+- **Gust of Wind** `gust_of_wind` — Air + Sorcery · L5 · 75 mana · aoe enemy
   - desc: Push enemies in cone, physical damage on obstacle impact
   - theme: wind
 - **Lightning** `lightning` — Air + Sorcery · L5 · 75 mana · single enemy · 60 lightning
@@ -6900,7 +6900,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Invulnerability** `invulnerability` — Space + White · L9 · 225 mana · single ally
   - desc: Complete immunity to damage for short duration
   - theme: space
-- **Liberate** `liberate` — Space + Black · L9 · 225 mana · single enemy · target_max_hp_pct space
+- **Liberate** `liberate` — Space + Black · L9 · 225 mana · single enemy · formula space
   - desc: Instant death on failed Focus save if below HP threshold (scales with spellpower), 50% max HP damage on passed save
   - theme: space
 
@@ -10565,6 +10565,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Glass Mine** `Glass_Mine` — hp 10 · damage 0 · earth, air, construct, trap, domain_glass
 - **Mudling** `Mudling` — hp 50 · damage 5 · earth, water, mud, construct, domain_mud
 - **Fungal Spawn** `Fungal_Spawn` — hp 25 · damage 6 · earth, fungal, undead
+- **Cloud Serpent** `Cloud_Serpent` — hp 30 · damage 8
 
 ## Name parts `name_parts`
 

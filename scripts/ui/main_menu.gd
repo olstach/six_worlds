@@ -1406,7 +1406,7 @@ func _create_spell_card(spell_id: String, spell_data: Dictionary) -> PanelContai
 
 	# Mana cost (right-aligned)
 	var mana_label = Label.new()
-	mana_label.text = str(int(spell_data.get("mana_cost", 0))) + " MP"
+	mana_label.text = str(SpellInfo.mana_cost(spell_data)) + " MP"
 	mana_label.add_theme_color_override("font_color", Color(0.4, 0.6, 0.9))
 	mana_label.add_theme_font_size_override("font_size", 12)
 	top_row.add_child(mana_label)
@@ -1432,7 +1432,7 @@ func _create_spell_card(spell_id: String, spell_data: Dictionary) -> PanelContai
 	if "out_of_combat" in spell_tags:
 		var caster: Dictionary = _current_character if not _current_character.is_empty() \
 				else CharacterSystem.get_player()
-		var mana_cost: int = int(spell_data.get("mana_cost", 0))
+		var mana_cost: int = SpellInfo.mana_cost(spell_data)
 		var can_cast: bool = caster.get("derived", {}).get("current_mana", 0) >= mana_cost
 
 		var cast_btn = Button.new()
@@ -1485,16 +1485,16 @@ func _create_spell_card(spell_id: String, spell_data: Dictionary) -> PanelContai
 	# Stats row: damage, heal, statuses, range
 	var stats_parts: Array[String] = []
 
-	var damage = spell_data.get("damage")
-	if damage != null and damage is float and damage > 0:
-		var dmg_type = spell_data.get("damage_type", "")
-		stats_parts.append(str(int(damage)) + " " + dmg_type + " dmg")
+	var damage: int = SpellInfo.damage_of(spell_data)
+	if damage > 0:
+		var dmg_type: String = SpellInfo.damage_type_of(spell_data)
+		stats_parts.append(str(damage) + " " + dmg_type + " dmg")
 
-	var heal = spell_data.get("heal")
+	var heal = SpellInfo.heal_of(spell_data)
 	if heal != null and heal is float and heal > 0:
 		stats_parts.append("Heal " + str(int(heal)))
 
-	var statuses = spell_data.get("statuses_caused", [])
+	var statuses: Array[String] = SpellInfo.statuses_applied(spell_data)
 	if not statuses.is_empty():
 		var status_names: Array[String] = []
 		for s in statuses:
@@ -1617,7 +1617,7 @@ func resolve_pending_map_cast(tile: Vector2i) -> String:
 	_pending_map_cast = {}
 
 	var derived: Dictionary = caster.get("derived", {})
-	var cost: int = int(spell_data.get("mana_cost", 0))
+	var cost: int = SpellInfo.mana_cost(spell_data)
 	if int(derived.get("current_mana", 0)) < cost:
 		return "Not enough mana"
 	derived["current_mana"] = max(0, int(derived.get("current_mana", 0)) - cost)
@@ -1647,7 +1647,7 @@ func resolve_pending_world_cast(world_id: String) -> String:
 	_pending_map_cast = {}
 
 	var derived: Dictionary = caster.get("derived", {})
-	var cost: int = int(spell_data.get("mana_cost", 0))
+	var cost: int = SpellInfo.mana_cost(spell_data)
 	if int(derived.get("current_mana", 0)) < cost:
 		return "Not enough mana"
 	derived["current_mana"] = max(0, int(derived.get("current_mana", 0)) - cost)
@@ -1680,7 +1680,7 @@ func _raise_the_fallen(spell_data: Dictionary, limit: int) -> String:
 	var fallen: Array = CharacterSystem.get_fallen()
 	if fallen.is_empty():
 		return "No fallen allies to call back"
-	var hp_pct: int = int(spell_data.get("resurrection", {}).get("hp_pct", 100))
+	var hp_pct: int = int(SpellInfo.resurrection_of(spell_data).get("hp_pct", 100))
 	var names: Array[String] = []
 	# Most recent first: the person you just lost is the one you meant.
 	for _i in range(mini(limit, fallen.size())):
@@ -1710,8 +1710,9 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 	# whichever way its targeting is spelled. raise_dead and resurrect say
 	# `type: single, eligible: corpse` and the dispatch below matches on TYPE,
 	# so they used to resolve to "the caster" and heal nobody.
-	if spell_data.has("resurrection"):
-		var scope: int = 99 if spell_data["resurrection"].get("scope", "single") == "all_allies" else 1
+	var resurrection: Dictionary = SpellInfo.resurrection_of(spell_data)
+	if not resurrection.is_empty():
+		var scope: int = 99 if resurrection.get("scope", "single") == "all_allies" else 1
 		return _raise_the_fallen(spell_data, scope)
 
 	# Conjured supply. Deliberately cannot bank: it tops the party up to one
@@ -1791,8 +1792,8 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 	if targets.is_empty():
 		return "No valid targets"
 
-	var heal_value        = spell_data.get("heal")
-	var statuses_removed: Array = spell_data.get("statuses_removed", [])
+	var heal_value        = SpellInfo.heal_of(spell_data)
+	var removals: Array[Dictionary] = SpellInfo.removals(spell_data)
 	var special: Dictionary     = spell_data.get("special", {})
 	var results: Array[String]  = []
 
@@ -1800,7 +1801,7 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 	# Mana was already deducted by the Cast button — refund it if the gate fails.
 	if special.get("teleport_target", "") == "last_healing_location":
 		var loc: Dictionary = GameState.last_healing_location
-		var mana_cost: int = int(spell_data.get("mana_cost", 0))
+		var mana_cost: int = SpellInfo.mana_cost(spell_data)
 		var caster_derived: Dictionary = caster.get("derived", {})
 		if loc.is_empty():
 			caster_derived["current_mana"] = caster_derived.get("current_mana", 0) + mana_cost
@@ -1850,7 +1851,7 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 		var ow_statuses: Array = target.get("overworld_statuses", [])
 		if not target.has("overworld_statuses"):
 			target["overworld_statuses"] = ow_statuses
-		for granted in spell_data.get("statuses_caused", []):
+		for granted in SpellInfo.statuses_applied(spell_data):
 			var already := false
 			for existing in ow_statuses:
 				if existing.get("status", "") == granted:
@@ -1865,30 +1866,19 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 			})
 			results.append("%s gains %s" % [target_name, granted.replace("_", " ")])
 
-		# Status removal, through the same selector combat uses. This is where
-		# the two halves had drifted: the map read the tags correctly and combat
-		# counted the list's length, so one spell behaved two ways.
-		if not statuses_removed.is_empty() and not ow_statuses.is_empty():
-			var selector: Dictionary = StatusOps.selector_from_removed_list(statuses_removed)
-			var defs: Dictionary = CombatManager.get_all_status_definitions()
+		# Status removal, through the same selector combat uses: each of the
+		# spell's `status remove` effects (SpellInfo.removals), a cleanse by
+		# name or tag and a dispel alike. Steal, transfer and convert need two
+		# combatants, so the map does not do them.
+		var defs: Dictionary = CombatManager.get_all_status_definitions()
+		for selector in removals:
+			if ow_statuses.is_empty():
+				break
 			var doomed: Array = StatusOps.select_from(ow_statuses, selector, defs)
 			for entry in doomed:
 				ow_statuses.erase(entry)
 			if not doomed.is_empty():
-				results.append("%s cleansed" % target_name)
-
-		# Status operations — dispel and its relatives, which do not fit
-		# `statuses_removed` because they may take buffs as well.
-		for op_spec in spell_data.get("status_ops", []):
-			if op_spec.get("op", "") != "remove":
-				continue  # steal, transfer and convert need two combatants
-			var op_sel: Dictionary = op_spec.get("select", {})
-			var op_defs: Dictionary = CombatManager.get_all_status_definitions()
-			var taken: Array = StatusOps.select_from(ow_statuses, op_sel, op_defs)
-			for entry in taken:
-				ow_statuses.erase(entry)
-			if not taken.is_empty():
-				results.append("%s: %d effect(s) dispelled" % [target_name, taken.size()])
+				results.append("%s cleansed of %d effect(s)" % [target_name, doomed.size()])
 
 	# A spell may have just granted the party a way across water or over a
 	# mountain, and the map has to be told before the next step.

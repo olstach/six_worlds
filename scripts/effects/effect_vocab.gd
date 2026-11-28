@@ -26,9 +26,12 @@ extends RefCounted
 ## stages that build them. `attack` (a free weapon attack), `negate` and
 ## `reflect` came with stage 2b Task 6, for statuses that answer what is done
 ## to their carrier.
+## `pick_one` (stage 3a Task 4) is a group: it resolves ONE of the effects in
+## its `of` list, picked by CombatManager.pick_index (a spell's old
+## `random_one_of`: Rain of Mud blinds, slows or disarms).
 const OPS: Array[String] = [
 	"damage", "heal", "modify", "status", "move", "kill", "summon", "zone", "resurrect",
-	"attack", "negate", "reflect",
+	"attack", "negate", "reflect", "pick_one",
 ]
 
 ## Ops that only make sense BEFORE an attack or spell lands, because they
@@ -149,9 +152,9 @@ const WORLD_SPELL_FIELDS: Array[String] = [
 	"world_target", "provision",
 ]
 
-## The old spell blocks. A spell still carrying one is accepted until Task 4
-## converts it and removes the gate in validate_data.py (which only runs the
-## spell check on spells that already have `effects`).
+## The old spell blocks, all converted to `cost`, `target`, `area`, `save` and
+## `effects` by tools/migrate_spells.py (stage 3a Task 4). Nothing reads them
+## any more, so validate_spell refuses a spell that still carries one.
 const LEGACY_SPELL_FIELDS: Array[String] = [
 	"mana_cost", "damage", "damage_type", "heal", "statuses_caused", "statuses_removed",
 	"status_ops", "resource_ops", "aoe", "save_type", "save_tier", "on_failed_save",
@@ -211,7 +214,9 @@ const SAVE_STATS: Array[String] = [
 
 ## `duration` besides a number of turns: spellpower scales it, the rest are
 ## open-ended until something happens.
-const DURATION_WORDS: Array[String] = ["spellpower", "until_save", "permanent", "until_destroyed"]
+## "combat" lasts the fight (CombatManager._calculate_status_duration: 999).
+const DURATION_WORDS: Array[String] = ["spellpower", "until_save", "permanent", "until_destroyed",
+	"combat"]
 
 
 ## The `to` field: who an effect hits, relative to its container.
@@ -467,19 +472,40 @@ const REST_KINDS: Array[String] = ["quick", "camp", "full"]
 ## Fields each op may carry besides SHARED_FIELDS. `required` ones are listed
 ## separately in _validate_op().
 const OP_FIELDS: Dictionary = {
-	"damage": ["amount", "type"],
+	"damage": ["amount", "type", "plain"],
 	"heal": ["amount"],
 	"modify": ["value", "mode", "amount"],
-	"status": ["action", "status", "duration", "stacks", "select", "count"],
-	"move": ["mode", "tiles", "blocked_damage", "variance", "direction"],
+	"status": ["action", "status", "duration", "stacks", "select", "count",
+		"from", "onto", "into", "per_status", "damage_type", "radius"],
+	"move": ["mode", "tiles", "blocked_damage", "variance", "direction", "per_spellpower"],
 	"kill": ["immune"],
 	"summon": ["as", "count", "owner", "from"],
 	"zone": ["zone", "aoe", "duration"],
-	"resurrect": ["tier", "hp_pct", "scope"],
+	"resurrect": ["tier", "hp_pct", "scope", "cleanse"],
 	"attack": ["target", "power_pct"],
 	"negate": [],
 	"reflect": [],
+	"pick_one": ["of"],
 }
+
+## Who a status operation takes statuses `from` and puts them `onto`
+## (CombatManager._units_for_role). "target" is the effect's recipient.
+const STATUS_ROLES: Array[String] = [
+	"caster", "target", "all_allies", "all_enemies", "nearest_enemy",
+]
+
+## What a `convert` turns the statuses it spends into.
+const STATUS_INTO: Array[String] = ["damage"]
+
+## The fields that only one kind of status operation reads.
+##   steal, transfer: from, onto
+##   convert:         into, per_status, damage_type, radius
+const STATUS_TRANSFER_FIELDS: Array[String] = ["from", "onto"]
+const STATUS_CONVERT_FIELDS: Array[String] = ["into", "per_status", "damage_type", "radius"]
+
+## Shared fields a member of a `pick_one` group may not carry: who, whether
+## and on which save branch belong to the group as a whole.
+const PICK_ONE_MEMBER_REFUSED: Array[String] = ["to", "if", "chance", "save", "on_save"]
 
 ## Creature tags can't be a const: they come from enemy and race data. Cached
 ## on first use by creature_tags().
@@ -873,16 +899,19 @@ const READ_TIME_BORROWS: Array[String] = ["status.value", "status.stacks"]
 
 
 ## Validate one spells.json entry in the migrated shape (spec 4.3). Empty
-## means valid. The old blocks in LEGACY_SPELL_FIELDS and the overworld fields
-## in WORLD_SPELL_FIELDS are tolerated; any other unknown key fails.
+## means valid. The overworld fields in WORLD_SPELL_FIELDS are tolerated; an
+## old block (LEGACY_SPELL_FIELDS) fails, since nothing reads it any more, and
+## so does any other unknown key.
 ## A spell may carry a `save` that none of its effects read (23 do today).
 static func validate_spell(spell: Dictionary, where: String) -> Array[String]:
 	var errs: Array[String] = []
 	for key in spell:
 		if String(key).begins_with("_"):
 			continue
-		if not key in SPELL_FIELDS and not key in LEGACY_SPELL_FIELDS \
-				and not key in WORLD_SPELL_FIELDS:
+		if key in LEGACY_SPELL_FIELDS:
+			errs.append("%s: '%s' is an old spell block that nothing reads any more "
+				% [where, key] + "(tools/migrate_spells.py turns it into effects)")
+		elif not key in SPELL_FIELDS and not key in WORLD_SPELL_FIELDS:
 			errs.append("%s: unknown spell field '%s' (approved: %s)"
 				% [where, key, ", ".join(SPELL_FIELDS)])
 
@@ -1282,6 +1311,8 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 			_validate_magnitude(effect, "amount", false, where, errs)
 			if effect.has("type"):
 				_validate_damage_type(effect["type"], where, errs)
+			if effect.has("plain") and typeof(effect["plain"]) != TYPE_BOOL:
+				errs.append("%s: damage 'plain' must be true or false" % where)
 		"heal":
 			_require(effect, ["amount"], where, errs)
 			_validate_magnitude(effect, "amount", true, where, errs)
@@ -1295,6 +1326,8 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 			if effect.has("mode") and not (typeof(effect["mode"]) == TYPE_STRING
 					and Repositioning.is_mode(effect["mode"])):
 				errs.append("%s: move mode '%s' unknown (%s)" % [where, effect["mode"], ", ".join(Repositioning.MODES)])
+			if effect.has("per_spellpower") and not _is_number(effect["per_spellpower"]):
+				errs.append("%s: move per_spellpower must be a number" % where)
 		"kill":
 			if effect.has("immune"):
 				if typeof(effect["immune"]) != TYPE_ARRAY:
@@ -1334,6 +1367,10 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 					% [where, effect["scope"], ", ".join(Resurrection.SCOPES)])
 			if effect.has("hp_pct") and not _is_number(effect["hp_pct"]):
 				errs.append("%s: resurrect hp_pct must be a number" % where)
+			if effect.has("cleanse") and typeof(effect["cleanse"]) != TYPE_BOOL:
+				errs.append("%s: resurrect cleanse must be true or false" % where)
+		"pick_one":
+			_validate_pick_one(effect, where, errs)
 
 
 static func _validate_modify(effect: Dictionary, where: String, errs: Array[String]) -> void:
@@ -1406,6 +1443,54 @@ static func _validate_status(effect: Dictionary, where: String, errs: Array[Stri
 					errs.append("%s: select: %s" % [where, msg])
 			if sel.has("tag") and not StatusOps.is_tag(String(sel["tag"])):
 				errs.append("%s: select: %s" % [where, StatusOps.explain_unknown_tag(String(sel["tag"]))])
+	# The fields one kind of status operation reads (see STATUS_TRANSFER_FIELDS
+	# and STATUS_CONVERT_FIELDS); on any other action they would be ignored.
+	for k in STATUS_TRANSFER_FIELDS:
+		if effect.has(k):
+			if not action in ["steal", "transfer"]:
+				errs.append("%s: '%s' is read only by a steal or transfer" % [where, k])
+			elif not effect[k] in STATUS_ROLES:
+				errs.append("%s: %s '%s' unknown (%s)" % [where, k, effect[k], ", ".join(STATUS_ROLES)])
+	for k in STATUS_CONVERT_FIELDS:
+		if effect.has(k) and action != "convert":
+			errs.append("%s: '%s' is read only by a convert" % [where, k])
+	if action == "transfer" and not effect.has("onto"):
+		errs.append("%s: a transfer needs 'onto' (who receives the statuses)" % where)
+	if action == "convert":
+		if effect.get("into", "") not in STATUS_INTO:
+			errs.append("%s: convert 'into' must be one of %s" % [where, ", ".join(STATUS_INTO)])
+		if not _is_number(effect.get("per_status", null)):
+			errs.append("%s: convert needs a number 'per_status'" % where)
+		if effect.has("radius") and not _is_number(effect["radius"]):
+			errs.append("%s: convert radius must be a number" % where)
+		if effect.has("damage_type"):
+			_validate_damage_type(effect["damage_type"], where, errs)
+
+
+## A `pick_one` group: {"op": "pick_one", "of": [effect, effect ...]}. Each
+## member is a whole effect, checked like any other; the group's own `to`,
+## `if`, `chance` and `on_save` decide whether and on whom it lands, so a
+## member may not carry those. A member may not be a placed op (summon, zone)
+## or another group.
+static func _validate_pick_one(effect: Dictionary, where: String, errs: Array[String]) -> void:
+	var members = effect.get("of", null)
+	if typeof(members) != TYPE_ARRAY or members.is_empty():
+		errs.append("%s: pick_one needs 'of', a non-empty list of effects" % where)
+		return
+	for i in members.size():
+		var label := "%s.of[%d]" % [where, i]
+		var m = members[i]
+		if typeof(m) != TYPE_DICTIONARY:
+			errs.append("%s: a pick_one member must be an effect object" % label)
+			continue
+		for k in PICK_ONE_MEMBER_REFUSED:
+			if m.has(k):
+				errs.append("%s: '%s' belongs on the pick_one group, not on a member" % [label, k])
+		var op = m.get("op", "")
+		if op == "pick_one" or op in ["summon", "zone"]:
+			errs.append("%s: a pick_one member cannot be a '%s'" % [label, op])
+			continue
+		errs.append_array(validate(m, label))
 
 
 ## A magnitude is a number, "full" (heal only), {base, per_spellpower},

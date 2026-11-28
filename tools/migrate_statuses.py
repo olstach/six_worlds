@@ -372,7 +372,9 @@ def world_statuses():
     """Statuses that can live on the overworld map, so `scope: world`:
     the damage-over-time statuses CombatManager carries out of a fight
     (OVERWORLD_DOT_STATUSES), and every status an out_of_combat spell grants
-    there (main_menu.gd _apply_overworld_spell reads `statuses_caused`)."""
+    there (main_menu.gd _apply_overworld_spell reads `statuses_caused`; since
+    stage 3a Task 4, the spell's unconditional status apply effects, through
+    SpellInfo.statuses_applied)."""
     names = set(_gd_list(COMBAT_MANAGER, "OVERWORLD_DOT_STATUSES"))
     spells = json.load(open(SPELLS, encoding="utf-8"))
     table = spells.get("spells", spells)
@@ -380,6 +382,11 @@ def world_statuses():
     for s in rows:
         if isinstance(s, dict) and "out_of_combat" in s.get("tags", []):
             names.update(s.get("statuses_caused", []))
+            for e in s.get("effects", []):
+                if isinstance(e, dict) and e.get("op") == "status" \
+                        and e.get("action") == "apply" and "if" not in e \
+                        and "on_save" not in e:
+                    names.add(str(e.get("status", "")))
     return names
 
 

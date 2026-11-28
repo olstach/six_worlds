@@ -3,11 +3,12 @@ extends Node
 ##
 ## Run: godot --headless res://tools/verify_spells.tscn
 ##
-## Every check drives `_apply_spell_effects` — the function the game calls — and
-## asserts on the target's HP afterwards. Asking `SpellDamage.resolve()` what it
-## thinks would test the scaffolding this commit added: the seven broken spells
+## Every check drives `_apply_spell_effects` or `cast_spell` — the functions the
+## game calls — and asserts on the target's HP afterwards. Asking a helper what
+## it thinks would test scaffolding: the seven spells that once dealt nothing
 ## had a perfectly good number written in their data and a type guard upstream
-## that threw it away, and only the real path can see that.
+## that threw it away, and only the real path can see that. Since stage 3a
+## Task 4 a spell is a list of effects, resolved by EffectResolver.
 ##
 ## Exits non-zero if any assertion fails.
 
@@ -15,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 67
+const EXPECTED_CHECKS: int = 69
 
 
 func _ready() -> void:
@@ -104,6 +105,9 @@ func _ready() -> void:
 	_check_a_zone_expires()
 	_check_zones_reuse_the_aura_payloads()
 
+	_check_no_legacy_spell_fields()
+	_check_battlefield_area_is_full_width()
+
 	# Last, on purpose: it seeds the RNG before every cast, which would change
 	# the rolls every check after it sees.
 	await _check_spell_numbers_match_baseline()
@@ -147,6 +151,38 @@ func _make_unit(at: Vector2i, team: int = 0, spellpower: int = 0) -> CombatUnit:
 	grid.unit_positions[at] = unit
 	CombatManager.all_units.append(unit)
 	return unit
+
+
+## Cast `spell_id` the real way (CombatManager.cast_spell) with `caster` as the
+## unit whose turn it is, every school it needs at 9 and mana to spare. Leaves
+## the turn order empty again. Returns cast_spell's answer.
+func _cast_as(caster: CombatUnit, spell_id: String, at: Vector2i) -> Dictionary:
+	var skills: Dictionary = {}
+	for school in CombatManager.get_spell(spell_id).get("schools", []):
+		var name: String = str(school).to_lower()
+		skills[str(CharacterSystem.SCHOOL_SKILLS.get(name, name))] = 9
+	caster.character_data["skills"] = skills
+	caster.max_mana = 5000
+	caster.current_mana = 5000
+	caster.actions_remaining = 2
+	CombatManager.turn_order = [caster]
+	CombatManager.current_unit_index = 0
+	var result: Dictionary = CombatManager.cast_spell(caster, spell_id, at)
+	if not result.get("success", false):
+		_fail("casting %s failed: %s" % [spell_id, str(result.get("reason", "?"))])
+	CombatManager.turn_order = []
+	CombatManager.current_unit_index = 0
+	return result
+
+
+## How many Burning entries `unit` carries, the way the old SpellDamage.
+## stacks_of counted them (one per entry), for the transfer check.
+func _burning_entries(unit: Node, status: String) -> int:
+	var n: int = 0
+	for entry in unit.status_effects:
+		if str(entry.get("status", "")).to_lower() == status.to_lower():
+			n += 1
+	return n
 
 
 func _cleanup(units: Array) -> void:
@@ -324,12 +360,13 @@ func _check_requires_status_blocks_the_spell() -> void:
 
 
 ## An unknown formula must resolve to nothing and complain, not fall back to a
-## number that looks like it worked.
+## number that looks like it worked. (Stage 3a Task 4: the formula is written
+## in a damage effect's amount now; the resolver refuses the effect.)
 func _check_unknown_formula_deals_nothing() -> void:
 	var caster := _make_unit(Vector2i(5, 5), 0, 20)
 	var target := _make_unit(Vector2i(6, 5), 1)
-	var fake := {"id": "verify_fake", "damage": {"formula": "no_such_formula"},
-		"damage_type": "fire"}
+	var fake := {"id": "verify_fake", "effects": [{"op": "damage",
+		"amount": {"formula": "no_such_formula"}, "type": "fire"}]}
 	var before: int = target.current_hp
 	CombatManager._apply_spell_effects(caster, target, fake, 0)
 	if target.current_hp != before:
@@ -341,17 +378,20 @@ func _check_unknown_formula_deals_nothing() -> void:
 ## The sweep that found the original seven: no spell may carry a `damage` value
 ## the resolver cannot read. Asserted here as well as in validate_data.py
 ## because this one runs against the parsed database the game actually uses.
+## (Stage 3a Task 4: every damage effect's amount must be a magnitude the
+## resolver can read, asked of EffectVocab with the spell's own save context.)
 func _check_no_spell_deals_nothing_by_accident() -> void:
 	var bad: Array[String] = []
 	for spell_id in CombatManager.get_all_spell_ids():
 		var spell: Dictionary = CombatManager.get_spell(spell_id)
-		var dm = spell.get("damage", null)
-		if dm == null or dm is int or dm is float:
-			continue
-		if not (dm is Dictionary) or not SpellDamage.is_formula(dm.get("formula", "")):
-			bad.append(spell_id)
+		var ctx: int = EffectVocab.SPELL_SAVE if spell.has("save") else EffectVocab.SPELL_NO_SAVE
+		for effect in spell.get("effects", []):
+			if str(effect.get("op", "")) != "damage":
+				continue
+			if not EffectVocab.validate(effect, spell_id, false, ctx).is_empty():
+				bad.append(spell_id)
 	if not bad.is_empty():
-		_fail("%d spell(s) have an unreadable `damage` value: %s"
+		_fail("%d spell(s) have an unreadable damage effect: %s"
 			% [bad.size(), ", ".join(bad)])
 	_done()
 
@@ -652,16 +692,16 @@ func _check_transfer_loses_nothing() -> void:
 	for _i in 3:
 		CombatManager._apply_status_effect(ally, "Burning", 3)
 	CombatManager._apply_status_effect(caster, "Burning", 3)
-	var lifted: int = SpellDamage.stacks_of(ally, "Burning") \
-		+ SpellDamage.stacks_of(caster, "Burning")
+	var lifted: int = _burning_entries(ally, "Burning") \
+		+ _burning_entries(caster, "Burning")
 
 	var spell: Dictionary = CombatManager.get_spell("heat_transfer")
 	CombatManager._apply_spell_effects(caster, foe_a, spell, 0)
 
-	var on_allies: int = SpellDamage.stacks_of(ally, "Burning") \
-		+ SpellDamage.stacks_of(caster, "Burning")
-	var on_foes: int = SpellDamage.stacks_of(foe_a, "Burning") \
-		+ SpellDamage.stacks_of(foe_b, "Burning")
+	var on_allies: int = _burning_entries(ally, "Burning") \
+		+ _burning_entries(caster, "Burning")
+	var on_foes: int = _burning_entries(foe_a, "Burning") \
+		+ _burning_entries(foe_b, "Burning")
 	if on_allies != 0:
 		_fail("heat_transfer left %d burning stack(s) on the party" % on_allies)
 	if on_foes != lifted:
@@ -683,11 +723,14 @@ func _check_convert_scales_with_what_it_spends() -> void:
 	for status in ["Poisoned", "Bleeding", "Slowed", "Burning"]:
 		CombatManager._apply_status_effect(heavy, status, 3)
 
-	var spell: Dictionary = CombatManager.get_spell("flash_of_radiance")
+	# Cast for real (stage 3a Task 4 setup change): the spell is self-aimed,
+	# and its convert spends the caster's own debuffs, which only a real cast
+	# makes its recipient. It used to be applied to the foe directly, through
+	# the old `status_ops` block that named the caster itself.
 	var hp_light: int = foe_light.current_hp
 	var hp_heavy: int = foe_heavy.current_hp
-	CombatManager._apply_spell_effects(light, foe_light, spell, 0)
-	CombatManager._apply_spell_effects(heavy, foe_heavy, spell, 0)
+	_cast_as(light, "flash_of_radiance", light.grid_position)
+	_cast_as(heavy, "flash_of_radiance", heavy.grid_position)
 
 	var dealt_light: int = hp_light - foe_light.current_hp
 	var dealt_heavy: int = hp_heavy - foe_heavy.current_hp
@@ -1781,6 +1824,57 @@ func _check_zones_reuse_the_aura_payloads() -> void:
 
 # ── Stage 3a, Task 1: the spell baseline ─────────────────────────────────────
 
+# ── The migrated shape (stage 3a Task 4) ─────────────────────────────────────
+
+## Every spell is in the migrated shape: no old block (EffectVocab.
+## LEGACY_SPELL_FIELDS) is left, since nothing reads them any more, and
+## EffectVocab.validate_spell passes on every one of them, as written in
+## spells.json (the raw database, before get_spell adds anything).
+func _check_no_legacy_spell_fields() -> void:
+	var leftover: Array[String] = []
+	var invalid: Array[String] = []
+	for spell_id in CombatManager.get_all_spell_ids():
+		var raw: Dictionary = CombatManager._spell_database[spell_id]
+		for key in raw:
+			if key in EffectVocab.LEGACY_SPELL_FIELDS:
+				leftover.append("%s.%s" % [spell_id, key])
+		for err in EffectVocab.validate_spell(raw, spell_id):
+			invalid.append(err)
+	if not leftover.is_empty():
+		_fail("%d old spell block(s) left: %s" % [leftover.size(),
+			", ".join(leftover.slice(0, 12))])
+	if not invalid.is_empty():
+		_fail("%d spell validation error(s), first: %s" % [invalid.size(),
+			" | ".join(invalid.slice(0, 5))])
+	_done()
+
+
+## `area.size: "battlefield"` is the whole width of the field, as the old
+## engine word battlefield_width was (get_spell turned it into the -1
+## sentinel; AoEResolver gives any other word size 2). Asked directly, and
+## of Tsunami, the spell that has it.
+func _check_battlefield_area_is_full_width() -> void:
+	var field := Vector2i(16, 10)
+	var area := {"shape": "circle", "size": "battlefield", "origin": "target"}
+	var width: int = AoEResolver._resolve_size(area, field)
+	if width != field.x:
+		_fail("a battlefield-sized area resolved to size %d, wanted the field's width %d"
+			% [width, field.x])
+	# A circle that wide, from the middle, reaches every tile of the field.
+	var whole: Array = AoEResolver.get_tiles(area, Vector2i(0, 5), Vector2i(8, 5), field)
+	if whole.size() != field.x * field.y:
+		_fail("a battlefield-sized circle covers %d tiles, wanted all %d"
+			% [whole.size(), field.x * field.y])
+	var tsunami: Dictionary = CombatManager.get_spell("tsunami")
+	var t_area: Dictionary = tsunami.get("area", {})
+	if str(t_area.get("size", "")) != "battlefield":
+		_fail("tsunami's area is %s, wanted size \"battlefield\"" % [t_area])
+	elif AoEResolver._resolve_size(t_area, field) != field.x:
+		_fail("tsunami's area resolves to size %d, wanted %d"
+			% [AoEResolver._resolve_size(t_area, field), field.x])
+	_done()
+
+
 const SpellMeasure = preload("res://tools/spell_measure.gd")
 const SPELL_BASELINE_PATH: String = "res://tools/fixtures/spell_baseline.json"
 
@@ -1797,7 +1891,62 @@ const SPELL_BASELINE_PATH: String = "res://tools/fixtures/spell_baseline.json"
 ## funeral_pyre) name a compound type ("fire_black"), which arrives as the
 ## component the target resists least (Resistance.concrete_type) and is never
 ## split. The kill-on-bosses rule changes nothing either: no probe is a boss.
-const SPELL_CHANGED_NUMBERS: Dictionary = {}
+##
+## Stage 3a Task 4 (spells are effects; see the Task 4 report, "Changed
+## numbers", and docs/plans/SPELL_MIGRATION_2026-11.md):
+##   rejuvenate       its `heal: "full"` was a string the old reader skipped, so
+##                    it healed nobody in a fight; the heal effect heals in full
+##   mudling          its `summon_count: 3` was read by nothing, so one Mudling
+##                    came; the summon effect's `count` calls three
+##   mana_drain       one old transfer is two absorb effects (60 percent of the
+##                    target's mana, and half the caster's spellpower), so the
+##                    report lists two transfers; the mana moved is the same
+##   spontaneous_combustion  spending the Burning it counted is its own
+##                    `status remove` effect now, so the report lists the cleanse
+##   up_to_eleven     its enemies' save is the spell's own now, and every spell
+##                    reports the save it rolled before what rides on it
+##
+## What up_to_eleven reports now, each enemy's save before its Stunned.
+const UTL_FAIL: Array = [
+	"enemy:save",
+	"enemy:status",
+	"enemy_2:save",
+	"enemy_2:status",
+	"enemy_3:save",
+	"enemy_3:status",
+	"enemy_4:save",
+	"enemy_4:status",
+	"enemy_5:save",
+	"enemy_5:status",
+	"ally:status",
+	"corpse:status"
+]
+const UTL_PASS: Array = [
+	"enemy:save",
+	"enemy_2:save",
+	"enemy_3:save",
+	"enemy_4:save",
+	"enemy_5:save",
+	"ally:status",
+	"corpse:status"
+]
+
+const SPELL_CHANGED_NUMBERS: Dictionary = {
+	"rejuvenate|normal": {"log": ["ally:heal", "ally:cleanse"], "units.ally.hp_delta": 500000},
+	"rejuvenate|strong": {"log": ["ally:heal", "ally:cleanse"], "units.ally.hp_delta": 500000},
+	"mudling|normal": {"log": ["caster:summon", "caster:summon", "caster:summon"],
+		"spawned": [["Mudling", 0, 3, 121, [[20, 14], [19, 13], [19, 14]]]]},
+	"mudling|strong": {"log": ["caster:summon", "caster:summon", "caster:summon"],
+		"spawned": [["Mudling", 0, 3, 4687, [[20, 14], [19, 13], [19, 14]]]]},
+	"mana_drain|normal": {"log": ["enemy:transfer", "enemy:transfer"]},
+	"mana_drain|strong": {"log": ["enemy:transfer", "enemy:transfer"]},
+	"spontaneous_combustion|normal": {"log": ["enemy:damage", "enemy:cleanse", "enemy_2:no_effect"]},
+	"spontaneous_combustion|strong": {"log": ["enemy:damage", "enemy:cleanse", "enemy_2:no_effect"]},
+	"up_to_eleven@fail|normal": {"log": UTL_FAIL},
+	"up_to_eleven@fail|strong": {"log": UTL_FAIL},
+	"up_to_eleven@pass|normal": {"log": UTL_PASS},
+	"up_to_eleven@pass|strong": {"log": UTL_PASS},
+}
 
 
 ## The baseline trace of `key`, with its SPELL_CHANGED_NUMBERS applied.

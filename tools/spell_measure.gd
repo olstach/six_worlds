@@ -235,16 +235,22 @@ const ZONE_TURN_BONUSES: Array[int] = [0, 5, 10, 20]
 
 ## For a spell that places a zone: CombatManager.zone_turns at each of
 ## ZONE_TURN_BONUSES, as {"0": turns, "5": turns, ...}, asked with the same
-## container the cast hands it (today the spell itself, from get_spell). {}
-## for a spell that places no zone. A later task that moves the zone into a
-## different container must pass that container here, exactly as the cast does.
+## container the cast hands it. Since stage 3a Task 4 that is the spell's
+## `zone` effect (EffectResolver._do_zone passes the effect, whose `duration`
+## the migration copied from the spell); before, it was the spell itself.
+## {} for a spell that places no zone.
 static func zone_turns_for(spell_id: String) -> Dictionary:
 	var spell: Dictionary = CombatManager.get_spell(spell_id)
-	if not spell.has("zone"):
+	var container: Dictionary = {}
+	for effect in spell.get("effects", []):
+		if typeof(effect) == TYPE_DICTIONARY and str(effect.get("op", "")) == "zone":
+			container = effect
+			break
+	if container.is_empty():
 		return {}
 	var out: Dictionary = {}
 	for bonus in ZONE_TURN_BONUSES:
-		out[str(bonus)] = CombatManager.zone_turns(spell, bonus)
+		out[str(bonus)] = CombatManager.zone_turns(container, bonus)
 	return out
 
 

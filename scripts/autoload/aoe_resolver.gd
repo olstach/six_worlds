@@ -1,8 +1,12 @@
 ## AoEResolver — single source of truth for all AoE tile computations.
 ##
 ## Usage (from any script, no autoload needed):
-##   var tiles = AoEResolver.get_tiles(spell.aoe, caster.grid_position, target_pos, grid.grid_size)
-##   var desc  = AoEResolver.describe(spell.aoe)
+##   var tiles = AoEResolver.get_tiles(spell.area, caster.grid_position, target_pos, grid.grid_size)
+##   var desc  = AoEResolver.describe(spell.area)
+##
+## A spell writes its area as `area` with `shape` (spec §4.3); active skills,
+## items and zone effects still write an `aoe` block with `type`. Both are
+## read here: shape_of() takes either word.
 ##
 ## ─── Canonical AoE definition (in spell JSON "aoe" block) ───────────────────
 ##
@@ -66,7 +70,7 @@ class_name AoEResolver
 ## grid_size  — combat grid dimensions (from CombatGrid.grid_size)
 static func get_tiles(aoe: Dictionary, caster_pos: Vector2i, target_pos: Vector2i,
 		grid_size: Vector2i) -> Array[Vector2i]:
-	var shape: String = aoe.get("type", "circle")
+	var shape: String = shape_of(aoe)
 	var size: int     = _resolve_size(aoe, grid_size)
 	var origin: Vector2i = _resolve_origin(aoe, caster_pos, target_pos)
 
@@ -118,8 +122,12 @@ static func get_tiles(aoe: Dictionary, caster_pos: Vector2i, target_pos: Vector2
 
 ## Returns a human-readable description of this AoE for UI tooltips and logs.
 static func describe(aoe: Dictionary) -> String:
-	var shape:  String = aoe.get("type", "circle")
-	var size:   int    = aoe.get("size", aoe.get("base_size", aoe.get("radius", 2)))
+	var shape:  String = shape_of(aoe)
+	var raw_size = aoe.get("size", aoe.get("base_size", aoe.get("radius", 2)))
+	if not (raw_size is int or raw_size is float):
+		return "AoE (%s, the whole battlefield)" % shape if str(raw_size) == "battlefield" \
+			else "AoE (%s)" % shape
+	var size:   int    = int(raw_size)
 	var origin: String = aoe.get("origin", "target")
 	var width:  int    = aoe.get("width", 1)
 
@@ -201,7 +209,7 @@ static func falloff_at(aoe: Dictionary, caster_pos: Vector2i, target_pos: Vector
 static func ring_of(aoe: Dictionary, caster_pos: Vector2i, target_pos: Vector2i,
 		tile: Vector2i) -> int:
 	var origin: Vector2i = _resolve_origin(aoe, caster_pos, target_pos)
-	var shape: String = aoe.get("type", "circle")
+	var shape: String = shape_of(aoe)
 
 	if shape in DIRECTIONAL_SHAPES:
 		# Project the tile onto the facing direction to recover the step index
@@ -223,13 +231,22 @@ static func ring_of(aoe: Dictionary, caster_pos: Vector2i, target_pos: Vector2i,
 
 # ─── Internal helpers ─────────────────────────────────────────────────────────
 
+## The shape of an area: `shape` (a spell's `area`, spec §4.3) or `type` (the
+## `aoe` blocks active skills, items and zone effects still write).
+static func shape_of(aoe: Dictionary) -> String:
+	return str(aoe.get("shape", aoe.get("type", "circle")))
+
+
 ## Resolve the primary size value, accepting legacy field names.
-## Returns grid_size.x if size was "battlefield_width" sentinel (-1).
+## The whole field's width for the word "battlefield" (a spell's `area`), the
+## old engine word "battlefield_width", or the -1 sentinel; 2 for any other word.
 static func _resolve_size(aoe: Dictionary, grid_size: Vector2i) -> int:
 	var raw = aoe.get("size", aoe.get("base_size", aoe.get("radius", 2)))
 	if raw is int or raw is float:
 		var s: int = int(raw)
 		return grid_size.x if s < 0 else s  # -1 sentinel = full width
+	if str(raw) in ["battlefield", "battlefield_width"]:
+		return grid_size.x
 	return 2  # fallback for unexpected string values
 
 
@@ -237,7 +254,7 @@ static func _resolve_size(aoe: Dictionary, grid_size: Vector2i) -> int:
 ## "around_caster" type always uses caster_pos regardless of origin field.
 static func _resolve_origin(aoe: Dictionary, caster_pos: Vector2i,
 		target_pos: Vector2i) -> Vector2i:
-	if aoe.get("type", "") == "around_caster":
+	if shape_of(aoe) == "around_caster":
 		return caster_pos
 	match aoe.get("origin", "target"):
 		"caster":

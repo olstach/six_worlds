@@ -159,6 +159,11 @@ READ_TIME_MODES = _gd_list(_vocab_src, "READ_TIME_MODES")
 PER_TURN_OPS = _gd_list(_vocab_src, "PER_TURN_OPS")
 ZONE_SELECTORS = _gd_list(_vocab_src, "ZONE_SELECTORS")
 READ_TIME_BORROWS = _gd_list(_vocab_src, "READ_TIME_BORROWS")
+STATUS_ROLES = _gd_list(_vocab_src, "STATUS_ROLES")
+STATUS_INTO = _gd_list(_vocab_src, "STATUS_INTO")
+STATUS_TRANSFER_FIELDS = _gd_list(_vocab_src, "STATUS_TRANSFER_FIELDS")
+STATUS_CONVERT_FIELDS = _gd_list(_vocab_src, "STATUS_CONVERT_FIELDS")
+PICK_ONE_MEMBER_REFUSED = _gd_list(_vocab_src, "PICK_ONE_MEMBER_REFUSED")
 
 # Lists EffectVocab borrows from other classes.
 _cs_src = _read("scripts/combat/combat_stats.gd")
@@ -701,6 +706,8 @@ def _validate_op(op, effect, where, errs):
         _validate_magnitude(effect, "amount", False, where, errs)
         if "type" in effect:
             _validate_damage_type(effect["type"], where, errs)
+        if "plain" in effect and not isinstance(effect["plain"], bool):
+            errs.append(f"{where}: damage 'plain' must be true or false")
     elif op == "heal":
         _require(effect, ["amount"], where, errs)
         _validate_magnitude(effect, "amount", True, where, errs)
@@ -714,6 +721,8 @@ def _validate_op(op, effect, where, errs):
         if "mode" in effect and not (isinstance(effect["mode"], str)
                                      and effect["mode"] in REPOSITION_MODES):
             errs.append(f"{where}: move mode '{effect['mode']}' unknown ({_j(REPOSITION_MODES)})")
+        if "per_spellpower" in effect and not _is_number(effect["per_spellpower"]):
+            errs.append(f"{where}: move per_spellpower must be a number")
     elif op == "kill":
         if "immune" in effect:
             if not isinstance(effect["immune"], list):
@@ -752,6 +761,31 @@ def _validate_op(op, effect, where, errs):
             errs.append(f"{where}: resurrect scope '{effect['scope']}' unknown ({_j(RESURRECT_SCOPES)})")
         if "hp_pct" in effect and not _is_number(effect["hp_pct"]):
             errs.append(f"{where}: resurrect hp_pct must be a number")
+        if "cleanse" in effect and not isinstance(effect["cleanse"], bool):
+            errs.append(f"{where}: resurrect cleanse must be true or false")
+    elif op == "pick_one":
+        _validate_pick_one(effect, where, errs)
+
+
+def _validate_pick_one(effect, where, errs):
+    """EffectVocab._validate_pick_one: {op: pick_one, of: [effect ...]}."""
+    members = effect.get("of")
+    if not isinstance(members, list) or not members:
+        errs.append(f"{where}: pick_one needs 'of', a non-empty list of effects")
+        return
+    for i, m in enumerate(members):
+        label = f"{where}.of[{i}]"
+        if not isinstance(m, dict):
+            errs.append(f"{label}: a pick_one member must be an effect object")
+            continue
+        for k in PICK_ONE_MEMBER_REFUSED:
+            if k in m:
+                errs.append(f"{label}: '{k}' belongs on the pick_one group, not on a member")
+        op = m.get("op", "")
+        if op == "pick_one" or op in ("summon", "zone"):
+            errs.append(f"{label}: a pick_one member cannot be a '{op}'")
+            continue
+        errs.extend(check_effect(m, label))
 
 
 def _validate_modify(effect, where, errs):
@@ -826,6 +860,27 @@ def _validate_status(effect, where, errs):
             if "tag" in sel and str(sel["tag"]) not in STATUS_TAGS:
                 errs.append(f"{where}: select: '{sel['tag']}' is neither a status name nor a "
                             "StatusOps.TAGS group, so it selects nothing")
+    # Fields one kind of status operation reads (EffectVocab._validate_status).
+    for k in STATUS_TRANSFER_FIELDS:
+        if k in effect:
+            if action not in ("steal", "transfer"):
+                errs.append(f"{where}: '{k}' is read only by a steal or transfer")
+            elif effect[k] not in STATUS_ROLES:
+                errs.append(f"{where}: {k} '{effect[k]}' unknown ({_j(STATUS_ROLES)})")
+    for k in STATUS_CONVERT_FIELDS:
+        if k in effect and action != "convert":
+            errs.append(f"{where}: '{k}' is read only by a convert")
+    if action == "transfer" and "onto" not in effect:
+        errs.append(f"{where}: a transfer needs 'onto' (who receives the statuses)")
+    if action == "convert":
+        if effect.get("into", "") not in STATUS_INTO:
+            errs.append(f"{where}: convert 'into' must be one of {_j(STATUS_INTO)}")
+        if not _is_number(effect.get("per_status")):
+            errs.append(f"{where}: convert needs a number 'per_status'")
+        if "radius" in effect and not _is_number(effect["radius"]):
+            errs.append(f"{where}: convert radius must be a number")
+        if "damage_type" in effect:
+            _validate_damage_type(effect["damage_type"], where, errs)
 
 
 def _validate_magnitude(effect, field, allow_full, where, errs):
@@ -1055,14 +1110,18 @@ def _check_inside_effect(e, label, errs):
 def check_spell(spell, where):
     """Validate one spells.json entry in the migrated shape (spec 4.3).
 
-    Mirror of EffectVocab.validate_spell. Legacy and overworld fields are
-    tolerated; any other unknown key fails. A spell may carry a `save` that no
-    effect reads."""
+    Mirror of EffectVocab.validate_spell. Overworld fields are tolerated; an
+    old block (LEGACY_SPELL_FIELDS) fails, since nothing reads it any more, and
+    so does any other unknown key. A spell may carry a `save` that no effect
+    reads."""
     errs = []
     for k in spell:
         if str(k).startswith("_"):
             continue
-        if k not in SPELL_FIELDS and k not in LEGACY_SPELL_FIELDS and k not in WORLD_SPELL_FIELDS:
+        if k in LEGACY_SPELL_FIELDS:
+            errs.append(f"{where}: '{k}' is an old spell block that nothing reads any more "
+                        "(tools/migrate_spells.py turns it into effects)")
+        elif k not in SPELL_FIELDS and k not in WORLD_SPELL_FIELDS:
             errs.append(f"{where}: unknown spell field '{k}' (approved: {_j(SPELL_FIELDS)})")
 
     if "cost" in spell:

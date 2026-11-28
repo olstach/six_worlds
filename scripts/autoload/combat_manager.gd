@@ -3362,15 +3362,15 @@ func place_gate(zone_id: String, here: Array, there: Array, source: Node,
 	return true
 
 
-## The tiles a zone covers: the container's own `aoe` block, defaulting to a
-## circle of size 2 on the target. `container` is a spell or a zone effect.
-## Shared by cast_spell and EffectResolver so the default lives once.
+## The tiles a zone covers: the container's own `area` (a spell's) or `aoe`
+## block (a zone effect's), defaulting to a circle of size 2 on the target.
+## Shared by every caller (EffectResolver's zone op) so the default lives once.
 func zone_footprint(container: Dictionary, caster: Node, target_pos: Vector2i) -> Array:
 	var grid_sz := Vector2i(16, 10)
 	if combat_grid:
 		grid_sz = combat_grid.grid_size
-	var footprint: Dictionary = container.get("aoe",
-		{"type": "circle", "size": 2, "origin": "target"})
+	var footprint: Dictionary = container.get("area", container.get("aoe",
+		{"type": "circle", "size": 2, "origin": "target"}))
 	return AoEResolver.get_tiles(footprint, caster.grid_position, target_pos, grid_sz)
 
 
@@ -3686,97 +3686,55 @@ func unit_skill(unit: Node, skill_id: String) -> int:
 	return maxi(0, CharacterSystem.get_effective_skill_level(unit.character_data, skill_id))
 
 
-## Get a spell by ID (normalizes data format)
+## A spell by id: a copy of its spells.json entry with three fields worked out
+## for the code that casts and aims it.
+##   id         the spell's key
+##   targeting  how _get_spell_targets picks its targets: "aoe" for any spell
+##              with an `area` (whatever target.type says), else from
+##              target.type ("single" with eligible ally -> "single_ally",
+##              corpse -> "single_corpse"; "battlefield" -> "global", the
+##              word _get_spell_targets knows); anything else is passed on
+##   range      tiles: target.range ("melee" is 1), else 3 + the spell's tier
+##              (level 1-2 -> 4, 3-4 -> 5 ... 9 -> 8)
+## Everything a spell does is in its `effects` (spec §4.3); see SpellInfo for
+## questions about them.
 func get_spell(spell_id: String) -> Dictionary:
-	if spell_id in _spell_database:
-		var spell = _spell_database[spell_id].duplicate(true)
-		spell["id"] = spell_id
+	if not spell_id in _spell_database:
+		return {}
+	var spell: Dictionary = _spell_database[spell_id].duplicate(true)
+	spell["id"] = spell_id
 
-		# Normalize targeting format: spell.target.type -> spell.targeting
-		if not "targeting" in spell and "target" in spell:
-			var target = spell.target
-			var target_type = target.get("type", "single")
-			var eligible = target.get("eligible", "enemy")
+	var target: Dictionary = spell.get("target", {})
+	var target_type: String = str(target.get("type", "single"))
+	var eligible: String = str(target.get("eligible", "enemy"))
+	if spell.has("area"):
+		spell["targeting"] = "aoe"
+	else:
+		match target_type:
+			"single":
+				if eligible == "ally":
+					spell["targeting"] = "single_ally"
+				elif eligible == "corpse":
+					spell["targeting"] = "single_corpse"
+				else:
+					spell["targeting"] = "single"
+			"battlefield":
+				# A second spelling of "the whole field". `global` is the one
+				# _get_spell_targets knows.
+				spell["targeting"] = "global"
+			_:
+				spell["targeting"] = target_type
 
-			# Any spell with an "aoe" block is an AoE spell, regardless of target.type
-			if "aoe" in spell:
-				spell["targeting"] = "aoe"
-				var aoe: Dictionary = spell["aoe"].duplicate()
-				# Normalize the primary size field (accept base_size / radius as aliases)
-				if not "size" in aoe:
-					if "base_size" in aoe and not (aoe.base_size is String):
-						aoe["size"] = int(aoe.base_size)
-					elif "radius" in aoe:
-						aoe["size"] = int(aoe.radius)
-					else:
-						aoe["size"] = 2
-				# "battlefield_width" string → -1 sentinel (resolved to grid.x at runtime)
-				if str(aoe.get("size", "")) == "battlefield_width":
-					aoe["size"] = -1
-				# Ensure origin is set
-				if not "origin" in aoe:
-					if aoe.get("type") == "around_caster":
-						aoe["origin"] = "caster"
-					elif target.get("origin") == "caster" or target.get("centered_on") == "caster":
-						aoe["origin"] = "caster"
-					else:
-						aoe["origin"] = "target"
-				spell["aoe"] = aoe
-				# Keep aoe_radius for backwards compat (ground effects + item code uses it)
-				var sz: int = aoe.get("size", 2)
-				spell["aoe_radius"] = sz if sz > 0 else 2
-			else:
-				# No aoe block: dispatch on target.type
-				match target_type:
-					"single":
-						if eligible == "ally":
-							spell["targeting"] = "single_ally"
-						elif eligible == "corpse":
-							spell["targeting"] = "single_corpse"
-						else:
-							spell["targeting"] = "single"
-					"self":
-						spell["targeting"] = "self"
-					"aoe", "circle":
-						# Legacy: no aoe block, treat as circle
-						spell["targeting"] = "aoe"
-						var r: int = target.get("radius", 2)
-						spell["aoe"] = {"type": "circle", "size": r, "origin": "target"}
-						spell["aoe_radius"] = r
-					"chain":
-						spell["targeting"] = "chain"
-					"battlefield":
-						# A third spelling of "the whole field", used by three
-						# spells and resolved by nothing. `global` is the one
-						# _get_spell_targets knows.
-						spell["targeting"] = "global"
-					_:
-						spell["targeting"] = target_type
-
-		# Default targeting if still missing
-		if not "targeting" in spell:
-			spell["targeting"] = "single"
-
-		# Parse range from target data or default based on level
-		var target_data = spell.get("target", {})
-		var raw_range = target_data.get("range", spell.get("range", ""))
-		if raw_range is String:
-			if raw_range == "melee":
-				spell["range"] = 1
-			else:
-				# Default range based on spell tier (level 1,3,5,7,9 → tier 1-5)
-				var level = spell.get("level", 1)
-				var tier = ceili(level / 2.0)  # 1→1, 2→1, 3→2, 4→2, 5→3, 7→4, 9→5
-				spell["range"] = 3 + tier  # Range 4-8 based on tier
-		elif raw_range is int or raw_range is float:
-			spell["range"] = int(raw_range)
-		else:
-			var level = spell.get("level", 1)
-			var tier = ceili(level / 2.0)
-			spell["range"] = 3 + tier
-
-		return spell
-	return {}
+	# Range from the target block, or a default from the spell's tier.
+	var raw_range = target.get("range", "")
+	var tier: int = ceili(int(spell.get("level", 1)) / 2.0)  # 1->1, 2->1, 3->2 ... 9->5
+	if raw_range is String:
+		spell["range"] = 1 if raw_range == "melee" else 3 + tier
+	elif raw_range is int or raw_range is float:
+		spell["range"] = int(raw_range)
+	else:
+		spell["range"] = 3 + tier
+	return spell
 
 
 ## Get all spells a unit can cast (must know spell + meet requirements)
@@ -3808,7 +3766,7 @@ func get_castable_spells(unit: Node) -> Array[Dictionary]:
 ## Check if a unit can cast a specific spell
 func _can_cast_spell(unit: Node, spell: Dictionary, skills: Dictionary) -> Dictionary:
 	# Check mana (account for charm reduction if the unit has a matching one)
-	var mana_cost = spell.get("mana_cost", 0)
+	var mana_cost = SpellInfo.mana_cost(spell)
 	if unit.has_method("consume_charm") and not unit.charm_buff.is_empty():
 		var buff_school = unit.charm_buff.get("school", "")
 		var spell_schools = spell.get("schools", [])
@@ -3916,7 +3874,6 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 			return {"success": false, "reason": "Target out of range"}
 
 	# Get targets based on targeting type
-	var summon_id = spell.get("summon", "")
 	var targets = _get_spell_targets(caster, spell, target_pos)
 	# Ground-targeting (summoning) spells don't need a unit target — just a valid tile
 	# AoE spells may legally fire into empty space (terrain effects still apply)
@@ -3924,7 +3881,7 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 		return {"success": false, "reason": "No valid targets"}
 
 	# Calculate base mana cost
-	var mana_cost = spell.get("mana_cost", 0)
+	var mana_cost = SpellInfo.mana_cost(spell)
 
 	# Check for charm buff (reduces mana cost and may boost spellpower)
 	var charm_used: Dictionary = {}
@@ -4093,35 +4050,64 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 		spellpower_bonus += delta
 		combat_log.emit("%s, %s magic — +%d spellpower" % [GameState.get_weekday_name(), weekday_school.capitalize(), delta])
 
-	# --- Summoning spells: spawn a unit instead of applying effects to targets ---
-	if summon_id != "" and targeting == "ground":
+	# ONE context for the whole cast (spell_effects_context): the cast's power
+	# (overcast, terrain and moon included), the tile it was aimed at, every
+	# target as its area, and one save cache, so a target is rolled for once
+	# per cast however many of the spell's effects read the save. `target` is
+	# moved from unit to unit below; between targets it is the unit aimed at.
+	var cast_ctx: EffectContext = spell_effects_context(caster, spell, spellpower_bonus)
+	cast_ctx.target_pos = target_pos
+	cast_ctx.area_units = targets
+	var aimed: Node = null
+	for unit in targets:
+		if unit.grid_position == target_pos:
+			aimed = unit
+	if aimed == null and not targets.is_empty():
+		aimed = targets[0]
+	cast_ctx.target = aimed
+
+	# Effects placed at the aimed tile, once per cast (SpellPipeline.
+	# placed_effects): summons, zones, and the caster moving itself.
+	var placed: Array = SpellPipeline.placed_effects(spell)
+	var summons: Array = placed.filter(func(e): return str(e.get("op", "")) == "summon")
+	var zones: Array = placed.filter(func(e): return str(e.get("op", "")) == "zone")
+	var self_moves: Array = placed.filter(func(e): return str(e.get("op", "")) == "move")
+
+	# --- Summoning: a creature instead of anything done to targets ---
+	#
+	# Only a spell aimed at the ground summons, as it always has: three spells
+	# aimed at a unit (Stone Shell, Stone Prison, and Fungal Zombie at a
+	# corpse) carry a summon that no cast reaches (docs/plans/
+	# SPELL_MIGRATION_2026-11.md lists them for stage 3b).
+	if not summons.is_empty() and targeting == "ground":
 		use_action(1)
-		var summon_result = _spawn_summoned_unit(caster, summon_id, target_pos, spellpower_bonus)
-		spell_cast.emit(caster, spell, [], [summon_result])
-		return {"success": true, "spell": spell, "targets": [], "results": [summon_result], "mana_cost": mana_cost}
+		var summon_results: Array = []
+		for entry in EffectResolver.resolve(summons, cast_ctx):
+			summon_results.append_array(entry.get("detail", {}).get("spawned", []))
+		spell_cast.emit(caster, spell, [], summon_results)
+		return {"success": true, "spell": spell, "targets": [], "results": summon_results,
+			"mana_cost": mana_cost}
 
 	# --- Zones: an area left standing on the ground ---
 	#
-	# The footprint is the spell's own `aoe` block, so a zone inherits every
-	# shape AoEResolver knows without zones having to name any of them.
+	# The footprint is the spell's own `area`, so a zone inherits every shape
+	# AoEResolver knows without zones having to name any of them.
 	#
 	# A spell may both hit and leave something behind: Rain of Mud's torrent
 	# blinds or slows whoever fails a Finesse save, and THEN the ground stays
-	# mud. So the zone is laid down here but the cast only returns from here
-	# when there is nobody to resolve it against — returning unconditionally
-	# dropped the save gate of every spell that does both, which is the same
-	# shape as any other effect declared in data and read by nothing.
-	var zone_left: Dictionary = {}
-	if spell.has("zone"):
-		var zone_id: String = str(spell["zone"])
-		var tiles: Array = zone_footprint(spell, caster, target_pos)
-		var turns: int = zone_turns(spell, spellpower_bonus)
-		if not place_zone(zone_id, tiles, caster, turns):
-			return {"success": false, "reason": "The ground will not hold it"}
-		zone_left = {"type": "zone", "zone": zone_id, "tiles": tiles.size()}
+	# mud. So the zone is laid down here, but the cast only returns from here
+	# when there is nobody to resolve the rest against.
+	var zone_left: Array = []
+	if not zones.is_empty():
+		for entry in EffectResolver.resolve(zones, cast_ctx):
+			if not bool(entry.get("applied", false)):
+				return {"success": false, "reason": "The ground will not hold it"}
+			zone_left.append({"type": "zone", "zone": str(entry.get("to", "")),
+				"tiles": int(entry.get("detail", {}).get("tiles", 0))})
 		if targets.is_empty():
 			use_action(1)
-			var zone_results: Array = [{"target": caster, "effects_applied": [zone_left]}]
+			var zone_results: Array = [{"target": null, "placed": true,
+				"effects_applied": zone_left}]
 			spell_cast.emit(caster, spell, [], zone_results)
 			_process_spell_cast_perks(caster, null, spell, zone_results[0])
 			return {"success": true, "spell": spell, "targets": [],
@@ -4129,19 +4115,18 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 
 	# --- Repositioning the caster: Blink, Jump, Get Out, Teleport ---
 	#
-	# These aim at a tile rather than a unit, so they never reach the per-target
-	# path where the rest of a spell resolves. Each one had its own unread
-	# `special` key — teleport_self, blink_out_of_melee, ignores_terrain — and
-	# each is the same mechanic with a different range.
-	if spell.has("reposition") and bool(spell["reposition"].get("self", false)):
-		var self_spec: Dictionary = spell["reposition"]
-		var move_result: Dictionary = reposition(caster, self_spec, caster, target_pos)
-		if not move_result.get("ok", false):
-			return {"success": false, "reason": move_result.get("reason", "cannot move there")}
+	# A `move` with `to: caster`, aimed at the tile the player picked. It is
+	# the whole of these spells, so the cast ends here.
+	if not self_moves.is_empty():
+		var moved: Array[Dictionary] = EffectResolver.resolve(self_moves, cast_ctx)
+		var first: Dictionary = moved[0] if not moved.is_empty() else {}
+		if not bool(first.get("applied", false)):
+			var why: String = str(first.get("reason", ""))
+			return {"success": false, "reason": why if why != "" else "cannot move there"}
 		use_action(1)   # mana was already deducted above, with every other spell
 		combat_log.emit("%s steps through space." % caster.unit_name)
 		var move_results: Array = [{"target": caster, "effects_applied": [
-			{"type": "reposition", "mode": self_spec.get("mode", "teleport")}]}]
+			{"type": "reposition", "mode": str(self_moves[0].get("mode", "teleport"))}]}]
 		spell_cast.emit(caster, spell, [caster], move_results)
 		return {"success": true, "spell": spell, "targets": [caster],
 			"results": move_results, "mana_cost": mana_cost}
@@ -4213,7 +4198,7 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	# e.g. smoke_cloud — blocks_line_of_sight in spell.special means SMOKE terrain
 	if targeting == "ground" and spell.get("special", {}).get("blocks_line_of_sight", false):
 		use_action(1)
-		var aoe_radius = spell.get("aoe", {}).get("base_size", 1)
+		var aoe_radius = int(spell.get("area", {}).get("size", 1))
 		var duration = spellpower_bonus if spell.get("duration", 0) == "spellpower" else int(spell.get("duration", 3))
 		if duration <= 0:
 			duration = 3
@@ -4245,39 +4230,16 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	# its effects does it.
 	var standing: Dictionary = _standing_targets(targets)
 
-	# ONE context for the whole cast: the cast's power (overcast, terrain and
-	# moon included), the tile it was aimed at, every target as its area, and
-	# one save cache, so a target is rolled for once per cast however many of
-	# the spell's effects read the save. `target` is moved from unit to unit
-	# below; between targets it is the unit aimed at.
-	var aimed: Node = null
-	for unit in targets:
-		if unit.grid_position == target_pos:
-			aimed = unit
-	if aimed == null and not targets.is_empty():
-		aimed = targets[0]
-	var cast_ctx := EffectContext.for_spell(caster, aimed, spell_id, spell, targets,
-		spellpower_bonus)
-	cast_ctx.power = spellpower_bonus
-	cast_ctx.target_pos = target_pos
-
-	# Effects in the shared effect language that are placed at a tile (summon,
-	# zone) happen once, at the tile the spell was aimed at, whoever stands
-	# there (SpellPipeline.placed_effects). Their entry names no target unit
-	# (`placed`), so nothing reading the results mistakes the caster for one.
-	# Today's spells carry none; stage 3a Task 4 moves them over.
-	var placed: Array = SpellPipeline.placed_effects(spell)
-	if not placed.is_empty():
-		results.append({"target": null, "placed": true, "effects_applied":
-			_resolver_log_entries(EffectResolver.resolve(placed, cast_ctx))})
-	var is_offensive = _spell_is_offensive(spell)
+	var is_offensive: bool = SpellInfo.is_offensive(spell)
 	for target in targets:
 		# Talisman: Magic Mirror — 10% chance to reflect hostile spells back at caster
 		if is_offensive and target != caster and _unit_has_talisman_perk(target, "magic_mirror"):
 			# Was randf() < 0.10; the same except on an exact float tie.
 			if roll_under(10.0):
-				# Reflect! Apply spell to caster instead
-				var reflect_result = _apply_spell_effects(caster, caster, spell, spellpower_bonus)
+				# Reflect! The spell lands on its caster instead, with the
+				# cast's own context (its power and the tile it was aimed at).
+				var reflect_result = _apply_spell_effects(caster, caster, spell,
+					spellpower_bonus, cast_ctx)
 				reflect_result["reflected"] = true
 				results.append(reflect_result)
 				if target.has_method("show_combat_text"):
@@ -4298,18 +4260,22 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 
 	_pay_kill_rewards(caster, spell, standing, results)
 
-	# Create ground effects for AoE spells that deal elemental damage
+	# Create ground effects for AoE spells that deal elemental damage: over the
+	# spell's area size (2 for a size that is not a number of tiles, such as
+	# "battlefield", as before).
 	if targeting == "aoe":
-		var spell_damage_type = spell.get("damage_type", "")
+		var spell_damage_type: String = SpellInfo.damage_type_of(spell)
 		if spell_damage_type != "":
-			var aoe_radius = spell.get("aoe_radius", 1)
+			var raw_size = spell.get("area", {}).get("size", 2)
+			var aoe_radius: int = int(raw_size) if (raw_size is int or raw_size is float) \
+				and int(raw_size) > 0 else 2
 			_create_ground_effects_from_damage(target_pos, aoe_radius, spell_damage_type, 2)
 
 	_ignoring_resistance = false
 
 	# The ground the spell left behind, reported next to what it did to people.
 	if not zone_left.is_empty():
-		results.append({"target": caster, "effects_applied": [zone_left]})
+		results.append({"target": null, "placed": true, "effects_applied": zone_left})
 
 	# Use action
 	use_action(1)
@@ -4324,6 +4290,17 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 
 	spell_cast.emit(caster, spell, targets, results)
 	return cast_result
+
+
+## The context a cast of `spell` by `caster` resolves its effects in: an
+## EffectContext of kind "spell" with the spell's save, its whole effect list
+## and `power`, the spellpower bonus the cast worked out (overcast, terrain,
+## moon and weekday included). The caller aims it: `target`, `target_pos` and
+## `area_units` are left for it to set.
+func spell_effects_context(caster: Node, spell: Dictionary, power: int) -> EffectContext:
+	var ctx := EffectContext.for_spell(caster, null, str(spell.get("id", "")), spell, [], power)
+	ctx.power = power      # even a negative one (for_spell reads -1 as "work it out")
+	return ctx
 
 
 ## Get targets for a spell based on targeting type
@@ -4380,13 +4357,13 @@ func _get_spell_targets(caster: Node, spell: Dictionary, target_pos: Vector2i) -
 							targets.append(unit)
 
 		"aoe":
-			var aoe_def: Dictionary = spell.get("aoe", {"type": "circle", "size": 2, "origin": "target"})
+			var aoe_def: Dictionary = spell.get("area", {"shape": "circle", "size": 2, "origin": "target"})
 			var grid_sz = Vector2i(16, 10)
 			if combat_grid:
 				grid_sz = combat_grid.grid_size
 			# cone_forward: direction is locked to the caster's facing, not the aim tile
 			var effective_target := target_pos
-			if aoe_def.get("type", "") == "cone_forward" and "facing" in caster:
+			if AoEResolver.shape_of(aoe_def) == "cone_forward" and "facing" in caster:
 				effective_target = caster.grid_position + caster.facing
 			var aoe_tiles = AoEResolver.get_tiles(aoe_def, caster.grid_position, effective_target, grid_sz)
 			# WHO an area spell catches comes from the spell's own
@@ -4450,35 +4427,6 @@ func _get_spell_targets(caster: Node, spell: Dictionary, target_pos: Vector2i) -
 	return targets
 
 
-## Check if spell is offensive (deals damage)
-func _spell_is_offensive(spell: Dictionary) -> bool:
-	# What the spell says about who it is for, first. `eligible` is a closed
-	# word list the database already uses everywhere and the targeting
-	# normaliser already reads.
-	var eligible: String = str(spell.get("target", {}).get("eligible", ""))
-	if eligible != "":
-		if "enemy" in eligible:
-			return true
-		if eligible in ["ally", "ally_or_self", "self", "corpse", "dead_ally",
-				"others", "party"]:
-			return false
-
-	# Otherwise from what it does. This function read `spell.effects` for
-	# months — an array no spell in the database carries — so it returned false
-	# for every spell ever cast, including Fireball.
-	var dmg = spell.get("damage", null)
-	if (dmg is int or dmg is float) and float(dmg) > 0.0:
-		return true
-	if dmg is Dictionary or dmg is String:
-		return true
-	if spell.has("on_failed_save") or spell.has("statuses_caused_on_failed_save"):
-		return true
-	for tag in spell.get("tags", []):
-		if str(tag) in ["damage", "debuff", "cc"]:
-			return true
-	return false
-
-
 ## Does a spell whose targets are `eligible` reach `unit`, cast by `caster`?
 ##
 ## One reading of the word for every targeting branch that needs it, rather
@@ -4525,10 +4473,10 @@ func apply_skill_mana_reduction(caster: Node, spell: Dictionary, mana_cost: int)
 				school_matches = true
 				break
 		if school_matches:
-			var base_cost: int = spell.get("mana_cost", 0)
+			var base_cost: int = SpellInfo.mana_cost(spell)
 			var max_reduction: int = int(base_cost * 0.90)
 			mana_cost = max(int(base_cost * 0.10), mana_cost + skill_mana_reduction)
-			mana_cost = max(mana_cost, int(spell.get("mana_cost", 0)) - max_reduction)
+			mana_cost = max(mana_cost, base_cost - max_reduction)
 	return mana_cost
 
 
@@ -4593,259 +4541,185 @@ func _calculate_status_duration(caster: Node, spell: Dictionary, bonus: int) -> 
 	return 3
 
 
-## Apply spell effects to a target
-## Reads directly from spells.json format: damage, damage_type, heal, statuses_caused
+## Resolve a spell's effects on one target and report what happened.
 ##
-## `ctx` is the cast's context for this target (EffectContext.for_spell, with
-## the cast's power and target_pos). A caller without one (a scroll, an imbued
-## arrow, a test) leaves it null and one is made here from `bonus`.
+## The spell's effects aimed at `to: target` (SpellPipeline.target_effects)
+## run through EffectResolver, in the order spells.json lists them, with the
+## cast's context aimed at this target: damage and heal through SpellPipeline
+## (the spellpower bonus, the caster's perks, variance, shields), one save roll
+## per target shared by every `on_save` effect, and so on. The cast resolves
+## the rest itself: the effects placed at a tile (summon, zone, the caster
+## moving) and the ones whose `to` picks its own recipients.
+##
+## Then, as always: a spell that burns its target's corpse
+## (`special.prevents_resurrection`), the spell's other `special` keys
+## (_apply_spell_special; stage 3b moves them into effects), and the caster's
+## on-cast perks (_process_spell_cast_perks).
+##
+## `ctx` is the cast's context (spell_effects_context, with the cast's power
+## and target_pos). A caller without one (a scroll, an imbued arrow, a test)
+## leaves it null and one is made here from `bonus`.
+##
+## Returns {"target": target, "effects_applied": [...]}, the entries in the
+## shapes the combat log and the arena read (_spell_log_entries).
 func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: int,
 		ctx: EffectContext = null) -> Dictionary:
 	# `incoming_spell` triggers answer an offensive spell before it lands.
 	# Magic_Mirror's (50%) reflects it back at the caster; target == caster
-	# afterwards, so a mirrored caster can't bounce it again.
-	if target != caster and _spell_is_offensive(spell):
+	# afterwards, so a mirrored caster can't bounce it again. The reflected
+	# spell keeps the cast's context: its power and the tile it was aimed at.
+	if target != caster and SpellInfo.is_offensive(spell):
 		var seen: Dictionary = _intercept(target, caster, "incoming_spell", false, [])
 		if seen.reflect:
 			combat_log.emit("%s's magic mirror hurls the spell back at %s!" % [target.unit_name, caster.unit_name])
-			return _apply_spell_effects(caster, caster, spell, bonus)
+			return _apply_spell_effects(caster, caster, spell, bonus, ctx)
 
 	if ctx == null:
-		ctx = EffectContext.for_spell(caster, target, str(spell.get("id", "")), spell, [], bonus)
-		ctx.power = bonus      # even a negative one (for_spell reads -1 as "work it out")
-	else:
-		ctx.target = target    # the cast's one context, aimed at this target
+		ctx = spell_effects_context(caster, spell, bonus)
+	ctx.target = target    # the cast's one context, aimed at this target
 	var result = {
 		"target": target,
 		"effects_applied": []
 	}
 
-	# --- Direct damage (from spell.damage and spell.damage_type) ---
-	#
-	# `damage` is usually a number and sometimes a formula block — an execute
-	# measured against the target's own health, a nuke that scales off the
-	# caster, a detonation that spends a damage-over-time. SpellDamage owns that
-	# vocabulary. The guard that used to sit here tested `is int or is float`
-	# and silently dropped every formula, which is how seven spells (two of them
-	# 225-mana capstones) came to deal nothing at all.
-	#
-	# A spell may also require a status on its target to work at all; without it
-	# there is no damage to compute.
-	var required_status: String = spell.get("requires_status", "")
-	if required_status != "" and not target.has_status(required_status):
-		result.effects_applied.append({"type": "no_effect", "reason": "requires " + required_status})
+	var effects: Array = SpellPipeline.target_effects(spell)
+	var entries: Array[Dictionary] = EffectResolver.resolve(effects, ctx)
+
+	# A spell that needs a status on its target (Spontaneous Combustion needs
+	# Burning) does nothing at all without it, and says so: every one of its
+	# effects carries `if: [{target_has_status}]`, and every one failed it.
+	var lacking: String = _unmet_requirement(effects, entries)
+	if lacking != "":
+		result.effects_applied.append({"type": "no_effect", "reason": "requires " + lacking})
 		return result
 
-	var base_damage: int = SpellDamage.resolve(spell, caster, target)
-	if base_damage > 0:
-		# The perks, variance and shields a spell's damage meets live in
-		# SpellPipeline, shared with the effect resolver's spell context.
-		var element = spell.get("damage_type", "physical")
-		var total_damage: int = SpellPipeline.damage(ctx, target, base_damage, element)
-		result.effects_applied.append({"type": "damage", "amount": total_damage, "element": element})
-
-	# --- Forced movement (from spell.push and spell.scatter) ---
-	#
-	# Fifteen spells had their whole identity written into unread `special`
-	# keys. Surge is the clearest: a level 1 Water spell dealing 5 damage, whose
-	# point is that it shoves someone into a wall for 10 more. The water ladder
-	# — surge, wave, ripple, tsunami — escalates exactly that idea, and none of
-	# it reached the field.
-	if spell.has("push") and target.is_alive():
-		var push_result: Dictionary = _apply_push(caster, target, spell["push"])
-		var slam: int = push_result.get("blocked_damage", 0)
-		if slam > 0:
-			var slam_type: String = spell.get("damage_type", "physical")
-			apply_damage(target, slam, slam_type)
-			combat_log.emit("%s is slammed into an obstacle!" % target.unit_name)
-			result.effects_applied.append({"type": "damage", "amount": slam,
-				"element": slam_type, "cause": "blocked_push"})
-		result.effects_applied.append({"type": "push",
-			"moved": push_result.get("moved", 0), "lost": push_result.get("lost", 0)})
-
-	# Repositioning aimed at the TARGET: Behind You, Burrow, Space Swap. The
-	# caster is the one who moves in the first two, so `mover` says who.
-	if spell.has("reposition") and not bool(spell["reposition"].get("self", false)):
-		var spec: Dictionary = spell["reposition"]
-		var mover: Node = caster if spec.get("mover", "caster") == "caster" else target
-		var move_result: Dictionary = reposition(mover, spec, caster, target.grid_position)
-		result.effects_applied.append({"type": "reposition",
-			"mode": spec.get("mode", "push"), "ok": move_result.get("ok", false),
-			"reason": move_result.get("reason", "")})
-
-	if spell.has("scatter") and target.is_alive():
-		var scatter_spec := {"mode": "scatter", "range": int(spell["scatter"].get("range", 2))}
-		if reposition(target, scatter_spec, caster, target.grid_position).get("ok", false):
-			result.effects_applied.append({"type": "scatter",
-				"range": scatter_spec["range"]})
-
-	# --- Direct healing (from spell.heal) ---
-	# Healing Waters, Karmic Bond, Lingering Warmth and Purifying Stream are
-	# SpellPipeline.heal's, shared with the effect resolver's spell context.
-	var base_heal = spell.get("heal", null)
-	if base_heal != null and (base_heal is int or base_heal is float):
-		if int(base_heal) > 0:
-			var total_heal: int = SpellPipeline.heal(ctx, target, base_heal)
-			result.effects_applied.append({"type": "heal", "amount": total_heal})
-
-	# --- Status effects (from spell.statuses_caused) ---
-	var statuses = spell.get("statuses_caused", [])
-	if not statuses.is_empty():
-		var duration: int = _calculate_status_duration(caster, spell, bonus)
-		for status_name in statuses:
-			_apply_status_effect(target, status_name, duration, 0, caster)
-			result.effects_applied.append({"type": "status", "status": status_name, "applied": true})
-
-	# --- Per-team outcomes: a spell that treats the two sides differently ---
-	#
-	# Up to Eleven stuns the enemy and merely rattles your own people. That is
-	# one spell with two payloads, not two spells, and expressing it needed a
-	# branch on whose side the target is standing.
-	var side_branch: Dictionary = spell.get(
-		"on_allies" if ("team" in target and "team" in caster and target.team == caster.team)
-		else "on_enemies", {})
-	if not side_branch.is_empty() and target != caster:
-		var side_duration: int = _calculate_status_duration(caster, spell, bonus)
-		var side_passed := false
-		if side_branch.has("save_type"):
-			var side_spell: Dictionary = spell.duplicate()
-			side_spell["save_tier"] = side_branch.get("save_tier", spell.get("save_tier", "normal"))
-			# Everything a side branch carries is statuses, so Ritual applies.
-			side_passed = _spell_save(caster, target, side_spell,
-				String(side_branch["save_type"]).to_lower(), true).success
-		if not side_passed:
-			for side_status in side_branch.get("statuses", []):
-				_apply_status_effect(target, side_status, side_duration, 0, caster)
-				result.effects_applied.append({"type": "status",
-					"status": side_status, "applied": true})
-
-	# --- Outcomes gated on a saving throw ---
-	#
-	# One roll, two branches. Three separate fields used to say this —
-	# `statuses_caused_on_failed_save`, `on_failed_save_random_one_of`, and a
-	# pile of `*_on_failed_save` keys in `special` that nothing read — for a
-	# pattern that is the same every time: roll once, and what happens depends
-	# on the result. Bitter Word's author note spelled it out exactly ("Focus
-	# save negates the Silence; damage always applies"), which is why the damage
-	# above this block is deliberately not gated.
-	if spell.has("on_failed_save") or spell.has("on_passed_save"):
-		_apply_save_gated(caster, target, spell, bonus, result)
-
-	# --- Resource operations (from spell.resource_ops) ---
-	if spell.has("resource_ops"):
-		for res_spec in spell["resource_ops"]:
-			_apply_resource_op(caster, target, res_spec, result)
-
-	# --- Status removal (from spell.statuses_removed) ---
-	#
-	# The list says WHICH statuses to remove, not how many. Reading its length
-	# as a count meant `cleanse: ["all_negative"]` removed exactly one debuff,
-	# and `cooling_mist: ["Burning"]` removed one arbitrary debuff that was
-	# probably not the burning. The overworld path read the same field correctly
-	# the whole time, so a spell behaved one way on the map and another in a fight.
-	var statuses_removed = spell.get("statuses_removed", [])
-	if not statuses_removed.is_empty():
-		var selector: Dictionary = StatusOps.selector_from_removed_list(statuses_removed)
-		var cleansed: int = _remove_selected_statuses(target, selector)
-		result.effects_applied.append({"type": "cleanse", "removed": cleansed})
-		# Gentle Removal (White 1): cleansing spells also heal target for 20% of caster Spellpower
-		var caster_char_gr = caster.character_data if "character_data" in caster else {}
-		var is_white_cleanse = spell.get("schools", []).any(func(s): return s.to_lower() == "white")
-		if is_white_cleanse and PerkSystem.has_perk(caster_char_gr, "gentle_removal") and cleansed > 0:
-			var cleanse_heal = maxi(1, int(caster.get_spellpower() * 0.20))
-			target.heal(cleanse_heal)
-			unit_healed.emit(target, cleanse_heal)
-
-	# --- Resurrection (from spell.resurrection) ---
-	if spell.has("resurrection"):
-		_apply_resurrection(caster, target, spell["resurrection"], result)
+	result.effects_applied = _spell_log_entries(effects, entries, ctx, target)
 
 	# --- Corpse destruction: a body burned to nothing cannot be raised ---
 	if spell.get("special", {}).get("prevents_resurrection", false):
 		if "corpse_destroyed" in target:
 			target.corpse_destroyed = true
 
-	# --- Status operations (from spell.status_ops) ---
-	if spell.has("status_ops"):
-		for op_spec in spell["status_ops"]:
-			_apply_status_op(caster, target, op_spec, result)
-
-	# --- Special effects (from spell.special) ---
+	# --- Special effects (from spell.special; untouched until stage 3b) ---
 	var special = spell.get("special", {})
 	if not special.is_empty():
 		_apply_spell_special(caster, target, spell, special, result)
-
-	# --- Effects in the shared effect language (stage 3a) ---
-	# The ones aimed at `to: target` run through EffectResolver with the
-	# spell context aimed at this target, so a spell's damage, heal and save
-	# go through SpellPipeline. The cast resolves the rest once: the ones
-	# placed at a tile (summon, zone) and the ones whose `to` picks its own
-	# recipients (SpellPipeline.cast_effects). A scroll or an arrow, which has
-	# no cast, resolves only these per-target ones (stage 3a Task 5).
-	var shared_effects: Array = SpellPipeline.target_effects(spell)
-	if not shared_effects.is_empty():
-		result.effects_applied.append_array(
-			_resolver_log_entries(EffectResolver.resolve(shared_effects, ctx)))
-
-	# --- Legacy effects array support (for future hand-crafted spells) ---
-	var effects = spell.get("effects", [])
-	for effect in effects:
-		if typeof(effect) == TYPE_DICTIONARY and effect.has("op"):
-			continue    # the shared effect language, resolved above
-		var effect_type = effect.get("type", "")
-		var effect_result = {}
-
-		match effect_type:
-			"damage":
-				var element = effect.get("element", "physical")
-				var base_value = effect.get("base_value", 10)
-				var total_damage = base_value + bonus
-				total_damage = int(total_damage * variance(0.15))
-				apply_damage(target, total_damage, element, caster)
-				effect_result = {"type": "damage", "amount": total_damage, "element": element}
-
-			"heal":
-				var base_value = effect.get("base_value", 10)
-				var total_heal = base_value + int(bonus * 0.5)
-				target.heal(total_heal)
-				unit_healed.emit(target, total_heal)
-				effect_result = {"type": "heal", "amount": total_heal}
-
-			"buff", "debuff":
-				var stat = effect.get("stat", "")
-				var value = effect.get("value", 0)
-				var duration = effect.get("duration", 3)
-				_apply_stat_modifier(target, stat, value, duration)
-				effect_result = {"type": effect_type, "stat": stat, "value": value, "duration": duration}
-
-			"status":
-				var status = effect.get("status", "")
-				var duration = effect.get("duration", 1)
-				# The caster's Ritual makes it land more often.
-				var chance: float = effective_status_chance(
-					caster.character_data if "character_data" in caster else {},
-					float(effect.get("chance", 100)))
-				# Was randf() * 100 <= chance; `<` now, so only an exact tie differs.
-				if roll_under(chance):
-					_apply_status_effect(target, status, duration, effect.get("value", 0), caster)
-					effect_result = {"type": "status", "status": status, "applied": true}
-				else:
-					effect_result = {"type": "status", "status": status, "applied": false}
-
-			"revive":
-				if target.is_bleeding_out:
-					var hp_percent = effect.get("hp_percent", 1)
-					var revive_hp = maxi(1, int(target.max_hp * hp_percent / 100.0))
-					revive_unit(target, revive_hp)
-					effect_result = {"type": "revive", "hp": revive_hp}
-
-		if not effect_result.is_empty():
-			result.effects_applied.append(effect_result)
 
 	# --- Post-effects: perk triggers on spell cast ---
 	_process_spell_cast_perks(caster, target, spell, result)
 
 	return result
+
+
+## The status a spell needs on `entries`' target, when every one of its
+## effects was refused for lacking it (a `target_has_status` condition), else "".
+func _unmet_requirement(effects: Array, entries: Array[Dictionary]) -> String:
+	if effects.is_empty() or entries.size() != effects.size():
+		return ""
+	var lacking: String = ""
+	for i in effects.size():
+		var needed: String = ""
+		for cond in effects[i].get("if", []):
+			if typeof(cond) == TYPE_DICTIONARY and cond.has("target_has_status"):
+				needed = str(cond["target_has_status"])
+		if needed == "" or bool(entries[i].get("applied", false)) \
+				or not str(entries[i].get("reason", "")).begins_with("condition"):
+			return ""
+		lacking = needed
+	return lacking
+
+
+## The resolver's log for one target of a spell (`effects[i]` produced
+## `entries[i]`: each effect aimed at `to: target` has one recipient) in the
+## shapes the old spell blocks reported, which the combat log, the arena's
+## spell report, the on-cast perks and the spell baseline read:
+##   damage           {type: damage, amount, element}
+##   heal             {type: heal, amount}
+##   status apply     {type: status, status, applied}
+##   status remove    {type: cleanse, removed}; steal / transfer / convert
+##                    {type: <action>, count}
+##   push / pull      {type: push, moved, lost}, after a {type: damage, cause:
+##                    blocked_push} when the wall dealt its slam
+##   scatter          {type: scatter} when it moved; behind / adjacent / swap
+##                    {type: reposition, mode, ok, reason}
+##   kill             {type: instant_kill}
+##   resurrect        what _apply_resurrection reported
+##   modify resource  {type: transfer, resource, amount} for an absorb
+## Before the first effect that reads the save, a {type: save, passed, roll,
+## dc} entry. An effect on the other save branch, or whose `if` failed, or
+## that did not happen for want of a standing target, reports nothing.
+func _spell_log_entries(effects: Array, entries: Array[Dictionary], ctx: EffectContext,
+		target: Node) -> Array:
+	var out: Array = []
+	var save_logged: bool = false
+	for i in mini(effects.size(), entries.size()):
+		var effect: Dictionary = effects[i]
+		var entry: Dictionary = entries[i]
+		var reason: String = str(entry.get("reason", ""))
+		var applied: bool = bool(entry.get("applied", false))
+		if effect.has("on_save") and not save_logged:
+			var roll: Dictionary = ctx.save_for(target)
+			if not roll.is_empty():
+				save_logged = true
+				out.append({"type": "save", "passed": bool(roll.get("success", false)),
+					"roll": roll.get("roll", 0), "dc": roll.get("dc", 0)})
+		if reason.begins_with("save ") or reason.begins_with("condition") \
+				or reason.begins_with("invalid") or reason == "chance" or reason == "down":
+			continue
+		var detail: Dictionary = entry.get("detail", {})
+		match str(entry.get("op", "")):
+			"damage":
+				var element: String = SpellPipeline.primary_type(effect.get("type", "physical"))
+				var logged: Dictionary = {"type": "damage", "amount": int(entry.get("amount", 0)),
+					"element": element}
+				if bool(effect.get("plain", false)):
+					logged["cause"] = "passed_save" if str(effect.get("on_save", "")) == "pass" \
+						else "plain"
+				out.append(logged)
+			"heal":
+				out.append({"type": "heal", "amount": int(entry.get("amount", 0))})
+			"status":
+				var action: String = str(detail.get("action", "apply"))
+				match action:
+					"apply":
+						out.append({"type": "status", "status": str(detail.get("status", "")),
+							"applied": applied})
+					"remove":
+						out.append({"type": "cleanse", "removed": int(detail.get("count", 0))})
+					_:
+						out.append({"type": action, "count": int(detail.get("count", 0))})
+			"move":
+				var mode: String = str(detail.get("mode", ""))
+				if mode in ["push", "pull"]:
+					if int(detail.get("slam", 0)) > 0:
+						out.append({"type": "damage", "amount": int(detail.slam),
+							"element": str(detail.get("slam_type", "physical")),
+							"cause": "blocked_push"})
+					out.append({"type": "push", "moved": int(entry.get("amount", 0)),
+						"lost": int(detail.get("lost", 0))})
+				elif mode == "scatter":
+					if applied:
+						out.append({"type": "scatter", "range": int(effect.get("tiles", 2))})
+				else:
+					out.append({"type": "reposition", "mode": mode, "ok": applied,
+						"reason": reason})
+			"kill":
+				if applied:
+					out.append({"type": "instant_kill", "target": target})
+			"resurrect":
+				out.append_array(detail.get("reported", []))
+			"modify":
+				var value: String = str(effect.get("value", ""))
+				if value.begins_with("resource.") and str(effect.get("mode", "")) == "absorb":
+					out.append({"type": "transfer", "resource": value.trim_prefix("resource."),
+						"amount": int(entry.get("amount", 0))})
+				else:
+					out.append({"type": "modify", "value": value, "applied": applied,
+						"amount": entry.get("amount", 0.0)})
+			_:
+				out.append({"type": "effect", "op": str(entry.get("op", "")), "applied": applied,
+					"amount": entry.get("amount", 0.0), "reason": reason})
+	return out
 
 
 ## Spawn a summoned unit at or near target_pos on the caster's team.
@@ -5051,7 +4925,7 @@ func _apply_spell_special(caster: Node, target: Node, spell: Dictionary, special
 ## Called from _apply_spell_effects() after all effects are applied.
 func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, result: Dictionary) -> void:
 	var caster_char = caster.character_data if "character_data" in caster else {}
-	var element = spell.get("damage_type", "")
+	var element = SpellInfo.damage_type_of(spell)
 	var schools = spell.get("schools", [])
 	# A decoy's or a smoke cloud's result has no effects_applied list. Reading
 	# it was a script error that ended this function right here, so returning
@@ -5229,7 +5103,7 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	if PerkSystem.has_perk(caster_char, "no_follow_up_needed") and has_damage:
 		var is_sorcery_nfun = schools.any(func(s): return s.to_lower() == "sorcery")
 		if is_sorcery_nfun and not target.is_alive():
-			var refund = int(spell.get("mana_cost", 0) * 0.50)
+			var refund = int(SpellInfo.mana_cost(spell) * 0.50)
 			if refund > 0:
 				caster.current_mana = mini(caster.current_mana + refund, caster.max_mana)
 				unit_healed.emit(caster, 0)  # triggers mana display refresh
@@ -6927,7 +6801,7 @@ func _resolve_imbued_attack(user: Node, combat_data: Dictionary) -> Dictionary:
 	if spell_id == "":
 		return {"success": false, "reason": "No single-target spell to imbue"}
 	var spell: Dictionary = get_spell(spell_id)
-	var cost: int = int(spell.get("mana_cost", 0))
+	var cost: int = SpellInfo.mana_cost(spell)
 	if user.current_mana < cost:
 		return {"success": false, "reason": "Not enough mana for %s" % spell.get("name", spell_id)}
 
@@ -6948,7 +6822,7 @@ func _best_imbuable_spell(user: Node) -> String:
 			continue
 		if str(spell.get("targeting", "")) != "single":
 			continue
-		if int(spell.get("mana_cost", 0)) > user.current_mana:
+		if SpellInfo.mana_cost(spell) > user.current_mana:
 			continue
 		if int(spell.get("level", 1)) > best_level:
 			best_level = int(spell.get("level", 1))
@@ -9240,85 +9114,6 @@ func get_skill_targeting(combat_data: Dictionary) -> String:
 #  dispel_and_invert, aggro_aura, share_buffs, double_buffs, restore_armor)
 # ============================================
 
-## True when a failed save on this spell would land a status — which is when
-## the caster's Ritual raises the DC. Deathfog killing outright or Midas Touch
-## turning someone to gold is not a status, and a ritualist should not be
-## better at executions than an executioner.
-func _save_gates_status(spell: Dictionary) -> bool:
-	var failed_branch: Dictionary = spell.get("on_failed_save", {})
-	return not failed_branch.get("statuses", []).is_empty() \
-		or not failed_branch.get("random_one_of", []).is_empty()
-
-
-## Roll the spell's save once and apply whichever branch it landed in.
-##
-##   "save_type": "Constitution",
-##   "on_failed_save": {"instant_kill": true},
-##   "on_failed_save": {"statuses": ["Damage_Debuff"], "random_one_of": [...]},
-##   "on_passed_save": {"damage_pct_of_max_hp": 50}
-##
-## The gate is general on purpose. Midas Touch turns someone to gold, Deathfog
-## kills outright and settles for damage if resisted, Metal to Mud corrodes
-## armour — the same roll, different consequences, and previously three
-## different fields plus several unread `special` keys.
-func _apply_save_gated(caster: Node, target: Node, spell: Dictionary,
-		bonus: int, result: Dictionary) -> void:
-	var save_attr: String = String(spell.get("save_type", "constitution")).to_lower()
-	var roll: Dictionary
-	# An instant kill does not work on a boss (spec §7): the boss is not rolled
-	# for and takes the passed-save branch instead.
-	# The old block has no `immune` list, so this is the `kill` op's default
-	# (["boss"]); the new path reads the effect's own list (SpellPipeline).
-	if bool(spell.get("on_failed_save", {}).get("instant_kill", false)) \
-			and "boss" in EffectResolver.unit_tags(target):
-		combat_log.emit("%s cannot be undone outright." % target.unit_name)
-		roll = {"success": true, "roll": 0, "dc": 0, "spared": true}
-	else:
-		roll = _spell_save(caster, target, spell, save_attr, _save_gates_status(spell))
-	var branch: Dictionary = spell.get(
-		"on_passed_save" if roll.success else "on_failed_save", {})
-	result.effects_applied.append({"type": "save", "passed": roll.success,
-		"roll": roll.get("roll", 0), "dc": roll.get("dc", 0)})
-	if branch.is_empty():
-		return
-
-	# Statuses, named or drawn at random from a set.
-	var duration: int = _calculate_status_duration(caster, spell, bonus)
-	for status_name in branch.get("statuses", []):
-		_apply_status_effect(target, status_name, duration, 0, caster)
-		result.effects_applied.append({"type": "status", "status": status_name,
-			"applied": true})
-	var pool: Array = branch.get("random_one_of", [])
-	if not pool.is_empty():
-		var chosen: String = pool[pick_index(pool.size())]
-		_apply_status_effect(target, chosen, duration, 0, caster)
-		result.effects_applied.append({"type": "status", "status": chosen,
-			"applied": true})
-
-	# Damage measured against the victim rather than written flat, which is
-	# what an execute wants on a passed save.
-	if branch.has("damage_pct_of_max_hp"):
-		var dmg: int = maxi(1, int(target.max_hp * float(branch["damage_pct_of_max_hp"]) / 100.0))
-		apply_damage(target, dmg, spell.get("damage_type", "physical"))
-		result.effects_applied.append({"type": "damage", "amount": dmg,
-			"element": spell.get("damage_type", "physical"), "cause": "passed_save"})
-
-	if branch.has("damage"):
-		var flat: int = int(branch["damage"])
-		if flat > 0:
-			apply_damage(target, flat, spell.get("damage_type", "physical"))
-			result.effects_applied.append({"type": "damage", "amount": flat,
-				"element": spell.get("damage_type", "physical")})
-
-	# Outright death, and the rewards a death can carry.
-	if bool(branch.get("instant_kill", false)) and not target.is_dead:
-		combat_log.emit("%s is undone." % target.unit_name)
-		apply_damage(target, target.current_hp + target.max_hp, "true")
-		result.effects_applied.append({"type": "instant_kill", "target": target})
-		# The spell's on_kill reward is paid by the cast, for every target it
-		# brought down (_pay_kill_rewards), not only for an instant kill.
-
-
 ## The targets of a cast that are still standing (alive, not bleeding out)
 ## before it lands, as unit -> true. See _pay_kill_rewards.
 func _standing_targets(targets: Array) -> Dictionary:
@@ -9393,81 +9188,6 @@ func _grant_kill_reward(killer: Node, victim: Node, on_kill: Dictionary,
 	GameState.add_gold(gold)
 	combat_log.emit("%s's remains turn to gold — %d coin." % [victim.unit_name, gold])
 	result.effects_applied.append({"type": "gold", "amount": gold})
-
-
-## Drain, restore or move a resource between units.
-##
-##   {"op": "transfer", "resource": "mana", "from": "target", "to": "caster",
-##    "amount": {"pct_of_current": 60}}
-##
-## See ResourceOps: the vocabulary is shared so a vampiric weapon, a
-## restorative meal and this spell all say the same thing the same way.
-func _apply_resource_op(caster: Node, target: Node, spec: Dictionary,
-		result: Dictionary) -> void:
-	var mode: String = spec.get("op", "drain")
-	var resource: String = spec.get("resource", "mana")
-	if not ResourceOps.is_mode(mode):
-		push_warning("CombatManager: %s" % ResourceOps.explain_unknown_mode(mode))
-		return
-	if not ResourceOps.is_resource(resource):
-		push_warning("CombatManager: %s" % ResourceOps.explain_unknown_resource(resource))
-		return
-
-	var from_unit: Node = target if spec.get("from", "target") == "target" else caster
-	var to_unit: Node = caster if spec.get("to", "caster") == "caster" else target
-	var amount_spec: Dictionary = spec.get("amount", {})
-
-	match mode:
-		"drain":
-			var taken: int = ResourceOps.drain(from_unit, resource,
-				ResourceOps.amount_for(amount_spec, resource, from_unit, caster))
-			result.effects_applied.append({"type": "drain", "resource": resource,
-				"amount": taken})
-		"restore":
-			var given: int = ResourceOps.restore(to_unit, resource,
-				ResourceOps.amount_for(amount_spec, resource, to_unit, caster))
-			result.effects_applied.append({"type": "restore", "resource": resource,
-				"amount": given})
-		"transfer":
-			# Only what was actually there gets handed on, or a drain against an
-			# empty pool would create the resource out of nothing.
-			var moved: int = ResourceOps.drain(from_unit, resource,
-				ResourceOps.amount_for(amount_spec, resource, from_unit, caster))
-			var landed: int = ResourceOps.restore(to_unit, resource, moved)
-			if moved > 0:
-				combat_log.emit("%s draws %d %s from %s."
-					% [to_unit.unit_name, moved, resource, from_unit.unit_name])
-			result.effects_applied.append({"type": "transfer", "resource": resource,
-				"amount": moved, "landed": landed})
-
-
-## Roll a save against a spell. The caster's Focus sets the DC unless the spell
-## names another attribute; `save_tier` and `save_dc_modifier` let one spell be
-## harder to shrug off than another.
-##
-## See SaveSystem for the model. The percentage-based roll this replaced took no
-## input at all from the caster, so a Constitution-12 target resisted every
-## effect in the game at exactly 44% whoever cast it.
-##
-## `gates_status` is true when what rides on the save is a status — then the
-## caster's Ritual raises the DC (see status_save_dc_bonus). A save that only
-## halves damage or stands between the target and an instant kill is not a
-## status landing, and Ritual stays out of it.
-func _spell_save(caster: Node, target: Node, spell: Dictionary,
-		save_type: String, gates_status: bool = false) -> Dictionary:
-	# One fresh context per call: the old blocks roll each of their saves
-	# (a side branch, the save gate) on its own, and keep doing so.
-	var ctx := EffectContext.new()
-	ctx.caster = caster
-	ctx.target = target
-	ctx.container_kind = "spell"
-	ctx.container_id = str(spell.get("id", ""))
-	ctx.spell = spell
-	ctx.save_spec = {"stat": save_type,
-		"tier": String(spell.get("save_tier", "normal")),
-		"dc_stat": String(spell.get("dc_stat", "focus"))}
-	ctx.save_ritual = 1 if gates_status else 0
-	return SpellPipeline.save_roll(ctx, target)
 
 
 ## Roll a save against an active skill, reading the same fields out of its

@@ -19,6 +19,9 @@ extends RefCounted
 ##
 ## Every roll here goes through CombatManager.variance / SaveSystem, so the
 ## spell baseline (tools/fixtures/spell_baseline.json) records it.
+##
+## Since stage 3a Task 4 every spell is written as effects, so the old block
+## reader is gone and EffectResolver is the only caller of damage() and heal().
 
 
 ## Deal a spell's damage to `target`. `amount` is the spell's BARE BASE damage:
@@ -32,7 +35,9 @@ extends RefCounted
 ##
 ## The order is today's, step for step:
 ##   amount + power -> Chains of Suffering -> Elementalist -> variance
-##   -> spell shields -> Lord of Death -> apply_damage -> spend status_stacks
+##   -> spell shields -> Lord of Death -> apply_damage
+## (A detonation that spends the statuses it counted, Spontaneous Combustion,
+## says so with its own `status remove` effect after the damage.)
 ## For a split, the perks look at the part with the largest share (the first
 ## listed on a tie), and the total is shared out by largest remainder.
 static func damage(ctx: EffectContext, target: Node, amount: float, type) -> int:
@@ -68,11 +73,6 @@ static func damage(ctx: EffectContext, target: Node, amount: float, type) -> int
 			CombatManager.apply_damage(target, int(parts[part]), str(part), caster)
 	else:
 		CombatManager.apply_damage(target, total_damage, str(type), caster)
-
-	# A status_stacks formula is paid for with the status it counted.
-	var spent: String = SpellDamage.consumes_status(ctx.spell)
-	if spent != "":
-		CombatManager._remove_status_by_name(target, spent)
 	return total_damage
 
 
@@ -171,15 +171,35 @@ static func save_roll(ctx: EffectContext, target: Node) -> Dictionary:
 ## Whether the caster's Ritual raises this save's DC: ctx.save_ritual when the
 ## caller says (the old block reader does), otherwise true when one of the
 ## spell's fail-branch effects applies a status.
+## A `pick_one` group on the failed save counts when one of its members
+## applies a status (Rain of Mud's blind / slow / disarm).
 static func save_gates_status(ctx: EffectContext) -> bool:
 	if ctx.save_ritual >= 0:
 		return ctx.save_ritual == 1
 	for effect in ctx.effects:
-		if typeof(effect) == TYPE_DICTIONARY and str(effect.get("op", "")) == "status" \
-				and str(effect.get("action", "")) == "apply" \
-				and str(effect.get("on_save", "")) == "fail":
-			return true
+		if typeof(effect) != TYPE_DICTIONARY or str(effect.get("on_save", "")) != "fail":
+			continue
+		var members: Array = effect.get("of", []) if str(effect.get("op", "")) == "pick_one" \
+			else [effect]
+		for member in members:
+			if typeof(member) == TYPE_DICTIONARY and str(member.get("op", "")) == "status" \
+					and str(member.get("action", "")) == "apply":
+				return true
 	return false
+
+
+## A spell took `removed` statuses off `target` (a status `remove` effect).
+##   Gentle Removal (White 1)   a White spell that cleanses also heals the
+##                              target for 20% of the caster's Spellpower
+static func cleansed(ctx: EffectContext, target: Node, removed: int) -> void:
+	var caster: Node = ctx.caster
+	if removed <= 0 or caster == null or target == null:
+		return
+	var caster_char: Dictionary = caster.character_data if "character_data" in caster else {}
+	if "white" in ctx.all_schools() and PerkSystem.has_perk(caster_char, "gentle_removal"):
+		var cleanse_heal: int = maxi(1, int(caster.get_spellpower() * 0.20))
+		target.heal(cleanse_heal)
+		CombatManager.unit_healed.emit(target, cleanse_heal)
 
 
 ## The creature tag of `target` that a fail-branch `kill` in this spell is
@@ -211,12 +231,12 @@ static func slam_type(ctx: EffectContext) -> String:
 
 
 ## A spell's effects that happen once, at the aimed tile, rather than once per
-## target: the ops in EffectResolver.POSITION_OPS (summon, zone). Only effects
-## in the shared language (with an `op`) are returned.
+## target (SpellInfo.is_placed): a summon, a zone (EffectResolver.POSITION_OPS)
+## and the caster moving itself (a `move` with `to: caster`, Blink).
 static func placed_effects(spell: Dictionary) -> Array:
 	var out: Array = []
 	for effect in spell.get("effects", []):
-		if typeof(effect) == TYPE_DICTIONARY and str(effect.get("op", "")) in EffectResolver.POSITION_OPS:
+		if SpellInfo.is_placed(effect):
 			out.append(effect)
 	return out
 
@@ -245,7 +265,7 @@ static func cast_effects(spell: Dictionary) -> Array:
 
 static func _is_unplaced_op(effect) -> bool:
 	return typeof(effect) == TYPE_DICTIONARY and effect.has("op") \
-		and not str(effect["op"]) in EffectResolver.POSITION_OPS
+		and not SpellInfo.is_placed(effect)
 
 
 ## The single type that stands for `type`: itself for a name, the part with
