@@ -3691,12 +3691,35 @@ func get_spell(spell_id: String) -> Dictionary:
 	else:
 		match target_type:
 			"single":
-				if eligible == "ally":
-					spell["targeting"] = "single_ally"
-				elif eligible == "corpse":
-					spell["targeting"] = "single_corpse"
-				else:
-					spell["targeting"] = "single"
+				# The eligible word picks the picker. `self` needs no aim;
+				# `ally_or_self` is the ally picker (which includes the caster);
+				# `all` / `any` may be aimed at anyone. Every other word
+				# (enemy, living_enemy, undead_enemy) is the enemy picker,
+				# filtered by _eligible_reaches.
+				match eligible:
+					"ally", "ally_or_self":
+						spell["targeting"] = "single_ally"
+					"corpse":
+						spell["targeting"] = "single_corpse"
+					"self":
+						spell["targeting"] = "self"
+					"all", "any":
+						spell["targeting"] = "single_any"
+					_:
+						spell["targeting"] = "single"
+			"party":
+				# Every living ally at once, the caster included; no aim.
+				spell["targeting"] = "party"
+			"corpse":
+				# Any fallen body, either side (Fungal Zombie grows from it).
+				spell["targeting"] = "any_corpse"
+			"two_allies":
+				# The caster and the ally it is aimed at (Karmic Bond).
+				spell["targeting"] = "two_allies"
+			"multi_target":
+				# Several separate strikes, spread from the aimed enemy
+				# (Tongues of Fire); see _multi_target_strikes.
+				spell["targeting"] = "multi_target"
 			"battlefield":
 				# A second spelling of "the whole field". `global` is the one
 				# _get_spell_targets knows.
@@ -3848,11 +3871,11 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	var targeting = spell.get("targeting", "single")
 
 	# Update caster facing toward target (non-self spells)
-	if targeting != "self" and "facing" in caster and target_pos != caster.grid_position:
+	if not needs_no_aim(spell) and "facing" in caster and target_pos != caster.grid_position:
 		caster.facing = _dir_toward(caster.grid_position, target_pos)
 
-	# Self-targeting spells don't need range check
-	if targeting != "self":
+	# Self-targeting (and party) spells don't need range check
+	if not needs_no_aim(spell):
 		var distance = spell_distance(caster.grid_position, target_pos)
 		if distance > spell_range:
 			return {"success": false, "reason": "Target out of range"}
@@ -3861,7 +3884,7 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	var targets = _get_spell_targets(caster, spell, target_pos)
 	# Ground-targeting (summoning) spells don't need a unit target — just a valid tile
 	# AoE spells may legally fire into empty space (terrain effects still apply)
-	if targets.is_empty() and targeting != "self" and targeting != "ground" and targeting != "aoe":
+	if targets.is_empty() and not needs_no_aim(spell) and targeting != "ground" and targeting != "aoe":
 		return {"success": false, "reason": "No valid targets"}
 
 	# Calculate base mana cost
@@ -4078,11 +4101,9 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 
 	# --- Summoning: a creature instead of anything done to targets ---
 	#
-	# Only a spell aimed at the ground summons, as it always has: three spells
-	# aimed at a unit (Stone Shell, Stone Prison, and Fungal Zombie at a
-	# corpse) carry a summon that no cast reaches (docs/plans/
-	# SPELL_MIGRATION_2026-11.md lists them for stage 3b).
-	if not summons.is_empty() and targeting == "ground":
+	# A spell aimed at the ground summons, and so does one aimed at a corpse
+	# (Fungal Zombie grows from the body, `summon from: corpse`).
+	if not summons.is_empty() and targeting in ["ground", "any_corpse"]:
 		if spend_action:
 			use_action(1)
 		var summon_results: Array = []
@@ -4321,14 +4342,40 @@ func _get_spell_targets(caster: Node, spell: Dictionary, target_pos: Vector2i) -
 		"self":
 			targets.append(caster)
 
-		"single", "single_ally":
+		"party":
+			for unit in all_units:
+				if is_instance_valid(unit) and unit.is_alive() and unit.team == caster.team:
+					targets.append(unit)
+
+		"single", "single_ally", "single_any":
 			var unit = get_unit_at(target_pos)
 			if unit:
 				if targeting == "single_ally":
 					if unit.team == caster.team:
 						targets.append(unit)
+				elif targeting == "single":
+					# Any unit may be struck by mistake, but an undead-only or
+					# living-only spell does nothing to the other kind.
+					var eligible: String = str(spell.get("target", {}).get("eligible", "enemy"))
+					if not eligible in ["living_enemy", "undead_enemy"] \
+							or _eligible_reaches(eligible, caster, unit):
+						targets.append(unit)
 				else:
 					targets.append(unit)
+
+		"any_corpse":
+			var body = _dead_unit_at(target_pos)
+			if body != null:
+				targets.append(body)
+
+		"two_allies":
+			var ally = get_unit_at(target_pos)
+			if ally and ally != caster and ally.team == caster.team and ally.is_alive():
+				targets.append(ally)
+				targets.append(caster)
+
+		"multi_target":
+			targets = _multi_target_strikes(caster, spell, target_pos)
 
 		"single_corpse":
 			# Revive spells. This filtered on is_bleeding_out alone, so the only
@@ -4434,6 +4481,46 @@ func _get_spell_targets(caster: Node, spell: Dictionary, target_pos: Vector2i) -
 					chain_count -= 1
 
 	return targets
+
+
+## The dead unit lying on `pos`, or null. get_unit_at answers for the grid's
+## living occupants; a body is no longer on the grid.
+func _dead_unit_at(pos: Vector2i) -> Node:
+	for unit in all_units:
+		if is_instance_valid(unit) and unit.is_dead and unit.grid_position == pos:
+			return unit
+	return null
+
+
+## A multi-strike spell's strikes (Tongues of Fire): `min_count` plus one per
+## 40 of the caster's spellpower, up to `max_count`. The first goes at the
+## aimed enemy, the rest at the other eligible enemies in range, nearest the
+## aimed one first, and round again; a lone enemy takes every strike. One
+## entry per strike, so a unit struck twice is listed twice.
+func _multi_target_strikes(caster: Node, spell: Dictionary, target_pos: Vector2i) -> Array[Node]:
+	var strikes: Array[Node] = []
+	var aimed = get_unit_at(target_pos)
+	var eligible: String = str(spell.get("target", {}).get("eligible", "enemy"))
+	if aimed == null or not aimed.is_alive() or not _eligible_reaches(eligible, caster, aimed):
+		return strikes
+	var block: Dictionary = spell.get("target", {})
+	var power: int = caster.get_spellpower() if caster.has_method("get_spellpower") else 0
+	var count: int = clampi(int(block.get("min_count", 2)) + power / 40,
+		int(block.get("min_count", 2)), int(block.get("max_count", 5)))
+	var reach: int = spell_reach(caster, spell)
+	var pool: Array[Node] = [aimed]
+	var others: Array[Node] = []
+	for unit in all_units:
+		if unit != aimed and unit.is_alive() and unit.is_targetable() \
+				and _eligible_reaches(eligible, caster, unit) \
+				and spell_distance(caster.grid_position, unit.grid_position) <= reach:
+			others.append(unit)
+	others.sort_custom(func(a, b): return _grid_distance(a.grid_position, target_pos) \
+		< _grid_distance(b.grid_position, target_pos))
+	pool.append_array(others)
+	for i in count:
+		strikes.append(pool[i % pool.size()])
+	return strikes
 
 
 ## Does a spell whose targets are `eligible` reach `unit`, cast by `caster`?
@@ -7614,6 +7701,24 @@ func get_cc_source(unit: Node, cc_type: String) -> Node:
 	return null
 
 
+## True for a spell cast without aiming: on the caster (`self`) or on the
+## whole party at once (`party`). The UI casts these at once, and no range
+## check applies.
+func needs_no_aim(spell: Dictionary) -> bool:
+	var targeting: String = str(spell.get("targeting", "single"))
+	if targeting in ["self", "party"]:
+		return true
+	# A circle round the caster (Thunderclap) lands where the caster stands,
+	# unless the spell also moves the caster somewhere (Flash Step aims that).
+	if targeting == "aoe":
+		var area: Dictionary = spell.get("area", {})
+		if str(area.get("origin", "target")) == "caster" \
+				and AoEResolver.shape_of(area) in ["circle", "nova"] \
+				and not SpellInfo.moves_caster(spell):
+			return true
+	return false
+
+
 ## How far `caster` can aim `spell`: the spell's range, or 1 (touch) while a
 ## status with `cannot_target_spells` (Blinded) is on it, since a caster who
 ## cannot see cannot aim. Every range check (casting, scrolls, the target
@@ -7635,17 +7740,19 @@ func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 	var targeting = spell.get("targeting", "single")
 	var spell_range = spell_reach(caster, spell)
 
+	var eligible: String = str(spell.get("target", {}).get("eligible", "enemy"))
 	match targeting:
-		"self":
+		"self", "party":
 			valid_positions.append(caster.grid_position)
 
-		"single":
-			# Any enemy in range (Manhattan/diamond for spells)
+		"single", "single_any":
+			# Any enemy in range (Manhattan/diamond for spells), or anyone at
+			# all for single_any; `living_enemy` / `undead_enemy` filter.
 			var caster_true_sight = "see_through_stealth" in caster and caster.see_through_stealth
 			for unit in all_units:
 				if not unit.is_alive():
 					continue
-				if unit.team == caster.team:
+				if targeting == "single" and not _eligible_reaches(eligible, caster, unit):
 					continue
 				# Stealthed/invisible units cannot be targeted unless caster has true sight
 				if not unit.is_targetable() and not caster_true_sight:
@@ -7663,6 +7770,23 @@ func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 					continue
 				var dist = spell_distance(caster.grid_position, unit.grid_position)
 				if dist <= spell_range:
+					valid_positions.append(unit.grid_position)
+
+		"any_corpse":
+			for unit in all_units:
+				if unit.is_dead and spell_distance(caster.grid_position, unit.grid_position) <= spell_range:
+					valid_positions.append(unit.grid_position)
+
+		"two_allies":
+			for unit in all_units:
+				if unit.is_alive() and unit.team == caster.team and unit != caster \
+						and spell_distance(caster.grid_position, unit.grid_position) <= spell_range:
+					valid_positions.append(unit.grid_position)
+
+		"multi_target":
+			for unit in all_units:
+				if unit.is_alive() and _eligible_reaches(eligible, caster, unit) and unit.is_targetable() \
+						and spell_distance(caster.grid_position, unit.grid_position) <= spell_range:
 					valid_positions.append(unit.grid_position)
 
 		"single_corpse":
@@ -7727,15 +7851,14 @@ func use_combat_item(user: Node, item_id: String, target_pos: Vector2i) -> Dicti
 		var spell = get_spell(spell_id)
 		if spell.is_empty():
 			return {"success": false, "reason": "Unknown spell on scroll"}
-		var targeting = spell.get("targeting", "single")
-		if targeting != "self":
+		if not needs_no_aim(spell):
 			var spell_range = spell_reach(user, spell)
 			var distance = spell_distance(user.grid_position, target_pos)
 			if distance > spell_range:
 				return {"success": false, "reason": "Target out of range"}
 			var targets = _get_spell_targets(user, spell, target_pos)
 			# As a cast: ground and area spells may be aimed at an empty tile
-			if targets.is_empty() and not targeting in ["ground", "aoe"]:
+			if targets.is_empty() and not str(spell.get("targeting", "single")) in ["ground", "aoe"]:
 				return {"success": false, "reason": "No valid targets"}
 	elif item_type == "bomb":
 		var effect = item.get("effect", {})
@@ -7883,7 +8006,7 @@ func _use_scroll(user: Node, item: Dictionary, target_pos: Vector2i) -> Dictiona
 	var targets = _get_spell_targets(user, spell, target_pos)
 
 	# Self-targeting spells target the caster
-	if spell.get("targeting", "single") == "self" and targets.is_empty():
+	if needs_no_aim(spell) and targets.is_empty():
 		targets.append(user)
 
 	# Baseline scroll power: equivalent to Focus 16 + max(5, spell level) per school

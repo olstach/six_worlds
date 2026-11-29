@@ -4104,6 +4104,1210 @@
 					"zone_turns.5": 5.0
 				}
 			}
+		},
+		"targeting_built_in_3b": {
+			"why": "Target types and eligibles that found nobody now do: party (all living allies, no aim), corpse (any body; Fungal Zombie grows from it), two_allies (the ally and the caster: Karmic Bond), multi_target (Tongues of Fire: 2 + spellpower/40 strikes, up to 5, spread from the aimed enemy), and Heat Transfer needs no aim. Six areas sit at the caster as written. Flash Step and Cloudstep teleport; Stone Shell and Stone Prison are statuses instead of summons no cast could place.",
+			"entries": {
+				"a_vision_of_plenty|normal": {
+					"mana_spent": 10.0,
+					"reason": "",
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -10.0
+				},
+				"a_vision_of_plenty|strong": {
+					"mana_spent": 4.0,
+					"reason": "",
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -4.0
+				},
+				"cloudstep|normal": {
+					"log": [
+						"caster:reposition"
+					],
+					"moved": [
+						[
+							"caster",
+							[
+								20.0,
+								15.0
+							],
+							[
+								20.0,
+								14.0
+							]
+						]
+					]
+				},
+				"cloudstep|strong": {
+					"log": [
+						"caster:reposition"
+					],
+					"moved": [
+						[
+							"caster",
+							[
+								20.0,
+								15.0
+							],
+							[
+								20.0,
+								14.0
+							]
+						]
+					]
+				},
+				"flash_step|normal": {
+					"log": [
+						"caster:reposition"
+					],
+					"moved": [
+						[
+							"caster",
+							[
+								20.0,
+								15.0
+							],
+							[
+								20.0,
+								14.0
+							]
+						]
+					]
+				},
+				"flash_step|strong": {
+					"log": [
+						"caster:reposition"
+					],
+					"moved": [
+						[
+							"caster",
+							[
+								20.0,
+								15.0
+							],
+							[
+								20.0,
+								14.0
+							]
+						]
+					]
+				},
+				"following_wind|normal": {
+					"log": [
+						"caster:status",
+						"ally:status"
+					],
+					"mana_spent": 8.0,
+					"reason": "",
+					"success": true,
+					"units.ally.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Confused",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Following_Wind",
+							8.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -8.0,
+					"units.caster.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Following_Wind",
+							8.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"following_wind|strong": {
+					"log": [
+						"caster:status",
+						"ally:status"
+					],
+					"mana_spent": 8.0,
+					"reason": "",
+					"success": true,
+					"units.ally.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Confused",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Following_Wind",
+							107.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -8.0,
+					"units.caster.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Following_Wind",
+							107.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"fungal_zombie|normal": {
+					"log": [
+						"caster:summon"
+					],
+					"mana_spent": 48.0,
+					"reason": "",
+					"spawned": [
+						[
+							"Fungal Zombie",
+							0.0,
+							1.0,
+							291.0,
+							[
+								[
+									18.0,
+									14.0
+								]
+							]
+						]
+					],
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.mana_delta": -48.0
+				},
+				"fungal_zombie|strong": {
+					"log": [
+						"caster:summon"
+					],
+					"mana_spent": 14.0,
+					"reason": "",
+					"spawned": [
+						[
+							"Fungal Zombie",
+							0.0,
+							1.0,
+							4717.0,
+							[
+								[
+									18.0,
+									14.0
+								]
+							]
+						]
+					],
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.mana_delta": -14.0
+				},
+				"heat_ray|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:status",
+						"enemy_3:damage",
+						"enemy_3:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						]
+					],
+					"units.enemy.hp_delta": -166.0,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							9.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"heat_ray|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:status",
+						"enemy_3:damage",
+						"enemy_3:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						]
+					],
+					"units.enemy.hp_delta": -1856.0,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							127.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"heat_transfer|normal": {
+					"log": [
+						"caster:transfer"
+					],
+					"mana_spent": 75.0,
+					"reason": "",
+					"success": true,
+					"units.ally.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Confused",
+							5.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.mana_delta": -75.0,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"heat_transfer|strong": {
+					"log": [
+						"caster:transfer"
+					],
+					"mana_spent": 8.0,
+					"reason": "",
+					"success": true,
+					"units.ally.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Confused",
+							5.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.mana_delta": -8.0,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"intervention|normal": {
+					"mana_spent": 8.0,
+					"reason": "",
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -8.0
+				},
+				"intervention|strong": {
+					"mana_spent": 8.0,
+					"reason": "",
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -8.0
+				},
+				"karmic_bond|normal": {
+					"log": [
+						"ally:status",
+						"caster:status"
+					],
+					"mana_spent": 48.0,
+					"reason": "",
+					"success": true,
+					"units.ally.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Confused",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Karmic_Bond",
+							10.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.mana_delta": -48.0,
+					"units.caster.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Karmic_Bond",
+							10.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"karmic_bond|strong": {
+					"log": [
+						"ally:status",
+						"caster:status"
+					],
+					"mana_spent": 14.0,
+					"reason": "",
+					"success": true,
+					"units.ally.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Confused",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Karmic_Bond",
+							107.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.mana_delta": -14.0,
+					"units.caster.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Karmic_Bond",
+							107.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"planar_shift|normal": {
+					"mana_spent": 48.0,
+					"reason": "",
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -48.0
+				},
+				"planar_shift|strong": {
+					"mana_spent": 14.0,
+					"reason": "",
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -14.0
+				},
+				"portal|normal": {
+					"mana_spent": 125.0,
+					"reason": "",
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -125.0
+				},
+				"portal|strong": {
+					"mana_spent": 23.0,
+					"reason": "",
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -23.0
+				},
+				"rahulas_cloak|normal": {
+					"log": [
+						"caster:status",
+						"ally:status"
+					],
+					"mana_spent": 8.0,
+					"reason": "",
+					"success": true,
+					"units.ally.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Confused",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Rahulas_Cloak",
+							8.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -8.0,
+					"units.caster.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Rahulas_Cloak",
+							8.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"rahulas_cloak|strong": {
+					"log": [
+						"caster:status",
+						"ally:status"
+					],
+					"mana_spent": 8.0,
+					"reason": "",
+					"success": true,
+					"units.ally.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Confused",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Rahulas_Cloak",
+							107.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.flags.facing": null,
+					"units.caster.mana_delta": -8.0,
+					"units.caster.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Rahulas_Cloak",
+							107.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"steam_jet|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy_2:damage"
+					],
+					"units.enemy.hp_delta": -77.0,
+					"units.enemy_3.hp_delta": 0.0
+				},
+				"steam_jet|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy_2:damage"
+					],
+					"units.enemy.hp_delta": -1850.0,
+					"units.enemy_3.hp_delta": 0.0
+				},
+				"stone_prison|normal": {
+					"log": [
+						"enemy:status"
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Imprisoned",
+							3.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"stone_prison|strong": {
+					"log": [
+						"enemy:status"
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Imprisoned",
+							3.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"stone_shell|normal": {
+					"log": [
+						"ally:modify",
+						"ally:status"
+					],
+					"units.ally.flags.effect_holds": [
+						[
+							"stat.movement",
+							"multiply",
+							0.5
+						],
+						[
+							"resist.physical",
+							"fortify",
+							30.0
+						]
+					],
+					"units.ally.flags.temp_hp": 65.0,
+					"units.ally.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Confused",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Stone_Shelled",
+							2.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"stone_shell|strong": {
+					"log": [
+						"ally:modify",
+						"ally:status"
+					],
+					"units.ally.flags.effect_holds": [
+						[
+							"stat.movement",
+							"multiply",
+							0.5
+						],
+						[
+							"resist.physical",
+							"fortify",
+							30.0
+						]
+					],
+					"units.ally.flags.temp_hp": 65.0,
+					"units.ally.statuses": [
+						[
+							"Poisoned",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Confused",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Stone_Shelled",
+							2.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"sunbeam|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:status",
+						"enemy_3:damage",
+						"enemy_3:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						]
+					],
+					"units.enemy.hp_delta": -87.0,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"sunbeam|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:status",
+						"enemy_3:damage",
+						"enemy_3:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						]
+					],
+					"units.enemy.hp_delta": -1836.0,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							127.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"thunderclap|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						]
+					],
+					"units.enemy_5.hp_delta": 0.0,
+					"units.enemy_5.statuses": []
+				},
+				"thunderclap|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						]
+					],
+					"units.enemy_5.hp_delta": 0.0,
+					"units.enemy_5.statuses": []
+				},
+				"tongues_of_fire|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:status",
+						"enemy_4:damage",
+						"enemy_4:status",
+						"enemy_5:damage",
+						"enemy_5:status"
+					],
+					"mana_spent": 135.0,
+					"reason": "",
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						]
+					],
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.mana_delta": -135.0,
+					"units.enemy.hp_delta": -182.0,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							11.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.hp_delta": -182.0,
+					"units.enemy_2.statuses": [
+						[
+							"Burning",
+							11.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_4.hp_delta": -182.0,
+					"units.enemy_4.statuses": [
+						[
+							"Burning",
+							11.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_5.hp_delta": -182.0,
+					"units.enemy_5.statuses": [
+						[
+							"Burning",
+							11.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"tongues_of_fire|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:status",
+						"enemy_4:damage",
+						"enemy_4:status",
+						"enemy_5:damage",
+						"enemy_5:status",
+						"enemy_3:damage",
+						"enemy_3:status"
+					],
+					"mana_spent": 14.0,
+					"reason": "",
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"variance",
+							0.15
+						]
+					],
+					"success": true,
+					"units.caster.flags.actions_remaining": 1.0,
+					"units.caster.mana_delta": -14.0,
+					"units.enemy.hp_delta": -1841.0,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							127.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.hp_delta": -1841.0,
+					"units.enemy_2.statuses": [
+						[
+							"Burning",
+							127.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_3.hp_delta": -1841.0,
+					"units.enemy_3.statuses": [
+						[
+							"Burning",
+							127.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_4.hp_delta": -1841.0,
+					"units.enemy_4.statuses": [
+						[
+							"Burning",
+							127.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_5.hp_delta": -1841.0,
+					"units.enemy_5.statuses": [
+						[
+							"Burning",
+							127.0,
+							0.0,
+							1.0
+						]
+					]
+				}
+			}
 		}
 	}
 }

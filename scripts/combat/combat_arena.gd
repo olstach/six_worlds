@@ -1037,13 +1037,14 @@ func _on_spell_selected(spell: Dictionary) -> void:
 	selected_spell = spell
 	spell_panel.hide()
 
-	# Self-targeting spells cast immediately
-	if spell.get("targeting") == "self":
+	# Self-targeting (and whole-party) spells cast immediately. The spell
+	# handed in is the raw entry, which has no `targeting`: ask get_spell.
+	var spell_data = CombatManager.get_spell(spell.id)
+	if CombatManager.needs_no_aim(spell_data):
 		_try_cast_spell(unit.grid_position)
 		return
 
-	# Get the normalized spell data for range info
-	var spell_data = CombatManager.get_spell(spell.id)
+	# The normalized spell data gives the range
 	var spell_range = CombatManager.spell_reach(unit, spell_data)
 
 	# Get valid targets and full range area
@@ -1203,7 +1204,7 @@ func _build_item_tooltip(item: Dictionary) -> String:
 		if not spell.is_empty():
 			lines.append("Casts: %s" % spell.get("name", "?"))
 			lines.append("No mana cost, no skill required")
-			if spell.get("targeting", "single") != "self":
+			if not CombatManager.needs_no_aim(spell):
 				lines.append("Range: %d" % spell.get("range", 1))
 			else:
 				lines.append("Target: Self")
@@ -1301,7 +1302,7 @@ func _on_item_selected(item: Dictionary) -> void:
 			var spell_id = item.get("spell_id", "")
 			var spell = CombatManager.get_spell(spell_id)
 
-			if spell.get("targeting", "single") == "self":
+			if CombatManager.needs_no_aim(spell):
 				_try_use_item(unit.grid_position)
 			else:
 				# Enter targeting mode
@@ -3518,7 +3519,7 @@ func _do_enemy_turn(unit: CombatUnit) -> void:
 					"attack":
 						max_spell_range = maxi(max_spell_range, CombatManager.spell_reach(unit, norm))
 					"heal", "buff":
-						if norm.get("targeting", "") != "self":
+						if not CombatManager.needs_no_aim(norm):
 							support_range = maxi(support_range, CombatManager.spell_reach(unit, norm))
 
 			var movement: Dictionary = ai.get("movement", {})
@@ -3601,7 +3602,7 @@ func _ai_spell_kind(spell: Dictionary) -> String:
 	var heal_value = SpellInfo.heal_of(spell)
 	var heals: bool = (heal_value != null and not str(heal_value) in ["", "0", "false"]) \
 			or "heal" in spell.get("tags", [])
-	var helps: bool = targeting in ["self", "single_ally"] \
+	var helps: bool = targeting in ["self", "single_ally", "party"] \
 			or (targeting == "aoe" and eligible in ["ally", "allies"])
 	if helps:
 		return "heal" if heals else "buff"
@@ -3713,7 +3714,7 @@ func _ai_try_heal_spell(unit: CombatUnit, ai: Dictionary) -> bool:
 		if ally == unit:
 			continue
 		for spell in spells:
-			if spell.get("targeting", "") == "self":
+			if CombatManager.needs_no_aim(spell):
 				continue
 			var reach: int = CombatManager.spell_reach(unit, spell)
 			var best_tile := Vector2i(-1, -1)
@@ -3735,6 +3736,9 @@ func _ai_heal_target(unit: CombatUnit, spell: Dictionary, hurt: Array[Node]) -> 
 	match str(spell.get("targeting", "")):
 		"self":
 			return unit.grid_position if unit in hurt else Vector2i(-1, -1)
+		"party":
+			# The whole side at once: worth it whenever anyone is hurt.
+			return unit.grid_position if not hurt.is_empty() else Vector2i(-1, -1)
 		"single_ally":
 			var valid := CombatManager.get_spell_targets(unit, spell.get("id", ""))
 			for ally in hurt:
@@ -3790,6 +3794,8 @@ func _ai_try_buff_spell(unit: CombatUnit, opponents: Array[Node], ai: Dictionary
 			"self":
 				if unit in wanting:
 					pos = unit.grid_position
+			"party":
+				pos = unit.grid_position   # `wanting` is not empty here
 			"single_ally":
 				var valid := CombatManager.get_spell_targets(unit, spell.get("id", ""))
 				for ally in wanting:

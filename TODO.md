@@ -2560,10 +2560,17 @@ Moving content onto one shared effect language. The design is at
         statuses land on a failed save (Wilting Curse's damage too; Hands of
         the Drowned holds on a fail and slows 2 turns on a pass), and the
         tooltips say the save. Expected traces: tools/fixtures/spell_changes_3b.json.*
-      - The dead target types and eligibles ("Spell targeting that does
-        nothing useful"), the six areas authored as centred on the caster
-        (`area.centered_on` / `from_caster` notes) and `flash_step` /
-        `cloudstep`, which move nobody.
+      - [x] ~~The dead target types and eligibles, the six caster-centred
+        areas, `flash_step` / `cloudstep`.~~ *Done in 3b: `party` (all living
+        allies, no aim), `corpse` (any body; Fungal Zombie grows from it),
+        `two_allies` (the ally and the caster; a Karmic Bond shares only
+        within its own pair), `multi_target` (Tongues of Fire: 2 + spellpower
+        / 40 strikes, up to 5, spread from the aimed enemy), `self` /
+        `ally_or_self` / `all` / `any` / `living_enemy` / `undead_enemy`
+        pickers, Heat Transfer needs no aim, the six areas sit at the
+        caster, Flash Step / Cloudstep / Get Out teleport, and Stone Shell /
+        Stone Prison became statuses (Stone_Shelled, Imprisoned). A spell
+        that needs no aim casts at once (CombatManager.needs_no_aim).*
       - The 24 spells that succeed and change nothing (chasm, vine_trap ...):
         their data is read by nothing. Build it or cut the promise.
       - [x] ~~Doom kills through the unread `special.dies_after_x_turns`.~~
@@ -2590,8 +2597,7 @@ Moving content onto one shared effect language. The design is at
       (`_resolve_imbued_attack`: an arrow resolves only `to: target` effects
       and fires no `casts`; weapon delivery is stage 5).
     - **Found during 3a:**
-      - [ ] `get_out` cannot be cast, in the game too (one of the five short
-        teleports, listed under "Five short teleports" below).
+      - [x] ~~`get_out` cannot be cast.~~ *3b: aimed at the ground, 3 tiles.*
       - [x] ~~`verify_economy_bonuses` till test is flaky.~~ *3b: seeded.*
       - [ ] About 14 groups of identical statuses survive (for example
         `Physical_Resist` = `Armored_Major` = `Phasing` = `Golden_Defense`);
@@ -2733,7 +2739,7 @@ void_stare, confusion, forgetfulness, chaos, dread, pacify, song_of_peace,
 turn_undead, hands_of_the_damned, flash_of_radiance, sonic_boom. Give each
 status effect `on_save: fail` (3b), and the tooltips the save.
 
-**Spell targeting that does nothing useful** (stage 3a kept it as it was):
+**Spell targeting that does nothing useful** — *done in 3b (section 17); kept for the record.* (stage 3a kept it as it was):
 target types `party`, `corpse`, `multi_target`, `two_allies` and `special`
 find no combat targets; eligibles `self`, `ally_or_self`, `all`, `any`,
 `living_enemy` and `undead_enemy` on a single-target spell use the enemy

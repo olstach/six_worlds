@@ -2013,8 +2013,7 @@
 			},
 			"flags": [
 				"share_healing_75_percent"
-			],
-			"notes": "Unbuilt: linked_to_ally"
+			]
 		},
 		{
 			"name": "Eternal_Vow",
@@ -4526,6 +4525,59 @@
 				}
 			],
 			"description": "Standing in front of somebody. Harder to put down for it."
+		},
+		{
+			"name": "Stone_Shelled",
+			"icon": "🪨",
+			"polarity": "positive",
+			"categories": [
+				"elemental.earth",
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"flags": [
+				"cannot_move"
+			],
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "resist.physical",
+					"mode": "fortify",
+					"amount": 30
+				}
+			],
+			"description": "Wrapped in a shell of stone: it cannot move, but it can still cast and is harder to hurt."
+		},
+		{
+			"name": "Imprisoned",
+			"icon": "🪨",
+			"polarity": "negative",
+			"categories": [
+				"control",
+				"elemental.earth",
+				"magical",
+				"cleansable"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 3
+			},
+			"save": {
+				"stat": "strength",
+				"dc": 15,
+				"when": "turn_start"
+			},
+			"flags": [
+				"cannot_move",
+				"cannot_act",
+				"breaks_concentration"
+			],
+			"description": "Locked in stone. It cannot move or act until it breaks free (Strength) or the stone crumbles."
 		}
 	]
 }

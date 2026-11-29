@@ -2428,7 +2428,7 @@ func _check_status_tags_select_same() -> void:
 		# Two old names now map to one (Fire_Vulnerable_50 and Fire_Vulnerable),
 		# so the mapped fixture list is deduplicated too.
 		a = _unique_sorted(a)
-		b = _unique_sorted(b)
+		b = _unique_sorted(b).filter(func(n): return not n in ADDED_AFTER_BASELINE)
 		if a != b:
 			var lost: Array = a.filter(func(n): return not n in b)
 			var gained: Array = b.filter(func(n): return not n in a)
@@ -2609,7 +2609,8 @@ const FLAG_FOR_WORD: Dictionary = {
 ## Statuses, auras and zones added after the baselines were captured, on
 ## purpose. Each has its own check instead.
 ##   Scalded, scalding_fog   stage 3b: Scalding Fog (_check_scalding_fog_grows_each_turn)
-const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog"]
+##   Stone_Shelled, Imprisoned   stage 3b: Stone Shell and Stone Prison (verify_spells baseline)
+const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_Shelled", "Imprisoned"]
 
 ## Statuses a hard-coded name list used to pick out, now carrying a flag.
 const FLAG_FOR_NAME: Dictionary = {
@@ -2659,6 +2660,7 @@ const BUILT_IN_3B: Dictionary = {
 	"can_move": [],                                      # Forgetful never stopped movement
 	"return_with_20_percent_hp": [],                     # Eternal_Vow already returns at 20%
 	"cannot_fly": [],                                    # Grounded's loses_flight
+	"linked_to_ally": [],                                # Karmic_Bond shares by the bond's source
 }
 
 

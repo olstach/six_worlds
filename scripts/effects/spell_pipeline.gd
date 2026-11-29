@@ -93,14 +93,18 @@ static func heal(ctx: EffectContext, target: Node, amount) -> int:
 	target.heal(total_heal)
 	CombatManager.unit_healed.emit(target, total_heal)
 
-	# Karmic_Bond: healing one bonded unit flows to the other(s) at 75%
+	# Karmic_Bond: healing one bonded unit flows at 75% to the unit it is
+	# bonded with: the other carrier of a bond made by the same cast's caster
+	# (the status's `source`). Two separate bonds do not share with each other.
 	if StatusRules.has_flag(target, "share_healing_75_percent"):
 		var shared_heal: int = int(total_heal * 0.75)
+		var bond_source = StatusRules.entry_with_flag(target, "share_healing_75_percent").get("source", null)
 		if shared_heal > 0:
 			for other in CombatManager.all_units:
 				if other == target or not other.is_alive():
 					continue
-				if StatusRules.has_flag(other, "share_healing_75_percent"):
+				var other_bond: Dictionary = StatusRules.entry_with_flag(other, "share_healing_75_percent")
+				if not other_bond.is_empty() and other_bond.get("source", null) == bond_source:
 					other.heal(shared_heal)
 					CombatManager.unit_healed.emit(other, shared_heal)
 					CombatManager.combat_log.emit("The karmic bond carries %d healing to %s."

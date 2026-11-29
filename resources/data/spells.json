@@ -872,11 +872,20 @@
       "duration": "spellpower",
       "effects": [
         {
-          "op": "summon",
-          "as": "Stone_Shell"
+          "op": "modify",
+          "value": "resource.temp_hp",
+          "mode": "restore",
+          "amount": 65
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Stone_Shelled",
+          "duration": 2
         }
       ],
-      "description": "Protective HP barrier around target, traps but allows casting"
+      "description": "Protective HP barrier around target, traps but allows casting",
+      "notes": "3b: was a Stone_Shell summon aimed at a unit, which no cast placed; now 65 temporary HP and a 2-turn shell."
     },
     "yaksha_host": {
       "name": "Yaksha Host",
@@ -929,11 +938,14 @@
       },
       "effects": [
         {
-          "op": "summon",
-          "as": "Stone_Prison"
+          "op": "status",
+          "action": "apply",
+          "status": "Imprisoned",
+          "duration": 3
         }
       ],
-      "description": "Imprison enemy in stone"
+      "description": "Imprison enemy in stone",
+      "notes": "3b: was a Stone_Prison summon aimed at a unit, which no cast placed; now the Imprisoned status (Strength save each turn)."
     },
     "yaksha_lord": {
       "name": "Yaksha Lord",
@@ -1962,7 +1974,8 @@
       "effects": [
         {
           "op": "summon",
-          "as": "Fungal_Zombie"
+          "as": "Fungal_Zombie",
+          "from": "corpse"
         }
       ],
       "description": "Cast on corpse - rises as slow summon with high HP, low damage, poisons"
@@ -5126,7 +5139,7 @@
       "area": {
         "shape": "line",
         "size": 6,
-        "origin": "target",
+        "origin": "caster",
         "width": 1
       },
       "effects": [
@@ -5146,7 +5159,7 @@
         "upgrade_scaling": "+2_length_per_tier"
       },
       "description": "Line from caster, damages all in path",
-      "notes": "The line was written as starting from the caster (aoe.from_caster), which nothing read: the engine anchors it at the target, and so does `area` (3b)."
+      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
     },
     "ignite": {
       "name": "Ignite",
@@ -5252,20 +5265,30 @@
         "mana": 75
       },
       "target": {
-        "type": "ground"
+        "type": "ground",
+        "eligible": "enemy",
+        "range": 5
       },
       "effects": [
         {
           "op": "damage",
           "amount": 25,
           "type": "fire"
+        },
+        {
+          "op": "move",
+          "to": "caster",
+          "mode": "teleport",
+          "tiles": 5
         }
       ],
-      "special": {
-        "teleport_range": "short",
-        "fire_damage_at_departure": true
+      "description": "Short-range teleport, leave fire damage at departure point",
+      "area": {
+        "shape": "circle",
+        "size": 1,
+        "origin": "caster"
       },
-      "description": "Short-range teleport, leave fire damage at departure point"
+      "notes": "3b: the teleport was in an unread special block. The fire hits enemies next to the tile it leaves (an area round the caster)."
     },
     "blinding_light": {
       "name": "Blinding Light",
@@ -5535,7 +5558,7 @@
       "area": {
         "shape": "line",
         "size": 5,
-        "origin": "target",
+        "origin": "caster",
         "width": 1
       },
       "effects": [
@@ -5561,7 +5584,7 @@
         }
       },
       "description": "Line damage (50% fire, 50% white) + burning",
-      "notes": "The line was written as starting from the caster (aoe.from_caster), which nothing read: the engine anchors it at the target, and so does `area` (3b)."
+      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
     },
     "solar_spear": {
       "name": "Solar Spear",
@@ -6823,7 +6846,7 @@
       "area": {
         "shape": "circle",
         "size": 2,
-        "origin": "target"
+        "origin": "caster"
       },
       "effects": [
         {
@@ -6845,7 +6868,7 @@
         "stun_chance": true
       },
       "description": "Air damage + stun chance in AoE around caster",
-      "notes": "The area was written as centred on the caster (aoe.centered_on), which nothing read: the engine anchors it at the target, and so does `area` (3b)."
+      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
     },
     "gust_of_wind": {
       "name": "Gust of Wind",
@@ -8373,7 +8396,8 @@
         "mana": 15
       },
       "target": {
-        "type": "self"
+        "type": "ground",
+        "range": 3
       },
       "effects": [
         {
@@ -8383,7 +8407,8 @@
           "tiles": 3
         }
       ],
-      "description": "Blink out of melee range"
+      "description": "Blink out of melee range",
+      "notes": "3b: was aimed at the caster, so the teleport had no tile; now aimed at the ground like Jump and Blink."
     },
     "magic_missile": {
       "name": "Magic Missile",
@@ -9754,7 +9779,7 @@
       "area": {
         "shape": "circle",
         "size": 4,
-        "origin": "target"
+        "origin": "caster"
       },
       "save": {
         "stat": "focus"
@@ -9778,7 +9803,7 @@
         "affects_all_enemies": true
       },
       "description": "Strong pacify effect on all enemies in range",
-      "notes": "The area was written as centred on the caster (aoe.centered_on), which nothing read: the engine anchors it at the target, and so does `area` (3b)."
+      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
     },
     "divine_inspiration": {
       "name": "Divine Inspiration",
@@ -10204,7 +10229,7 @@
       "area": {
         "shape": "circle",
         "size": 3,
-        "origin": "target"
+        "origin": "caster"
       },
       "save": {
         "stat": "focus"
@@ -10232,7 +10257,7 @@
         "respects_undead_allies": true
       },
       "description": "Destroy weak undead, cause fear in strong undead (Focus save). Does not affect undead allies.",
-      "notes": "The area was written as centred on the caster (aoe.centered_on), which nothing read: the engine anchors it at the target, and so does `area` (3b)."
+      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
     },
     "dispel": {
       "name": "Dispel",
@@ -12460,7 +12485,7 @@
       "area": {
         "shape": "line",
         "size": 3,
-        "origin": "target",
+        "origin": "caster",
         "width": 1
       },
       "effects": [
@@ -12476,7 +12501,7 @@
       },
       "description": "Blast of scalding steam in a 3-tile line from the caster toward the cursor — moderate fire damage to all in the path",
       "domain": "steam",
-      "notes": "The line was written as starting from the caster (aoe.from_caster), which nothing read: the engine anchors it at the target, and so does `area` (3b)."
+      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
     },
     "fragrant_sauna": {
       "name": "Fragrant Sauna",
@@ -12659,13 +12684,16 @@
         "range": 5,
         "requires_los": false
       },
-      "effects": [],
-      "special": {
-        "teleport_range": 5,
-        "ignore_line_of_sight": true,
-        "ignore_height": true
-      },
-      "description": "Step through cloud. Instantly teleport to any tile within 5 tiles, ignoring height difference and line of sight. Cannot teleport into occupied tiles."
+      "effects": [
+        {
+          "op": "move",
+          "to": "caster",
+          "mode": "teleport",
+          "tiles": 5
+        }
+      ],
+      "description": "Step through cloud. Instantly teleport to any tile within 5 tiles, ignoring height difference and line of sight. Cannot teleport into occupied tiles.",
+      "notes": "3b: the teleport was in an unread special block. Line of sight and height are not checked by any teleport, so those promises hold."
     },
     "cloudform": {
       "name": "Cloudform",
@@ -13034,7 +13062,7 @@
         "mana": 75
       },
       "target": {
-        "type": "special"
+        "type": "self"
       },
       "effects": [
         {
@@ -13049,7 +13077,8 @@
           "onto": "all_enemies"
         }
       ],
-      "description": "Transfer all burning stacks from all allies to enemies, distributed evenly. No stacks are lost."
+      "description": "Transfer all burning stacks from all allies to enemies, distributed evenly. No stacks are lost.",
+      "notes": "3b: its target type was 'special', which found no targets; it needs no aim (the transfer names its own groups)."
     },
     "flash_of_radiance": {
       "name": "Flash of Radiance",

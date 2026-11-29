@@ -291,7 +291,8 @@
 		"Fire Vulnerable (the spell's duration)"
 	],
 	"cloudstep": [
-		"target: a chosen tile within 5 tiles"
+		"target: a chosen tile within 5 tiles",
+		"teleports the caster up to 5 tiles"
 	],
 	"coil_of_the_naga": [
 		"target: one enemy",
@@ -541,8 +542,10 @@
 		"save (Constitution, normal): on a fail Blinded (the spell's duration)"
 	],
 	"flash_step": [
-		"target: a chosen tile",
-		"25 fire damage (plus spellpower)"
+		"target: a chosen tile within 5 tiles",
+		"area: Circle (radius 1, caster-centered)",
+		"25 fire damage (plus spellpower)",
+		"teleports the caster up to 5 tiles"
 	],
 	"flock_of_eagles": [
 		"target: a chosen tile",
@@ -590,7 +593,7 @@
 		"50 white fire damage (plus spellpower)"
 	],
 	"fungal_zombie": [
-		"target: a fallen ally",
+		"target: a body on the field",
 		"summons a Fungal Zombie"
 	],
 	"gandharva_host": [
@@ -606,7 +609,7 @@
 		"heals 15 HP (plus half of spellpower)"
 	],
 	"get_out": [
-		"target: yourself",
+		"target: a chosen tile within 3 tiles",
 		"teleports the caster up to 3 tiles"
 	],
 	"geyser": [
@@ -718,7 +721,7 @@
 		"Burning (the spell's duration)"
 	],
 	"heat_transfer": [
-		"target: special (see the description)",
+		"target: yourself",
 		"moves Burning from all allies onto all enemies"
 	],
 	"hellfire": [
@@ -830,7 +833,7 @@
 		"teleports the caster up to 4 tiles"
 	],
 	"karmic_bond": [
-		"target: two allies",
+		"target: an ally and yourself",
 		"Karmic Bond (the spell's duration)"
 	],
 	"keen_edge": [
@@ -1343,7 +1346,7 @@
 	],
 	"song_of_peace": [
 		"target: enemies in the area",
-		"area: Circle (radius 4)",
+		"area: Circle (radius 4, caster-centered)",
 		"save (Focus, normal): on a fail Pacified (the spell's duration)"
 	],
 	"sonic_boom": [
@@ -1420,11 +1423,12 @@
 	],
 	"stone_prison": [
 		"target: one enemy",
-		"summons a Stone Prison"
+		"Imprisoned (3 turns)"
 	],
 	"stone_shell": [
 		"target: one ally or yourself",
-		"summons a Stone Shell"
+		"restores 65 temporary HP",
+		"Stone Shelled (2 turns)"
 	],
 	"stone_skin": [
 		"target: one ally",
@@ -1496,7 +1500,7 @@
 	],
 	"thunderclap": [
 		"target: enemies in the area",
-		"area: Circle (radius 2)",
+		"area: Circle (radius 2, caster-centered)",
 		"25 lightning damage (plus spellpower)",
 		"Stunned (the spell's duration)"
 	],
@@ -1507,7 +1511,7 @@
 		"Stunned (the spell's duration)"
 	],
 	"tongues_of_fire": [
-		"target: several enemies",
+		"target: 2 to 5 strikes at enemies (more with spellpower)",
 		"35 fire damage (plus spellpower)",
 		"Burning (the spell's duration)"
 	],
@@ -1534,7 +1538,7 @@
 	],
 	"turn_undead": [
 		"target: undead enemies in the area",
-		"area: Circle (radius 3)",
+		"area: Circle (radius 3, caster-centered)",
 		"50 white damage (plus spellpower)",
 		"save (Focus, normal): on a fail Feared (the spell's duration)"
 	],

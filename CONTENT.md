@@ -5837,7 +5837,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Living Armor** `living_armor` — Earth + Air + Summoning · L5 · 75 mana · target: a chosen tile · summons a Living Armor
   - desc: Summon a living armor construct
   - theme: stone
-- **Stone Shell** `stone_shell` — Earth + Summoning · L5 · 75 mana · target: one ally or yourself · summons a Stone Shell
+- **Stone Shell** `stone_shell` — Earth + Summoning · L5 · 75 mana · target: one ally or yourself · restores 65 temporary HP · Stone Shelled (2 turns)
   - desc: Protective HP barrier around target, traps but allows casting
   - theme: stone
 - **Earthen Cross** `earthen_cross` — Earth + Sorcery · L5 · 75 mana · target: enemies in the area · area: Cross + (arm length 5) · 60 crushing damage (plus spellpower)
@@ -5880,7 +5880,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Yaksha Host** `yaksha_host` — Earth + Summoning · L7 · 135 mana · target: a chosen tile · summons a Yaksha Host
   - desc: Summon multiple yakshas
   - theme: stone
-- **Stone Prison** `stone_prison` — Earth + Summoning · L7 · 135 mana · target: one enemy · summons a Stone Prison
+- **Stone Prison** `stone_prison` — Earth + Summoning · L7 · 135 mana · target: one enemy · Imprisoned (3 turns)
   - desc: Imprison enemy in stone
   - theme: stone
 - **Earthquake** `earthquake` — Earth + Sorcery · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4) · 100 crushing damage (plus spellpower)
@@ -5898,7 +5898,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Blessing of Prithvi** `blessing_of_prithvi` — Earth + White · L7 · 135 mana · target: one ally · heals 30 HP (plus half of spellpower) · Strength Buff (the spell's duration) · Constitution Buff (the spell's duration)
   - desc: Boost Strength and Constitution, heal minor
   - theme: stone
-- **Fungal Zombie** `fungal_zombie` — Earth + Black · L7 · 135 mana · target: a fallen ally · summons a Fungal Zombie
+- **Fungal Zombie** `fungal_zombie` — Earth + Black · L7 · 135 mana · target: a body on the field · summons a Fungal Zombie
   - desc: Cast on corpse - rises as slow summon with high HP, low damage, poisons
   - theme: plant
 - **Blighted Ground** `blighted_ground` — Earth + Black · L7 · 135 mana · target: a chosen tile · area: Circle (radius 3) · 20 black damage (plus spellpower) · Poisoned (the spell's duration)
@@ -6023,7 +6023,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fragrant Sauna** `fragrant_sauna` — Water + Fire + White · L3 · 75 mana · target: allies in the area · area: Circle (radius 2) · heals 20 HP (plus half of spellpower) · removes Burning, Poisoned
   - desc: Envelop allies in healing steam — remove Burning and Poisoned, restore all stamina, heal a little HP
   - theme: steam
-- **Cloudstep** `cloudstep` — Water + Air + Sorcery · L3 · 40 mana · target: a chosen tile within 5 tiles
+- **Cloudstep** `cloudstep` — Water + Air + Sorcery · L3 · 40 mana · target: a chosen tile within 5 tiles · teleports the caster up to 5 tiles
   - desc: Step through cloud. Instantly teleport to any tile within 5 tiles, ignoring height difference and line of sight. Cannot teleport into occupied tiles.
   - theme: cloud
 - **Draw Out the Venom** `draw_out_the_venom` — Water + White · L3 · 40 mana · target: one ally · moves all negative effects from target onto nearest enemy
@@ -6199,7 +6199,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Kinnara** `kinnara` — White + Summoning · L3 · 40 mana · target: a chosen tile · summons a Kinnara
   - desc: Summon a kinnara - man-bird hybrid, fast, defensive, support
   - theme: support
-- **Turn Undead** `turn_undead` — White + Sorcery · L3 · 40 mana · target: undead enemies in the area · area: Circle (radius 3) · 50 white damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
+- **Turn Undead** `turn_undead` — White + Sorcery · L3 · 40 mana · target: undead enemies in the area · area: Circle (radius 3, caster-centered) · 50 white damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
   - desc: Destroy weak undead, cause fear in strong undead (Focus save). Does not affect undead allies.
   - theme: damage
 - **Dispel** `dispel` — White + Sorcery · L3 · 40 mana · target: any one unit · removes all magical effects
@@ -6260,7 +6260,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Cleanse** `cleanse` — White + Sorcery · L7 · 135 mana · target: one ally · removes all negative effects
   - desc: Remove all negative effects
   - theme: heal
-- **Song of Peace** `song_of_peace` — White + Enchantment · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4) · save (Focus, normal): on a fail Pacified (the spell's duration)
+- **Song of Peace** `song_of_peace` — White + Enchantment · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4, caster-centered) · save (Focus, normal): on a fail Pacified (the spell's duration)
   - desc: Strong pacify effect on all enemies in range
   - theme: buff
 - **Divine Inspiration** `divine_inspiration` — White + Enchantment · L7 · 135 mana · target: one ally · Divinely Inspired (the spell's duration)
@@ -6278,7 +6278,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Ancestral Guardian** `ancestral_guardian` — White + Black · L7 · 135 mana · target: a chosen tile · summons a Ancestral Guardian
   - desc: Summon a powerful ancestral guardian
   - theme: ancestral
-- **Karmic Bond** `karmic_bond` — White + Black · L7 · 135 mana · target: two allies · Karmic Bond (the spell's duration)
+- **Karmic Bond** `karmic_bond` — White + Black · L7 · 135 mana · target: an ally and yourself · Karmic Bond (the spell's duration)
   - desc: Link two allies, both receive 75% of any healing to either
   - theme: ancestral
 
@@ -6384,7 +6384,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Witch Fire** `witch_fire` — Fire + Black · L3 · 40 mana · target: one enemy · 20 fire damage (plus spellpower) · Burning (the spell's duration)
   - desc: Fire that spreads to nearby cursed/debuffed targets
   - theme: fire
-- **Heat Transfer** `heat_transfer` — Fire + Air + Sorcery · L3 · 75 mana · target: special (see the description) · moves Burning from all allies onto all enemies
+- **Heat Transfer** `heat_transfer` — Fire + Air + Sorcery · L3 · 75 mana · target: yourself · moves Burning from all allies onto all enemies
   - desc: Transfer all burning stacks from all allies to enemies, distributed evenly. No stacks are lost.
   - theme: tummo
 - **Flash of Radiance** `flash_of_radiance` — Fire + Air + White · L3 · 75 mana · target: yourself · converts all negative effects into 12 white damage each (within 2 tiles) · save (Constitution, normal): on a fail Blinded (the spell's duration)
@@ -6420,7 +6420,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Choking Smoke** `choking_smoke` — Fire + Earth + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 2) · 30 fire damage (plus spellpower) · Silenced (the spell's duration)
   - desc: Damage + silence in smoke areas
   - theme: smoke
-- **Flash Step** `flash_step` — Fire + Sorcery · L5 · 75 mana · target: a chosen tile · 25 fire damage (plus spellpower)
+- **Flash Step** `flash_step` — Fire + Sorcery · L5 · 75 mana · target: a chosen tile within 5 tiles · area: Circle (radius 1, caster-centered) · 25 fire damage (plus spellpower) · teleports the caster up to 5 tiles
   - desc: Short-range teleport, leave fire damage at departure point
   - theme: fire
 - **Solar Spear** `solar_spear` — Fire + White · L5 · 75 mana · target: one enemy · 60 solar damage (plus spellpower)
@@ -6444,7 +6444,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Tongues of Fire** `tongues_of_fire` — Fire + Enchantment · L7 · 135 mana · target: several enemies · 35 fire damage (plus spellpower) · Burning (the spell's duration)
+- **Tongues of Fire** `tongues_of_fire` — Fire + Enchantment · L7 · 135 mana · target: 2 to 5 strikes at enemies (more with spellpower) · 35 fire damage (plus spellpower) · Burning (the spell's duration)
   - desc:
     > Unleash 2–5 tongues of flame (count scales with spellpower). Each tongue is aimed separately at any enemy in range, dealing fire damage and applying Burning. Concentrate on one target or spread the pain.
   - theme: fire
@@ -6572,7 +6572,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Air Bomb** `air_bomb` — Air + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 2) · 20 physical damage (plus spellpower) · scatters the target up to 2 tiles
   - desc: Launch enemies into air, they take fall damage and scatter to random tiles
   - theme: wind
-- **Thunderclap** `thunderclap` — Air + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 2) · 25 lightning damage (plus spellpower) · Stunned (the spell's duration)
+- **Thunderclap** `thunderclap` — Air + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 2, caster-centered) · 25 lightning damage (plus spellpower) · Stunned (the spell's duration)
   - desc: Air damage + stun chance in AoE around caster
   - theme: lightning
 - **Void Gust** `void_gust` — Air + Space · L3 · 40 mana · target: one enemy · 20 space damage (plus spellpower) · pushes the target 3 tiles, and 15 damage if it hits something
@@ -6719,7 +6719,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Trickster Mask** `trickster_mask` — Space + Summoning · L1 · 15 mana · target: a chosen tile · summons a Trickster Mask
   - desc: Summon floating mask - low HP, high dodge, blinks around casting CC and mental spells
   - theme: illusion
-- **Get Out** `get_out` — Space + Sorcery · L1 · 15 mana · target: yourself · teleports the caster up to 3 tiles
+- **Get Out** `get_out` — Space + Sorcery · L1 · 15 mana · target: a chosen tile within 3 tiles · teleports the caster up to 3 tiles
   - desc: Blink out of melee range
   - theme: space
 - **Magic Missile** `magic_missile` — Space + Sorcery · L1 · 15 mana · target: one enemy · 15 space damage (plus spellpower)
@@ -7117,6 +7117,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Pinned to this plane. Cannot blink, teleport, swap or be scattered — though a shove still works, because being nailed to the world does not make you heavy.
 - **Time_Stopped** `Time_Stopped` — negative · turns 1 · skips next turn · cannot act
   - desc: Held outside the moment. Not stunned, not held — simply not yet. Nothing shakes this off, because there is no time in which to do so.
+- **Imprisoned** `Imprisoned` — negative · turns 3 · cannot move · cannot act · breaks concentration · save strength
+  - desc: Locked in stone. It cannot move or act until it breaks free (Strength) or the stone crumbles.
 
 ## Elemental fire `elemental.fire`
 
@@ -7452,6 +7454,11 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: The reach of a spear, declared as a rule rather than a threat.
 - **Guarding** `Guarding` — positive · turns 1 · physical resistance +25%
   - desc: Standing in front of somebody. Harder to put down for it.
+
+## Elemental earth `elemental.earth`
+
+- **Stone_Shelled** `Stone_Shelled` — positive · turns 2 · physical resistance +30% · cannot move
+  - desc: Wrapped in a shell of stone: it cannot move, but it can still cast and is harder to hurt.
 
 # Traits
 

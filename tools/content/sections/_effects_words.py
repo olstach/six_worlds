@@ -335,9 +335,9 @@ SPELL_TARGET_WORDS = {
                "all": "every unit", "": "everyone"},
     "battlefield": {"others": "every other unit on the battlefield",
                     "": "the whole battlefield"},
-    "corpse": {"": "a fallen ally"},
-    "multi_target": {"enemy": "several enemies", "": "several units"},
-    "two_allies": {"": "two allies"},
+    "corpse": {"": "a body on the field"},
+    "multi_target": {"enemy": "2 to 5 strikes at enemies (more with spellpower)", "": "2 to 5 strikes (more with spellpower)"},
+    "two_allies": {"": "an ally and yourself"},
     "special": {"": "special (see the description)"},
 }
 SELECT_TAG_WORDS = {

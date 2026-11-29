@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 72
+const EXPECTED_CHECKS: int = 73
 
 
 func _ready() -> void:
@@ -110,6 +110,7 @@ func _ready() -> void:
 	_check_gust_of_wind_chips_obstacles()
 	_check_scroll_casts_fire_casts()
 	_check_a_failed_scroll_cast_keeps_the_scroll()
+	_check_targeting_built_in_3b()
 	_check_a_min_max_magnitude_is_measured()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
@@ -2052,6 +2053,42 @@ func _changes_3b_entries() -> Dictionary:
 					_changes_3b[key] = {}
 				_changes_3b[key].merge(group["entries"][key], true)
 	return _changes_3b
+
+
+## Stage 3b's targeting, cast the real way: Get Out blinks to a tile, a lone
+## enemy takes every tongue of Tongues of Fire, and a Karmic Bond links only
+## the pair it was cast on.
+func _check_targeting_built_in_3b() -> void:
+	var caster := _make_unit(Vector2i(3, 3), 0, 12)
+	var r := _cast_as(caster, "get_out", Vector2i(6, 3))
+	if caster.grid_position != Vector2i(6, 3):
+		_fail("Get Out left the caster at %s, wanted (6, 3)" % [caster.grid_position])
+	var foe := _make_unit(Vector2i(8, 3), 1)
+	foe.max_hp = 100000
+	foe.current_hp = 100000
+	var strikes: Array[Node] = CombatManager._multi_target_strikes(caster,
+		CombatManager.get_spell("tongues_of_fire"), foe.grid_position)
+	if strikes.size() < 2 or strikes.any(func(u): return u != foe):
+		_fail("a lone enemy should take every tongue, got %d strikes on %s"
+			% [strikes.size(), strikes.map(func(u): return u.unit_name)])
+	# Two bonds: healing one bonded ally reaches its own partner only.
+	var a := _make_unit(Vector2i(3, 6), 0)
+	var b := _make_unit(Vector2i(4, 6), 0)
+	var c := _make_unit(Vector2i(5, 6), 0)
+	var other_caster := _make_unit(Vector2i(6, 6), 0)
+	CombatManager._apply_status_effect(a, "Karmic_Bond", 3, 0, caster)
+	CombatManager._apply_status_effect(b, "Karmic_Bond", 3, 0, caster)
+	CombatManager._apply_status_effect(c, "Karmic_Bond", 3, 0, other_caster)
+	for u in [a, b, c]:
+		u.current_hp = 50
+	var ctx := EffectContext.for_spell(caster, a, "verify_spell", {"schools": ["White"]}, [], 0)
+	SpellPipeline.heal(ctx, a, 40.0)
+	if b.current_hp <= 50:
+		_fail("Karmic Bond did not carry healing to its partner")
+	if c.current_hp != 50:
+		_fail("Karmic Bond carried healing to someone in another bond (%d HP)" % c.current_hp)
+	_cleanup([caster, foe, a, b, c, other_caster])
+	_done()
 
 
 ## The baseline trace of `key`, with its SPELL_CHANGED_NUMBERS and the 3b

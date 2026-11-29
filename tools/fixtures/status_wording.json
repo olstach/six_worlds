@@ -316,6 +316,11 @@
 		"cannot act",
 		"breaks concentration"
 	],
+	"Imprisoned": [
+		"cannot move",
+		"cannot act",
+		"breaks concentration"
+	],
 	"Infected": [
 		"when it runs out: 20 physical damage, Bleeding (3 turns), a Fungal Spawn emerges"
 	],
@@ -585,6 +590,10 @@
 	],
 	"Soul_Burning": [
 		"20 black damage (or the spell's value) at the start of each turn"
+	],
+	"Stone_Shelled": [
+		"physical resistance +30%",
+		"cannot move"
 	],
 	"Storm_Lord": [
 		"when struck in melee: 8 lightning damage to the attacker (plus the spell's value)",
