@@ -315,12 +315,17 @@
 			"duration": {
 				"kind": "until_save"
 			},
+			"save": {
+				"stat": "strength",
+				"dc": 15,
+				"when": "turn_start"
+			},
 			"flags": [
 				"cannot_move",
 				"cannot_act",
 				"breaks_concentration"
 			],
-			"notes": "Unbuilt (stage 2b Task 6): save_type Strength (nothing ever rolled it) Cured by (design, not built in code): freedom."
+			"notes": "Cured by (design, not built in code): freedom."
 		},
 		{
 			"name": "Drowning",
@@ -338,7 +343,19 @@
 			"flags": [
 				"cannot_move"
 			],
-			"notes": "Unbuilt (stage 2b Task 6): physical_damage_per_turn (it has no damage_per_turn, so it never ticked)"
+			"periodic": {
+				"when": "turn_start",
+				"effects": [
+					{
+						"op": "damage",
+						"amount": {
+							"from": "status.value",
+							"default": 15
+						},
+						"type": "physical"
+					}
+				]
+			}
 		},
 		{
 			"name": "Infected",
@@ -604,7 +621,7 @@
 				"cannot_attack",
 				"cannot_cast"
 			],
-			"notes": "Unbuilt: can_move Cured by (design, not built in code): clarity."
+			"notes": "Cured by (design, not built in code): clarity."
 		},
 		{
 			"name": "Charmed",
@@ -681,7 +698,8 @@
 				"kind": "spellpower"
 			},
 			"flags": [
-				"cannot_use_ranged"
+				"cannot_use_ranged",
+				"cannot_target_spells"
 			],
 			"while_active": [
 				{
@@ -691,7 +709,7 @@
 					"amount": 40
 				}
 			],
-			"notes": "Unbuilt: cannot_target_spells Cured by (design, not built in code): clarity."
+			"notes": "Cured by (design, not built in code): clarity."
 		},
 		{
 			"name": "Fireshield",
@@ -744,11 +762,10 @@
 							"from": "status.value",
 							"default": 15
 						},
-						"type": "physical"
+						"type": "fire"
 					}
 				]
-			},
-			"notes": "Unbuilt: fire_damage_per_turn_internal"
+			}
 		},
 		{
 			"name": "Dominated",
@@ -948,9 +965,14 @@
 					"value": "stat.crit_chance",
 					"mode": "fortify",
 					"amount": 8
+				},
+				{
+					"op": "modify",
+					"value": "stat.range",
+					"mode": "fortify",
+					"amount": 2
 				}
-			],
-			"notes": "Unbuilt: range_bonus"
+			]
 		},
 		{
 			"name": "Air_Shield",
@@ -1193,6 +1215,11 @@
 			"duration": {
 				"kind": "spellpower"
 			},
+			"save": {
+				"stat": "constitution",
+				"dc": 15,
+				"when": "turn_start"
+			},
 			"flags": [
 				"cannot_cast"
 			],
@@ -1208,8 +1235,7 @@
 						"type": "physical"
 					}
 				]
-			},
-			"notes": "Unbuilt (stage 2b Task 6): save_type Constitution (nothing ever rolled it)"
+			}
 		},
 		{
 			"name": "Physical_Resist",
@@ -1316,7 +1342,7 @@
 				]
 			},
 			"affliction": "poison",
-			"notes": "Unbuilt: damage_increases_each_turn Cured by (design, not built in code): herbal_remedy."
+			"notes": "Cured by (design, not built in code): herbal_remedy."
 		},
 		{
 			"name": "Diseased",
@@ -1350,7 +1376,21 @@
 				"when": "turn_start"
 			},
 			"affliction": "disease",
-			"notes": "Unbuilt: stat_penalties Cured by (design, not built in code): herbal_remedy, cure_disease."
+			"notes": "Cured by (design, not built in code): herbal_remedy, cure_disease.",
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "attribute.constitution",
+					"mode": "drain",
+					"amount": 2
+				},
+				{
+					"op": "modify",
+					"value": "attribute.strength",
+					"mode": "drain",
+					"amount": 2
+				}
+			]
 		},
 		{
 			"name": "Chameleon",
@@ -1520,6 +1560,10 @@
 			"duration": {
 				"kind": "spellpower"
 			},
+			"flags": [
+				"prevents_teleportation",
+				"cannot_flee"
+			],
 			"periodic": {
 				"when": "turn_start",
 				"effects": [
@@ -1532,8 +1576,7 @@
 						"type": "space"
 					}
 				]
-			},
-			"notes": "Unbuilt: cannot_teleport, cannot_flee"
+			}
 		},
 		{
 			"name": "Shimmering",
@@ -1587,12 +1630,17 @@
 			"duration": {
 				"kind": "spellpower"
 			},
+			"save": {
+				"stat": "focus",
+				"dc": 15,
+				"when": "turn_start"
+			},
 			"flags": [
 				"cannot_move",
 				"cannot_act",
 				"breaks_concentration"
 			],
-			"notes": "Unbuilt (stage 2b Task 6): save_type Focus (nothing ever rolled it) Cured by (design, not built in code): freedom."
+			"notes": "Cured by (design, not built in code): freedom."
 		},
 		{
 			"name": "Invulnerable",
@@ -1949,8 +1997,7 @@
 			},
 			"flags": [
 				"return_on_death_next_turn"
-			],
-			"notes": "Unbuilt: return_with_20_percent_hp"
+			]
 		},
 		{
 			"name": "Ancestors_Blessing",
@@ -2616,8 +2663,7 @@
 			},
 			"flags": [
 				"loses_flight"
-			],
-			"notes": "Unbuilt: cannot_fly"
+			]
 		},
 		{
 			"name": "Immobilized",
@@ -2855,7 +2901,14 @@
 			"duration": {
 				"kind": "spellpower"
 			},
-			"notes": "Unbuilt: range_penalty"
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.range",
+					"mode": "drain",
+					"amount": 2
+				}
+			]
 		},
 		{
 			"name": "Ranged_Attack_Debuff",

@@ -624,7 +624,13 @@ func get_attack_range() -> int:
 		return 1  # Default melee range when unarmed
 
 	var stats = weapon.get("stats", {})
-	return stats.get("range", 1)
+	var reach: int = int(stats.get("range", 1))
+	# `stat.range` (Precision +2, Rain -2) stretches or shortens a ranged
+	# weapon's reach. A melee weapon keeps its reach, and a debuffed bow
+	# still shoots at least 2 tiles, so it stays a ranged weapon.
+	if reach <= 1:
+		return reach
+	return maxi(2, int(round(ValuePaths.apply_to(self, "stat.range", reach))))
 
 
 ## Get accuracy bonus (includes status effect bonuses)

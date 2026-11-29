@@ -42,9 +42,11 @@ const FLAG_LABELS: Dictionary = {
 	"cannot_cast": "Cannot cast spells",
 	"cannot_deal_physical": "Cannot deal physical damage",
 	"cannot_die": "Cannot die",
+	"cannot_flee": "Cannot flee the fight",
 	"cannot_make_weapon_attacks": "Cannot make weapon attacks",
 	"cannot_move": "Cannot move",
 	"cannot_target_enemies": "Cannot target enemies",
+	"cannot_target_spells": "Can aim spells only at touch range",
 	"cannot_use_ranged": "Cannot use ranged attacks",
 	"charm_chance_on_enemy_melee_approach": "May charm enemies that approach in melee",
 	"controlled_by_caster": "Controlled by the caster",
@@ -585,7 +587,7 @@ const STAT_WORDS: Dictionary = {
 	"initiative": "initiative", "movement": "movement", "accuracy": "accuracy",
 	"dodge": "dodge", "damage": "damage", "armor": "armor",
 	"crit_chance": "crit chance", "spellpower": "spellpower",
-	"max_hp": "max HP",
+	"max_hp": "max HP", "range": "ranged weapon range",
 }
 
 

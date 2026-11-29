@@ -3844,7 +3844,7 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 		return can_cast
 
 	# Check range
-	var spell_range = spell.get("range", 1)
+	var spell_range = spell_reach(caster, spell)
 	var targeting = spell.get("targeting", "single")
 
 	# Update caster facing toward target (non-self spells)
@@ -7614,6 +7614,17 @@ func get_cc_source(unit: Node, cc_type: String) -> Node:
 	return null
 
 
+## How far `caster` can aim `spell`: the spell's range, or 1 (touch) while a
+## status with `cannot_target_spells` (Blinded) is on it, since a caster who
+## cannot see cannot aim. Every range check (casting, scrolls, the target
+## highlight and the AI) reads this, so they agree.
+func spell_reach(caster: Node, spell: Dictionary) -> int:
+	var reach: int = int(spell.get("range", 1))
+	if caster != null and StatusRules.has_flag(caster, "cannot_target_spells"):
+		return mini(reach, 1)
+	return reach
+
+
 ## Get valid target positions for a spell
 func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 	var spell = get_spell(spell_id)
@@ -7622,7 +7633,7 @@ func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 
 	var valid_positions: Array[Vector2i] = []
 	var targeting = spell.get("targeting", "single")
-	var spell_range = spell.get("range", 1)
+	var spell_range = spell_reach(caster, spell)
 
 	match targeting:
 		"self":
@@ -7718,7 +7729,7 @@ func use_combat_item(user: Node, item_id: String, target_pos: Vector2i) -> Dicti
 			return {"success": false, "reason": "Unknown spell on scroll"}
 		var targeting = spell.get("targeting", "single")
 		if targeting != "self":
-			var spell_range = spell.get("range", 1)
+			var spell_range = spell_reach(user, spell)
 			var distance = spell_distance(user.grid_position, target_pos)
 			if distance > spell_range:
 				return {"success": false, "reason": "Target out of range"}

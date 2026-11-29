@@ -12,7 +12,7 @@ var failures: int = 0
 ## which would then find no failures and report OK having verified nothing.
 ## Each check calls _done() as its last line; _ready() compares the count.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 129
+const EXPECTED_CHECKS: int = 133
 
 var grid: CombatGrid
 
@@ -196,6 +196,12 @@ func _ready() -> void:
 	_check_zero_damage_reaches_spells_only()
 	_check_dead_source_gets_nothing()
 	_check_upkeep_end_is_an_expiry()
+
+	# Stage 3b: status mechanics that had been promised and not built.
+	_check_range_stat_moves_ranged_reach()
+	_check_blinded_casts_at_touch()
+	_check_until_save_statuses_have_a_save()
+	_check_diseased_drains_attributes()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -2289,6 +2295,9 @@ const STATUS_CHANGED_NUMBERS: Dictionary = {
 	"Slowed_After_Escape": {"party": {"movement": -1.0}, "enemy": {"movement": -3.0}},
 	# Owner ruling 2026-11-27: the _50 in the name was right and the 40 wrong.
 	"Ranged_Attack_Debuff": {"party": {"accuracy": -50.0}, "enemy": {"accuracy": -50.0}},
+	# 3b: the stat penalties Diseased promised: -2 Constitution and -2 Strength
+	# (Strength is the melee damage that moves here).
+	"Diseased": {"party": {"damage": -2.0}, "enemy": {"damage": -2.0}},
 }
 
 ## The reference enemy carries a spear. Its damage total fell when the weapon
@@ -2629,6 +2638,21 @@ const UNBUILT_WORDS: Array[String] = [
 	"cannot_fly", "knockback", "can_walk_on_water", "range_bonus", "range_penalty",
 ]
 
+## Unbuilt words stage 3b built (or found already working), each with the
+## flags it now brings. A built word needs no note.
+const BUILT_IN_3B: Dictionary = {
+	"cannot_target_spells": ["cannot_target_spells"],    # Blinded: CombatManager.spell_reach
+	"cannot_teleport": ["prevents_teleportation"],       # Wrathfully_Bound
+	"cannot_flee": ["cannot_flee"],                      # Wrathfully_Bound: the flee button
+	"fire_damage_per_turn_internal": [],                 # Boiling_Blood's tick is fire
+	"stat_penalties": [],                                # Diseased drains Con and Str
+	"range_bonus": [], "range_penalty": [],              # stat.range
+	"damage_increases_each_turn": [],                    # Festering's scale per turn_active
+	"can_move": [],                                      # Forgetful never stopped movement
+	"return_with_20_percent_hp": [],                     # Eternal_Vow already returns at 20%
+	"cannot_fly": [],                                    # Grounded's loses_flight
+}
+
 
 ## For every status, `flags` is exactly what its old yes/no words (plus the
 ## hard-coded name lists) say, `effects` is gone (Task 6), and a
@@ -2654,6 +2678,10 @@ func _check_flags_match_old_words() -> void:
 						want_flags.append(f)
 			elif word in WORDS_LEFT_FOR_TASK_6:
 				pass   # Task 6 made each a periodic effect, trigger or save: `effects` is gone
+			elif BUILT_IN_3B.has(word):
+				for f in BUILT_IN_3B[word]:
+					if not f in want_flags:
+						want_flags.append(f)
 			elif word in UNBUILT_WORDS:
 				unbuilt.append(word)
 		for f in FLAG_FOR_NAME.get(name, []):
@@ -3917,6 +3945,78 @@ func _check_upkeep_end_is_an_expiry() -> void:
 		_fail("comedown duration: %d after upkeep, %d after expiry; wanted 2 both"
 			% [by_upkeep, by_expiry])
 	_cleanup([a, b])
+	_done()
+
+
+# ── Stage 3b: promised status mechanics ─────────────────────────────────────
+
+## `stat.range` stretches or shortens a ranged weapon (Precision, Rain) and
+## leaves a melee weapon alone; a debuffed bow still reaches 2.
+func _check_range_stat_moves_ranged_reach() -> void:
+	var archer := _make_unit(Vector2i(5, 5))
+	archer.character_data["equipped_weapon"] = {"stats": {"range": 5}}
+	var brawler := _make_unit(Vector2i(7, 5))
+	brawler.character_data["equipped_weapon"] = {"stats": {"range": 1}}
+	CombatManager._apply_status_effect(archer, "Precision", 3)
+	CombatManager._apply_status_effect(brawler, "Precision", 3)
+	if archer.get_attack_range() != 7:
+		_fail("Precision on a range-5 bow gave reach %d, wanted 7" % archer.get_attack_range())
+	if brawler.get_attack_range() != 1:
+		_fail("Precision stretched a melee weapon to %d" % brawler.get_attack_range())
+	CombatManager._end_status(archer, _entry_of(archer, "Precision"), "removed")
+	for i in 3:
+		CombatManager._apply_status_effect(archer, "Range_Debuff", 3)
+	if archer.get_attack_range() != 2:
+		_fail("three Range_Debuffs on a range-5 bow gave %d, wanted the floor 2"
+			% archer.get_attack_range())
+	_cleanup([archer, brawler])
+	_done()
+
+
+## A Blinded caster aims spells at touch range only, and every range check
+## reads the same answer (CombatManager.spell_reach).
+func _check_blinded_casts_at_touch() -> void:
+	var u := _make_unit(Vector2i(5, 5))
+	var spell := {"range": 5, "targeting": "single"}
+	if CombatManager.spell_reach(u, spell) != 5:
+		_fail("an unblinded caster's spell reach is %d, wanted 5" % CombatManager.spell_reach(u, spell))
+	CombatManager._apply_status_effect(u, "Blinded", 3)
+	if CombatManager.spell_reach(u, spell) != 1:
+		_fail("a Blinded caster's spell reach is %d, wanted 1" % CombatManager.spell_reach(u, spell))
+	_cleanup([u])
+	_done()
+
+
+## A status that lasts until saved must carry a save, or it never ends; and
+## Held does end once its carrier makes the Strength save.
+func _check_until_save_statuses_have_a_save() -> void:
+	var defs: Dictionary = CombatManager._status_effects
+	for name in defs:
+		var d: Dictionary = defs[name]
+		if str(d.get("duration", {}).get("kind", "")) == "until_save" and d.get("save", {}).is_empty():
+			_fail("%s lasts until saved but has no save, so it never ends" % name)
+	var u := _make_unit(Vector2i(5, 5))
+	u.character_data["attributes"]["strength"] = 60   # beats DC 15 on any d20
+	CombatManager._apply_status_effect(u, "Held", 1)
+	CombatManager._process_status_effects(u)
+	if u.has_status("Held"):
+		_fail("Held stayed on a carrier who made its Strength save")
+	_cleanup([u])
+	_done()
+
+
+## Diseased drains Constitution and Strength while it lasts.
+func _check_diseased_drains_attributes() -> void:
+	var u := _make_unit(Vector2i(5, 5))
+	var con: int = CharacterSystem.get_effective_attribute(u.character_data, "constitution")
+	var str_before: int = CharacterSystem.get_effective_attribute(u.character_data, "strength")
+	CombatManager._apply_status_effect(u, "Diseased", 3)
+	var con_now: int = CharacterSystem.get_effective_attribute(u.character_data, "constitution")
+	var str_now: int = CharacterSystem.get_effective_attribute(u.character_data, "strength")
+	if con_now != con - 2 or str_now != str_before - 2:
+		_fail("Diseased: Constitution %d -> %d, Strength %d -> %d; wanted 2 off each"
+			% [con, con_now, str_before, str_now])
+	_cleanup([u])
 	_done()
 
 

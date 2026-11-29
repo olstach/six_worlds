@@ -65,7 +65,8 @@
 	],
 	"Blinded": [
 		"−40 accuracy",
-		"cannot use ranged attacks"
+		"cannot use ranged attacks",
+		"can aim spells only at touch range"
 	],
 	"Blood_Hunger": [
 		"heals from the damage it deals"
@@ -78,7 +79,7 @@
 		"its attacks may miss"
 	],
 	"Boiling_Blood": [
-		"15 physical damage (or the spell's value) at the start of each turn"
+		"15 fire damage (or the spell's value) at the start of each turn"
 	],
 	"Burning": [
 		"5 fire damage (or the spell's value) at the start of each turn"
@@ -151,6 +152,8 @@
 		"cannot make weapon attacks"
 	],
 	"Diseased": [
+		"−2 Constitution",
+		"−2 Strength",
 		"10 poison damage (or the spell's value) at the start of each turn"
 	],
 	"Disoriented": [
@@ -188,6 +191,7 @@
 		"when it runs out: it dies (black damage)"
 	],
 	"Drowning": [
+		"15 physical damage (or the spell's value) at the start of each turn",
 		"cannot move"
 	],
 	"Electrified_Weapon": [
@@ -470,7 +474,8 @@
 	],
 	"Precision": [
 		"+10 accuracy",
-		"+8 crit chance"
+		"+8 crit chance",
+		"+2 ranged weapon range"
 	],
 	"Prone": [
 		"−10 armor",
@@ -488,7 +493,9 @@
 		"+15 dodge",
 		"magic damage resistance +15%"
 	],
-	"Range_Debuff": [],
+	"Range_Debuff": [
+		"−2 ranged weapon range"
+	],
 	"Ranged_Attack_Debuff": [
 		"−50 accuracy"
 	],
@@ -651,7 +658,9 @@
 		"−5 damage"
 	],
 	"Wrathfully_Bound": [
-		"25 space damage (or the spell's value) at the start of each turn"
+		"25 space damage (or the spell's value) at the start of each turn",
+		"cannot teleport",
+		"cannot flee the fight"
 	],
 	"Yaksha_Strength": [
 		"+13 damage"

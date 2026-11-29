@@ -1044,7 +1044,7 @@ func _on_spell_selected(spell: Dictionary) -> void:
 
 	# Get the normalized spell data for range info
 	var spell_data = CombatManager.get_spell(spell.id)
-	var spell_range = spell_data.get("range", 1)
+	var spell_range = CombatManager.spell_reach(unit, spell_data)
 
 	# Get valid targets and full range area
 	var valid_targets = CombatManager.get_spell_targets(unit, spell.id)
@@ -1305,7 +1305,7 @@ func _on_item_selected(item: Dictionary) -> void:
 				_try_use_item(unit.grid_position)
 			else:
 				# Enter targeting mode
-				var spell_range = spell.get("range", 1)
+				var spell_range = CombatManager.spell_reach(unit, spell)
 				var valid_targets = CombatManager.get_scroll_targets(unit, item.get("id", ""))
 				var range_area = combat_grid.get_spell_range_tiles(unit.grid_position, 1, spell_range)
 
@@ -1916,8 +1916,14 @@ func _on_flee_pressed() -> void:
 		return
 
 	AudioManager.play("ui_click")
-	# Calculate party average finesse
 	var player_units = CombatManager.get_team_units(CombatManager.Team.PLAYER)
+	# A party member held by a `cannot_flee` status (Wrathfully Bound) pins
+	# the whole party: nobody leaves them behind. No roll, no action spent.
+	for unit in player_units:
+		if unit.is_alive() and StatusRules.has_flag(unit, "cannot_flee"):
+			_log_message("%s is bound to this fight; the party cannot flee." % unit.unit_name)
+			return
+	# Calculate party average finesse
 	var enemy_units = CombatManager.get_team_units(CombatManager.Team.ENEMY)
 
 	var party_finesse_sum := 0.0
@@ -3510,10 +3516,10 @@ func _do_enemy_turn(unit: CombatUnit) -> void:
 				var norm: Dictionary = CombatManager.get_spell(sp.get("id", ""))
 				match _ai_spell_kind(norm):
 					"attack":
-						max_spell_range = maxi(max_spell_range, int(norm.get("range", 1)))
+						max_spell_range = maxi(max_spell_range, CombatManager.spell_reach(unit, norm))
 					"heal", "buff":
 						if norm.get("targeting", "") != "self":
-							support_range = maxi(support_range, int(norm.get("range", 1)))
+							support_range = maxi(support_range, CombatManager.spell_reach(unit, norm))
 
 			var movement: Dictionary = ai.get("movement", {})
 			var hang_back: bool = str(movement.get("style", "advance")) == "hang_back" \
@@ -3709,7 +3715,7 @@ func _ai_try_heal_spell(unit: CombatUnit, ai: Dictionary) -> bool:
 		for spell in spells:
 			if spell.get("targeting", "") == "self":
 				continue
-			var reach: int = int(spell.get("range", 1))
+			var reach: int = CombatManager.spell_reach(unit, spell)
 			var best_tile := Vector2i(-1, -1)
 			for tile in tiles:
 				if CombatManager.spell_distance(tile, ally.grid_position) > reach:

@@ -133,6 +133,12 @@ func _done() -> void:
 	checks_run += 1
 
 
+## How many baseline differences to print: 25, or all of them with
+## `-- --all-diffs` on the command line.
+func _diff_cap() -> int:
+	return 1000000 if "--all-diffs" in OS.get_cmdline_user_args() else 25
+
+
 func _fail(message: String) -> void:
 	printerr("  FAIL: ", message)
 	failures += 1
@@ -1978,6 +1984,53 @@ const SPELL_CHANGED_NUMBERS: Dictionary = {
 	# spellpower bonus on top, so 600% made it 7x. 500% + the bonus is 6x.
 	"implosion|normal": {"units.enemy.hp_delta": -804},
 	"implosion|strong": {"units.enemy.hp_delta": -8830},
+	# 3b: Diseased drains 2 Constitution and 2 Strength. An attribute hold
+	# re-derives the unit from its sheet (ValuePaths.refresh_character), so the
+	# probe enemies' made-up 1,000,000 HP / 50,000 mana fall to what their
+	# sheet gives: the hp and mana deltas are that, not the plague's damage.
+	"plague_waters|normal": {
+		"units.enemy.flags.effect_holds": [["stat.initiative", "fortify", 5.0], ["stat.movement", "fortify", 2.0], ["attribute.constitution", "drain", 2.0], ["attribute.strength", "drain", 2.0]],
+		"units.enemy.hp_delta": -899920, "units.enemy.mana_delta": -49950,
+		"units.enemy_2.flags.effect_holds": [["attribute.constitution", "drain", 2.0], ["attribute.strength", "drain", 2.0]],
+		"units.enemy_2.hp_delta": -899920, "units.enemy_2.mana_delta": -49950,
+		"units.enemy_3.flags.effect_holds": [["attribute.constitution", "drain", 2.0], ["attribute.strength", "drain", 2.0]],
+		"units.enemy_3.hp_delta": -899920, "units.enemy_3.mana_delta": -49950,
+		"units.enemy_4.flags.effect_holds": [["attribute.constitution", "drain", 2.0], ["attribute.strength", "drain", 2.0]],
+		"units.enemy_4.hp_delta": -899920, "units.enemy_4.mana_delta": -49950,
+		"units.enemy_5.flags.effect_holds": [["attribute.constitution", "drain", 2.0], ["attribute.strength", "drain", 2.0]],
+		"units.enemy_5.hp_delta": -899920, "units.enemy_5.mana_delta": -49950},
+	"plague_waters|strong": {
+		"units.enemy.flags.effect_holds": [["stat.initiative", "fortify", 5.0], ["stat.movement", "fortify", 2.0], ["attribute.constitution", "drain", 2.0], ["attribute.strength", "drain", 2.0]],
+		"units.enemy.hp_delta": -899920, "units.enemy.mana_delta": -49950,
+		"units.enemy_2.flags.effect_holds": [["attribute.constitution", "drain", 2.0], ["attribute.strength", "drain", 2.0]],
+		"units.enemy_2.hp_delta": -899920, "units.enemy_2.mana_delta": -49950,
+		"units.enemy_3.flags.effect_holds": [["attribute.constitution", "drain", 2.0], ["attribute.strength", "drain", 2.0]],
+		"units.enemy_3.hp_delta": -899920, "units.enemy_3.mana_delta": -49950,
+		"units.enemy_4.flags.effect_holds": [["attribute.constitution", "drain", 2.0], ["attribute.strength", "drain", 2.0]],
+		"units.enemy_4.hp_delta": -899920, "units.enemy_4.mana_delta": -49950,
+		"units.enemy_5.flags.effect_holds": [["attribute.constitution", "drain", 2.0], ["attribute.strength", "drain", 2.0]],
+		"units.enemy_5.hp_delta": -899920, "units.enemy_5.mana_delta": -49950},
+	# 3b: Precision gives +2 ranged weapon range, Rain -2 (stat.range).
+	"precision|normal": {
+		"units.ally.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.accuracy", "fortify", 10.0], ["stat.crit_chance", "fortify", 8.0], ["stat.range", "fortify", 2.0]]},
+	"precision|strong": {
+		"units.ally.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.accuracy", "fortify", 10.0], ["stat.crit_chance", "fortify", 8.0], ["stat.range", "fortify", 2.0]]},
+	"rain|normal": {
+		"units.ally.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.caster.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.enemy.flags.effect_holds": [["stat.initiative", "fortify", 5.0], ["stat.movement", "fortify", 2.0], ["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.enemy_2.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.enemy_3.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.enemy_4.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.enemy_5.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]]},
+	"rain|strong": {
+		"units.ally.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.caster.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.enemy.flags.effect_holds": [["stat.initiative", "fortify", 5.0], ["stat.movement", "fortify", 2.0], ["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.enemy_2.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.enemy_3.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.enemy_4.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.enemy_5.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]]},
 }
 
 
@@ -2167,7 +2220,7 @@ func _check_spell_numbers_match_baseline() -> void:
 				diffs.append("zone_turns." + diff)
 		for diff in diffs:
 			shown += 1
-			if shown <= 25:
+			if shown <= _diff_cap():
 				_fail("%s: %s" % [key, diff])
 		# Let the frame end now and then: each measurement frees its units
 		# with queue_free, and hundreds of casts in one frame overflow the
@@ -2175,6 +2228,7 @@ func _check_spell_numbers_match_baseline() -> void:
 		measured += 1
 		if measured % 10 == 0:
 			await get_tree().process_frame
-	if shown > 25:
-		_fail("... and %d more spell differences" % (shown - 25))
+	if shown > _diff_cap():
+		_fail("... and %d more spell differences (pass -- --all-diffs to see them)"
+			% (shown - _diff_cap()))
 	_done()

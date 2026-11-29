@@ -7053,9 +7053,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Prone** `Prone` — negative · instant · −10 armor · loses 1 action
   - desc: (empty)
-- **Held** `Held` — negative · until_save · cannot move · cannot act · breaks concentration
+- **Held** `Held` — negative · until_save · cannot move · cannot act · breaks concentration · save strength
   - desc: (empty)
-- **Drowning** `Drowning` — negative · spellpower · cannot move
+- **Drowning** `Drowning` — negative · spellpower · 15 physical damage (or the spell's value) at the start of each turn · cannot move
   - desc: (empty)
 - **Swarmed** `Swarmed` — negative · spellpower · 1 physical damage (or the spell's value) at the start of each turn · focus save on each hit, or lose actions
   - desc: (empty)
@@ -7065,21 +7065,21 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Berserk** `Berserk` — negative · spellpower · attacks the closest creature · ignores who is friend or foe · breaks concentration
   - desc: (empty)
-- **Blinded** `Blinded` — negative · spellpower · −40 accuracy · cannot use ranged attacks
+- **Blinded** `Blinded` — negative · spellpower · −40 accuracy · cannot use ranged attacks · can aim spells only at touch range
   - desc: (empty)
 - **Dominated** `Dominated` — negative · permanent · controlled by the caster · breaks concentration
   - desc: (empty)
 - **Stunned** `Stunned` — negative · turns 1 · skips next turn · cannot act · breaks concentration · save constitution
   - desc: (empty)
-- **Suffocating** `Suffocating` — negative · spellpower · 30 physical damage (or the spell's value) at the start of each turn · cannot cast spells
+- **Suffocating** `Suffocating` — negative · spellpower · 30 physical damage (or the spell's value) at the start of each turn · cannot cast spells · save constitution
   - desc: (empty)
 - **Shadow_Pinned** `Shadow_Pinned` — negative · spellpower · rooted in place · takes damage when it tries to move
   - desc: (empty)
-- **Wrathfully_Bound** `Wrathfully_Bound` — negative · spellpower · 25 space damage (or the spell's value) at the start of each turn
+- **Wrathfully_Bound** `Wrathfully_Bound` — negative · spellpower · 25 space damage (or the spell's value) at the start of each turn · cannot teleport · cannot flee the fight
   - desc: (empty)
 - **Chaotic** `Chaotic` — negative · spellpower · moves randomly · breaks concentration
   - desc: (empty)
-- **Paralyzed** `Paralyzed` — negative · spellpower · cannot move · cannot act · breaks concentration
+- **Paralyzed** `Paralyzed` — negative · spellpower · cannot move · cannot act · breaks concentration · save focus
   - desc: (empty)
 - **Pacified** `Pacified` — negative · spellpower · is out of the fight · will not attack
   - desc: (empty)
@@ -7122,7 +7122,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Burning** `Burning` — negative · turns 3 · 5 fire damage (or the spell's value) at the start of each turn · spreads 15% a turn
   - desc: (empty)
-- **Boiling_Blood** `Boiling_Blood` — negative · spellpower · 15 physical damage (or the spell's value) at the start of each turn
+- **Boiling_Blood** `Boiling_Blood` — negative · spellpower · 15 fire damage (or the spell's value) at the start of each turn
   - desc: (empty)
 
 ## Poison `poison`
@@ -7169,7 +7169,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Movement_Debuff** `Movement_Debuff` — negative · spellpower · movement halved
   - desc: (empty)
-- **Range_Debuff** `Range_Debuff` — negative · spellpower
+- **Range_Debuff** `Range_Debuff` — negative · spellpower · −2 ranged weapon range
   - desc: (empty)
 - **Ranged_Attack_Debuff** `Ranged_Attack_Debuff` — negative · spellpower · −50 accuracy
   - desc: (empty)
@@ -7226,7 +7226,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Levitating** `Levitating` — positive · spellpower · immune to ground effects · immune to terrain hazards
   - desc: (empty)
-- **Precision** `Precision` — positive · spellpower · +10 accuracy · +8 crit chance
+- **Precision** `Precision` — positive · spellpower · +10 accuracy · +8 crit chance · +2 ranged weapon range
   - desc: (empty)
 - **Air_Shield** `Air_Shield` — positive · spellpower · takes less damage from ranged attacks
   - desc: (empty)
@@ -7424,7 +7424,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ## Disease `disease`
 
-- **Diseased** `Diseased` — negative · spellpower · 10 poison damage (or the spell's value) at the start of each turn · spreads 30% a turn
+- **Diseased** `Diseased` — negative · spellpower · −2 Constitution · −2 Strength · 10 poison damage (or the spell's value) at the start of each turn · spreads 30% a turn
   - desc: (empty)
 
 ## Negative `negative`

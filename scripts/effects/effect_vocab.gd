@@ -99,10 +99,13 @@ const RESOURCES: Array[String] = ["hp", "mana", "stamina", "temp_hp"]
 ##   magic_damage_taken     apply_damage step 4: a multiplier on magic damage taken
 ##   physical_damage_taken  the same for everything else (base 1, use multiply)
 ##   mana_cost_pct          CombatManager.mana_cost_pct_of: % change to a spell's cost
+## Stage 3b added:
+##   range                  CombatUnit.get_attack_range: a ranged weapon's reach
 const STATS: Array[String] = [
 	"initiative", "movement", "accuracy", "dodge",
 	"damage", "armor", "crit_chance", "spellpower",
 	"max_hp", "magic_damage_taken", "physical_damage_taken", "mana_cost_pct",
+	"range",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
@@ -360,8 +363,9 @@ const FLAGS: Array[String] = [
 	"attacks_closest_creature", "attacks_have_miss_chance",
 	"breaks_concentration", "breaks_on_damage_from_source", "breaks_on_offensive_action",
 	"can_move_through_enemies", "cannot_act", "cannot_attack", "cannot_be_targeted",
-	"cannot_cast", "cannot_deal_physical", "cannot_die", "cannot_make_weapon_attacks",
-	"cannot_move", "cannot_target_enemies", "cannot_use_ranged",
+	"cannot_cast", "cannot_deal_physical", "cannot_die", "cannot_flee",
+	"cannot_make_weapon_attacks", "cannot_move", "cannot_target_enemies",
+	"cannot_target_spells", "cannot_use_ranged",
 	"charm_chance_on_enemy_melee_approach", "controlled_by_caster",
 	"copies_absorb_attacks", "counts_as_demoralized", "crit_vulnerability",
 	"damage_on_move_attempt", "damage_taken_increase", "death_resistance",
