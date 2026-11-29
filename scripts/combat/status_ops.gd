@@ -33,7 +33,7 @@ const OPS: Array[String] = [
 
 ## Named groups a selector may ask for, alongside or instead of literal names.
 const TAGS: Array[String] = [
-	"all_negative",     # every magical (dispellable) negative status
+	"all_negative",     # every magical negative status
 	"negative",         # the same thing; both spellings appear in the data
 	"positive",         # every magical positive status
 	"mental_negative",  # the mind-affecting negative ones

@@ -6,7 +6,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -24,11 +25,6 @@
 					"mode": "drain",
 					"amount": 50
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"fire_damage",
-				"cleanse"
 			]
 		},
 		{
@@ -37,7 +33,8 @@
 			"polarity": "negative",
 			"categories": [
 				"elemental.fire",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "world",
 			"duration": {
@@ -65,12 +62,6 @@
 				"chance": 15,
 				"when": "turn_start"
 			},
-			"dispellable": true,
-			"dispel_methods": [
-				"water_damage",
-				"cleanse",
-				"cooling_mist"
-			],
 			"notes": "Unbuilt (stage 2b Task 6): spread.spreads_base_level_only"
 		},
 		{
@@ -79,7 +70,8 @@
 			"polarity": "negative",
 			"categories": [
 				"poison",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "world",
 			"duration": {
@@ -99,12 +91,7 @@
 					}
 				]
 			},
-			"affliction": "poison",
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"herbal_remedy"
-			]
+			"affliction": "poison"
 		},
 		{
 			"name": "Bleeding",
@@ -112,7 +99,8 @@
 			"polarity": "negative",
 			"categories": [
 				"wound",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "world",
 			"duration": {
@@ -132,13 +120,7 @@
 					}
 				]
 			},
-			"affliction": "bleed",
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"herbal_remedy",
-				"cauterize"
-			]
+			"affliction": "bleed"
 		},
 		{
 			"name": "Rooted",
@@ -146,7 +128,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -154,11 +137,6 @@
 			},
 			"flags": [
 				"cannot_move"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom"
 			]
 		},
 		{
@@ -167,7 +145,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -180,12 +159,6 @@
 					"mode": "multiply",
 					"amount": 0.5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom",
-				"haste"
 			]
 		},
 		{
@@ -193,7 +166,8 @@
 			"icon": "💧⚡",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -208,11 +182,7 @@
 					"amount": 25
 				}
 			],
-			"_comment": "What standing in water does to you: lightning finds you more easily. Applied by wet ground at the start of each turn you begin on it (CombatManager._process_terrain_effects), so it lasts through the round in which an enemy could exploit it and lapses a turn after you step out. Lightning only, not ice: water conducts, and that makes wet ground a set-up an Air caster can cash in, rather than a Water caster's own combo with itself. 25% is a first-pass balance number — modest because the ground already slows you.",
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			]
+			"_comment": "What standing in water does to you: lightning finds you more easily. Applied by wet ground at the start of each turn you begin on it (CombatManager._process_terrain_effects), so it lasts through the round in which an enemy could exploit it and lapses a turn after you step out. Lightning only, not ice: water conducts, and that makes wet ground a set-up an Air caster can cash in, rather than a Water caster's own combo with itself. 25% is a first-pass balance number — modest because the ground already slows you."
 		},
 		{
 			"name": "Petrified",
@@ -220,7 +190,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -238,11 +209,6 @@
 					"mode": "fortify",
 					"amount": 100
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom"
 			]
 		},
 		{
@@ -251,7 +217,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -259,10 +226,6 @@
 			},
 			"flags": [
 				"cannot_cast"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -271,7 +234,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -285,11 +249,6 @@
 			"default_duration_range": [
 				1,
 				3
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"clarity"
 			]
 		},
 		{
@@ -298,7 +257,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -309,12 +269,6 @@
 				"flee_from_source",
 				"breaks_concentration",
 				"counts_as_demoralized"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"clarity",
-				"encourage"
 			]
 		},
 		{
@@ -338,8 +292,7 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			],
-			"dispellable": false
+			]
 		},
 		{
 			"name": "Held",
@@ -347,7 +300,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -358,11 +312,6 @@
 				"cannot_act",
 				"breaks_concentration"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom"
-			],
 			"notes": "Unbuilt (stage 2b Task 6): save_type Strength (nothing ever rolled it)"
 		},
 		{
@@ -371,7 +320,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -380,11 +330,6 @@
 			"flags": [
 				"cannot_move"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"dispel"
-			],
 			"notes": "Unbuilt (stage 2b Task 6): physical_damage_per_turn (it has no damage_per_turn, so it never ticked)"
 		},
 		{
@@ -392,7 +337,8 @@
 			"icon": "🦠",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -421,10 +367,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -433,7 +375,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -454,18 +397,15 @@
 						"type": "physical"
 					}
 				]
-			},
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			]
+			}
 		},
 		{
 			"name": "Doomed",
 			"icon": "⏳",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -485,10 +425,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -496,7 +432,8 @@
 			"icon": "🔥↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -509,10 +446,6 @@
 					"mode": "drain",
 					"amount": 50
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -539,11 +472,6 @@
 					"mode": "fortify",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel",
-				"steal_blessings"
 			]
 		},
 		{
@@ -570,11 +498,6 @@
 					"mode": "fortify",
 					"amount": 2
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel",
-				"slow"
 			]
 		},
 		{
@@ -596,11 +519,7 @@
 						"amount": 10
 					}
 				]
-			},
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			]
+			}
 		},
 		{
 			"name": "Invisible",
@@ -618,11 +537,6 @@
 				"cannot_be_targeted",
 				"attack_breaks_invisibility",
 				"grants_stealth"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel",
-				"true_sight"
 			]
 		},
 		{
@@ -640,8 +554,7 @@
 			"flags": [
 				"cannot_die",
 				"hp_cannot_drop_below_1"
-			],
-			"dispellable": false
+			]
 		},
 		{
 			"name": "Sanctuary",
@@ -659,10 +572,6 @@
 				"cannot_be_targeted",
 				"cannot_target_enemies",
 				"breaks_on_offensive_action"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -671,7 +580,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -682,11 +592,6 @@
 				"cannot_attack",
 				"cannot_cast"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"clarity"
-			],
 			"notes": "Unbuilt: can_move"
 		},
 		{
@@ -695,7 +600,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -706,12 +612,6 @@
 				"will_not_attack_caster",
 				"breaks_concentration",
 				"breaks_on_damage_from_source"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"clarity",
-				"damage_from_caster"
 			]
 		},
 		{
@@ -720,7 +620,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -730,11 +631,6 @@
 				"attacks_closest_creature",
 				"ignores_allegiance",
 				"breaks_concentration"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"clarity"
 			]
 		},
 		{
@@ -755,10 +651,6 @@
 					"mode": "fortify",
 					"amount": 5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -767,7 +659,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -783,11 +676,6 @@
 					"mode": "drain",
 					"amount": 40
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"clarity"
 			],
 			"notes": "Unbuilt: cannot_target_spells"
 		},
@@ -818,10 +706,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -830,7 +714,8 @@
 			"polarity": "negative",
 			"categories": [
 				"elemental.fire",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -849,10 +734,6 @@
 					}
 				]
 			},
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"notes": "Unbuilt: fire_damage_per_turn_internal"
 		},
 		{
@@ -870,7 +751,6 @@
 				"controlled_by_caster",
 				"breaks_concentration"
 			],
-			"dispellable": false,
 			"notes": "Unbuilt: joins_party_permanently"
 		},
 		{
@@ -886,10 +766,6 @@
 			},
 			"flags": [
 				"increase_burning_damage_dealt"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -920,11 +796,6 @@
 					"mode": "drain",
 					"amount": 25
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel",
-				"water_damage"
 			]
 		},
 		{
@@ -932,7 +803,8 @@
 			"icon": "💧↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -945,10 +817,6 @@
 					"mode": "drain",
 					"amount": 25
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -957,7 +825,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -973,11 +842,7 @@
 				"stat": "constitution",
 				"dc": 15,
 				"when": "turn_start"
-			},
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			]
+			}
 		},
 		{
 			"name": "Magnetizing_Aura",
@@ -993,10 +858,6 @@
 			},
 			"flags": [
 				"charm_chance_on_enemy_melee_approach"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1030,10 +891,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1050,10 +907,6 @@
 			"flags": [
 				"immune_to_ground_effects",
 				"immune_to_terrain_hazards"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			],
 			"grants_movement_ability": "sure_footed"
 		},
@@ -1082,10 +935,6 @@
 					"amount": 8
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"notes": "Unbuilt: range_bonus"
 		},
 		{
@@ -1101,10 +950,6 @@
 			},
 			"flags": [
 				"ranged_damage_reduction"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1119,10 +964,6 @@
 			"duration": {
 				"kind": "spellpower"
 			},
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"aura": "favorable_wind"
 		},
 		{
@@ -1138,10 +979,6 @@
 				"kind": "turns",
 				"base": 1
 			},
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"aura": [
 				"shield_wall",
 				"shield_wall_cover"
@@ -1162,10 +999,6 @@
 				"grants_flight",
 				"immune_to_ground_effects",
 				"immune_to_melee_unless_flyer"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			],
 			"grants_movement_ability": [
 				"flight",
@@ -1204,10 +1037,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1238,10 +1067,6 @@
 					"mode": "fortify",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1308,10 +1133,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1342,10 +1163,6 @@
 					"mode": "fortify",
 					"amount": 100
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1354,7 +1171,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -1376,10 +1194,6 @@
 					}
 				]
 			},
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"notes": "Unbuilt (stage 2b Task 6): save_type Constitution (nothing ever rolled it)"
 		},
 		{
@@ -1401,10 +1215,6 @@
 					"mode": "fortify",
 					"amount": 50
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1412,7 +1222,8 @@
 			"icon": "💧↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -1425,10 +1236,6 @@
 					"mode": "drain",
 					"amount": 50
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -1450,10 +1257,6 @@
 					"mode": "fortify",
 					"amount": 100
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1486,10 +1289,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1498,7 +1297,8 @@
 			"polarity": "negative",
 			"categories": [
 				"poison",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "world",
 			"duration": {
@@ -1522,11 +1322,6 @@
 				]
 			},
 			"affliction": "poison",
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"herbal_remedy"
-			],
 			"notes": "Unbuilt: damage_increases_each_turn"
 		},
 		{
@@ -1535,7 +1330,8 @@
 			"polarity": "negative",
 			"categories": [
 				"disease",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "world",
 			"duration": {
@@ -1560,12 +1356,6 @@
 				"when": "turn_start"
 			},
 			"affliction": "disease",
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"herbal_remedy",
-				"cure_disease"
-			],
 			"notes": "Unbuilt: stat_penalties"
 		},
 		{
@@ -1581,10 +1371,6 @@
 			},
 			"flags": [
 				"stealth_bonus"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1608,10 +1394,6 @@
 					"mode": "fortify",
 					"amount": 15
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1628,10 +1410,6 @@
 			"flags": [
 				"copies_absorb_attacks"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"notes": "Unbuilt: illusory_copies"
 		},
 		{
@@ -1647,10 +1425,6 @@
 			},
 			"flags": [
 				"spell_damage_reduction"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1674,10 +1448,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1701,8 +1471,7 @@
 					"mode": "fortify",
 					"amount": 25
 				}
-			],
-			"dispellable": false
+			]
 		},
 		{
 			"name": "Phasing",
@@ -1722,10 +1491,6 @@
 					"mode": "fortify",
 					"amount": 50
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1734,7 +1499,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -1743,11 +1509,6 @@
 			"flags": [
 				"rooted",
 				"damage_on_move_attempt"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom"
 			]
 		},
 		{
@@ -1757,7 +1518,8 @@
 			"categories": [
 				"control",
 				"elemental.space",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -1776,10 +1538,6 @@
 					}
 				]
 			},
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"notes": "Unbuilt: cannot_teleport, cannot_flee"
 		},
 		{
@@ -1800,10 +1558,6 @@
 					"mode": "fortify",
 					"amount": 5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1812,7 +1566,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -1822,11 +1577,6 @@
 				"random_movement",
 				"breaks_concentration"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"clarity"
-			],
 			"notes": "Unbuilt: random_attacks, random_spellcasting"
 		},
 		{
@@ -1835,7 +1585,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -1845,11 +1596,6 @@
 				"cannot_move",
 				"cannot_act",
 				"breaks_concentration"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom"
 			],
 			"notes": "Unbuilt (stage 2b Task 6): save_type Focus (nothing ever rolled it)"
 		},
@@ -1872,8 +1618,7 @@
 					"mode": "fortify",
 					"amount": 100
 				}
-			],
-			"dispellable": false
+			]
 		},
 		{
 			"name": "Encouraged",
@@ -1893,10 +1638,6 @@
 					"mode": "fortify",
 					"amount": 5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -1910,10 +1651,6 @@
 			"duration": {
 				"kind": "spellpower"
 			},
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"notes": "Unbuilt: relationship_bonus"
 		},
 		{
@@ -1937,10 +1674,6 @@
 					}
 				]
 			},
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"aura": "soothing_presence"
 		},
 		{
@@ -1949,7 +1682,9 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable",
+				"breaks_on_damage"
 			],
 			"scope": "combat",
 			"duration": {
@@ -1958,11 +1693,6 @@
 			"flags": [
 				"disengaged_from_combat",
 				"will_not_attack"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"taking_damage"
 			]
 		},
 		{
@@ -1995,10 +1725,6 @@
 					"mode": "fortify",
 					"amount": 5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2025,10 +1751,6 @@
 					"mode": "fortify",
 					"amount": 15
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2055,10 +1777,6 @@
 					"mode": "fortify",
 					"amount": 8
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2073,10 +1791,6 @@
 			"duration": {
 				"kind": "spellpower"
 			},
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"aura": "aura_of_blessing"
 		},
 		{
@@ -2133,10 +1847,6 @@
 					"mode": "fortify",
 					"amount": 8
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2152,10 +1862,6 @@
 			},
 			"flags": [
 				"lifesteals_on_hit"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2184,10 +1890,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2208,10 +1910,6 @@
 					"mode": "fortify",
 					"amount": 3
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2227,10 +1925,6 @@
 			},
 			"flags": [
 				"attack_damage_buff_when_ally_dies"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2247,10 +1941,6 @@
 			"flags": [
 				"share_healing_75_percent"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"notes": "Unbuilt: linked_to_ally"
 		},
 		{
@@ -2265,7 +1955,6 @@
 			"flags": [
 				"return_on_death_next_turn"
 			],
-			"dispellable": false,
 			"notes": "Unbuilt: return_with_20_percent_hp"
 		},
 		{
@@ -2325,10 +2014,6 @@
 					"mode": "fortify",
 					"amount": 3
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2336,7 +2021,8 @@
 			"icon": "🌧",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2358,10 +2044,6 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -2377,10 +2059,6 @@
 			},
 			"flags": [
 				"lifesteals_on_hit"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2388,7 +2066,8 @@
 			"icon": "💀",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2407,10 +2086,6 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -2418,7 +2093,8 @@
 			"icon": "😣",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2443,10 +2119,6 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -2470,10 +2142,6 @@
 					"mode": "fortify",
 					"amount": 15
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2481,7 +2149,8 @@
 			"icon": "🦴",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2537,11 +2206,7 @@
 						"type": "black"
 					}
 				]
-			},
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			]
+			}
 		},
 		{
 			"name": "Armored_Minor",
@@ -2561,10 +2226,6 @@
 					"mode": "fortify",
 					"amount": 25
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2585,10 +2246,6 @@
 					"mode": "fortify",
 					"amount": 50
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2609,10 +2266,6 @@
 					"mode": "fortify",
 					"amount": 75
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2620,7 +2273,8 @@
 			"icon": "🛡↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2633,10 +2287,6 @@
 					"mode": "drain",
 					"amount": 20
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -2644,7 +2294,8 @@
 			"icon": "🛡↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2657,10 +2308,6 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -2681,10 +2328,6 @@
 					"mode": "fortify",
 					"amount": 3
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2715,10 +2358,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2727,7 +2366,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2736,11 +2376,6 @@
 			"flags": [
 				"cannot_move",
 				"cannot_be_targeted"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom"
 			]
 		},
 		{
@@ -2761,10 +2396,6 @@
 					"mode": "fortify",
 					"amount": 2
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2772,7 +2403,8 @@
 			"icon": "⚔↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2785,10 +2417,6 @@
 					"mode": "drain",
 					"amount": 5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -2803,10 +2431,6 @@
 			"duration": {
 				"kind": "spellpower"
 			},
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"aura": "dampening_aura"
 		},
 		{
@@ -2814,7 +2438,8 @@
 			"icon": "💨↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2827,10 +2452,6 @@
 					"mode": "drain",
 					"amount": 15
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -2839,7 +2460,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2855,12 +2477,6 @@
 					"mode": "drain",
 					"amount": 15
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom",
-				"fire_damage"
 			]
 		},
 		{
@@ -2875,8 +2491,7 @@
 			},
 			"flags": [
 				"grants_extra_action"
-			],
-			"dispellable": false
+			]
 		},
 		{
 			"name": "Fire_Immune",
@@ -2897,10 +2512,6 @@
 					"mode": "fortify",
 					"amount": 100
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2922,10 +2533,6 @@
 					"mode": "fortify",
 					"amount": 25
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2946,10 +2553,6 @@
 					"mode": "fortify",
 					"amount": 8
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -2976,10 +2579,6 @@
 					"mode": "fortify",
 					"amount": 25
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3003,10 +2602,6 @@
 					"mode": "fortify",
 					"amount": 50
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3015,7 +2610,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3023,10 +2619,6 @@
 			},
 			"flags": [
 				"loses_flight"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			],
 			"notes": "Unbuilt: cannot_fly"
 		},
@@ -3036,7 +2628,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3046,11 +2639,6 @@
 				"cannot_move",
 				"cannot_act",
 				"breaks_concentration"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom"
 			]
 		},
 		{
@@ -3071,10 +2659,6 @@
 					"mode": "fortify",
 					"amount": 5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3101,10 +2685,6 @@
 					"mode": "fortify",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3125,10 +2705,6 @@
 					"mode": "fortify",
 					"amount": 15
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3137,7 +2713,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3146,11 +2723,6 @@
 			},
 			"flags": [
 				"forced_movement_toward_target"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"clarity"
 			]
 		},
 		{
@@ -3171,10 +2743,6 @@
 					"mode": "fortify",
 					"amount": 30
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3182,7 +2750,8 @@
 			"icon": "⚔↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3195,10 +2764,6 @@
 					"mode": "drain",
 					"amount": 40
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -3206,7 +2771,8 @@
 			"icon": "🐌",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3219,10 +2785,6 @@
 					"mode": "multiply",
 					"amount": 0.5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -3246,10 +2808,6 @@
 					"mode": "fortify",
 					"amount": 15
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3271,10 +2829,6 @@
 					"mode": "fortify",
 					"amount": 100
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3288,7 +2842,6 @@
 			"duration": {
 				"kind": "instant"
 			},
-			"dispellable": false,
 			"notes": "Unbuilt: knockback"
 		},
 		{
@@ -3296,16 +2849,13 @@
 			"icon": "🏹↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
 				"kind": "spellpower"
 			},
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"notes": "Unbuilt: range_penalty"
 		},
 		{
@@ -3313,7 +2863,8 @@
 			"icon": "🏹↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3326,10 +2877,6 @@
 					"mode": "drain",
 					"amount": 50
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -3337,7 +2884,8 @@
 			"icon": "🏹↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3350,10 +2898,6 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -3369,10 +2913,6 @@
 			},
 			"flags": [
 				"prone_chance_on_movement"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"fire_damage"
 			]
 		},
 		{
@@ -3381,7 +2921,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3395,11 +2936,6 @@
 					"mode": "multiply",
 					"amount": 0.5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"haste"
 			]
 		},
 		{
@@ -3446,11 +2982,6 @@
 					]
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel",
-				"water_damage"
-			],
 			"aura": "light_aura"
 		},
 		{
@@ -3458,7 +2989,8 @@
 			"icon": "🕯",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3476,11 +3008,7 @@
 						"type": "black"
 					}
 				]
-			},
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			]
+			}
 		},
 		{
 			"name": "Strength_Buff",
@@ -3500,10 +3028,6 @@
 					"mode": "fortify",
 					"amount": 3
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3549,10 +3073,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3561,7 +3081,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3577,11 +3098,6 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom"
 			]
 		},
 		{
@@ -3603,10 +3119,6 @@
 					"mode": "fortify",
 					"amount": 100
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3614,7 +3126,8 @@
 			"icon": "💧↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3627,10 +3140,6 @@
 					"mode": "drain",
 					"amount": 50
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -3646,10 +3155,6 @@
 			},
 			"flags": [
 				"immune_to_water_terrain"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			],
 			"grants_movement_ability": "water_walking",
 			"notes": "Unbuilt: can_walk_on_water"
@@ -3672,10 +3177,6 @@
 					"mode": "fortify",
 					"amount": 13
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -3684,7 +3185,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3702,11 +3204,6 @@
 					"amount": 15
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"strength_check",
-				"cleanse"
-			],
 			"description": "Held in a grapple — cannot move; attackers get +30% accuracy."
 		},
 		{
@@ -3722,7 +3219,6 @@
 			"flags": [
 				"next_attack_misses"
 			],
-			"dispellable": false,
 			"description": "The next attack made by this unit automatically misses."
 		},
 		{
@@ -3731,7 +3227,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3741,10 +3238,6 @@
 			"flags": [
 				"must_attack_taunter"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "Compelled to target the unit that applied this taunt."
 		},
 		{
@@ -3752,7 +3245,8 @@
 			"icon": "😞",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3776,10 +3270,6 @@
 					"amount": 10
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "Spirit broken — -10 accuracy and -10 armor."
 		},
 		{
@@ -3788,7 +3278,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3798,10 +3289,6 @@
 			"flags": [
 				"cannot_make_weapon_attacks"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "Weapon torn from grasp — cannot make weapon attacks. Can still cast spells and move."
 		},
 		{
@@ -3809,7 +3296,8 @@
 			"icon": "🧠↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3828,11 +3316,6 @@
 					"mode": "drain",
 					"amount": 13
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"dispel"
 			],
 			"description": "Mind clouded with filth — major penalty to Awareness and Focus."
 		},
@@ -3855,10 +3338,6 @@
 					"mode": "fortify",
 					"amount": 5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			],
 			"special": {
 				"shatters_on_damage_received": {
@@ -3899,10 +3378,6 @@
 					"amount": 13
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"special": {
 				"chance_to_lose_on_damage_received": 50
 			},
@@ -3927,10 +3402,6 @@
 					"amount": 2
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"description": "+2 Strength."
 		},
 		{
@@ -3951,10 +3422,6 @@
 					"mode": "fortify",
 					"amount": 2
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			],
 			"description": "+2 Finesse."
 		},
@@ -3977,10 +3444,6 @@
 					"amount": 3
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"description": "+3 Focus."
 		},
 		{
@@ -4002,10 +3465,6 @@
 					"amount": 3
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"description": "+3 Awareness."
 		},
 		{
@@ -4013,7 +3472,8 @@
 			"icon": "❤↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4027,11 +3487,6 @@
 					"amount": 2
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel",
-				"cleanse"
-			],
 			"description": "-2 Constitution."
 		},
 		{
@@ -4039,7 +3494,8 @@
 			"icon": "🧠↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4053,11 +3509,6 @@
 					"amount": 2
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel",
-				"cleanse"
-			],
 			"description": "-2 Focus."
 		},
 		{
@@ -4065,7 +3516,8 @@
 			"icon": "⏪",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4078,11 +3530,6 @@
 					"mode": "drain",
 					"amount": 5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel",
-				"cleanse"
 			],
 			"description": "Reduced initiative, acts later in turn order."
 		},
@@ -4100,8 +3547,6 @@
 				"remove_all_debuffs",
 				"immune:negative"
 			],
-			"dispellable": false,
-			"dispel_methods": [],
 			"description": "All debuffs removed. Immune to new debuffs for 1 turn."
 		},
 		{
@@ -4122,10 +3567,6 @@
 				"immune:Confused",
 				"immune:Chaotic"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"description": "Immune to charm, fear, and confusion effects."
 		},
 		{
@@ -4133,7 +3574,8 @@
 			"icon": "🔥↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4147,11 +3589,6 @@
 					"amount": 50
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel",
-				"cleanse"
-			],
 			"description": "50% extra damage from fire attacks."
 		},
 		{
@@ -4159,7 +3596,8 @@
 			"icon": "🎯",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4170,11 +3608,6 @@
 				"crit_vulnerability"
 			],
 			"damage_increase_pct": 25,
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel",
-				"cleanse"
-			],
 			"description": "Marked target takes 25% more damage and is more vulnerable to critical hits."
 		},
 		{
@@ -4202,10 +3635,6 @@
 					"amount": 15
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"description": "Shimmering cloak of prismatic light grants resistance to all elements and a dodge bonus."
 		},
 		{
@@ -4214,7 +3643,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4224,11 +3654,6 @@
 			"flags": [
 				"cannot_move"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom"
-			],
 			"_note": "Applied by Trishula on crit. Cannot move, can still act."
 		},
 		{
@@ -4237,7 +3662,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4248,11 +3674,6 @@
 				"cannot_move",
 				"cannot_attack"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"freedom"
-			],
 			"_note": "Applied by Phurba throw on failed Focus save (DC 16). Cannot move or attack, but can still cast spells."
 		},
 		{
@@ -4260,7 +3681,8 @@
 			"icon": "⚔↓",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4280,11 +3702,6 @@
 					"mode": "drain",
 					"amount": 5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse",
-				"dispel"
 			]
 		},
 		{
@@ -4306,10 +3723,6 @@
 					"mode": "fortify",
 					"amount": 5
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -4337,10 +3750,6 @@
 					"mode": "fortify",
 					"amount": 2
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -4362,10 +3771,6 @@
 					"mode": "fortify",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -4387,10 +3792,6 @@
 					"mode": "fortify",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -4412,10 +3813,6 @@
 					"mode": "fortify",
 					"amount": 15
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			]
 		},
 		{
@@ -4424,7 +3821,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4444,10 +3842,6 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			]
 		},
 		{
@@ -4472,8 +3866,7 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			],
-			"dispellable": false
+			]
 		},
 		{
 			"name": "Rage",
@@ -4498,8 +3891,7 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			],
-			"dispellable": false
+			]
 		},
 		{
 			"name": "Invincible",
@@ -4513,8 +3905,7 @@
 			},
 			"flags": [
 				"hp_cannot_drop_below_1"
-			],
-			"dispellable": false
+			]
 		},
 		{
 			"name": "Resolute",
@@ -4532,8 +3923,7 @@
 				"immune:Feared",
 				"immune:Confused",
 				"immune:Chaotic"
-			],
-			"dispellable": false
+			]
 		},
 		{
 			"name": "Riposte_Ready",
@@ -4548,7 +3938,6 @@
 			"flags": [
 				"riposte_next_sword_attack"
 			],
-			"dispellable": false,
 			"_comment": "Marker from the Riposte perk — damage/stamina consumption not yet wired in attack_unit"
 		},
 		{
@@ -4572,7 +3961,6 @@
 					]
 				}
 			],
-			"dispellable": false,
 			"_comment": "Marker from Lady of the Turquoise Mirror mantra — reflect resolution not yet wired"
 		},
 		{
@@ -4581,7 +3969,8 @@
 			"polarity": "positive",
 			"categories": [
 				"aura",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4591,10 +3980,6 @@
 				"radiance",
 				"radiance_glare"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "A standing light that mends companions and dazzles whoever comes close."
 		},
 		{
@@ -4603,7 +3988,8 @@
 			"polarity": "positive",
 			"categories": [
 				"aura",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4611,10 +3997,6 @@
 			},
 			"aura": [
 				"radiant_visage"
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
 			],
 			"description": "The caster's face shines; those near it are hard to frighten or deceive."
 		},
@@ -4624,7 +4006,8 @@
 			"polarity": "negative",
 			"categories": [
 				"control",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4633,10 +4016,6 @@
 			"flags": [
 				"prevents_teleportation"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "Pinned to this plane. Cannot blink, teleport, swap or be scattered — though a shove still works, because being nailed to the world does not make you heavy."
 		},
 		{
@@ -4644,7 +4023,8 @@
 			"icon": "🔥",
 			"polarity": "positive",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4684,10 +4064,6 @@
 					]
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "Inner heat. Fire and water both find less purchase, and whoever strikes you in close catches light."
 		},
 		{
@@ -4696,17 +4072,14 @@
 			"polarity": "positive",
 			"categories": [
 				"aura",
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
 				"kind": "spellpower"
 			},
 			"aura": "shining_mirage",
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "The caster's outline swims and doubles. Those who look at it lose track of themselves — until they learn to look past it."
 		},
 		{
@@ -4725,8 +4098,6 @@
 				"skip_turn",
 				"cannot_act"
 			],
-			"dispellable": false,
-			"dispel_methods": [],
 			"description": "Held outside the moment. Not stunned, not held — simply not yet. Nothing shakes this off, because there is no time in which to do so."
 		},
 		{
@@ -4734,7 +4105,8 @@
 			"icon": "💫",
 			"polarity": "negative",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "combat",
 			"duration": {
@@ -4779,10 +4151,6 @@
 					"amount": 5
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "Ears ringing, footing uncertain. Everything is a little harder for a moment."
 		},
 		{
@@ -4790,17 +4158,14 @@
 			"icon": "🌋",
 			"polarity": "positive",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "world",
 			"duration": {
 				"kind": "spellpower"
 			},
 			"grants_movement_ability": "lava_immunity",
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "The ground runs molten and does not care. Fire has no mobility magic of its own; this is the whole of it."
 		},
 		{
@@ -4808,7 +4173,8 @@
 			"icon": "🐸",
 			"polarity": "positive",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "world",
 			"duration": {
@@ -4818,10 +4184,6 @@
 				"surefoot_swamp",
 				"surefoot_snow"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "Ground that gives way holds you up. Bog and deep snow are the same problem."
 		},
 		{
@@ -4829,7 +4191,8 @@
 			"icon": "🐪",
 			"polarity": "positive",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "world",
 			"duration": {
@@ -4839,10 +4202,6 @@
 				"surefoot_desert",
 				"surefoot_sand"
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "Loose burning ground carries you as a road would."
 		},
 		{
@@ -4850,17 +4209,14 @@
 			"icon": "🍃",
 			"polarity": "positive",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "world",
 			"duration": {
 				"kind": "spellpower"
 			},
 			"grants_travel_speed_pct": 40.0,
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "The air moves with the party rather than against it. Ground goes by faster."
 		},
 		{
@@ -4868,17 +4224,14 @@
 			"icon": "🌑",
 			"polarity": "positive",
 			"categories": [
-				"magical"
+				"magical",
+				"cleansable"
 			],
 			"scope": "world",
 			"duration": {
 				"kind": "spellpower"
 			},
 			"grants_concealment": true,
-			"dispellable": true,
-			"dispel_methods": [
-				"cleanse"
-			],
 			"description": "Nothing on the road notices the party pass. Rāhu swallows the sun and is not observed doing it."
 		},
 		{
@@ -4910,10 +4263,6 @@
 					]
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"description": "Blade held ready. The first blow each attacker throws is answered."
 		},
 		{
@@ -4944,10 +4293,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			],
 			"description": "Standing over someone. Whoever comes for them comes past you first."
 		},
@@ -4981,10 +4326,6 @@
 					]
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"description": "Butt of the spear in the dirt. Whatever runs onto it runs onto it hard."
 		},
 		{
@@ -5015,10 +4356,6 @@
 						}
 					]
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			],
 			"description": "Ground you have already decided about. Three shots, and then you are reloading."
 		},
@@ -5060,10 +4397,6 @@
 					]
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"description": "The blow arrives and finds nobody there. You are already elsewhere, and already answering."
 		},
 		{
@@ -5102,10 +4435,6 @@
 					]
 				}
 			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
-			],
 			"description": "The reach of a spear, declared as a rule rather than a threat."
 		},
 		{
@@ -5128,10 +4457,6 @@
 					"mode": "fortify",
 					"amount": 25
 				}
-			],
-			"dispellable": true,
-			"dispel_methods": [
-				"dispel"
 			],
 			"description": "Standing in front of somebody. Harder to put down for it."
 		}

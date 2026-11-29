@@ -12,7 +12,7 @@ var failures: int = 0
 ## which would then find no failures and report OK having verified nothing.
 ## Each check calls _done() as its last line; _ready() compares the count.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 125
+const EXPECTED_CHECKS: int = 127
 
 var grid: CombatGrid
 
@@ -123,6 +123,10 @@ func _ready() -> void:
 	# Stage 2b, Task 4: statuses migrated — their numbers are effects now.
 	_check_status_numbers_match_baseline()
 	_check_status_tags_select_same()
+
+	# Stage 3a, Task 7: dispel and cleanse read categories.
+	_check_dispel_selects_by_category()
+	_check_no_dispel_keys()
 
 	# Stage 2b, Task 5: the yes/no words are flags now.
 	_check_flags_match_old_words()
@@ -329,7 +333,7 @@ func _check_cleanse_clears_damage() -> void:
 			or ValuePaths.clear_damage(ch, "rest", {"tier": 3}) != 0:
 		_fail("cleanse of another category (or a rest) cleared the curse")
 	# Cleanse the status off the unit the way a dispel does.
-	CombatManager._status_effects["VerifyCurse"] = {"polarity": "negative", "dispellable": true,
+	CombatManager._status_effects["VerifyCurse"] = {"polarity": "negative",
 		"categories": ["curse", "magical"]}
 	u.status_effects.append({"status": "VerifyCurse", "duration": 3})
 	CombatManager._cleanse_status_effects(u, 1)
@@ -1892,10 +1896,8 @@ func _everything_status() -> Dictionary:
 	held.append({"op": "modify", "value": "resist.slashing", "mode": "drain", "amount": 10})
 	held.append({"op": "modify", "value": "attribute.constitution", "mode": "fortify", "amount": 2})
 	# Negative, magical and dispellable, so the real cleanse / dispel / steal
-	# selectors pick it (they read polarity and categories since Task 4; the
-	# cleanse still asks `dispellable`).
-	return {"polarity": "negative", "categories": ["magical"], "dispellable": true,
-		"while_active": held}
+	# selectors pick it (they all read polarity and categories).
+	return {"polarity": "negative", "categories": ["magical"], "while_active": held}
 
 
 func _check_status_hold_applies_and_releases() -> void:
@@ -2338,6 +2340,66 @@ func _check_status_tags_select_same() -> void:
 			var lost: Array = a.filter(func(n): return not n in b)
 			var gained: Array = b.filter(func(n): return not n in a)
 			_fail("tag %s: lost %s, gained %s" % [tag, lost, gained])
+	_done()
+
+
+# ── Stage 3a, Task 7: dispel reads categories ────────────────────────────────
+
+## A dispel takes what is `magical`; a cleanse takes the negative ones. Both
+## read `categories` and nothing else, so a status that still carries the old
+## `dispellable` key but is not `magical` is left alone, and one that is
+## `magical` is taken whether or not it has the key. `breaks_on_damage` is what
+## the old `dispel_methods: ["taking_damage"]` meant, and `cleansable` what
+## `dispel_methods: ["cleanse"]` meant.
+func _check_dispel_selects_by_category() -> void:
+	var defs: Dictionary = CombatManager.get_all_status_definitions()
+	var in_cat: String = _with_test_status({"polarity": "negative", "categories": ["magical"]})
+	var key_only: String = _with_test_status({"polarity": "negative", "categories": [],
+		"dispellable": true})
+	var u := _make_unit(Vector2i(5, 5))
+	u.status_effects.append({"status": key_only, "duration": 3})
+	u.status_effects.append({"status": in_cat, "duration": 3})
+	var picked: Array = StatusOps.select(u, {"tag": "magical"}, defs)
+	if picked.size() != 1 or picked[0].get("status", "") != in_cat:
+		_fail("a magical dispel should take only the `magical` status")
+	CombatManager._cleanse_status_effects(u, 99)
+	if u.has_status(in_cat):
+		_fail("cleanse did not take a negative status whose categories include magical")
+	if not u.has_status(key_only):
+		_fail("cleanse took a status that only carries the retired dispellable key")
+
+	# What dispel_methods used to say, now as categories on the data.
+	var cleansable: int = 0
+	for name in defs:
+		var cats: Array = defs[name].get("categories", [])
+		if "cleansable" in cats:
+			cleansable += 1
+			if not "magical" in cats:
+				_fail("%s is cleansable but not magical" % name)
+	if cleansable != 80:
+		_fail("expected 80 cleansable statuses (the old cleanse method), found %d" % cleansable)
+	if not "breaks_on_damage" in defs.get("Pacified", {}).get("categories", []):
+		_fail("Pacified should carry breaks_on_damage")
+	# Taking damage still breaks it.
+	var v := _make_unit(Vector2i(6, 5))
+	v.status_effects.append({"status": "Pacified", "duration": 3})
+	CombatManager.apply_damage(v, 1, "slashing")
+	if v.has_status("Pacified"):
+		_fail("damage did not break Pacified")
+	_done()
+
+
+## The two retired keys are gone from every status.
+func _check_no_dispel_keys() -> void:
+	var defs: Dictionary = CombatManager.get_all_status_definitions()
+	for name in defs:
+		if name.begins_with("__test_"):
+			continue
+		for key in ["dispellable", "dispel_methods"]:
+			if defs[name].has(key):
+				_fail("%s still carries %s" % [name, key])
+	if "dispellable" in EffectVocab.STATUS_FIELDS or "dispel_methods" in EffectVocab.STATUS_FIELDS:
+		_fail("EffectVocab.STATUS_FIELDS still lists a dispel key")
 	_done()
 
 

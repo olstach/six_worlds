@@ -182,15 +182,16 @@ static func status(status_name: String, entry: Dictionary = {}, def: Dictionary 
 	if not own_save.is_empty():
 		var when: String = " at end of turn" if str(own_save.get("when", "")) == "turn_start" else ""
 		lines.append("Save: %s%s" % [str(own_save.get("stat", "")).capitalize(), when])
-	if def.has("dispellable") and not bool(def.get("dispellable", true)):
+	# Dispel rules come from `categories`: `magical` is what a dispel takes,
+	# `cleansable` what a cleanse lifts.
+	var cats: Array = def.get("categories", [])
+	if not "magical" in cats:
 		lines.append("Cannot be dispelled")
 	else:
-		var methods: Array = def.get("dispel_methods", [])
-		if not methods.is_empty():
-			var clean: Array[String] = []
-			for m in methods:
-				clean.append(str(m).replace("_", " "))
-			lines.append("Cured by: " + ", ".join(clean))
+		var methods: Array[String] = ["dispel"]
+		if "cleansable" in cats:
+			methods.append("cleanse")
+		lines.append("Cured by: " + ", ".join(methods))
 
 	return "\n".join(lines)
 

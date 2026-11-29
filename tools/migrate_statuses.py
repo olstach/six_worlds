@@ -317,7 +317,27 @@ STAT_ORDER = ["initiative", "movement", "accuracy", "dodge",
 # Keys this task removes once converted.
 REMOVED_KEYS = ["type", "category", "duration_type", "default_duration",
                 "stackable", "grants_resistance", "grants_vulnerability",
-                "bonus_amount", "penalty_amount"]
+                "bonus_amount", "penalty_amount",
+                # Stage 3a Task 7: dispel reads categories (see _dispel_categories).
+                "dispellable", "dispel_methods"]
+
+def _dispel_categories(s, cats):
+    """Stage 3a Task 7. `dispel_methods` said how a status could be removed.
+    Only two of its words were ever read by code: `cleanse` (now the category
+    `cleansable`) and `taking_damage` (now `breaks_on_damage`). `dispel` is
+    `magical`, which `dispellable` already meant. The other words (clarity,
+    freedom, herbal_remedy ...) named spells, which select the status by name,
+    so they were never read and are dropped. Idempotent: it only adds."""
+    cats = list(cats)
+    methods = s.get("dispel_methods", [])
+    if "cleanse" in methods and "cleansable" not in cats:
+        cats.append("cleansable")
+    if "taking_damage" in methods and "breaks_on_damage" not in cats:
+        cats.append("breaks_on_damage")
+    if s.get("dispellable") is True and "magical" not in cats:
+        cats.append("magical")
+    return cats
+
 
 # The new keys, written right after name/icon in this order.
 NEW_KEY_ORDER = ["name", "icon", "polarity", "categories", "scope",
@@ -667,6 +687,8 @@ def migrate_one(s, world, old_words=()):
         new["polarity"] = {"buff": "positive", "debuff": "negative"}[s["type"]]
     if "category" in s:
         new["categories"] = _categories(s)
+    if "dispellable" in s or "dispel_methods" in s:
+        new["categories"] = _dispel_categories(s, new.get("categories", s.get("categories", [])))
     if "scope" not in s:
         new["scope"] = "world" if s.get("name") in world else "combat"
     if "duration_type" in s:

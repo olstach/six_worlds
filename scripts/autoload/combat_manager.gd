@@ -3055,13 +3055,13 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 		if PerkSystem.has_perk(char_data, "hit_back_harder"):
 			unit.hit_back_ready = true
 
-	# Taking damage breaks Pacified (dispel_methods includes "taking_damage")
+	# Taking damage breaks Pacified (category `breaks_on_damage`)
 	if damage > 0 and "status_effects" in unit:
 		var to_remove: Array[int] = []
 		for i in range(unit.status_effects.size()):
 			var sname = unit.status_effects[i].get("status", "")
 			var sdef = _status_effects.get(sname, {})
-			if "taking_damage" in sdef.get("dispel_methods", []):
+			if "breaks_on_damage" in sdef.get("categories", []):
 				to_remove.append(i)
 		to_remove.reverse()
 		var broken: Array = []
@@ -6051,8 +6051,8 @@ func _remove_status_by_name(unit: Node, status_name: String, reason: String = "r
 	return false
 
 
-## Remove negative status effects using the dispellable flag from status definitions.
-## Only removes debuffs that are marked dispellable. Returns the count removed.
+## Remove negative status effects, reading `polarity` and the `magical` category.
+## Only removes debuffs that are magical. Returns the count removed.
 ## Remove every status on `unit` that `selector` picks. Returns how many went.
 ## `reason` is passed to _end_status: a remove op is a cleanse (which clears
 ## the damage a cleansed status caused); convert spends them ("consumed").
@@ -6205,8 +6205,8 @@ func _cleanse_status_effects(unit: Node, count: int) -> int:
 			break
 		var status_name = unit.status_effects[i].get("status", "")
 		var def = _status_effects.get(status_name, {})
-		# Only cleanse debuffs that are marked as dispellable
-		if def.get("polarity", "") == "negative" and def.get("dispellable", false):
+		# Only cleanse debuffs in the `magical` category (what a dispel takes)
+		if def.get("polarity", "") == "negative" and "magical" in def.get("categories", []):
 			to_remove.append(i)
 			removed += 1
 

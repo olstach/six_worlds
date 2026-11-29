@@ -80,6 +80,11 @@ class EffectVocabTests(unittest.TestCase):
         for label, d in cases.items():
             self.assertNotEqual(check_status(d, "t"), [], label)
 
+    def test_dispel_categories(self):
+        # Stage 3a Task 7: how a status leaves is a category, not a key.
+        d = dict(STATUS_MINIMAL, categories=["magical", "cleansable", "breaks_on_damage"])
+        self.assertEqual(check_status(d, "t"), [])
+
     def test_status_accepts_elemental_and_immune_flag(self):
         d = dict(STATUS_MINIMAL, categories=["elemental.fire"], flags=["immune:poison"])
         self.assertEqual(check_status(d, "t"), [])
@@ -128,7 +133,8 @@ class EffectVocabTests(unittest.TestCase):
     def test_retired_legacy_status_keys_rejected(self):
         for key in ["type", "category", "duration_type", "default_duration",
                     "stackable", "grants_resistance", "grants_vulnerability",
-                    "bonus_amount", "penalty_amount"]:
+                    "bonus_amount", "penalty_amount",
+                    "dispellable", "dispel_methods"]:
             d = dict(STATUS_MINIMAL, **{key: 1})
             self.assertNotEqual(check_status(d, "t"), [], key)
 

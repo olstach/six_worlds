@@ -3318,7 +3318,7 @@ func _do_berserk_turn(unit: CombatUnit) -> void:
 
 
 ## Pacified: won't attack. Can only stand idle. Damage breaks the effect
-## (handled in status processing via dispel_methods: taking_damage).
+## (handled in status processing via the breaks_on_damage category).
 func _do_pacified_turn(unit: CombatUnit) -> void:
 	_log_message("%s stands peacefully, unwilling to fight." % unit.unit_name)
 	CombatManager.end_turn()

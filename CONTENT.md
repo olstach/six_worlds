@@ -7137,7 +7137,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Bleeding** `Bleeding` — negative · turns 3 · 3 physical damage (or the spell's value) at the start of each turn
   - desc: (empty)
 
-## Negative `negative`
+## Cleansable `cleansable`
 
 - **Soaked** `Soaked` — negative · turns 1 · lightning resistance −25%
   - desc: (empty)
@@ -7177,14 +7177,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Ranged_Damage_Debuff_50** `Ranged_Damage_Debuff_50` — negative · spellpower · −10 damage
   - desc: (empty)
-- **Slippery_Terrain** `Slippery_Terrain` — negative · spellpower · may fall prone when moving
-  - desc: (empty)
 - **Soul_Burning** `Soul_Burning` — negative · spellpower · 20 black damage (or the spell's value) at the start of each turn
   - desc: (empty)
 - **Water_Vulnerable** `Water_Vulnerable` — negative · spellpower · ice resistance −50%
   - desc: (empty)
-- **Force_Miss** `Force_Miss` — negative · turns 1 · its next attack misses
-  - desc: The next attack made by this unit automatically misses.
 - **Demoralized** `Demoralized` — negative · turns 3 · −10 accuracy · −10 armor · counts as demoralized
   - desc: Spirit broken — -10 accuracy and -10 armor.
 - **Mindmucked** `Mindmucked` — negative · spellpower · −8 initiative · −13 spellpower
@@ -7201,8 +7197,20 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Marked target takes 25% more damage and is more vulnerable to critical hits.
 - **Weakened** `Weakened` — negative · turns 2 · −10 accuracy · −5 damage
   - desc: (empty)
+- **Inner_Flame** `Inner_Flame` — positive · spellpower · fire resistance +25% · ice resistance +25% · when struck in melee: Burning (3 turns) on the attacker, unless already Burning
+  - desc: Inner heat. Fire and water both find less purchase, and whoever strikes you in close catches light.
 - **Disoriented** `Disoriented` — negative · turns 1 · −3 initiative · −5 accuracy · −5 dodge · −5 damage · −5 armor · −5 spellpower
   - desc: Ears ringing, footing uncertain. Everything is a little harder for a moment.
+- **Lava_Walking** `Lava_Walking` — positive · spellpower
+  - desc: The ground runs molten and does not care. Fire has no mobility magic of its own; this is the whole of it.
+- **Marshtread** `Marshtread` — positive · spellpower
+  - desc: Ground that gives way holds you up. Bog and deep snow are the same problem.
+- **Camels_Blessing** `Camels_Blessing` — positive · spellpower
+  - desc: Loose burning ground carries you as a road would.
+- **Following_Wind** `Following_Wind` — positive · spellpower
+  - desc: The air moves with the party rather than against it. Ground goes by faster.
+- **Rahulas_Cloak** `Rahulas_Cloak` — positive · spellpower
+  - desc: Nothing on the road notices the party pass. Rāhu swallows the sun and is not observed doing it.
 
 ## Positive `positive`
 
@@ -7350,18 +7358,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Reflect** `Reflect` — positive · turns 3 · when attacked (60% chance): it is turned back on whoever sent it
   - desc: (empty)
-- **Inner_Flame** `Inner_Flame` — positive · spellpower · fire resistance +25% · ice resistance +25% · when struck in melee: Burning (3 turns) on the attacker, unless already Burning
-  - desc: Inner heat. Fire and water both find less purchase, and whoever strikes you in close catches light.
-- **Lava_Walking** `Lava_Walking` — positive · spellpower
-  - desc: The ground runs molten and does not care. Fire has no mobility magic of its own; this is the whole of it.
-- **Marshtread** `Marshtread` — positive · spellpower
-  - desc: Ground that gives way holds you up. Bog and deep snow are the same problem.
-- **Camels_Blessing** `Camels_Blessing` — positive · spellpower
-  - desc: Loose burning ground carries you as a road would.
-- **Following_Wind** `Following_Wind` — positive · spellpower
-  - desc: The air moves with the party rather than against it. Ground goes by faster.
-- **Rahulas_Cloak** `Rahulas_Cloak` — positive · spellpower
-  - desc: Nothing on the road notices the party pass. Rāhu swallows the sun and is not observed doing it.
 
 ## Stealth `stealth`
 
@@ -7434,6 +7430,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Diseased** `Diseased` — negative · spellpower · 10 poison damage (or the spell's value) at the start of each turn · spreads 30% a turn
   - desc: (empty)
+
+## Negative `negative`
+
+- **Slippery_Terrain** `Slippery_Terrain` — negative · spellpower · may fall prone when moving
+  - desc: (empty)
+- **Force_Miss** `Force_Miss` — negative · turns 1 · its next attack misses
+  - desc: The next attack made by this unit automatically misses.
 
 ## Stance `stance`
 

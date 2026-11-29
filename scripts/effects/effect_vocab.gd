@@ -304,6 +304,9 @@ const POLARITIES: Array[String] = ["positive", "negative", "neutral"]
 const STATUS_CATEGORIES: Array[String] = [
 	"magical", "physical", "mental", "disease", "poison", "curse", "blessing",
 	"control", "stance", "transformation", "stealth", "shield", "aura", "wound", "quest",
+	# How a status leaves: `cleansable` is one a cleanse lifts, `breaks_on_damage`
+	# ends when its carrier takes damage (Pacified).
+	"cleansable", "breaks_on_damage",
 ]
 const ELEMENTAL_CATEGORY_PREFIX: String = "elemental."
 const ELEMENTS: Array[String] = ["space", "air", "fire", "water", "earth"]
@@ -431,13 +434,13 @@ const LIMIT_PER: Array[String] = ["turn"]
 const PERIODIC_WHEN: Array[String] = ["turn_start", "turn_end"]
 
 ## Top-level fields of a status definition, in the new shape.
-## `dispellable` and `dispel_methods` are still how dispels choose; stage 3
-## moves dispel onto `categories` and retires them.
+## A dispel takes `magical` statuses, a cleanse the negative ones, and the old
+## `dispel_methods` words live on as the categories `cleansable` and
+## `breaks_on_damage`.
 const STATUS_FIELDS: Array[String] = [
 	"name", "icon", "polarity", "categories", "scope", "duration", "stacking",
 	"flags", "while_active", "periodic", "triggers", "save", "aura", "spread",
 	"cleared_by", "upkeep", "link", "description", "notes",
-	"dispellable", "dispel_methods",
 ]
 
 ## Old fields a few statuses still carry, outside stage 2b's scope: each is
