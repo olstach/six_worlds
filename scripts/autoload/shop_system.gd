@@ -351,7 +351,8 @@ func _get_charm_discount() -> float:
 
 	if CharacterSystem:
 		for character in CharacterSystem.get_party():
-			var charm = character.get("attributes", {}).get("charm", CHARM_BASELINE)
+			# Effective Charm: a boost or a drain counts here as everywhere.
+			var charm = CharacterSystem.get_effective_attribute(character, "charm")
 			if charm > best_charm:
 				best_charm = charm
 

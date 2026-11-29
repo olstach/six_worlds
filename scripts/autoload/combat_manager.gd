@@ -8596,7 +8596,7 @@ func _run_stealth_detection(unit: Node) -> bool:
 		if "facing" in enemy:
 			match _get_facing_zone(unit.grid_position, enemy):
 				"front":
-					facing_roll_mod = enemy.attributes.get("awareness", 8) / 2 if "attributes" in enemy else 4
+					facing_roll_mod = unit_attribute(enemy, "awareness") / 2
 				"rear":
 					facing_dc_mod = 6
 
@@ -8609,9 +8609,10 @@ func _run_stealth_detection(unit: Node) -> bool:
 		if StatusRules.has_flag(unit, "stealth_bonus"):
 			dc += 6
 
-		var awareness: int = 8
-		if "attributes" in enemy:
-			awareness = enemy.attributes.get("awareness", 8)
+		# The watcher's effective Awareness, boosts and drains included. (A
+		# combat unit has no `attributes` property, so this used to be 8 for
+		# everyone.)
+		var awareness: int = unit_attribute(enemy, "awareness")
 		var roll: int = randi_range(1, 20) + awareness + facing_roll_mod
 
 		if roll >= dc:

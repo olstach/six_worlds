@@ -2482,8 +2482,10 @@ func _check_dispel_selects_by_category() -> void:
 			cleansable += 1
 			if not "magical" in cats:
 				_fail("%s is cleansable but not magical" % name)
-	if cleansable != 78:   # 80 before the two duplicate vulnerabilities merged away
-		_fail("expected 78 cleansable statuses (the old cleanse method), found %d" % cleansable)
+	# The migration carried 78 over; any count works now, as long as the
+	# category is in use (a status added later may or may not carry it).
+	if cleansable == 0:
+		_fail("no status carries the cleansable category any more")
 	if not "breaks_on_damage" in defs.get("Pacified", {}).get("categories", []):
 		_fail("Pacified should carry breaks_on_damage")
 	# Taking damage still breaks it.

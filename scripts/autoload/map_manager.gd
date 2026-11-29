@@ -2081,10 +2081,12 @@ func _check_discovery(pos: Vector2i) -> void:
 func _get_best_party_discovery_bonus() -> float:
 	var best = 0.0
 	for character in CharacterSystem.get_party():
-		var skills = character.get("skills", {})
-		var attrs = character.get("attributes", {})
-		var bonus = skills.get("learning", 0) * 0.02 + skills.get("guile", 0) * 0.015
-		bonus += max(0, (attrs.get("awareness", 10) - 10)) * 0.005
+		# Effective values: boosts, drains and gear count here as everywhere.
+		var learning: int = maxi(0, CharacterSystem.get_effective_skill_level(character, "learning"))
+		var guile: int = maxi(0, CharacterSystem.get_effective_skill_level(character, "guile"))
+		var awareness: int = CharacterSystem.get_effective_attribute(character, "awareness")
+		var bonus = learning * 0.02 + guile * 0.015
+		bonus += max(0, awareness - 10) * 0.005
 		best = max(best, bonus)
 	return best
 

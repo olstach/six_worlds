@@ -215,7 +215,9 @@ static func _override(effect: Dictionary, magnitude: float) -> void:
 		else:
 			effect["amount"] = absf(magnitude)
 	elif op in ["heal", "damage"] and (amount is int or amount is float):
-		effect["amount"] = magnitude
+		# A heal or damage amount has no sign to flip: a negative override
+		# would heal by hurting (or hurt by healing), so it counts as zero.
+		effect["amount"] = maxf(magnitude, 0.0)
 
 
 ## The auras a definition declares. `aura` may name one or list several.

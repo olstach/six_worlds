@@ -794,7 +794,7 @@
 	],
 	"implosion": [
 		"target: one enemy",
-		"600% of the caster's Spellpower crushing damage (plus spellpower)"
+		"500% of the caster's Spellpower crushing damage (plus spellpower)"
 	],
 	"infect": [
 		"target: one enemy",
@@ -915,7 +915,7 @@
 	"mana_drain": [
 		"target: one enemy",
 		"takes 60% of the target's mana",
-		"takes 50% of the caster's Spellpower mana from the target"
+		"takes mana from the target equal to 50% of the caster's Spellpower"
 	],
 	"mana_flare": [
 		"target: one enemy",

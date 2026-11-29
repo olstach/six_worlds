@@ -605,12 +605,25 @@ static func _modify_sentence(effect: Dictionary, entry: Dictionary, note: String
 	if ns == "resource":
 		var pool: String = {"hp": "HP", "mana": "mana", "stamina": "stamina",
 			"temp_hp": "temporary HP"}.get(name, name)
+		# A number borrowed from a unit ("50% of the caster's Spellpower")
+		# reads better after the pool: "takes mana from the target equal to
+		# 50% of the caster's Spellpower", not "takes 50% of ... mana".
+		var from_unit: String = ""
+		if typeof(amount_raw) == TYPE_DICTIONARY:
+			from_unit = str(amount_raw.get("from", "")).get_slice(".", 0)
+		var borrowed: bool = from_unit == "caster" or from_unit == "target"
 		match mode:
 			"restore":
+				if borrowed:
+					return "restores %s equal to %s%s" % [pool, shown, note]
 				return "restores %s %s%s" % [shown, pool, note]
 			"drain":
+				if borrowed:
+					return "drains %s equal to %s%s" % [pool, shown, note]
 				return "drains %s %s%s" % [shown, pool, note]
 			"absorb":
+				if borrowed:
+					return "takes %s from the target equal to %s%s" % [pool, shown, note]
 				return "takes %s %s from the target%s" % [shown, pool, note]
 	var plus_minus: String = MINUS if mode == "drain" else "+"
 	var signed_text: String = plus_minus + shown

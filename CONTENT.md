@@ -5923,7 +5923,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Yaksha Lord** `yaksha_lord` — Earth + Summoning · L9 · 225 mana · target: a chosen tile · summons a Yaksha Lord
   - desc: Summon a powerful yaksha lord
   - theme: stone
-- **Implosion** `implosion` — Earth + Sorcery · L9 · 225 mana · target: one enemy · 600% of the caster's Spellpower crushing damage (plus spellpower)
+- **Implosion** `implosion` — Earth + Sorcery · L9 · 225 mana · target: one enemy · 500% of the caster's Spellpower crushing damage (plus spellpower)
   - desc: Massive single-target damage, scales heavily with spellpower
   - theme: stone
 - **Meteor Shower** `meteor_shower` — Earth + Fire + Sorcery · L9 · 225 mana · target: enemies in the area · area: Circle (radius 5) · 150 burning debris damage (plus spellpower)
@@ -6845,7 +6845,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Psychic Tremor** `psychic_tremor` — Space + Sorcery · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4) · 80 space damage (plus spellpower)
   - desc: Major space damage in large AoE
   - theme: space
-- **Mana Drain** `mana_drain` — Space + Sorcery · L7 · 135 mana · target: one enemy · takes 60% of the target's mana · takes 50% of the caster's Spellpower mana from the target
+- **Mana Drain** `mana_drain` — Space + Sorcery · L7 · 135 mana · target: one enemy · takes 60% of the target's mana · takes mana from the target equal to 50% of the caster's Spellpower
   - desc: Draw the mana out of another caster and keep it. Takes most of what they are holding, so a full reservoir is worth more than a spent one.
   - theme: space
 - **Planar Shift** `planar_shift` — Space + Sorcery · L7 · 135 mana · target: your whole party

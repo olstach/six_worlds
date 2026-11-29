@@ -175,12 +175,16 @@ def _modify(e: dict) -> str:
     num = isinstance(amt, (int, float))
     if ns == "resource":
         pool = {"hp": "HP", "temp_hp": "temporary HP"}.get(name, name)
+        # Borrowed from a unit: the pool first, "takes mana from the target
+        # equal to 50% of the caster's Spellpower" (as tooltip_text.gd says it).
+        borrowed = isinstance(amt, dict) and str(amt.get("from", "")).startswith(("caster.", "target."))
         if mode == "restore":
-            return f"restores {shown} {pool}{note}"
+            return f"restores {pool} equal to {shown}{note}" if borrowed else f"restores {shown} {pool}{note}"
         if mode == "drain":
-            return f"drains {shown} {pool}{note}"
+            return f"drains {pool} equal to {shown}{note}" if borrowed else f"drains {shown} {pool}{note}"
         if mode == "absorb":
-            return f"takes {shown} {pool} from the target{note}"
+            return (f"takes {pool} from the target equal to {shown}{note}" if borrowed
+                    else f"takes {shown} {pool} from the target{note}")
     if num and abs(float(amt) - round(float(amt))) < 1e-9:
         n = int(round(float(amt))) * (-1 if mode == "drain" else 1)
         signed = ("+" if n >= 0 else MINUS) + str(abs(n))

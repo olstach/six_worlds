@@ -779,6 +779,9 @@ func _open_purse_shop(object_id: String, shop_type: String) -> void:
 func _check_a_shop_pays_only_what_it_has() -> void:
 	GameState.shop_purses.clear()
 	_open_purse_shop("obj_poor", "teahouse")
+	# Seeded, so the weapon (and its price) is the same every run: an
+	# unseeded roll could make something worth less than the till holds.
+	seed(4242)
 	var item_id: String = ItemSystem.generate_weapon("", "rare", "", "", "animal")
 	if item_id == "":
 		_fail("could not generate an item to sell")
@@ -787,6 +790,8 @@ func _check_a_shop_pays_only_what_it_has() -> void:
 	ItemSystem.add_to_inventory(item_id)
 	GameState.shop_purses["obj_poor"] = {"gold": 10, "day": GameState.current_day}
 	var asking: int = ShopSystem.get_sell_price(item_id)
+	if asking <= 10:
+		_fail("the test weapon sells for %d, not more than the till's 10" % asking)
 	var before: int = GameState.gold
 	var r: Dictionary = ShopSystem.sell_item(item_id)
 	if int(r.get("price", 0)) != 10:

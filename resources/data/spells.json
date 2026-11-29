@@ -1386,7 +1386,7 @@
           "op": "damage",
           "amount": {
             "from": "caster.stat.spellpower",
-            "pct": 600
+            "pct": 500
           },
           "type": "crushing"
         }
@@ -2998,9 +2998,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "dispellable": true
-      },
       "description": "Trap in place for turns, sustained physical damage, dispellable",
       "notes": "Unbuilt: damage_per_turn was set, and nothing read it; any damage over time is the applied status's own periodic tick."
     },

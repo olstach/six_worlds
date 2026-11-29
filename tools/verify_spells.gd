@@ -1974,6 +1974,10 @@ const SPELL_CHANGED_NUMBERS: Dictionary = {
 	"up_to_eleven@fail|strong": {"log": UTL_FAIL},
 	"up_to_eleven@pass|normal": {"log": UTL_PASS},
 	"up_to_eleven@pass|strong": {"log": UTL_PASS},
+	# 3b: Implosion's old data said "spellpower x 6"; the pipeline adds the
+	# spellpower bonus on top, so 600% made it 7x. 500% + the bonus is 6x.
+	"implosion|normal": {"units.enemy.hp_delta": -804},
+	"implosion|strong": {"units.enemy.hp_delta": -8830},
 }
 
 

@@ -911,10 +911,10 @@ func _tick_supply_step() -> void:
 	var best_alchemy   := 0
 
 	for char in party:
-		var skills: Dictionary = char.get("skills", {})
-		best_logistics = maxi(best_logistics, int(skills.get("logistics", 0)))
-		best_smithing  = maxi(best_smithing,  int(skills.get("smithing",  0)))
-		best_alchemy   = maxi(best_alchemy,   int(skills.get("alchemy",   0)))
+		# Effective levels, so a boost or a drain counts here as everywhere.
+		best_logistics = maxi(best_logistics, CharacterSystem.get_effective_skill_level(char, "logistics"))
+		best_smithing  = maxi(best_smithing,  CharacterSystem.get_effective_skill_level(char, "smithing"))
+		best_alchemy   = maxi(best_alchemy,   CharacterSystem.get_effective_skill_level(char, "alchemy"))
 
 	# --- Scrap: Smithing passive repair ---
 	GameState.process_scrap_step(best_smithing, best_logistics)
