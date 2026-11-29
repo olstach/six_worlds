@@ -1482,42 +1482,15 @@ func _create_spell_card(spell_id: String, spell_data: Dictionary) -> PanelContai
 		)
 		top_row.add_child(cast_btn)
 
-	# Stats row: damage, heal, statuses, range
-	var stats_parts: Array[String] = []
-
-	var damage: int = SpellInfo.damage_of(spell_data)
-	if damage > 0:
-		var dmg_type: String = SpellInfo.damage_type_of(spell_data)
-		stats_parts.append(str(damage) + " " + dmg_type + " dmg")
-
-	var heal = SpellInfo.heal_of(spell_data)
-	if heal != null and heal is float and heal > 0:
-		stats_parts.append("Heal " + str(int(heal)))
-
-	var statuses: Array[String] = SpellInfo.statuses_applied(spell_data)
-	if not statuses.is_empty():
-		var status_names: Array[String] = []
-		for s in statuses:
-			status_names.append(str(s))
-		stats_parts.append("-> " + ", ".join(status_names))
-
-	var target = spell_data.get("target", {})
-	var range_str = target.get("range", "ranged")
-	stats_parts.append(range_str.capitalize())
-
-	var duration = spell_data.get("duration")
-	if duration != null:
-		if duration is String:
-			stats_parts.append("Dur: " + duration)
-		elif duration is float and duration > 0:
-			stats_parts.append("Dur: " + str(int(duration)) + "t")
-
-	if not stats_parts.is_empty():
-		var stats_label = Label.new()
-		stats_label.text = "  |  ".join(stats_parts)
-		stats_label.add_theme_font_size_override("font_size", 12)
-		stats_label.add_theme_color_override("font_color", Color(0.7, 0.65, 0.6))
-		vbox.add_child(stats_label)
+	# What the spell does, worded from its effects (the same words as its
+	# hover tooltip, TooltipText.spell).
+	var stats_label = Label.new()
+	stats_label.text = "\n".join(TooltipText.spell_body(spell_data))
+	stats_label.add_theme_font_size_override("font_size", 12)
+	stats_label.add_theme_color_override("font_color", Color(0.7, 0.65, 0.6))
+	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	vbox.add_child(stats_label)
+	card.tooltip_text = TooltipText.spell(spell_data)
 
 	# Description
 	var desc = spell_data.get("description", "")

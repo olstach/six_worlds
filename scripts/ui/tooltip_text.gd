@@ -438,6 +438,9 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 		var per: String = str(scale.get("per", ""))
 		if per == "turn_active":
 			text += ", %s more for each turn it has lasted" % _num(float(scale.get("amount", 0)))
+		elif per.begins_with("status_stack:"):
+			text += ", %s more for each %s stack on the target" % [
+				_num(float(scale.get("amount", 0))), per.trim_prefix("status_stack:").replace("_", " ")]
 		elif per != "":
 			text += ", more with %s" % per.replace("_", " ")
 	# A chance on a non-status effect; a status words its own (see below).
@@ -463,6 +466,12 @@ static func _status_sentence(effect: Dictionary, who: String) -> String:
 		turns_text = "%d turn%s" % [int(duration), "" if int(duration) == 1 else "s"]
 	elif str(duration) == "combat":
 		turns_text = "the whole fight"
+	elif str(duration) == "until_save":
+		turns_text = "until it saves"
+	elif str(duration) == "permanent":
+		turns_text = "permanently"
+	elif str(duration) == "until_destroyed":
+		turns_text = "until destroyed"
 	else:
 		turns_text = "the spell's duration"
 	var text: String = "%s (%s)" % [give, turns_text]
@@ -1166,3 +1175,270 @@ static func _spells_of_both(school_a: String, school_b: String) -> Array[String]
 	for f in found:
 		names.append(f[2])
 	return names
+
+
+# ── Spells ──────────────────────────────────────────────────────────────────
+# A spell is a list of effects (spec 4.3), so what it does is worded by the same
+# describe_effects machinery a status uses, plus a few spell-only things: who
+# it aims at, its area, its saving throw, and the spellpower a cast adds.
+# tools/content/sections/_effects_words.py is the Python port that words the
+# CONTENT.md context line; tools/fixtures/spell_wording.json is this side of
+# exactly that list (see verify_tooltips). Change a wording here, then there.
+
+## Who a spell aims at, by `target.type` then `target.eligible` (the "" key is
+## the answer when `eligible` is absent or not listed).
+const SPELL_TARGET_WORDS: Dictionary = {
+	"single": {"enemy": "one enemy", "ally": "one ally", "self": "yourself",
+		"ally_or_self": "one ally or yourself", "corpse": "a fallen ally",
+		"all": "any one unit", "any": "any one unit", "": "one unit"},
+	"aoe": {"enemy": "enemies in the area", "ally": "allies in the area",
+		"all": "everyone in the area", "undead_enemy": "undead enemies in the area",
+		"": "everyone in the area"},
+	"ground": {"": "a chosen tile"},
+	"self": {"": "yourself"},
+	"party": {"": "your whole party"},
+	"global": {"enemy": "all enemies", "living_enemy": "all living enemies",
+		"dead_ally": "all fallen allies", "others": "every other unit",
+		"all": "every unit", "": "everyone"},
+	"battlefield": {"others": "every other unit on the battlefield",
+		"": "the whole battlefield"},
+	"corpse": {"": "a fallen ally"},
+	"multi_target": {"enemy": "several enemies", "": "several units"},
+	"two_allies": {"": "two allies"},
+	"special": {"": "special (see the description)"},
+}
+
+## What a `status` selector's tag reads as ("all_negative" -> "negative effects").
+const SELECT_TAG_WORDS: Dictionary = {
+	"all_negative": "negative effects", "negative": "negative effects",
+	"mental_negative": "mental negative effects", "magical": "magical effects",
+	"positive": "positive effects",
+}
+
+
+## The whole tooltip of a spell: name, level, cost, then what it does
+## (spell_body), then its written description. `caster` is the casting unit
+## (a Node) when there is one: spell damage and healing then show the
+## spellpower that unit would add; without one they say "(plus spellpower)".
+## `header: false` leaves out the name and level lines for a screen that
+## already shows them (the shop), but keeps the cost.
+static func spell(spell: Dictionary, caster = null, header: bool = true) -> String:
+	var lines: Array[String] = []
+	if header:
+		lines.append(str(spell.get("name", "Unknown Spell")))
+		lines.append("Level %d, %s" % [int(spell.get("level", 1)), CombatManager.get_spell_tier_display(spell)])
+		var reqs: String = CombatManager.get_spell_skill_reqs(spell)
+		if reqs != "":
+			lines.append(reqs)
+	lines.append("Cost: %d mana" % SpellInfo.mana_cost(spell))
+	for line in spell_body(spell, caster):
+		lines.append(line)
+	var desc: String = str(spell.get("description", ""))
+	if desc != "":
+		lines.append("")
+		lines.append(desc)
+	return "\n".join(lines)
+
+
+## What a spell does, one line each: who it aims at, its area, the effects
+## that always land, then the save and what each side of it does. Every line
+## starts with a capital. A spell whose `save` has no `on_save` effects (the
+## 23 whose save nothing rolls yet) gets NO save line: its effects always
+## land, and the tooltip must not say otherwise.
+static func spell_body(spell: Dictionary, caster = null) -> PackedStringArray:
+	var out := PackedStringArray()
+	out.append("Target: " + _spell_target_words(spell.get("target", {})))
+	var area = spell.get("area", null)
+	if typeof(area) == TYPE_DICTIONARY and not area.is_empty():
+		out.append("Area: " + AoEResolver.describe(area))
+	var fail_parts: Array[String] = []
+	var pass_parts: Array[String] = []
+	for effect in SpellInfo.effects_of(spell):
+		if typeof(effect) != TYPE_DICTIONARY:
+			continue
+		var text: String = _spell_effect_text(effect, spell, caster)
+		if text == "":
+			continue
+		match str(effect.get("on_save", "")):
+			"fail":
+				fail_parts.append(text)
+			"pass":
+				pass_parts.append(text)
+			_:
+				out.append(_ucfirst(text))
+	if not fail_parts.is_empty() or not pass_parts.is_empty():
+		var save: Dictionary = spell.get("save", {})
+		var line: String = "Save (%s, %s): " % [str(save.get("stat", "?")).capitalize(),
+			str(save.get("tier", "normal"))]
+		var branches: Array[String] = []
+		if not fail_parts.is_empty():
+			branches.append("on a fail " + ", ".join(fail_parts))
+		if not pass_parts.is_empty():
+			branches.append("on a pass " + ", ".join(pass_parts))
+		out.append(line + "; ".join(branches))
+	return out
+
+
+static func _ucfirst(text: String) -> String:
+	return text.substr(0, 1).to_upper() + text.substr(1)
+
+
+## "one enemy", "enemies in the area", "a chosen tile within 4 tiles".
+static func _spell_target_words(target) -> String:
+	if typeof(target) != TYPE_DICTIONARY:
+		return "?"
+	var type: String = str(target.get("type", ""))
+	var eligible: String = str(target.get("eligible", ""))
+	var by_type: Dictionary = SPELL_TARGET_WORDS.get(type, {})
+	var text: String
+	if by_type.is_empty():
+		text = type.replace("_", " ")
+	else:
+		text = str(by_type.get(eligible, by_type.get("", type.replace("_", " "))))
+	var reach = target.get("range", null)
+	if typeof(reach) in [TYPE_INT, TYPE_FLOAT]:
+		text += " within %d tile%s" % [int(reach), "" if int(reach) == 1 else "s"]
+	elif reach != null and str(reach) == "melee":
+		text += " in melee reach"
+	return text
+
+
+## One spell effect as a lower-case phrase, saves aside (spell_body groups
+## those). Falls back to the shared effect sentence for everything a status
+## words too.
+static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) -> String:
+	var op: String = str(effect.get("op", ""))
+	var text: String = ""
+	match op:
+		"damage":
+			text = _effect_sentence(effect, {}, "", "")
+			var amount = effect.get("amount", 0)
+			if not bool(effect.get("plain", false)) and typeof(amount) in [TYPE_INT, TYPE_FLOAT]:
+				if caster is Node:
+					text += " (plus %d spellpower)" % CombatManager._calculate_spell_bonus(caster, spell)
+				else:
+					text += " (plus spellpower)"
+		"heal":
+			text = _effect_sentence(effect, {}, "", "")
+			var amount = effect.get("amount", 0)
+			if typeof(amount) in [TYPE_INT, TYPE_FLOAT]:
+				if caster is Node:
+					text += " (plus %d spellpower)" % int(CombatManager._calculate_spell_bonus(caster, spell) * 0.5)
+				else:
+					text += " (plus half of spellpower)"
+		"status":
+			var shown: Dictionary = effect.duplicate()
+			if str(effect.get("action", "")) == "apply":
+				# A status with no duration lasts as long as the spell does.
+				if not shown.has("duration"):
+					shown["duration"] = "spellpower"
+				text = _effect_sentence(shown, {}, "", "")
+			else:
+				text = _spell_status_action(effect)
+		"pick_one":
+			var members: Array[String] = []
+			for member in effect.get("of", []):
+				if typeof(member) == TYPE_DICTIONARY:
+					members.append(_spell_effect_text(member, spell, caster))
+			text = "one of " + ", ".join(members) + ", picked at random"
+		"move":
+			text = _spell_move_text(effect)
+		"summon":
+			var count: int = int(effect.get("count", 1))
+			var what: String = str(effect.get("as", "")).replace("_", " ")
+			text = ("summons a " + what) if count == 1 else "summons %s x%d" % [what, count]
+		"zone":
+			text = "lays a %s zone" % str(effect.get("zone", "")).replace("_", " ")
+			var length = effect.get("duration", null)
+			if typeof(length) in [TYPE_INT, TYPE_FLOAT]:
+				text += " for %d turn%s" % [int(length), "" if int(length) == 1 else "s"]
+			elif length != null:
+				text += " for the spell's duration"
+		"kill":
+			text = "kills it outright"
+			if str(effect.get("on_save", "")) == "fail":
+				text += " (immune: %s)" % ", ".join(PackedStringArray(effect.get("immune", ["boss"])))
+		"resurrect":
+			text = "raises %s with %d%% HP" % [
+				"every fallen ally" if str(effect.get("scope", "")) == "all_allies" else "the fallen ally",
+				int(effect.get("hp_pct", 100))]
+			if bool(effect.get("cleanse", false)):
+				text += " and cleanses them"
+		"modify":
+			var amount = effect.get("amount", 0)
+			if typeof(amount) == TYPE_DICTIONARY and amount.has("pct_of"):
+				text = "takes %d%% of the target's %s" % [int(amount.get("value", 0)),
+					str(amount["pct_of"]).get_slice(".", 1)]
+			else:
+				text = _effect_sentence(effect, {}, "", "")
+		_:
+			text = _effect_sentence(effect, {}, "", "")
+	if text == "":
+		return ""
+	for condition in effect.get("if", []):
+		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_has_status"):
+			text += " if the target has %s" % str(condition["target_has_status"]).replace("_", " ")
+	return text
+
+
+## The words for a status selector: "Bleeding, Poisoned", "all negative
+## effects", "one negative effect".
+static func _select_words(select: Dictionary) -> String:
+	var names: Array = select.get("names", [])
+	if not names.is_empty():
+		return ", ".join(PackedStringArray(names)).replace("_", " ")
+	var tag: String = str(select.get("tag", ""))
+	var what: String = str(SELECT_TAG_WORDS.get(tag, tag.replace("_", " ") + " effects"))
+	if select.has("count") and int(select["count"]) == 1:
+		return "one " + what.trim_suffix("s")
+	return "all " + what
+
+
+## A spell's status remove / steal / transfer / convert, in words.
+static func _spell_status_action(effect: Dictionary) -> String:
+	var what: String = _select_words(effect.get("select", {}))
+	match str(effect.get("action", "")):
+		"remove":
+			return "removes " + what
+		"steal":
+			return "steals " + what
+		"transfer":
+			return "moves %s from %s onto %s" % [what,
+				str(effect.get("from", "the target")).replace("_", " "),
+				str(effect.get("onto", "the target")).replace("_", " ")]
+		"convert":
+			return "converts %s into %s %s damage each (within %d tiles)" % [what,
+				_num(float(effect.get("per_status", 0))),
+				DamageType.display_name(str(effect.get("damage_type", "physical"))).to_lower(),
+				int(effect.get("radius", 1))]
+	return str(effect.get("action", ""))
+
+
+## A spell's forced movement: "pushes the target 2 tiles in a random
+## direction (give or take 1), further with spellpower, and 25 damage if it
+## hits something", "teleports the caster up to 4 tiles".
+static func _spell_move_text(effect: Dictionary) -> String:
+	var mode: String = str(effect.get("mode", ""))
+	var tiles: int = int(effect.get("tiles", 1))
+	var tile_text: String = "%d tile%s" % [tiles, "" if tiles == 1 else "s"]
+	match mode:
+		"teleport":
+			return "teleports the caster up to " + tile_text
+		"scatter":
+			return "scatters the target up to " + tile_text
+		"swap":
+			return "swaps places with the target"
+		"behind":
+			return "teleports behind the target"
+		"adjacent":
+			return "surfaces beside the target"
+	var text: String = "%s the target %s" % ["pulls" if mode == "pull" else "pushes", tile_text]
+	if str(effect.get("direction", "")) == "random":
+		text += " in a random direction"
+	if effect.has("variance"):
+		text += " (give or take %d)" % int(effect["variance"])
+	if effect.has("per_spellpower"):
+		text += ", further with spellpower"
+	if int(effect.get("blocked_damage", 0)) > 0:
+		text += ", and %d damage if it hits something" % int(effect["blocked_damage"])
+	return text

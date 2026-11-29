@@ -6,6 +6,7 @@ from content import jsonio, mdformat, sync
 import content.sections as sections_pkg
 from content.model import Doc
 from content.sections import skills, perks, spells, statuses
+from content.sections._effects_words import spell_body, spell_parts
 from test_content_sections import walk   # reuse the shared helpers
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = [skills, perks, spells, statuses]
@@ -164,6 +165,43 @@ class RulesRoundTrip(unittest.TestCase):
         self.assertEqual(sorted(fixture), sorted(s["name"] for s in rows))
         for s in rows:
             self.assertEqual(statuses.effect_parts(s), fixture[s["name"]], s["name"])
+
+    def test_python_spell_wording_matches_the_game_for_every_spell(self):
+        """The spell context line (_effects_words.spell_parts) and the spell
+        tooltip (TooltipText.spell_body) are two ports of one wording.
+        tools/fixtures/spell_wording.json is the game's side; regenerate it
+        after a wording change with
+          godot --headless --path . tools/verify_tooltips.tscn -- --write-wording
+        """
+        fixture = json.loads((ROOT / "tools/fixtures/spell_wording.json")
+                             .read_text(encoding="utf-8"))
+        rows = jsonio.DataSet.load(ROOT).get(spells.FILE)["spells"]
+        real_rows = {k: v for k, v in rows.items()
+                     if not k.startswith("_") and isinstance(v, dict)}
+        self.assertEqual(sorted(fixture), sorted(real_rows))
+        for sid, sp in real_rows.items():
+            self.assertEqual(spell_parts(sp), fixture[sid], sid)
+
+    def test_a_save_nothing_rolls_is_not_claimed(self):
+        """Berserk carries a `save` but no effect answers to it, so its
+        words must not mention one (the effects always land)."""
+        rows = jsonio.DataSet.load(ROOT).get(spells.FILE)["spells"]
+        self.assertIn("save", rows["berserk"])
+        body = " ".join(spell_body(rows["berserk"]))
+        self.assertNotIn("Save", body)
+        self.assertNotIn("on a fail", body)
+        deathfog = " ".join(spell_body(rows["deathfog"]))
+        self.assertIn("Save (Constitution, normal): on a fail kills it outright", deathfog)
+
+    def test_every_spell_says_what_it_does(self):
+        rows = jsonio.DataSet.load(ROOT).get(spells.FILE)["spells"]
+        for sid, sp in rows.items():
+            if sid.startswith("_") or not isinstance(sp, dict):
+                continue
+            body = spell_body(sp)
+            if sp.get("effects"):
+                self.assertGreater(len(body), 1, sid)
+            self.assertFalse(any("?" in line for line in body), (sid, body))
 
     def test_statuses_cover_every_status(self):
         ds = jsonio.DataSet.load(ROOT)

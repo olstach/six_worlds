@@ -4,40 +4,20 @@ description and theme are writing. Each school group also starts with a
 writing field per key (string values only; anything else is skipped)."""
 from ..model import Entry, Field, Group
 from ._common import clean
+from ._effects_words import spell_parts
 
 TITLE = "Spells"
 FILE = "resources/data/spells.json"
 
 
-def _damage(sp: dict) -> str:
-    """The spell's first damage effect: "45 fire", or "formula fire" for an
-    amount that is not a plain number (a share of the target's health ...)."""
-    for e in sp.get("effects", []):
-        if not isinstance(e, dict) or e.get("op") != "damage" or e.get("plain"):
-            continue
-        d = e.get("amount")
-        if not isinstance(d, (int, float)) or isinstance(d, bool):
-            d = "formula"
-        t = e.get("type", "")
-        if isinstance(t, dict):                  # a split: its parts
-            t = "/".join(t)
-        return f"{d} {t}".strip()
-    return ""
-
-
-def _target(sp: dict) -> str:
-    t = sp.get("target")
-    if not isinstance(t, dict):
-        return ""
-    return " ".join(str(t[k]) for k in ("type", "eligible", "range") if t.get(k))
-
-
 def _context(sp: dict) -> str:
+    """Schools, level and mana, then what the spell does, worded from its
+    effects (the Python port of TooltipText.spell_body)."""
     parts = [" + ".join(map(str, sp.get("schools", []))),
              f"L{sp.get('level', '?')}",
-             f"{sp.get('cost', {}).get('mana', '?')} mana",
-             _target(sp), _damage(sp)]
-    return clean(" · ".join(p for p in parts if p))
+             f"{sp.get('cost', {}).get('mana', '?')} mana"]
+    parts += spell_parts(sp)
+    return clean(" \u00b7 ".join(p for p in parts if p))
 
 
 def build(ds) -> Group:

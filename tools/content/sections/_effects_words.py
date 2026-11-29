@@ -1,0 +1,518 @@
+"""The Python port of the effect wording in scripts/ui/tooltip_text.gd,
+shared by the sections that describe effects: statuses.py (a status's context
+line) and spells.py (a spell's). A wording is changed in the tooltip first,
+then here; tools/fixtures/status_wording.json and spell_wording.json are the
+game's side of it, and tests compare them.
+"""
+import json
+import re
+from pathlib import Path
+
+from ._common import clean
+
+# ── The status context line ─────────────────────────────────────────────────
+# A Python port of TooltipText.describe_* (scripts/ui/tooltip_text.gd), limited
+# to what statuses.json uses, so CONTENT.md says what the tooltip says. A
+# wording is changed in the tooltip first, then here. The flag words are not
+# copied: they are read from TooltipText.FLAG_LABELS itself.
+#
+# The line reads as lower-case phrases between dots:
+#   negative · turns 3 · −10 armor · cannot move
+# Numbers that a spell may override read as their default ("5 fire damage").
+
+_ROOT = Path(__file__).resolve().parents[3]
+MINUS = "\u2212"      # a real minus sign, which reads better than a hyphen
+
+
+def _flag_labels() -> dict:
+    """The FLAG_LABELS dictionary of tooltip_text.gd, read as text."""
+    path = _ROOT / "scripts/ui/tooltip_text.gd"
+    if not path.is_file():      # a copy of tools/ (the sync's own tests) has no game
+        return {}
+    src = path.read_text(encoding="utf-8")
+    block = src.split("const FLAG_LABELS: Dictionary = {", 1)[1].split("\n}", 1)[0]
+    return dict(re.findall(r'^\t"([a-z_0-9]+)": "([^"]*)",?$', block, re.M))
+
+
+def _damage_names() -> dict:
+    path = _ROOT / "resources/data/damage_types.json"
+    if not path.is_file():
+        return {}
+    types = json.loads(path.read_text(encoding="utf-8")).get("damage_types", {})
+    return {k: str(v.get("name", k)).lower() for k, v in types.items()
+            if isinstance(v, dict)}
+
+
+def _aura_names() -> dict:
+    path = _ROOT / "resources/data/auras.json"
+    if not path.is_file():
+        return {}
+    auras = json.loads(path.read_text(encoding="utf-8")).get("auras", {})
+    return {k: str(v.get("name", k)) for k, v in auras.items() if isinstance(v, dict)}
+
+
+FLAG_LABELS = _flag_labels()
+AURA_NAMES = _aura_names()
+DAMAGE_NAMES = _damage_names()
+
+# Who `to: "source"` is, by what set the trigger off (SOURCE_WORDS in GDScript).
+SOURCE_WORDS = {"struck": "the attacker", "attacked_in_melee": "the attacker",
+                "incoming_attack": "the attacker", "incoming_spell": "the caster",
+                "hit": "the unit it hit", "enemy_enters_reach": "the enemy that came close",
+                "ally_threatened": "the threatening enemy"}
+TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of its turn",
+                 "turn_end": "at the end of its turn", "struck": "when struck",
+                 "hit": "when it hits", "attacked_in_melee": "when attacked in melee",
+                 "incoming_attack": "when attacked",
+                 "incoming_spell": "when targeted by a spell",
+                 "enemy_enters_reach": "when an enemy comes within reach",
+                 "ally_threatened": "when an ally is threatened"}
+PERIODIC_WORDS = {"turn_start": "at the start of each turn",
+                  "turn_end": "at the end of each turn"}
+STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP"}
+IMMUNITY = 100       # Resistance.DECLARED_IMMUNITY
+
+
+def _lc(text: str) -> str:
+    """Lower-case the first letter ("Cannot move" -> "cannot move")."""
+    return text[:1].lower() + text[1:]
+
+
+def _num(v) -> str:
+    v = float(v)
+    return str(int(round(v))) if abs(v - round(v)) < 1e-9 else f"{v:.1f}"
+
+
+def _kind(t) -> str:
+    if isinstance(t, dict):
+        return " and ".join(DAMAGE_NAMES.get(k, k) for k in t)
+    return DAMAGE_NAMES.get(str(t), str(t))
+
+
+def _amount(a) -> str:
+    """A magnitude: a number, {min,max}, or the default of a borrowed one
+    ({from: status.value, default?, add?}), as an abstract tooltip words it."""
+    if isinstance(a, dict):
+        if "min" in a and "max" in a and "from" not in a:
+            return f"{_num(a['min'])} to {_num(a['max'])}"
+        if "base" in a:
+            return _num(a["base"])
+        if a.get("from") in ("status.value", "status.stacks"):
+            return _num(float(a.get("default", 0)) + float(a.get("add", 0)))
+        if a.get("from") == "event.damage":
+            return f"{int(a.get('pct', 100))}% of the damage"
+        who, _, path = str(a.get("from", "")).partition(".")
+        return f"{int(a.get('pct', 100))}% of the {who}'s {path.split('.')[-1].replace('_', ' ').capitalize()}"
+    return _num(a) if isinstance(a, (int, float)) else str(a)
+
+
+def _note(a) -> str:
+    """Where a borrowed number comes from, as the abstract tooltip says it."""
+    if not isinstance(a, dict) or a.get("from") != "status.value":
+        return ""
+    if "default" in a:
+        return " (or the spell's value)"
+    if "add" in a:
+        return " (plus the spell's value)"
+    return " (the spell's value)"
+
+
+def _resist_name(key: str) -> str:
+    return {"all": "all damage", "magic": "magic damage"}.get(key, DAMAGE_NAMES.get(key, key))
+
+
+def _cleared_by(clauses: list, value: str) -> str:
+    """What clears lasting damage: "full rest or White magic 5"."""
+    clauses = clauses or [{"rest": "full"}, {"restore": value}]
+    out = []
+    for clause in clauses:
+        for kind, want in clause.items():
+            rule = want if isinstance(want, dict) else {}
+            if kind == "rest":
+                out.append(f"{want} rest")
+            elif kind == "heal":
+                school = str(rule.get("school", "")).removesuffix("_magic").capitalize()
+                text = f"{school} magic" if school else "healing"
+                if int(rule.get("min_level", 0)) > 0:
+                    text += f" {int(rule['min_level'])}"
+                out.append(text)
+            elif kind == "restore":
+                out.append("a restore")
+            elif kind == "cleanse":
+                out.append(f"a cleanse of {rule.get('category', 'its cause')}")
+    return " or ".join(out)
+
+
+def _modify(e: dict) -> str:
+    value, mode, amt = str(e.get("value", "")), str(e.get("mode", "")), e.get("amount", 0)
+    ns, _, name = value.partition(".")
+    shown, note = _amount(amt), _note(amt)
+    num = isinstance(amt, (int, float))
+    if ns == "resource":
+        pool = {"hp": "HP", "temp_hp": "temporary HP"}.get(name, name)
+        if mode == "restore":
+            return f"restores {shown} {pool}{note}"
+        if mode == "drain":
+            return f"drains {shown} {pool}{note}"
+        if mode == "absorb":
+            return f"takes {shown} {pool} from the target{note}"
+    if num and abs(float(amt) - round(float(amt))) < 1e-9:
+        n = int(round(float(amt))) * (-1 if mode == "drain" else 1)
+        signed = ("+" if n >= 0 else MINUS) + str(abs(n))
+    else:
+        signed = (MINUS if mode == "drain" else "+") + shown
+    if ns == "resist":
+        what = _resist_name(name)
+        if mode == "set" and num:
+            return f"immune to {what}" if amt >= IMMUNITY else f"{what} resistance set to {int(amt)}%"
+        if num and mode == "fortify" and amt >= IMMUNITY:
+            return f"immune to {what}"
+        return f"{what} resistance {signed}%{note}"
+    if ns == "stat":
+        word = STAT_WORDS.get(name, name.replace("_", " "))
+        if mode in ("fortify", "drain"):
+            return f"{signed} {word}{note}"
+        if mode == "multiply":
+            return f"{word} halved" if num and amt == 0.5 else f"{word} x{shown}"
+        if mode == "set":
+            return f"{word} set to {shown}"
+    if ns in ("attribute", "skill"):
+        label = name.replace("_", " ").capitalize()
+        if mode in ("fortify", "drain"):
+            return f"{signed} {label}{note}"
+        if mode == "damage":
+            return f"{MINUS}{shown} {label} (until {_cleared_by(e.get('cleared_by') or [], value)})"
+    return ""
+
+
+def _status_op(e: dict, who: str) -> str:
+    action = str(e.get("action", ""))
+    if action != "apply":
+        verbs = {"remove": "removes", "steal": "steals", "transfer": "transfers",
+                 "convert": "converts"}
+        names = (e.get("select") or {}).get("names") or []
+        what = ", ".join(names).replace("_", " ") if names else "statuses"
+        return f"{verbs.get(action, action)} {what}"
+    d = e.get("duration", 1)
+    if isinstance(d, (int, float)):
+        turns = f"{int(d)} turn{'' if int(d) == 1 else 's'}"
+    else:
+        turns = {"combat": "the whole fight", "until_save": "until it saves",
+                 "permanent": "permanently",
+                 "until_destroyed": "until destroyed"}.get(d, "the spell's duration")
+    text = f"{str(e.get('status', '')).replace('_', ' ')} ({turns})"
+    if float(e.get("chance", 100)) < 100:
+        text = f"{round(float(e['chance']))}% chance of {text}"
+    if who:
+        text += " on " + who
+    for cond in e.get("if") or []:
+        if isinstance(cond, dict) and "target_lacks" in cond:
+            text += f", unless already {str(cond['target_lacks']).replace('_', ' ')}"
+    return text
+
+
+def _effect(e: dict, on: str = "", when: str = "") -> str:
+    """One effect as a phrase (the Python side of _effect_sentence)."""
+    op = e.get("op")
+    # `attack` names its victim with `target`, every other op with `to`.
+    other = e.get("target") if e.get("op") == "attack" else e.get("to")
+    who = SOURCE_WORDS.get(on, "the other unit") if other == "source" else ""
+    a = e.get("amount")
+    text = ""
+    if op == "damage":
+        kind = _kind(e.get("type", "physical"))
+        if isinstance(a, dict) and a.get("from") == "event.damage":
+            taken = on in ("struck", "attacked_in_melee", "incoming_attack", "incoming_spell")
+            share = f"{int(a.get('pct', 100))}% of the damage {'taken' if taken else 'dealt'} as {kind} damage"
+            text = ("reflects " + share) if taken else share
+            if "min" in a:
+                text += f" (at least {int(a['min'])})"
+        elif isinstance(a, dict) and a.get("pct_of") == "target.max_hp":
+            text = (f"it dies ({kind} damage)" if float(a.get("value", 0)) >= 100
+                    else f"{int(a.get('value', 0))}% of max HP as {kind} damage")
+        else:
+            text = f"{_amount(a)} {kind} damage"
+        if who:
+            text += " to " + who
+        if not isinstance(a, dict) or a.get("from") != "event.damage":
+            text += _note(a)
+    elif op == "heal":
+        text = "heals to full HP" if a == "full" else f"heals {_amount(a)} HP"
+        if who:
+            text += " for " + who
+        text += _note(a)
+    elif op == "modify":
+        text = _modify(e)
+    elif op == "status":
+        text = _status_op(e, who)
+    elif op == "attack":
+        text = "makes a free attack against " + (who or "the other unit")
+        if "power_pct" in e:
+            text += f" at {int(e['power_pct'])}% power"
+    elif op == "negate":
+        text = "the attack misses"
+    elif op == "reflect":
+        text = "it is turned back on whoever sent it"
+    elif op == "move":
+        n = int(e.get("tiles", 1))
+        mover = "moves itself" if e.get("to") == "caster" else "moves " + (who or "the target")
+        text = f"{mover} {n} tile{'' if n == 1 else 's'} ({str(e.get('mode', '')).replace('_', ' ')})"
+    elif op == "summon":
+        n, what = int(e.get("count", 1)), str(e.get("as", "")).replace("_", " ")
+        text = f"a {what} emerges" if n == 1 else f"{n} {what} emerge"
+    elif op == "kill":
+        text = "kills it outright"
+    elif op == "zone":
+        text = f"lays a {str(e.get('zone', '')).replace('_', ' ')} zone"
+    elif op == "resurrect":
+        text = "raises the fallen"
+    if not text:
+        return ""
+    if when:
+        text += " " + when
+    scale = e.get("scale") or {}
+    if scale.get("per") == "turn_active":
+        text += f", {_num(scale.get('amount', 0))} more for each turn it has lasted"
+    elif str(scale.get("per", "")).startswith("status_stack:"):
+        stack = str(scale["per"]).removeprefix("status_stack:").replace("_", " ")
+        text += f", {_num(scale.get('amount', 0))} more for each {stack} stack on the target"
+    elif scale.get("per"):
+        text += f", more with {str(scale['per']).replace('_', ' ')}"
+    if "chance" in e and op != "status" and float(e["chance"]) < 100:
+        text += f" ({round(float(e['chance']))}% chance)"
+    return text
+
+
+# ── Spells ──────────────────────────────────────────────────────────────────
+# The port of TooltipText.spell_body: who a spell aims at, its area, its
+# effects and its save, one phrase each. Capitalised as the tooltip writes
+# them; callers lower-case the first letter for the context line.
+
+SPELL_TARGET_WORDS = {
+    "single": {"enemy": "one enemy", "ally": "one ally", "self": "yourself",
+               "ally_or_self": "one ally or yourself", "corpse": "a fallen ally",
+               "all": "any one unit", "any": "any one unit", "": "one unit"},
+    "aoe": {"enemy": "enemies in the area", "ally": "allies in the area",
+            "all": "everyone in the area", "undead_enemy": "undead enemies in the area",
+            "": "everyone in the area"},
+    "ground": {"": "a chosen tile"},
+    "self": {"": "yourself"},
+    "party": {"": "your whole party"},
+    "global": {"enemy": "all enemies", "living_enemy": "all living enemies",
+               "dead_ally": "all fallen allies", "others": "every other unit",
+               "all": "every unit", "": "everyone"},
+    "battlefield": {"others": "every other unit on the battlefield",
+                    "": "the whole battlefield"},
+    "corpse": {"": "a fallen ally"},
+    "multi_target": {"enemy": "several enemies", "": "several units"},
+    "two_allies": {"": "two allies"},
+    "special": {"": "special (see the description)"},
+}
+SELECT_TAG_WORDS = {
+    "all_negative": "negative effects", "negative": "negative effects",
+    "mental_negative": "mental negative effects", "magical": "magical effects",
+    "positive": "positive effects",
+}
+
+
+def _ucfirst(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def _is_number(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _aoe_words(aoe: dict) -> str:
+    """AoEResolver.describe."""
+    shape = str(aoe.get("shape", aoe.get("type", "circle")))
+    raw = aoe.get("size", aoe.get("base_size", aoe.get("radius", 2)))
+    if not _is_number(raw):
+        return (f"AoE ({shape}, the whole battlefield)" if str(raw) == "battlefield"
+                else f"AoE ({shape})")
+    size = int(raw)
+    width = int(aoe.get("width", 1))
+    if shape == "circle":
+        return (f"Circle (radius {size}, caster-centered)" if aoe.get("origin", "target") == "caster"
+                else f"Circle (radius {size})")
+    if shape == "nova":
+        return f"Nova ring (radius {size})"
+    if shape == "around_caster":
+        return f"Circle around caster (radius {size})"
+    if shape == "line":
+        return f"Line (length {size}, width {width})" if width > 1 else f"Line (length {size})"
+    if shape == "arc":
+        return f"Arc ({int(aoe.get('width', 3))} tiles wide, reach {size})"
+    if shape in ("cone", "cone_forward"):
+        return f"Cone (length {size})"
+    if shape == "cross":
+        return f"Cross + (arm length {size})"
+    if shape == "band":
+        return f"Band (thickness {size}, full row/column)"
+    if shape == "vertical_line":
+        return "Full column"
+    if shape == "field_of_view":
+        return "All visible tiles"
+    return f"AoE ({shape}, size {size})"
+
+
+def _target_words(target) -> str:
+    if not isinstance(target, dict):
+        return "?"
+    kind, eligible = str(target.get("type", "")), str(target.get("eligible", ""))
+    by_type = SPELL_TARGET_WORDS.get(kind, {})
+    text = (by_type.get(eligible, by_type.get("", kind.replace("_", " "))) if by_type
+            else kind.replace("_", " "))
+    reach = target.get("range")
+    if _is_number(reach):
+        text += f" within {int(reach)} tile{'' if int(reach) == 1 else 's'}"
+    elif reach is not None and str(reach) == "melee":
+        text += " in melee reach"
+    return text
+
+
+def _select_words(select: dict) -> str:
+    names = select.get("names") or []
+    if names:
+        return ", ".join(names).replace("_", " ")
+    tag = str(select.get("tag", ""))
+    what = SELECT_TAG_WORDS.get(tag, tag.replace("_", " ") + " effects")
+    if "count" in select and int(select["count"]) == 1:
+        return "one " + what.removesuffix("s")
+    return "all " + what
+
+
+def _status_action(e: dict) -> str:
+    what = _select_words(e.get("select") or {})
+    action = str(e.get("action", ""))
+    if action == "remove":
+        return "removes " + what
+    if action == "steal":
+        return "steals " + what
+    if action == "transfer":
+        return (f"moves {what} from {str(e.get('from', 'the target')).replace('_', ' ')}"
+                f" onto {str(e.get('onto', 'the target')).replace('_', ' ')}")
+    if action == "convert":
+        kind = DAMAGE_NAMES.get(str(e.get("damage_type", "physical")), str(e.get("damage_type", "physical")))
+        return (f"converts {what} into {_num(e.get('per_status', 0))} {kind} damage each "
+                f"(within {int(e.get('radius', 1))} tiles)")
+    return action
+
+
+def _move(e: dict) -> str:
+    mode = str(e.get("mode", ""))
+    tiles = int(e.get("tiles", 1))
+    tile_text = f"{tiles} tile{'' if tiles == 1 else 's'}"
+    if mode == "teleport":
+        return "teleports the caster up to " + tile_text
+    if mode == "scatter":
+        return "scatters the target up to " + tile_text
+    if mode == "swap":
+        return "swaps places with the target"
+    if mode == "behind":
+        return "teleports behind the target"
+    if mode == "adjacent":
+        return "surfaces beside the target"
+    text = f"{'pulls' if mode == 'pull' else 'pushes'} the target {tile_text}"
+    if e.get("direction") == "random":
+        text += " in a random direction"
+    if "variance" in e:
+        text += f" (give or take {int(e['variance'])})"
+    if "per_spellpower" in e:
+        text += ", further with spellpower"
+    if int(e.get("blocked_damage", 0)) > 0:
+        text += f", and {int(e['blocked_damage'])} damage if it hits something"
+    return text
+
+
+def spell_effect(e: dict) -> str:
+    """One spell effect as a phrase, saves aside (TooltipText._spell_effect_text)."""
+    op = e.get("op")
+    amount = e.get("amount", 0)
+    if op == "damage":
+        text = _effect(e)
+        if not e.get("plain") and _is_number(amount):
+            text += " (plus spellpower)"
+    elif op == "heal":
+        text = _effect(e)
+        if _is_number(amount):
+            text += " (plus half of spellpower)"
+    elif op == "status":
+        if e.get("action") == "apply":
+            text = _effect(e if "duration" in e else {**e, "duration": "spellpower"})
+        else:
+            text = _status_action(e)
+    elif op == "pick_one":
+        members = [spell_effect(m) for m in e.get("of", []) if isinstance(m, dict)]
+        text = "one of " + ", ".join(members) + ", picked at random"
+    elif op == "move":
+        text = _move(e)
+    elif op == "summon":
+        n, what = int(e.get("count", 1)), str(e.get("as", "")).replace("_", " ")
+        text = f"summons a {what}" if n == 1 else f"summons {what} x{n}"
+    elif op == "zone":
+        text = f"lays a {str(e.get('zone', '')).replace('_', ' ')} zone"
+        length = e.get("duration")
+        if _is_number(length):
+            text += f" for {int(length)} turn{'' if int(length) == 1 else 's'}"
+        elif length is not None:
+            text += " for the spell's duration"
+    elif op == "kill":
+        text = "kills it outright"
+        if e.get("on_save") == "fail":
+            text += f" (immune: {', '.join(e.get('immune', ['boss']))})"
+    elif op == "resurrect":
+        who = "every fallen ally" if e.get("scope") == "all_allies" else "the fallen ally"
+        text = f"raises {who} with {int(e.get('hp_pct', 100))}% HP"
+        if e.get("cleanse"):
+            text += " and cleanses them"
+    elif op == "modify" and isinstance(amount, dict) and "pct_of" in amount:
+        text = f"takes {int(amount.get('value', 0))}% of the target's {str(amount['pct_of']).split('.')[1]}"
+    else:
+        text = _effect(e)
+    if not text:
+        return ""
+    for cond in e.get("if") or []:
+        if isinstance(cond, dict) and "target_has_status" in cond:
+            text += f" if the target has {str(cond['target_has_status']).replace('_', ' ')}"
+    return text
+
+
+def spell_body(sp: dict) -> list:
+    """What a spell does, one capitalised line each (TooltipText.spell_body):
+    the target, the area, the effects that always land, then the save with
+    what each side of it does. A save no effect answers to gets no line."""
+    out = ["Target: " + _target_words(sp.get("target", {}))]
+    area = sp.get("area")
+    if isinstance(area, dict) and area:
+        out.append("Area: " + _aoe_words(area))
+    fail, passed = [], []
+    for e in sp.get("effects", []):
+        if not isinstance(e, dict):
+            continue
+        text = spell_effect(e)
+        if not text:
+            continue
+        side = e.get("on_save")
+        if side == "fail":
+            fail.append(text)
+        elif side == "pass":
+            passed.append(text)
+        else:
+            out.append(_ucfirst(text))
+    if fail or passed:
+        save = sp.get("save") or {}
+        branches = []
+        if fail:
+            branches.append("on a fail " + ", ".join(fail))
+        if passed:
+            branches.append("on a pass " + ", ".join(passed))
+        out.append(f"Save ({str(save.get('stat', '?')).capitalize()}, {save.get('tier', 'normal')}): "
+                   + "; ".join(branches))
+    return out
+
+
+def spell_parts(sp: dict) -> list:
+    """spell_body with the first letter lower-cased: the list that
+    tools/fixtures/spell_wording.json holds the game's side of."""
+    return [_lc(line) for line in spell_body(sp)]

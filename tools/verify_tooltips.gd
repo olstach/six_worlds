@@ -15,7 +15,7 @@ extends Node
 
 var failures: int = 0
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 20
+const EXPECTED_CHECKS: int = 24
 
 
 func _ready() -> void:
@@ -41,6 +41,11 @@ func _ready() -> void:
 	_check_party_line_lists_lasting_damage()
 	_check_status_wording_matches_fixture()
 	_check_a_stacked_status_says_how_many()
+	# Stage 3a Task 6: every spell is worded from its effects.
+	_check_spell_tooltip_from_effects()
+	_check_an_unrolled_save_is_not_claimed()
+	_check_every_spell_has_words()
+	_check_spell_wording_matches_fixture()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway"
@@ -693,4 +698,122 @@ func _check_a_stacked_status_says_how_many() -> void:
 	var one: String = TooltipText.status("Hasted", {"status": "Hasted", "duration": 2, "stacks": 1})
 	if one.find("stacks") != -1:
 		_fail("a single-stack tooltip talks about stacks:\n%s" % one)
+	_done()
+
+
+## The spells, by id, without the file's `_comment` keys.
+func _all_spells() -> Dictionary:
+	var out: Dictionary = {}
+	var db: Dictionary = CharacterSystem.get_spell_database()
+	for spell_id in db:
+		if not str(spell_id).begins_with("_") and typeof(db[spell_id]) == TYPE_DICTIONARY:
+			out[spell_id] = db[spell_id]
+	return out
+
+
+## Stage 3a Task 6: six spells, each with the phrase its effects must produce:
+## a damage spell, a save with two branches, a summon, a zone, a heal and an
+## area debuff.
+func _check_spell_tooltip_from_effects() -> void:
+	var spells: Dictionary = _all_spells()
+	var cases: Array = [
+		["fireball", ["45 fire damage (plus spellpower)", "Burning (the spell's duration)",
+			"Area: Circle (radius 2)", "Target: enemies in the area", "Cost: 75 mana"]],
+		["deathfog", ["Save (Constitution, normal): on a fail kills it outright (immune: boss); on a pass 25% of max HP as poison damage",
+			"100 poison damage (plus spellpower)"]],
+		["yaksha", ["Summons a Yaksha"]],
+		["grave_soil", ["Lays a grave soil zone for the spell's duration"]],
+		["herbal_remedy", ["Heals 15 HP (plus half of spellpower)", "Removes Bleeding, Poisoned"]],
+		["rain_of_mud", ["Save (Finesse, normal): on a fail one of Blinded", "Area: Circle (radius 3)",
+			"Lays a mud zone"]],
+	]
+	for case in cases:
+		var spell_id: String = case[0]
+		if not spells.has(spell_id):
+			_fail("spell '%s' is missing" % spell_id)
+			continue
+		var text: String = TooltipText.spell(spells[spell_id])
+		_sample("spell: " + spell_id, text)
+		for want in case[1]:
+			if text.find(want) == -1:
+				_fail("the %s tooltip does not say '%s':\n%s" % [spell_id, want, text])
+	_done()
+
+
+## Berserk, Charm and 21 others carry a `save` that nothing rolls (their
+## statuses always land), so their tooltip must not claim one.
+func _check_an_unrolled_save_is_not_claimed() -> void:
+	var spells: Dictionary = _all_spells()
+	for spell_id in ["berserk", "charm", "petrify"]:
+		if not spells.has(spell_id) or not spells[spell_id].has("save"):
+			_fail("%s should carry an unrolled `save`" % spell_id)
+			continue
+		var text: String = TooltipText.spell(spells[spell_id])
+		if text.find("Save") != -1 or text.find("on a fail") != -1:
+			_fail("the %s tooltip claims a save that is never rolled:\n%s" % [spell_id, text])
+		if text.find("Berserk (the spell's duration)") == -1 and spell_id == "berserk":
+			_fail("the berserk tooltip does not say what lands:\n%s" % text)
+	_done()
+
+
+## Every spell's tooltip says more than its name, cost and level: at least a
+## target and one effect line.
+func _check_every_spell_has_words() -> void:
+	var spells: Dictionary = _all_spells()
+	if spells.size() < 300:
+		_fail("only %d spells loaded" % spells.size())
+	for spell_id in spells:
+		var body: PackedStringArray = TooltipText.spell_body(spells[spell_id])
+		var effects: int = SpellInfo.effects_of(spells[spell_id]).size()
+		if body.size() < 2 and effects > 0:
+			_fail("spell '%s' says nothing but its target: %s" % [spell_id, body])
+		for line in body:
+			if line.find("?") != -1 or line.strip_edges() == "":
+				_fail("spell '%s' has an unworded line '%s'" % [spell_id, line])
+	_done()
+
+
+const SPELL_WORDING_FIXTURE: String = "res://tools/fixtures/spell_wording.json"
+
+
+## Every spell's body lines (abstract, first letter lower-cased: how the
+## CONTENT.md context line writes them), by spell id.
+func _spell_wording() -> Dictionary:
+	var out: Dictionary = {}
+	var spells: Dictionary = _all_spells()
+	for spell_id in spells:
+		var lines: Array = []
+		for line in TooltipText.spell_body(spells[spell_id]):
+			lines.append(line.substr(0, 1).to_lower() + line.substr(1))
+		out[spell_id] = lines
+	return out
+
+
+## The committed fixture must equal what the game words today; the Python
+## test (tools/test_content_sections_rules.py) compares the other side.
+## Regenerate with --write-wording, as for the statuses.
+func _check_spell_wording_matches_fixture() -> void:
+	var now: Dictionary = _spell_wording()
+	if "--write-wording" in OS.get_cmdline_user_args():
+		var file := FileAccess.open(SPELL_WORDING_FIXTURE, FileAccess.WRITE)
+		file.store_string(JSON.stringify(now, "\t", true) + "\n")
+		file.close()
+		print("  wrote %s (%d spells)" % [SPELL_WORDING_FIXTURE, now.size()])
+		_done()
+		return
+	var saved = JSON.parse_string(FileAccess.get_file_as_string(SPELL_WORDING_FIXTURE))
+	if typeof(saved) != TYPE_DICTIONARY:
+		_fail("%s is missing or not JSON; regenerate it (see SPELL_WORDING_FIXTURE)" % SPELL_WORDING_FIXTURE)
+	else:
+		var differing: Array = []
+		for spell_id in now:
+			if not saved.has(spell_id) or str(saved[spell_id]) != str(now[spell_id]):
+				differing.append(spell_id)
+		for spell_id in saved:
+			if not now.has(spell_id):
+				differing.append(spell_id)
+		if not differing.is_empty():
+			_fail("spell wording differs from %s for %d spell(s), e.g. %s; regenerate with "
+				% [SPELL_WORDING_FIXTURE, differing.size(), differing.slice(0, 3)]
+				+ "godot --headless --path . tools/verify_tooltips.tscn -- --write-wording")
 	_done()

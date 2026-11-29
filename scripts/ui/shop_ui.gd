@@ -445,49 +445,11 @@ func _create_spell_slot(spell_id: String) -> void:
 	spells_grid.add_child(slot)
 
 
-## Build a compact description string for a spell, used in the shop tooltip.
-## Computes damage/heal values using the player character's spellpower if available.
+## The description of a spell for the shop tooltip: what it does, from its
+## effects (TooltipText.spell). The shop shows the name itself, so the header
+## is left out.
 func _build_spell_description(spell_data: Dictionary) -> String:
-	var parts: Array[String] = []
-
-	# Get player's spellpower for stat calculations
-	var player = CharacterSystem.get_player()
-	var spellpower: int = 0
-	if not player.is_empty():
-		spellpower = player.get("derived", {}).get("spellpower", 0)
-
-	if "description" in spell_data:
-		parts.append(spell_data.description)
-
-	# What the spell does, from its effects (SpellInfo).
-	if SpellInfo.deals_damage(spell_data):
-		var dtype: String = SpellInfo.damage_type_of(spell_data)
-		var actual_dmg: int = SpellInfo.damage_of(spell_data) + int(spellpower / 2)
-		parts.append("Damage: %d (%s)" % [actual_dmg, dtype.capitalize()])
-
-	var heal = SpellInfo.heal_of(spell_data)
-	if heal is String:
-		parts.append("Heals: in full")
-	elif heal != null:
-		var actual_heal: int = int(heal) + int(spellpower / 2)
-		parts.append("Heals: %d" % actual_heal)
-
-	var statuses: Array[String] = SpellInfo.statuses_applied(spell_data)
-	if not statuses.is_empty():
-		parts.append("Inflicts: %s" % ", ".join(statuses))
-
-	var target = spell_data.get("target", {})
-	var range_val = target.get("range", "ranged")
-	parts.append("Range: %s" % str(range_val).capitalize())
-
-	if "area" in spell_data:
-		parts.append("Area: %s" % AoEResolver.describe(spell_data.area))
-
-	var mana_cost: int = SpellInfo.mana_cost(spell_data)
-	if mana_cost > 0:
-		parts.append("Mana: %d" % mana_cost)
-
-	return "\n".join(parts)
+	return TooltipText.spell(spell_data, null, false)
 
 
 # ============================================

@@ -1,0 +1,1700 @@
+{
+	"a_vision_of_plenty": [
+		"target: your whole party"
+	],
+	"agnideva": [
+		"target: a chosen tile",
+		"summons a Agnideva"
+	],
+	"agnideva_host": [
+		"target: a chosen tile",
+		"summons a Agnideva Host"
+	],
+	"agnideva_lord": [
+		"target: a chosen tile",
+		"summons a Agnideva Lord"
+	],
+	"air_bomb": [
+		"target: enemies in the area",
+		"area: Circle (radius 2)",
+		"20 physical damage (plus spellpower)",
+		"scatters the target up to 2 tiles"
+	],
+	"air_shield": [
+		"target: one ally",
+		"air Shield (the spell's duration)"
+	],
+	"amrita": [
+		"target: one ally",
+		"heals 60 HP (plus half of spellpower)",
+		"death Immunity (3 turns)"
+	],
+	"ancestral_guardian": [
+		"target: a chosen tile",
+		"summons a Ancestral Guardian"
+	],
+	"ancestral_guidance": [
+		"target: one ally",
+		"ancestral Guidance (the spell's duration)"
+	],
+	"ancestral_spirit": [
+		"target: a chosen tile",
+		"summons a Ancestral Spirit"
+	],
+	"ancestral_vengeance": [
+		"target: one ally",
+		"ancestral Vengeance (the spell's duration)"
+	],
+	"apsara": [
+		"target: a chosen tile",
+		"summons a Apsara"
+	],
+	"ash_imp": [
+		"target: a chosen tile",
+		"summons a Ash Imp"
+	],
+	"aura_of_blessing": [
+		"target: yourself",
+		"aura of Blessing (the spell's duration)"
+	],
+	"avenger": [
+		"target: a chosen tile",
+		"summons a Avenger"
+	],
+	"balefire": [
+		"target: one enemy",
+		"70 hellfire damage (plus spellpower)"
+	],
+	"ball_lightning": [
+		"target: a chosen tile",
+		"40 lightning damage (plus spellpower)",
+		"stunned (4 turns)"
+	],
+	"banishing_stake": [
+		"target: one enemy",
+		"50 space damage (plus spellpower)"
+	],
+	"bark_skin": [
+		"target: one ally",
+		"armored Minor (the spell's duration)"
+	],
+	"battle_chant": [
+		"target: one ally",
+		"strength Plus 2 (the spell's duration)",
+		"finesse Plus 2 (the spell's duration)"
+	],
+	"be_like_water": [
+		"target: one ally",
+		"major Dodge (the spell's duration)"
+	],
+	"bear": [
+		"target: a chosen tile",
+		"summons a Mountain Hermit"
+	],
+	"begone": [
+		"target: yourself"
+	],
+	"behind_you": [
+		"target: one enemy",
+		"teleports behind the target"
+	],
+	"berserk": [
+		"target: one enemy",
+		"berserk (the spell's duration)"
+	],
+	"bitter_word": [
+		"target: one enemy",
+		"12 black damage (plus spellpower)",
+		"save (Focus, normal): on a fail Silenced (the spell's duration)"
+	],
+	"black_lightning": [
+		"target: one enemy",
+		"50 black damage (plus spellpower)",
+		"blinded (the spell's duration)"
+	],
+	"blade_barrier": [
+		"target: enemies in the area",
+		"area: Circle (radius 2)",
+		"90 slashing damage (plus spellpower)"
+	],
+	"blazing_and_dripping": [
+		"target: yourself",
+		"focus Plus 3 (the spell's duration)",
+		"awareness Plus 3 (the spell's duration)"
+	],
+	"bless": [
+		"target: one ally",
+		"blessed (the spell's duration)"
+	],
+	"blessed_shot": [
+		"target: yourself",
+		"blessed Shot (1 turn)"
+	],
+	"blessed_waters": [
+		"target: allies in the area",
+		"area: Circle (radius 2)",
+		"heals 35 HP (plus half of spellpower)",
+		"removes Burning"
+	],
+	"blessing_of_prithvi": [
+		"target: one ally",
+		"heals 30 HP (plus half of spellpower)",
+		"strength Buff (the spell's duration)",
+		"constitution Buff (the spell's duration)"
+	],
+	"blighted_ground": [
+		"target: a chosen tile",
+		"area: Circle (radius 3)",
+		"20 black damage (plus spellpower)",
+		"poisoned (the spell's duration)"
+	],
+	"blinding_light": [
+		"target: enemies in the area",
+		"area: Circle (radius 3)",
+		"blinded (the spell's duration)"
+	],
+	"blink": [
+		"target: a chosen tile",
+		"teleports the caster up to 6 tiles"
+	],
+	"blizzard": [
+		"target: enemies in the area",
+		"area: Circle (radius 4)",
+		"70 ice damage (plus spellpower)",
+		"frozen (the spell's duration)"
+	],
+	"blood_hunger": [
+		"target: one ally",
+		"blood Hunger (the spell's duration)"
+	],
+	"bloodlust": [
+		"target: one ally",
+		"bloodlust (the spell's duration)"
+	],
+	"blur": [
+		"target: one ally",
+		"blurred (the spell's duration)"
+	],
+	"boar": [
+		"target: a chosen tile",
+		"summons a Dream Boar"
+	],
+	"boiling_blood": [
+		"target: one enemy",
+		"15 fire damage (plus spellpower)",
+		"boiling Blood (the spell's duration)"
+	],
+	"bone_chill": [
+		"target: one enemy",
+		"dodge Debuff (the spell's duration)",
+		"initiative Debuff (the spell's duration)"
+	],
+	"bone_spike": [
+		"target: one enemy",
+		"50 piercing damage (plus spellpower)"
+	],
+	"breath_of_fire": [
+		"target: enemies in the area",
+		"area: Cone (length 3)",
+		"25 fire damage (plus spellpower)",
+		"burning (the spell's duration)"
+	],
+	"breath_of_heaven": [
+		"target: all fallen allies",
+		"raises every fallen ally with 30% HP"
+	],
+	"bulwark": [
+		"target: one ally",
+		"fortified (the spell's duration)"
+	],
+	"burning_weapon": [
+		"target: one ally",
+		"burning Weapon (the spell's duration)"
+	],
+	"burrow": [
+		"target: one enemy",
+		"surfaces beside the target"
+	],
+	"camels_blessing": [
+		"target: yourself",
+		"camels Blessing (the spell's duration)"
+	],
+	"cauterize": [
+		"target: one ally",
+		"5 fire damage (plus spellpower)",
+		"removes Bleeding, Poisoned"
+	],
+	"chain_lightning": [
+		"target: one enemy",
+		"70 lightning damage (plus spellpower)",
+		"stunned (the spell's duration)"
+	],
+	"chameleon": [
+		"target: one ally",
+		"chameleon (the spell's duration)"
+	],
+	"chaos": [
+		"target: one enemy",
+		"chaotic (the spell's duration)"
+	],
+	"charm": [
+		"target: one enemy",
+		"charmed (the spell's duration)"
+	],
+	"chasm": [
+		"target: a chosen tile",
+		"35 crushing damage (plus spellpower)",
+		"pushed (the spell's duration)"
+	],
+	"choking_smoke": [
+		"target: enemies in the area",
+		"area: Circle (radius 2)",
+		"30 fire damage (plus spellpower)",
+		"silenced (the spell's duration)"
+	],
+	"clarity": [
+		"target: one ally",
+		"awareness Buff (the spell's duration)",
+		"removes all mental negative effects"
+	],
+	"cleanse": [
+		"target: one ally",
+		"removes all negative effects"
+	],
+	"cleansing_fire": [
+		"target: everyone in the area",
+		"area: Circle (radius 2)",
+		"20 fire damage (plus spellpower)",
+		"cleansed (the spell's duration)",
+		"removes all negative effects"
+	],
+	"clear_air": [
+		"target: everyone in the area",
+		"area: Circle (radius 4)"
+	],
+	"clear_mind": [
+		"target: one ally",
+		"mental Immunity (the spell's duration)",
+		"removes all mental negative effects"
+	],
+	"cloud_gate": [
+		"target: yourself"
+	],
+	"cloud_serpent": [
+		"target: a chosen tile",
+		"summons a Cloud Serpent"
+	],
+	"cloudform": [
+		"target: one ally",
+		"physical Immune (the spell's duration)",
+		"water Immune (the spell's duration)",
+		"fire Vulnerable 50 (the spell's duration)"
+	],
+	"cloudstep": [
+		"target: a chosen tile within 5 tiles"
+	],
+	"coil_of_the_naga": [
+		"target: one enemy",
+		"20 poison damage (plus spellpower)",
+		"save (Constitution, normal): on a fail Festering (the spell's duration), Weakened (the spell's duration); on a pass Poisoned (the spell's duration)"
+	],
+	"cone_of_frost": [
+		"target: enemies in the area",
+		"area: Cone (length 4)",
+		"80 ice damage (plus spellpower)",
+		"frozen (the spell's duration)"
+	],
+	"confusion": [
+		"target: one enemy",
+		"confused (the spell's duration)"
+	],
+	"cooling_mist": [
+		"target: one ally",
+		"fire Resistance 25 (the spell's duration)",
+		"removes Burning"
+	],
+	"crushing_hand": [
+		"target: one enemy in melee reach",
+		"15 crushing damage (plus spellpower)"
+	],
+	"crustacean_knight": [
+		"target: a chosen tile",
+		"summons a Crustacean Knight"
+	],
+	"crystal_diadem": [
+		"target: one ally",
+		"crystal Diadem (the spell's duration)"
+	],
+	"crystal_guardian": [
+		"target: a chosen tile",
+		"summons a Crystal Guardian"
+	],
+	"crystal_light": [
+		"target: the whole battlefield"
+	],
+	"cure": [
+		"target: one ally",
+		"heals 20 HP (plus half of spellpower)",
+		"removes one negative effect"
+	],
+	"curse": [
+		"target: one enemy",
+		"cursed (the spell's duration)"
+	],
+	"cursed_flame": [
+		"target: one enemy",
+		"15 hellfire damage (plus spellpower)",
+		"burning (the spell's duration)"
+	],
+	"dagger_swarm": [
+		"target: a chosen tile",
+		"summons a Dagger Swarm"
+	],
+	"dampening_aura": [
+		"target: yourself",
+		"dampening Aura (the spell's duration)"
+	],
+	"daughter_of_mara": [
+		"target: a chosen tile",
+		"summons a Daughter of Mara"
+	],
+	"death_bolt": [
+		"target: one enemy",
+		"20 black damage (plus spellpower)"
+	],
+	"death_rites": [
+		"target: a fallen ally",
+		"ancestors Blessing (the spell's duration)"
+	],
+	"death_shock": [
+		"target: one enemy",
+		"80 black damage (plus spellpower)"
+	],
+	"deathfog": [
+		"target: a chosen tile",
+		"area: Circle (radius 4)",
+		"100 poison damage (plus spellpower)",
+		"save (Constitution, normal): on a fail kills it outright (immune: boss); on a pass 25% of max HP as poison damage"
+	],
+	"decoy": [
+		"target: a chosen tile"
+	],
+	"dimensional_anchor": [
+		"target: a chosen tile",
+		"area: Circle (radius 4)",
+		"anchored (the spell's duration)"
+	],
+	"dimensional_rift": [
+		"target: enemies in the area",
+		"area: Circle (radius 3)",
+		"scatters the target up to 5 tiles"
+	],
+	"dispel": [
+		"target: any one unit",
+		"removes all magical effects"
+	],
+	"divine_champion": [
+		"target: one ally",
+		"divine Champion (the spell's duration)"
+	],
+	"divine_eye": [
+		"target: one ally"
+	],
+	"divine_inspiration": [
+		"target: one ally",
+		"divinely Inspired (the spell's duration)"
+	],
+	"divine_wrath": [
+		"target: enemies in the area",
+		"area: Circle (radius 4)",
+		"120 white damage (plus spellpower)"
+	],
+	"dominate": [
+		"target: one enemy",
+		"dominated (permanently)"
+	],
+	"doom": [
+		"target: one enemy",
+		"doomed (3 turns)"
+	],
+	"draw_out_the_venom": [
+		"target: one ally",
+		"moves all negative effects from target onto nearest enemy"
+	],
+	"dread": [
+		"target: one enemy",
+		"paralyzed (the spell's duration)"
+	],
+	"drown": [
+		"target: one enemy",
+		"20 physical damage (plus spellpower)",
+		"drowning (the spell's duration)",
+		"immobilized (the spell's duration)"
+	],
+	"eagle": [
+		"target: a chosen tile",
+		"summons a Eagle"
+	],
+	"earthen_cross": [
+		"target: enemies in the area",
+		"area: Cross + (arm length 5)",
+		"60 crushing damage (plus spellpower)"
+	],
+	"earthen_pit": [
+		"target: one enemy",
+		"trapped (the spell's duration)"
+	],
+	"earthquake": [
+		"target: enemies in the area",
+		"area: Circle (radius 4)",
+		"100 crushing damage (plus spellpower)"
+	],
+	"eerie_dirge": [
+		"target: one enemy",
+		"constitution Minus 2 (the spell's duration)",
+		"focus Minus 2 (the spell's duration)"
+	],
+	"eldritch_guardian": [
+		"target: a chosen tile",
+		"summons a Eldritch Guardian"
+	],
+	"eldritch_spawn": [
+		"target: a chosen tile",
+		"summons a Eldritch Spawn"
+	],
+	"electrify_weapon": [
+		"target: one ally",
+		"electrified Weapon (the spell's duration)"
+	],
+	"ember": [
+		"target: one enemy",
+		"burning (the spell's duration)"
+	],
+	"encourage": [
+		"target: one ally",
+		"encouraged (the spell's duration)"
+	],
+	"eternal_vow": [
+		"target: one ally",
+		"eternal Vow (the spell's duration)"
+	],
+	"exploit_weakness": [
+		"target: one enemy",
+		"30 black damage (plus spellpower)"
+	],
+	"false_terrain": [
+		"target: a chosen tile",
+		"area: Circle (radius 4)"
+	],
+	"fan_the_flames": [
+		"target: one ally",
+		"fan the Flames (the spell's duration)"
+	],
+	"favorable_wind": [
+		"target: one ally",
+		"favorable Wind (the spell's duration)"
+	],
+	"festering_wound": [
+		"target: one enemy",
+		"5 poison damage (plus spellpower)",
+		"festering (the spell's duration)"
+	],
+	"fire_devil": [
+		"target: a chosen tile",
+		"summons a Fire Devil"
+	],
+	"fire_lotus": [
+		"target: enemies in the area",
+		"area: Nova ring (radius 2)",
+		"25 fire damage (plus spellpower)",
+		"burning (the spell's duration)"
+	],
+	"fireball": [
+		"target: enemies in the area",
+		"area: Circle (radius 2)",
+		"45 fire damage (plus spellpower)",
+		"burning (the spell's duration)"
+	],
+	"firebolt": [
+		"target: one enemy",
+		"15 fire damage (plus spellpower)",
+		"burning (the spell's duration)"
+	],
+	"fireshield": [
+		"target: one ally",
+		"fireshield (the spell's duration)"
+	],
+	"firestorm": [
+		"target: enemies in the area",
+		"area: Circle (radius 5)",
+		"120 fire damage (plus spellpower)",
+		"burning (the spell's duration)"
+	],
+	"flash_freeze": [
+		"target: enemies in the area",
+		"area: Circle (radius 2)",
+		"frozen (the spell's duration)"
+	],
+	"flash_of_radiance": [
+		"target: yourself",
+		"blinded (the spell's duration)",
+		"converts all negative effects into 12 white damage each (within 2 tiles)"
+	],
+	"flash_step": [
+		"target: a chosen tile",
+		"25 fire damage (plus spellpower)"
+	],
+	"flock_of_eagles": [
+		"target: a chosen tile",
+		"summons a Flock of Eagles"
+	],
+	"fluid_form": [
+		"target: yourself",
+		"physical Immune (the spell's duration)",
+		"water Immune (the spell's duration)",
+		"fire Vulnerable (the spell's duration)"
+	],
+	"fly": [
+		"target: one ally",
+		"flying (the spell's duration)"
+	],
+	"following_wind": [
+		"target: your whole party",
+		"following Wind (the spell's duration)"
+	],
+	"fools_gold": [
+		"target: a chosen tile",
+		"lured (the spell's duration)"
+	],
+	"forgetfulness": [
+		"target: one enemy",
+		"forgetful (1 turn)"
+	],
+	"fragrant_sauna": [
+		"target: allies in the area",
+		"area: Circle (radius 2)",
+		"heals 20 HP (plus half of spellpower)",
+		"removes Burning, Poisoned"
+	],
+	"freedom": [
+		"target: one ally",
+		"removes Rooted, Slowed, Held, Paralyzed, Immobilized, Grounded"
+	],
+	"frog": [
+		"target: a chosen tile",
+		"summons a Nagarajas Attendant"
+	],
+	"funeral_pyre": [
+		"target: a fallen ally",
+		"area: Circle (radius 2)",
+		"50 white fire damage (plus spellpower)"
+	],
+	"fungal_zombie": [
+		"target: a fallen ally",
+		"summons a Fungal Zombie"
+	],
+	"gandharva_host": [
+		"target: a chosen tile",
+		"summons a Gandharva Host"
+	],
+	"garuda": [
+		"target: a chosen tile",
+		"summons a Garuda"
+	],
+	"gentle_breeze": [
+		"target: one ally",
+		"heals 15 HP (plus half of spellpower)"
+	],
+	"get_out": [
+		"target: yourself",
+		"teleports the caster up to 3 tiles"
+	],
+	"geyser": [
+		"target: a chosen tile",
+		"area: Cross + (arm length 1)",
+		"30 fire damage (plus spellpower)",
+		"pushes the target 2 tiles in a random direction (give or take 1), and 25 damage if it hits something"
+	],
+	"ghost_shoal": [
+		"target: enemies in the area",
+		"area: Band (thickness 4, full row/column)",
+		"100 crushing damage (plus spellpower)",
+		"confused (the spell's duration)"
+	],
+	"glass_mine": [
+		"target: a chosen tile",
+		"summons a Glass Mine"
+	],
+	"glass_shard": [
+		"target: one enemy in melee reach",
+		"10 slashing damage (plus spellpower)",
+		"bleeding (the spell's duration)"
+	],
+	"globe_of_glass": [
+		"target: one ally",
+		"glass Globe (the spell's duration)"
+	],
+	"gloom": [
+		"target: one enemy",
+		"gloomy (the spell's duration)"
+	],
+	"godling": [
+		"target: a chosen tile",
+		"summons a Godling"
+	],
+	"golden_armor": [
+		"target: one ally",
+		"golden Defense (the spell's duration)"
+	],
+	"golden_blade": [
+		"target: one enemy",
+		"225 slashing damage (plus spellpower)"
+	],
+	"golden_cage": [
+		"target: one enemy",
+		"caged (the spell's duration)"
+	],
+	"golden_ring": [
+		"target: one ally",
+		"lucky (the spell's duration)"
+	],
+	"grave_soil": [
+		"target: a chosen tile",
+		"area: Circle (radius 2)",
+		"lays a grave soil zone for the spell's duration"
+	],
+	"greater_heal": [
+		"target: one ally",
+		"heals 80 HP (plus half of spellpower)"
+	],
+	"ground_flyers": [
+		"target: one enemy",
+		"grounded (the spell's duration)"
+	],
+	"grounding": [
+		"target: one ally",
+		"constitution Buff (the spell's duration)",
+		"removes all negative effects"
+	],
+	"guiding_light": [
+		"target: a chosen tile",
+		"summons a Guiding Light"
+	],
+	"gust_of_wind": [
+		"target: enemies in the area",
+		"area: Cone (length 4)",
+		"pushes the target 1 tile, further with spellpower, and 40 damage if it hits something"
+	],
+	"hail_storm": [
+		"target: enemies in the area",
+		"area: Circle (radius 2)",
+		"45 ice damage (plus spellpower)",
+		"frozen (the spell's duration)"
+	],
+	"hands_of_the_damned": [
+		"target: enemies in the area",
+		"area: Circle (radius 3)",
+		"40 black damage (plus spellpower)",
+		"feared (the spell's duration)"
+	],
+	"hands_of_the_drowned": [
+		"target: enemies in the area",
+		"area: Circle (radius 3)",
+		"25 black damage (plus spellpower)",
+		"held (until it saves)",
+		"slowed After Escape (until it saves)"
+	],
+	"haste": [
+		"target: one ally",
+		"hasted (the spell's duration)"
+	],
+	"healers_touch": [
+		"target: one ally",
+		"heals 50 HP (plus half of spellpower)"
+	],
+	"heat_ray": [
+		"target: enemies in the area",
+		"area: Line (length 6)",
+		"50 fire damage (plus spellpower)",
+		"burning (the spell's duration)"
+	],
+	"heat_transfer": [
+		"target: special (see the description)",
+		"moves Burning from all allies onto all enemies"
+	],
+	"hellfire": [
+		"target: enemies in the area",
+		"area: Circle (radius 4)",
+		"120 hellfire damage (plus spellpower)",
+		"burning (the spell's duration)",
+		"blinded (the spell's duration)"
+	],
+	"hellhound": [
+		"target: a chosen tile",
+		"summons a Hellhound"
+	],
+	"herbal_remedy": [
+		"target: one ally",
+		"heals 15 HP (plus half of spellpower)",
+		"removes Bleeding, Poisoned"
+	],
+	"holy_light": [
+		"target: enemies in the area",
+		"area: Circle (radius 3)",
+		"45 white damage (plus spellpower)"
+	],
+	"holy_radiance": [
+		"target: enemies in the area",
+		"area: Circle (radius 3)",
+		"80 solar damage (plus spellpower)",
+		"blinded (the spell's duration)"
+	],
+	"honored_dead": [
+		"target: a chosen tile",
+		"summons a Honored Dead"
+	],
+	"host_of_kinnaras": [
+		"target: a chosen tile",
+		"summons a Host of Kinnaras"
+	],
+	"ice_age": [
+		"target: all enemies",
+		"100 ice damage (plus spellpower)",
+		"frozen (the spell's duration)"
+	],
+	"ice_bolt": [
+		"target: one enemy",
+		"25 ice damage (plus spellpower)",
+		"frozen (the spell's duration)"
+	],
+	"ice_devil": [
+		"target: a chosen tile",
+		"summons a Ice Devil"
+	],
+	"ice_totem": [
+		"target: a chosen tile",
+		"summons a Ice Totem"
+	],
+	"ice_wall": [
+		"target: a chosen tile",
+		"summons a Ice Wall"
+	],
+	"ignite": [
+		"target: enemies in the area",
+		"area: All visible tiles",
+		"burning (the spell's duration)"
+	],
+	"imp": [
+		"target: a chosen tile",
+		"summons a Imp"
+	],
+	"imp_collector": [
+		"target: a chosen tile",
+		"summons a Imp Collector"
+	],
+	"implosion": [
+		"target: one enemy",
+		"600% of the caster's Spellpower crushing damage"
+	],
+	"infect": [
+		"target: one enemy",
+		"35 crushing damage (plus spellpower)",
+		"infected (the spell's duration)",
+		"bleeding (the spell's duration)"
+	],
+	"inner_fire": [
+		"target: one ally",
+		"focus Buff Major (the spell's duration)"
+	],
+	"inner_flame": [
+		"target: yourself",
+		"inner Flame (the spell's duration)"
+	],
+	"insect_swarm": [
+		"target: one enemy",
+		"1 crushing damage (plus spellpower)",
+		"swarmed (the spell's duration)"
+	],
+	"intervention": [
+		"target: your whole party"
+	],
+	"invisibility": [
+		"target: one ally",
+		"invisible (the spell's duration)"
+	],
+	"invulnerability": [
+		"target: one ally",
+		"invulnerable (3 turns)"
+	],
+	"jump": [
+		"target: a chosen tile",
+		"teleports the caster up to 4 tiles"
+	],
+	"karmic_bond": [
+		"target: two allies",
+		"karmic Bond (the spell's duration)"
+	],
+	"keen_edge": [
+		"target: one ally",
+		"keen Weapon (the spell's duration)"
+	],
+	"kinnara": [
+		"target: a chosen tile",
+		"summons a Kinnara"
+	],
+	"lava_walking": [
+		"target: yourself",
+		"lava Walking (the spell's duration)"
+	],
+	"lesser_heal": [
+		"target: one ally",
+		"heals 30 HP (plus half of spellpower)"
+	],
+	"levitate": [
+		"target: one ally",
+		"levitating (the spell's duration)"
+	],
+	"liberate": [
+		"target: one enemy",
+		"50% of max HP as space damage",
+		"save (Focus, normal): on a fail kills it outright (immune: boss)"
+	],
+	"life_drain": [
+		"target: one enemy",
+		"25 black damage (plus spellpower)"
+	],
+	"lifelink": [
+		"target: one ally",
+		"lifelink (the spell's duration)"
+	],
+	"lightning": [
+		"target: one enemy",
+		"60 lightning damage (plus spellpower)",
+		"stunned (the spell's duration)"
+	],
+	"lightning_form": [
+		"target: yourself",
+		"50 lightning damage (plus spellpower)",
+		"lightning Form (the spell's duration)",
+		"air Immune (the spell's duration)",
+		"physical Resist 50 (the spell's duration)",
+		"water Vulnerable 50 (the spell's duration)"
+	],
+	"living_armor": [
+		"target: a chosen tile",
+		"summons a Living Armor"
+	],
+	"living_hedge": [
+		"target: a chosen tile",
+		"summons a Living Hedge"
+	],
+	"lord_of_the_wind": [
+		"target: a chosen tile",
+		"summons a Lord of the Wind"
+	],
+	"magic_mirror": [
+		"target: one ally",
+		"magic Mirror (the spell's duration)"
+	],
+	"magic_missile": [
+		"target: one enemy",
+		"15 space damage (plus spellpower)"
+	],
+	"magic_shield": [
+		"target: one ally",
+		"magic Shield (the spell's duration)"
+	],
+	"magnetizing_aura": [
+		"target: one ally",
+		"magnetizing Aura (the spell's duration)"
+	],
+	"mamo": [
+		"target: a chosen tile",
+		"summons a Mamo"
+	],
+	"mana_drain": [
+		"target: one enemy",
+		"takes 60% of the target's mana",
+		"takes 50% of the caster's Spellpower mana from the target"
+	],
+	"mana_flare": [
+		"target: one enemy",
+		"25 space damage (plus spellpower)"
+	],
+	"mantric_armor": [
+		"target: yourself",
+		"mantric Armor (until destroyed)"
+	],
+	"mara": [
+		"target: a chosen tile",
+		"summons a Mara"
+	],
+	"mark_for_death": [
+		"target: one enemy",
+		"marked for Death (3 turns)"
+	],
+	"marshtread": [
+		"target: yourself",
+		"marshtread (the spell's duration)"
+	],
+	"mass_of_masks": [
+		"target: a chosen tile",
+		"summons a Mass of Masks"
+	],
+	"melt_armor": [
+		"target: one enemy",
+		"armor Reduced (the spell's duration)",
+		"fire Vulnerable (the spell's duration)"
+	],
+	"metal_to_mud": [
+		"target: one enemy",
+		"save (Constitution, normal): on a fail Damage Debuff (the spell's duration), Armor Reduced (the spell's duration)"
+	],
+	"meteor_shower": [
+		"target: enemies in the area",
+		"area: Circle (radius 5)",
+		"150 burning debris damage (plus spellpower)"
+	],
+	"miasma": [
+		"target: a chosen tile",
+		"area: Circle (radius 3)",
+		"25 poison damage (plus spellpower)",
+		"poisoned (the spell's duration)",
+		"slowed (the spell's duration)",
+		"lays a poison cloud zone for the spell's duration"
+	],
+	"midas_touch": [
+		"target: one enemy",
+		"save (Constitution, hard): on a fail kills it outright (immune: boss)"
+	],
+	"mindmuck": [
+		"target: one enemy",
+		"mindmucked (the spell's duration)"
+	],
+	"mirror_image": [
+		"target: one ally",
+		"mirror Images (the spell's duration)"
+	],
+	"mirror_scrying": [
+		"target: yourself"
+	],
+	"mirth": [
+		"target: one ally",
+		"mirthful (the spell's duration)"
+	],
+	"misdirection": [
+		"target: yourself"
+	],
+	"mud": [
+		"target: a chosen tile",
+		"area: Circle (radius 2)",
+		"slowed (the spell's duration)"
+	],
+	"mudling": [
+		"target: a chosen tile",
+		"summons Mudling x3"
+	],
+	"mudra_of_touching_the_earth": [
+		"target: everyone",
+		"150 crushing damage (plus spellpower)",
+		"heals 150 HP (plus half of spellpower)"
+	],
+	"murder_vines": [
+		"target: one enemy",
+		"100 crushing damage (plus spellpower)",
+		"entangled (the spell's duration)"
+	],
+	"naga": [
+		"target: a chosen tile",
+		"summons a Naga"
+	],
+	"naga_host": [
+		"target: a chosen tile",
+		"summons a Naga Host"
+	],
+	"naga_prince": [
+		"target: a chosen tile",
+		"summons a Naga Prince"
+	],
+	"nail_the_shadow": [
+		"target: one enemy",
+		"15 space damage (plus spellpower)",
+		"shadow Pinned (the spell's duration)"
+	],
+	"nail_the_sun": [
+		"target: every other unit",
+		"time Stopped (1 turn)"
+	],
+	"nailing_dagger": [
+		"target: a chosen tile",
+		"summons a Nailing Dagger"
+	],
+	"oily_skin": [
+		"target: one enemy",
+		"fire Vulnerable (the spell's duration)"
+	],
+	"pacify": [
+		"target: one enemy",
+		"pacified (the spell's duration)"
+	],
+	"pain_mirror": [
+		"target: one ally",
+		"pain Mirror (the spell's duration)"
+	],
+	"peace": [
+		"target: yourself"
+	],
+	"pervasive_chill": [
+		"target: enemies in the area",
+		"area: Circle (radius 3)",
+		"slowed (the spell's duration)",
+		"dodge Debuff (the spell's duration)"
+	],
+	"pervasive_rot": [
+		"target: one enemy",
+		"50 black damage (plus spellpower)",
+		"rotting (the spell's duration)"
+	],
+	"petrify": [
+		"target: one enemy",
+		"petrified (the spell's duration)"
+	],
+	"phantasm": [
+		"target: one enemy",
+		"40 space damage (plus spellpower)",
+		"feared (the spell's duration)"
+	],
+	"phase_wind": [
+		"target: a chosen tile",
+		"area: Circle (radius 3)",
+		"phase Wind (the spell's duration)"
+	],
+	"phasing": [
+		"target: one ally",
+		"phasing (the spell's duration)"
+	],
+	"plague_waters": [
+		"target: enemies in the area",
+		"area: Circle (radius 3)",
+		"40 poison damage (plus spellpower)",
+		"diseased (the spell's duration)",
+		"poisoned (the spell's duration)"
+	],
+	"planar_shift": [
+		"target: your whole party"
+	],
+	"poison_skin": [
+		"target: one ally",
+		"poison Skin (the spell's duration)"
+	],
+	"poison_sting": [
+		"target: one enemy",
+		"10 poison damage (plus spellpower)",
+		"poisoned (the spell's duration)"
+	],
+	"poisonous_cloud": [
+		"target: a chosen tile",
+		"area: Circle (radius 3)",
+		"20 poison damage (plus spellpower)",
+		"poisoned (the spell's duration)",
+		"lays a poison cloud zone for the spell's duration"
+	],
+	"portal": [
+		"target: your whole party"
+	],
+	"powdered_glass": [
+		"target: enemies in the area",
+		"area: Cone (length 3)",
+		"blinded (3 turns)"
+	],
+	"prayer": [
+		"target: one ally",
+		"praying (the spell's duration)"
+	],
+	"precision": [
+		"target: one ally",
+		"precision (the spell's duration)"
+	],
+	"psychic_blast": [
+		"target: enemies in the area",
+		"area: Circle (radius 2)",
+		"45 space damage (plus spellpower)"
+	],
+	"psychic_tremor": [
+		"target: enemies in the area",
+		"area: Circle (radius 4)",
+		"80 space damage (plus spellpower)"
+	],
+	"puppet": [
+		"target: a chosen tile",
+		"summons a Puppet"
+	],
+	"radiance": [
+		"target: yourself",
+		"15 lightning damage (plus spellpower)",
+		"heals 10 HP (plus half of spellpower)",
+		"radiance (the spell's duration)"
+	],
+	"radiant_visage": [
+		"target: yourself",
+		"radiant Visage (the spell's duration)"
+	],
+	"rahulas_cloak": [
+		"target: your whole party",
+		"rahulas Cloak (the spell's duration)"
+	],
+	"rain": [
+		"target: everyone in the area",
+		"area: Circle (radius 3)",
+		"movement Debuff (the spell's duration)",
+		"range Debuff (the spell's duration)"
+	],
+	"rain_of_mud": [
+		"target: enemies in the area",
+		"area: Circle (radius 3)",
+		"lays a mud zone for the spell's duration",
+		"save (Finesse, normal): on a fail one of Blinded (the spell's duration), Slowed (the spell's duration), Disarmed (the spell's duration), picked at random"
+	],
+	"rain_of_revival": [
+		"target: allies in the area",
+		"area: Circle (radius 3)",
+		"heals 60 HP (plus half of spellpower)",
+		"initiative Buff (the spell's duration)",
+		"extra Action (the spell's duration)"
+	],
+	"rainbow_cloak": [
+		"target: yourself",
+		"rainbow Cloak (the spell's duration)"
+	],
+	"rainbow_orb": [
+		"target: one enemy"
+	],
+	"rainbow_spray": [
+		"target: enemies in the area",
+		"area: Cone (length 3)"
+	],
+	"raise_dead": [
+		"target: a fallen ally",
+		"raises the fallen ally with 1% HP"
+	],
+	"razor_storm": [
+		"target: enemies in the area",
+		"area: Circle (radius 5)",
+		"225 slashing damage (plus spellpower)"
+	],
+	"regeneration": [
+		"target: one ally",
+		"heals 15 HP (plus half of spellpower)",
+		"regenerating (the spell's duration)"
+	],
+	"rejuvenate": [
+		"target: one ally",
+		"heals to full HP",
+		"removes all negative effects"
+	],
+	"resurrect": [
+		"target: a fallen ally",
+		"raises the fallen ally with 100% HP and cleanses them"
+	],
+	"ripple": [
+		"target: enemies in the area",
+		"area: Circle around caster (radius 2)",
+		"15 crushing damage (plus spellpower)",
+		"pushes the target 2 tiles (give or take 1), and 30 damage if it hits something"
+	],
+	"rot_wood": [
+		"target: one enemy",
+		"ranged Attack Debuff 50 (the spell's duration)",
+		"ranged Damage Debuff 50 (the spell's duration)"
+	],
+	"rudra": [
+		"target: a chosen tile",
+		"summons a Rudra"
+	],
+	"rust_metal": [
+		"target: one enemy",
+		"melee Attack Debuff 50 (the spell's duration)",
+		"armor Debuff 50 (the spell's duration)"
+	],
+	"sacred_ground": [
+		"target: allies in the area",
+		"area: Circle (radius 3)",
+		"heals 60 HP (plus half of spellpower)",
+		"blessed (the spell's duration)"
+	],
+	"sanctuary": [
+		"target: one ally",
+		"sanctuary (the spell's duration)"
+	],
+	"scalding_fog": [
+		"target: a chosen tile",
+		"area: Circle (radius 2)",
+		"5 fire damage (plus spellpower)"
+	],
+	"scattered_light": [
+		"target: enemies in the area",
+		"area: Circle (radius 4)",
+		"10 space damage (plus spellpower)",
+		"save (Awareness, normal): on a fail one of Blinded (1 turn), picked at random"
+	],
+	"searing_orb": [
+		"target: a chosen tile",
+		"area: Circle (radius 2)",
+		"40 fire damage (plus spellpower)",
+		"burning (4 turns)"
+	],
+	"second_wind": [
+		"target: one ally",
+		"extra Action (the spell's duration)"
+	],
+	"sense_danger": [
+		"target: yourself"
+	],
+	"shadow_cloak": [
+		"target: one ally",
+		"shadow Cloaked (the spell's duration)"
+	],
+	"sheets_of_ice": [
+		"target: a chosen tile",
+		"summons a Ice Sheet"
+	],
+	"shimmer": [
+		"target: one ally",
+		"shimmering (the spell's duration)"
+	],
+	"shining_mirage": [
+		"target: yourself",
+		"shining Mirage (the spell's duration)"
+	],
+	"shocking_grasp": [
+		"target: one enemy",
+		"20 lightning damage (plus spellpower)",
+		"stunned (the spell's duration)"
+	],
+	"shrapnel_blast": [
+		"target: enemies in the area",
+		"area: Circle (radius 3)",
+		"100 burning debris damage (plus spellpower)"
+	],
+	"shroud_of_darkness": [
+		"target: a chosen tile",
+		"area: Circle (radius 3)",
+		"lays a shroud of darkness zone for the spell's duration"
+	],
+	"singing_birds": [
+		"target: a chosen tile",
+		"summons a Singing Birds"
+	],
+	"skeleton": [
+		"target: a chosen tile",
+		"summons a Skeleton"
+	],
+	"skeleton_troop": [
+		"target: a chosen tile",
+		"summons a Skeleton Troop"
+	],
+	"slashing_blade": [
+		"target: one enemy",
+		"53 slashing damage (plus spellpower)"
+	],
+	"sleet": [
+		"target: a chosen tile",
+		"area: Circle (radius 2)",
+		"15 ice damage (plus spellpower)",
+		"slippery Terrain (the spell's duration)"
+	],
+	"slippery_slope": [
+		"target: one enemy",
+		"prone (the spell's duration)"
+	],
+	"slow": [
+		"target: one enemy",
+		"slowed (the spell's duration)"
+	],
+	"smite": [
+		"target: one enemy",
+		"15 white damage (plus spellpower)"
+	],
+	"smoke_cloud": [
+		"target: a chosen tile within 4 tiles",
+		"area: Circle (radius 2)"
+	],
+	"smoke_form": [
+		"target: one ally",
+		"smoke Form (the spell's duration)",
+		"water Vulnerable 25 (the spell's duration)"
+	],
+	"smoke_imp": [
+		"target: a chosen tile",
+		"summons a Smoke Imp"
+	],
+	"solar_form": [
+		"target: yourself",
+		"solar Form (the spell's duration)",
+		"fire Immune (the spell's duration)",
+		"water Vulnerable (the spell's duration)"
+	],
+	"solar_guardian": [
+		"target: a chosen tile",
+		"summons a Solar Guardian"
+	],
+	"solar_spear": [
+		"target: one enemy",
+		"60 solar damage (plus spellpower)"
+	],
+	"song_of_peace": [
+		"target: enemies in the area",
+		"area: Circle (radius 4)",
+		"pacified (the spell's duration)"
+	],
+	"sonic_boom": [
+		"target: a chosen tile",
+		"area: Circle (radius 2, caster-centered)",
+		"35 physical damage (plus spellpower)",
+		"stunned (the spell's duration)"
+	],
+	"soothing_presence": [
+		"target: yourself",
+		"heals 5 HP (plus half of spellpower)",
+		"soothing Presence (the spell's duration)"
+	],
+	"soul_burn": [
+		"target: one enemy",
+		"25 fire damage (plus spellpower)",
+		"soul Burning (the spell's duration)"
+	],
+	"space_swap": [
+		"target: any one unit",
+		"swaps places with the target"
+	],
+	"spellstrike": [
+		"target: one enemy",
+		"60 space damage (plus spellpower)"
+	],
+	"spontaneous_combustion": [
+		"target: one enemy",
+		"area: Circle (radius 1)",
+		"0 fire damage, 20 more for each Burning stack on the target (plus spellpower) if the target has Burning",
+		"removes Burning if the target has Burning"
+	],
+	"spore_explosion": [
+		"target: everyone in the area",
+		"area: Circle (radius 4)",
+		"150 crushing damage (plus spellpower)"
+	],
+	"stake_the_threshold": [
+		"target: a chosen tile",
+		"area: Line (length 3)",
+		"30 space damage (plus spellpower)",
+		"slowed (the spell's duration)"
+	],
+	"steal_air": [
+		"target: one enemy",
+		"25 physical damage (plus spellpower)"
+	],
+	"steal_blessings": [
+		"target: one enemy",
+		"steals all positive effects"
+	],
+	"steam_jet": [
+		"target: enemies in the area",
+		"area: Line (length 3)",
+		"20 fire damage (plus spellpower)"
+	],
+	"steel_skin": [
+		"target: one ally",
+		"armored Supreme (the spell's duration)"
+	],
+	"stinking_cloud": [
+		"target: a chosen tile",
+		"area: Circle (radius 2)",
+		"stunned (the spell's duration)"
+	],
+	"stone_guardian": [
+		"target: a chosen tile",
+		"summons a Stone Guardian"
+	],
+	"stone_hail": [
+		"target: enemies in the area",
+		"area: Circle (radius 2)",
+		"60 crushing damage (plus spellpower)"
+	],
+	"stone_prison": [
+		"target: one enemy",
+		"summons a Stone Prison"
+	],
+	"stone_shell": [
+		"target: one ally or yourself",
+		"summons a Stone Shell"
+	],
+	"stone_skin": [
+		"target: one ally",
+		"armored Major (the spell's duration)"
+	],
+	"stone_spike": [
+		"target: one enemy",
+		"15 piercing damage (plus spellpower)"
+	],
+	"stone_wall": [
+		"target: a chosen tile",
+		"summons a Stone Wall"
+	],
+	"storm_lord": [
+		"target: yourself",
+		"storm Lord (the spell's duration)"
+	],
+	"suffering": [
+		"target: one enemy",
+		"suffering (the spell's duration)"
+	],
+	"suffocate": [
+		"target: one enemy",
+		"30 physical damage (plus spellpower)",
+		"silenced (the spell's duration)",
+		"suffocating (the spell's duration)"
+	],
+	"sunbeam": [
+		"target: enemies in the area",
+		"area: Line (length 5)",
+		"30 solar damage (plus spellpower)",
+		"burning (the spell's duration)"
+	],
+	"sunrise": [
+		"target: everyone",
+		"120 solar damage (plus spellpower)",
+		"heals 100 HP (plus half of spellpower)"
+	],
+	"surge": [
+		"target: one enemy in melee reach",
+		"5 crushing damage (plus spellpower)",
+		"pushes the target 1 tile, and 10 damage if it hits something"
+	],
+	"survey_the_land": [
+		"target: yourself"
+	],
+	"swarm_of_imps": [
+		"target: a chosen tile",
+		"summons a Swarm of Imps"
+	],
+	"swarm_of_maras": [
+		"target: a chosen tile",
+		"summons a Swarm of Maras"
+	],
+	"symbol_of_healing": [
+		"target: a chosen tile",
+		"summons a Symbol of Healing"
+	],
+	"tangleroot": [
+		"target: one enemy",
+		"rooted (the spell's duration)"
+	],
+	"teleport": [
+		"target: a chosen tile",
+		"teleports the caster up to 12 tiles"
+	],
+	"thin_air": [
+		"target: one ally",
+		"thin Air (the spell's duration)"
+	],
+	"thunderclap": [
+		"target: enemies in the area",
+		"area: Circle (radius 2)",
+		"25 lightning damage (plus spellpower)",
+		"stunned (the spell's duration)"
+	],
+	"thunderstorm": [
+		"target: enemies in the area",
+		"area: Circle (radius 5)",
+		"100 lightning damage (plus spellpower)",
+		"stunned (the spell's duration)"
+	],
+	"tongues_of_fire": [
+		"target: several enemies",
+		"35 fire damage (plus spellpower)",
+		"burning (the spell's duration)"
+	],
+	"tornado": [
+		"target: a chosen tile",
+		"area: Circle (radius 2)",
+		"20 physical damage (plus spellpower)",
+		"scatters the target up to 2 tiles",
+		"lays a tornado zone for the spell's duration"
+	],
+	"trickster_mask": [
+		"target: a chosen tile",
+		"summons a Trickster Mask"
+	],
+	"troupe_of_puppets": [
+		"target: a chosen tile",
+		"summons a Troupe of Puppets"
+	],
+	"tsunami": [
+		"target: enemies in the area",
+		"area: AoE (vertical_line, the whole battlefield)",
+		"30 crushing damage (plus spellpower)",
+		"pushes the target 2 tiles, further with spellpower, and 70 damage if it hits something"
+	],
+	"turn_undead": [
+		"target: undead enemies in the area",
+		"area: Circle (radius 3)",
+		"50 white damage (plus spellpower)",
+		"feared (the spell's duration)"
+	],
+	"undead_host": [
+		"target: a chosen tile",
+		"summons a Undead Host"
+	],
+	"undead_yogi": [
+		"target: a chosen tile",
+		"summons a Undead Yogi"
+	],
+	"unseen_servant": [
+		"target: a chosen tile",
+		"summons a Unseen Servant"
+	],
+	"up_to_eleven": [
+		"target: every other unit on the battlefield",
+		"disoriented (the spell's duration)",
+		"save (Constitution, hard): on a fail Stunned (the spell's duration)"
+	],
+	"vajra_binding": [
+		"target: one enemy",
+		"rooted (the spell's duration)",
+		"silenced (the spell's duration)"
+	],
+	"vajra_gate": [
+		"target: a chosen tile"
+	],
+	"vajra_mandala": [
+		"target: a chosen tile",
+		"area: Circle (radius 2)",
+		"35 crushing damage (plus spellpower)",
+		"lays a vajra mandala zone for the spell's duration"
+	],
+	"vajra_rain": [
+		"target: enemies in the area",
+		"area: Circle (radius 4)",
+		"100 crushing damage (plus spellpower)",
+		"frozen (the spell's duration)",
+		"prone (the spell's duration)"
+	],
+	"vajra_strike": [
+		"target: one enemy",
+		"55 crushing damage (plus spellpower)",
+		"stunned (the spell's duration)"
+	],
+	"vampire_bats": [
+		"target: a chosen tile",
+		"summons a Vampire Bats"
+	],
+	"vaporize": [
+		"target: one enemy",
+		"150 fire damage (plus spellpower)"
+	],
+	"venomous_tide": [
+		"target: enemies in the area",
+		"area: Cone (length 3)",
+		"30 poison damage (plus spellpower)",
+		"pushes the target 2 tiles, and 15 damage if it hits something",
+		"poisoned (the spell's duration)"
+	],
+	"venus_flytrap": [
+		"target: a chosen tile",
+		"summons a Venus Flytrap"
+	],
+	"vetala": [
+		"target: a chosen tile",
+		"summons a Vetala"
+	],
+	"vine_trap": [
+		"target: a chosen tile",
+		"trapped (the spell's duration)"
+	],
+	"vision_of_reality": [
+		"target: every unit",
+		"heals 30 HP (plus half of spellpower)",
+		"removes all negative effects"
+	],
+	"void_gust": [
+		"target: one enemy",
+		"20 space damage (plus spellpower)",
+		"pushes the target 3 tiles, and 15 damage if it hits something"
+	],
+	"void_stare": [
+		"target: one enemy",
+		"15 space damage (plus spellpower)",
+		"feared (the spell's duration)"
+	],
+	"voidbolt": [
+		"target: one enemy",
+		"15 black damage (plus spellpower)"
+	],
+	"voidstorm": [
+		"target: enemies in the area",
+		"area: Circle (radius 5)",
+		"100 black damage (plus spellpower)"
+	],
+	"water_walking": [
+		"target: one ally",
+		"water Walking (the spell's duration)"
+	],
+	"wave": [
+		"target: enemies in the area",
+		"area: Line (length 3, width 3)",
+		"10 crushing damage (plus spellpower)",
+		"pushes the target 1 tile, further with spellpower, and 25 damage if it hits something"
+	],
+	"wayfinding": [
+		"target: yourself"
+	],
+	"wild_host": [
+		"target: a chosen tile",
+		"summons a Rudragana"
+	],
+	"will_o_wisp": [
+		"target: a chosen tile",
+		"summons a Will o wisp"
+	],
+	"wilting_curse": [
+		"target: all living enemies",
+		"150 black damage (plus spellpower)"
+	],
+	"witch_fire": [
+		"target: one enemy",
+		"20 fire damage (plus spellpower)",
+		"burning (the spell's duration)"
+	],
+	"wrathful_binding": [
+		"target: one enemy",
+		"25 space damage (plus spellpower)",
+		"wrathfully Bound (the spell's duration)"
+	],
+	"yaksha": [
+		"target: a chosen tile",
+		"summons a Yaksha"
+	],
+	"yaksha_host": [
+		"target: a chosen tile",
+		"summons a Yaksha Host"
+	],
+	"yaksha_lord": [
+		"target: a chosen tile",
+		"summons a Yaksha Lord"
+	],
+	"yaksha_strength": [
+		"target: one ally",
+		"yaksha Strength (the spell's duration)"
+	],
+	"yakshini": [
+		"target: a chosen tile",
+		"summons a Yakshini"
+	],
+	"zombie": [
+		"target: a chosen tile",
+		"summons a Zombie"
+	],
+	"zombie_horde": [
+		"target: a chosen tile",
+		"summons a Zombie Horde"
+	]
+}

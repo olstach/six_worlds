@@ -1018,116 +1018,15 @@ func _show_spell_panel(unit: CombatUnit) -> void:
 	spell_panel.show()
 
 
-## Build detailed tooltip for a spell
+## Build detailed tooltip for a spell: its words come from its effects
+## (TooltipText.spell), the current caster's spellpower is shown in the numbers,
+## and the summon terrain bonus is added before casting, not only in the log.
 func _build_spell_tooltip(spell: Dictionary) -> String:
-	var lines: Array[String] = []
-
-	# Name
-	lines.append(spell.get("name", "Unknown Spell"))
-
-	# Tier display (e.g. "Outer Circle of Cloud" or "Inner Circle of Fire")
-	lines.append(CombatManager.get_spell_tier_display(spell))
-
-	# Skill requirements in grey (e.g. "Requires Water Magic 3, Air Magic 3 or Sorcery 3")
-	var reqs = CombatManager.get_spell_skill_reqs(spell)
-	if reqs != "":
-		lines.append(reqs)
-	lines.append("")
-
-	# Stats line
-	var stats_parts: Array[String] = []
-	stats_parts.append("%d MP" % SpellInfo.mana_cost(spell))
-	stats_parts.append("Range %d" % spell.get("range", 1))
-	lines.append(" | ".join(stats_parts))
-
-	# Targeting
-	var targeting = spell.get("targeting", "single")
-	var target_text = ""
-	match targeting:
-		"self":
-			target_text = "Self"
-		"single":
-			target_text = "Single Enemy"
-		"single_ally":
-			target_text = "Single Ally"
-		"single_corpse":
-			target_text = "Downed Ally"
-		"aoe":
-			var aoe_def = spell.get("area", {"shape": "circle", "size": 2})
-			target_text = AoEResolver.describe(aoe_def)
-		"all_enemies":
-			target_text = "All Enemies"
-		"all_allies":
-			target_text = "All Allies"
-		"chain":
-			var chain_count = spell.get("chain_targets", 3)
-			target_text = "Chain (up to %d targets)" % chain_count
-		"ground":
-			target_text = "Ground (summon at target tile)"
-
-	lines.append("Target: " + target_text)
-	lines.append("")
-
-	# Effects
-	var effects = spell.get("effects", [])
-	for effect in effects:
-		var effect_type = effect.get("type", "")
-		match effect_type:
-			"damage":
-				var element = effect.get("element", "physical").capitalize()
-				var base = effect.get("base_value", 0)
-				lines.append("Deals %d %s damage" % [base, element])
-			"heal":
-				var base = effect.get("base_value", 0)
-				lines.append("Heals %d HP" % base)
-			"buff":
-				var stat = effect.get("stat", "").capitalize()
-				var value = effect.get("value", 0)
-				var duration = effect.get("duration", 3)
-				lines.append("+%d %s for %d turns" % [value, stat, duration])
-			"debuff":
-				var stat = effect.get("stat", "").capitalize()
-				var value = effect.get("value", 0)
-				var duration = effect.get("duration", 3)
-				lines.append("%d %s for %d turns" % [value, stat, duration])
-			"status":
-				var status = effect.get("status", "").capitalize()
-				var duration = effect.get("duration", 1)
-				var chance = effect.get("chance", 100)
-				if chance < 100:
-					lines.append("%d%% chance: %s for %d turns" % [chance, status, duration])
-				else:
-					lines.append("Inflicts %s for %d turns" % [status, duration])
-			"lifesteal":
-				var percent = effect.get("percent", 50)
-				lines.append("Restores %d%% of damage as HP" % percent)
-			"revive":
-				var hp_pct = effect.get("hp_percent", 1)
-				lines.append("Revives with %d%% HP" % hp_pct)
-			"teleport":
-				var dist = effect.get("distance", 4)
-				lines.append("Teleport up to %d tiles" % dist)
-			"cleanse":
-				var count = effect.get("count", 1)
-				lines.append("Remove %d negative effect(s)" % count)
-
-	# Summon info
-	var summon_id: String = SpellInfo.summon_of(spell)
-	if summon_id != "":
-		lines.append("Summons: " + summon_id.replace("_", " "))
-
-	# Summoning terrain bonus — shown before casting, not only in the log after.
+	var text: String = TooltipText.spell(spell, CombatManager.get_current_unit())
 	var affinity_line: String = TooltipText.summon_terrain_line(spell, CombatManager.battlefield_overworld_terrain)
 	if affinity_line != "":
-		lines.append(affinity_line)
-
-	# Description
-	var desc = spell.get("description", "")
-	if not desc.is_empty():
-		lines.append("")
-		lines.append(desc)
-
-	return "\n".join(lines)
+		text += "\n" + affinity_line
+	return text
 
 
 func _on_spell_selected(spell: Dictionary) -> void:
