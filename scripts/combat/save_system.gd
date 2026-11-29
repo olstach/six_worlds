@@ -6,8 +6,8 @@ class_name SaveSystem
 ##   * CombatManager._perform_save_roll() — a flat 40% + 2% per point above 10,
 ##     with no dice, no DC, and no input at all from whoever was attacking. A
 ##     Constitution-12 target resisted everything in the game at 44%.
-##   * statuses.json — `save_type` on 4 of 168 statuses, read by nothing.
-##   * spells.json — `save_type` on 27 of 363 spells, read at two call sites.
+##   * statuses.json — `save_type` on 4 of 187 statuses, read by nothing.
+##   * spells.json — `save` on 32 of 377 spells, read by SpellPipeline.save_roll.
 ##
 ## And perk text assumed a fourth thing that existed nowhere: "Constitution save
 ## at -20%", "Focus save DC 16". Neither a DC nor a modifier could be expressed,

@@ -2567,24 +2567,16 @@ Moving content onto one shared effect language. The design is at
       - Doom kills through the unread `special.dies_after_x_turns`; build it
         as a status `kill` with the boss rule.
       - Liberate has no pass branch: a boss takes nothing. Give it one.
-      - Restore the "Cured by" hint: the dropped `dispel_methods` words
-        (clarity, freedom, herbal_remedy ...) sit in each status's `notes`
-        as "Cured by (design, unbuilt in code)"; decide which become
-        categories. Also label cleansable honestly (cleanse takes all negative
-        magical).
+      - The dropped `dispel_methods` words (clarity, freedom, herbal_remedy ...)
+        sit in each status's `notes` as "Cured by (design, not built in
+        code)"; decide which become categories. `cleansable` is information
+        only: a cleanse takes every negative magical status, and the tooltip
+        says "Removed by" from that rule.
       - `special` itself (about 55 keys read, the rest not), `damage_per_turn`,
         `cost_modifier` and `damage_modifier` (removed, noted).
       - `mana_drain`'s second line reads awkwardly; `_tier_save_gates_status`
         reads a resolve-time subset (edge, no data); `dispellable` remains in
         `spells.json -> special`.
-      - Fire_Vulnerable lost its description "50% extra damage from fire
-        attacks." in the merge: restore it.
-      - Spell wording: first-letter lowercasing mangles status names in
-        CONTENT.md lines ("soul Burning"); non-numeric damage amounts
-        (Liberate, Implosion) omit "(plus spellpower)"; "fire Resistance"
-        lost its number.
-      - A scroll is consumed when its placed effect fails (blink blocked,
-        zone won't hold): validate before consuming, or refund.
       - Spell-cast perks and `spell_cast` now fire on scroll zone, illusion
         and smoke branches: confirm intended.
       - Reflected spells (mirror, `incoming_spell`) keep the cast context;
@@ -2593,7 +2585,8 @@ Moving content onto one shared effect language. The design is at
       (`_resolve_imbued_attack`: an arrow resolves only `to: target` effects
       and fires no `casts`; weapon delivery is stage 5).
     - **Found during 3a:**
-      - [ ] `get_out` cannot be cast, in the game too.
+      - [ ] `get_out` cannot be cast, in the game too (one of the five short
+        teleports, listed under "Five short teleports" below).
       - [ ] `verify_economy_bonuses` till test is flaky (the weapon is
         generated without a seed).
       - [ ] About 14 groups of identical statuses survive (for example
@@ -2601,8 +2594,8 @@ Moving content onto one shared effect language. The design is at
         merge or differentiate them when stage 3b or section 16 touches them.
       - [ ] Implosion may count spellpower twice (its amount borrows
         spellpower and the pipeline adds it); the baseline equals today, so
-        it was preserved.
-      - [ ] Sonic Boom's new obstacle chip (accepted, listed above).
+        it was preserved. (Its tooltip now says "plus spellpower", as
+        Liberate's does.)
       - [ ] The overworld measure path does not pin saves or the calendar;
         the strong caster never measures push distance (the normal one
         does); `verify` hard-codes 78 cleansable statuses; a migrator edge

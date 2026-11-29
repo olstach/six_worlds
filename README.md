@@ -26,7 +26,7 @@ content, not machinery.
 Expect the first real playthrough to find things no check here catches.
 
 At a glance: 21 autoloads, 39 scripts, ~42k lines of GDScript, 604 perks,
-363 spells, 606 items, 348 events, 168 statuses, 121 traits, 99 companions,
+377 spells, 606 items, 348 events, 187 statuses, 121 traits, 99 companions,
 114 enemy archetypes, 91 shops.
 
 ---
