@@ -100,7 +100,7 @@
 	],
 	"berserk": [
 		"target: one enemy",
-		"Berserk (the spell's duration)"
+		"save (Focus, normal): on a fail Berserk (the spell's duration)"
 	],
 	"bitter_word": [
 		"target: one enemy",
@@ -235,11 +235,11 @@
 	],
 	"chaos": [
 		"target: one enemy",
-		"Chaotic (the spell's duration)"
+		"save (Focus, normal): on a fail Chaotic (the spell's duration)"
 	],
 	"charm": [
 		"target: one enemy",
-		"Charmed (the spell's duration)"
+		"save (Focus, normal): on a fail Charmed (the spell's duration)"
 	],
 	"chasm": [
 		"target: a chosen tile",
@@ -306,7 +306,7 @@
 	],
 	"confusion": [
 		"target: one enemy",
-		"Confused (the spell's duration)"
+		"save (Focus, normal): on a fail Confused (the spell's duration)"
 	],
 	"cooling_mist": [
 		"target: one ally",
@@ -411,7 +411,7 @@
 	],
 	"dominate": [
 		"target: one enemy",
-		"Dominated (permanently)"
+		"save (Focus, normal): on a fail Dominated (permanently)"
 	],
 	"doom": [
 		"target: one enemy",
@@ -423,7 +423,7 @@
 	],
 	"dread": [
 		"target: one enemy",
-		"Paralyzed (the spell's duration)"
+		"save (Focus, normal): on a fail Paralyzed (the spell's duration)"
 	],
 	"drown": [
 		"target: one enemy",
@@ -442,7 +442,7 @@
 	],
 	"earthen_pit": [
 		"target: one enemy",
-		"Trapped (the spell's duration)"
+		"save (Finesse, normal): on a fail Trapped (the spell's duration)"
 	],
 	"earthquake": [
 		"target: enemies in the area",
@@ -533,12 +533,12 @@
 	"flash_freeze": [
 		"target: enemies in the area",
 		"area: Circle (radius 2)",
-		"Frozen (the spell's duration)"
+		"save (Finesse, normal): on a fail Frozen (the spell's duration)"
 	],
 	"flash_of_radiance": [
 		"target: yourself",
-		"Blinded (the spell's duration)",
-		"converts all negative effects into 12 white damage each (within 2 tiles)"
+		"converts all negative effects into 12 white damage each (within 2 tiles)",
+		"save (Constitution, normal): on a fail Blinded (the spell's duration)"
 	],
 	"flash_step": [
 		"target: a chosen tile",
@@ -568,7 +568,7 @@
 	],
 	"forgetfulness": [
 		"target: one enemy",
-		"Forgetful (1 turn)"
+		"save (Focus, normal): on a fail Forgetful (1 turn)"
 	],
 	"fragrant_sauna": [
 		"target: allies in the area",
@@ -695,14 +695,13 @@
 		"target: enemies in the area",
 		"area: Circle (radius 3)",
 		"40 black damage (plus spellpower)",
-		"Feared (the spell's duration)"
+		"save (Focus, normal): on a fail Feared (the spell's duration)"
 	],
 	"hands_of_the_drowned": [
 		"target: enemies in the area",
 		"area: Circle (radius 3)",
 		"25 black damage (plus spellpower)",
-		"Held (until it saves)",
-		"Slowed After Escape (until it saves)"
+		"save (Strength, normal): on a fail Held (until it saves); on a pass Slowed After Escape (2 turns)"
 	],
 	"haste": [
 		"target: one ally",
@@ -1035,7 +1034,7 @@
 	],
 	"pacify": [
 		"target: one enemy",
-		"Pacified (the spell's duration)"
+		"save (Focus, normal): on a fail Pacified (the spell's duration)"
 	],
 	"pain_mirror": [
 		"target: one ally",
@@ -1057,12 +1056,12 @@
 	],
 	"petrify": [
 		"target: one enemy",
-		"Petrified (the spell's duration)"
+		"save (Constitution, normal): on a fail Petrified (the spell's duration)"
 	],
 	"phantasm": [
 		"target: one enemy",
 		"40 space damage (plus spellpower)",
-		"Feared (the spell's duration)"
+		"save (Focus, normal): on a fail Feared (the spell's duration)"
 	],
 	"phase_wind": [
 		"target: a chosen tile",
@@ -1345,13 +1344,13 @@
 	"song_of_peace": [
 		"target: enemies in the area",
 		"area: Circle (radius 4)",
-		"Pacified (the spell's duration)"
+		"save (Focus, normal): on a fail Pacified (the spell's duration)"
 	],
 	"sonic_boom": [
 		"target: a chosen tile",
 		"area: Circle (radius 2, caster-centered)",
 		"35 physical damage (plus spellpower)",
-		"Stunned (the spell's duration)"
+		"save (Constitution, normal): on a fail Stunned (the spell's duration)"
 	],
 	"soothing_presence": [
 		"target: yourself",
@@ -1450,8 +1449,7 @@
 	"suffocate": [
 		"target: one enemy",
 		"30 physical damage (plus spellpower)",
-		"Silenced (the spell's duration)",
-		"Suffocating (the spell's duration)"
+		"save (Constitution, normal): on a fail Silenced (the spell's duration), Suffocating (the spell's duration)"
 	],
 	"sunbeam": [
 		"target: enemies in the area",
@@ -1486,7 +1484,7 @@
 	],
 	"tangleroot": [
 		"target: one enemy",
-		"Rooted (the spell's duration)"
+		"save (Finesse, normal): on a fail Rooted (the spell's duration)"
 	],
 	"teleport": [
 		"target: a chosen tile",
@@ -1538,7 +1536,7 @@
 		"target: undead enemies in the area",
 		"area: Circle (radius 3)",
 		"50 white damage (plus spellpower)",
-		"Feared (the spell's duration)"
+		"save (Focus, normal): on a fail Feared (the spell's duration)"
 	],
 	"undead_host": [
 		"target: a chosen tile",
@@ -1559,8 +1557,7 @@
 	],
 	"vajra_binding": [
 		"target: one enemy",
-		"Rooted (the spell's duration)",
-		"Silenced (the spell's duration)"
+		"save (Strength, normal): on a fail Rooted (the spell's duration), Silenced (the spell's duration)"
 	],
 	"vajra_gate": [
 		"target: a chosen tile"
@@ -1623,7 +1620,7 @@
 	"void_stare": [
 		"target: one enemy",
 		"15 space damage (plus spellpower)",
-		"Feared (the spell's duration)"
+		"save (Focus, normal): on a fail Feared (the spell's duration)"
 	],
 	"voidbolt": [
 		"target: one enemy",
@@ -1657,7 +1654,7 @@
 	],
 	"wilting_curse": [
 		"target: all living enemies",
-		"150 black damage (plus spellpower)"
+		"save (Constitution, normal): on a fail 150 black damage (plus spellpower)"
 	],
 	"witch_fire": [
 		"target: one enemy",

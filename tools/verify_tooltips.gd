@@ -745,19 +745,30 @@ func _check_spell_tooltip_from_effects() -> void:
 	_done()
 
 
-## Berserk, Charm and 21 others carry a `save` that nothing rolls (their
-## statuses always land), so their tooltip must not claim one.
+## Since 3b every spell with a `save` rolls it (an effect answers with
+## `on_save`), and its tooltip says so: "Save (Focus, normal): on a fail
+## Berserk". A save nothing answers to is still not claimed: a made-up spell
+## shows the renderer keeps that rule.
 func _check_an_unrolled_save_is_not_claimed() -> void:
 	var spells: Dictionary = _all_spells()
-	for spell_id in ["berserk", "charm", "petrify"]:
-		if not spells.has(spell_id) or not spells[spell_id].has("save"):
-			_fail("%s should carry an unrolled `save`" % spell_id)
+	for spell_id in spells:
+		var sp: Dictionary = spells[spell_id]
+		if not sp.has("save"):
 			continue
-		var text: String = TooltipText.spell(spells[spell_id])
-		if text.find("Save") != -1 or text.find("on a fail") != -1:
-			_fail("the %s tooltip claims a save that is never rolled:\n%s" % [spell_id, text])
-		if text.find("Berserk (the spell's duration)") == -1 and spell_id == "berserk":
-			_fail("the berserk tooltip does not say what lands:\n%s" % text)
+		var answered: bool = false
+		for e in sp.get("effects", []):
+			answered = answered or (e is Dictionary and e.has("on_save"))
+		if not answered:
+			_fail("%s carries a save that no effect answers to" % spell_id)
+	var berserk: String = TooltipText.spell(spells.get("berserk", {}))
+	if berserk.find("Save (Focus, normal): on a fail Berserk") == -1:
+		_fail("the berserk tooltip does not state its save:\n%s" % berserk)
+	var unrolled := {"name": "Probe", "schools": ["Fire"], "level": 1, "cost": {"mana": 1},
+		"target": {"type": "single", "eligible": "enemy"}, "save": {"stat": "focus"},
+		"effects": [{"op": "status", "action": "apply", "status": "Berserk"}]}
+	var text: String = TooltipText.spell(unrolled)
+	if text.find("Save") != -1 or text.find("on a fail") != -1:
+		_fail("a tooltip claims a save no effect answers to:\n%s" % text)
 	_done()
 
 

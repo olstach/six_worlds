@@ -179,7 +179,8 @@
           "op": "status",
           "action": "apply",
           "status": "Rooted",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "description": "Root enemy, Finesse resist"
@@ -446,7 +447,8 @@
           "op": "status",
           "action": "apply",
           "status": "Trapped",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "description": "Trap enemy for turns based on spellpower"
@@ -515,7 +517,8 @@
           "op": "status",
           "action": "apply",
           "status": "Petrified",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "description": "Disable enemy, resistible, lower cost than Midas Touch"
@@ -2814,7 +2817,8 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Frozen"
+          "status": "Frozen",
+          "on_save": "fail"
         }
       ],
       "upgrades": {
@@ -3752,13 +3756,15 @@
           "op": "status",
           "action": "apply",
           "status": "Held",
-          "duration": "until_save"
+          "duration": "until_save",
+          "on_save": "fail"
         },
         {
           "op": "status",
           "action": "apply",
           "status": "Slowed_After_Escape",
-          "duration": "until_save"
+          "on_save": "pass",
+          "duration": 2
         }
       ],
       "upgrades": {
@@ -3858,7 +3864,8 @@
         {
           "op": "damage",
           "amount": 150,
-          "type": "black"
+          "type": "black",
+          "on_save": "fail"
         }
       ],
       "special": {
@@ -3996,13 +4003,15 @@
           "op": "status",
           "action": "apply",
           "status": "Rooted",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         },
         {
           "op": "status",
           "action": "apply",
           "status": "Silenced",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "special": {
@@ -4267,7 +4276,8 @@
           "op": "status",
           "action": "apply",
           "status": "Charmed",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "description": "Target treats caster as ally"
@@ -4377,7 +4387,8 @@
           "op": "status",
           "action": "apply",
           "status": "Berserk",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "description": "Target attacks closest creature indiscriminately"
@@ -4541,7 +4552,8 @@
           "op": "status",
           "action": "apply",
           "status": "Dominated",
-          "duration": "permanent"
+          "duration": "permanent",
+          "on_save": "fail"
         }
       ],
       "special": {
@@ -7648,13 +7660,15 @@
           "op": "status",
           "action": "apply",
           "status": "Silenced",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         },
         {
           "op": "status",
           "action": "apply",
           "status": "Suffocating",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "description": "Silence + physical damage over time, Constitution save",
@@ -8698,7 +8712,8 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Feared"
+          "status": "Feared",
+          "on_save": "fail"
         }
       ],
       "special": {
@@ -9235,7 +9250,8 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Feared"
+          "status": "Feared",
+          "on_save": "fail"
         }
       ],
       "special": {
@@ -9274,7 +9290,8 @@
           "op": "status",
           "action": "apply",
           "status": "Confused",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "description": "Target moves randomly, can't act intentionally"
@@ -9310,7 +9327,8 @@
           "op": "status",
           "action": "apply",
           "status": "Forgetful",
-          "duration": 1
+          "duration": 1,
+          "on_save": "fail"
         }
       ],
       "description": "Enemy can move but can't attack or cast for 1 turn"
@@ -9346,7 +9364,8 @@
           "op": "status",
           "action": "apply",
           "status": "Chaotic",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "description": "Target moves AND attacks/casts randomly - dangerous to everyone"
@@ -9381,7 +9400,8 @@
           "op": "status",
           "action": "apply",
           "status": "Paralyzed",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "description": "Paralyze target with dread"
@@ -9558,7 +9578,8 @@
           "op": "status",
           "action": "apply",
           "status": "Pacified",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "special": {
@@ -9746,7 +9767,8 @@
           "op": "status",
           "action": "apply",
           "status": "Pacified",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
       "upgrades": {
@@ -10198,7 +10220,8 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Feared"
+          "status": "Feared",
+          "on_save": "fail"
         }
       ],
       "upgrades": {
@@ -11698,7 +11721,8 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Feared"
+          "status": "Feared",
+          "on_save": "fail"
         }
       ],
       "upgrades": {
@@ -13066,7 +13090,8 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Blinded"
+          "status": "Blinded",
+          "on_save": "fail"
         },
         {
           "op": "status",
@@ -13407,7 +13432,8 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Stunned"
+          "status": "Stunned",
+          "on_save": "fail"
         }
       ],
       "description": "Moderate space damage in a 2-tile radius around the caster. CON save or stunned 1 turn."

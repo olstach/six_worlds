@@ -5714,7 +5714,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Crushing Hand** `crushing_hand` — Earth + Enchantment · L1 · 15 mana · target: one enemy in melee reach · 15 crushing damage (plus spellpower)
   - desc: Physical damage in melee range
   - theme: stone
-- **Tangleroot** `tangleroot` — Earth + Enchantment · L1 · 15 mana · target: one enemy · Rooted (the spell's duration)
+- **Tangleroot** `tangleroot` — Earth + Enchantment · L1 · 15 mana · target: one enemy · save (Finesse, normal): on a fail Rooted (the spell's duration)
   - desc: Root enemy, Finesse resist
   - theme: plant
 - **Dream Boar** `boar` — Earth + Summoning · L1 · 15 mana · target: a chosen tile · summons a Dream Boar
@@ -5822,7 +5822,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Ground Flyers** `ground_flyers` — Earth + Enchantment · L5 · 75 mana · target: one enemy · Grounded (the spell's duration)
   - desc: Remove flight from target
   - theme: stone
-- **Earthen Pit** `earthen_pit` — Earth + Enchantment · L5 · 75 mana · target: one enemy · Trapped (the spell's duration)
+- **Earthen Pit** `earthen_pit` — Earth + Enchantment · L5 · 75 mana · target: one enemy · save (Finesse, normal): on a fail Trapped (the spell's duration)
   - desc: Trap enemy for turns based on spellpower
   - theme: stone
 - **Golden Armor** `golden_armor` — Earth + Enchantment · L5 · 75 mana · target: one ally · Golden Defense (the spell's duration)
@@ -5868,7 +5868,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Petrify** `petrify` — Earth + Enchantment · L7 · 135 mana · target: one enemy · Petrified (the spell's duration)
+- **Petrify** `petrify` — Earth + Enchantment · L7 · 135 mana · target: one enemy · save (Constitution, normal): on a fail Petrified (the spell's duration)
   - desc: Disable enemy, resistible, lower cost than Midas Touch
   - theme: stone
 - **Yaksha Strength** `yaksha_strength` — Earth + Enchantment · L7 · 135 mana · target: one ally · Yaksha Strength (the spell's duration)
@@ -5998,7 +5998,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Wave** `wave` — Water + Sorcery · L3 · 40 mana · target: enemies in the area · area: Line (length 3, width 3) · 10 crushing damage (plus spellpower) · pushes the target 1 tile, further with spellpower, and 25 damage if it hits something
   - desc: 3 tiles wide, push based on spellpower, minor damage
   - theme: water
-- **Flash Freeze** `flash_freeze` — Water + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 2) · Frozen (the spell's duration)
+- **Flash Freeze** `flash_freeze` — Water + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 2) · save (Finesse, normal): on a fail Frozen (the spell's duration)
   - desc:
     > A sudden snap of cold flash-freezes all enemies in the area. No damage — pure CC. Hard Finesse save to resist. Pairs with Permafrost and other freeze-damage synergies.
   - theme: ice
@@ -6066,7 +6066,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Vajra Strike** `vajra_strike` — Water + Space · L5 · 75 mana · target: one enemy · 55 crushing damage (plus spellpower) · Stunned (the spell's duration)
   - desc: A vajra falls like a meteor, water damage + stun
   - theme: vajra
-- **Vajra Binding** `vajra_binding` — Water + Space · L5 · 75 mana · target: one enemy · Rooted (the spell's duration) · Silenced (the spell's duration)
+- **Vajra Binding** `vajra_binding` — Water + Space · L5 · 75 mana · target: one enemy · save (Strength, normal): on a fail Rooted (the spell's duration), Silenced (the spell's duration)
   - desc: Target bound by vajra chains, rooted + silenced
   - theme: vajra
 
@@ -6090,7 +6090,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Rain of Revival** `rain_of_revival` — Water + White · L7 · 135 mana · target: allies in the area · area: Circle (radius 3) · heals 60 HP (plus half of spellpower) · Initiative Buff (the spell's duration) · Extra Action (the spell's duration)
   - desc: Moderate heal, buff initiative, add one action in AoE
   - theme: water
-- **Hands of the Drowned** `hands_of_the_drowned` — Water + Black · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 25 black damage (plus spellpower) · Held (until it saves) · Slowed After Escape (until it saves)
+- **Hands of the Drowned** `hands_of_the_drowned` — Water + Black · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 25 black damage (plus spellpower) · save (Strength, normal): on a fail Held (until it saves); on a pass Slowed After Escape (2 turns)
   - desc: Hold enemies in AoE, water damage per turn, Strength save to escape, slowed after escape
   - theme: water
 - **Miasma** `miasma` — Water + Black · L7 · 135 mana · target: a chosen tile · area: Circle (radius 3) · 25 poison damage (plus spellpower) · Poisoned (the spell's duration) · Slowed (the spell's duration) · lays a poison cloud zone for the spell's duration
@@ -6143,7 +6143,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Amrita** `amrita` — Water + White · L9 · 225 mana · target: one ally · heals 60 HP (plus half of spellpower) · Death Immunity (3 turns)
   - desc: Heal comparable to Greater Heal, death immunity for a few turns
   - theme: water
-- **Wilting Curse** `wilting_curse` — Water + Black · L9 · 225 mana · target: all living enemies · 150 black damage (plus spellpower)
+- **Wilting Curse** `wilting_curse` — Water + Black · L9 · 225 mana · target: all living enemies · save (Constitution, normal): on a fail 150 black damage (plus spellpower)
   - desc:
     > Major damage on failed Constitution save to all living enemies by evaporating water; 2x damage to water creatures, no damage to fire elementals/undead/constructs
   - theme: water
@@ -6190,7 +6190,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Soothing Presence** `soothing_presence` — White + Enchantment · L3 · 40 mana · target: yourself · heals 5 HP (plus half of spellpower) · Soothing Presence (the spell's duration)
   - desc: Aura that heals allies each turn
   - theme: heal
-- **Pacify** `pacify` — White + Enchantment · L3 · 40 mana · target: one enemy · Pacified (the spell's duration)
+- **Pacify** `pacify` — White + Enchantment · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Pacified (the spell's duration)
   - desc: Chance to make enemy disengage from combat
   - theme: buff
 - **Auspicious Mudra** `bless` — White + Enchantment · L3 · 40 mana · target: one ally · Blessed (the spell's duration)
@@ -6199,7 +6199,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Kinnara** `kinnara` — White + Summoning · L3 · 40 mana · target: a chosen tile · summons a Kinnara
   - desc: Summon a kinnara - man-bird hybrid, fast, defensive, support
   - theme: support
-- **Turn Undead** `turn_undead` — White + Sorcery · L3 · 40 mana · target: undead enemies in the area · area: Circle (radius 3) · 50 white damage (plus spellpower) · Feared (the spell's duration)
+- **Turn Undead** `turn_undead` — White + Sorcery · L3 · 40 mana · target: undead enemies in the area · area: Circle (radius 3) · 50 white damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
   - desc: Destroy weak undead, cause fear in strong undead (Focus save). Does not affect undead allies.
   - theme: damage
 - **Dispel** `dispel` — White + Sorcery · L3 · 40 mana · target: any one unit · removes all magical effects
@@ -6260,7 +6260,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Cleanse** `cleanse` — White + Sorcery · L7 · 135 mana · target: one ally · removes all negative effects
   - desc: Remove all negative effects
   - theme: heal
-- **Song of Peace** `song_of_peace` — White + Enchantment · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4) · Pacified (the spell's duration)
+- **Song of Peace** `song_of_peace` — White + Enchantment · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4) · save (Focus, normal): on a fail Pacified (the spell's duration)
   - desc: Strong pacify effect on all enemies in range
   - theme: buff
 - **Divine Inspiration** `divine_inspiration` — White + Enchantment · L7 · 135 mana · target: one ally · Divinely Inspired (the spell's duration)
@@ -6351,7 +6351,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fan the Flames** `fan_the_flames` — Fire + Enchantment · L3 · 40 mana · target: one ally · Fan the Flames (the spell's duration)
   - desc: Increase burning damage dealt by target's attacks
   - theme: fire
-- **Charm** `charm` — Fire + Enchantment · L3 · 40 mana · target: one enemy · Charmed (the spell's duration)
+- **Charm** `charm` — Fire + Enchantment · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Charmed (the spell's duration)
   - desc: Target treats caster as ally
   - theme: mental
 - **Agnideva** `agnideva` — Fire + Summoning · L3 · 40 mana · target: a chosen tile · summons a Agnideva
@@ -6387,7 +6387,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Heat Transfer** `heat_transfer` — Fire + Air + Sorcery · L3 · 75 mana · target: special (see the description) · moves Burning from all allies onto all enemies
   - desc: Transfer all burning stacks from all allies to enemies, distributed evenly. No stacks are lost.
   - theme: tummo
-- **Flash of Radiance** `flash_of_radiance` — Fire + Air + White · L3 · 75 mana · target: yourself · Blinded (the spell's duration) · converts all negative effects into 12 white damage each (within 2 tiles)
+- **Flash of Radiance** `flash_of_radiance` — Fire + Air + White · L3 · 75 mana · target: yourself · converts all negative effects into 12 white damage each (within 2 tiles) · save (Constitution, normal): on a fail Blinded (the spell's duration)
   - desc:
     > Remove all debuffs from self. Each debuff removed becomes a bolt of white radiance striking all enemies in a 2-tile radius for light white damage. CON save or blinded 1 turn.
   - theme: tummo
@@ -6448,7 +6448,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Unleash 2–5 tongues of flame (count scales with spellpower). Each tongue is aimed separately at any enemy in range, dealing fire damage and applying Burning. Concentrate on one target or spread the pain.
   - theme: fire
-- **Berserk** `berserk` — Fire + Space + Enchantment · L7 · 135 mana · target: one enemy · Berserk (the spell's duration)
+- **Berserk** `berserk` — Fire + Space + Enchantment · L7 · 135 mana · target: one enemy · save (Focus, normal): on a fail Berserk (the spell's duration)
   - desc: Target attacks closest creature indiscriminately
   - theme: mental
 - **Magnetizing Aura** `magnetizing_aura` — Fire + Enchantment · L7 · 135 mana · target: one ally · Magnetizing Aura (the spell's duration)
@@ -6496,7 +6496,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Solar Form** `solar_form` — Fire + White + Enchantment · L9 · 225 mana · target: yourself · Solar Form (the spell's duration) · Fire Immune (the spell's duration) · Water Vulnerable (the spell's duration)
   - desc: Blind and damage close enemies, fire immunity, water vulnerability
   - theme: solar
-- **Dominate** `dominate` — Fire + Enchantment · L9 · 225 mana · target: one enemy · Dominated (permanently)
+- **Dominate** `dominate` — Fire + Enchantment · L9 · 225 mana · target: one enemy · save (Focus, normal): on a fail Dominated (permanently)
   - desc: If successful, target permanently joins party
   - theme: mental
 - **Agnideva Lord** `agnideva_lord` — Fire + Summoning · L9 · 225 mana · target: a chosen tile · summons a Agnideva Lord
@@ -6590,7 +6590,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Eerie Dirge** `eerie_dirge` — Air + Space + Enchantment · L3 · 75 mana · target: one enemy · Constitution Down (the spell's duration) · Focus Down (the spell's duration)
   - desc: -2 CON and -2 FCS for spellpower-based duration. A low, sourceless tone that unsettles the body and mind.
   - theme: sound
-- **Sonic Boom** `sonic_boom` — Air + Space + Sorcery · L3 · 75 mana · target: a chosen tile · area: Circle (radius 2, caster-centered) · 35 physical damage (plus spellpower) · Stunned (the spell's duration)
+- **Sonic Boom** `sonic_boom` — Air + Space + Sorcery · L3 · 75 mana · target: a chosen tile · area: Circle (radius 2, caster-centered) · 35 physical damage (plus spellpower) · save (Constitution, normal): on a fail Stunned (the spell's duration)
   - desc: Moderate space damage in a 2-tile radius around the caster. CON save or stunned 1 turn.
   - theme: sound
 - **Sense Danger** `sense_danger` — Air + Sorcery · L3 · 40 mana · target: yourself
@@ -6663,7 +6663,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Second Wind** `second_wind` — Air + White · L7 · 135 mana · target: one ally · Extra Action (the spell's duration)
   - desc: Grant one additional action this turn
   - theme: wind
-- **Suffocate** `suffocate` — Air + Black · L7 · 135 mana · target: one enemy · 30 physical damage (plus spellpower) · Silenced (the spell's duration) · Suffocating (the spell's duration)
+- **Suffocate** `suffocate` — Air + Black · L7 · 135 mana · target: one enemy · 30 physical damage (plus spellpower) · save (Constitution, normal): on a fail Silenced (the spell's duration), Suffocating (the spell's duration)
   - desc: Silence + physical damage over time, Constitution save
   - theme: wind
 - **Up to Eleven** `up_to_eleven` — Air + Space + Sorcery · L7 · 135 mana · target: every other unit on the battlefield · Disoriented (the spell's duration) · save (Constitution, hard): on a fail Stunned (the spell's duration)
@@ -6728,7 +6728,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Shimmer** `shimmer` — Space + White · L1 · 15 mana · target: one ally · Shimmering (the spell's duration)
   - desc: Minor dodge buff, attackers are briefly dazzled (accuracy penalty on next attack)
   - theme: illusion
-- **Void Stare** `void_stare` — Space + Black · L1 · 15 mana · target: one enemy · 15 space damage (plus spellpower) · Feared (the spell's duration)
+- **Void Stare** `void_stare` — Space + Black · L1 · 15 mana · target: one enemy · 15 space damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
   - desc: Space damage, chance of fear
   - theme: space
 
@@ -6758,10 +6758,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Freedom** `freedom` — Space + White · L3 · 40 mana · target: one ally · removes Rooted, Slowed, Held, Paralyzed, Immobilized, Grounded
   - desc: Remove paralysis, slow, root, and earthbound effects
   - theme: space
-- **Confusion** `confusion` — Space + Black · L3 · 40 mana · target: one enemy · Confused (the spell's duration)
+- **Confusion** `confusion` — Space + Black · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Confused (the spell's duration)
   - desc: Target moves randomly, can't act intentionally
   - theme: space
-- **Forgetfulness** `forgetfulness` — Space + Black · L3 · 40 mana · target: one enemy · Forgetful (1 turn)
+- **Forgetfulness** `forgetfulness` — Space + Black · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Forgetful (1 turn)
   - desc: Enemy can move but can't attack or cast for 1 turn
   - theme: space
 - **Rainbow Orb** `rainbow_orb` — Space + White + Sorcery · L3 · 40 mana · target: one enemy
@@ -6795,7 +6795,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Psychic Blast** `psychic_blast` — Space + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 2) · 45 space damage (plus spellpower)
   - desc: Space damage in AoE
   - theme: space
-- **Phantasm** `phantasm` — Space + Sorcery · L5 · 75 mana · target: one enemy · 40 space damage (plus spellpower) · Feared (the spell's duration)
+- **Phantasm** `phantasm` — Space + Sorcery · L5 · 75 mana · target: one enemy · 40 space damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
   - desc: Illusion of enemy's fear, space damage + fear
   - theme: illusion
 - **Banishing Stake** `banishing_stake` — Space + Sorcery · L5 · 75 mana · target: one enemy · 50 space damage (plus spellpower)
@@ -6852,10 +6852,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > The party falls sideways out of this world into another — any other, including ones they have no right to be in — and is pulled back after thirty steps. A way to see somewhere, or to stop being where you are.
   - theme: space
-- **Chaos** `chaos` — Space + Black · L7 · 135 mana · target: one enemy · Chaotic (the spell's duration)
+- **Chaos** `chaos` — Space + Black · L7 · 135 mana · target: one enemy · save (Focus, normal): on a fail Chaotic (the spell's duration)
   - desc: Target moves AND attacks/casts randomly - dangerous to everyone
   - theme: space
-- **Dread** `dread` — Space + Black · L7 · 135 mana · target: one enemy · Paralyzed (the spell's duration)
+- **Dread** `dread` — Space + Black · L7 · 135 mana · target: one enemy · save (Focus, normal): on a fail Paralyzed (the spell's duration)
   - desc: Paralyze target with dread
   - theme: space
 - **Mamo** `mamo` — Space + Black · L7 · 135 mana · target: a chosen tile · summons a Mamo
@@ -6981,7 +6981,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Swarm of Imps** `swarm_of_imps` — Black + Summoning · L5 · 75 mana · target: a chosen tile · summons a Swarm of Imps
   - desc: Summon a swarm of imps
   - theme: demon
-- **Hands of the Damned** `hands_of_the_damned` — Black + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 3) · 40 black damage (plus spellpower) · Feared (the spell's duration)
+- **Hands of the Damned** `hands_of_the_damned` — Black + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 3) · 40 black damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
   - desc: Black damage and fear in AoE
   - theme: undead
 - **Steal Blessings** `steal_blessings` — Black + Sorcery · L5 · 75 mana · target: one enemy · steals all positive effects

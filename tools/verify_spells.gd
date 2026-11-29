@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 71
+const EXPECTED_CHECKS: int = 72
 
 
 func _ready() -> void:
@@ -115,6 +115,7 @@ func _ready() -> void:
 	# Last, on purpose: it seeds the RNG before every cast, which would change
 	# the rolls every check after it sees.
 	await _check_spell_numbers_match_baseline()
+	_check_saved_spells_only_lose_statuses_on_a_pass()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -2034,18 +2035,79 @@ const SPELL_CHANGED_NUMBERS: Dictionary = {
 }
 
 
-## The baseline trace of `key`, with its SPELL_CHANGED_NUMBERS applied.
+## Stage 3b's changes, too many to list here: {key: {path: value}} per group
+## (tools/fixtures/spell_changes_3b.json says why each group changed).
+const SPELL_CHANGES_3B_PATH: String = "res://tools/fixtures/spell_changes_3b.json"
+var _changes_3b: Dictionary = {}
+
+## Every {path: value} change of the 3b fixture, by baseline key.
+func _changes_3b_entries() -> Dictionary:
+	if _changes_3b.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SPELL_CHANGES_3B_PATH))
+		var groups: Dictionary = parsed.get("groups", {}) if parsed is Dictionary else {}
+		for group in groups.values():
+			for key in group.get("entries", {}):
+				_changes_3b[key] = group["entries"][key]
+	return _changes_3b
+
+
+## The baseline trace of `key`, with its SPELL_CHANGED_NUMBERS and the 3b
+## fixture's changes applied.
 func _expected_trace(key: String, trace: Dictionary) -> Dictionary:
-	if not SPELL_CHANGED_NUMBERS.has(key):
+	var changes: Dictionary = SPELL_CHANGED_NUMBERS.get(key, {}).duplicate()
+	changes.merge(_changes_3b_entries().get(key, {}))
+	if changes.is_empty():
 		return trace
 	var want: Dictionary = trace.duplicate(true)
-	for path in SPELL_CHANGED_NUMBERS[key]:
+	for path in changes:
 		var parts: PackedStringArray = str(path).split(".")
 		var node: Dictionary = want
 		for i in parts.size() - 1:
 			node = node[parts[i]]
-		node[parts[parts.size() - 1]] = SPELL_CHANGED_NUMBERS[key][path]
+		if changes[path] == null:
+			node.erase(parts[parts.size() - 1])   # gone from the trace now
+		else:
+			node[parts[parts.size() - 1]] = changes[path]
 	return want
+
+
+## The 3b save-gated changes say what they claim: on a failed save every
+## status still lands (the trace only gains the save roll), and on a passed
+## save a target only loses statuses, never gains or changes one.
+func _check_saved_spells_only_lose_statuses_on_a_pass() -> void:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SPELL_CHANGES_3B_PATH))
+	var group: Dictionary = parsed.get("groups", {}).get("saves_now_rolled", {})
+	var base: Dictionary = StatusMeasure.rename_deep(JSON.parse_string(
+		FileAccess.get_file_as_string(SPELL_BASELINE_PATH))).get("entries", {})
+	var entries: Dictionary = group.get("entries", {})
+	if entries.size() < 40:
+		_fail("spell_changes_3b.json lists only %d save-gated entries" % entries.size())
+	for key in entries:
+		# Hands of the Drowned swapped a status between the branches on
+		# purpose (held on a fail, slowed on a pass), so it is exempt.
+		if str(key).begins_with("hands_of_the_drowned@"):
+			continue
+		var was: Dictionary = base.get(key, {}).get("trace", {})
+		for path in entries[key]:
+			var got: Variant = entries[key][path]
+			if got == null:
+				if "@fail" in key:
+					_fail("%s: a failed save lost %s" % [key, path])
+			elif str(path).ends_with(".statuses"):
+				if "@fail" in key:
+					_fail("%s: a failed save changed %s" % [key, path])
+				var unit: String = str(path).get_slice(".", 1)
+				var before: Array = was.get("units", {}).get(unit, {}).get("statuses", [])
+				for st in got:
+					if not st in before:
+						_fail("%s: a passed save added or changed %s on %s" % [key, st, unit])
+			elif str(path) == "rolls":
+				var saw_save: bool = false
+				for r in got:
+					saw_save = saw_save or str(r[0]) == "save"
+				if not saw_save:
+					_fail("%s: the change has no save roll" % key)
+	_done()
 
 
 ## A {min, max} magnitude rolls through CombatManager.roll_range, so measure

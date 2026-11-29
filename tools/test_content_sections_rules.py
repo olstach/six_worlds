@@ -205,11 +205,14 @@ class RulesRoundTrip(unittest.TestCase):
                             (sid, spell_body(rows[sid])))
 
     def test_a_save_nothing_rolls_is_not_claimed(self):
-        """Berserk carries a `save` but no effect answers to it, so its
-        words must not mention one (the effects always land)."""
+        """Since 3b Berserk's status rides on its save and the words say so;
+        a save no effect answers to is still not claimed."""
         rows = jsonio.DataSet.load(ROOT).get(spells.FILE)["spells"]
-        self.assertIn("save", rows["berserk"])
         body = " ".join(spell_body(rows["berserk"]))
+        self.assertIn("Save (Focus, normal): on a fail Berserk", body)
+        unrolled = {"target": {"type": "single", "eligible": "enemy"}, "save": {"stat": "focus"},
+                    "effects": [{"op": "status", "action": "apply", "status": "Berserk"}]}
+        body = " ".join(spell_body(unrolled))
         self.assertNotIn("Save", body)
         self.assertNotIn("on a fail", body)
         deathfog = " ".join(spell_body(rows["deathfog"]))

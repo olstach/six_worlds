@@ -2427,10 +2427,11 @@ Moving content onto one shared effect language. The design is at
       - Effective values include gear and traits, so some numbers moved even
         with no boost active. For example a Strong trait now adds to attack
         damage and saves, and enemy saves now include their trait modifiers.
-      - Stealth detection never reads Awareness (`combat_manager.gd` at
-        lines 8266 and 8281). This bug was already there.
-      - The shop Charm discount, map discovery and the overworld passives still
-        read raw values, not effective ones. They need a decision.
+      - [x] ~~Stealth detection never reads Awareness.~~ *Fixed in 3b: the
+        watcher's effective Awareness.*
+      - [x] ~~The shop Charm discount, map discovery and the overworld passives
+        read raw values.~~ *3b: effective values (CLAUDE.md item 7). The
+        party-power estimate for loot tiers still reads bought levels.*
       - A negative effective skill counts as 0. Only skills in
         `NEGATIVE_SKILL_PENALTIES` are penalised, so a negative alchemy, trade,
         logistics, smithing and so on does nothing.
@@ -2484,9 +2485,8 @@ Moving content onto one shared effect language. The design is at
         `pending` ones). No status pairs `reflect` with another effect today
         (Reflect and Magic_Mirror are reflect-only); run them after the
         reflection when one does.
-      - A negative `aura_value` on a heal or damage aura would heal or hurt by
-        a negative amount. No item or perk gives one (the negatives are all
-        `initiative_debuff`, a modify); clamp it when stage 3 touches items.
+      - [x] ~~A negative `aura_value` on a heal or damage aura.~~ *3b: it
+        counts as zero.*
       - **Left as is for now (Olaf, 2026-11-27):** Risen Dead and the
         Necromancer's raise halve `derived.max_hp`, but
         `CombatUnit.init_as_enemy` reads the top-level `max_hp` that
@@ -2556,8 +2556,10 @@ Moving content onto one shared effect language. The design is at
         pass branch.
       - Sonic Boom chips obstacles (Gust of Wind keeps its chip).
     - **3b inherits** (the missing mechanics; most lists are in Part I below):
-      - The 23 spells whose `save` nothing reads ("Spell saves nothing
-        reads"): give each status `on_save: fail` and say so in the tooltip.
+      - [x] ~~The 23 spells whose `save` nothing reads.~~ *Done in 3b: their
+        statuses land on a failed save (Wilting Curse's damage too; Hands of
+        the Drowned holds on a fail and slows 2 turns on a pass), and the
+        tooltips say the save. Expected traces: tools/fixtures/spell_changes_3b.json.*
       - The dead target types and eligibles ("Spell targeting that does
         nothing useful"), the six areas authored as centred on the caster
         (`area.centered_on` / `from_caster` notes) and `flash_step` /
@@ -2574,9 +2576,10 @@ Moving content onto one shared effect language. The design is at
         says "Removed by" from that rule.
       - `special` itself (about 55 keys read, the rest not), `damage_per_turn`,
         `cost_modifier` and `damage_modifier` (removed, noted).
-      - `mana_drain`'s second line reads awkwardly; `_tier_save_gates_status`
-        reads a resolve-time subset (edge, no data); `dispellable` remains in
-        `spells.json -> special`.
+      - ~~`mana_drain`'s second line reads awkwardly~~ (3b: "takes mana from
+        the target equal to 50% of the caster's Spellpower"); `_tier_save_gates_status`
+        reads a resolve-time subset (edge, no data); ~~`dispellable` remains in
+        `spells.json -> special`~~ (3b: gone).
       - Spell-cast perks and `spell_cast` now fire on scroll zone, illusion
         and smoke branches: confirm intended.
       - Reflected spells (mirror, `incoming_spell`) keep the cast context;
@@ -2587,18 +2590,15 @@ Moving content onto one shared effect language. The design is at
     - **Found during 3a:**
       - [ ] `get_out` cannot be cast, in the game too (one of the five short
         teleports, listed under "Five short teleports" below).
-      - [ ] `verify_economy_bonuses` till test is flaky (the weapon is
-        generated without a seed).
+      - [x] ~~`verify_economy_bonuses` till test is flaky.~~ *3b: seeded.*
       - [ ] About 14 groups of identical statuses survive (for example
         `Physical_Resist` = `Armored_Major` = `Phasing` = `Golden_Defense`);
         merge or differentiate them when stage 3b or section 16 touches them.
-      - [ ] Implosion may count spellpower twice (its amount borrows
-        spellpower and the pipeline adds it); the baseline equals today, so
-        it was preserved. (Its tooltip now says "plus spellpower", as
-        Liberate's does.)
+      - [x] ~~Implosion counts spellpower twice.~~ *3b: 500% plus the bonus,
+        6x in all, as its old data (`multiplier: 6`) said.*
       - [ ] The overworld measure path does not pin saves or the calendar;
         the strong caster never measures push distance (the normal one
-        does); `verify` hard-codes 78 cleansable statuses; a migrator edge
+        does); ~~`verify` hard-codes 78 cleansable statuses~~ (3b: any count); a migrator edge
         for `dispellable` false versus absent.
 - [ ] **Perk normalization**: the ~175 hard-coded `has_perk` branches and the
       ~101 `combat_data` active perks, moved onto the same vocabulary. Olaf asks
@@ -2691,27 +2691,21 @@ promised something it did not do. They are removed from `statuses.json`, and
 each status carries `notes: "Unbuilt: <words>"`. Build the mechanic, or cut the
 promise from the status's description.
 
+*Stage 3b built or confirmed: Forgetful, Blinded (spells at touch range),
+Boiling_Blood (fire), Festering, Diseased (-2 Con, -2 Str), Wrathfully_Bound
+(no teleport, no flee), Lifelink, Blood_Hunger, Eternal_Vow, Grounded,
+Precision and Range_Debuff (`stat.range`); and the saves of Held,
+Paralyzed and Suffocating, and Drowning's tick. What is left:*
+
 | Status | Unbuilt word | What it promised |
 |---|---|---|
-| Forgetful | `can_move` | can still move while it cannot attack or cast |
-| Blinded | `cannot_target_spells` | cannot aim spells (it does stop ranged attacks) |
-| Boiling_Blood | `fire_damage_per_turn_internal` | fire damage from within (the tick is physical today: the word does not end in `_damage_per_turn`) |
 | Dominated | `joins_party_permanently` | the dominated creature stays after combat |
-| Festering | `damage_increases_each_turn` | the damage climbs each turn (`damage_increase_per_turn` is also unread) |
-| Diseased | `stat_penalties` | stat penalties |
 | Mirror_Images | `illusory_copies` | the copies as units (only the absorb works) |
-| Wrathfully_Bound | `cannot_teleport`, `cannot_flee` | no teleporting, no fleeing |
 | Chaotic | `random_attacks`, `random_spellcasting` | random attacks, random spells (random movement works) |
 | Friendly | `relationship_bonus` | better relations with NPCs |
-| Lifelink | `heal_50_percent_of_damage_dealt` | works, by status name: flag `lifesteals_on_hit` |
-| Blood_Hunger | `lifesteal_on_attacks` | works, by status name: flag `lifesteals_on_hit` |
 | Karmic_Bond | `linked_to_ally` | the link to a chosen ally (the 75% healing share works) |
-| Eternal_Vow | `return_with_20_percent_hp` | works for `return_on_death_next_turn`, which returns at once, not next turn |
-| Grounded | `cannot_fly` | no flight (`loses_flight` works) |
 | Pushed | `knockback` | the push (the Repositioning ops do forced movement) |
 | Water_Walking | `can_walk_on_water` | walking on water (`immune_to_water_terrain` works) |
-| Precision | `range_bonus` | +range: there is no `stat.range` and no getter reads one |
-| Range_Debuff | `range_penalty` | -range: same |
 
 **Spell keys never built** (found in the stage 3a spell migration,
 `docs/plans/SPELL_MIGRATION_2026-11.md`). Nothing read these, so they are
@@ -2724,7 +2718,7 @@ Build the mechanic in 3b, or cut the promise from the description.
 | `cost_modifier` | keen_edge (1.5), slashing_blade (1.5), blade_barrier (1.5), golden_blade (2.25), razor_storm (1.5), midas_touch (1.33) | a cost multiplier (the mana cost already includes it) |
 | `damage_modifier` | slashing_blade (1.5), blade_barrier (1.5), golden_blade (2.25), razor_storm (1.5) | a damage multiplier (the damage number already includes it) |
 
-**Spell saves nothing reads** (stage 3a: "save unbuilt → 3b"). These 23 spells
+**Spell saves nothing reads** — *done in 3b; kept for the record.* (stage 3a: "save unbuilt → 3b"). These 23 spells
 carry a `save`, but no effect has an `on_save`, so their statuses always land:
 tangleroot, earthen_pit, petrify, flash_freeze, hands_of_the_drowned,
 wilting_curse, vajra_binding, charm, berserk, dominate, suffocate, phantasm,
