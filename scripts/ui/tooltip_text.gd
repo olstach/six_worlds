@@ -54,7 +54,6 @@ const FLAG_LABELS: Dictionary = {
 	"counts_as_demoralized": "Counts as demoralized",
 	"crit_vulnerability": "Vulnerable to critical hits",
 	"damage_on_move_attempt": "Takes damage when it tries to move",
-	"damage_taken_increase": "Takes more damage",
 	"death_resistance": "Resists death",
 	"disengaged_from_combat": "Is out of the fight",
 	"flee_from_source": "Flees from whoever caused it",
@@ -653,6 +652,11 @@ static func _modify_sentence(effect: Dictionary, entry: Dictionary, note: String
 				"fortify", "drain":
 					return "%s %s%s" % [signed_text, word, note]
 				"multiply":
+					# physical_damage_taken x1.25: "Takes 25% more physical damage".
+					if is_number and name.ends_with("_damage_taken"):
+						var pct: int = roundi((amount - 1.0) * 100.0)
+						return "Takes %d%% %s %s damage" % [absi(pct), "more" if pct >= 0 else "less",
+							name.trim_suffix("_damage_taken")]
 					if is_number and is_equal_approx(amount, 0.5):
 						return "%s halved" % word.capitalize()
 					return "%s x%s" % [word.capitalize(), shown]

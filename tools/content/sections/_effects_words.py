@@ -202,6 +202,11 @@ def _modify(e: dict) -> str:
         if mode in ("fortify", "drain"):
             return f"{signed} {word}{note}"
         if mode == "multiply":
+            # physical_damage_taken x1.25: "takes 25% more physical damage".
+            if num and name.endswith("_damage_taken"):
+                pct = round((float(amt) - 1.0) * 100.0)
+                return (f"takes {abs(pct)}% {'more' if pct >= 0 else 'less'} "
+                        f"{name.removesuffix('_damage_taken')} damage")
             return f"{word} halved" if num and amt == 0.5 else f"{word} x{shown}"
         if mode == "set":
             return f"{word} set to {shown}"

@@ -401,7 +401,8 @@
 		"damage is taken from a shield first"
 	],
 	"Marked_for_Death": [
-		"takes more damage",
+		"takes 25% more physical damage",
+		"takes 25% more magic damage",
 		"vulnerable to critical hits"
 	],
 	"Marshtread": [],

@@ -3975,7 +3975,7 @@
 			}
 		},
 		"built_in_3b": {
-			"why": "Liberate's 50% max HP damage is its pass branch (it hit before the kill on a fail too). Scalding Fog keeps its hit and leaves the scalding_fog zone, which burns 5 more fire per turn spent inside.",
+			"why": "Liberate's 50% max HP damage is its pass branch (it hit before the kill on a fail too). Scalding Fog keeps its hit and leaves the scalding_fog zone, which burns 5 more fire per turn spent inside. Marked_for_Death holds x1.25 damage taken (its data and description; a flag made it x1.5).",
 			"entries": {
 				"liberate@fail|normal": {
 					"log": [
@@ -4102,6 +4102,54 @@
 					"zone_turns.10": 10.0,
 					"zone_turns.20": 12.0,
 					"zone_turns.5": 5.0
+				},
+				"mark_for_death|normal": {
+					"units.enemy.flags.effect_holds": [
+						[
+							"stat.initiative",
+							"fortify",
+							5.0
+						],
+						[
+							"stat.movement",
+							"fortify",
+							2.0
+						],
+						[
+							"stat.physical_damage_taken",
+							"multiply",
+							1.25
+						],
+						[
+							"stat.magic_damage_taken",
+							"multiply",
+							1.25
+						]
+					]
+				},
+				"mark_for_death|strong": {
+					"units.enemy.flags.effect_holds": [
+						[
+							"stat.initiative",
+							"fortify",
+							5.0
+						],
+						[
+							"stat.movement",
+							"fortify",
+							2.0
+						],
+						[
+							"stat.physical_damage_taken",
+							"multiply",
+							1.25
+						],
+						[
+							"stat.magic_damage_taken",
+							"multiply",
+							1.25
+						]
+					]
 				}
 			}
 		},

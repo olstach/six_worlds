@@ -2472,9 +2472,15 @@ Moving content onto one shared effect language. The design is at
         current HP does not jump.
       - Immune System's 15% affliction resist now works (it was read by
         nothing before).
-      - Five legacy status keys are still unmigrated:
-        `grants_movement_ability`, `grants_travel_speed_pct`,
-        `grants_concealment`, `damage_increase_pct` and `special`.
+      - Legacy status keys. *3b: `damage_increase_pct` is gone —
+        Marked_for_Death holds x1.25 physical and magic damage taken, as its
+        data and description said (a flag had made it x1.5).* Still there,
+        and working through their own code: the three map keys
+        (`grants_movement_ability`, `grants_travel_speed_pct`,
+        `grants_concealment`, read by MapManager; stage 5, the world) and
+        `special` on Glass_Globe and Crystal_Diadem (read by name in
+        apply_damage; moving them needs a "took damage" trigger, which
+        `struck` is not: it fires for weapon blows only).
       - Trap Maker's `payload_scale` is unread.
       - No real status uses `stacking.grow` or `upkeep` yet; only the test
         statuses in `verify_effects` do.

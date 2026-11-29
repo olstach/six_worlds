@@ -3668,10 +3668,22 @@
 				"kind": "spellpower"
 			},
 			"flags": [
-				"damage_taken_increase",
 				"crit_vulnerability"
 			],
-			"damage_increase_pct": 25,
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.physical_damage_taken",
+					"mode": "multiply",
+					"amount": 1.25
+				},
+				{
+					"op": "modify",
+					"value": "stat.magic_damage_taken",
+					"mode": "multiply",
+					"amount": 1.25
+				}
+			],
 			"description": "Marked target takes 25% more damage and is more vulnerable to critical hits."
 		},
 		{

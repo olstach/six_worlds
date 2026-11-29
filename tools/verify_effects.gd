@@ -12,7 +12,7 @@ var failures: int = 0
 ## which would then find no failures and report OK having verified nothing.
 ## Each check calls _done() as its last line; _ready() compares the count.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 135
+const EXPECTED_CHECKS: int = 136
 
 var grid: CombatGrid
 
@@ -204,6 +204,7 @@ func _ready() -> void:
 	_check_diseased_drains_attributes()
 	_check_doom_kills_but_spares_a_boss()
 	_check_scalding_fog_grows_each_turn()
+	_check_marked_for_death_is_a_quarter_more()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -2663,6 +2664,7 @@ const BUILT_IN_3B: Dictionary = {
 	"return_with_20_percent_hp": [],                     # Eternal_Vow already returns at 20%
 	"cannot_fly": [],                                    # Grounded's loses_flight
 	"linked_to_ally": [],                                # Karmic_Bond shares by the bond's source
+	"damage_taken_increase": [],                         # Marked_for_Death: x1.25 damage-taken holds
 }
 
 
@@ -2684,16 +2686,16 @@ func _check_flags_match_old_words() -> void:
 		var want_effects: Array = []
 		var unbuilt: Array = []
 		for word in old[name].get("effects", []):
-			if FLAG_FOR_WORD.has(word):
+			if BUILT_IN_3B.has(word):
+				for f in BUILT_IN_3B[word]:
+					if not f in want_flags:
+						want_flags.append(f)
+			elif FLAG_FOR_WORD.has(word):
 				for f in FLAG_FOR_WORD[word]:
 					if not f in want_flags:
 						want_flags.append(f)
 			elif word in WORDS_LEFT_FOR_TASK_6:
 				pass   # Task 6 made each a periodic effect, trigger or save: `effects` is gone
-			elif BUILT_IN_3B.has(word):
-				for f in BUILT_IN_3B[word]:
-					if not f in want_flags:
-						want_flags.append(f)
 			elif word in UNBUILT_WORDS:
 				unbuilt.append(word)
 		for f in FLAG_FOR_NAME.get(name, []):
@@ -4074,6 +4076,29 @@ func _check_scalding_fog_grows_each_turn() -> void:
 		_fail("Scalding Fog burned %s over three turns, wanted [5, 10, 15]" % [burns])
 	CombatManager.active_zones.clear()
 	_cleanup([caster, foe])
+	_done()
+
+
+## Marked_for_Death makes its carrier take 25% more damage, physical and
+## magic alike, as its description says (it was 50% through a flag).
+func _check_marked_for_death_is_a_quarter_more() -> void:
+	var plain := _make_unit(Vector2i(5, 5))
+	var marked := _make_unit(Vector2i(7, 5))
+	for u in [plain, marked]:
+		u.max_hp = 1000
+		u.current_hp = 1000
+	CombatManager._apply_status_effect(marked, "Marked_for_Death", 3)
+	for kind in ["slashing", "fire"]:
+		var a0: int = plain.current_hp
+		var b0: int = marked.current_hp
+		CombatManager.apply_damage(plain, 80, kind)
+		CombatManager.apply_damage(marked, 80, kind)
+		var took: int = a0 - plain.current_hp
+		var took_marked: int = b0 - marked.current_hp
+		if absi(took_marked - int(round(took * 1.25))) > 1:
+			_fail("Marked_for_Death: %s %d -> %d, wanted about %d" % [kind, took, took_marked,
+				int(round(took * 1.25))])
+	_cleanup([plain, marked])
 	_done()
 
 

@@ -2933,11 +2933,12 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 
 	# ── 2. Defender-side multipliers ────────────────────────────────────────
 	#
-	# Marked_for_Death: damage_taken_increase makes the unit take 50% more.
+	# (Marked_for_Death used to multiply here by 1.5 through a flag, against
+	# its own data and description, 25%. Since 3b it holds
+	# stat.physical_damage_taken and stat.magic_damage_taken at x1.25, read
+	# in step 4 like every other damage-taken multiplier.)
 	# Attacker-side multipliers (Feed the Fire, Permafrost, brands) stay where
 	# the damage is computed — they are facts about the attack, not the target.
-	if damage > 0 and StatusRules.has_flag(unit, "damage_taken_increase"):
-		damage = int(damage * 1.5)
 
 	# ── 3. Armour, and equanimity ───────────────────────────────────────────
 	#

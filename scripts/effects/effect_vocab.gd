@@ -368,7 +368,7 @@ const FLAGS: Array[String] = [
 	"cannot_target_spells", "cannot_use_ranged",
 	"charm_chance_on_enemy_melee_approach", "controlled_by_caster",
 	"copies_absorb_attacks", "counts_as_demoralized", "crit_vulnerability",
-	"damage_on_move_attempt", "damage_taken_increase", "death_resistance",
+	"damage_on_move_attempt", "death_resistance",
 	"disengaged_from_combat", "flee_from_source", "focus_save_on_damage",
 	"forced_movement_toward_target", "grants_extra_action", "grants_flight",
 	"grants_stealth", "hp_cannot_drop_below_1", "hp_shield", "ignores_allegiance",
@@ -460,7 +460,7 @@ const STATUS_FIELDS: Array[String] = [
 ## into a {"from": "status.value"} on the aura's own effects.
 const LEGACY_STATUS_FIELDS: Array[String] = [
 	"affliction", "special", "default_duration_range",
-	"damage_increase_pct", "grants_travel_speed_pct", "grants_concealment",
+	"grants_travel_speed_pct", "grants_concealment",
 	"grants_movement_ability", "_comment", "_note",
 ]
 

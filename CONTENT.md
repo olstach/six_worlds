@@ -7193,7 +7193,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: -2 Focus.
 - **Initiative_Debuff** `Initiative_Debuff` — negative · spellpower · −5 initiative
   - desc: Reduced initiative, acts later in turn order.
-- **Marked_for_Death** `Marked_for_Death` — negative · spellpower · takes more damage · vulnerable to critical hits
+- **Marked_for_Death** `Marked_for_Death` — negative · spellpower · takes 25% more physical damage · takes 25% more magic damage · vulnerable to critical hits
   - desc: Marked target takes 25% more damage and is more vulnerable to critical hits.
 - **Weakened** `Weakened` — negative · turns 2 · −10 accuracy · −5 damage
   - desc: (empty)
