@@ -138,6 +138,11 @@ both are kept current; this section is only a summary.**
   an aura has `while_inside`; a zone has `while_inside`, `on_enter`,
   `turn_start_inside`, `turn_end_inside` and `on_death_inside`. See spec
   `docs/superpowers/specs/2026-11-25-effect-normalization-design.md` 10.5
+- A spell in `spells.json` is `cost`, `target`, `area`, `save` (`{stat, tier}`,
+  on the spell) and an `effects` list; an effect uses the save with
+  `on_save: fail|pass`. `SpellPipeline` resolves one context per cast and
+  `SpellInfo` answers questions about a spell; nothing reads the old blocks
+  (`damage`, `statuses_caused` ...). `special` still exists until 3b. Spec 10.7
 - The crafting skill is `smithing` in code/data; races use `birth`
   terminology in UI code
 

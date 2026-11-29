@@ -100,7 +100,8 @@ stat or an area shape:
   normalization): the approved vocabulary, value holds, and the resolver that
   runs effects. Statuses, auras and zones are written in it
   (`while_active`, `periodic`, `triggers`, `stacking`, `upkeep`; see spec
-  10.3 and 10.5); spells, items and the rest are still to move over.
+  10.3 and 10.5); spells are too (`cost`, `target`, `area`, `save`,
+  `effects`; spec 10.7); items and the rest are still to move over.
 
 ---
 

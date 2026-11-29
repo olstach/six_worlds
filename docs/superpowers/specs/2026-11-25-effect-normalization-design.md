@@ -777,3 +777,131 @@ change (chosen) lets each sub-stage be checked against one rule.
 
 Owner rulings already binding on all three: every character uses the same
 systems (enemies cast through the same path); effects stack by default.
+
+### 10.7 As built (stage 3a)
+
+Names and details that differ from, or fill in, 4.3, 7 and 10.6. The mapping
+from every old block, and what each reader became, is in
+`docs/plans/SPELL_MIGRATION_2026-11.md`.
+
+**The spell shape**
+
+- All 377 spells are `cost`, `target`, `area`, `save`, `duration` and
+  `effects`. `tools/migrate_spells.py` is re-runnable (dry run by default,
+  `--write` applies). `special` is untouched and still read (3b).
+- `cost` is `{mana}`. `target.range` holds a top-level `range`. `enemy_only`
+  is the tag `enemy_only`, because it governs who may learn a spell, not
+  targeting.
+- `save` is `{stat, tier}`, on the spell, never on an effect (a spell effect
+  with its own `save` is refused). An effect uses it with `on_save: fail` or
+  `pass`, and `on_save` is valid only in a spell that has a `save`. A caster's
+  `dc_stat` (an attribute, default Focus) is in the save vocabulary and
+  `SpellPipeline`, but no spell writes one.
+- `duration` is top level and is copied onto each status or zone effect that
+  carries none. `combat` is a word (999 turns). `permanent_until_used` was
+  read by nothing and was removed.
+- `area` is `{shape, size, origin, width?, safe_center?}`. `size: "battlefield"`
+  is the full width of the field (`AoEResolver._resolve_size`).
+  `upgrade_scaling` and `upgradeable` became `upgrades`, data only, still
+  unbuilt. `centered_on` and `from_caster` were never read, so they moved to
+  `notes` and `origin` is the anchor the engine used.
+- Effects that need a place (summon, zone, a caster's own teleport) are
+  resolved once at the aimed tile (`ctx.target_pos`, `target` null). The rest
+  resolve per target. An effect whose `to` picks its own recipients resolves
+  once per cast.
+- `delivery` and `propagation` (4.3, 4.5) are not built: 3c.
+- Damage types written as compounds (`fire_black`, `physical_fire`,
+  `white_fire`; six spells) stay strings, arriving as the part the target
+  resists least. A split dict would resist each half apart and change numbers.
+- A spell effect's `amount` may be `{from: caster.stat.spellpower, pct}`,
+  `{pct_of: target.max_hp, value}` or carry `scale {per: status_stack:X}`.
+  `if` takes `target_has_status` and `target_side` (`ally` / `enemy`, judged
+  by the caster's team).
+- `SpellInfo` (`scripts/effects/spell_info.gd`) answers questions about a spell
+  from its effects (`damage_of`, `heal_of`, `statuses_applied`, `removals`,
+  `is_offensive`, `mana_cost`, `ground_damage_type` ...). AI, shops, the
+  spellbook, scrolls and the overworld ask it; nothing reads a spell block.
+
+**SpellPipeline**
+
+- `scripts/effects/spell_pipeline.gd` holds what happens around a spell's
+  numbers: spellpower, variance, caster perks, spell shields, heal bonuses,
+  the save roll, kill immunity. `EffectResolver` calls it when its container
+  is a spell.
+- One `EffectContext` per cast (`CombatManager.spell_effects_context`), with
+  one save roll per target kept in `ctx.save_result`, so two effects reading
+  one save never roll twice. A cast through a scroll, an AI turn or a
+  reflection goes through the same `_resolve_cast` and keeps the context.
+- A save gating a status (including a `pick_one` of status applies) is the
+  case Ritual's DC bonus (`status_save_dc_bonus`) applies to.
+
+**Measure mode**
+
+- `CombatManager.measure_mode` makes the spell path deterministic:
+  `roll_under(pct)` is `pct > 0`, `variance(spread)` is 1.0, `pick_index(n)`
+  is 0, and `forced_save` (0 fail, 1 pass) sets the save die. New code in a
+  cast must call these, not `randf`.
+- The baseline is `tools/fixtures/spell_baseline.json`: 878 traces, from
+  `tools/spell_measure.gd` (every spell, fail and pass where it has a save,
+  plus `scroll:` and `overworld:` entries) with a strong and a normal-power
+  caster. Each trace also records the request behind every roll (pct, spread,
+  pool, dc, stat). `verify_spells` compares to it exactly; the 12 entries that
+  moved on purpose are `SPELL_CHANGED_NUMBERS` there. Status names in the
+  fixture go through `tools/fixtures/status_renames.json`.
+
+**Vocabulary added for the migration** (each mirrored in `effect_check.py`)
+
+- op `pick_one {of: [...]}`: one member, by `pick_index`. Members carry no
+  `to`, `if`, `chance`, `save` or `on_save`.
+- damage `plain`: the amount as written, none of a spell's additions.
+- `status` op fields `from`, `onto`, `into`, `per_status`, `damage_type`,
+  `radius` (steal, transfer, convert). The recipient plays `target`.
+- `move` `per_spellpower`: extra tiles per point of spellpower.
+- `resurrect` `cleanse`.
+- Duration word `combat`.
+- `SAVE_FIELDS` `dc_stat`; the `SPELL_*` lists; `LEGACY_SPELL_FIELDS`, the old
+  block names, which `validate_spell` refuses.
+
+**Dispel reads categories**
+
+- `dispellable` and `dispel_methods` are gone from all statuses. `magical`
+  is what dispel takes (and what cleanse takes when negative);
+  `cleansable` marks what cleanse may take; `breaks_on_damage` replaces the
+  `taking_damage` method (Pacified). The other `dispel_methods` words were read
+  by nothing; they stay in each status's `notes`. The tooltip's "Cured by"
+  now lists dispel, and cleanse where `cleansable`.
+
+**Status names**
+
+- No status name carries a number. Fifteen were renamed
+  (`tools/rename_statuses.py`, table in `status_renames.json`; old saves map
+  through `SaveManager.RENAMED_STATUSES`). A tier word (`Minor`) is used only
+  where one effect comes in several strengths.
+- Identical duplicates created by the renames were merged: `Fire_Vulnerable_Major`
+  into `Fire_Vulnerable`, `Water_Vulnerable_Major` into `Water_Vulnerable`.
+  `Water_Vulnerable_Minor` (25) stays.
+
+**Kill, on_kill and bosses (spec 7)**
+
+- `on_kill` rewards are paid for any kill the cast makes
+  (`_pay_kill_rewards`, once per target brought down, standing before the
+  cast), not only for an instant kill. Scrolls and imbued attacks pay too.
+- The boss rule holds for every kill: a fail-branch `kill` with `immune`
+  (default `["boss"]`) spares a boss, which takes the pass branch, with no
+  save rolled. The old instant-kill path does the same. Doom, which kills
+  through the unread `special.dies_after_x_turns`, is outside it until 3b.
+- `kill` finishes a bleeding-out unit. A damage split is shared out by the
+  largest remainder, so nothing truncates.
+
+**Where the build differs from 4.3**
+
+- no `delivery` / `propagation` (3c); `special` still exists (3b);
+- `area` has `size` and `origin`, not `radius`, and its upgrades are `upgrades`;
+- `save` is `{stat, tier}`; the 23 spells that had a `save_type` nothing read
+  keep a `save` but no `on_save`, so their statuses still always land (3b);
+- the `damage` formulas are amounts (`from`, `pct_of`, `scale`), not
+  `formula`;
+- Imbued arrows resolve only `to: target` effects (stage 5);
+- Rejuvenate's full heal in combat, Mudling's three summons, the broader Gentle
+  Removal, heals clearing lasting damage and Sonic Boom's ground chip are
+  spells doing what their data said; they are listed in TODO 17 for Olaf.

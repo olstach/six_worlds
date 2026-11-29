@@ -2477,8 +2477,7 @@ Moving content onto one shared effect language. The design is at
       - Trap Maker's `payload_scale` is unread.
       - No real status uses `stacking.grow` or `upkeep` yet; only the test
         statuses in `verify_effects` do.
-      - Scroll casts (`_use_scroll`) do not fire the `casts` trigger, because
-        they bypass `cast_spell`.
+      - [x] ~~Scroll casts (`_use_scroll`) do not fire the `casts` trigger.~~ *Done in 3a: scrolls go through `_resolve_cast`.*
       - `turn_start_inside` and `turn_end_inside` are built but no zone uses
         them, and `turn_end_inside` does not run on the skip_turn path.
       - A `reflect` drops the trigger's other, non-intercept effects (the
@@ -2520,29 +2519,94 @@ Moving content onto one shared effect language. The design is at
       2026-11-27.* It keeps all of them (`schools`, with `all_schools()`),
       and a heal clears damage whose `cleared_by` names any one.
   - **Carried into stage 3** (things stage 1 and stage 2b found and left alone):
-    - Spells apply statuses through the `status` op, and the spell side has
+    - [x] *Done in 3a (2026-11-29).* Spells apply statuses through the `status` op, and the spell side had
       not moved: spell `duration` formulas, `casts`-style triggers authored
       in spells, and dispel moving onto `categories` (retiring `dispellable`
       and `dispel_methods`) are stage 3's.
-    - Ritual's `status_save_dc_bonus` is not applied to tier-based resolver
+    - [x] *Done in 3a.* Ritual's `status_save_dc_bonus` was not applied to tier-based resolver
       saves (the fixed-`dc` saves of auras and zones add it), and
       the save has no `dc_stat` (spells default to Focus, skills to Strength).
-    - `kill` does not give the kill reward, so a spell's `on_kill` would be
+    - [x] *Done in 3a.* `kill` did not give the kill reward, so a spell's `on_kill` would be
       lost when spells move over. It also skips bleeding-out units, which
       the old spell code finishes off.
-    - Nothing sets `target_pos` yet, so ground-aimed spells must set it
+    - [x] *Done in 3a.* Nothing set `target_pos`, so ground-aimed spells must set it
       when they move over.
     - A lasting-damage entry marked `held` would survive into a save made
       mid-combat. If mid-fight saving is added, loading must clear the flag.
-    - Push slams from the `move` op are always physical damage; spells use
+    - [x] *Done in 3a.* Push slams from the `move` op were always physical damage; spells use
       their own damage type.
-    - Zone `aoe` and `duration` shapes are not validated yet.
-    - A damage-type split truncates each part, losing up to 1 point.
-  - [ ] **Stage 3a, spells (in progress).** Task 4 (2026-11-28): every spell
-        is `cost`, `target`, `area`, `save` and `effects`
-        (`tools/migrate_spells.py`; `docs/plans/SPELL_MIGRATION_2026-11.md`),
-        combat casting resolves the effects, and the old block readers are
-        deleted. Questions about a spell go through `SpellInfo`.
+    - [x] *Done in 3a.* Zone `aoe` and `duration` shapes were not validated.
+    - [x] *Done in 3a.* A damage-type split truncated each part, losing up to 1 point.
+  - [x] **Stage 3a, spells (done 2026-11-29).** Every spell is `cost`,
+        `target`, `area`, `save` and `effects` (`tools/migrate_spells.py`;
+        `docs/plans/SPELL_MIGRATION_2026-11.md`; spec 10.7). Casting, scrolls,
+        AI, tooltips and CONTENT.md read the effects through `SpellPipeline`
+        and `SpellInfo`, the old block readers are deleted, dispel reads
+        categories, and no status name carries a number. 878 baseline traces
+        pass, 12 changed on purpose.
+    - **Behaviour changes for Olaf** (spells doing what their data said; revert
+      by data if you want the old):
+      - Rejuvenate now heals in full in combat (`heal: "full"` was skipped).
+      - Mudling summons 3 (`summon_count` was unread); a Mudling scroll
+        summons too, since scrolls may now be aimed at an empty tile.
+      - Gentle Removal fires after any White removal, cure and dispel included.
+      - Spell heals clear lasting damage their `cleared_by` accepts.
+      - Golden Blade and Golden Cage pay their `on_kill` gold on any kill.
+      - `kill` (Midas Touch, Deathfog, Liberate) spares bosses, which take the
+        pass branch.
+      - Sonic Boom chips obstacles (Gust of Wind keeps its chip).
+    - **3b inherits** (the missing mechanics; most lists are in Part I below):
+      - The 23 spells whose `save` nothing reads ("Spell saves nothing
+        reads"): give each status `on_save: fail` and say so in the tooltip.
+      - The dead target types and eligibles ("Spell targeting that does
+        nothing useful"), the six areas authored as centred on the caster
+        (`area.centered_on` / `from_caster` notes) and `flash_step` /
+        `cloudstep`, which move nobody.
+      - The 24 spells that succeed and change nothing (chasm, vine_trap ...):
+        their data is read by nothing. Build it or cut the promise.
+      - Doom kills through the unread `special.dies_after_x_turns`; build it
+        as a status `kill` with the boss rule.
+      - Liberate has no pass branch: a boss takes nothing. Give it one.
+      - Restore the "Cured by" hint: the dropped `dispel_methods` words
+        (clarity, freedom, herbal_remedy ...) sit in each status's `notes`
+        as "Cured by (design, unbuilt in code)"; decide which become
+        categories. Also label cleansable honestly (cleanse takes all negative
+        magical).
+      - `special` itself (about 55 keys read, the rest not), `damage_per_turn`,
+        `cost_modifier` and `damage_modifier` (removed, noted).
+      - `mana_drain`'s second line reads awkwardly; `_tier_save_gates_status`
+        reads a resolve-time subset (edge, no data); `dispellable` remains in
+        `spells.json -> special`.
+      - Fire_Vulnerable lost its description "50% extra damage from fire
+        attacks." in the merge: restore it.
+      - Spell wording: first-letter lowercasing mangles status names in
+        CONTENT.md lines ("soul Burning"); non-numeric damage amounts
+        (Liberate, Implosion) omit "(plus spellpower)"; "fire Resistance"
+        lost its number.
+      - A scroll is consumed when its placed effect fails (blink blocked,
+        zone won't hold): validate before consuming, or refund.
+      - Spell-cast perks and `spell_cast` now fire on scroll zone, illusion
+        and smoke branches: confirm intended.
+      - Reflected spells (mirror, `incoming_spell`) keep the cast context;
+        confirm every perk that reads it.
+    - **3c inherits:** `delivery` and `propagation`, and imbued arrows
+      (`_resolve_imbued_attack`: an arrow resolves only `to: target` effects
+      and fires no `casts`; weapon delivery is stage 5).
+    - **Found during 3a:**
+      - [ ] `get_out` cannot be cast, in the game too.
+      - [ ] `verify_economy_bonuses` till test is flaky (the weapon is
+        generated without a seed).
+      - [ ] About 14 groups of identical statuses survive (for example
+        `Physical_Resist` = `Armored_Major` = `Phasing` = `Golden_Defense`);
+        merge or differentiate them when stage 3b or section 16 touches them.
+      - [ ] Implosion may count spellpower twice (its amount borrows
+        spellpower and the pipeline adds it); the baseline equals today, so
+        it was preserved.
+      - [ ] Sonic Boom's new obstacle chip (accepted, listed above).
+      - [ ] The overworld measure path does not pin saves or the calendar;
+        the strong caster never measures push distance (the normal one
+        does); `verify` hard-codes 78 cleansable statuses; a migrator edge
+        for `dispellable` false versus absent.
 - [ ] **Perk normalization**: the ~175 hard-coded `has_perk` branches and the
       ~101 `combat_data` active perks, moved onto the same vocabulary. Olaf asks
       for this once effect normalization is finished; not before.
