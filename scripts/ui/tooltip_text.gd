@@ -428,7 +428,9 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 			var what: String = str(effect.get("as", "")).replace("_", " ")
 			text = ("a %s emerges" % what) if count == 1 else ("%d %s emerge" % [count, what])
 		"kill":
-			text = "kills it outright"
+			# A kill outside a spell's save still spares its `immune` tags.
+			text = "kills it outright (immune: %s)" % ", ".join(
+				PackedStringArray(effect.get("immune", ["boss"])))
 		"zone":
 			text = "lays a %s zone" % str(effect.get("zone", "")).replace("_", " ")
 		"resurrect":
@@ -451,6 +453,10 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 	# A chance on a non-status effect; a status words its own (see below).
 	if effect.has("chance") and op != "status" and float(effect["chance"]) < 100.0:
 		text += " (%d%% chance)" % roundi(float(effect["chance"]))
+	# Who it is for: "50% of max HP as black damage if it is a boss".
+	for condition in effect.get("if", []):
+		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_is"):
+			text += " if it is a %s" % str(condition["target_is"]).replace("_", " ")
 	return text
 
 

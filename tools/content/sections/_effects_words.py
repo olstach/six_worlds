@@ -290,7 +290,7 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
         n, what = int(e.get("count", 1)), str(e.get("as", "")).replace("_", " ")
         text = f"a {what} emerges" if n == 1 else f"{n} {what} emerge"
     elif op == "kill":
-        text = "kills it outright"
+        text = f"kills it outright (immune: {', '.join(e.get('immune', ['boss']))})"
     elif op == "zone":
         text = f"lays a {str(e.get('zone', '')).replace('_', ' ')} zone"
     elif op == "resurrect":
@@ -309,6 +309,9 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
         text += f", more with {str(scale['per']).replace('_', ' ')}"
     if "chance" in e and op != "status" and float(e["chance"]) < 100:
         text += f" ({round(float(e['chance']))}% chance)"
+    for cond in e.get("if") or []:
+        if isinstance(cond, dict) and "target_is" in cond:
+            text += f" if it is a {str(cond['target_is']).replace('_', ' ')}"
     return text
 
 

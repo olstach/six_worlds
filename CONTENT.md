@@ -6090,7 +6090,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Rain of Revival** `rain_of_revival` — Water + White · L7 · 135 mana · target: allies in the area · area: Circle (radius 3) · heals 60 HP (plus half of spellpower) · Initiative Buff (the spell's duration) · Extra Action (the spell's duration)
   - desc: Moderate heal, buff initiative, add one action in AoE
   - theme: water
-- **Hands of the Drowned** `hands_of_the_drowned` — Water + Black · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 25 black damage (plus spellpower) · save (Strength, normal): on a fail Held (until it saves); on a pass Slowed After Escape (2 turns)
+- **Hands of the Drowned** `hands_of_the_drowned` — Water + Black · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 25 black damage (plus spellpower) · save (Strength, normal): on a fail Held (until it saves), Drowning (3 turns); on a pass Slowed After Escape (2 turns)
   - desc: Hold enemies in AoE, water damage per turn, Strength save to escape, slowed after escape
   - theme: water
 - **Miasma** `miasma` — Water + Black · L7 · 135 mana · target: a chosen tile · area: Circle (radius 3) · 25 poison damage (plus spellpower) · Poisoned (the spell's duration) · Slowed (the spell's duration) · lays a poison cloud zone for the spell's duration
@@ -6107,7 +6107,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Superheated geyser erupts at target location in a cross AoE — moderate fire damage and throws each target 2-3 tiles in a random direction; bonus damage if thrown into a wall
   - theme: steam
-- **Scalding Fog** `scalding_fog` — Water + Fire + Sorcery · L7 · 135 mana · target: a chosen tile · area: Circle (radius 2) · 5 fire damage (plus spellpower)
+- **Scalding Fog** `scalding_fog` — Water + Fire + Sorcery · L7 · 135 mana · target: a chosen tile · area: Circle (radius 2) · 5 fire damage (plus spellpower) · lays a scalding fog zone for the spell's duration
   - desc:
     > Summon a persistent cloud of scalding fog. Each turn a creature spends inside it, the damage grows: turn_in_fog × 5 fire damage — light at first, searing by the end
   - theme: steam
@@ -6900,7 +6900,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Invulnerability** `invulnerability` — Space + White · L9 · 225 mana · target: one ally · Invulnerable (3 turns)
   - desc: Complete immunity to damage for short duration
   - theme: space
-- **Liberate** `liberate` — Space + Black · L9 · 225 mana · target: one enemy · 50% of max HP as space damage (plus spellpower) · save (Focus, normal): on a fail kills it outright (immune: boss)
+- **Liberate** `liberate` — Space + Black · L9 · 225 mana · target: one enemy · save (Focus, normal): on a fail kills it outright (immune: boss); on a pass 50% of max HP as space damage (plus spellpower)
   - desc: Instant death on failed Focus save if below HP threshold (scales with spellpower), 50% max HP damage on passed save
   - theme: space
 
@@ -7124,6 +7124,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Boiling_Blood** `Boiling_Blood` — negative · spellpower · 15 fire damage (or the spell's value) at the start of each turn
   - desc: (empty)
+- **Scalded** `Scalded` — negative · turns 2
+  - desc: Scalding steam. Each turn spent in the fog adds a stack, and the fog burns 5 fire damage per stack.
 
 ## Poison `poison`
 
@@ -7143,7 +7145,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Infected** `Infected` — negative · turns 3 · when it runs out: 20 physical damage, Bleeding (3 turns), a Fungal Spawn emerges
   - desc: (empty)
-- **Doomed** `Doomed` — negative · turns · when it runs out: it dies (black damage)
+- **Doomed** `Doomed` — negative · turns 3 · when it runs out: kills it outright (immune: boss), 50% of max HP as black damage if it is a boss
   - desc: (empty)
 - **Fire_Vulnerable** `Fire_Vulnerable` — negative · spellpower · fire resistance −50%
   - desc: 50% extra damage from fire attacks.

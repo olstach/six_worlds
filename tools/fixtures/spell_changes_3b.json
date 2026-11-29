@@ -1,0 +1,4109 @@
+{
+	"_about": "Stage 3b: what the spell baseline (spell_baseline.json, never rewritten) should now read for spells whose behaviour changed on purpose, as {key: {path: value}}, the same shape as verify_spells.gd SPELL_CHANGED_NUMBERS. Every value here was produced by the engine and reviewed; verify_spells checks the save-gated ones only ever lose statuses on a passed save. A null value means the path is gone from the trace.",
+	"groups": {
+		"saves_now_rolled": {
+			"why": "23 spells carried a save nothing rolled (TODO 16: 'Spell saves nothing reads'). Their statuses now land on a failed save (on_save: fail); Wilting Curse's damage too; Hands of the Drowned slows on a pass instead of holding. Hands of the Drowned also drowns on a fail (Drowning, 3 turns: its 'water damage per turn').",
+			"entries": {
+				"berserk@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"berserk@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"berserk@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"berserk@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"chaos@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"chaos@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"chaos@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"chaos@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"charm@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"charm@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"charm@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"charm@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"confusion@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"confusion@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"confusion@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"confusion@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"dominate@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"dominate@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"dominate@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"dominate@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"dread@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"dread@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"dread@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"dread@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"earthen_pit@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"finesse",
+							22.0
+						]
+					]
+				},
+				"earthen_pit@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"finesse",
+							36.0
+						]
+					]
+				},
+				"earthen_pit@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"finesse",
+							22.0
+						]
+					],
+					"units.enemy.flags.effect_holds": null,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"earthen_pit@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"finesse",
+							36.0
+						]
+					],
+					"units.enemy.flags.effect_holds": null,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"flash_freeze@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status",
+						"enemy_2:save",
+						"enemy_2:status",
+						"enemy_5:save",
+						"enemy_5:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"finesse",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"finesse",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"finesse",
+							22.0
+						]
+					]
+				},
+				"flash_freeze@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status",
+						"enemy_2:save",
+						"enemy_2:status",
+						"enemy_5:save",
+						"enemy_5:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"finesse",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"finesse",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"finesse",
+							36.0
+						]
+					]
+				},
+				"flash_freeze@pass|normal": {
+					"log": [
+						"enemy:save",
+						"enemy_2:save",
+						"enemy_5:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"finesse",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"finesse",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"finesse",
+							22.0
+						]
+					],
+					"units.enemy.flags.effect_holds": null,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.flags.effect_holds": null,
+					"units.enemy_2.statuses": [],
+					"units.enemy_5.flags.effect_holds": null,
+					"units.enemy_5.statuses": []
+				},
+				"flash_freeze@pass|strong": {
+					"log": [
+						"enemy:save",
+						"enemy_2:save",
+						"enemy_5:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"finesse",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"finesse",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"finesse",
+							36.0
+						]
+					],
+					"units.enemy.flags.effect_holds": null,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.flags.effect_holds": null,
+					"units.enemy_2.statuses": [],
+					"units.enemy_5.flags.effect_holds": null,
+					"units.enemy_5.statuses": []
+				},
+				"flash_of_radiance@fail|normal": {
+					"log": [
+						"caster:save",
+						"caster:status",
+						"caster:convert"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						]
+					]
+				},
+				"flash_of_radiance@fail|strong": {
+					"log": [
+						"caster:save",
+						"caster:status",
+						"caster:convert"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"constitution",
+							36.0
+						]
+					]
+				},
+				"flash_of_radiance@pass|normal": {
+					"log": [
+						"caster:save",
+						"caster:convert"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						]
+					],
+					"units.enemy.hp_delta": -12.0,
+					"units.enemy_2.hp_delta": -12.0,
+					"units.enemy_5.hp_delta": -12.0
+				},
+				"flash_of_radiance@pass|strong": {
+					"log": [
+						"caster:save",
+						"caster:convert"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"constitution",
+							36.0
+						]
+					],
+					"units.enemy.hp_delta": -12.0,
+					"units.enemy_2.hp_delta": -12.0,
+					"units.enemy_5.hp_delta": -12.0
+				},
+				"forgetfulness@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"forgetfulness@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"forgetfulness@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"forgetfulness@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"hands_of_the_damned@fail|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:save",
+						"enemy_2:status",
+						"enemy_3:damage",
+						"enemy_3:save",
+						"enemy_3:status",
+						"enemy_4:damage",
+						"enemy_4:save",
+						"enemy_4:status",
+						"enemy_5:damage",
+						"enemy_5:save",
+						"enemy_5:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"hands_of_the_damned@fail|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:save",
+						"enemy_2:status",
+						"enemy_3:damage",
+						"enemy_3:save",
+						"enemy_3:status",
+						"enemy_4:damage",
+						"enemy_4:save",
+						"enemy_4:status",
+						"enemy_5:damage",
+						"enemy_5:save",
+						"enemy_5:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"hands_of_the_damned@pass|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy_2:damage",
+						"enemy_2:save",
+						"enemy_3:damage",
+						"enemy_3:save",
+						"enemy_4:damage",
+						"enemy_4:save",
+						"enemy_5:damage",
+						"enemy_5:save"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.statuses": [],
+					"units.enemy_3.statuses": [],
+					"units.enemy_4.statuses": [],
+					"units.enemy_5.statuses": []
+				},
+				"hands_of_the_damned@pass|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy_2:damage",
+						"enemy_2:save",
+						"enemy_3:damage",
+						"enemy_3:save",
+						"enemy_4:damage",
+						"enemy_4:save",
+						"enemy_5:damage",
+						"enemy_5:save"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.statuses": [],
+					"units.enemy_3.statuses": [],
+					"units.enemy_4.statuses": [],
+					"units.enemy_5.statuses": []
+				},
+				"pacify@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"pacify@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"pacify@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"pacify@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"petrify@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						]
+					]
+				},
+				"petrify@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"constitution",
+							36.0
+						]
+					]
+				},
+				"petrify@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						]
+					],
+					"units.enemy.flags.effect_holds": null,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"petrify@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"constitution",
+							36.0
+						]
+					],
+					"units.enemy.flags.effect_holds": null,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"phantasm@fail|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"phantasm@fail|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"phantasm@pass|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"phantasm@pass|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"song_of_peace@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status",
+						"enemy_2:save",
+						"enemy_2:status",
+						"enemy_3:save",
+						"enemy_3:status",
+						"enemy_4:save",
+						"enemy_4:status",
+						"enemy_5:save",
+						"enemy_5:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"song_of_peace@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status",
+						"enemy_2:save",
+						"enemy_2:status",
+						"enemy_3:save",
+						"enemy_3:status",
+						"enemy_4:save",
+						"enemy_4:status",
+						"enemy_5:save",
+						"enemy_5:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"song_of_peace@pass|normal": {
+					"log": [
+						"enemy:save",
+						"enemy_2:save",
+						"enemy_3:save",
+						"enemy_4:save",
+						"enemy_5:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.statuses": [],
+					"units.enemy_3.statuses": [],
+					"units.enemy_4.statuses": [],
+					"units.enemy_5.statuses": []
+				},
+				"song_of_peace@pass|strong": {
+					"log": [
+						"enemy:save",
+						"enemy_2:save",
+						"enemy_3:save",
+						"enemy_4:save",
+						"enemy_5:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.statuses": [],
+					"units.enemy_3.statuses": [],
+					"units.enemy_4.statuses": [],
+					"units.enemy_5.statuses": []
+				},
+				"sonic_boom@fail|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:save",
+						"enemy_2:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						]
+					]
+				},
+				"sonic_boom@fail|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:save",
+						"enemy_2:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"constitution",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"constitution",
+							36.0
+						]
+					]
+				},
+				"sonic_boom@pass|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy_2:damage",
+						"enemy_2:save"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.statuses": []
+				},
+				"sonic_boom@pass|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy_2:damage",
+						"enemy_2:save"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"constitution",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"constitution",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.statuses": []
+				},
+				"suffocate@fail|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						]
+					]
+				},
+				"suffocate@fail|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"constitution",
+							36.0
+						]
+					]
+				},
+				"suffocate@pass|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"suffocate@pass|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"constitution",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"tangleroot@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"finesse",
+							22.0
+						]
+					]
+				},
+				"tangleroot@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"finesse",
+							36.0
+						]
+					]
+				},
+				"tangleroot@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"finesse",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"tangleroot@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"finesse",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"vajra_binding@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:status",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						]
+					]
+				},
+				"vajra_binding@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:status",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						]
+					]
+				},
+				"vajra_binding@pass|normal": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"vajra_binding@pass|strong": {
+					"log": [
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"void_stare@fail|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"void_stare@fail|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					]
+				},
+				"void_stare@pass|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"void_stare@pass|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"focus",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"wilting_curse@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:damage",
+						"enemy_2:save",
+						"enemy_2:damage",
+						"enemy_3:save",
+						"enemy_3:damage",
+						"enemy_4:save",
+						"enemy_4:damage",
+						"enemy_5:save",
+						"enemy_5:damage"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						]
+					]
+				},
+				"wilting_curse@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:damage",
+						"enemy_2:save",
+						"enemy_2:damage",
+						"enemy_3:save",
+						"enemy_3:damage",
+						"enemy_4:save",
+						"enemy_4:damage",
+						"enemy_5:save",
+						"enemy_5:damage"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"constitution",
+							30.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"constitution",
+							30.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"constitution",
+							30.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"constitution",
+							30.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"constitution",
+							30.0
+						],
+						[
+							"variance",
+							0.15
+						]
+					]
+				},
+				"wilting_curse@pass|normal": {
+					"log": [
+						"enemy:save",
+						"enemy_2:save",
+						"enemy_3:save",
+						"enemy_4:save",
+						"enemy_5:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"constitution",
+							22.0
+						]
+					],
+					"units.enemy.hp_delta": 0.0,
+					"units.enemy_2.hp_delta": 0.0,
+					"units.enemy_3.hp_delta": 0.0,
+					"units.enemy_4.hp_delta": 0.0,
+					"units.enemy_5.hp_delta": 0.0
+				},
+				"wilting_curse@pass|strong": {
+					"log": [
+						"enemy:save",
+						"enemy_2:save",
+						"enemy_3:save",
+						"enemy_4:save",
+						"enemy_5:save"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"constitution",
+							30.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"constitution",
+							30.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"constitution",
+							30.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"constitution",
+							30.0
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"constitution",
+							30.0
+						]
+					],
+					"units.enemy.hp_delta": 0.0,
+					"units.enemy_2.hp_delta": 0.0,
+					"units.enemy_3.hp_delta": 0.0,
+					"units.enemy_4.hp_delta": 0.0,
+					"units.enemy_5.hp_delta": 0.0
+				},
+				"hands_of_the_drowned@fail|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:save",
+						"enemy_2:status",
+						"enemy_2:status",
+						"enemy_3:damage",
+						"enemy_3:save",
+						"enemy_3:status",
+						"enemy_3:status",
+						"enemy_4:damage",
+						"enemy_4:save",
+						"enemy_4:status",
+						"enemy_4:status",
+						"enemy_5:damage",
+						"enemy_5:save",
+						"enemy_5:status",
+						"enemy_5:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						]
+					],
+					"units.enemy.flags.effect_holds": null,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Held",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Drowning",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.flags.effect_holds": null,
+					"units.enemy_2.statuses": [
+						[
+							"Held",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Drowning",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_3.flags.effect_holds": null,
+					"units.enemy_3.statuses": [
+						[
+							"Held",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Drowning",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_4.flags.effect_holds": null,
+					"units.enemy_4.statuses": [
+						[
+							"Held",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Drowning",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_5.flags.effect_holds": null,
+					"units.enemy_5.statuses": [
+						[
+							"Held",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Drowning",
+							3.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"hands_of_the_drowned@fail|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:save",
+						"enemy_2:status",
+						"enemy_2:status",
+						"enemy_3:damage",
+						"enemy_3:save",
+						"enemy_3:status",
+						"enemy_3:status",
+						"enemy_4:damage",
+						"enemy_4:save",
+						"enemy_4:status",
+						"enemy_4:status",
+						"enemy_5:damage",
+						"enemy_5:save",
+						"enemy_5:status",
+						"enemy_5:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						]
+					],
+					"units.enemy.flags.effect_holds": null,
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Held",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Drowning",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.flags.effect_holds": null,
+					"units.enemy_2.statuses": [
+						[
+							"Held",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Drowning",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_3.flags.effect_holds": null,
+					"units.enemy_3.statuses": [
+						[
+							"Held",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Drowning",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_4.flags.effect_holds": null,
+					"units.enemy_4.statuses": [
+						[
+							"Held",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Drowning",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_5.flags.effect_holds": null,
+					"units.enemy_5.statuses": [
+						[
+							"Held",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Drowning",
+							3.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"hands_of_the_drowned@pass|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:save",
+						"enemy_2:status",
+						"enemy_3:damage",
+						"enemy_3:save",
+						"enemy_3:status",
+						"enemy_4:damage",
+						"enemy_4:save",
+						"enemy_4:status",
+						"enemy_5:damage",
+						"enemy_5:save",
+						"enemy_5:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"strength",
+							22.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed_After_Escape",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.statuses": [
+						[
+							"Slowed_After_Escape",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_3.statuses": [
+						[
+							"Slowed_After_Escape",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_4.statuses": [
+						[
+							"Slowed_After_Escape",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_5.statuses": [
+						[
+							"Slowed_After_Escape",
+							2.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"hands_of_the_drowned@pass|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy:save",
+						"enemy:status",
+						"enemy_2:damage",
+						"enemy_2:save",
+						"enemy_2:status",
+						"enemy_3:damage",
+						"enemy_3:save",
+						"enemy_3:status",
+						"enemy_4:damage",
+						"enemy_4:save",
+						"enemy_4:status",
+						"enemy_5:damage",
+						"enemy_5:save",
+						"enemy_5:status"
+					],
+					"rolls": [
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						],
+						[
+							"variance",
+							0.15
+						],
+						[
+							"dc",
+							"focus",
+							"normal",
+							6.0,
+							36.0
+						],
+						[
+							"save",
+							"strength",
+							36.0
+						]
+					],
+					"units.enemy.statuses": [
+						[
+							"Burning",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Hasted",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Slowed_After_Escape",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_2.statuses": [
+						[
+							"Slowed_After_Escape",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_3.statuses": [
+						[
+							"Slowed_After_Escape",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_4.statuses": [
+						[
+							"Slowed_After_Escape",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"units.enemy_5.statuses": [
+						[
+							"Slowed_After_Escape",
+							2.0,
+							0.0,
+							1.0
+						]
+					]
+				}
+			}
+		},
+		"built_in_3b": {
+			"why": "Liberate's 50% max HP damage is its pass branch (it hit before the kill on a fail too). Scalding Fog keeps its hit and leaves the scalding_fog zone, which burns 5 more fire per turn spent inside.",
+			"entries": {
+				"liberate@fail|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:instant_kill"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						]
+					]
+				},
+				"liberate@fail|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:instant_kill"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"focus",
+							30.0
+						]
+					]
+				},
+				"liberate@pass|normal": {
+					"log": [
+						"enemy:save",
+						"enemy:damage"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							22.0
+						],
+						[
+							"save",
+							"focus",
+							22.0
+						],
+						[
+							"variance",
+							0.15
+						]
+					]
+				},
+				"liberate@pass|strong": {
+					"log": [
+						"enemy:save",
+						"enemy:damage"
+					],
+					"rolls": [
+						[
+							"dc",
+							"focus",
+							"normal",
+							0.0,
+							30.0
+						],
+						[
+							"save",
+							"focus",
+							30.0
+						],
+						[
+							"variance",
+							0.15
+						]
+					]
+				},
+				"scalding_fog|normal": {
+					"log": [
+						"enemy:damage",
+						"enemy_2:damage",
+						"enemy_5:damage",
+						"caster:zone"
+					],
+					"zones": [
+						[
+							"scalding_fog",
+							13.0,
+							12.0
+						]
+					],
+					"zone_turns.0": 2.0,
+					"zone_turns.10": 10.0,
+					"zone_turns.20": 12.0,
+					"zone_turns.5": 5.0
+				},
+				"scalding_fog|strong": {
+					"log": [
+						"enemy:damage",
+						"enemy_2:damage",
+						"enemy_5:damage",
+						"caster:zone"
+					],
+					"zones": [
+						[
+							"scalding_fog",
+							13.0,
+							12.0
+						]
+					],
+					"zone_turns.0": 2.0,
+					"zone_turns.10": 10.0,
+					"zone_turns.20": 12.0,
+					"zone_turns.5": 5.0
+				}
+			}
+		}
+	}
+}

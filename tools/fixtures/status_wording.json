@@ -188,7 +188,7 @@
 		"breaks concentration"
 	],
 	"Doomed": [
-		"when it runs out: it dies (black damage)"
+		"when it runs out: kills it outright (immune: boss), 50% of max HP as black damage if it is a boss"
 	],
 	"Drowning": [
 		"15 physical damage (or the spell's value) at the start of each turn",
@@ -535,6 +535,7 @@
 		"cannot target enemies",
 		"breaks on any offensive action"
 	],
+	"Scalded": [],
 	"Set_For_Charge": [
 		"when an enemy comes within reach (within 2 tiles, once a turn): makes a free attack against the enemy that came close at 200% power"
 	],

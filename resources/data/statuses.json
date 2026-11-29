@@ -434,19 +434,28 @@
 			],
 			"scope": "combat",
 			"duration": {
-				"kind": "turns"
+				"kind": "turns",
+				"base": 3
 			},
 			"triggers": [
 				{
 					"on": "expire",
 					"effects": [
 						{
+							"op": "kill"
+						},
+						{
 							"op": "damage",
 							"amount": {
 								"pct_of": "target.max_hp",
-								"value": 1000
+								"value": 50
 							},
-							"type": "black"
+							"type": "black",
+							"if": [
+								{
+									"target_is": "boss"
+								}
+							]
 						}
 					]
 				}
@@ -766,6 +775,27 @@
 					}
 				]
 			}
+		},
+		{
+			"name": "Scalded",
+			"icon": "♨",
+			"polarity": "negative",
+			"categories": [
+				"elemental.fire"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "stack",
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"description": "Scalding steam. Each turn spent in the fog adds a stack, and the fog burns 5 fire damage per stack."
 		},
 		{
 			"name": "Dominated",

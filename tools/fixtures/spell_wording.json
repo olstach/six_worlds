@@ -701,7 +701,7 @@
 		"target: enemies in the area",
 		"area: Circle (radius 3)",
 		"25 black damage (plus spellpower)",
-		"save (Strength, normal): on a fail Held (until it saves); on a pass Slowed After Escape (2 turns)"
+		"save (Strength, normal): on a fail Held (until it saves), Drowning (3 turns); on a pass Slowed After Escape (2 turns)"
 	],
 	"haste": [
 		"target: one ally",
@@ -855,8 +855,7 @@
 	],
 	"liberate": [
 		"target: one enemy",
-		"50% of max HP as space damage (plus spellpower)",
-		"save (Focus, normal): on a fail kills it outright (immune: boss)"
+		"save (Focus, normal): on a fail kills it outright (immune: boss); on a pass 50% of max HP as space damage (plus spellpower)"
 	],
 	"life_drain": [
 		"target: one enemy",
@@ -1228,7 +1227,8 @@
 	"scalding_fog": [
 		"target: a chosen tile",
 		"area: Circle (radius 2)",
-		"5 fire damage (plus spellpower)"
+		"5 fire damage (plus spellpower)",
+		"lays a scalding fog zone for the spell's duration"
 	],
 	"scattered_light": [
 		"target: enemies in the area",

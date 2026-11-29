@@ -12,7 +12,7 @@ var failures: int = 0
 ## which would then find no failures and report OK having verified nothing.
 ## Each check calls _done() as its last line; _ready() compares the count.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 133
+const EXPECTED_CHECKS: int = 135
 
 var grid: CombatGrid
 
@@ -202,6 +202,8 @@ func _ready() -> void:
 	_check_blinded_casts_at_touch()
 	_check_until_save_statuses_have_a_save()
 	_check_diseased_drains_attributes()
+	_check_doom_kills_but_spares_a_boss()
+	_check_scalding_fog_grows_each_turn()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -2372,7 +2374,8 @@ func _check_status_numbers_match_baseline() -> void:
 	var defs: Dictionary = CombatManager.get_all_status_definitions()
 	var shown: int = 0
 	for name in defs:
-		if not str(name).begins_with("_") and not baseline.has(name):
+		if not str(name).begins_with("_") and not baseline.has(name) \
+				and not name in ADDED_AFTER_BASELINE:
 			_fail("status %s is not in the baseline (added after it was captured?)" % name)
 	for name in baseline:
 		if not defs.has(name):
@@ -2602,6 +2605,11 @@ const FLAG_FOR_WORD: Dictionary = {
 	"heal_50_percent_of_damage_dealt": ["lifesteals_on_hit"],
 	"lifesteal_on_attacks": ["lifesteals_on_hit"],
 }
+
+## Statuses, auras and zones added after the baselines were captured, on
+## purpose. Each has its own check instead.
+##   Scalded, scalding_fog   stage 3b: Scalding Fog (_check_scalding_fog_grows_each_turn)
+const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog"]
 
 ## Statuses a hard-coded name list used to pick out, now carrying a flag.
 const FLAG_FOR_NAME: Dictionary = {
@@ -3079,7 +3087,7 @@ func _check_aura_numbers_match_baseline() -> void:
 		var was: Dictionary = baseline.get(section, {})
 		var is_now: Dictionary = now.get(section, {})
 		for row in is_now:
-			if not was.has(row):
+			if not was.has(row) and not row in ADDED_AFTER_BASELINE:
 				_fail("%s %s is not in the aura baseline (added after it was captured?)" % [section, row])
 		for row in was:
 			if not is_now.has(row):
@@ -4017,6 +4025,51 @@ func _check_diseased_drains_attributes() -> void:
 		_fail("Diseased: Constitution %d -> %d, Strength %d -> %d; wanted 2 off each"
 			% [con, con_now, str_before, str_now])
 	_cleanup([u])
+	_done()
+
+
+## Doomed runs out with a `kill`: its carrier dies, whatever it resists; a
+## boss is spared the kill and takes half its max HP as black damage instead.
+func _check_doom_kills_but_spares_a_boss() -> void:
+	var victim := _make_unit(Vector2i(5, 5), 1)
+	var boss := _make_unit(Vector2i(7, 5), 1)
+	boss.character_data["tags"] = ["boss"]
+	boss.max_hp = 1000
+	boss.current_hp = 1000
+	CombatManager._apply_status_effect(victim, "Doomed", 1)
+	CombatManager._apply_status_effect(boss, "Doomed", 1)
+	CombatManager._process_status_effects(victim)
+	CombatManager._process_status_effects(boss)
+	if victim.is_alive() and not victim.is_bleeding_out:
+		_fail("Doomed ran out and its carrier still stands (%d HP)" % victim.current_hp)
+	if not boss.is_alive():
+		_fail("Doomed killed a boss outright")
+	elif boss.current_hp == 1000:
+		_fail("Doomed ran out on a boss and did nothing")
+	_cleanup([victim, boss])
+	_done()
+
+
+## Scalding Fog burns 5, then 10, then 15 for each turn begun inside it (a
+## Scalded stack a turn), as its description says. Each turn start runs as
+## the game runs it: the carrier's statuses, then the zones it stands in.
+func _check_scalding_fog_grows_each_turn() -> void:
+	CombatManager.active_zones.clear()
+	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
+	var foe := _make_unit(Vector2i(8, 8), CombatManager.Team.ENEMY)
+	foe.max_hp = 1000
+	foe.current_hp = 1000
+	CombatManager.place_zone("scalding_fog", [Vector2i(8, 8)], caster, 9)
+	var burns: Array = []
+	for turn in 3:
+		var before: int = foe.current_hp
+		CombatManager._process_status_effects(foe)
+		CombatManager._zones_turn_trigger(foe, "turn_start_inside")
+		burns.append(before - foe.current_hp)
+	if burns != [5, 10, 15]:
+		_fail("Scalding Fog burned %s over three turns, wanted [5, 10, 15]" % [burns])
+	CombatManager.active_zones.clear()
+	_cleanup([caster, foe])
 	_done()
 
 

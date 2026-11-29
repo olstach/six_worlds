@@ -2566,9 +2566,11 @@ Moving content onto one shared effect language. The design is at
         `cloudstep`, which move nobody.
       - The 24 spells that succeed and change nothing (chasm, vine_trap ...):
         their data is read by nothing. Build it or cut the promise.
-      - Doom kills through the unread `special.dies_after_x_turns`; build it
-        as a status `kill` with the boss rule.
-      - Liberate has no pass branch: a boss takes nothing. Give it one.
+      - [x] ~~Doom kills through the unread `special.dies_after_x_turns`.~~
+        *3b: Doomed runs out with a `kill` (3 turns); a boss is spared and
+        takes 50% of its max HP as black damage instead.*
+      - [x] ~~Liberate has no pass branch.~~ *3b: its 50% max HP damage is the
+        pass branch. Its HP threshold is still unbuilt (notes).*
       - The dropped `dispel_methods` words (clarity, freedom, herbal_remedy ...)
         sit in each status's `notes` as "Cured by (design, not built in
         code)"; decide which become categories. `cleansable` is information
@@ -2612,6 +2614,11 @@ of these get easier or change shape once it is in (bosses vs instant kill,
 crowd-control upgrade tiers). Reference curve: L1 15 mana / ~15 damage, L3 40
 / ~25, L5 75 / ~50, L7 135 / ~80, L9 225 / ~120. Area spells deal about the same
 as single-target spells of their level.
+
+**Watch (3b):** Scalding Fog's growing burn is 5 fire per Scalded stack with
+no spellpower in it (the cast's hit still has it); the 23 save-gated CC
+spells now miss on a passed save, which may make Charm, Berserk and the
+like feel weaker than before.
 
 **Overpowered**
 - [ ] `stinking_cloud` (L1, 15 mana) — a radius-2 zone that stuns for
@@ -2714,7 +2721,7 @@ Build the mechanic in 3b, or cut the promise from the description.
 
 | Key | Spells | What it promised |
 |---|---|---|
-| `damage_per_turn` | insect_swarm, blighted_ground, drown, festering_wound, hands_of_the_drowned, miasma, plague_waters, boiling_blood, soul_burn, suffocate, wrathful_binding, pervasive_rot, scalding_fog | damage every turn (only a status the spell applies ticks; scalding_fog applies none) |
+| ~~`damage_per_turn`~~ | *3b: all but two already ticked through their status; Hands of the Drowned now drowns on a failed save, and Scalding Fog leaves a zone that burns 5 more per turn inside (Scalded stacks)* | damage every turn |
 | `cost_modifier` | keen_edge (1.5), slashing_blade (1.5), blade_barrier (1.5), golden_blade (2.25), razor_storm (1.5), midas_touch (1.33) | a cost multiplier (the mana cost already includes it) |
 | `damage_modifier` | slashing_blade (1.5), blade_barrier (1.5), golden_blade (2.25), razor_storm (1.5) | a damage multiplier (the damage number already includes it) |
 

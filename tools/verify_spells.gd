@@ -2047,7 +2047,10 @@ func _changes_3b_entries() -> Dictionary:
 		var groups: Dictionary = parsed.get("groups", {}) if parsed is Dictionary else {}
 		for group in groups.values():
 			for key in group.get("entries", {}):
-				_changes_3b[key] = group["entries"][key]
+				# A key two groups touch takes both groups' paths.
+				if not _changes_3b.has(key):
+					_changes_3b[key] = {}
+				_changes_3b[key].merge(group["entries"][key], true)
 	return _changes_3b
 
 
@@ -2060,6 +2063,8 @@ func _expected_trace(key: String, trace: Dictionary) -> Dictionary:
 		return trace
 	var want: Dictionary = trace.duplicate(true)
 	for path in changes:
+		if str(path).begins_with("zone_turns."):
+			continue   # beside the trace, not in it: _expected_zone_turns
 		var parts: PackedStringArray = str(path).split(".")
 		var node: Dictionary = want
 		for i in parts.size() - 1:
@@ -2068,6 +2073,17 @@ func _expected_trace(key: String, trace: Dictionary) -> Dictionary:
 			node.erase(parts[parts.size() - 1])   # gone from the trace now
 		else:
 			node[parts[parts.size() - 1]] = changes[path]
+	return want
+
+
+## The entry's `zone_turns`, with any "zone_turns.<bonus>" change applied (a
+## spell that places a zone only since 3b, Scalding Fog, has none recorded).
+func _expected_zone_turns(key: String, zone_turns: Dictionary) -> Dictionary:
+	var want: Dictionary = zone_turns.duplicate()
+	var changes: Dictionary = _changes_3b_entries().get(key, {})
+	for path in changes:
+		if str(path).begins_with("zone_turns."):
+			want[str(path).trim_prefix("zone_turns.")] = changes[path]
 	return want
 
 
@@ -2277,7 +2293,8 @@ func _check_spell_numbers_match_baseline() -> void:
 		# because every cast is over the 12-turn ceiling (see zone_turns_for).
 		var spell_id: String = str(entry.get("spell", ""))
 		if not spell_id.contains(":"):
-			for diff in SpellMeasure.compare(entry.get("zone_turns", {}),
+			for diff in SpellMeasure.compare(
+					_expected_zone_turns(str(key), entry.get("zone_turns", {})),
 					SpellMeasure.zone_turns_for(spell_id)):
 				diffs.append("zone_turns." + diff)
 		for diff in diffs:

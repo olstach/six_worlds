@@ -284,6 +284,28 @@
         }
       ],
       "_comment": "A zone that will not stay where you put it. Hits everyone, including the caster's own people, and wanders a tile a round — which is the whole character of the spell and the reason its `special` keys sat unread for months. It dealt `air` until 2026-10-15; air stopped being a damage type in the resistance rebuild, and wind that throws people is debris, so it is physical, like the spell."
+    },
+    "scalding_fog": {
+      "name": "Scalding Fog",
+      "affects": "all",
+      "turn_start_inside": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Scalded",
+          "duration": 2
+        },
+        {
+          "op": "damage",
+          "amount": 0,
+          "type": "fire",
+          "scale": {
+            "per": "status_stack:Scalded",
+            "amount": 5
+          }
+        }
+      ],
+      "_comment": "What Scalding Fog leaves. Every turn begun inside adds a Scalded stack (the status grows itself at turn start) and burns 5 fire per stack: 5, 10, 15... Step out and the stacks fade after two turns."
     }
   }
 }
