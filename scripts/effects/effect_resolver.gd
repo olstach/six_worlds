@@ -723,6 +723,17 @@ static func _do_zone(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 		shape_from = ctx.spell
 	var tiles: Array = CombatManager.zone_footprint(shape_from, ctx.caster, at)
 	var turns: int = CombatManager.zone_turns(effect, ctx.power)
+	# `gate: true`: two linked ends instead of one area, one on the caster's
+	# tile and one on the aimed tile (a zone with `pair: gate` puts whoever
+	# steps on one end out of the other).
+	if bool(effect.get("gate", false)):
+		tiles = [at]
+		var opened: bool = ctx.caster != null and CombatManager.place_gate(what,
+			[ctx.caster.grid_position], [at], ctx.caster, turns)
+		var gate_out: Dictionary = _placed_entry("zone", what, opened,
+			"" if opened else "the ground will not hold it", 2.0)
+		gate_out["detail"] = {"tiles": 2}
+		return gate_out
 	var placed: bool = CombatManager.place_zone(what, tiles, ctx.caster, turns)
 	var out: Dictionary = _placed_entry("zone", what, placed,
 		"" if placed else "the ground will not hold it", float(tiles.size()))

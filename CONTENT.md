@@ -5750,7 +5750,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Adamantine Stance** `bulwark` — Earth + Enchantment · L3 · 40 mana · target: one ally · Fortified (the spell's duration)
   - desc: Defense buff
   - theme: stone
-- **Vine Trap** `vine_trap` — Earth + Enchantment · L3 · 40 mana · target: a chosen tile · Trapped (the spell's duration)
+- **Vine Trap** `vine_trap` — Earth + Enchantment · L3 · 40 mana · target: a chosen tile · lays a vine trap zone for the spell's duration
   - desc: Create a trap that roots enemies
   - theme: plant
 - **Golden Ring** `golden_ring` — Earth + Enchantment · L3 · 40 mana · target: one ally · Lucky (the spell's duration)
@@ -5768,7 +5768,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Stone Wall** `stone_wall` — Earth + Summoning · L3 · 40 mana · target: a chosen tile · summons a Stone Wall
   - desc: Summon a stone wall
   - theme: stone
-- **Chasm** `chasm` — Earth + Sorcery · L3 · 40 mana · target: a chosen tile · 35 crushing damage (plus spellpower) · Pushed (the spell's duration)
+- **Chasm** `chasm` — Earth + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 1) · 35 crushing damage (plus spellpower) · pushes the target 1 tile
   - desc: Damage and push enemies one tile, remains as obstacle
   - theme: stone
 - **Slashing Blade** `slashing_blade` — Earth + Space + Sorcery · L3 · 60 mana · target: one enemy · 53 slashing damage (plus spellpower)
@@ -6100,7 +6100,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > A circle of orbiting vajras. Allies inside take a third less magic damage and cast with +3 spellpower from the consecrated circle; enemies pay crushing damage and a chance of freezing every time they cross the line.
   - theme: vajra
-- **Vajra Gate** `vajra_gate` — Water + Space · L7 · 135 mana · target: a chosen tile
+- **Vajra Gate** `vajra_gate` — Water + Space · L7 · 135 mana · target: a chosen tile · lays a vajra gate zone for 3 turns
   - desc: Create a short-duration portal between two points marked by vajras
   - theme: vajra
 - **Geyser** `geyser` — Water + Fire + Sorcery · L7 · 135 mana · target: a chosen tile · area: Cross + (arm length 1) · 30 fire damage (plus spellpower) · pushes the target 2 tiles in a random direction (give or take 1), and 25 damage if it hits something
@@ -6764,7 +6764,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Forgetfulness** `forgetfulness` — Space + Black · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Forgetful (1 turn)
   - desc: Enemy can move but can't attack or cast for 1 turn
   - theme: space
-- **Rainbow Orb** `rainbow_orb` — Space + White + Sorcery · L3 · 40 mana · target: one enemy
+- **Rainbow Orb** `rainbow_orb` — Space + White + Sorcery · L3 · 40 mana · target: one enemy · 35 random element damage (25% chance) (plus spellpower) · 25% chance of Blinded (the spell's duration) · 25% chance of Confused (the spell's duration) · 25% chance of Charmed (the spell's duration)
   - desc:
     > A shimmering orb of prismatic light. Each of four effects triggers independently at 25% chance: moderate damage of a random elemental type, Blind, Confuse, or Charm.
   - theme: rainbow
@@ -6861,7 +6861,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Mamo** `mamo` — Space + Black · L7 · 135 mana · target: a chosen tile · summons a Mamo
   - desc: Summon a mamo hag that attacks with Black, Space, and poison magic
   - theme: space
-- **Rainbow Spray** `rainbow_spray` — Space + White + Sorcery · L7 · 135 mana · target: enemies in the area · area: Cone (length 3)
+- **Rainbow Spray** `rainbow_spray` — Space + White + Sorcery · L7 · 135 mana · target: enemies in the area · area: Cone (length 3) · 35 random element damage (25% chance) (plus spellpower) · 25% chance of Blinded (the spell's duration) · 25% chance of Confused (the spell's duration) · 25% chance of Charmed (the spell's duration)
   - desc:
     > A cone of prismatic light. Each target independently rolls each of four effects at 25% chance: moderate elemental damage of a random type, Blind, Confuse, or Charm.
   - theme: rainbow

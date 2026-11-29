@@ -1303,6 +1303,7 @@ def check_zone(d, where):
             if op == "modify" and str(e.get("mode", "")) in ("fortify", "drain", "set", "multiply"):
                 errs.append(f"{label}: a lasting modify in {trigger} would never be released; "
                             "put it in while_inside")
-    if count == 0:
+    # A gate end does its work by being stepped on (pair: gate).
+    if count == 0 and str(d.get("pair", "")) != "gate":
         errs.append(f"{where}: a zone with no effects under any trigger does nothing")
     return errs

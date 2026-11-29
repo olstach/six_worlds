@@ -1171,7 +1171,7 @@ for _sid, _sp in _spells.items():
         if not isinstance(_e, dict) or _e.get("op") != "zone":
             continue
         _named_zones.add(str(_e.get("zone", "")))
-        if not _sp.get("area") and not _e.get("aoe"):
+        if not _sp.get("area") and not _e.get("aoe") and not _e.get("gate"):
             err("data->code", f"spell '{_sid}' places a zone but has no `area`, "
                 "so the zone would fall back to a circle of 2 it never asked for")
 # Perks place zones too, through a `create_terrain` active skill.

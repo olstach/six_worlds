@@ -242,9 +242,10 @@
 		"save (Focus, normal): on a fail Charmed (the spell's duration)"
 	],
 	"chasm": [
-		"target: a chosen tile",
+		"target: enemies in the area",
+		"area: Circle (radius 1)",
 		"35 crushing damage (plus spellpower)",
-		"Pushed (the spell's duration)"
+		"pushes the target 1 tile"
 	],
 	"choking_smoke": [
 		"target: enemies in the area",
@@ -1168,11 +1169,19 @@
 		"Rainbow Cloak (the spell's duration)"
 	],
 	"rainbow_orb": [
-		"target: one enemy"
+		"target: one enemy",
+		"35 random element damage (25% chance) (plus spellpower)",
+		"25% chance of Blinded (the spell's duration)",
+		"25% chance of Confused (the spell's duration)",
+		"25% chance of Charmed (the spell's duration)"
 	],
 	"rainbow_spray": [
 		"target: enemies in the area",
-		"area: Cone (length 3)"
+		"area: Cone (length 3)",
+		"35 random element damage (25% chance) (plus spellpower)",
+		"25% chance of Blinded (the spell's duration)",
+		"25% chance of Confused (the spell's duration)",
+		"25% chance of Charmed (the spell's duration)"
 	],
 	"raise_dead": [
 		"target: a fallen ally",
@@ -1564,7 +1573,8 @@
 		"save (Strength, normal): on a fail Rooted (the spell's duration), Silenced (the spell's duration)"
 	],
 	"vajra_gate": [
-		"target: a chosen tile"
+		"target: a chosen tile",
+		"lays a vajra gate zone for 3 turns"
 	],
 	"vajra_mandala": [
 		"target: a chosen tile",
@@ -1609,7 +1619,7 @@
 	],
 	"vine_trap": [
 		"target: a chosen tile",
-		"Trapped (the spell's duration)"
+		"lays a vine trap zone for the spell's duration"
 	],
 	"vision_of_reality": [
 		"target: every unit",

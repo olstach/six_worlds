@@ -490,7 +490,7 @@ const OP_FIELDS: Dictionary = {
 	"move": ["mode", "tiles", "blocked_damage", "variance", "direction", "per_spellpower"],
 	"kill": ["immune"],
 	"summon": ["as", "count", "owner", "from"],
-	"zone": ["zone", "aoe", "duration"],
+	"zone": ["zone", "aoe", "duration", "gate"],
 	"resurrect": ["tier", "hp_pct", "scope", "cleanse"],
 	"attack": ["target", "power_pct"],
 	"negate": [],
@@ -886,9 +886,10 @@ const AURA_FIELDS: Array[String] = [
 	"name", "radius", "affects", "self_included", "invert_for_enemies", "while_inside",
 ]
 
-## The keys a zone definition may have. The last five are its effect lists.
+## The keys a zone definition may have. The effect lists are on the second
+## line. `cloud: true` marks a zone that Clear Air blows away.
 const ZONE_FIELDS: Array[String] = [
-	"name", "affects", "trap", "pair", "drift",
+	"name", "affects", "trap", "pair", "drift", "cloud",
 	"while_inside", "on_enter", "turn_start_inside", "turn_end_inside", "on_death_inside",
 	"area", "duration",
 ]
@@ -1114,7 +1115,9 @@ static func validate_zone(def: Dictionary, where: String) -> Array[String]:
 			# Outside while_inside nobody would release a hold.
 			if op == "modify" and str(e.get("mode", "")) in ["fortify", "drain", "set", "multiply"]:
 				errs.append("%s: a lasting modify in %s would never be released; put it in while_inside" % [label, trigger])
-	if lists == 0:
+	# A gate end does its work by being stepped on (pair: gate), so it may
+	# carry no effects of its own.
+	if lists == 0 and str(def.get("pair", "")) != "gate":
 		errs.append("%s: a zone with no effects under any trigger does nothing" % where)
 	return errs
 

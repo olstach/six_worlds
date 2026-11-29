@@ -2610,7 +2610,9 @@ const FLAG_FOR_WORD: Dictionary = {
 ## purpose. Each has its own check instead.
 ##   Scalded, scalding_fog   stage 3b: Scalding Fog (_check_scalding_fog_grows_each_turn)
 ##   Stone_Shelled, Imprisoned   stage 3b: Stone Shell and Stone Prison (verify_spells baseline)
-const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_Shelled", "Imprisoned"]
+##   vine_trap, vajra_gate   stage 3b: Vine Trap and Vajra Gate (verify_spells baseline)
+const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_Shelled",
+	"Imprisoned", "vine_trap", "vajra_gate"]
 
 ## Statuses a hard-coded name list used to pick out, now carrying a flag.
 const FLAG_FOR_NAME: Dictionary = {

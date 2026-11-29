@@ -4224,13 +4224,15 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 
 	# --- Ground-effect spells: place terrain effects at target location ---
 	# e.g. smoke_cloud — blocks_line_of_sight in spell.special means SMOKE terrain
-	if targeting == "ground" and spell.get("special", {}).get("blocks_line_of_sight", false):
+	# (Smoke Cloud has an area, so it reads as "aoe": the branch asked for
+	# "ground" alone and never ran.)
+	if targeting in ["ground", "aoe"] and spell.get("special", {}).get("blocks_line_of_sight", false):
 		if spend_action:
 			use_action(1)
 		var aoe_radius = int(spell.get("area", {}).get("size", 1))
-		var duration = spellpower_bonus if spell.get("duration", 0) == "spellpower" else int(spell.get("duration", 3))
-		if duration <= 0:
-			duration = 3
+		# Clamped as a zone's rounds are (zone_turns): a spellpower duration
+		# alone would leave smoke for hundreds of turns from a strong caster.
+		var duration: int = zone_turns(spell, spellpower_bonus)
 		var tiles_in_area = combat_grid.get_tiles_in_radius(target_pos, aoe_radius)
 		for pos in tiles_in_area:
 			var tile = combat_grid.tiles.get(pos)
@@ -4241,6 +4243,40 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		spell_cast.emit(caster, spell, [], [ground_result])
 		_process_spell_cast_perks(caster, null, spell, ground_result)
 		return {"success": true, "spell": spell, "targets": [], "results": [ground_result], "mana_cost": mana_cost}
+
+	# --- Clear Air: blow away smoke, poison on the ground and cloud zones ---
+	# `special.removes_cloud_effects`: in the spell's area, SMOKE and POISON
+	# terrain is cleared, and every zone marked `cloud` that covers any of
+	# those tiles disperses. It does nothing to anyone, so it has no targets.
+	if targeting == "aoe" and spell.get("special", {}).get("removes_cloud_effects", false):
+		if spend_action:
+			use_action(1)
+		var area_tiles: Array = AoEResolver.get_tiles(spell.get("area", {}), caster.grid_position,
+			target_pos, combat_grid.grid_size if combat_grid else Vector2i(16, 10))
+		var cleared: int = 0
+		if combat_grid:
+			for pos in area_tiles:
+				var fx: Dictionary = combat_grid.get_terrain_effect(pos)
+				if int(fx.get("effect", CombatGrid.TerrainEffect.NONE)) in [
+						CombatGrid.TerrainEffect.SMOKE, CombatGrid.TerrainEffect.POISON]:
+					combat_grid.remove_terrain_effect(pos)
+					cleared += 1
+		var dispersed: int = 0
+		for i in range(active_zones.size() - 1, -1, -1):
+			var zone: Dictionary = active_zones[i]
+			if not bool(zone.def.get("cloud", false)):
+				continue
+			for pos in area_tiles:
+				if (zone.tiles as Dictionary).has(pos):
+					combat_log.emit("%s disperses." % zone.name)
+					active_zones.remove_at(i)
+					dispersed += 1
+					break
+		combat_log.emit("%s clears the air." % caster.unit_name)
+		var clear_result = {"effect": "clear_air", "tiles_cleared": cleared, "zones_dispersed": dispersed}
+		spell_cast.emit(caster, spell, [], [clear_result])
+		_process_spell_cast_perks(caster, null, spell, clear_result)
+		return {"success": true, "spell": spell, "targets": [], "results": [clear_result], "mana_cost": mana_cost}
 
 	# Apply effects to each target
 	#

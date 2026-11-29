@@ -91,6 +91,7 @@
     "poison_cloud": {
       "name": "Poison Cloud",
       "affects": "all",
+      "cloud": true,
       "while_inside": [
         {
           "op": "damage",
@@ -137,6 +138,7 @@
     "fog_of_war": {
       "name": "Fog of War",
       "affects": "enemies",
+      "cloud": true,
       "while_inside": [
         {
           "op": "modify",
@@ -288,6 +290,7 @@
     "scalding_fog": {
       "name": "Scalding Fog",
       "affects": "all",
+      "cloud": true,
       "turn_start_inside": [
         {
           "op": "status",
@@ -306,6 +309,31 @@
         }
       ],
       "_comment": "What Scalding Fog leaves. Every turn begun inside adds a Scalded stack (the status grows itself at turn start) and burns 5 fire per stack: 5, 10, 15... Step out and the stacks fade after two turns."
+    },
+    "vine_trap": {
+      "name": "Vine Trap",
+      "trap": true,
+      "affects": "enemies",
+      "on_enter": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Trapped",
+          "duration": 3,
+          "if": [
+            {
+              "target_lacks": "Trapped"
+            }
+          ]
+        }
+      ],
+      "_comment": "What Vine Trap leaves: one tile of grasping vines that waits for an enemy to step on it, then holds them (Trapped, 3 turns). A trap, so a sharp eye may step around it."
+    },
+    "vajra_gate": {
+      "name": "Vajra Gate",
+      "affects": "all",
+      "pair": "gate",
+      "_comment": "Each end of a Vajra Gate: whoever steps on one end comes out of the other, friend or foe. Nothing else happens on the way through."
     }
   }
 }

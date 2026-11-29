@@ -2087,7 +2087,15 @@ func _check_targeting_built_in_3b() -> void:
 		_fail("Karmic Bond did not carry healing to its partner")
 	if c.current_hp != 50:
 		_fail("Karmic Bond carried healing to someone in another bond (%d HP)" % c.current_hp)
-	_cleanup([caster, foe, a, b, c, other_caster])
+	# Chasm strikes the enemies round the aimed tile and pushes them a tile.
+	var near := _make_unit(Vector2i(10, 5), 1)
+	var before: Vector2i = near.grid_position
+	_cast_as(caster, "chasm", Vector2i(10, 4))
+	if near.current_hp >= 200:
+		_fail("Chasm did not hurt an enemy next to where it was aimed")
+	if near.grid_position == before:
+		_fail("Chasm did not push the enemy next to where it was aimed")
+	_cleanup([caster, foe, a, b, c, other_caster, near])
 	_done()
 
 

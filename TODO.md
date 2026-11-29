@@ -2571,8 +2571,21 @@ Moving content onto one shared effect language. The design is at
         caster, Flash Step / Cloudstep / Get Out teleport, and Stone Shell /
         Stone Prison became statuses (Stone_Shelled, Imprisoned). A spell
         that needs no aim casts at once (CombatManager.needs_no_aim).*
-      - The 24 spells that succeed and change nothing (chasm, vine_trap ...):
-        their data is read by nothing. Build it or cut the promise.
+      - The spells that succeed and change nothing. *3b: 12 of the 22 are
+        map spells (out_of_combat) and work there. Built: Chasm (strikes and
+        pushes enemies round the aimed tile), Vine Trap (a trap zone),
+        Vajra Gate (a gate, zone op `gate: true`), Smoke Cloud (its smoke
+        branch never ran; smoke now lasts 2..12 turns), Clear Air (clears
+        smoke, ground poison and zones marked `cloud`), Rainbow Orb and
+        Rainbow Spray (four 25% effects). Still open, each a design call:*
+        - [ ] **Fool's Gold** — Lured walks its carrier toward the status's
+          source, a unit; the lure here is a place (the gold). Needs a
+          lure-to-tile, or a gold "decoy" object for the lure to follow.
+        - [ ] **Ball Lightning** — a persistent orb that moves, damages as it
+          passes and explodes at the end: a moving zone with an expiry blast.
+        - [ ] **False Terrain** — illusory walls and disguised traps: no
+          illusion layer exists for terrain.
+        - [ ] Chasm's leftover obstacle, Liberate's HP threshold.
       - [x] ~~Doom kills through the unread `special.dies_after_x_turns`.~~
         *3b: Doomed runs out with a `kill` (3 turns); a boss is spared and
         takes 50% of its max HP as black damage instead.*

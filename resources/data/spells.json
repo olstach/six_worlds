@@ -275,13 +275,18 @@
       "duration": "spellpower",
       "effects": [
         {
-          "op": "status",
-          "action": "apply",
-          "status": "Trapped",
+          "op": "zone",
+          "zone": "vine_trap",
+          "aoe": {
+            "shape": "circle",
+            "size": 0,
+            "origin": "target"
+          },
           "duration": "spellpower"
         }
       ],
-      "description": "Create a trap that roots enemies"
+      "description": "Create a trap that roots enemies",
+      "notes": "3b: it applied Trapped to the ground tile, where nobody stood; now it leaves a vine_trap zone that springs on the first enemy to step on it."
     },
     "golden_ring": {
       "name": "Golden Ring",
@@ -1055,8 +1060,8 @@
         "mana": 40
       },
       "target": {
-        "type": "ground",
-        "creates": "obstacle"
+        "type": "aoe",
+        "eligible": "enemy"
       },
       "effects": [
         {
@@ -1065,12 +1070,18 @@
           "type": "crushing"
         },
         {
-          "op": "status",
-          "action": "apply",
-          "status": "Pushed"
+          "op": "move",
+          "mode": "push",
+          "tiles": 1
         }
       ],
-      "description": "Damage and push enemies one tile, remains as obstacle"
+      "description": "Damage and push enemies one tile, remains as obstacle",
+      "area": {
+        "shape": "circle",
+        "size": 1,
+        "origin": "target"
+      },
+      "notes": "3b: it hit and 'pushed' the ground tile, where nobody stood; now it strikes enemies within 1 tile and pushes each one tile. Unbuilt: the chasm left behind as an obstacle."
     },
     "slashing_blade": {
       "name": "Slashing Blade",
@@ -4095,13 +4106,16 @@
         "requires_two_points": true
       },
       "duration": 3,
-      "effects": [],
-      "special": {
-        "creates_portal": true,
-        "bidirectional": true,
-        "visual": "vajra_gate"
-      },
-      "description": "Create a short-duration portal between two points marked by vajras"
+      "effects": [
+        {
+          "op": "zone",
+          "zone": "vajra_gate",
+          "gate": true,
+          "duration": 3
+        }
+      ],
+      "description": "Create a short-duration portal between two points marked by vajras",
+      "notes": "3b: the portal was in an unread special block. The near end is the caster's own tile, the far end the aimed one, as with the Open Gate perk."
     },
     "vajra_rain": {
       "name": "Vajra Rain",
@@ -12833,32 +12847,35 @@
         "eligible": "enemy",
         "upgrade_scaling": "single → aoe → all_enemies"
       },
-      "effects": [],
-      "special": {
-        "each_effect_independent_chance": 0.25,
-        "effects": [
-          {
-            "type": "damage",
-            "damage": 35,
-            "damage_type": "random_elemental"
-          },
-          {
-            "type": "status",
-            "status": "Blinded"
-          },
-          {
-            "type": "status",
-            "status": "Confused"
-          },
-          {
-            "type": "status",
-            "status": "Charmed"
-          }
-        ],
-        "non_physical_damage_only": true
-      },
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 35,
+          "type": "random_elemental",
+          "chance": 25
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Blinded",
+          "chance": 25
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Confused",
+          "chance": 25
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Charmed",
+          "chance": 25
+        }
+      ],
       "description": "A shimmering orb of prismatic light. Each of four effects triggers independently at 25% chance: moderate damage of a random elemental type, Blind, Confuse, or Charm.",
-      "domain": "rainbow"
+      "domain": "rainbow",
+      "notes": "3b: the four effects were in an unread special block; each now rolls its own 25%."
     },
     "rainbow_spray": {
       "name": "Rainbow Spray",
@@ -12889,36 +12906,39 @@
         "size": 3,
         "origin": "target"
       },
-      "effects": [],
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 35,
+          "type": "random_elemental",
+          "chance": 25
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Blinded",
+          "chance": 25
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Confused",
+          "chance": 25
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Charmed",
+          "chance": 25
+        }
+      ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_length_per_tier"
       },
-      "special": {
-        "each_effect_independent_chance": 0.25,
-        "effects": [
-          {
-            "type": "damage",
-            "damage": 35,
-            "damage_type": "random_elemental"
-          },
-          {
-            "type": "status",
-            "status": "Blinded"
-          },
-          {
-            "type": "status",
-            "status": "Confused"
-          },
-          {
-            "type": "status",
-            "status": "Charmed"
-          }
-        ],
-        "non_physical_damage_only": true
-      },
       "description": "A cone of prismatic light. Each target independently rolls each of four effects at 25% chance: moderate elemental damage of a random type, Blind, Confuse, or Charm.",
-      "domain": "rainbow"
+      "domain": "rainbow",
+      "notes": "3b: the four effects were in an unread special block; each now rolls its own 25%."
     },
     "vision_of_reality": {
       "name": "A Vision of Reality",
