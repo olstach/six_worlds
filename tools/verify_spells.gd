@@ -109,6 +109,7 @@ func _ready() -> void:
 	_check_battlefield_area_is_full_width()
 	_check_gust_of_wind_chips_obstacles()
 	_check_scroll_casts_fire_casts()
+	_check_a_failed_scroll_cast_keeps_the_scroll()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
 	# the rolls every check after it sees.
@@ -1987,6 +1988,33 @@ func _expected_trace(key: String, trace: Dictionary) -> Dictionary:
 			node = node[parts[i]]
 		node[parts[parts.size() - 1]] = SPELL_CHANGED_NUMBERS[key][path]
 	return want
+
+
+## A scroll whose cast fails after the item is used (a Blink aimed at an
+## occupied tile) must give the scroll back, and spend no action.
+func _check_a_failed_scroll_cast_keeps_the_scroll() -> void:
+	var caster := _make_unit(Vector2i(3, 3), 0, 10)
+	var blocker := _make_unit(Vector2i(5, 3), 1)
+	caster.actions_remaining = 2
+	CombatManager.turn_order = [caster]
+	CombatManager.current_unit_index = 0
+	ItemSystem.add_to_inventory("scroll_blink", 1)
+	var before: int = ItemSystem.get_inventory_count("scroll_blink")
+	var result: Dictionary = CombatManager.use_combat_item(caster, "scroll_blink", blocker.grid_position)
+	if bool(result.get("success", false)):
+		_fail("a Blink scroll aimed at an occupied tile worked")
+	if ItemSystem.get_inventory_count("scroll_blink") != before:
+		_fail("a failed Blink scroll cast used the scroll up (%d -> %d)"
+			% [before, ItemSystem.get_inventory_count("scroll_blink")])
+	if caster.actions_remaining != 2:
+		_fail("a failed scroll cast spent an action")
+	while ItemSystem.get_inventory_count("scroll_blink") > 0:
+		ItemSystem.remove_from_inventory("scroll_blink", 1)
+	for u in [caster, blocker]:
+		grid.remove_unit(u)
+		CombatManager.all_units.erase(u)
+		u.queue_free()
+	CombatManager.turn_order = []
 
 
 ## A scroll is a cast: it fires the caster's `casts` trigger with the spell's

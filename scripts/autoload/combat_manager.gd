@@ -7775,6 +7775,11 @@ func use_combat_item(user: Node, item_id: String, target_pos: Vector2i) -> Dicti
 			result["recipient"] = recipient
 		"scroll":
 			result = _use_scroll(user, item, target_pos)
+			# The cast can still fail after the checks above (a zone that will
+			# not place, a Blink onto an occupied tile): the scroll is not
+			# spent on a cast that did nothing, so give it back.
+			if not result.get("success", false):
+				ItemSystem.add_to_inventory(item_id, 1)
 		"charm":
 			result = _apply_charm(user, item)
 		"bomb":
