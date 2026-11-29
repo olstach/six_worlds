@@ -182,6 +182,28 @@ class RulesRoundTrip(unittest.TestCase):
         for sid, sp in real_rows.items():
             self.assertEqual(spell_parts(sp), fixture[sid], sid)
 
+    def test_a_line_that_starts_with_a_status_name_keeps_its_capitals(self):
+        """Lower-casing the first letter must not reach inside a status name
+        ("soul Burning"), only a plain word ("Cannot move")."""
+        from content.sections._effects_words import _lc
+        self.assertEqual(_lc("Fire Resistance (the spell's duration)"),
+                         "Fire Resistance (the spell's duration)")
+        self.assertEqual(_lc("Soul Burning (3 turns)"), "Soul Burning (3 turns)")
+        self.assertEqual(_lc("Cannot move"), "cannot move")
+        rows = jsonio.DataSet.load(ROOT).get(spells.FILE)["spells"]
+        for sid in ("cooling_mist", "soul_burn"):
+            for line in spell_parts(rows[sid]):
+                self.assertFalse(line[:1].islower() and line.split(" ")[0] in ("fire", "soul"),
+                                 (sid, line))
+
+    def test_damage_that_gets_spellpower_says_so_whatever_its_amount(self):
+        """SpellPipeline adds spellpower to every damage that is not `plain`,
+        a percentage or `from:` amount included."""
+        rows = jsonio.DataSet.load(ROOT).get(spells.FILE)["spells"]
+        for sid in ("liberate", "implosion"):
+            self.assertTrue(any("plus spellpower" in l for l in spell_body(rows[sid])),
+                            (sid, spell_body(rows[sid])))
+
     def test_a_save_nothing_rolls_is_not_claimed(self):
         """Berserk carries a `save` but no effect answers to it, so its
         words must not mention one (the effects always land)."""

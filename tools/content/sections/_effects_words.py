@@ -73,8 +73,33 @@ STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP"}
 IMMUNITY = 100       # Resistance.DECLARED_IMMUNITY
 
 
+_STATUS_WORDS: list = []
+
+
+def _status_display_names() -> list:
+    """Every status name as a line writes it ("Soul_Burning" -> "Soul Burning"),
+    longest first, read from statuses.json. A line may begin with one."""
+    if not _STATUS_WORDS:
+        path = _ROOT / "resources/data/statuses.json"
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            names = {str(e.get("name", "")).replace("_", " ")
+                     for e in data.get("statuses", []) if isinstance(e, dict)}
+            _STATUS_WORDS.extend(sorted((n for n in names if n), key=len, reverse=True))
+        else:
+            _STATUS_WORDS.append("")      # nothing to read: remember that
+    return _STATUS_WORDS
+
+
 def _lc(text: str) -> str:
-    """Lower-case the first letter ("Cannot move" -> "cannot move")."""
+    """Lower-case the first letter ("Cannot move" -> "cannot move"), but never
+    inside a status name: "Fire Resistance (..)" stays as it is. A status name
+    is told from a plain word that happens to match ("Burning damage it
+    deals") by what follows it: a status is worded "Name (duration)".
+    TooltipText.lowercase_first is the GDScript side; keep them the same."""
+    for name in _status_display_names():
+        if name and text.startswith(name) and (len(text) == len(name) or text[len(name):].startswith((" (", ",", ";"))):
+            return text
     return text[:1].lower() + text[1:]
 
 
@@ -431,7 +456,7 @@ def spell_effect(e: dict) -> str:
     amount = e.get("amount", 0)
     if op == "damage":
         text = _effect(e)
-        if not e.get("plain") and _is_number(amount):
+        if not e.get("plain"):
             text += " (plus spellpower)"
     elif op == "heal":
         text = _effect(e)

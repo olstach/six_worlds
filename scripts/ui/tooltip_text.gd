@@ -182,16 +182,18 @@ static func status(status_name: String, entry: Dictionary = {}, def: Dictionary 
 	if not own_save.is_empty():
 		var when: String = " at end of turn" if str(own_save.get("when", "")) == "turn_start" else ""
 		lines.append("Save: %s%s" % [str(own_save.get("stat", "")).capitalize(), when])
-	# Dispel rules come from `categories`: `magical` is what a dispel takes,
-	# `cleansable` what a cleanse lifts.
+	# The line says what the code does: a dispel takes every `magical` status,
+	# and a cleanse takes every negative `magical` one (StatusOps selectors
+	# `all_negative` / `negative`). `cleansable` is only the old design word
+	# and is not read here.
 	var cats: Array = def.get("categories", [])
 	if not "magical" in cats:
 		lines.append("Cannot be dispelled")
 	else:
 		var methods: Array[String] = ["dispel"]
-		if "cleansable" in cats:
+		if str(def.get("polarity", "")) == "negative":
 			methods.append("cleanse")
-		lines.append("Cured by: " + ", ".join(methods))
+		lines.append("Removed by: " + ", ".join(methods))
 
 	return "\n".join(lines)
 
@@ -1280,6 +1282,20 @@ static func spell_body(spell: Dictionary, caster = null) -> PackedStringArray:
 	return out
 
 
+## Lower-case the first letter of a line ("Cannot move" -> "cannot move"),
+## but never inside a status name: "Fire Resistance (..)" starts with the
+## status Fire_Resistance and keeps its capitals. The Python side is `_lc` in
+## tools/content/sections/_effects_words.py; keep them the same.
+static func lowercase_first(text: String) -> String:
+	for sname in CombatManager._status_effects:
+		var shown: String = str(CombatManager._status_effects[sname].get("name", sname)).replace("_", " ")
+		if shown != "" and text.begins_with(shown):
+			var rest: String = text.substr(shown.length())
+			if rest == "" or rest.begins_with(" (") or rest.begins_with(",") or rest.begins_with(";"):
+				return text
+	return text.substr(0, 1).to_lower() + text.substr(1)
+
+
 static func _ucfirst(text: String) -> String:
 	return text.substr(0, 1).to_upper() + text.substr(1)
 
@@ -1313,8 +1329,9 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 	match op:
 		"damage":
 			text = _effect_sentence(effect, {}, "", "")
-			var amount = effect.get("amount", 0)
-			if not bool(effect.get("plain", false)) and typeof(amount) in [TYPE_INT, TYPE_FLOAT]:
+			# Every damage that is not `plain` gets spellpower, a percentage or a
+			# borrowed amount (Liberate, Implosion) included
+			if not bool(effect.get("plain", false)):
 				if caster is Node:
 					text += " (plus %d spellpower)" % CombatManager._calculate_spell_bonus(caster, spell)
 				else:

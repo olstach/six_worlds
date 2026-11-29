@@ -140,9 +140,14 @@ func _check_non_ritual_items_say_nothing() -> void:
 func _check_a_status_tooltip_reads_its_definition() -> void:
 	var text: String = TooltipText.status("Burning", {"status": "Burning", "duration": 2, "value": 0})
 	_sample("Burning, 2 turns left", text)
-	for want in ["Burning (debuff)", "2 turns remaining", "5 fire damage at the start of each turn", "Cured by:"]:
+	for want in ["Burning (debuff)", "2 turns remaining", "5 fire damage at the start of each turn", "Removed by: dispel, cleanse"]:
 		if not want in text:
 			_fail("the Burning tooltip does not say '%s'" % want)
+	# Cleanse takes negative magical statuses only: a positive one that carries
+	# the informational `cleansable` category is removed by dispel alone.
+	var flame: String = TooltipText.status("Inner_Flame", {"status": "Inner_Flame", "duration": 2})
+	if not "Removed by: dispel" in flame or "cleanse" in flame:
+		_fail("a positive status's tooltip claims a cleanse removes it:\n%s" % flame)
 	var stunned: String = TooltipText.status("Stunned", {"status": "Stunned", "duration": 1})
 	_sample("Stunned, 1 turn left", stunned)
 	if not "Save: Constitution at end of turn" in stunned:
@@ -655,7 +660,7 @@ func _status_wording() -> Dictionary:
 				TooltipText.describe_triggers(def.get("triggers", [])),
 				TooltipText.describe_flags(def.get("flags", []))]:
 			for line in group:
-				lines.append(line.substr(0, 1).to_lower() + line.substr(1))
+				lines.append(TooltipText.lowercase_first(line))
 		out[str(def.get("name", sname))] = lines
 	return out
 
@@ -784,7 +789,7 @@ func _spell_wording() -> Dictionary:
 	for spell_id in spells:
 		var lines: Array = []
 		for line in TooltipText.spell_body(spells[spell_id]):
-			lines.append(line.substr(0, 1).to_lower() + line.substr(1))
+			lines.append(TooltipText.lowercase_first(line))
 		out[spell_id] = lines
 	return out
 
