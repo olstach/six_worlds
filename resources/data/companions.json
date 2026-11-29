@@ -3823,6 +3823,705 @@
         "devout",
         "addiction"
       ]
+    },
+    "maryadaka": {
+      "id": "maryadaka",
+      "name": "Maryadaka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "yaksha",
+      "background": "caravan_guard",
+      "flavor_text": "Treats the trade road as a boundary, since for the length of the contract it is one. Has never lost a cargo, never been told what was in one, and would like to keep it that way.",
+      "portrait": "",
+      "recruitment_cost": 850,
+      "build_weights": {
+        "spears": 5,
+        "armor": 4,
+        "persuasion": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "armor": 1,
+          "spears": 1,
+          "might": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 0
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {
+        "weapon_main": "bronze_spear",
+        "chest": "leather_vest"
+      },
+      "fixed_items": [
+        "rations"
+      ],
+      "traits": [
+        "suspicious",
+        "incurious"
+      ]
+    },
+    "palaka": {
+      "id": "palaka",
+      "name": "Palaka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "yaksha",
+      "background": "still_hunter",
+      "flavor_text": "Has stood at the same gap in the thorn wall for nine days. Whatever is coming will come through here. So far she has been right every time, which is the trouble with arguing with her.",
+      "portrait": "",
+      "recruitment_cost": 800,
+      "build_weights": {
+        "daggers": 5,
+        "guile": 4,
+        "air_magic": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "daggers": 2,
+          "guile": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 1
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {
+        "weapon_main": "bronze_dagger"
+      },
+      "fixed_items": [
+        "air_charm_common"
+      ],
+      "traits": [
+        "patient",
+        "sharp_eyed"
+      ]
+    },
+    "kshetraka": {
+      "id": "kshetraka",
+      "name": "Kshetraka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "yaksha",
+      "background": "pollen_rishi",
+      "flavor_text": "Knows which field was sown and which merely happened, and holds the difference to be the beginning of philosophy. Will explain, at length, from downwind, as etiquette requires.",
+      "portrait": "",
+      "recruitment_cost": 950,
+      "build_weights": {
+        "learning": 5,
+        "space_magic": 4,
+        "yoga": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "learning": 2,
+          "space_magic": 1,
+          "yoga": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 2
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [
+        "space_charm_common"
+      ],
+      "traits": [
+        "curious",
+        "storyteller"
+      ]
+    },
+    "dharanaka": {
+      "id": "dharanaka",
+      "name": "Dharanaka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "yaksha",
+      "background": "ancestor_priest",
+      "flavor_text": "Keeper of an old contract signed by four parties, three of them dead. Reads it aloud to them every full moon, so that none can later claim they were not told.",
+      "portrait": "",
+      "recruitment_cost": 1000,
+      "build_weights": {
+        "ritual": 5,
+        "white_magic": 4,
+        "black_magic": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "white_magic": 1,
+          "black_magic": 1,
+          "ritual": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 2
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [
+        "prayer_beads"
+      ],
+      "traits": [
+        "mourner",
+        "sharp_memory"
+      ]
+    },
+    "kosaka": {
+      "id": "kosaka",
+      "name": "Kosaka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "bhramara",
+      "background": "hive_architect",
+      "flavor_text": "Built eleven hundred cells of the Flower Mountain comb and can name each one by touch in the dark. Inspects your tent on arrival, and is too polite to say anything, audibly.",
+      "portrait": "",
+      "recruitment_cost": 800,
+      "build_weights": {
+        "smithing": 5,
+        "earth_magic": 4,
+        "logistics": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "earth_magic": 1,
+          "logistics": 1,
+          "smithing": 2
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 1
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [
+        "scrap_metal"
+      ],
+      "traits": [
+        "fastidious",
+        "clear_eyed"
+      ]
+    },
+    "gunaka": {
+      "id": "gunaka",
+      "name": "Gunaka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "bhramara",
+      "background": "network_node",
+      "flavor_text": "Six seasons a relay in the hive's mind, and still hears the hum, faint, from very far off. Finishes your sentences, usually correctly, and cannot see why that would bother anyone.",
+      "portrait": "",
+      "recruitment_cost": 950,
+      "build_weights": {
+        "ritual": 5,
+        "water_magic": 4,
+        "yoga": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "ritual": 2,
+          "water_magic": 1,
+          "yoga": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 2
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [
+        "water_charm_common"
+      ],
+      "traits": [
+        "homesick",
+        "dreamer"
+      ]
+    },
+    "rasika": {
+      "id": "rasika",
+      "name": "Rasika",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "bhramara",
+      "background": "honey_alchemist",
+      "flavor_text": "Carries three jars of honey and will not say which is which. Two of them will save your life. The third is between her and whoever asks too many questions.",
+      "portrait": "",
+      "recruitment_cost": 850,
+      "build_weights": {
+        "alchemy": 5,
+        "medicine": 4,
+        "black_magic": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "alchemy": 2,
+          "medicine": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 1
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [
+        "health_potion",
+        "raw_reagents"
+      ],
+      "traits": [
+        "secret_bearer",
+        "generous"
+      ]
+    },
+    "bhramari": {
+      "id": "bhramari",
+      "name": "Bhramari",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "bhramara",
+      "background": "far_scout",
+      "flavor_text": "Mapped the meadow out to the Dry Crossing and back, and danced the whole of it in eleven minutes to a hive that wept. Has not stood still since and sees no reason to start.",
+      "portrait": "",
+      "recruitment_cost": 750,
+      "build_weights": {
+        "air_magic": 5,
+        "logistics": 4,
+        "ranged": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "air_magic": 1,
+          "logistics": 2
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 1
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {
+        "weapon_main": "hunting_bow"
+      },
+      "fixed_items": [
+        "rations"
+      ],
+      "traits": [
+        "quick",
+        "early_riser"
+      ]
+    },
+    "staraka": {
+      "id": "staraka",
+      "name": "Staraka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "dura",
+      "background": "tunnel_merchant",
+      "flavor_text": "Runs four beetles and a ledger down roads no surface trader knows are there, and quotes her prices by depth. Anything you can buy above ground she can get you cheaper from below. Eventually.",
+      "portrait": "",
+      "recruitment_cost": 800,
+      "build_weights": {
+        "trade": 5,
+        "logistics": 4,
+        "earth_magic": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "trade": 2,
+          "logistics": 2
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 1
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [
+        "plain_merchants_scales"
+      ],
+      "traits": [
+        "scrimper",
+        "content"
+      ]
+    },
+    "mulaka": {
+      "id": "mulaka",
+      "name": "Mulaka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "dura",
+      "background": "root_shaper",
+      "flavor_text": "Spent forty years persuading a single root to turn left. It turned. He considers it the most forceful thing he has ever done, and still feels a little bad about it.",
+      "portrait": "",
+      "recruitment_cost": 900,
+      "build_weights": {
+        "enchantment": 5,
+        "earth_magic": 4,
+        "medicine": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "enchantment": 2,
+          "earth_magic": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 2
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [
+        "earth_charm_common"
+      ],
+      "traits": [
+        "steady_practice",
+        "warm_hearted"
+      ]
+    },
+    "khataka": {
+      "id": "khataka",
+      "name": "Khataka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "dura",
+      "background": "shell_wright",
+      "flavor_text": "Works in shed carapace, his own old ones included. Has measured you for armour by the time you finish saying hello, and is quietly offended by what he found.",
+      "portrait": "",
+      "recruitment_cost": 900,
+      "build_weights": {
+        "smithing": 5,
+        "armor": 4,
+        "maces": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "armor": 1,
+          "smithing": 2
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 0
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {
+        "chest": "leather_vest"
+      },
+      "fixed_items": [
+        "salvage_kit"
+      ],
+      "traits": [
+        "collector",
+        "strong"
+      ]
+    },
+    "nilara": {
+      "id": "nilara",
+      "name": "Nilara",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "dura",
+      "background": "caravan_guard",
+      "flavor_text": "Twenty years on the Migration Road, heavy and slow, and nothing has touched the cargo. Still sleeps sitting up with her back against it, even on nights when there is no cargo.",
+      "portrait": "",
+      "recruitment_cost": 800,
+      "build_weights": {
+        "spears": 5,
+        "armor": 4,
+        "might": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "armor": 1,
+          "spears": 1,
+          "might": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 0
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {
+        "weapon_main": "bronze_spear",
+        "chest": "chainmail"
+      },
+      "fixed_items": [],
+      "traits": [
+        "long_marched",
+        "light_sleeper"
+      ]
+    },
+    "dhritaka": {
+      "id": "dhritaka",
+      "name": "Dhritaka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "khadga",
+      "background": "still_hunter",
+      "flavor_text": "Held still on a grass stalk all afternoon while your party walked past arguing about whether anything was there. Something was. She has decided you will do.",
+      "portrait": "",
+      "recruitment_cost": 900,
+      "build_weights": {
+        "martial_arts": 5,
+        "daggers": 4,
+        "guile": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "daggers": 2,
+          "guile": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 0
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [],
+      "traits": [
+        "hunter",
+        "present"
+      ]
+    },
+    "vajraka": {
+      "id": "vajraka",
+      "name": "Vajraka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "khadga",
+      "background": "caravan_guard",
+      "flavor_text": "Hired to guard a bhramara caravan, and ate one of the clients in the second week. Has been scrupulously correct ever since and would be grateful if nobody brought it up.",
+      "portrait": "",
+      "recruitment_cost": 850,
+      "build_weights": {
+        "spears": 5,
+        "martial_arts": 4,
+        "armor": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "armor": 1,
+          "spears": 1,
+          "might": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 0
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {
+        "weapon_main": "bronze_spear"
+      },
+      "fixed_items": [],
+      "traits": [
+        "blood_handed",
+        "oath_keeper"
+      ]
+    },
+    "sthirava": {
+      "id": "sthirava",
+      "name": "Sthirava",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "khadga",
+      "background": "dancer",
+      "flavor_text": "Sways on the stalk the way the grass sways, until you notice the rhythm is wrong a moment too late. Performs it now for coin, and only rarely for keeps.",
+      "portrait": "",
+      "recruitment_cost": 950,
+      "build_weights": {
+        "grace": 5,
+        "martial_arts": 4,
+        "performance": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "grace": 2,
+          "performance": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 0
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [],
+      "traits": [
+        "vain",
+        "flirt"
+      ]
+    },
+    "ulkika": {
+      "id": "ulkika",
+      "name": "Ulkika",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "patanga",
+      "background": "far_scout",
+      "flavor_text": "Navigates by the stars and arrives by the lamps — always, and always through whichever window was left open. Her maps are excellent. Her antennae have grown back twice.",
+      "portrait": "",
+      "recruitment_cost": 750,
+      "build_weights": {
+        "air_magic": 5,
+        "logistics": 4,
+        "guile": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "air_magic": 1,
+          "logistics": 2
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 1
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {
+        "weapon_main": "bronze_dagger"
+      },
+      "fixed_items": [
+        "rations"
+      ],
+      "traits": [
+        "superstitious",
+        "scarred"
+      ]
+    },
+    "prakasha": {
+      "id": "prakasha",
+      "name": "Prakasha",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "patanga",
+      "background": "pollen_rishi",
+      "flavor_text": "Not the light, he says, but what the light does. Gathers dust and doctrine among the night-flowering nodes, and can no longer tell you which of the two he is carrying.",
+      "portrait": "",
+      "recruitment_cost": 950,
+      "build_weights": {
+        "learning": 5,
+        "space_magic": 4,
+        "alchemy": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "learning": 2,
+          "space_magic": 1,
+          "yoga": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 2
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [],
+      "traits": [
+        "ascetic",
+        "poet"
+      ]
+    },
+    "jvalita": {
+      "id": "jvalita",
+      "name": "Jvalita",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "patanga",
+      "background": "witch",
+      "flavor_text": "Her silks are the colour of poison, and so, she would like you to know, is she. Came to the meadow to be worshipped and has settled, for now, for being feared.",
+      "portrait": "",
+      "recruitment_cost": 1000,
+      "build_weights": {
+        "sorcery": 5,
+        "black_magic": 4,
+        "alchemy": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "sorcery": 2,
+          "black_magic": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 3
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [
+        "black_charm_common"
+      ],
+      "traits": [
+        "hot_tempered",
+        "attractive"
+      ]
+    },
+    "havanaka": {
+      "id": "havanaka",
+      "name": "Havanaka",
+      "realm": "animal",
+      "zone": "meadow",
+      "birth": "patanga",
+      "background": "penitent",
+      "flavor_text": "Went to the Offering Ground to burn, and at the last wingbeat did not. Nobody there blamed him. He has not yet decided whether he does.",
+      "portrait": "",
+      "recruitment_cost": 900,
+      "build_weights": {
+        "yoga": 5,
+        "medicine": 4,
+        "white_magic": 3
+      },
+      "fixed_starter": {
+        "skills": {
+          "yoga": 2,
+          "medicine": 1
+        },
+        "known_spells": []
+      },
+      "fixed_spells": [],
+      "random_spells": {
+        "count": 1
+      },
+      "fixed_equipment": {},
+      "starting_equipment": {},
+      "fixed_items": [
+        "healing_herb"
+      ],
+      "traits": [
+        "renunciate",
+        "melancholic"
+      ]
     }
   }
 }
