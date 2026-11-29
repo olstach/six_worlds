@@ -153,6 +153,10 @@ func load_game(slot: int) -> bool:
 	# Order matters: GameState first, then characters, items, karma, map last
 	GameState.load_save_data(save_data.get("game_state", {}))
 	CharacterSystem.load_save_data(save_data.get("characters", {}))
+	# Old status names become the new ones before anything reads them (the map
+	# below works out movement abilities from them)
+	_rename_old_statuses(CharacterSystem.get_party())
+	_rename_old_statuses(CharacterSystem.get_fallen())
 	ItemSystem.load_save_data(save_data.get("items", {}))
 	KarmaSystem.load_save_data(save_data.get("karma", {}))
 	MapManager.load_save_data(save_data.get("map", {}))
@@ -169,9 +173,6 @@ func load_game(slot: int) -> bool:
 	for group in [CharacterSystem.get_party(), CharacterSystem.get_fallen()]:
 		for character in group:
 			StatusRules.ensure_ids(character.get("overworld_statuses", []))
-
-	_rename_old_statuses(CharacterSystem.get_party())
-	_rename_old_statuses(CharacterSystem.get_fallen())
 
 	current_slot = slot
 	print("SaveManager: Game loaded from slot %d" % slot)

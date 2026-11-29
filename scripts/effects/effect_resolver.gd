@@ -105,9 +105,8 @@ static func magnitude(spec: Variant, ctx: EffectContext, recipient: Node) -> flo
 			if spec.has("base"):
 				return float(spec["base"]) + float(spec.get("per_spellpower", 0)) * ctx.power
 			if spec.has("min") and spec.has("max"):
-				if typeof(spec["min"]) == TYPE_INT and typeof(spec["max"]) == TYPE_INT:
-					return float(randi_range(spec["min"], spec["max"]))
-				return randf_range(float(spec["min"]), float(spec["max"]))
+				# Through CombatManager so measure mode can pin and record it
+				return CombatManager.roll_range(spec["min"], spec["max"])
 			if spec.has("pct_of"):
 				return _read_source(str(spec["pct_of"]), ctx, recipient) \
 					* float(spec.get("value", 0)) / 100.0

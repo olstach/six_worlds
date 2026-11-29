@@ -110,6 +110,7 @@ func _ready() -> void:
 	_check_gust_of_wind_chips_obstacles()
 	_check_scroll_casts_fire_casts()
 	_check_a_failed_scroll_cast_keeps_the_scroll()
+	_check_a_min_max_magnitude_is_measured()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
 	# the rolls every check after it sees.
@@ -1988,6 +1989,22 @@ func _expected_trace(key: String, trace: Dictionary) -> Dictionary:
 			node = node[parts[i]]
 		node[parts[parts.size() - 1]] = SPELL_CHANGED_NUMBERS[key][path]
 	return want
+
+
+## A {min, max} magnitude rolls through CombatManager.roll_range, so measure
+## mode holds it at `min` and records the request.
+func _check_a_min_max_magnitude_is_measured() -> void:
+	var ctx := EffectContext.new()
+	CombatManager.measure_mode = true
+	CombatManager.measure_rolls = []
+	var got: float = EffectResolver.magnitude({"min": 3, "max": 9}, ctx, null)
+	var noted: Array = CombatManager.measure_rolls.duplicate()
+	CombatManager.measure_mode = false
+	CombatManager.measure_rolls = []
+	if got != 3.0:
+		_fail("a {min, max} magnitude in measure mode gave %s, wanted its min 3" % got)
+	if noted != [["range", 3, 9]]:
+		_fail("a {min, max} magnitude did not record its request: %s" % [noted])
 
 
 ## A scroll whose cast fails after the item is used (a Blink aimed at an

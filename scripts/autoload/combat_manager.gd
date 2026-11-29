@@ -240,6 +240,7 @@ var forced_save: int = -1
 ##   ["chance", pct]                       roll_under
 ##   ["variance", spread]                  variance
 ##   ["pick", size, chosen]                pick_index
+##   ["range", low, high]                  roll_range (a {min, max} magnitude)
 ##   ["dc", stat, tier, modifier, dc]      SaveSystem.dc_for
 ##   ["save", save_type, dc]               SaveSystem.roll
 ## A 25% chance written as 0.25, or a DC that lost Ritual's bonus, shows here.
@@ -271,6 +272,18 @@ func variance(spread: float) -> float:
 		measure_note(["variance", snappedf(spread, 0.001)])
 		return 1.0
 	return randf_range(1.0 - spread, 1.0 + spread)
+
+
+## A random number between `low` and `high` (whole numbers when both are
+## whole). In measure mode it is `low` and records what was asked, so a spell
+## magnitude written {min, max} is stable in the baseline.
+func roll_range(low: Variant, high: Variant) -> float:
+	if measure_mode:
+		measure_note(["range", low, high])
+		return float(low)
+	if typeof(low) == TYPE_INT and typeof(high) == TYPE_INT:
+		return float(randi_range(low, high))
+	return randf_range(float(low), float(high))
 
 
 ## A random index into a list of `size` options (a random status from a set,
@@ -2853,40 +2866,6 @@ func _calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String
 		"armor_reduced": armor,
 		"height_bonus": height_bonus,
 		"damage_type": dmg_type
-	}
-
-
-## Calculate elemental magic damage
-func calculate_magic_damage(caster: Node, target: Node, base_spell_damage: int, element: String) -> Dictionary:
-	var spellpower = caster.get_spellpower()
-	var skill_bonus = caster.get_magic_skill_bonus(element)
-
-	# Spellpower contributes at half value — prevents it dominating over spell base damage.
-	# Formula: spell_base + (spellpower / 2) + skill_bonus
-	# Example: Firebolt(15) + spellpower 10 → 15+5+10=30, not 15+10+10=35
-	var base_damage = base_spell_damage + (spellpower / 2) + skill_bonus
-
-	# Variance ±15% (exactly 1.0 in measure mode)
-	var damage = int(base_damage * variance(0.15))
-
-	# Feed the Fire (Fire 3): +20% fire spell damage vs Burning targets
-	var caster_char_ff = caster.character_data if "character_data" in caster else {}
-	if element == "fire" and PerkSystem.has_perk(caster_char_ff, "feed_the_fire"):
-		if target.has_status("Burning"):
-			damage = int(damage * 1.20)
-
-	# Permafrost (Water 5): Frozen targets take +30% all damage
-	if target.has_status("Frozen"):
-		damage = int(damage * 1.30)
-
-	# Resistance is resolved once, in apply_damage(). Reported here so the UI
-	# and the log can still say how much of the hit the target will turn.
-	return {
-		"damage": damage,
-		"base_damage": base_damage,
-		"element": element,
-		"resistance": target.get_resistance(element),
-		"damage_type": element
 	}
 
 

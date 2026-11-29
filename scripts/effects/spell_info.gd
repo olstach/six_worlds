@@ -156,15 +156,6 @@ static func moves_caster(spell: Dictionary) -> bool:
 	return false
 
 
-## True when something of the spell happens once at the aimed tile rather
-## than to a unit: a summon, a zone, or the caster moving itself.
-static func has_ground_effect(spell: Dictionary) -> bool:
-	for effect in effects_of(spell):
-		if is_placed(effect):
-			return true
-	return false
-
-
 ## What the spell costs in mana, before any discount (`cost.mana`).
 static func mana_cost(spell: Dictionary) -> int:
 	var cost = spell.get("cost", {})

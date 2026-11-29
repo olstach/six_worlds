@@ -194,7 +194,12 @@ static func _rename_in(value: Variant, table: Dictionary) -> Variant:
 	if value is Dictionary:
 		var out: Dictionary = {}
 		for key in value:
-			out[_rename_in(key, table)] = _rename_in(value[key], table)
+			var new_key = _rename_in(key, table)
+			var new_value = _rename_in(value[key], table)
+			# Two old names merging into one must have said the same thing
+			if out.has(new_key) and str(out[new_key]) != str(new_value):
+				push_error("StatusMeasure.rename_deep: '%s' collides with another key after renaming, with a different value" % str(new_key))
+			out[new_key] = new_value
 		return out
 	if value is Array:
 		var out_list: Array = []

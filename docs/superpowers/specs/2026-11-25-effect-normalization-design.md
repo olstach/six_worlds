@@ -830,8 +830,9 @@ from every old block, and what each reader became, is in
   is a spell.
 - One `EffectContext` per cast (`CombatManager.spell_effects_context`), with
   one save roll per target kept in `ctx.save_result`, so two effects reading
-  one save never roll twice. A cast through a scroll, an AI turn or a
-  reflection goes through the same `_resolve_cast` and keeps the context.
+  one save never roll twice. A cast through a scroll or an AI turn goes
+  through `_resolve_cast`; a reflection re-enters `_apply_spell_effects` and
+  keeps the cast's context.
 - A save gating a status (including a `pick_one` of status applies) is the
   case Ritual's DC bonus (`status_save_dc_bonus`) applies to.
 

@@ -132,31 +132,6 @@ static func select_from(entries: Array, selector: Dictionary, defs: Dictionary) 
 	return picked
 
 
-## Resolve the older `statuses_removed` shorthand into a selector.
-##
-## The field mixes literal status names with group tags in one list, which is
-## why it was easy to misread. `["Burning"]` is a name; `["all_negative"]` is a
-## group; `["Rooted","Slowed","Held"]` is three names. Crucially the LENGTH
-## means nothing — three names is not "remove three things", it is "remove these
-## three if present".
-static func selector_from_removed_list(removed: Array) -> Dictionary:
-	var names: Array[String] = []
-	var tag: String = ""
-	for entry in removed:
-		var text := str(entry)
-		if is_tag(text):
-			# A group tag wins: "all_negative" alongside names still means all.
-			tag = text
-		else:
-			names.append(text)
-	var selector: Dictionary = {}
-	if not names.is_empty():
-		selector["names"] = names
-	if tag != "":
-		selector["tag"] = tag
-	return selector
-
-
 # ── The overworld tick ───────────────────────────────────────────────────────
 
 ## Advance every party member's overworld statuses by one step.

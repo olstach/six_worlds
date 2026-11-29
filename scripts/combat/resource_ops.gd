@@ -39,15 +39,6 @@ static func is_mode(mode: String) -> bool:
 	return mode in MODES
 
 
-static func explain_unknown_resource(resource: String) -> String:
-	return ("'%s' is not in ResourceOps.RESOURCES, so nothing moves; the effect "
-		+ "would report success and change no pool") % resource
-
-
-static func explain_unknown_mode(mode: String) -> String:
-	return "'%s' is not in ResourceOps.MODES, so nothing performs it" % mode
-
-
 static func current(unit: Node, resource: String) -> int:
 	if unit == null or not is_resource(resource):
 		return 0
@@ -77,30 +68,6 @@ static func set_current(unit: Node, resource: String, value: int) -> void:
 		var derived: Dictionary = unit.character_data.get("derived", {})
 		if not derived.is_empty():
 			derived[field] = clamped
-
-
-## How much this spec moves.
-##
-##   {"flat": 20}
-##   {"pct_of_max": 40}          40% of the SUBJECT's maximum
-##   {"pct_of_current": 50}      half of what they have left
-##   {"per_spellpower": 1.5}     scaled by the source's spellpower
-##
-## Terms compose, so a drain can be "20 plus a third of what they are carrying".
-## `subject` is whoever the percentage is measured against — the victim for a
-## drain, which is what makes draining a full caster worth more than draining a
-## spent one.
-static func amount_for(spec: Dictionary, resource: String, subject: Node,
-		source: Node = null) -> int:
-	var total := 0.0
-	total += float(spec.get("flat", 0))
-	if spec.has("pct_of_max"):
-		total += maximum(subject, resource) * float(spec["pct_of_max"]) / 100.0
-	if spec.has("pct_of_current"):
-		total += current(subject, resource) * float(spec["pct_of_current"]) / 100.0
-	if spec.has("per_spellpower") and source != null and source.has_method("get_spellpower"):
-		total += source.get_spellpower() * float(spec["per_spellpower"])
-	return maxi(0, int(total))
 
 
 ## Take `amount` off a unit and report how much was actually there to take.
