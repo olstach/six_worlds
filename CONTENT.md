@@ -5971,10 +5971,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Rain** `rain` — Water + Sorcery · L1 · 15 mana · target: everyone in the area · area: Circle (radius 3) · movement Debuff (the spell's duration) · range Debuff (the spell's duration)
   - desc: Reduce movement and range in AoE
   - theme: water
-- **Cooling Mist** `cooling_mist` — Water + White · L1 · 15 mana · target: one ally · fire Resistance 25 (the spell's duration) · removes Burning
+- **Cooling Mist** `cooling_mist` — Water + White · L1 · 15 mana · target: one ally · fire Resistance (the spell's duration) · removes Burning
   - desc: Remove burning, 25% fire resistance
   - theme: water
-- **Rot Wood** `rot_wood` — Water + Black · L1 · 15 mana · target: one enemy · ranged Attack Debuff 50 (the spell's duration) · ranged Damage Debuff 50 (the spell's duration)
+- **Rot Wood** `rot_wood` — Water + Black · L1 · 15 mana · target: one enemy · ranged Attack Debuff (the spell's duration) · ranged Damage Debuff (the spell's duration)
   - desc: Reduce ranged attack and damage by 50%
   - theme: water
 - **Poison Sting** `poison_sting` — Water + Black · L1 · 15 mana · target: one enemy · 10 poison damage (plus spellpower) · poisoned (the spell's duration)
@@ -6008,7 +6008,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Blessed Waters** `blessed_waters` — Water + White · L3 · 40 mana · target: allies in the area · area: Circle (radius 2) · heals 35 HP (plus half of spellpower) · removes Burning
   - desc: Remove burning, moderate heal in AoE
   - theme: water
-- **Rust Metal** `rust_metal` — Water + Black · L3 · 40 mana · target: one enemy · melee Attack Debuff 50 (the spell's duration) · armor Debuff 50 (the spell's duration)
+- **Rust Metal** `rust_metal` — Water + Black · L3 · 40 mana · target: one enemy · melee Attack Debuff (the spell's duration) · armor Debuff (the spell's duration)
   - desc: Reduce melee attack and armor by 50%
   - theme: water
 - **Poison Skin** `poison_skin` — Water + Black · L3 · 40 mana · target: one ally · poison Skin (the spell's duration)
@@ -6111,7 +6111,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Summon a persistent cloud of scalding fog. Each turn a creature spends inside it, the damage grows: turn_in_fog × 5 fire damage — light at first, searing by the end
   - theme: steam
-- **Cloudform** `cloudform` — Water + Air + Enchantment · L7 · 135 mana · target: one ally · physical Immune (the spell's duration) · water Immune (the spell's duration) · fire Vulnerable 50 (the spell's duration)
+- **Cloudform** `cloudform` — Water + Air + Enchantment · L7 · 135 mana · target: one ally · physical Immune (the spell's duration) · water Immune (the spell's duration) · fire Vulnerable Major (the spell's duration)
   - desc: The target's body disperses into cloud. Grants 100% immunity to physical and water damage; 50% vulnerability to fire damage. Duration scales with spellpower.
   - theme: cloud
 - **Cloud Serpent** `cloud_serpent` — Water + Air + Summoning · L7 · 135 mana · target: a chosen tile · summons a Cloud Serpent
@@ -6454,7 +6454,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Magnetizing Aura** `magnetizing_aura` — Fire + Enchantment · L7 · 135 mana · target: one ally · magnetizing Aura (the spell's duration)
   - desc: Chance to charm enemies entering melee
   - theme: mental
-- **Smoke Form** `smoke_form` — Fire + Earth + Enchantment · L7 · 135 mana · target: one ally · smoke Form (the spell's duration) · water Vulnerable 25 (the spell's duration)
+- **Smoke Form** `smoke_form` — Fire + Earth + Enchantment · L7 · 135 mana · target: one ally · smoke Form (the spell's duration) · water Vulnerable Minor (the spell's duration)
   - desc: Target becomes smoke, gains evasion, can move through enemies, 25% water vulnerability
   - theme: smoke
 - **Agnideva Host** `agnideva_host` — Fire + Summoning · L7 · 135 mana · target: a chosen tile · summons a Agnideva Host
@@ -6479,7 +6479,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Balefire** `balefire` — Fire + Black · L7 · 135 mana · target: one enemy · 70 hellfire damage (plus spellpower)
   - desc: Cursed fire that prevents resurrection, destroys corpse on kill
   - theme: fire
-- **Blazing and Dripping** `blazing_and_dripping` — Fire + Air + Enchantment · L7 · 135 mana · target: yourself · focus Plus 3 (the spell's duration) · awareness Plus 3 (the spell's duration)
+- **Blazing and Dripping** `blazing_and_dripping` — Fire + Air + Enchantment · L7 · 135 mana · target: yourself · focus Up (the spell's duration) · awareness Up (the spell's duration)
   - desc:
     > +75% fire and water resistance, +3 FCS and +3 AWR for duration. The inner fire blazes from the secret chakra; the crown amrita melts and drips down into it, renewing the body.
   - theme: tummo
@@ -6584,10 +6584,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Drain Vital Wind** `steal_air` — Air + Black · L3 · 40 mana · target: one enemy · 25 physical damage (plus spellpower)
   - desc: Draw the vital wind (prana) out of the target's breath. Deals physical damage and drains Stamina.
   - theme: wind
-- **Battle Chant** `battle_chant` — Air + Space + Enchantment · L3 · 40 mana · target: one ally · strength Plus 2 (the spell's duration) · finesse Plus 2 (the spell's duration)
+- **Battle Chant** `battle_chant` — Air + Space + Enchantment · L3 · 40 mana · target: one ally · strength Up (the spell's duration) · finesse Up (the spell's duration)
   - desc: +2 STR and +2 FIN for spellpower-based duration. A resonant chant that sharpens the body for combat.
   - theme: sound
-- **Eerie Dirge** `eerie_dirge` — Air + Space + Enchantment · L3 · 75 mana · target: one enemy · constitution Minus 2 (the spell's duration) · focus Minus 2 (the spell's duration)
+- **Eerie Dirge** `eerie_dirge` — Air + Space + Enchantment · L3 · 75 mana · target: one enemy · constitution Down (the spell's duration) · focus Down (the spell's duration)
   - desc: -2 CON and -2 FCS for spellpower-based duration. A low, sourceless tone that unsettles the body and mind.
   - theme: sound
 - **Sonic Boom** `sonic_boom` — Air + Space + Sorcery · L3 · 75 mana · target: a chosen tile · area: Circle (radius 2, caster-centered) · 35 physical damage (plus spellpower) · stunned (the spell's duration)
@@ -6682,7 +6682,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Wild Host** `wild_host` — Air + Summoning · L9 · 225 mana · target: a chosen tile · summons a Rudragana
   - desc: Summon the Wild Host (Rudragana)
   - theme: wind
-- **Lightning Form** `lightning_form` — Air + Sorcery · L9 · 225 mana · target: yourself · 50 lightning damage (plus spellpower) · lightning Form (the spell's duration) · air Immune (the spell's duration) · physical Resist 50 (the spell's duration) · water Vulnerable 50 (the spell's duration)
+- **Lightning Form** `lightning_form` — Air + Sorcery · L9 · 225 mana · target: yourself · 50 lightning damage (plus spellpower) · lightning Form (the spell's duration) · air Immune (the spell's duration) · physical Resist (the spell's duration) · water Vulnerable Major (the spell's duration)
   - desc: Immunity to air, 50% physical immunity, 50% water vulnerability, flight, lightning aura damages and stuns nearby
   - theme: lightning
 - **Thin Air** `thin_air` — Air + Sorcery · L9 · 225 mana · target: one ally · thin Air (the spell's duration)
@@ -7147,9 +7147,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Fire_Vulnerable** `Fire_Vulnerable` — negative · spellpower · fire resistance −50%
   - desc: (empty)
-- **Water_Vulnerable_25** `Water_Vulnerable_25` — negative · spellpower · ice resistance −25%
+- **Water_Vulnerable_Minor** `Water_Vulnerable_Minor` — negative · spellpower · ice resistance −25%
   - desc: (empty)
-- **Water_Vulnerable_50** `Water_Vulnerable_50` — negative · spellpower · ice resistance −50%
+- **Water_Vulnerable_Major** `Water_Vulnerable_Major` — negative · spellpower · ice resistance −50%
   - desc: (empty)
 - **Gloomy** `Gloomy` — negative · spellpower · −1 movement · −10 armor · counts as demoralized
   - desc: (empty)
@@ -7159,7 +7159,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Rotting** `Rotting` — negative · spellpower · −3 initiative · −5 accuracy · −5 dodge · −5 damage · −5 armor · −5 spellpower · 50 black damage (or the spell's value) at the start of each turn
   - desc: (empty)
-- **Armor_Debuff_50** `Armor_Debuff_50` — negative · spellpower · −20 armor
+- **Armor_Debuff** `Armor_Debuff` — negative · spellpower · −20 armor
   - desc: (empty)
 - **Armor_Reduced** `Armor_Reduced` — negative · spellpower · −10 armor
   - desc: (empty)
@@ -7167,15 +7167,15 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Dodge_Debuff** `Dodge_Debuff` — negative · spellpower · −15 dodge
   - desc: (empty)
-- **Melee_Attack_Debuff_50** `Melee_Attack_Debuff_50` — negative · spellpower · −40 accuracy
+- **Melee_Attack_Debuff** `Melee_Attack_Debuff` — negative · spellpower · −40 accuracy
   - desc: (empty)
 - **Movement_Debuff** `Movement_Debuff` — negative · spellpower · movement halved
   - desc: (empty)
 - **Range_Debuff** `Range_Debuff` — negative · spellpower
   - desc: (empty)
-- **Ranged_Attack_Debuff_50** `Ranged_Attack_Debuff_50` — negative · spellpower · −50 accuracy
+- **Ranged_Attack_Debuff** `Ranged_Attack_Debuff` — negative · spellpower · −50 accuracy
   - desc: (empty)
-- **Ranged_Damage_Debuff_50** `Ranged_Damage_Debuff_50` — negative · spellpower · −10 damage
+- **Ranged_Damage_Debuff** `Ranged_Damage_Debuff` — negative · spellpower · −10 damage
   - desc: (empty)
 - **Soul_Burning** `Soul_Burning` — negative · spellpower · 20 black damage (or the spell's value) at the start of each turn
   - desc: (empty)
@@ -7185,13 +7185,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Spirit broken — -10 accuracy and -10 armor.
 - **Mindmucked** `Mindmucked` — negative · spellpower · −8 initiative · −13 spellpower
   - desc: Mind clouded with filth — major penalty to Awareness and Focus.
-- **Constitution_Minus_2** `Constitution_Minus_2` — negative · spellpower · −2 Constitution
+- **Constitution_Down** `Constitution_Down` — negative · spellpower · −2 Constitution
   - desc: -2 Constitution.
-- **Focus_Minus_2** `Focus_Minus_2` — negative · spellpower · −2 Focus
+- **Focus_Down** `Focus_Down` — negative · spellpower · −2 Focus
   - desc: -2 Focus.
 - **Initiative_Debuff** `Initiative_Debuff` — negative · spellpower · −5 initiative
   - desc: Reduced initiative, acts later in turn order.
-- **Fire_Vulnerable_50** `Fire_Vulnerable_50` — negative · spellpower · fire resistance −50%
+- **Fire_Vulnerable_Major** `Fire_Vulnerable_Major` — negative · spellpower · fire resistance −50%
   - desc: 50% extra damage from fire attacks.
 - **Marked_for_Death** `Marked_for_Death` — negative · spellpower · takes more damage · vulnerable to critical hits
   - desc: Marked target takes 25% more damage and is more vulnerable to critical hits.
@@ -7324,13 +7324,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Crystal_Diadem** `Crystal_Diadem` — positive · spellpower · +8 initiative · +13 spellpower
   - desc: Crown of living crystal: major Focus and Awareness bonus. 50% chance to shatter and be lost whenever the wearer takes damage.
-- **Strength_Plus_2** `Strength_Plus_2` — positive · spellpower · +2 Strength
+- **Strength_Up** `Strength_Up` — positive · spellpower · +2 Strength
   - desc: +2 Strength.
-- **Finesse_Plus_2** `Finesse_Plus_2` — positive · spellpower · +2 Finesse
+- **Finesse_Up** `Finesse_Up` — positive · spellpower · +2 Finesse
   - desc: +2 Finesse.
-- **Focus_Plus_3** `Focus_Plus_3` — positive · spellpower · +3 Focus
+- **Focus_Up** `Focus_Up` — positive · spellpower · +3 Focus
   - desc: +3 Focus.
-- **Awareness_Plus_3** `Awareness_Plus_3` — positive · spellpower · +3 Awareness
+- **Awareness_Up** `Awareness_Up` — positive · spellpower · +3 Awareness
   - desc: +3 Awareness.
 - **Cleansed** `Cleansed` — positive · turns 1 · removes every debuff when applied · immune to negative
   - desc: All debuffs removed. Immune to new debuffs for 1 turn.
@@ -7368,7 +7368,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Death_Immunity** `Death_Immunity` — positive · turns 3 · cannot die · hP cannot drop below 1
   - desc: (empty)
-- **Physical_Resist_50** `Physical_Resist_50` — positive · spellpower · physical resistance +50%
+- **Physical_Resist** `Physical_Resist` — positive · spellpower · physical resistance +50%
   - desc: (empty)
 - **Air_Immune** `Air_Immune` — positive · spellpower · immune to lightning
   - desc: (empty)
@@ -7376,7 +7376,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Fire_Immune** `Fire_Immune` — positive · spellpower · immune to fire
   - desc: (empty)
-- **Fire_Resistance_25** `Fire_Resistance_25` — positive · spellpower · fire resistance +25%
+- **Fire_Resistance** `Fire_Resistance` — positive · spellpower · fire resistance +25%
   - desc: (empty)
 - **Physical_Immune** `Physical_Immune` — positive · spellpower · immune to physical
   - desc: (empty)

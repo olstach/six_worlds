@@ -799,7 +799,7 @@
 			]
 		},
 		{
-			"name": "Water_Vulnerable_25",
+			"name": "Water_Vulnerable_Minor",
 			"icon": "💧↓",
 			"polarity": "negative",
 			"categories": [
@@ -1197,7 +1197,7 @@
 			"notes": "Unbuilt (stage 2b Task 6): save_type Constitution (nothing ever rolled it)"
 		},
 		{
-			"name": "Physical_Resist_50",
+			"name": "Physical_Resist",
 			"icon": "🛡",
 			"polarity": "positive",
 			"categories": [
@@ -1218,7 +1218,7 @@
 			]
 		},
 		{
-			"name": "Water_Vulnerable_50",
+			"name": "Water_Vulnerable_Major",
 			"icon": "💧↓",
 			"polarity": "negative",
 			"categories": [
@@ -2269,7 +2269,7 @@
 			]
 		},
 		{
-			"name": "Armor_Debuff_50",
+			"name": "Armor_Debuff",
 			"icon": "🛡↓",
 			"polarity": "negative",
 			"categories": [
@@ -2515,7 +2515,7 @@
 			]
 		},
 		{
-			"name": "Fire_Resistance_25",
+			"name": "Fire_Resistance",
 			"icon": "🔥🛡",
 			"polarity": "positive",
 			"categories": [
@@ -2746,7 +2746,7 @@
 			]
 		},
 		{
-			"name": "Melee_Attack_Debuff_50",
+			"name": "Melee_Attack_Debuff",
 			"icon": "⚔↓",
 			"polarity": "negative",
 			"categories": [
@@ -2859,7 +2859,7 @@
 			"notes": "Unbuilt: range_penalty"
 		},
 		{
-			"name": "Ranged_Attack_Debuff_50",
+			"name": "Ranged_Attack_Debuff",
 			"icon": "🏹↓",
 			"polarity": "negative",
 			"categories": [
@@ -2880,7 +2880,7 @@
 			]
 		},
 		{
-			"name": "Ranged_Damage_Debuff_50",
+			"name": "Ranged_Damage_Debuff",
 			"icon": "🏹↓",
 			"polarity": "negative",
 			"categories": [
@@ -3384,7 +3384,7 @@
 			"description": "Crown of living crystal: major Focus and Awareness bonus. 50% chance to shatter and be lost whenever the wearer takes damage."
 		},
 		{
-			"name": "Strength_Plus_2",
+			"name": "Strength_Up",
 			"icon": "💪",
 			"polarity": "positive",
 			"categories": [
@@ -3405,7 +3405,7 @@
 			"description": "+2 Strength."
 		},
 		{
-			"name": "Finesse_Plus_2",
+			"name": "Finesse_Up",
 			"icon": "🤸",
 			"polarity": "positive",
 			"categories": [
@@ -3426,7 +3426,7 @@
 			"description": "+2 Finesse."
 		},
 		{
-			"name": "Focus_Plus_3",
+			"name": "Focus_Up",
 			"icon": "🧠↑",
 			"polarity": "positive",
 			"categories": [
@@ -3447,7 +3447,7 @@
 			"description": "+3 Focus."
 		},
 		{
-			"name": "Awareness_Plus_3",
+			"name": "Awareness_Up",
 			"icon": "👁↑",
 			"polarity": "positive",
 			"categories": [
@@ -3468,7 +3468,7 @@
 			"description": "+3 Awareness."
 		},
 		{
-			"name": "Constitution_Minus_2",
+			"name": "Constitution_Down",
 			"icon": "❤↓",
 			"polarity": "negative",
 			"categories": [
@@ -3490,7 +3490,7 @@
 			"description": "-2 Constitution."
 		},
 		{
-			"name": "Focus_Minus_2",
+			"name": "Focus_Down",
 			"icon": "🧠↓",
 			"polarity": "negative",
 			"categories": [
@@ -3570,7 +3570,7 @@
 			"description": "Immune to charm, fear, and confusion effects."
 		},
 		{
-			"name": "Fire_Vulnerable_50",
+			"name": "Fire_Vulnerable_Major",
 			"icon": "🔥↓",
 			"polarity": "negative",
 			"categories": [

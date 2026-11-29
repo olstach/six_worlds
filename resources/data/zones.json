@@ -34,11 +34,11 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Ranged_Attack_Debuff_50",
+          "status": "Ranged_Attack_Debuff",
           "duration": 1,
           "if": [
             {
-              "target_lacks": "Ranged_Attack_Debuff_50"
+              "target_lacks": "Ranged_Attack_Debuff"
             }
           ],
           "to": "enemies_in_area"

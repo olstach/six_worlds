@@ -116,10 +116,10 @@ class RulesRoundTrip(unittest.TestCase):
                 jsonio.DataSet.load(ROOT).get(statuses.FILE)["statuses"]}
         ctx = {n: statuses._context(rows[n]) for n in
                ["Hasted", "Stunned", "Burning", "Lightning_Form",
-                "Finesse_Plus_2", "Fire_Resistance_25", "Armor_Debuff_50"]}
+                "Finesse_Up", "Fire_Resistance", "Armor_Debuff"]}
         self.assertEqual(ctx["Hasted"],
                          "positive \u00b7 spellpower \u00b7 +5 initiative \u00b7 +2 movement")
-        self.assertEqual(ctx["Armor_Debuff_50"],
+        self.assertEqual(ctx["Armor_Debuff"],
                          "negative \u00b7 spellpower \u00b7 \u221220 armor")
         for want in ["negative \u00b7 turns 1", "cannot act", "skips next turn",
                      "save constitution"]:
@@ -130,8 +130,8 @@ class RulesRoundTrip(unittest.TestCase):
                       " to the attacker (plus the spell's value), 30% chance of Stunned (1 turn) on the attacker",
                       ctx["Lightning_Form"])
         self.assertIn("immune to lightning", ctx["Lightning_Form"])
-        self.assertIn("+2 Finesse", ctx["Finesse_Plus_2"])
-        self.assertIn("fire resistance +25%", ctx["Fire_Resistance_25"])
+        self.assertIn("+2 Finesse", ctx["Finesse_Up"])
+        self.assertIn("fire resistance +25%", ctx["Fire_Resistance"])
 
     def test_every_status_has_a_context_line_and_every_flag_words(self):
         rows = jsonio.DataSet.load(ROOT).get(statuses.FILE)["statuses"]

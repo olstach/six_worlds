@@ -1901,6 +1901,7 @@ func _check_gust_of_wind_chips_obstacles() -> void:
 
 
 const SpellMeasure = preload("res://tools/spell_measure.gd")
+const StatusMeasure = preload("res://tools/status_measure.gd")
 const SPELL_BASELINE_PATH: String = "res://tools/fixtures/spell_baseline.json"
 
 ## Deliberate changes to the baseline, by entry key ("<spell>@<branch>|<caster>"
@@ -2061,6 +2062,9 @@ func _check_spell_numbers_match_baseline() -> void:
 		_done()
 		return
 	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	# The fixture names statuses by their old names; read it through the
+	# rename table (tools/fixtures/status_renames.json) of Task 8.
+	parsed = StatusMeasure.rename_deep(parsed)
 	var baseline: Dictionary = parsed if parsed is Dictionary else {}
 	var entries: Dictionary = baseline.get("entries", {})
 	if entries.is_empty():

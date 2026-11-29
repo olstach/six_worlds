@@ -13,6 +13,28 @@ extends Node
 # Current save format version — increment when save structure changes
 const SAVE_VERSION: int = 1
 const MAX_SLOTS: int = 3
+
+## Statuses renamed in stage 3a (no number in a status name). A save made
+## before that holds the old names in `overworld_statuses` and as the `source`
+## of a `damaged_values` entry; loading maps them to the new names. Must equal
+## tools/fixtures/status_renames.json (verify_effects checks it).
+const RENAMED_STATUSES: Dictionary = {
+	"Water_Vulnerable_25": "Water_Vulnerable_Minor",
+	"Water_Vulnerable_50": "Water_Vulnerable_Major",
+	"Fire_Vulnerable_50": "Fire_Vulnerable_Major",
+	"Physical_Resist_50": "Physical_Resist",
+	"Fire_Resistance_25": "Fire_Resistance",
+	"Armor_Debuff_50": "Armor_Debuff",
+	"Melee_Attack_Debuff_50": "Melee_Attack_Debuff",
+	"Ranged_Attack_Debuff_50": "Ranged_Attack_Debuff",
+	"Ranged_Damage_Debuff_50": "Ranged_Damage_Debuff",
+	"Strength_Plus_2": "Strength_Up",
+	"Finesse_Plus_2": "Finesse_Up",
+	"Focus_Plus_3": "Focus_Up",
+	"Awareness_Plus_3": "Awareness_Up",
+	"Constitution_Minus_2": "Constitution_Down",
+	"Focus_Minus_2": "Focus_Down",
+}
 ## Where slots are written. A var, not a const, so a verifier can point it at a
 ## scratch folder and never touch real saves. Always restore it afterwards.
 var SAVE_DIR: String = "user://saves/"
@@ -148,9 +170,27 @@ func load_game(slot: int) -> bool:
 		for character in group:
 			StatusRules.ensure_ids(character.get("overworld_statuses", []))
 
+	_rename_old_statuses(CharacterSystem.get_party())
+	_rename_old_statuses(CharacterSystem.get_fallen())
+
 	current_slot = slot
 	print("SaveManager: Game loaded from slot %d" % slot)
 	return true
+
+
+## Map RENAMED_STATUSES over the status names a loaded character carries: the
+## map statuses in `overworld_statuses` and the `source` of each
+## `damaged_values` entry (a source can be a status name, e.g. "Focus_Minus_2").
+func _rename_old_statuses(group: Array) -> void:
+	for character in group:
+		for entry in character.get("overworld_statuses", []):
+			var status: String = str(entry.get("status", ""))
+			if RENAMED_STATUSES.has(status):
+				entry["status"] = RENAMED_STATUSES[status]
+		for entry in character.get("damaged_values", []):
+			var source: String = str(entry.get("source", ""))
+			if RENAMED_STATUSES.has(source):
+				entry["source"] = RENAMED_STATUSES[source]
 
 
 # ============================================

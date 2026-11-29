@@ -3211,7 +3211,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Fire_Resistance_25",
+          "status": "Fire_Resistance",
           "duration": "spellpower"
         },
         {
@@ -3423,13 +3423,13 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Ranged_Attack_Debuff_50",
+          "status": "Ranged_Attack_Debuff",
           "duration": "spellpower"
         },
         {
           "op": "status",
           "action": "apply",
-          "status": "Ranged_Damage_Debuff_50",
+          "status": "Ranged_Damage_Debuff",
           "duration": "spellpower"
         }
       ],
@@ -3497,13 +3497,13 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Melee_Attack_Debuff_50",
+          "status": "Melee_Attack_Debuff",
           "duration": "spellpower"
         },
         {
           "op": "status",
           "action": "apply",
-          "status": "Armor_Debuff_50",
+          "status": "Armor_Debuff",
           "duration": "spellpower"
         }
       ],
@@ -4459,7 +4459,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Water_Vulnerable_25",
+          "status": "Water_Vulnerable_Minor",
           "duration": "spellpower"
         }
       ],
@@ -7092,13 +7092,13 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Physical_Resist_50",
+          "status": "Physical_Resist",
           "duration": "spellpower"
         },
         {
           "op": "status",
           "action": "apply",
-          "status": "Water_Vulnerable_50",
+          "status": "Water_Vulnerable_Major",
           "duration": "spellpower"
         }
       ],
@@ -12697,7 +12697,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Fire_Vulnerable_50",
+          "status": "Fire_Vulnerable_Major",
           "duration": "spellpower"
         }
       ],
@@ -13115,13 +13115,13 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Focus_Plus_3",
+          "status": "Focus_Up",
           "duration": "spellpower"
         },
         {
           "op": "status",
           "action": "apply",
-          "status": "Awareness_Plus_3",
+          "status": "Awareness_Up",
           "duration": "spellpower"
         }
       ],
@@ -13315,13 +13315,13 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Strength_Plus_2",
+          "status": "Strength_Up",
           "duration": "spellpower"
         },
         {
           "op": "status",
           "action": "apply",
-          "status": "Finesse_Plus_2",
+          "status": "Finesse_Up",
           "duration": "spellpower"
         }
       ],
@@ -13356,13 +13356,13 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Constitution_Minus_2",
+          "status": "Constitution_Down",
           "duration": "spellpower"
         },
         {
           "op": "status",
           "action": "apply",
-          "status": "Focus_Minus_2",
+          "status": "Focus_Down",
           "duration": "spellpower"
         }
       ],

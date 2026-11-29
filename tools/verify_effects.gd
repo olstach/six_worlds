@@ -12,7 +12,7 @@ var failures: int = 0
 ## which would then find no failures and report OK having verified nothing.
 ## Each check calls _done() as its last line; _ready() compares the count.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 127
+const EXPECTED_CHECKS: int = 129
 
 var grid: CombatGrid
 
@@ -119,12 +119,14 @@ func _ready() -> void:
 	_check_expire_trigger_fires_on_expiry_only()
 	_check_immune_flag_blocks()
 	_check_old_save_entries_get_ids()
+	_check_old_save_status_names_are_mapped()
 
 	# Stage 2b, Task 4: statuses migrated — their numbers are effects now.
 	_check_status_numbers_match_baseline()
 	_check_status_tags_select_same()
 
 	# Stage 3a, Task 7: dispel and cleanse read categories.
+	_check_no_number_in_status_names()
 	_check_dispel_selects_by_category()
 	_check_no_dispel_keys()
 
@@ -2188,6 +2190,66 @@ func _check_old_save_entries_get_ids() -> void:
 	_done()
 
 
+## A save written before Task 8 names statuses by their old numbered names, in
+## `overworld_statuses` and as the `source` of a `damaged_values` entry. Loading
+## it maps each to the new name, using the table SaveManager carries, which
+## must be the one in tools/fixtures/status_renames.json. Scratch folder only.
+func _check_old_save_status_names_are_mapped() -> void:
+	var table: Dictionary = StatusMeasure.renames()
+	if SaveManager.RENAMED_STATUSES != table:
+		_fail("SaveManager.RENAMED_STATUSES differs from status_renames.json")
+	var real_dir: String = SaveManager.SAVE_DIR
+	var scratch: String = "user://verify_scratch_saves/"
+	DirAccess.make_dir_recursive_absolute(scratch)
+	SaveManager.SAVE_DIR = scratch
+	var old_slot: int = SaveManager.current_slot
+	var snap_game: Dictionary = GameState.get_save_data().duplicate(true)
+	var snap_chars: Dictionary = CharacterSystem.get_save_data().duplicate(true)
+	var snap_items: Dictionary = ItemSystem.get_save_data().duplicate(true)
+	var snap_karma: Dictionary = KarmaSystem.get_save_data().duplicate(true)
+	var snap_map: Dictionary = MapManager.get_save_data().duplicate(true)
+
+	var ch: Dictionary = CharacterSystem.create_blank_character()
+	ch["name"] = "Old Name Probe"
+	ch["overworld_statuses"] = [
+		{"status": "Fire_Resistance_25", "duration": 3},
+		{"status": "Poisoned", "duration": 3, "damage_per_step": 3}]
+	ch["damaged_values"] = [{"value": "attribute.focus", "amount": 2,
+		"cleared_by": [{"rest": "full"}], "source": "Focus_Minus_2"}]
+	CharacterSystem.get_party().append(ch)
+	var saved: bool = SaveManager.save_game(3)
+	CharacterSystem.get_party().erase(ch)
+	var loaded: bool = SaveManager.load_game(3)
+	if not saved or not loaded:
+		_fail("save/load of slot 3 failed (saved %s, loaded %s)" % [saved, loaded])
+	else:
+		var back: Dictionary = {}
+		for member in CharacterSystem.get_party():
+			if str(member.get("name", "")) == "Old Name Probe":
+				back = member
+		var names: Array = []
+		for entry in back.get("overworld_statuses", []):
+			names.append(entry.get("status"))
+		if names != ["Fire_Resistance", "Poisoned"]:
+			_fail("old status names loaded as %s" % [names])
+		var source: String = str(back.get("damaged_values", [{}])[0].get("source", ""))
+		if source != "Focus_Down":
+			_fail("old damaged_values source loaded as %s" % source)
+
+	SaveManager.SAVE_DIR = real_dir
+	for fname in ["slot_3.json", "meta.json"]:
+		if FileAccess.file_exists(scratch + fname):
+			DirAccess.remove_absolute(scratch + fname)
+	DirAccess.remove_absolute(scratch)
+	GameState.load_save_data(snap_game)
+	CharacterSystem.load_save_data(snap_chars)
+	ItemSystem.load_save_data(snap_items)
+	KarmaSystem.load_save_data(snap_karma)
+	MapManager.load_save_data(snap_map)
+	SaveManager.current_slot = old_slot
+	_done()
+
+
 # ── Stage 2b, Task 4: the statuses' numbers, migrated ───────────────────────
 
 const StatusMeasure = preload("res://tools/status_measure.gd")
@@ -2203,7 +2265,7 @@ const STATUS_TAGS_PATH: String = "res://tools/fixtures/status_tags.json"
 ## dodge = Finesse, initiative = Finesse + Awareness, movement = Finesse / 3,
 ## spellpower = Focus, crit = 5 + (Awareness + Finesse + Luck) / 6; melee
 ## damage adds Strength). The old table gave +5 dodge / +3 initiative for
-## Finesse_Plus_2 and +3 or -3 spellpower or damage for the rest.
+## Finesse_Up and +3 or -3 spellpower or damage for the rest.
 ## Where a row differs between the two units it is a step in a divided term:
 ## the party unit (all 10s) gains a movement point from Finesse 12 (12 / 3),
 ## while the reference enemy's Awareness + Finesse + Luck crosses a multiple
@@ -2214,19 +2276,19 @@ const STATUS_TAGS_PATH: String = "res://tools/fixtures/status_tags.json"
 ## no other movement bonus that is the same number, so these rows equal the
 ## baseline; they are listed so the rule they follow is stated here.
 const STATUS_CHANGED_NUMBERS: Dictionary = {
-	"Strength_Plus_2": {"party": {"damage": 2.0}, "enemy": {"damage": 2.0}},
-	"Finesse_Plus_2": {"party": {"dodge": 2.0, "initiative": 2.0, "movement": 1.0},
+	"Strength_Up": {"party": {"damage": 2.0}, "enemy": {"damage": 2.0}},
+	"Finesse_Up": {"party": {"dodge": 2.0, "initiative": 2.0, "movement": 1.0},
 		"enemy": {"dodge": 2.0, "initiative": 2.0, "crit_chance": 1.0}},
-	"Focus_Plus_3": {"party": {"spellpower": 3.0}, "enemy": {"spellpower": 3.0}},
-	"Focus_Minus_2": {"party": {"spellpower": -2.0}, "enemy": {"spellpower": -2.0}},
-	"Awareness_Plus_3": {"party": {"initiative": 3.0},
+	"Focus_Up": {"party": {"spellpower": 3.0}, "enemy": {"spellpower": 3.0}},
+	"Focus_Down": {"party": {"spellpower": -2.0}, "enemy": {"spellpower": -2.0}},
+	"Awareness_Up": {"party": {"initiative": 3.0},
 		"enemy": {"initiative": 3.0, "crit_chance": 1.0}},
-	"Constitution_Minus_2": {"party": {}, "enemy": {}},
+	"Constitution_Down": {"party": {}, "enemy": {}},
 	"Slowed": {"party": {"movement": -1.0}, "enemy": {"movement": -3.0}},
 	"Movement_Debuff": {"party": {"movement": -1.0}, "enemy": {"movement": -3.0}},
 	"Slowed_After_Escape": {"party": {"movement": -1.0}, "enemy": {"movement": -3.0}},
 	# Owner ruling 2026-11-27: the _50 in the name was right and the 40 wrong.
-	"Ranged_Attack_Debuff_50": {"party": {"accuracy": -50.0}, "enemy": {"accuracy": -50.0}},
+	"Ranged_Attack_Debuff": {"party": {"accuracy": -50.0}, "enemy": {"accuracy": -50.0}},
 }
 
 ## The reference enemy carries a spear. Its damage total fell when the weapon
@@ -2238,7 +2300,7 @@ const STATUS_CHANGED_NUMBERS: Dictionary = {
 const WEAPON_COUNTED_ONCE_DAMAGE: Dictionary = {
 	"Ancestors_Blessing": 4.0, "Blessed_Shot": 16.0, "Bloodlust": 6.0,
 	"Divine_Champion": 9.0, "Divinely_Inspired": 9.0, "Mirthful": 6.0,
-	"Rage": 6.0, "Ranged_Damage_Debuff_50": -10.0, "Strength_Buff": 4.0,
+	"Rage": 6.0, "Ranged_Damage_Debuff": -10.0, "Strength_Buff": 4.0,
 	"Strengthened": 6.0, "Yaksha_Strength": 14.0,
 }
 
@@ -2296,7 +2358,8 @@ func _same_changes(a: Dictionary, b: Dictionary) -> bool:
 ## did before the migration (tools/fixtures/status_baseline.json), apart from
 ## the listed deliberate changes. Real data, real _apply_status_effect.
 func _check_status_numbers_match_baseline() -> void:
-	var baseline: Dictionary = _read_fixture(STATUS_BASELINE_PATH).get("statuses", {})
+	var baseline: Dictionary = StatusMeasure.rename_deep(
+		_read_fixture(STATUS_BASELINE_PATH)).get("statuses", {})
 	var defs: Dictionary = CombatManager.get_all_status_definitions()
 	var shown: int = 0
 	for name in defs:
@@ -2331,15 +2394,46 @@ func _check_status_numbers_match_baseline() -> void:
 ## Each StatusOps.TAGS selector picks exactly the statuses it picked before
 ## the migration, now reading polarity and categories instead of type.
 func _check_status_tags_select_same() -> void:
-	var before: Dictionary = _read_fixture(STATUS_TAGS_PATH).get("tags", {})
+	var before: Dictionary = StatusMeasure.rename_deep(
+		_read_fixture(STATUS_TAGS_PATH)).get("tags", {})
 	var now: Dictionary = StatusMeasure.tag_selections(CombatManager.get_all_status_definitions())
 	for tag in StatusOps.TAGS:
 		var a: Array = before.get(tag, [])
 		var b: Array = now.get(tag, [])
+		# The fixture's lists are in the old names' alphabetical order; the
+		# renamed names sort elsewhere. What matters is who is picked, not the
+		# order, so both are sorted before they are compared.
+		a.sort()
+		b.sort()
 		if a != b:
 			var lost: Array = a.filter(func(n): return not n in b)
 			var gained: Array = b.filter(func(n): return not n in a)
 			_fail("tag %s: lost %s, gained %s" % [tag, lost, gained])
+	_done()
+
+
+# ── Stage 3a, Task 8: statuses named without numbers ─────────────────────────
+
+## No status name carries a number (the data holds it, the tooltip shows it),
+## and every name the rename table retired is gone while its new name exists.
+## The comparisons against the old fixtures read them through the same table
+## (tools/fixtures/status_renames.json, written by tools/rename_statuses.py).
+func _check_no_number_in_status_names() -> void:
+	var defs: Dictionary = CombatManager.get_all_status_definitions()
+	var numbered := RegEx.create_from_string("_\\d+$|_(Plus|Minus)_\\d+")
+	for name in defs:
+		if str(name).begins_with("_"):
+			continue
+		if numbered.search(str(name)) != null:
+			_fail("status %s still has a number in its name" % name)
+	var table: Dictionary = StatusMeasure.renames()
+	if table.size() != 15:
+		_fail("status_renames.json should list 15 renames, has %d" % table.size())
+	for old in table:
+		if defs.has(old):
+			_fail("%s should have been renamed to %s" % [old, table[old]])
+		if not defs.has(table[old]):
+			_fail("%s (the new name of %s) is not in statuses.json" % [table[old], old])
 	_done()
 
 
@@ -2526,7 +2620,8 @@ const UNBUILT_WORDS: Array[String] = [
 ## hard-coded name lists) say, `effects` is gone (Task 6), and a
 ## status that had a word nothing read says so in `notes`.
 func _check_flags_match_old_words() -> void:
-	var old: Dictionary = _read_fixture(STATUS_WORDS_PATH).get("statuses", {})
+	var old: Dictionary = StatusMeasure.rename_deep(
+		_read_fixture(STATUS_WORDS_PATH)).get("statuses", {})
 	var defs: Dictionary = CombatManager.get_all_status_definitions()
 	if old.size() < 150:
 		_fail("status_words.json has only %d statuses" % old.size())

@@ -558,8 +558,8 @@ func _check_status_tooltip_from_fields() -> void:
 			"30% chance of Stunned (1 turn) on the attacker", "Immune to lightning",
 			"Physical resistance +50%"],
 		# statuses named for a number (spec section 7)
-		"Finesse_Plus_2": ["+2 Finesse"],
-		"Fire_Resistance_25": ["Fire resistance +25%"],
+		"Finesse_Up": ["+2 Finesse"],
+		"Fire_Resistance": ["Fire resistance +25%"],
 	}
 	for sname in cases:
 		var text: String = TooltipText.status(sname, {"status": sname, "duration": 2})

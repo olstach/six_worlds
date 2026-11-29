@@ -1868,7 +1868,7 @@
       "description": "Grants temporary resistance to flames.",
       "effect": {
         "type": "buff",
-        "status": "Fire_Resistance_25",
+        "status": "Fire_Resistance",
         "resistance": "fire",
         "value": 25,
         "duration": 3,

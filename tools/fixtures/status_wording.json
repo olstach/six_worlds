@@ -24,7 +24,7 @@
 	"Anchored": [
 		"cannot teleport"
 	],
-	"Armor_Debuff_50": [
+	"Armor_Debuff": [
 		"−20 armor"
 	],
 	"Armor_Reduced": [
@@ -43,7 +43,7 @@
 	"Awareness_Buff": [
 		"+3 spellpower"
 	],
-	"Awareness_Plus_3": [
+	"Awareness_Up": [
 		"+3 Awareness"
 	],
 	"Berserk": [
@@ -116,7 +116,7 @@
 	"Constitution_Buff": [
 		"+2 Constitution"
 	],
-	"Constitution_Minus_2": [
+	"Constitution_Down": [
 		"−2 Constitution"
 	],
 	"Counterstance": [
@@ -219,19 +219,19 @@
 	"Festering": [
 		"5 poison damage (or the spell's value) at the start of each turn, 5 more for each turn it has lasted"
 	],
-	"Finesse_Plus_2": [
+	"Finesse_Up": [
 		"+2 Finesse"
 	],
 	"Fire_Immune": [
 		"immune to fire"
 	],
-	"Fire_Resistance_25": [
+	"Fire_Resistance": [
 		"fire resistance +25%"
 	],
 	"Fire_Vulnerable": [
 		"fire resistance −50%"
 	],
-	"Fire_Vulnerable_50": [
+	"Fire_Vulnerable_Major": [
 		"fire resistance −50%"
 	],
 	"Fireshield": [
@@ -245,10 +245,10 @@
 	"Focus_Buff_Major": [
 		"+8 spellpower"
 	],
-	"Focus_Minus_2": [
+	"Focus_Down": [
 		"−2 Focus"
 	],
-	"Focus_Plus_3": [
+	"Focus_Up": [
 		"+3 Focus"
 	],
 	"Following_Wind": [],
@@ -399,7 +399,7 @@
 		"vulnerable to critical hits"
 	],
 	"Marshtread": [],
-	"Melee_Attack_Debuff_50": [
+	"Melee_Attack_Debuff": [
 		"−40 accuracy"
 	],
 	"Mental_Immunity": [
@@ -455,7 +455,7 @@
 	"Physical_Immune": [
 		"immune to physical"
 	],
-	"Physical_Resist_50": [
+	"Physical_Resist": [
 		"physical resistance +50%"
 	],
 	"Pinned": [
@@ -492,10 +492,10 @@
 		"magic damage resistance +15%"
 	],
 	"Range_Debuff": [],
-	"Ranged_Attack_Debuff_50": [
+	"Ranged_Attack_Debuff": [
 		"−50 accuracy"
 	],
-	"Ranged_Damage_Debuff_50": [
+	"Ranged_Damage_Debuff": [
 		"−10 damage"
 	],
 	"Reflect": [
@@ -589,7 +589,7 @@
 	"Strength_Buff": [
 		"+3 damage"
 	],
-	"Strength_Plus_2": [
+	"Strength_Up": [
 		"+2 Strength"
 	],
 	"Strengthened": [
@@ -643,11 +643,11 @@
 	"Water_Vulnerable": [
 		"ice resistance −50%"
 	],
-	"Water_Vulnerable_25": [
-		"ice resistance −25%"
-	],
-	"Water_Vulnerable_50": [
+	"Water_Vulnerable_Major": [
 		"ice resistance −50%"
+	],
+	"Water_Vulnerable_Minor": [
+		"ice resistance −25%"
 	],
 	"Water_Walking": [
 		"immune to water terrain"

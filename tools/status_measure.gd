@@ -24,6 +24,11 @@ const GETTERS: Array[String] = [
 	"damage", "armor", "crit_chance", "spellpower",
 ]
 
+## Where the old-name -> new-name table is kept (written by
+## tools/rename_statuses.py). The fixtures stay as they were captured, with the
+## old names in them; every comparison maps them through this table first.
+const RENAMES_PATH: String = "res://tools/fixtures/status_renames.json"
+
 ## The two reference units. Both are rebuilt fresh for every status, so one
 ## status can never leak into the next one's measurement.
 const KINDS: Array[String] = ["party", "enemy"]
@@ -158,3 +163,71 @@ static func tag_selections(defs: Dictionary) -> Dictionary:
 		names.sort()
 		out[tag] = names
 	return out
+
+
+## The rename table as {old name: new name}, from tools/fixtures/status_renames.json.
+static func renames() -> Dictionary:
+	var f := FileAccess.open(RENAMES_PATH, FileAccess.READ)
+	if f == null:
+		return {}
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if not parsed is Dictionary:
+		return {}
+	var table: Dictionary = {}
+	for old in parsed.get("renames", {}):
+		table[str(old)] = str(parsed["renames"][old])
+	return table
+
+
+## `value` with every old status name swapped for its new one, all the way
+## down: dictionary keys and values, array items, and names inside longer
+## strings ("__damage:<old name>"). The fixtures were captured before the
+## rename and are never rewritten, so a check reads them through this.
+static func rename_deep(value: Variant) -> Variant:
+	var table: Dictionary = renames()
+	if table.is_empty():
+		return value
+	return _rename_in(value, table)
+
+
+static func _rename_in(value: Variant, table: Dictionary) -> Variant:
+	if value is Dictionary:
+		var out: Dictionary = {}
+		for key in value:
+			out[_rename_in(key, table)] = _rename_in(value[key], table)
+		return out
+	if value is Array:
+		var out_list: Array = []
+		for item in value:
+			out_list.append(_rename_in(item, table))
+		return out_list
+	if value is String:
+		if table.has(value):
+			return table[value]
+		var text: String = value
+		for old in table:
+			if text.contains(old):
+				text = _swap_word(text, old, table[old])
+		return text
+	return value
+
+
+## Replace `old` with `new` in `text` where `old` is a whole name (not the
+## front of a longer one such as Foo_25 inside Foo_250).
+static func _swap_word(text: String, old: String, new: String) -> String:
+	var out: String = ""
+	var at: int = 0
+	while true:
+		var hit: int = text.find(old, at)
+		if hit < 0:
+			break
+		var end: int = hit + old.length()
+		var before_ok: bool = hit == 0 or not _is_name_char(text[hit - 1])
+		var after_ok: bool = end >= text.length() or not _is_name_char(text[end])
+		out += text.substr(at, hit - at) + (new if before_ok and after_ok else old)
+		at = end
+	return out + text.substr(at)
+
+
+static func _is_name_char(c: String) -> bool:
+	return c == "_" or (c >= "a" and c <= "z") or (c >= "A" and c <= "Z") or (c >= "0" and c <= "9")

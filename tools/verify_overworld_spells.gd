@@ -157,7 +157,7 @@ func _check_healing_reaches_the_party() -> void:
 func _check_granted_statuses_land() -> void:
 	_party(1)
 	_cast("cooling_mist")
-	if not _has(0, "Fire_Resistance_25"):
+	if not _has(0, "Fire_Resistance"):
 		_fail("cooling_mist granted no status on the map (has %s)"
 			% str(_statuses_on(0)))
 	_done()
