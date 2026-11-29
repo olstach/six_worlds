@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 70
+const EXPECTED_CHECKS: int = 71
 
 
 func _ready() -> void:
@@ -108,6 +108,7 @@ func _ready() -> void:
 	_check_no_legacy_spell_fields()
 	_check_battlefield_area_is_full_width()
 	_check_gust_of_wind_chips_obstacles()
+	_check_scroll_casts_fire_casts()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
 	# the rolls every check after it sees.
@@ -1985,6 +1986,61 @@ func _expected_trace(key: String, trace: Dictionary) -> Dictionary:
 			node = node[parts[i]]
 		node[parts[parts.size() - 1]] = SPELL_CHANGED_NUMBERS[key][path]
 	return want
+
+
+## A scroll is a cast: it fires the caster's `casts` trigger with the spell's
+## schools (a building state that grows on fire casts grows on a scroll of
+## Firebolt and not on one of Lesser Heal), and it resolves the whole of the
+## spell, so a scroll of a summoning spell summons.
+func _check_scroll_casts_fire_casts() -> void:
+	var caster := _make_unit(Vector2i(5, 5), 0, 10)
+	var foe := _make_unit(Vector2i(7, 5), 1)
+	var name: String = "__scroll_casts_state"
+	CombatManager._status_effects[name] = {"polarity": "positive", "duration": {"base": 9},
+		"stacking": {"mode": "stack", "max": 5,
+			"grow": {"on": "casts", "by": 1, "if": [{"spell_school": "fire"}]}}}
+	caster.actions_remaining = 2
+	CombatManager.turn_order = [caster]
+	CombatManager.current_unit_index = 0
+	CombatManager._apply_status_effect(caster, name, 9)
+	var entry: Dictionary = {}
+	for e in caster.status_effects:
+		if str(e.get("status", "")) == name:
+			entry = e
+	if entry.is_empty():
+		_fail("the test state did not land on the caster")
+	else:
+		var before: int = int(entry.get("stacks", 1))
+		CombatManager._use_scroll(caster, {"spell_id": "lesser_heal"}, caster.grid_position)
+		if int(entry.get("stacks", 1)) != before:
+			_fail("a scroll of a white spell grew a state that wants fire")
+		var result: Dictionary = CombatManager._use_scroll(caster,
+			{"spell_id": "firebolt"}, foe.grid_position)
+		if not bool(result.get("success", false)):
+			_fail("the scroll of Firebolt failed: %s" % result.get("reason", "?"))
+		if int(entry.get("stacks", 1)) != before + 1:
+			_fail("a scroll of Firebolt did not fire `casts` (stacks %s, wanted %d)"
+				% [entry.get("stacks"), before + 1])
+		if caster.actions_remaining != 2:
+			_fail("a scroll spent an action itself (%d left): using the item does"
+				% caster.actions_remaining)
+
+	# A summoning scroll aimed at the ground calls its creatures up.
+	var units_before: int = CombatManager.all_units.size()
+	var summoned: Dictionary = CombatManager._use_scroll(caster,
+		{"spell_id": "mudling"}, Vector2i(5, 8))
+	var made: Array = CombatManager.all_units.slice(units_before)
+	if not bool(summoned.get("success", false)) or made.size() != 3:
+		_fail("a scroll of Mudling summoned %d creatures, wanted 3" % made.size())
+	for u in made:
+		grid.remove_unit(u)
+		CombatManager.all_units.erase(u)
+		u.queue_free()
+
+	CombatManager._status_effects.erase(name)
+	CombatManager.turn_order = []
+	_cleanup([caster, foe])
+	_done()
 
 
 ## Every spell does exactly what it did before stage 3a moved the spells onto

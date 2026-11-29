@@ -3791,9 +3791,15 @@ func _can_cast_spell(unit: Node, spell: Dictionary, skills: Dictionary) -> Dicti
 ## Cast a spell
 func cast_spell(caster: Node, spell_id: String, target_pos: Vector2i) -> Dictionary:
 	var result: Dictionary = _cast_spell_resolve(caster, spell_id, target_pos)
-	# A cast that went through tells the caster's statuses (the `casts` trigger
-	# and `stacking.grow`), once it has resolved. The spell's schools ride along
-	# in lower case, for the `spell_school` condition.
+	_announce_cast(caster, result)
+	return result
+
+
+## Tell the caster's statuses that a cast went through (the `casts` trigger and
+## `stacking.grow`), once it has resolved. The spell's schools ride along in
+## lower case, for the `spell_school` condition. A failed cast says nothing.
+## Spells cast from a scroll announce themselves the same way.
+func _announce_cast(caster: Node, result: Dictionary) -> void:
 	if bool(result.get("success", false)) and is_instance_valid(caster):
 		var spell: Dictionary = result.get("spell", {})
 		var schools: Array = []
@@ -3803,7 +3809,6 @@ func cast_spell(caster: Node, spell_id: String, target_pos: Vector2i) -> Diction
 		if sub != "" and not sub in schools:
 			schools.append(sub)
 		_fire_status_event(caster, "casts", {"spell": spell, "schools": schools})
-	return result
 
 
 ## cast_spell() without the announcement to the caster's statuses: everything
@@ -4050,6 +4055,25 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 		spellpower_bonus += delta
 		combat_log.emit("%s, %s magic — +%d spellpower" % [GameState.get_weekday_name(), weekday_school.capitalize(), delta])
 
+	return _resolve_cast(caster, spell, targets, target_pos, spellpower_bonus,
+		mana_cost, true)
+
+
+## Everything a cast does once its power and cost are settled: the cast's one
+## EffectContext, then the effects placed at the tile (summon, zone, the caster
+## moving), the illusion and smoke specials, each target's own effects, the
+## effects that pick their own recipients, kill rewards and the ground an area
+## spell leaves chipped.
+##
+## One path for every caster of a spell. `_cast_spell_resolve` arrives here
+## after mana, perks, terrain and moon have set `spellpower_bonus`; a scroll
+## (`_use_scroll`) arrives with its baseline power, no mana, and
+## `spend_action` false because using the item spends the action.
+## `mana_cost` is only reported back in the result.
+func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
+		target_pos: Vector2i, spellpower_bonus: int, mana_cost: int,
+		spend_action: bool) -> Dictionary:
+	var targeting = spell.get("targeting", "single")
 	# ONE context for the whole cast (spell_effects_context): the cast's power
 	# (overcast, terrain and moon included), the tile it was aimed at, every
 	# target as its area, and one save cache, so a target is rolled for once
@@ -4080,7 +4104,8 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	# corpse) carry a summon that no cast reaches (docs/plans/
 	# SPELL_MIGRATION_2026-11.md lists them for stage 3b).
 	if not summons.is_empty() and targeting == "ground":
-		use_action(1)
+		if spend_action:
+			use_action(1)
 		var summon_results: Array = []
 		for entry in EffectResolver.resolve(summons, cast_ctx):
 			summon_results.append_array(entry.get("detail", {}).get("spawned", []))
@@ -4105,7 +4130,8 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 			zone_left.append({"type": "zone", "zone": str(entry.get("to", "")),
 				"tiles": int(entry.get("detail", {}).get("tiles", 0))})
 		if targets.is_empty():
-			use_action(1)
+			if spend_action:
+				use_action(1)
 			var zone_results: Array = [{"target": null, "placed": true,
 				"effects_applied": zone_left}]
 			spell_cast.emit(caster, spell, [], zone_results)
@@ -4123,7 +4149,8 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 		if not bool(first.get("applied", false)):
 			var why: String = str(first.get("reason", ""))
 			return {"success": false, "reason": why if why != "" else "cannot move there"}
-		use_action(1)   # mana was already deducted above, with every other spell
+		if spend_action:
+			use_action(1)   # mana was already deducted above, with every other spell
 		combat_log.emit("%s steps through space." % caster.unit_name)
 		var move_results: Array = [{"target": caster, "effects_applied": [
 			{"type": "reposition", "mode": str(self_moves[0].get("mode", "teleport"))}]}]
@@ -4133,7 +4160,8 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 
 	# --- Illusion spells: spawn a decoy unit that draws enemy attacks ---
 	if targeting == "ground" and spell.get("special", {}).get("creates_illusion", false):
-		use_action(1)
+		if spend_action:
+			use_action(1)
 		var duration = spellpower_bonus if spell.get("duration", 0) == "spellpower" else int(spell.get("duration", 3))
 		if duration <= 0:
 			duration = 3
@@ -4197,7 +4225,8 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	# --- Ground-effect spells: place terrain effects at target location ---
 	# e.g. smoke_cloud — blocks_line_of_sight in spell.special means SMOKE terrain
 	if targeting == "ground" and spell.get("special", {}).get("blocks_line_of_sight", false):
-		use_action(1)
+		if spend_action:
+			use_action(1)
 		var aoe_radius = int(spell.get("area", {}).get("size", 1))
 		var duration = spellpower_bonus if spell.get("duration", 0) == "spellpower" else int(spell.get("duration", 3))
 		if duration <= 0:
@@ -4278,7 +4307,8 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 		results.append({"target": null, "placed": true, "effects_applied": zone_left})
 
 	# Use action
-	use_action(1)
+	if spend_action:
+		use_action(1)
 
 	var cast_result = {
 		"success": true,
@@ -7714,7 +7744,8 @@ func use_combat_item(user: Node, item_id: String, target_pos: Vector2i) -> Dicti
 			if distance > spell_range:
 				return {"success": false, "reason": "Target out of range"}
 			var targets = _get_spell_targets(user, spell, target_pos)
-			if targets.is_empty():
+			# As a cast: ground and area spells may be aimed at an empty tile
+			if targets.is_empty() and not targeting in ["ground", "aoe"]:
 				return {"success": false, "reason": "No valid targets"}
 	elif item_type == "bomb":
 		var effect = item.get("effect", {})
@@ -7872,21 +7903,14 @@ func _use_scroll(user: Node, item: Dictionary, target_pos: Vector2i) -> Dictiona
 		baseline_school_bonus += min_skill_level * 2
 	var scroll_bonus = baseline_spellpower + baseline_school_bonus + item.get("spell_bonus", 0)
 
-	# Apply effects using existing spell effect system
-	var results: Array[Dictionary] = []
-	var standing: Dictionary = _standing_targets(targets)
-	for target in targets:
-		var effect_result = _apply_spell_effects(user, target, spell, scroll_bonus)
-		results.append(effect_result)
-	_pay_kill_rewards(user, spell, standing, results)
-
-	return {
-		"success": true,
-		"spell": spell,
-		"targets": targets,
-		"results": results,
-		"is_scroll": true
-	}
+	# The same path a cast takes (_resolve_cast): placed effects, each target's
+	# own effects, the ones that pick their own recipients, kill rewards. No
+	# mana, and no action here: using the item spends it.
+	var result: Dictionary = _resolve_cast(user, spell, targets, target_pos,
+		scroll_bonus, 0, false)
+	result["is_scroll"] = true
+	_announce_cast(user, result)
+	return result
 
 
 ## Get valid target positions for a scroll item (wraps spell targeting)

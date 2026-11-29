@@ -25,7 +25,7 @@ var arena: Node
 ## Every check signs off by bumping this; a runtime error that aborts a check
 ## partway would otherwise let the scene report OK having verified nothing.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 18
+const EXPECTED_CHECKS: int = 19
 
 
 func _ready() -> void:
@@ -53,6 +53,7 @@ func _ready() -> void:
 	_check_targeting_prefers()
 	_check_hang_back_keeps_distance()
 	_check_player_hands_a_potion()
+	_check_ai_casts_migrated_spells()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -500,4 +501,50 @@ func _check_player_hands_a_potion() -> void:
 	ItemSystem.clear_inventory()
 	for entry in saved:
 		ItemSystem.add_to_inventory(entry.get("item_id", ""), int(entry.get("quantity", 1)), true)
+	_done()
+
+
+## An enemy AI turn casts spells written as effects, through the one cast path:
+## a damage spell hurts its opponent, an ally buff lands on the front-line
+## ally, and a summoning spell puts creatures on the ground. Three set-ups, the
+## only sensible choice in each being the spell under test.
+func _check_ai_casts_migrated_spells() -> void:
+	# 1. Only a damage spell: Firebolt at the opponent in reach.
+	var mage := _make_caster(Vector2i(5, 5), CombatManager.Team.ENEMY, "", ["firebolt"])
+	var foe := _make_unit(Vector2i(7, 5), CombatManager.Team.PLAYER)
+	_give_turn(mage)
+	var hp_before: int = foe.current_hp
+	if not arena._ai_try_cast_spell(mage, CombatManager.get_castable_spells(mage), _opponents([foe]), foe):
+		_fail("the AI did not cast its damage spell at an opponent in reach")
+	if foe.current_hp >= hp_before:
+		_fail("the AI's Firebolt did no damage (%d -> %d)" % [hp_before, foe.current_hp])
+	if mage.current_mana >= 300:
+		_fail("the AI's Firebolt cost no mana")
+	_cleanup([mage, foe])
+
+	# 2. Only an ally buff: Bark Skin goes to the ally nearest the opponent.
+	var buffer := _make_caster(Vector2i(5, 5), CombatManager.Team.ENEMY, "enchanter", ["bark_skin"])
+	var front := _make_unit(Vector2i(7, 5), CombatManager.Team.ENEMY)
+	var enemy := _make_unit(Vector2i(8, 5), CombatManager.Team.PLAYER)
+	_give_turn(buffer)
+	var buff: String = SpellInfo.statuses_applied(CombatManager.get_spell("bark_skin"))[0]
+	if not arena._ai_try_buff_spell(buffer, _opponents([enemy]), EnemySystem.get_ai(buffer.character_data)):
+		_fail("the AI did not cast its ally buff")
+	if not front.has_status(buff):
+		_fail("the AI's buff did not land on the front-line ally")
+	_cleanup([buffer, front, enemy])
+
+	# 3. Only a summon: Mudling calls three creatures onto the ground.
+	var summoner := _make_caster(Vector2i(5, 5), CombatManager.Team.ENEMY, "", ["mudling"])
+	var target := _make_unit(Vector2i(9, 5), CombatManager.Team.PLAYER)
+	_give_turn(summoner)
+	var units_before: int = CombatManager.all_units.size()
+	if not arena._ai_try_cast_spell(summoner, CombatManager.get_castable_spells(summoner), _opponents([target]), target):
+		_fail("the AI did not cast its summoning spell")
+	var made: Array = CombatManager.all_units.slice(units_before)
+	_expect(made.size(), 3, "creatures the AI's Mudling called up")
+	for u in made:
+		_expect(u.team, CombatManager.Team.ENEMY, "a summoned creature fights for the summoner")
+	_cleanup(made)
+	_cleanup([summoner, target])
 	_done()
