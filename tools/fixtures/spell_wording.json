@@ -288,7 +288,7 @@
 		"target: one ally",
 		"physical Immune (the spell's duration)",
 		"water Immune (the spell's duration)",
-		"fire Vulnerable Major (the spell's duration)"
+		"fire Vulnerable (the spell's duration)"
 	],
 	"cloudstep": [
 		"target: a chosen tile within 5 tiles"
@@ -878,7 +878,7 @@
 		"lightning Form (the spell's duration)",
 		"air Immune (the spell's duration)",
 		"physical Resist (the spell's duration)",
-		"water Vulnerable Major (the spell's duration)"
+		"water Vulnerable (the spell's duration)"
 	],
 	"living_armor": [
 		"target: a chosen tile",

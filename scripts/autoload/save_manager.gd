@@ -20,8 +20,8 @@ const MAX_SLOTS: int = 3
 ## tools/fixtures/status_renames.json (verify_effects checks it).
 const RENAMED_STATUSES: Dictionary = {
 	"Water_Vulnerable_25": "Water_Vulnerable_Minor",
-	"Water_Vulnerable_50": "Water_Vulnerable_Major",
-	"Fire_Vulnerable_50": "Fire_Vulnerable_Major",
+	"Water_Vulnerable_50": "Water_Vulnerable",
+	"Fire_Vulnerable_50": "Fire_Vulnerable",
 	"Physical_Resist_50": "Physical_Resist",
 	"Fire_Resistance_25": "Fire_Resistance",
 	"Armor_Debuff_50": "Armor_Debuff",

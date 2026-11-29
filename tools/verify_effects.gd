@@ -2391,6 +2391,16 @@ func _check_status_numbers_match_baseline() -> void:
 	_done()
 
 
+## `items` without repeats, sorted.
+func _unique_sorted(items: Array) -> Array:
+	var out: Array = []
+	for item in items:
+		if not item in out:
+			out.append(item)
+	out.sort()
+	return out
+
+
 ## Each StatusOps.TAGS selector picks exactly the statuses it picked before
 ## the migration, now reading polarity and categories instead of type.
 func _check_status_tags_select_same() -> void:
@@ -2403,8 +2413,10 @@ func _check_status_tags_select_same() -> void:
 		# The fixture's lists are in the old names' alphabetical order; the
 		# renamed names sort elsewhere. What matters is who is picked, not the
 		# order, so both are sorted before they are compared.
-		a.sort()
-		b.sort()
+		# Two old names now map to one (Fire_Vulnerable_50 and Fire_Vulnerable),
+		# so the mapped fixture list is deduplicated too.
+		a = _unique_sorted(a)
+		b = _unique_sorted(b)
 		if a != b:
 			var lost: Array = a.filter(func(n): return not n in b)
 			var gained: Array = b.filter(func(n): return not n in a)
@@ -2470,8 +2482,8 @@ func _check_dispel_selects_by_category() -> void:
 			cleansable += 1
 			if not "magical" in cats:
 				_fail("%s is cleansable but not magical" % name)
-	if cleansable != 80:
-		_fail("expected 80 cleansable statuses (the old cleanse method), found %d" % cleansable)
+	if cleansable != 78:   # 80 before the two duplicate vulnerabilities merged away
+		_fail("expected 78 cleansable statuses (the old cleanse method), found %d" % cleansable)
 	if not "breaks_on_damage" in defs.get("Pacified", {}).get("categories", []):
 		_fail("Pacified should carry breaks_on_damage")
 	# Taking damage still breaks it.

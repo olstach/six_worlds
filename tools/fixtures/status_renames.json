@@ -2,8 +2,8 @@
 	"_comment": "Old status name -> new (Task 8). Written by tools/rename_statuses.py; the captured fixtures keep the old names and are read through this.",
 	"renames": {
 		"Water_Vulnerable_25": "Water_Vulnerable_Minor",
-		"Water_Vulnerable_50": "Water_Vulnerable_Major",
-		"Fire_Vulnerable_50": "Fire_Vulnerable_Major",
+		"Water_Vulnerable_50": "Water_Vulnerable",
+		"Fire_Vulnerable_50": "Fire_Vulnerable",
 		"Physical_Resist_50": "Physical_Resist",
 		"Fire_Resistance_25": "Fire_Resistance",
 		"Armor_Debuff_50": "Armor_Debuff",

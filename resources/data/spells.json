@@ -7098,7 +7098,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Water_Vulnerable_Major",
+          "status": "Water_Vulnerable",
           "duration": "spellpower"
         }
       ],
@@ -12697,7 +12697,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Fire_Vulnerable_Major",
+          "status": "Fire_Vulnerable",
           "duration": "spellpower"
         }
       ],

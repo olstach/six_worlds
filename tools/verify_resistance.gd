@@ -612,7 +612,7 @@ func _check_statuses_declare_their_resistances() -> void:
 			["Lightning_Form", "lightning", 100.0],
 			["Lightning_Form", "slashing", 50.0],
 			["Water_Vulnerable_Minor", "ice", -25.0],
-			["Fire_Vulnerable_Major", "fire", -50.0],
+			["Fire_Vulnerable", "fire", -50.0],
 			["Praying", "white", 15.0],
 			["Praying", "piercing", 0.0],
 			["Rainbow_Cloak", "poison", 0.0],

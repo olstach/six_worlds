@@ -6111,7 +6111,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Summon a persistent cloud of scalding fog. Each turn a creature spends inside it, the damage grows: turn_in_fog × 5 fire damage — light at first, searing by the end
   - theme: steam
-- **Cloudform** `cloudform` — Water + Air + Enchantment · L7 · 135 mana · target: one ally · physical Immune (the spell's duration) · water Immune (the spell's duration) · fire Vulnerable Major (the spell's duration)
+- **Cloudform** `cloudform` — Water + Air + Enchantment · L7 · 135 mana · target: one ally · physical Immune (the spell's duration) · water Immune (the spell's duration) · fire Vulnerable (the spell's duration)
   - desc: The target's body disperses into cloud. Grants 100% immunity to physical and water damage; 50% vulnerability to fire damage. Duration scales with spellpower.
   - theme: cloud
 - **Cloud Serpent** `cloud_serpent` — Water + Air + Summoning · L7 · 135 mana · target: a chosen tile · summons a Cloud Serpent
@@ -6682,7 +6682,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Wild Host** `wild_host` — Air + Summoning · L9 · 225 mana · target: a chosen tile · summons a Rudragana
   - desc: Summon the Wild Host (Rudragana)
   - theme: wind
-- **Lightning Form** `lightning_form` — Air + Sorcery · L9 · 225 mana · target: yourself · 50 lightning damage (plus spellpower) · lightning Form (the spell's duration) · air Immune (the spell's duration) · physical Resist (the spell's duration) · water Vulnerable Major (the spell's duration)
+- **Lightning Form** `lightning_form` — Air + Sorcery · L9 · 225 mana · target: yourself · 50 lightning damage (plus spellpower) · lightning Form (the spell's duration) · air Immune (the spell's duration) · physical Resist (the spell's duration) · water Vulnerable (the spell's duration)
   - desc: Immunity to air, 50% physical immunity, 50% water vulnerability, flight, lightning aura damages and stuns nearby
   - theme: lightning
 - **Thin Air** `thin_air` — Air + Sorcery · L9 · 225 mana · target: one ally · thin Air (the spell's duration)
@@ -7149,8 +7149,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Water_Vulnerable_Minor** `Water_Vulnerable_Minor` — negative · spellpower · ice resistance −25%
   - desc: (empty)
-- **Water_Vulnerable_Major** `Water_Vulnerable_Major` — negative · spellpower · ice resistance −50%
-  - desc: (empty)
 - **Gloomy** `Gloomy` — negative · spellpower · −1 movement · −10 armor · counts as demoralized
   - desc: (empty)
 - **Cursed** `Cursed` — negative · spellpower · −10 accuracy · −10 armor
@@ -7191,8 +7189,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: -2 Focus.
 - **Initiative_Debuff** `Initiative_Debuff` — negative · spellpower · −5 initiative
   - desc: Reduced initiative, acts later in turn order.
-- **Fire_Vulnerable_Major** `Fire_Vulnerable_Major` — negative · spellpower · fire resistance −50%
-  - desc: 50% extra damage from fire attacks.
 - **Marked_for_Death** `Marked_for_Death` — negative · spellpower · takes more damage · vulnerable to critical hits
   - desc: Marked target takes 25% more damage and is more vulnerable to critical hits.
 - **Weakened** `Weakened` — negative · turns 2 · −10 accuracy · −5 damage

@@ -22,10 +22,10 @@ ROOT = Path(__file__).resolve().parent.parent
 # Old name -> new name. Reasoning for the choices is in the task 8 report.
 RENAMES = {
     "Water_Vulnerable_25": "Water_Vulnerable_Minor",
-    "Water_Vulnerable_50": "Water_Vulnerable_Major",
-    # Fire_Vulnerable already exists (same effect, same strength): the plain
-    # name would collide, so this one takes the tier word.
-    "Fire_Vulnerable_50": "Fire_Vulnerable_Major",
+    # These two are identical to the plain statuses that already exist (same
+    # effect, same strength), so they merge into them (review fix, round 1).
+    "Water_Vulnerable_50": "Water_Vulnerable",
+    "Fire_Vulnerable_50": "Fire_Vulnerable",
     "Physical_Resist_50": "Physical_Resist",
     "Fire_Resistance_25": "Fire_Resistance",
     "Armor_Debuff_50": "Armor_Debuff",
@@ -40,6 +40,13 @@ RENAMES = {
     "Focus_Minus_2": "Focus_Down",
 }
 
+# Names the first version of this script gave, merged away in review round 1:
+# references to them are pointed at the plain name and the entries deleted.
+MERGED_AWAY = {
+    "Water_Vulnerable_Major": "Water_Vulnerable",
+    "Fire_Vulnerable_Major": "Fire_Vulnerable",
+}
+
 FIXTURE = ROOT / "tools" / "fixtures" / "status_renames.json"
 
 # Where names are rewritten. Fixtures are NOT here: they stay as captured.
@@ -52,8 +59,26 @@ GLOBS = [
 SKIP = {"tools/rename_statuses.py", "scripts/autoload/save_manager.gd",
         "tools/verify_effects.gd"}
 
+# Every name to rewrite: the table plus the merged-away intermediates.
+_ALL = {**RENAMES, **MERGED_AWAY}
 _PATTERN = re.compile(
-    r"(?<![A-Za-z0-9_])(" + "|".join(map(re.escape, RENAMES)) + r")(?![A-Za-z0-9_])")
+    r"(?<![A-Za-z0-9_])(" + "|".join(map(re.escape, _ALL)) + r")(?![A-Za-z0-9_])")
+
+
+def drop_merged_entries():
+    """Delete the statuses.json entries of the merged-away names, and the
+    entries of old names that merge into an existing status."""
+    path = ROOT / "resources/data/statuses.json"
+    text = path.read_text(encoding="utf-8")
+    doc = json.loads(text)
+    gone = set(MERGED_AWAY) | {o for o, n in RENAMES.items() if n in
+                               {s["name"] for s in doc["statuses"]}}
+    kept = [s for s in doc["statuses"] if s["name"] not in gone]
+    if len(kept) != len(doc["statuses"]):
+        doc["statuses"] = kept
+        path.write_text(json.dumps(doc, indent="\t", ensure_ascii=False) + "\n",
+                        encoding="utf-8")
+        print("dropped", sorted(gone), "from statuses.json")
 
 
 def files():
@@ -69,9 +94,11 @@ def files():
 def main():
     check = "--check" in sys.argv
     left = 0
+    if not check:
+        drop_merged_entries()
     for p in sorted(files()):
         text = p.read_text(encoding="utf-8")
-        new, n = _PATTERN.subn(lambda m: RENAMES[m.group(1)], text)
+        new, n = _PATTERN.subn(lambda m: _ALL[m.group(1)], text)
         if n:
             left += n
             if not check:

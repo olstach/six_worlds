@@ -231,9 +231,6 @@
 	"Fire_Vulnerable": [
 		"fire resistance −50%"
 	],
-	"Fire_Vulnerable_Major": [
-		"fire resistance −50%"
-	],
 	"Fireshield": [
 		"when struck in melee: 5 fire damage to the attacker (plus the spell's value)"
 	],
@@ -641,9 +638,6 @@
 		"immune to ice"
 	],
 	"Water_Vulnerable": [
-		"ice resistance −50%"
-	],
-	"Water_Vulnerable_Major": [
 		"ice resistance −50%"
 	],
 	"Water_Vulnerable_Minor": [

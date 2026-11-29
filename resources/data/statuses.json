@@ -1218,27 +1218,6 @@
 			]
 		},
 		{
-			"name": "Water_Vulnerable_Major",
-			"icon": "💧↓",
-			"polarity": "negative",
-			"categories": [
-				"magical",
-				"cleansable"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "spellpower"
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "resist.ice",
-					"mode": "drain",
-					"amount": 50
-				}
-			]
-		},
-		{
 			"name": "Air_Immune",
 			"icon": "🌀✓",
 			"polarity": "positive",
@@ -3568,28 +3547,6 @@
 				"immune:Chaotic"
 			],
 			"description": "Immune to charm, fear, and confusion effects."
-		},
-		{
-			"name": "Fire_Vulnerable_Major",
-			"icon": "🔥↓",
-			"polarity": "negative",
-			"categories": [
-				"magical",
-				"cleansable"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "spellpower"
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "resist.fire",
-					"mode": "drain",
-					"amount": 50
-				}
-			],
-			"description": "50% extra damage from fire attacks."
 		},
 		{
 			"name": "Marked_for_Death",
