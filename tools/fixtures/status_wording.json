@@ -377,6 +377,21 @@
 	"Invulnerable": [
 		"immune to all damage"
 	],
+	"Jewel_Boon_Armor": [
+		"+5 armor"
+	],
+	"Jewel_Boon_Crit": [
+		"+5 crit chance"
+	],
+	"Jewel_Boon_Dodge": [
+		"+5 dodge"
+	],
+	"Jewel_Boon_Initiative": [
+		"+5 initiative"
+	],
+	"Jewel_Boon_Spellpower": [
+		"+5 spellpower"
+	],
 	"Karmic_Bond": [
 		"shares 75% of healing with its bond"
 	],
@@ -424,25 +439,180 @@
 	"Major_Dodge": [
 		"+30 dodge"
 	],
+	"Mantra_Binding_Word": [
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Binding Word Deity (999 turns)"
+	],
+	"Mantra_Binding_Word_Deity": [
+		"when it comes on (around it, within 99 tiles): Weakened (3 turns), Slowed (3 turns), Dazed (3 turns)"
+	],
+	"Mantra_Blood_Drinkers": [
+		"at the start of its turn (around it, within 99 tiles): 5% of the caster's Spellpower black damage",
+		"at the start of its turn (around it, within 2 tiles): heals 2% of the caster's Spellpower HP, heals 2% of the caster's Spellpower HP",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Blood Drinkers Deity (999 turns)"
+	],
+	"Mantra_Blood_Drinkers_Deity": [
+		"when it comes on (around it, within 99 tiles): 25% of the caster's Spellpower black damage",
+		"when it comes on (around it, within 99 tiles): heals 12% of the caster's Spellpower HP, heals 12% of the caster's Spellpower HP"
+	],
 	"Mantra_Diamond_Nail": [
-		"at the start of its turn (around it, within 4 tiles, at 5 stacks, once a fight): 50% of the caster's Spellpower space damage, Rooted (2 turns)"
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Diamond Nail Deity (999 turns)"
+	],
+	"Mantra_Diamond_Nail_Deity": [
+		"when it comes on (around it, within 4 tiles): 50% of the caster's Spellpower space damage, Rooted (2 turns)"
+	],
+	"Mantra_Earth_Store_Bodhisattva": [
+		"at the start of its turn (around it, within 3 tiles): Weakened (2 turns)",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Earth Store Bodhisattva Deity (999 turns)"
+	],
+	"Mantra_Earth_Store_Bodhisattva_Deity": [
+		"when it comes on (around it, within 3 tiles): heals 20% of max HP, heals 20% of max HP"
+	],
+	"Mantra_Four_Guardian_Kings": [
+		"at the start of its turn: a spirit guardian emerges",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Four Guardian Kings Deity (999 turns)"
+	],
+	"Mantra_Four_Guardian_Kings_Deity": [
+		"when it comes on: 4 stone guardian emerge"
 	],
 	"Mantra_Golden_Wheel": [
-		"at the start of its turn (around it, within 99 tiles, at 5 stacks, once a fight): Inspired (3 turns), Inspired (3 turns), Weakened (3 turns)"
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Golden Wheel Deity (999 turns)"
+	],
+	"Mantra_Golden_Wheel_Deity": [
+		"when it comes on (around it, within 99 tiles): Inspired (3 turns), Inspired (3 turns), Weakened (3 turns)"
+	],
+	"Mantra_Great_Black_One": [
+		"at the start of its turn (around it, within 3 tiles): Weakened (2 turns), drains 3% of max stamina, drains 3% of max mana",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Great Black One Deity (999 turns)"
+	],
+	"Mantra_Great_Black_One_Deity": [
+		"when it comes on (around it, within 99 tiles): Weakened (3 turns), Slowed (3 turns), drains 8% of max stamina, drains 8% of max mana"
+	],
+	"Mantra_Green_Saviouress": [
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Green Saviouress Deity (999 turns)"
+	],
+	"Mantra_Green_Saviouress_Deity": [
+		"+20 accuracy"
+	],
+	"Mantra_Horse_Lord": [
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Horse Lord Deity (999 turns)"
+	],
+	"Mantra_Horse_Lord_Deity": [
+		"when it comes on (around it, within 99 tiles): Weakened (3 turns)"
 	],
 	"Mantra_Immovable_Light": [
 		"+5 armor",
-		"at the start of its turn (around it, within 3 tiles, at 5 stacks, once a fight): Invincible (3 turns), Fortified (3 turns)"
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Immovable Light Deity (999 turns)"
+	],
+	"Mantra_Immovable_Light_Deity": [
+		"when it comes on (around it, within 3 tiles): Invincible (3 turns), Fortified (3 turns)"
+	],
+	"Mantra_Interdependent_Arising": [
+		"at the start of its turn (around it, within 3 tiles): restores 2% of max mana, restores 2% of max mana",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Interdependent Arising Deity (999 turns)"
+	],
+	"Mantra_Interdependent_Arising_Deity": [],
+	"Mantra_Jeweled_Mountain": [
+		"at the start of its turn (around it, within 3 tiles): Weakened (2 turns)",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Jeweled Mountain Deity (999 turns)"
+	],
+	"Mantra_Jeweled_Mountain_Deity": [
+		"when it comes on (around it, within 4 tiles): 25% of the caster's Spellpower crushing damage"
+	],
+	"Mantra_Jeweled_Pagoda": [
+		"+5 spellpower",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Jeweled Pagoda Deity (999 turns)"
+	],
+	"Mantra_Jeweled_Pagoda_Deity": [
+		"its next summon comes at triple HP and double damage"
+	],
+	"Mantra_Lionheaded_Curse_Devourer": [
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Lionheaded Curse Devourer Deity (999 turns)"
+	],
+	"Mantra_Lionheaded_Curse_Devourer_Deity": [
+		"when it comes on (around it, within 3 tiles): removes statuses, removes statuses",
+		"when it comes on (around it, within 99 tiles): Weakened (3 turns)"
+	],
+	"Mantra_Lord_of_Death": [
+		"at the start of its turn (around it, within 4 tiles): 3% of the caster's Spellpower black damage",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Lord of Death Deity (999 turns)"
+	],
+	"Mantra_Lord_of_Death_Deity": [
+		"when it comes on (around it, within 4 tiles): 20% of the caster's Spellpower black damage, Feared (3 turns)",
+		"its summons act at once; slain foes nearby may rise for it"
+	],
+	"Mantra_Lotus_Blaze": [
+		"at the start of its turn (around it, within 99 tiles): Burning (2 turns)",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Lotus Blaze Deity (999 turns)"
+	],
+	"Mantra_Lotus_Blaze_Deity": [
+		"when it comes on (around it, within 99 tiles): 10% of max HP as fire damage"
+	],
+	"Mantra_Lotus_Pinnacle": [
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Lotus Pinnacle Deity (999 turns)"
+	],
+	"Mantra_Lotus_Pinnacle_Deity": [
+		"when it comes on (around it, within 99 tiles): Pacified (2 turns), Weakened (2 turns)"
 	],
 	"Mantra_Lotus_Refuge": [
-		"at the start of its turn (around it, within 3 tiles, at 5 stacks, once a fight): heals 20% of max HP, heals 20% of max HP, Fortified (2 turns), Fortified (2 turns)"
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Lotus Refuge Deity (999 turns)"
+	],
+	"Mantra_Lotus_Refuge_Deity": [
+		"when it comes on (around it, within 3 tiles): heals 20% of max HP, heals 20% of max HP, Fortified (2 turns), Fortified (2 turns)"
+	],
+	"Mantra_Medicine_Buddha": [
+		"at the start of its turn (around it, within 3 tiles): heals 5% of the caster's Spellpower HP",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Medicine Buddha Deity (999 turns)"
+	],
+	"Mantra_Medicine_Buddha_Deity": [
+		"when it comes on (around it, within 3 tiles): heals 50% of max HP, heals 50% of max HP, removes statuses, removes statuses"
+	],
+	"Mantra_Multiplying": [
+		"+5% spellpower",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Multiplying Deity (999 turns)"
+	],
+	"Mantra_Multiplying_Deity": [
+		"+50% spellpower"
+	],
+	"Mantra_Red_Lotus_Lady": [
+		"at the start of its turn (around it, within 3 tiles): Charmed (2 turns)",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Red Lotus Lady Deity (999 turns)"
+	],
+	"Mantra_Red_Lotus_Lady_Deity": [
+		"when it comes on (around it, within 99 tiles): Charmed (3 turns)"
+	],
+	"Mantra_Roaring_One": [
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Roaring One Deity (999 turns)"
+	],
+	"Mantra_Roaring_One_Deity": [
+		"when it comes on: 2 rudra emerge"
 	],
 	"Mantra_Turquoise_Mirror": [
 		"+5 dodge",
 		"magic damage resistance +5%",
-		"at the start of its turn (at 5 stacks, once a fight): Reflect (3 turns), Mantra Turquoise Mirror Deity (999 turns)"
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Turquoise Mirror Deity (999 turns)"
 	],
-	"Mantra_Turquoise_Mirror_Deity": [],
+	"Mantra_Turquoise_Mirror_Deity": [
+		"when it comes on: Reflect (3 turns)"
+	],
+	"Mantra_Unshakeable_One": [
+		"at the start of its turn (around it, within 3 tiles): 3% of the caster's Spellpower ice damage, Slowed (2 turns)",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Unshakeable One Deity (999 turns)"
+	],
+	"Mantra_Unshakeable_One_Deity": [
+		"when it comes on (around it, within 99 tiles): 30% of the caster's Spellpower ice damage, Frozen (2 turns)",
+		"when it comes on (around it, within 3 tiles): Fortified (3 turns), Fortified (3 turns)"
+	],
+	"Mantra_White_Saviouress": [
+		"at the start of its turn (around it, within 3 tiles): heals 1% of max HP, heals 1% of max HP, restores 1% of max mana, restores 1% of max mana, restores 1% of max stamina, restores 1% of max stamina",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra White Saviouress Deity (999 turns)"
+	],
+	"Mantra_White_Saviouress_Deity": [
+		"when it comes on (around it, within 3 tiles): Resolute (3 turns), Resolute (3 turns)"
+	],
+	"Mantra_Wishfulfilling_Jewel": [
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Wishfulfilling Jewel Deity (999 turns)"
+	],
+	"Mantra_Wishfulfilling_Jewel_Deity": [],
 	"Mantric_Armor": [
 		"magic damage resistance +25%",
 		"damage is taken from a shield first"

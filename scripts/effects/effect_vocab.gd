@@ -173,7 +173,11 @@ const SUMMON_FROM: Array[String] = ["corpse", "corpses_in_area"]
 ## `dc_stat` (Focus when it is left out); {stat, dc} is a fixed DC. Both add
 ## the applier's status-chance bonus (Ritual). A fixed DC may drop by
 ## `dc_drop_per_pass` each time that recipient passes it.
-const SAVE_FIELDS: Array[String] = ["stat", "tier", "dc", "dc_drop_per_pass", "dc_stat"]
+## `dc_per_stack` (stage 4): a fixed `dc` rises this much per stack of the
+## status (or the aura's carrier) the effect comes from: a mantra that grows
+## harder to resist.
+const SAVE_FIELDS: Array[String] = ["stat", "tier", "dc", "dc_drop_per_pass", "dc_stat",
+	"dc_per_stack"]
 
 # ── Spells (stage 3a) ────────────────────────────────────────────────────────
 
@@ -269,6 +273,9 @@ const DURATION_WORDS: Array[String] = ["spellpower", "until_save", "permanent", 
 const SELECTORS: Array[String] = [
 	"target", "caster", "allies_in_area", "enemies_in_area", "all_in_area", "party", "source",
 	"touched",
+	# Stage 4: of the caster and its allies in the area, the one with the
+	# lowest share of its HP (a healer's choice).
+	"weakest_ally",
 ]
 
 ## Fields any effect may carry, whatever its op.
@@ -301,6 +308,8 @@ const CONDITIONS: Array[String] = CombatStats.PERK_CONDITIONS
 ##       the last RECENT_ROUNDS rounds (Ember rekindles a fire just out)
 ##   target_hp_pct_at_most / _above  the recipient's HP as a % of its max (a
 ##       number): Lucky Escape's dodge below 25%, a second wind
+##   target_summoned_by_caster  (stage 4, true) the recipient is a summon the
+##       caster called (a Lord of Death tends only its own dead)
 ##   stacks_at_least  (stage 4) the status whose trigger or effect this is has
 ##       at least this many stacks (a mantra's Deity Yoga at 5)
 ##   target_in_terrain  the recipient stands in that terrain effect
@@ -308,7 +317,7 @@ const CONDITIONS: Array[String] = CombatStats.PERK_CONDITIONS
 const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks", "spell_school",
 	"target_has_status", "target_side", "target_hp_at_most", "target_hp_above",
 	"target_had_recently", "target_in_terrain", "target_hp_pct_at_most", "target_hp_pct_above",
-	"stacks_at_least"]
+	"stacks_at_least", "target_summoned_by_caster"]
 ## How far back `target_had_recently` looks, in combat rounds.
 const RECENT_ROUNDS: int = 2
 ## What a `target_side` condition may name.
@@ -427,6 +436,11 @@ const HOLD_MODES: Array[String] = ["fortify", "drain", "set", "multiply"]
 ## `immune:<status name | category | polarity>` is always accepted as well.
 ## Alphabetical. The word-by-word record is docs/plans/STATUS_MIGRATION_2026-11.md.
 const FLAGS: Array[String] = [
+	# Stage 4, mantras' Deity Yoga: the carrier's summons act at once, and a
+	# foe dying within 4 may rise for it (the Lord of Death); its next summon
+	# comes at triple HP and double damage, which spends the status (the
+	# Jeweled Pagoda).
+	"commands_the_dead", "empowers_next_summon",
 	"attack_breaks_invisibility", "attack_damage_buff_when_ally_dies",
 	"attacks_closest_creature", "attacks_have_miss_chance",
 	"breaks_concentration", "breaks_on_damage_from_source", "breaks_on_offensive_action",
@@ -484,6 +498,8 @@ const STATUS_TRIGGERS: Array[String] = [
 	"expire", "turn_start", "turn_end", "struck", "hit",
 	"attacked_in_melee", "incoming_attack", "incoming_spell",
 	"enemy_enters_reach", "ally_threatened", "casts", "damaged", "crit", "kills",
+	# Stage 4: the moment the status comes on (a mantra's Deity Yoga burst).
+	"applied",
 ]
 
 ## What `upkeep` may charge, and how often. A status with an upkeep costs its
@@ -513,8 +529,10 @@ const DEFAULT_TRIGGER_LIMIT: int = 3
 ## `consume`: the status ends the moment the trigger fires (Glass_Globe
 ## shatters). `radius`: the trigger's area, the units within that many tiles
 ## of the carrier, for its `*_in_area` effects.
+## `line_of_sight` (stage 4): with `radius`, only the units round the carrier
+## it can see are the trigger's area.
 const TRIGGER_FIELDS: Array[String] = ["on", "if", "chance", "effects", "reach", "limit",
-	"consume", "radius"]
+	"consume", "radius", "line_of_sight"]
 ## `combat` (stage 4): once a fight (a Second Wind); the count is never reset
 ## within it, and a fight's statuses are new.
 const LIMIT_PER: Array[String] = ["turn", "combat"]
@@ -586,7 +604,9 @@ const OP_FIELDS: Dictionary = {
 	# `duration`: the creature's lifetime in rounds (a number, or "spellpower"
 	# clamped 2..12 as a zone's is); without one it stays. `count` may grow
 	# with the cast: {base, per_spellpower}, at most MAX_SUMMON_COUNT.
-	"summon": ["as", "count", "owner", "from", "duration"],
+	# `max_owned` (stage 4): no more than this many of `as` serving the owner
+	# at once; the summon makes up the difference (the Four Guardian Kings).
+	"summon": ["as", "count", "owner", "from", "duration", "max_owned"],
 	# `sinks`: a heavy cloud keeps to the low ground (Miasma): it leaves the
 	# tiles above the aimed one and pours into the lower tiles round its edge.
 	"zone": ["zone", "aoe", "duration", "gate", "sinks"],
@@ -1607,6 +1627,8 @@ static func creature_tags() -> Array[String]:
 			if file_name.ends_with(".json"):
 				_collect_tags(_read_json(ENEMY_DATA_DIR + "/" + file_name))
 	_collect_tags(_read_json(RACES_PATH))
+	# A summon is a creature too (stage 4: a Lord of Death tends black summons).
+	_collect_tags(_read_json("res://resources/data/summon_templates.json"))
 	_creature_tags.sort()
 	return _creature_tags
 
@@ -2227,6 +2249,10 @@ static func _condition_error(cond) -> String:
 				if _is_number(cond[key]) and cond[key] >= 1:
 					return ""
 				return "stacks_at_least needs a number, 1 or more"
+			"target_summoned_by_caster":
+				if typeof(cond[key]) == TYPE_BOOL:
+					return ""
+				return "target_summoned_by_caster needs true or false"
 			"target_had_recently":
 				if _status_error(arg).is_empty():
 					return ""

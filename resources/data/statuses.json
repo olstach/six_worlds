@@ -4988,13 +4988,6 @@
 						{
 							"op": "status",
 							"action": "apply",
-							"status": "Reflect",
-							"duration": 3,
-							"to": "caster"
-						},
-						{
-							"op": "status",
-							"action": "apply",
 							"status": "Mantra_Turquoise_Mirror_Deity",
 							"duration": 999,
 							"to": "caster"
@@ -5017,7 +5010,21 @@
 			"stacking": {
 				"mode": "refresh"
 			},
-			"aura": "mantra_turquoise_mirror_deity"
+			"aura": "mantra_turquoise_mirror_deity",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Reflect",
+							"duration": 3,
+							"to": "caster"
+						}
+					],
+					"on": "applied"
+				}
+			]
 		},
 		{
 			"name": "Mantra_Diamond_Nail",
@@ -5053,24 +5060,13 @@
 					},
 					"effects": [
 						{
-							"op": "damage",
-							"amount": {
-								"from": "caster.stat.spellpower",
-								"pct": 50,
-								"round": "up"
-							},
-							"type": "space",
-							"to": "enemies_in_area"
-						},
-						{
 							"op": "status",
 							"action": "apply",
-							"status": "Rooted",
-							"duration": 2,
-							"to": "enemies_in_area"
+							"status": "Mantra_Diamond_Nail_Deity",
+							"duration": 999,
+							"to": "caster"
 						}
-					],
-					"radius": 4
+					]
 				}
 			]
 		},
@@ -5108,39 +5104,13 @@
 					},
 					"effects": [
 						{
-							"op": "heal",
-							"amount": {
-								"pct_of": "target.max_hp",
-								"value": 20,
-								"round": "up"
-							},
-							"to": "caster"
-						},
-						{
-							"op": "heal",
-							"amount": {
-								"pct_of": "target.max_hp",
-								"value": 20,
-								"round": "up"
-							},
-							"to": "allies_in_area"
-						},
-						{
 							"op": "status",
 							"action": "apply",
-							"status": "Fortified",
-							"duration": 2,
+							"status": "Mantra_Lotus_Refuge_Deity",
+							"duration": 999,
 							"to": "caster"
-						},
-						{
-							"op": "status",
-							"action": "apply",
-							"status": "Fortified",
-							"duration": 2,
-							"to": "allies_in_area"
 						}
-					],
-					"radius": 3
+					]
 				}
 			]
 		},
@@ -5180,26 +5150,11 @@
 						{
 							"op": "status",
 							"action": "apply",
-							"status": "Inspired",
-							"duration": 3,
+							"status": "Mantra_Golden_Wheel_Deity",
+							"duration": 999,
 							"to": "caster"
-						},
-						{
-							"op": "status",
-							"action": "apply",
-							"status": "Inspired",
-							"duration": 3,
-							"to": "allies_in_area"
-						},
-						{
-							"op": "status",
-							"action": "apply",
-							"status": "Weakened",
-							"duration": 3,
-							"to": "enemies_in_area"
 						}
-					],
-					"radius": 99
+					]
 				}
 			]
 		},
@@ -5246,6 +5201,293 @@
 						{
 							"op": "status",
 							"action": "apply",
+							"status": "Mantra_Immovable_Light_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Jewel_Boon_Dodge",
+			"icon": "💎",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "fortify",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"name": "Jewel_Boon_Armor",
+			"icon": "💎",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "fortify",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"name": "Jewel_Boon_Initiative",
+			"icon": "💎",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "fortify",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"name": "Jewel_Boon_Crit",
+			"icon": "💎",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.crit_chance",
+					"mode": "fortify",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"name": "Jewel_Boon_Spellpower",
+			"icon": "💎",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.spellpower",
+					"mode": "fortify",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"name": "Mantra_Diamond_Nail_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 50,
+								"round": "up"
+							},
+							"type": "space",
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Rooted",
+							"duration": 2,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 4,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Lotus_Refuge_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 20,
+								"round": "up"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 20,
+								"round": "up"
+							},
+							"to": "allies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Fortified",
+							"duration": 2,
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Fortified",
+							"duration": 2,
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Golden_Wheel_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Inspired",
+							"duration": 3,
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Inspired",
+							"duration": 3,
+							"to": "allies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Weakened",
+							"duration": 3,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 99,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Immovable_Light_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
 							"status": "Invincible",
 							"duration": 3,
 							"to": "caster"
@@ -5258,8 +5500,2115 @@
 							"to": "allies_in_area"
 						}
 					],
-					"radius": 3
+					"radius": 3,
+					"on": "applied"
 				}
+			]
+		},
+		{
+			"name": "Mantra_Great_Black_One",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Weakened",
+							"duration": 2,
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "modify",
+							"value": "resource.stamina",
+							"mode": "drain",
+							"amount": {
+								"pct_of": "target.max_stamina",
+								"value": 3,
+								"round": "up"
+							},
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "modify",
+							"value": "resource.mana",
+							"mode": "drain",
+							"amount": {
+								"pct_of": "target.max_mana",
+								"value": 3,
+								"round": "up"
+							},
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Great_Black_One_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Great_Black_One_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Weakened",
+							"duration": 3,
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Slowed",
+							"duration": 3,
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "modify",
+							"value": "resource.stamina",
+							"mode": "drain",
+							"amount": {
+								"pct_of": "target.max_stamina",
+								"value": 8,
+								"round": "up"
+							},
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "modify",
+							"value": "resource.mana",
+							"mode": "drain",
+							"amount": {
+								"pct_of": "target.max_mana",
+								"value": 8,
+								"round": "up"
+							},
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 99,
+					"line_of_sight": true,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Blood_Drinkers",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 5,
+								"round": "up"
+							},
+							"type": "black",
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 99,
+					"line_of_sight": true,
+					"on": "turn_start"
+				},
+				{
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 2.5,
+								"round": "up"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "heal",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 2.5,
+								"round": "up"
+							},
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 2,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Blood_Drinkers_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Blood_Drinkers_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 25,
+								"round": "up"
+							},
+							"type": "black",
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 99,
+					"line_of_sight": true,
+					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 12.5,
+								"round": "up"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "heal",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 12.5,
+								"round": "up"
+							},
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 99,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Lord_of_Death",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_lord_of_death",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 3,
+								"round": "up"
+							},
+							"type": "black",
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 4,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Lord_of_Death_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Lord_of_Death_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"commands_the_dead"
+			],
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 20,
+								"round": "up"
+							},
+							"type": "black",
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Feared",
+							"duration": 3,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 4,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_White_Saviouress",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 1,
+								"round": "up"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 1,
+								"round": "up"
+							},
+							"to": "allies_in_area"
+						},
+						{
+							"op": "modify",
+							"value": "resource.mana",
+							"mode": "restore",
+							"amount": {
+								"pct_of": "target.max_mana",
+								"value": 1,
+								"round": "up"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "modify",
+							"value": "resource.mana",
+							"mode": "restore",
+							"amount": {
+								"pct_of": "target.max_mana",
+								"value": 1,
+								"round": "up"
+							},
+							"to": "allies_in_area"
+						},
+						{
+							"op": "modify",
+							"value": "resource.stamina",
+							"mode": "restore",
+							"amount": {
+								"pct_of": "target.max_stamina",
+								"value": 1,
+								"round": "up"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "modify",
+							"value": "resource.stamina",
+							"mode": "restore",
+							"amount": {
+								"pct_of": "target.max_stamina",
+								"value": 1,
+								"round": "up"
+							},
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_White_Saviouress_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_White_Saviouress_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Resolute",
+							"duration": 3,
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Resolute",
+							"duration": 3,
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Lotus_Pinnacle",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_lotus_pinnacle",
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Lotus_Pinnacle_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Lotus_Pinnacle_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Pacified",
+							"duration": 2,
+							"to": "enemies_in_area",
+							"save": {
+								"stat": "focus",
+								"dc": 15
+							}
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Weakened",
+							"duration": 2,
+							"to": "enemies_in_area",
+							"save": {
+								"stat": "focus",
+								"dc": 15
+							},
+							"on_save": "pass"
+						}
+					],
+					"radius": 99,
+					"line_of_sight": true,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Green_Saviouress",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_green_saviouress",
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Green_Saviouress_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Green_Saviouress_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.accuracy",
+					"mode": "fortify",
+					"amount": 20
+				}
+			],
+			"aura": "mantra_green_saviouress_deity"
+		},
+		{
+			"name": "Mantra_Roaring_One",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_roaring_one",
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Roaring_One_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Roaring_One_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "mantra_roaring_one_deity",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "summon",
+							"as": "rudra",
+							"count": 2,
+							"to": "caster"
+						}
+					],
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Interdependent_Arising",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "modify",
+							"value": "resource.mana",
+							"mode": "restore",
+							"amount": {
+								"pct_of": "target.max_mana",
+								"value": 2,
+								"round": "up"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "modify",
+							"value": "resource.mana",
+							"mode": "restore",
+							"amount": {
+								"pct_of": "target.max_mana",
+								"value": 2,
+								"round": "up"
+							},
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Interdependent_Arising_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Interdependent_Arising_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "mantra_interdependent_arising_deity"
+		},
+		{
+			"name": "Mantra_Multiplying",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.spellpower_pct",
+					"mode": "fortify",
+					"amount": 5
+				}
+			],
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Multiplying_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Multiplying_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.spellpower_pct",
+					"mode": "fortify",
+					"amount": 50
+				}
+			]
+		},
+		{
+			"name": "Mantra_Lotus_Blaze",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Burning",
+							"duration": 2,
+							"to": "enemies_in_area",
+							"save": {
+								"stat": "constitution",
+								"dc": 10,
+								"dc_per_stack": 2
+							}
+						}
+					],
+					"radius": 99,
+					"line_of_sight": true,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Lotus_Blaze_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Lotus_Blaze_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 10,
+								"round": "up"
+							},
+							"type": "fire",
+							"to": "enemies_in_area",
+							"if": [
+								{
+									"target_has_status": "Burning"
+								}
+							]
+						}
+					],
+					"radius": 99,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Red_Lotus_Lady",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Charmed",
+							"duration": 2,
+							"to": "enemies_in_area",
+							"save": {
+								"stat": "focus",
+								"dc": 10,
+								"dc_per_stack": 2
+							}
+						}
+					],
+					"radius": 3,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Red_Lotus_Lady_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Red_Lotus_Lady_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Charmed",
+							"duration": 3,
+							"to": "enemies_in_area",
+							"save": {
+								"stat": "focus",
+								"dc": 15
+							}
+						}
+					],
+					"radius": 99,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Horse_Lord",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_horse_lord",
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Horse_Lord_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Horse_Lord_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "mantra_horse_lord_deity",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Weakened",
+							"duration": 3,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 99,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Lionheaded_Curse_Devourer",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_lionheaded_curse_devourer",
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Lionheaded_Curse_Devourer_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Lionheaded_Curse_Devourer_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "mantra_lionheaded_curse_devourer_deity",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "remove",
+							"select": {
+								"tag": "negative",
+								"count": 1
+							},
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "remove",
+							"select": {
+								"tag": "negative",
+								"count": 1
+							},
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Weakened",
+							"duration": 3,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 99,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Medicine_Buddha",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_medicine_buddha",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 5,
+								"round": "up"
+							},
+							"to": "weakest_ally"
+						}
+					],
+					"radius": 3,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Medicine_Buddha_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Medicine_Buddha_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 50,
+								"round": "up"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 50,
+								"round": "up"
+							},
+							"to": "allies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "remove",
+							"select": {
+								"tag": "all_negative"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "remove",
+							"select": {
+								"tag": "all_negative"
+							},
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Unshakeable_One",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_unshakeable_one",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 3,
+								"round": "up"
+							},
+							"type": "ice",
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Slowed",
+							"duration": 2,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Unshakeable_One_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Unshakeable_One_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 30,
+								"round": "up"
+							},
+							"type": "ice",
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Frozen",
+							"duration": 2,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 99,
+					"line_of_sight": true,
+					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Fortified",
+							"duration": 3,
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Fortified",
+							"duration": 3,
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Wishfulfilling_Jewel",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "pick_one",
+							"to": "caster",
+							"of": [
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Jewel_Boon_Dodge",
+									"duration": 1
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Jewel_Boon_Armor",
+									"duration": 1
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Jewel_Boon_Initiative",
+									"duration": 1
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Jewel_Boon_Crit",
+									"duration": 1
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Jewel_Boon_Spellpower",
+									"duration": 1
+								}
+							]
+						},
+						{
+							"op": "pick_one",
+							"to": "allies_in_area",
+							"of": [
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Jewel_Boon_Dodge",
+									"duration": 1
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Jewel_Boon_Armor",
+									"duration": 1
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Jewel_Boon_Initiative",
+									"duration": 1
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Jewel_Boon_Crit",
+									"duration": 1
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Jewel_Boon_Spellpower",
+									"duration": 1
+								}
+							]
+						}
+					],
+					"radius": 3,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Wishfulfilling_Jewel_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Wishfulfilling_Jewel_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "mantra_wishfulfilling_jewel_deity"
+		},
+		{
+			"name": "Mantra_Binding_Word",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_binding_word",
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Binding_Word_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Binding_Word_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Weakened",
+							"duration": 3,
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Slowed",
+							"duration": 3,
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Dazed",
+							"duration": 3,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 99,
+					"line_of_sight": true,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Earth_Store_Bodhisattva",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_earth_store_bodhisattva",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Weakened",
+							"duration": 2,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Earth_Store_Bodhisattva_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Earth_Store_Bodhisattva_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "mantra_earth_store_bodhisattva_deity",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 20,
+								"round": "up"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 20,
+								"round": "up"
+							},
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Jeweled_Mountain",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_jeweled_mountain",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Weakened",
+							"duration": 2,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 3,
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Jeweled_Mountain_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Jeweled_Mountain_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "mantra_jeweled_mountain_deity",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 25,
+								"round": "up"
+							},
+							"type": "crushing",
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 4,
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Four_Guardian_Kings",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "summon",
+							"as": "spirit_guardian",
+							"max_owned": 4,
+							"to": "caster"
+						}
+					],
+					"on": "turn_start"
+				},
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Four_Guardian_Kings_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Four_Guardian_Kings_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "mantra_four_guardian_kings_deity",
+			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "summon",
+							"as": "stone_guardian",
+							"count": 4,
+							"to": "caster"
+						}
+					],
+					"on": "applied"
+				}
+			]
+		},
+		{
+			"name": "Mantra_Jeweled_Pagoda",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.spellpower",
+					"mode": "fortify",
+					"amount": 5
+				}
+			],
+			"aura": "mantra_jeweled_pagoda",
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Jeweled_Pagoda_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Jeweled_Pagoda_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"empowers_next_summon"
 			]
 		}
 	]

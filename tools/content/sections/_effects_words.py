@@ -86,6 +86,7 @@ SOURCE_WORDS = {"struck": "the attacker", "attacked_in_melee": "the attacker",
                 "ally_threatened": "the threatening enemy", "damaged": "whoever hurt it"}
 TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of its turn",
                  "turn_end": "at the end of its turn", "struck": "when struck",
+                 "applied": "when it comes on",
                  "hit": "when it hits", "attacked_in_melee": "when attacked in melee",
                  "incoming_attack": "when attacked",
                  "incoming_spell": "when targeted by a spell",
@@ -220,6 +221,9 @@ def _modify(e: dict) -> str:
         # Borrowed from a unit: the pool first, "takes mana from the target
         # equal to 50% of the caster's Spellpower" (as tooltip_text.gd says it).
         borrowed = isinstance(amt, dict) and str(amt.get("from", "")).startswith(("caster.", "target."))
+        if isinstance(amt, dict) and "pct_of" in amt:
+            # "drains 3% of max stamina" (a share of the recipient's pool)
+            shown = f"{_num(amt.get('value', 0))}% of max"
         if mode == "restore":
             return f"restores {pool} equal to {shown}{note}" if borrowed else f"restores {shown} {pool}{note}"
         if mode == "drain":

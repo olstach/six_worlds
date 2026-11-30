@@ -56,6 +56,8 @@ const FLAG_LABELS: Dictionary = {
 	"death_resistance": "Resists death",
 	"enters_stealth": "Slips into stealth",
 	"karma_sight": "Sees how choices weigh on karma",
+	"commands_the_dead": "Its summons act at once; slain foes nearby may rise for it",
+	"empowers_next_summon": "Its next summon comes at triple HP and double damage",
 	"joins_caster_side": "Fights for whoever bound it",
 	"knocked_back": "Knocked a tile back from whoever did it",
 	"random_spells": "Casts its spells at random",
@@ -116,6 +118,7 @@ const TRIGGER_WORDS: Dictionary = {
 	"expire": "When it runs out",
 	"turn_start": "At the start of its turn",
 	"turn_end": "At the end of its turn",
+	"applied": "When it comes on",
 	"struck": "When struck",
 	"hit": "When it hits",
 	"attacked_in_melee": "When attacked in melee",
@@ -701,6 +704,9 @@ static func _modify_sentence(effect: Dictionary, entry: Dictionary, note: String
 		if typeof(amount_raw) == TYPE_DICTIONARY:
 			from_unit = str(amount_raw.get("from", "")).get_slice(".", 0)
 		var borrowed: bool = from_unit == "caster" or from_unit == "target"
+		if typeof(amount_raw) == TYPE_DICTIONARY and amount_raw.has("pct_of"):
+			# "drains 3% of max stamina" (a share of the recipient's pool)
+			shown = "%s%% of max" % _num(float(amount_raw.get("value", 0)))
 		match mode:
 			"restore":
 				if borrowed:

@@ -118,22 +118,12 @@ var skill_cooldowns: Dictionary = {}
 # Mantras being chanted: perk_id -> turns_active (increments each turn)
 var active_mantras: Dictionary = {}
 
-# Accumulated stat bonuses from active mantras (rebuilt each turn by _process_mantra_effects)
-# Stats: armor, dodge, movement, initiative, crit_chance, spellpower, accuracy
-var mantra_stat_bonuses: Dictionary = {}
-
-# Tracks which mantras have already fired their Deity Yoga burst (reset when mantra is toggled off)
-var deity_yoga_triggered: Dictionary = {}
-
 # Summon ownership: set to caster.get_instance_id() by _spawn_summoned_unit()
 var summoner_id: int = 0
 
-# Jeweled Pagoda DY: set on caster; consumed on next _spawn_summoned_unit() call
-var next_summon_empowered: bool = false
-
 # Auras this unit projects by its own nature rather than through anything it
 # carries — set by whatever created the unit. A summon spawned while its caster
-# had next_summon_empowered gets "summon_empowerment" here, which is all that
+# carried the empowers_next_summon flag gets "summon_empowerment" here, which is all that
 # distinction ever needed to be. See AuraSystem.
 var intrinsic_auras: Array[String] = []
 
@@ -454,14 +444,14 @@ func is_targetable() -> bool:
 func get_initiative() -> int:
 	var derived = character_data.get("derived", {})
 	var weapon_init = get_equipped_weapon().get("stats", {}).get("initiative", 0)
-	var total: int = derived.get("initiative", 10) + weapon_init + CombatManager.get_continuous_stat_bonus(self, "initiative") + mantra_stat_bonuses.get("initiative", 0) + _get_stat_modifier_bonus("initiative") + _get_conditional_perk_bonus("initiative")
+	var total: int = derived.get("initiative", 10) + weapon_init + CombatManager.get_continuous_stat_bonus(self, "initiative") + _get_stat_modifier_bonus("initiative") + _get_conditional_perk_bonus("initiative")
 	return int(round(ValuePaths.apply_to(self, "stat.initiative", total)))
 
 
 ## Get movement range (includes status effect and perk bonuses)
 func get_movement() -> int:
 	var derived = character_data.get("derived", {})
-	var total: int = derived.get("movement", 3) + CombatManager.get_continuous_stat_bonus(self, "movement") + mantra_stat_bonuses.get("movement", 0) + _get_stat_modifier_bonus("movement") + _get_conditional_perk_bonus("movement")
+	var total: int = derived.get("movement", 3) + CombatManager.get_continuous_stat_bonus(self, "movement") + _walking_meditation_bonus() + _get_stat_modifier_bonus("movement") + _get_conditional_perk_bonus("movement")
 	return maxi(0, int(round(ValuePaths.apply_to(self, "stat.movement", total))))
 
 
@@ -612,7 +602,7 @@ func get_accuracy() -> int:
 	# hold — a summon's bare equipped_weapon — adds its own here.
 	var weapon_acc = 0 if _weapon_on_sheet() else get_equipped_weapon().get("stats", {}).get("accuracy", 0)
 	var ammo_acc = get_selected_ammo().get("accuracy_bonus", 0) if is_ranged_weapon() else 0
-	var total: int = derived.get("accuracy", 0) + weapon_acc + ammo_acc + CombatManager.get_continuous_stat_bonus(self, "accuracy") + mantra_stat_bonuses.get("accuracy", 0) + _get_stat_modifier_bonus("accuracy") + get_pack_bonus() + _get_conditional_perk_bonus("accuracy")
+	var total: int = derived.get("accuracy", 0) + weapon_acc + ammo_acc + CombatManager.get_continuous_stat_bonus(self, "accuracy") + _get_stat_modifier_bonus("accuracy") + get_pack_bonus() + _get_conditional_perk_bonus("accuracy")
 	return int(round(ValuePaths.apply_to(self, "stat.accuracy", total)))
 
 
@@ -642,8 +632,7 @@ func get_selected_ammo() -> Dictionary:
 ## Get dodge value (includes status effect bonuses)
 func get_dodge() -> int:
 	var derived = character_data.get("derived", {})
-	var mantra_dodge = mantra_stat_bonuses.get("dodge", 0)
-	var total: int = derived.get("dodge", 10) + CombatManager.get_continuous_stat_bonus(self, "dodge") + maxi(0, mantra_dodge) + _get_stat_modifier_bonus("dodge") + get_pack_bonus() + _get_conditional_perk_bonus("dodge")
+	var total: int = derived.get("dodge", 10) + CombatManager.get_continuous_stat_bonus(self, "dodge") + _get_stat_modifier_bonus("dodge") + get_pack_bonus() + _get_conditional_perk_bonus("dodge")
 	return int(round(ValuePaths.apply_to(self, "stat.dodge", total)))
 
 
@@ -713,7 +702,6 @@ func get_attack_damage() -> int:
 	base_damage += _get_stat_modifier_bonus("damage")
 
 	# Add mantra stat bonuses (e.g. Jeweled Pagoda per-turn summon damage)
-	base_damage += mantra_stat_bonuses.get("damage", 0)
 
 	# Add conditional passive perk bonuses ("while wielding a sword", ...)
 	base_damage += _get_conditional_perk_bonus("damage")
@@ -767,8 +755,7 @@ func _get_weapon_skill_name(weapon_type: String) -> String:
 ## Get armor value (includes status effect and perk bonuses)
 func get_armor() -> int:
 	var derived = character_data.get("derived", {})
-	var mantra_armor = mantra_stat_bonuses.get("armor", 0)
-	var total: int = derived.get("armor", 0) + CombatManager.get_continuous_stat_bonus(self, "armor") + maxi(0, mantra_armor) + _get_stat_modifier_bonus("armor") + _get_conditional_perk_bonus("armor") + unbroken_armor_bonus
+	var total: int = derived.get("armor", 0) + CombatManager.get_continuous_stat_bonus(self, "armor") + _get_stat_modifier_bonus("armor") + _get_conditional_perk_bonus("armor") + unbroken_armor_bonus
 	return int(round(ValuePaths.apply_to(self, "stat.armor", total)))
 
 
@@ -960,12 +947,11 @@ func get_armor_pierce() -> int:
 ## Get crit chance (percentage, includes status effect bonuses)
 func get_crit_chance() -> float:
 	var derived = character_data.get("derived", {})
-	var mantra_crit = float(mantra_stat_bonuses.get("crit_chance", 0))
 	var equipped := get_equipped_weapon()
 	var weapon_crit = float(equipped.get("stats", {}).get("crit_chance", 0))
 	# Natural weapons can carry a crit_bonus field (e.g. mantis blades +10%)
 	var natural_crit = float(equipped.get("crit_bonus", 0))
-	var total: float = float(derived.get("crit_chance", 5)) + weapon_crit + natural_crit + float(CombatManager.get_continuous_stat_bonus(self, "crit_chance")) + maxf(0.0, mantra_crit) + float(_get_stat_modifier_bonus("crit_chance")) + float(_get_conditional_perk_bonus("crit_chance"))
+	var total: float = float(derived.get("crit_chance", 5)) + weapon_crit + natural_crit + float(CombatManager.get_continuous_stat_bonus(self, "crit_chance")) + float(_get_stat_modifier_bonus("crit_chance")) + float(_get_conditional_perk_bonus("crit_chance"))
 	return ValuePaths.apply_to(self, "stat.crit_chance", total)
 
 
@@ -1020,6 +1006,14 @@ func set_skill_cooldown(perk_id: String, turns: int) -> void:
 	skill_cooldowns[perk_id] = turns
 
 
+## Walking Meditation (cross-skill perk): +2 movement while any mantra is
+## chanted. (A perk's own rule; perks keep their code in stage 4.)
+func _walking_meditation_bonus() -> int:
+	if active_mantras.is_empty() or not PerkSystem.has_perk(character_data, "walking_meditation"):
+		return 0
+	return 2
+
+
 ## Toggle a mantra on/off. Returns true if the mantra is now active.
 func toggle_mantra(perk_id: String) -> bool:
 	if perk_id in active_mantras:
@@ -1040,7 +1034,7 @@ func tick_mantras() -> void:
 func get_spellpower() -> int:
 	var derived = character_data.get("derived", {})
 	var weapon_sp = get_equipped_weapon().get("stats", {}).get("spellpower", 0)
-	var total: int = derived.get("spellpower", 0) + weapon_sp + CombatManager.get_continuous_stat_bonus(self, "spellpower") + mantra_stat_bonuses.get("spellpower", 0) + _get_stat_modifier_bonus("spellpower") + chod_spellpower_bonus + _get_conditional_perk_bonus("spellpower")
+	var total: int = derived.get("spellpower", 0) + weapon_sp + CombatManager.get_continuous_stat_bonus(self, "spellpower") + _get_stat_modifier_bonus("spellpower") + chod_spellpower_bonus + _get_conditional_perk_bonus("spellpower")
 	return int(round(ValuePaths.apply_to(self, "stat.spellpower", total)))
 
 

@@ -41,7 +41,6 @@ var arena_scene: Node = null  # Reference to combat arena
 var all_units: Array[Node] = []
 var turn_order: Array[Node] = []
 # Lord of Death DY: units that have triggered the DY; used for resurrection-on-kill checks
-var _lord_of_death_casters: Array = []
 var current_unit_index: int = 0
 var combat_round: int = 0  # Current round number (1 = first round); used by no_warning and similar perks
 
@@ -1633,15 +1632,10 @@ func _start_current_turn() -> void:
 	# Tick skill cooldowns
 	unit.tick_cooldowns()
 
-# Clear mantra stat bonuses every turn so aura/buff effects don't accumulate unboundedly.
-	# Other units may write to this dict (e.g. Guardian Kings aura, Jeweled Pagoda summon buffs),
-	# so it must be cleared for ALL units, not just active chanters.
-	unit.mantra_stat_bonuses = {}
-
-	# Tick active mantras and apply per-turn effects
+	# Count the turns each mantra has been chanted (the UI shows them). What a
+	# chant does is its status's (stage 4): stacks, aura and triggers.
 	if not unit.active_mantras.is_empty():
 		unit.tick_mantras()
-		_process_mantra_effects_and_auras(unit)
 
 	# Process passive perk turn-start effects
 	_process_turn_start_perks(unit)
@@ -3328,10 +3322,11 @@ func _kill_unit(unit: Node) -> void:
 	# Cleave (Axes cross): kill → free attack on the nearest adjacent enemy
 	_trigger_cleave(killer, unit.grid_position)
 
-	# Lord of Death DY: 40% chance to raise a zombie/skeleton when an enemy dies near a registered caster
+	# `commands_the_dead` (the Lord of Death's Deity Yoga): 40% chance to raise
+	# a zombie/skeleton when a foe dies within 4 of its carrier.
 	var dead_pos = unit.grid_position
-	for lod_caster in _lord_of_death_casters:
-		if lod_caster == null or lod_caster.is_dead:
+	for lod_caster in all_units:
+		if lod_caster == null or lod_caster.is_dead or not StatusRules.has_flag(lod_caster, "commands_the_dead"):
 			continue
 		# Only trigger if the dead unit was on the opposing team
 		if "team" in unit and "team" in lod_caster and unit.team == lod_caster.team:
@@ -5051,6 +5046,7 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 	# Create the CombatUnit node
 	var summon_unit = CombatUnit.new()
 	summon_unit.summoner_id = caster.get_instance_id()  # Track ownership for mantra effects
+	summon_unit.set_meta("summon_template", summon_id)  # what a summon's max_owned counts
 	summon_unit.init_as_enemy(summon_data)
 	summon_unit.team = caster.team  # Summon fights on the caster's side
 
@@ -5073,9 +5069,11 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 		summon_unit.current_hp = trained_hp
 		summon_unit.character_data.get("derived", {})["max_hp"] = trained_hp
 		summon_unit.character_data.get("derived", {})["current_hp"] = trained_hp
-	# Jeweled Pagoda DY: if caster.next_summon_empowered is set, consume it and apply buffs
-	if "next_summon_empowered" in caster and caster.next_summon_empowered:
-		caster.next_summon_empowered = false
+	# `empowers_next_summon` (the Jeweled Pagoda's Deity Yoga): this summon is
+	# the empowered one, and the status is spent.
+	var empowering: Dictionary = StatusRules.entry_with_flag(caster, "empowers_next_summon")
+	if not empowering.is_empty():
+		_end_status(caster, empowering, "consumed")
 		# HP × 3, damage × 2
 		var emp_hp = summon_unit.max_hp * 3
 		summon_unit.max_hp = emp_hp
@@ -5624,7 +5622,24 @@ func _apply_status_effect(unit: Node, status: String, duration: int, value: int 
 	_resolve_status_effects(unit, effect_entry, def.get("while_active", []), true)
 
 	_on_status_landed(unit, def, status, true)
+	# Its `applied` triggers: what happens the moment it comes on (stage 4).
+	_fire_status_triggers(unit, effect_entry, "applied")
+	if StatusRules.def_has_flag(def, "commands_the_dead"):
+		_command_the_dead(unit)
 	return true
+
+
+## `commands_the_dead` has just come on `unit` (the Lord of Death's Deity
+## Yoga): its summons act at once, empowered. While it lasts, a foe dying
+## within 4 may rise for it (see the kill hook).
+func _command_the_dead(unit: Node) -> void:
+	for s in _get_owned_summons(unit):
+		s.lord_of_death_empowered = true
+		combat_log.emit("%s acts under the Lord of Death's command!" % s.unit_name)
+		if get_tree() != null:
+			var arena = get_tree().get_first_node_in_group("combat_arena")
+			if arena != null and arena.has_method("_run_bonus_turn"):
+				arena._run_bonus_turn(s)
 
 
 ## A status with no `stacking` block stacks (owner ruling 2026-11-27).
@@ -5855,7 +5870,7 @@ func _grow_status(unit: Node, entry: Dictionary, event: String, info: Dictionary
 
 ## The events in which a status trigger merely ticks or ends with its carrier;
 ## in every other one it answers another unit, and the carrier is the one acting.
-const _SELF_TRIGGERS: Array[String] = ["expire", "turn_start", "turn_end"]
+const _SELF_TRIGGERS: Array[String] = ["expire", "turn_start", "turn_end", "applied"]
 
 
 ## Run trigger number `index` of the status `entry` on `unit`.
@@ -5892,6 +5907,9 @@ func _run_status_trigger(unit: Node, entry: Dictionary, index: int, info: Dictio
 	# `radius`: the units round the carrier are the trigger's area.
 	if trigger.has("radius"):
 		ctx.area_units = _get_units_in_range(unit, int(trigger["radius"]))
+		if bool(trigger.get("line_of_sight", false)) and combat_grid:
+			ctx.area_units = ctx.area_units.filter(func(u):
+				return combat_grid.has_line_of_sight(unit.grid_position, u.grid_position))
 	# `consume`: the status is gone first, so nothing it does can fire it again.
 	if bool(trigger.get("consume", false)):
 		var status_name: String = str(entry.get("status", ""))
@@ -11985,7 +12003,7 @@ func _get_owned_summons(caster: Node) -> Array:
 # ============================================
 
 ## The status a mantra perk's chant puts on the chanter (`status` in
-## perks.json, stage 4), or "" for a mantra still run by _apply_mantra_tick.
+## perks.json, stage 4), or "" for a perk that is not a mantra.
 ## Its Deity Yoga form is the same name with "_Deity".
 func mantra_status_of(perk_id: String) -> String:
 	return str(PerkSystem.get_perk_data(perk_id).get("status", ""))
@@ -12004,7 +12022,6 @@ func start_chant(unit: Node, perk_id: String) -> void:
 ## Stop chanting `perk_id`: its status and its Deity Yoga form end.
 func end_chant(unit: Node, perk_id: String) -> void:
 	unit.active_mantras.erase(perk_id)
-	unit.deity_yoga_triggered.erase(perk_id)
 	var status: String = mantra_status_of(perk_id)
 	if status != "":
 		_remove_status_by_name(unit, status)
@@ -12032,573 +12049,6 @@ func _interrupt_mantras(unit: Node, reason: String) -> void:
 	if not ("active_mantras" in unit) or unit.active_mantras.is_empty():
 		return
 	unit.active_mantras = {}
-	unit.deity_yoga_triggered = {}
 	# The chant's statuses (stage 4) end with it.
 	_end_statuses_of_category(unit, "mantra")
-	unit.mantra_stat_bonuses = {}
-	_lord_of_death_casters.erase(unit)
 	combat_log.emit(reason)
-
-
-## Process all active mantras for a unit at the start of their turn.
-## Rebuilds mantra_stat_bonuses and applies per-turn aura/damage/heal effects.
-## Triggers Deity Yoga automatically when the mantra reaches 5 stacks.
-func _process_mantra_effects_and_auras(unit: Node) -> void:
-	# Lord of Death cleanup: if DY was triggered but mantra is no longer active, remove from list
-	if not "mantra_of_the_lord_of_death" in unit.active_mantras:
-		_lord_of_death_casters.erase(unit)
-
-	var char_data = unit.character_data if "character_data" in unit else {}
-	var spellpower = unit.get_spellpower()
-
-	# Rebuild stat bonuses from scratch (so they don't accumulate unboundedly)
-	unit.mantra_stat_bonuses = {}
-
-	# Walking Meditation (cross-skill perk): +2 Move while any mantra is active
-	if PerkSystem.has_perk(char_data, "walking_meditation"):
-		unit.mantra_stat_bonuses["movement"] = unit.mantra_stat_bonuses.get("movement", 0) + 2
-
-	for perk_id in unit.active_mantras:
-		var stacks = mini(unit.active_mantras[perk_id], 5)
-		if stacks == 0:
-			continue  # Just started chanting this turn — no effect yet
-		if mantra_status_of(perk_id) != "":
-			continue  # a status now (stage 4): its stacks, aura and Deity trigger
-
-		_apply_mantra_tick(unit, perk_id, stacks, spellpower, char_data)
-
-		# Trigger Deity Yoga once when stacks reach 5
-		if unit.active_mantras[perk_id] >= 5 and not unit.deity_yoga_triggered.get(perk_id, false):
-			unit.deity_yoga_triggered[perk_id] = true
-			_trigger_deity_yoga(unit, perk_id, spellpower)
-
-## Apply the per-turn aura effect for a specific mantra at the given stack level.
-## stacks: 1-5; spellpower: caster's current spellpower.
-func _apply_mantra_tick(unit: Node, perk_id: String, stacks: int, spellpower: int, char_data: Dictionary) -> void:
-	var allies = _get_allies_in_range(unit, 3)  # Most mantras have 3-tile radius
-	var allies_with_self: Array = [unit] + allies
-	var enemies_3 = _get_enemies_in_range(unit, 3)
-	var enemies_4 = _get_enemies_in_range(unit, 4)
-	var all_enemies = _get_enemies_in_range(unit, 99)  # line-of-sight mantras use all visible enemies
-
-	match perk_id:
-
-		# ---- SPACE MAGIC ----
-		"lady_of_the_turquoise_mirror_mantra":
-			# Caster gains stacking +5% Dodge and +5% magic resist per stack
-			unit.mantra_stat_bonuses["dodge"] = unit.mantra_stat_bonuses.get("dodge", 0) + stacks * 5
-
-		"diamond_nail_mantra":
-			# Enemies in 3 tiles suffer -1 Move per stack (up to -5)
-			for e in enemies_3:
-				_apply_status_effect(e, "Slowed", 2, 0, unit)  # 1 Slowed per turn; stacks via the status system
-
-		# ---- WHITE MAGIC ----
-		"lotus_refuge_mantra":
-			# Allies in 3 tiles regen 3% max HP × stacks each turn
-			var heal_pct = stacks * 3
-			for a in allies_with_self:
-				var heal_amt = ceili(a.max_hp * heal_pct / 100.0)
-				a.heal(heal_amt)
-				unit_healed.emit(a, heal_amt)
-
-		"golden_wheel_mantra":
-			# Enemies in LOS suffer -5% Accuracy per stack (applied as Weakened each turn)
-			for e in all_enemies:
-				if combat_grid and combat_grid.has_line_of_sight(unit.grid_position, e.grid_position):
-					_apply_status_effect(e, "Weakened", 2, 0, unit)
-
-		"immovable_light_mantra":
-			# Caster gains +5% Armor and immunity to forced movement per stack
-			unit.mantra_stat_bonuses["armor"] = unit.mantra_stat_bonuses.get("armor", 0) + stacks * 5
-
-		# ---- BLACK MAGIC ----
-		"mantra_of_the_great_black_one":
-			# Enemies in 3 tiles: -5% Armor per stack + drain 3% Stamina/Mana per stack
-			for e in enemies_3:
-				_apply_status_effect(e, "Weakened", 2, 0, unit)  # simulates armor/resist reduction
-				var drain = ceili(e.max_stamina * 0.03 * stacks)
-				e.current_stamina = maxi(0, e.current_stamina - drain)
-				var mana_drain = ceili(e.max_mana * 0.03 * stacks)
-				e.current_mana = maxi(0, e.current_mana - mana_drain)
-
-		"mantra_of_the_blood_drinkers":
-			# Enemies in LOS take Black damage 5% Spellpower × stacks; heal caster + nearby allies
-			var dmg_per_enemy = ceili(spellpower * 0.05 * stacks)
-			for e in all_enemies:
-				if combat_grid and combat_grid.has_line_of_sight(unit.grid_position, e.grid_position):
-					apply_damage(e, dmg_per_enemy, "black")
-					# Lifesteal: heal caster and allies within 2 tiles
-					var healers = [unit] + _get_allies_in_range(unit, 2)
-					for h in healers:
-						var h_amt = ceili(dmg_per_enemy * 0.5)
-						h.heal(h_amt)
-						unit_healed.emit(h, h_amt)
-
-		"mantra_of_the_lord_of_death":
-			# 1. Heal black-tagged owned summons within 4 tiles (10% of their max HP)
-			for s in _get_owned_summons(unit):
-				if "character_data" in s and "tags" in s.character_data and "black" in s.character_data["tags"]:
-					if _grid_distance(unit.grid_position, s.grid_position) <= 4:
-						var heal_amt = ceili(s.max_hp * 0.10)
-						s.heal(heal_amt)
-						unit_healed.emit(s, heal_amt)
-			# 2. Stacking black damage to enemies in 4 tiles (3% spellpower × stacks)
-			var lod_dmg = ceili(spellpower * 0.03 * stacks)
-			for e in enemies_4:
-				apply_damage(e, lod_dmg, "black")
-
-		# ---- YOGA ----
-		"mantra_of_the_white_saviouress":
-			# Caster + allies in 3 tiles regain 2%+stacks% max HP, Mana, Stamina
-			var pct = (1 + stacks) / 100.0
-			for a in allies_with_self:
-				var hp_amt = ceili(a.max_hp * pct)
-				a.heal(hp_amt)
-				unit_healed.emit(a, hp_amt)
-				a.current_mana = mini(a.max_mana, a.current_mana + ceili(a.max_mana * pct))
-				a.current_stamina = mini(a.max_stamina, a.current_stamina + ceili(a.max_stamina * pct))
-
-		"mantra_of_the_lotus_pinnacle":
-			# Allies in 3 tiles gain +3% all resist per stack (applied as armor bonus proxy)
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["armor"] = a.mantra_stat_bonuses.get("armor", 0) + stacks * 3
-
-		# ---- AIR MAGIC ----
-		"mantra_of_the_green_saviouress":
-			# Allies in 3 tiles gain +1 to all d20 rolls per stack → +5% accuracy per stack
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["accuracy"] = a.mantra_stat_bonuses.get("accuracy", 0) + stacks * 5
-
-		"mantra_of_the_roaring_one":
-			# Allies in 3 tiles gain +1 Move, +3% crit per stack
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["movement"] = a.mantra_stat_bonuses.get("movement", 0) + stacks
-				a.mantra_stat_bonuses["crit_chance"] = a.mantra_stat_bonuses.get("crit_chance", 0.0) + stacks * 3.0
-
-		# ---- RITUAL ----
-		"mantra_of_interdependent_arising":
-			# Caster + allies in 3 tiles regain 2% Mana per stack
-			var mana_pct = stacks * 2 / 100.0
-			for a in allies_with_self:
-				var mana_amt = ceili(a.max_mana * mana_pct)
-				a.current_mana = mini(a.max_mana, a.current_mana + mana_amt)
-
-		"mantra_of_multiplying":
-			# Caster gains +5% Spellpower per stack (up to +25%)
-			unit.mantra_stat_bonuses["spellpower"] = unit.mantra_stat_bonuses.get("spellpower", 0) + stacks * (spellpower / 20)
-
-		# ---- FIRE MAGIC ----
-		"mantra_of_the_lotus_blaze":
-			# Enemies in LOS: CON save (DC 10 + 2×stacks) or gain Burning
-			var dc = 10 + stacks * 2
-			for e in all_enemies:
-				if combat_grid and combat_grid.has_line_of_sight(unit.grid_position, e.grid_position):
-					var con: int = unit_attribute(e, "constitution")
-					var roll = randi() % 20 + 1 + con - 10
-					if roll < dc:
-						_apply_status_effect(e, "Burning", 2, 0, unit)
-
-		"mantra_of_the_red_lotus_lady":
-			# Enemies in 3 tiles: Focus save (DC 10 + 2×stacks) or get Charmed 2t
-			var dc_r = 10 + stacks * 2
-			for e in enemies_3:
-				var foc: int = unit_attribute(e, "focus")
-				var roll = randi() % 20 + 1 + foc - 10
-				if roll < dc_r:
-					_apply_status_effect(e, "Charmed", 2, 0, unit)
-
-		"mantra_of_the_horse_lord":
-			# Allies in 3 tiles gain +2 Initiative, +1 Move per stack
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["initiative"] = a.mantra_stat_bonuses.get("initiative", 0) + stacks * 2
-				a.mantra_stat_bonuses["movement"] = a.mantra_stat_bonuses.get("movement", 0) + stacks
-
-		# ---- SORCERY ----
-		"mantra_of_the_lionheaded_curse_devourer":
-			# Allies in 3 tiles gain +5% magic resist per stack → armor proxy
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["armor"] = a.mantra_stat_bonuses.get("armor", 0) + stacks * 5
-
-		# ---- WATER MAGIC ----
-		"mantra_of_the_medicine_buddha":
-			# Ally with lowest HP% in 3 tiles heals 5% Spellpower per stack
-			var heal_amt = ceili(spellpower * 0.05 * stacks)
-			var lowest: Node = null
-			var lowest_pct = 1.0
-			for a in allies_with_self:
-				var pct_hp = float(a.current_hp) / float(a.max_hp)
-				if pct_hp < lowest_pct:
-					lowest_pct = pct_hp
-					lowest = a
-			if lowest != null:
-				lowest.heal(heal_amt)
-				unit_healed.emit(lowest, heal_amt)
-
-		"mantra_of_the_unshakeable_one":
-			# Enemies in 3 tiles take Cold damage 3% Spellpower × stacks; allies +3% resist per stack
-			var cold_dmg = ceili(spellpower * 0.03 * stacks)
-			for e in enemies_3:
-				apply_damage(e, cold_dmg, "ice")
-				_apply_status_effect(e, "Slowed", 2, 0, unit)
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["armor"] = a.mantra_stat_bonuses.get("armor", 0) + stacks * 3
-
-		# ---- ENCHANTMENT ----
-		"mantra_of_the_wishfulfilling_jewel":
-			# Allies in 3 tiles get a random +5% buff to one stat each turn
-			var buff_options = ["dodge", "armor", "initiative", "crit_chance", "spellpower"]
-			for a in allies_with_self:
-				var chosen = buff_options[randi() % buff_options.size()]
-				a.mantra_stat_bonuses[chosen] = a.mantra_stat_bonuses.get(chosen, 0) + 5
-
-		"mantra_of_the_binding_word":
-			# Enemies in LOS get a random -5% debuff each turn
-			for e in all_enemies:
-				if combat_grid and combat_grid.has_line_of_sight(unit.grid_position, e.grid_position):
-					_apply_status_effect(e, "Weakened", 2, 0, unit)
-
-		# ---- EARTH MAGIC ----
-		"mantra_of_the_earth_store_bodhisattva":
-			# Allies in 3 tiles +5% Armor per stack; enemies in 3 tiles -5% Attack per stack
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["armor"] = a.mantra_stat_bonuses.get("armor", 0) + stacks * 5
-			for e in enemies_3:
-				_apply_status_effect(e, "Weakened", 2, 0, unit)
-
-		"mantra_of_the_jeweled_mountain":
-			# Enemies -5% Attack per stack; allies +5% Armor per stack
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["armor"] = a.mantra_stat_bonuses.get("armor", 0) + stacks * 5
-			for e in enemies_3:
-				_apply_status_effect(e, "Weakened", 2, 0, unit)
-
-		# ---- SUMMONING ----
-		"mantra_of_the_four_guardian_kings":
-			# 1. Maintain up to 4 spirit guardians around the caster
-			var owned = _get_owned_summons(unit)
-			var guardian_count = 0
-			for s in owned:
-				if "character_data" in s and "tags" in s.character_data and "guardian_spirit" in s.character_data["tags"]:
-					guardian_count += 1
-			if guardian_count < 4:
-				# Find first free tile within 2 of caster
-				var found_tile = Vector2i(-1, -1)
-				for dx in range(-2, 3):
-					for dy in range(-2, 3):
-						if found_tile != Vector2i(-1, -1):
-							break
-						var candidate = unit.grid_position + Vector2i(dx, dy)
-						if candidate == unit.grid_position:
-							continue
-						if combat_grid != null and combat_grid.is_valid_position(candidate) and not combat_grid.is_occupied(candidate):
-							found_tile = candidate
-					if found_tile != Vector2i(-1, -1):
-						break
-				if found_tile != Vector2i(-1, -1):
-					_spawn_summoned_unit(unit, "spirit_guardian", found_tile, 0)
-					# Refresh owned list after spawn
-					owned = _get_owned_summons(unit)
-
-			# 2. Each spirit guardian gives +3 armor to the nearest ally within 3 tiles
-			for s in owned:
-				if not ("character_data" in s and "tags" in s.character_data and "guardian_spirit" in s.character_data["tags"]):
-					continue
-				var nearest_ally: Node = null
-				var nearest_ally_dist = 999
-				for a in allies_with_self:
-					var d = _grid_distance(s.grid_position, a.grid_position)
-					if d <= 3 and d < nearest_ally_dist:
-						nearest_ally_dist = d
-						nearest_ally = a
-				if nearest_ally != null:
-					nearest_ally.mantra_stat_bonuses["armor"] = nearest_ally.mantra_stat_bonuses.get("armor", 0) + 3
-
-		"mantra_of_the_jeweled_pagoda":
-			# 1. Caster gains +5 * stacks flat spellpower bonus
-			unit.mantra_stat_bonuses["spellpower"] = unit.mantra_stat_bonuses.get("spellpower", 0) + stacks * 5
-			# 2. Each owned summon gains stacks*3 to damage, armor, dodge
-			for s in _get_owned_summons(unit):
-				s.mantra_stat_bonuses["damage"] = s.mantra_stat_bonuses.get("damage", 0) + stacks * 3
-				s.mantra_stat_bonuses["armor"] = s.mantra_stat_bonuses.get("armor", 0) + stacks * 3
-				s.mantra_stat_bonuses["dodge"] = s.mantra_stat_bonuses.get("dodge", 0) + stacks * 3
-
-
-## Trigger the Deity Yoga burst for a mantra at stack 5.
-## Called once per mantra activation when active_mantras[perk_id] first reaches 5.
-func _trigger_deity_yoga(unit: Node, perk_id: String, spellpower: int) -> void:
-	var allies = _get_allies_in_range(unit, 3)
-	var allies_with_self: Array = [unit] + allies
-	var enemies_3 = _get_enemies_in_range(unit, 3)
-	var enemies_4 = _get_enemies_in_range(unit, 4)
-	var all_enemies = _get_enemies_in_range(unit, 99)
-	var mantra_name = perk_id.replace("_", " ").capitalize()
-	combat_log.emit("DEITY YOGA — %s!" % mantra_name)
-
-	match perk_id:
-
-		# SPACE
-		"lady_of_the_turquoise_mirror_mantra":
-			# All attacks targeting caster have 60% reflect chance for 3 turns
-			_apply_status_effect(unit, "Reflect", 3, 0, unit)
-			# Share dodge bonus with allies in 3 tiles
-			for a in allies:
-				a.mantra_stat_bonuses["dodge"] = a.mantra_stat_bonuses.get("dodge", 0) + 25
-
-		"diamond_nail_mantra":
-			# Enemies in 4 tiles take Space damage 50% Spellpower/turn — apply big Slow + damage burst
-			var dmg = ceili(spellpower * 0.50)
-			for e in enemies_4:
-				apply_damage(e, dmg, "space")
-				_apply_status_effect(e, "Rooted", 2, 0, unit)
-
-		# WHITE
-		"lotus_refuge_mantra":
-			# All allies heal 20% max HP; all healing maximized for 2 turns
-			for a in allies_with_self:
-				var heal = ceili(a.max_hp * 0.20)
-				a.heal(heal)
-				unit_healed.emit(a, heal)
-				_apply_status_effect(a, "Fortified", 2, 0, unit)
-
-		"golden_wheel_mantra":
-			# Enemies who attack take 30% of dealt damage as White; allies +20% attack for 3 turns
-			for a in allies_with_self:
-				_apply_status_effect(a, "Inspired", 3, 0, unit)
-			for e in all_enemies:
-				_apply_status_effect(e, "Weakened", 3, 0, unit)
-
-		"immovable_light_mantra":
-			# Caster cannot drop below 1 HP; allies within 3 tiles +30% all resist for 3 turns
-			_apply_status_effect(unit, "Invincible", 3, 0, unit)
-			for a in allies:
-				_apply_status_effect(a, "Fortified", 3, 0, unit)
-
-		# BLACK
-		"mantra_of_the_great_black_one":
-			# All enemies in LOS: -20% Attack, -20% Armor, -5 Init, drain 8% Stamina/Mana
-			for e in all_enemies:
-				if combat_grid and combat_grid.has_line_of_sight(unit.grid_position, e.grid_position):
-					_apply_status_effect(e, "Weakened", 3, 0, unit)
-					_apply_status_effect(e, "Slowed", 3, 0, unit)
-					e.current_stamina = maxi(0, e.current_stamina - ceili(e.max_stamina * 0.08))
-					e.current_mana = maxi(0, e.current_mana - ceili(e.max_mana * 0.08))
-
-		"mantra_of_the_blood_drinkers":
-			# Massive drain: 25% Spellpower Black to all LOS enemies; heal allies 50% dealt
-			var dmg = ceili(spellpower * 0.25)
-			for e in all_enemies:
-				if combat_grid and combat_grid.has_line_of_sight(unit.grid_position, e.grid_position):
-					apply_damage(e, dmg, "black")
-					for a in allies_with_self:
-						var h = ceili(dmg * 0.5)
-						a.heal(h)
-						unit_healed.emit(a, h)
-
-		"mantra_of_the_lord_of_death":
-			# Existing burst: black damage + Fear to all enemies in 4 tiles
-			var lod_dy_dmg = ceili(spellpower * 0.20)
-			for e in enemies_4:
-				apply_damage(e, lod_dy_dmg, "black")
-				_apply_status_effect(e, "Feared", 3, 0, unit)
-			# 1. Bonus turns for all owned summons + empower them
-			var owned_summons = _get_owned_summons(unit)
-			for s in owned_summons:
-				s.lord_of_death_empowered = true
-				combat_log.emit("%s acts under the Lord of Death's command!" % s.unit_name)
-				if get_tree() != null:
-					var arena = get_tree().get_first_node_in_group("combat_arena")
-					if arena != null and arena.has_method("_run_bonus_turn"):
-						arena._run_bonus_turn(s)
-			# 2. Register this caster for resurrection-on-kill tracking
-			if not unit in _lord_of_death_casters:
-				_lord_of_death_casters.append(unit)
-
-		# YOGA
-		"mantra_of_the_white_saviouress":
-			# All allies: immunity to mental effects + 50% debuff resist for 3 turns
-			for a in allies_with_self:
-				_apply_status_effect(a, "Resolute", 3, 0, unit)
-
-		"mantra_of_the_lotus_pinnacle":
-			# All enemies in LOS: Focus save vs Pacified; else -50% Attack/Damage
-			for e in all_enemies:
-				if combat_grid and combat_grid.has_line_of_sight(unit.grid_position, e.grid_position):
-					var foc: int = unit_attribute(e, "focus")
-					var roll = randi() % 20 + 1 + foc - 10
-					if roll < 15:
-						_apply_status_effect(e, "Pacified", 2, 0, unit)
-					else:
-						_apply_status_effect(e, "Weakened", 2, 0, unit)
-
-		# AIR
-		"mantra_of_the_green_saviouress":
-			# Caster's rolls gain +10 and can't critically fail; allies +5 accuracy for 3 turns
-			unit.mantra_stat_bonuses["accuracy"] = unit.mantra_stat_bonuses.get("accuracy", 0) + 20
-			for a in allies:
-				a.mantra_stat_bonuses["accuracy"] = a.mantra_stat_bonuses.get("accuracy", 0) + 10
-
-		"mantra_of_the_roaring_one":
-			# Stat burst for all allies (+5 movement, +15% crit)
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["movement"] = a.mantra_stat_bonuses.get("movement", 0) + 5
-				a.mantra_stat_bonuses["crit_chance"] = a.mantra_stat_bonuses.get("crit_chance", 0.0) + 15.0
-			# Spawn 1–3 Rudras near the caster (try adjacent tiles in order)
-			var rudra_count = 1 + randi() % 3
-			var spawned = 0
-			var offsets = [Vector2i(0,-1), Vector2i(0,1), Vector2i(-1,0), Vector2i(1,0),
-						   Vector2i(-1,-1), Vector2i(1,-1), Vector2i(-1,1), Vector2i(1,1)]
-			for offset in offsets:
-				if spawned >= rudra_count:
-					break
-				var candidate = unit.grid_position + offset
-				if combat_grid != null and combat_grid.is_valid_position(candidate) and not combat_grid.is_occupied(candidate):
-					_spawn_summoned_unit(unit, "rudra", candidate, spellpower)
-					spawned += 1
-
-		# RITUAL
-		"mantra_of_interdependent_arising":
-			# All allies: 50% mana refund on next spell + +50% Spellpower for 3 turns
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["spellpower"] = a.mantra_stat_bonuses.get("spellpower", 0) + spellpower / 2
-
-		"mantra_of_multiplying":
-			# +50% Spellpower burst for caster
-			unit.mantra_stat_bonuses["spellpower"] = unit.mantra_stat_bonuses.get("spellpower", 0) + spellpower / 2
-
-		# FIRE
-		"mantra_of_the_lotus_blaze":
-			# All burning enemies explode: 10% max HP × Burning stacks AoE fire damage
-			for e in all_enemies:
-				if e.has_status("Burning"):
-					var burst_stacks = 0
-					for se in e.status_effects:
-						if se.get("status", "") == "Burning":
-							burst_stacks += 1
-					var burst_dmg = ceili(e.max_hp * 0.10 * burst_stacks)
-					apply_damage(e, burst_dmg, "fire")
-					# AoE splash to adjacent enemies
-					for nearby in _get_enemies_in_range(e, 1):
-						apply_damage(nearby, ceili(burst_dmg * 0.5), "fire")
-
-		"mantra_of_the_red_lotus_lady":
-			# All enemies must Focus save vs Charmed; crit fails → Dominated (here: Confused)
-			for e in all_enemies:
-				var foc_r: int = unit_attribute(e, "focus")
-				var roll_r = randi() % 20 + 1 + foc_r - 10
-				if roll_r < 8:
-					_apply_status_effect(e, "Confused", 3, 0, unit)  # Dominated approximation
-				elif roll_r < 15:
-					_apply_status_effect(e, "Charmed", 3, 0, unit)
-
-		"mantra_of_the_horse_lord":
-			# All allies: full Move/Init burst + +20% Atk/Dmg + Burning on melee for 3 turns
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["initiative"] = a.mantra_stat_bonuses.get("initiative", 0) + 10
-				a.mantra_stat_bonuses["movement"] = a.mantra_stat_bonuses.get("movement", 0) + 5
-				a.mantra_stat_bonuses["accuracy"] = a.mantra_stat_bonuses.get("accuracy", 0) + 20
-			for e in all_enemies:
-				_apply_status_effect(e, "Weakened", 3, 0, unit)
-
-		# SORCERY
-		"mantra_of_the_lionheaded_curse_devourer":
-			# Transfer all debuffs from allies to enemies; big Spellpower/resist burst
-			for a in allies_with_self:
-				# Cleanse one debuff per ally
-				for i in range(a.status_effects.size() - 1, -1, -1):
-					var sname = a.status_effects[i].get("status", "")
-					var sdef = get_status_definition(sname)
-					if sdef.get("polarity", "") == "negative":
-						_end_status(a, a.status_effects[i], "cleansed")
-						status_effect_expired.emit(a, sname)
-						break
-				a.mantra_stat_bonuses["armor"] = a.mantra_stat_bonuses.get("armor", 0) + 20
-			for e in all_enemies:
-				_apply_status_effect(e, "Weakened", 3, 0, unit)
-
-		# WATER
-		"mantra_of_the_medicine_buddha":
-			# All allies heal 50% max HP and are cleansed of all debuffs
-			for a in allies_with_self:
-				var heal = ceili(a.max_hp * 0.50)
-				a.heal(heal)
-				unit_healed.emit(a, heal)
-				# Cleanse all debuffs
-				for i in range(a.status_effects.size() - 1, -1, -1):
-					var sname = a.status_effects[i].get("status", "")
-					var sdef = get_status_definition(sname)
-					if sdef.get("polarity", "") == "negative":
-						_end_status(a, a.status_effects[i], "cleansed")
-						status_effect_expired.emit(a, sname)
-
-		"mantra_of_the_unshakeable_one":
-			# All enemies in LOS: Frozen; big cold damage burst; allies +30% resist
-			var cold_burst = ceili(spellpower * 0.30)
-			for e in all_enemies:
-				if combat_grid and combat_grid.has_line_of_sight(unit.grid_position, e.grid_position):
-					apply_damage(e, cold_burst, "ice")
-					_apply_status_effect(e, "Frozen", 2, 0, unit)
-			for a in allies_with_self:
-				_apply_status_effect(a, "Fortified", 3, 0, unit)
-
-		# ENCHANTMENT
-		"mantra_of_the_wishfulfilling_jewel":
-			# All allies +25% to all stats for 3 turns
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["dodge"] = a.mantra_stat_bonuses.get("dodge", 0) + 25
-				a.mantra_stat_bonuses["armor"] = a.mantra_stat_bonuses.get("armor", 0) + 25
-				a.mantra_stat_bonuses["initiative"] = a.mantra_stat_bonuses.get("initiative", 0) + 10
-				a.mantra_stat_bonuses["crit_chance"] = a.mantra_stat_bonuses.get("crit_chance", 0.0) + 10.0
-				a.mantra_stat_bonuses["accuracy"] = a.mantra_stat_bonuses.get("accuracy", 0) + 25
-
-		"mantra_of_the_binding_word":
-			# All enemies in LOS: heavy multi-debuff
-			for e in all_enemies:
-				if combat_grid and combat_grid.has_line_of_sight(unit.grid_position, e.grid_position):
-					_apply_status_effect(e, "Weakened", 3, 0, unit)
-					_apply_status_effect(e, "Slowed", 3, 0, unit)
-					_apply_status_effect(e, "Dazed", 3, 0, unit)
-
-		# EARTH
-		"mantra_of_the_earth_store_bodhisattva":
-			# Heal all allies 20% HP; big armor burst
-			for a in allies_with_self:
-				var heal = ceili(a.max_hp * 0.20)
-				a.heal(heal)
-				unit_healed.emit(a, heal)
-				a.mantra_stat_bonuses["armor"] = a.mantra_stat_bonuses.get("armor", 0) + 25
-
-		"mantra_of_the_jeweled_mountain":
-			# Crushing burst (25% Spellpower) to all enemies in 4 tiles; allies
-			# +30% armor. `earth` was a damage type once; a mountain arriving
-			# is impact, and the Earth SCHOOL is a different question.
-			var dmg = ceili(spellpower * 0.25)
-			for e in enemies_4:
-				apply_damage(e, dmg, "crushing")
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["armor"] = a.mantra_stat_bonuses.get("armor", 0) + 30
-
-		# SUMMONING
-		"mantra_of_the_four_guardian_kings":
-			# Stat burst for all allies (+25 armor, +25 accuracy)
-			for a in allies_with_self:
-				a.mantra_stat_bonuses["armor"] = a.mantra_stat_bonuses.get("armor", 0) + 25
-				a.mantra_stat_bonuses["accuracy"] = a.mantra_stat_bonuses.get("accuracy", 0) + 25
-			# Spawn a Guardian King in each of 4 cardinal directions (search outward up to radius 3)
-			var cardinal_offsets = [Vector2i(0,-1), Vector2i(0,1), Vector2i(-1,0), Vector2i(1,0)]
-			for base_offset in cardinal_offsets:
-				var spawn_tile = Vector2i(-1, -1)
-				# Try exact cardinal tile, then 1 further, then 2 further (along the same axis)
-				for r in range(0, 3):
-					if spawn_tile != Vector2i(-1, -1):
-						break
-					var candidate = unit.grid_position + base_offset * (1 + r)
-					if combat_grid != null and combat_grid.is_valid_position(candidate) and not combat_grid.is_occupied(candidate):
-						spawn_tile = candidate
-				if spawn_tile != Vector2i(-1, -1):
-					_spawn_summoned_unit(unit, "stone_guardian", spawn_tile, 0)
-
-		"mantra_of_the_jeweled_pagoda":
-			# Set the empowered flag — consumed by _spawn_summoned_unit() on next summon cast
-			unit.next_summon_empowered = true
-			combat_log.emit("%s's next summon will be empowered!" % unit.unit_name)

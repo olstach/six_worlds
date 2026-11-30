@@ -8,7 +8,8 @@ class_name AuraSystem
 ##   * `_process_aura_effects()` matched hardcoded effect strings from statuses,
 ##     so an aura could only exist if someone wrote an `if` for it.
 ##   * `_process_summon_aura()` wrote three stats by hand for one summon.
-##   * `_apply_mantra_tick()` had its own radius and its own ally scan.
+##   * the old mantra tick had its own radius and its own ally scan (a mantra
+##     is a status with an aura now, stage 4).
 ##   * The Khatvanga read `passive_aura` off a single equipment slot inside the
 ##     initiative getter, which is why no other item could ever carry an aura.
 ##   * `avatar_of_the_storm` swept the team by hand at the moment of each hit.
@@ -52,7 +53,9 @@ class_name AuraSystem
 ## modifies are added up here too, labelled "zone:<zone id>".
 
 ## Who an aura reaches. `self_included` adds the emitter on top of any of these.
-const AFFECTS: Array[String] = ["allies", "enemies", "all", "self"]
+## `own_summons` (stage 4): only the summons the emitter called (a Jeweled
+## Pagoda's chant feeds its own creatures).
+const AFFECTS: Array[String] = ["allies", "enemies", "all", "self", "own_summons"]
 
 const DATA_PATH := "res://resources/data/auras.json"
 
@@ -295,6 +298,8 @@ static func reaches(aura: Dictionary, source: Node, target: Node, distance: int)
 			return true
 		"self":
 			return false
+		"own_summons":
+			return "summoner_id" in target and int(target.summoner_id) == source.get_instance_id()
 	return false
 
 

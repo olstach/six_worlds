@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 10
+const EXPECTED_CHECKS: int = 11
 
 var failures: int = 0
 var checks_run: int = 0
@@ -44,6 +44,7 @@ func _ready() -> void:
 	_check_upgrades_are_effects()
 	_check_traits_are_effects()
 	_check_mantras_are_statuses()
+	_check_every_mantra_is_a_status()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -446,6 +447,130 @@ func _check_mantras_are_statuses() -> void:
 	CombatManager._interrupt_mantras(u, "test")
 	SpellMeasure._clear_field(grid)
 	_done()
+
+
+## Task 11: every mantra perk names its status, and chanting each to five
+## stacks brings on its Deity Yoga without an error. Then the pieces built for
+## them: a burst is not multiplied by the stacks (Diamond Nail: 50% of the
+## spellpower, once), a resource drain (the Great Black One), the weakest-ally
+## heal (Medicine Buddha), max_owned (no more than 4 spirit guardians) and the
+## two Deity flags.
+func _check_every_mantra_is_a_status() -> void:
+	var mantras: Array[String] = []
+	for perk_id in PerkSystem.get_all_perk_ids():
+		if PerkSystem.get_perk_data(perk_id).get("is_mantra", false):
+			mantras.append(perk_id)
+	if mantras.size() != 26:
+		_fail("found %d mantra perks, wanted 26" % mantras.size())
+	for perk_id in mantras:
+		var status: String = CombatManager.mantra_status_of(perk_id)
+		if status == "" or CombatManager.get_status_definition(status).is_empty() \
+				or CombatManager.get_status_definition(status + "_Deity").is_empty():
+			_fail("mantra %s has no status and Deity form" % perk_id)
+			continue
+		var roles: Dictionary = _mantra_field()
+		var u: CombatUnit = roles["caster"]
+		CombatManager.start_chant(u, perk_id)
+		for i in 5:
+			CombatManager._tick_status_effects_at(u, "turn_start")
+			CombatManager._process_auras(u)
+		if u.is_alive() and not u.has_status(status + "_Deity"):
+			_fail("five turns of %s did not bring on its Deity Yoga" % perk_id)
+		CombatManager._interrupt_mantras(u, "test")
+		SpellMeasure._clear_field(grid)
+
+	# The Diamond Nail's burst: 50% of the spellpower, rounded up, once.
+	var roles: Dictionary = _mantra_field()
+	var u: CombatUnit = roles["caster"]
+	var foe: CombatUnit = roles["enemy"]
+	CombatManager.start_chant(u, "diamond_nail_mantra")
+	for i in 3:
+		CombatManager._tick_status_effects_at(u, "turn_start")
+	var hp: int = foe.current_hp
+	CombatManager._tick_status_effects_at(u, "turn_start")   # the 5th stack
+	CombatManager._tick_status_effects_at(u, "turn_start")   # the Deity trigger
+	var lost: int = hp - foe.current_hp
+	var once: int = ceili(u.get_spellpower() * 0.5)
+	if CombatManager._grid_distance(u.grid_position, foe.grid_position) > 4:
+		_fail("the enemy stands beyond 4 tiles, so the Diamond Nail check proves nothing")
+	elif lost < once or lost >= once * 2:
+		_fail("the Diamond Nail's burst took %d, wanted about %d (not multiplied by stacks)" % [lost, once])
+	CombatManager._interrupt_mantras(u, "test")
+	SpellMeasure._clear_field(grid)
+
+	# The Great Black One drains 3% of an enemy's mana per stack.
+	roles = _mantra_field()
+	u = roles["caster"]
+	foe = roles["enemy"]
+	foe.max_mana = 200
+	foe.current_mana = 200
+	CombatManager.start_chant(u, "mantra_of_the_great_black_one")
+	CombatManager._tick_status_effects_at(u, "turn_start")   # 2 stacks
+	if CombatManager._grid_distance(u.grid_position, foe.grid_position) > 3:
+		_fail("the enemy stands beyond 3 tiles, so the Great Black One check proves nothing")
+	elif foe.current_mana != 200 - 12:
+		_fail("the Great Black One at 2 stacks left %d mana of 200, wanted %d" % [foe.current_mana, 200 - 12])
+	CombatManager._interrupt_mantras(u, "test")
+	SpellMeasure._clear_field(grid)
+
+	# Medicine Buddha heals the weakest ally in reach, not the chanter.
+	roles = _mantra_field()
+	u = roles["caster"]
+	var ally: CombatUnit = roles["ally"]
+	ally.current_hp = int(ally.max_hp / 4)
+	u.current_hp = u.max_hp - 1
+	var ally_hp: int = ally.current_hp
+	CombatManager.start_chant(u, "mantra_of_the_medicine_buddha")
+	CombatManager._tick_status_effects_at(u, "turn_start")
+	if ally.current_hp <= ally_hp:
+		_fail("Medicine Buddha did not heal the weakest ally")
+	CombatManager._interrupt_mantras(u, "test")
+	SpellMeasure._clear_field(grid)
+
+	# The Four Guardian Kings keep at most 4 spirit guardians.
+	roles = _mantra_field()
+	u = roles["caster"]
+	CombatManager.start_chant(u, "mantra_of_the_four_guardian_kings")
+	for i in 3:
+		CombatManager._tick_status_effects_at(u, "turn_start")
+	var guardians: int = CombatManager._get_owned_summons(u).filter(
+		func(s): return str(s.get_meta("summon_template", "")) == "spirit_guardian").size()
+	if guardians != 3:
+		_fail("three turns of the Four Guardian Kings called %d spirit guardians, wanted 3" % guardians)
+	for i in 3:
+		CombatManager._tick_status_effects_at(u, "turn_start")
+	guardians = CombatManager._get_owned_summons(u).filter(
+		func(s): return str(s.get_meta("summon_template", "")) == "spirit_guardian").size()
+	if guardians != 4:
+		_fail("six turns of the Four Guardian Kings left %d spirit guardians, wanted at most 4" % guardians)
+	CombatManager._interrupt_mantras(u, "test")
+	SpellMeasure._clear_field(grid)
+
+	# The Jeweled Pagoda's Deity form empowers the next summon, and is spent.
+	roles = _mantra_field()
+	u = roles["caster"]
+	CombatManager._apply_status_effect(u, "Mantra_Jeweled_Pagoda_Deity", 999, 0, u)
+	var made: Dictionary = CombatManager._spawn_summoned_unit(u, "spirit_guardian", u.grid_position + Vector2i(0, 2), 0)
+	if u.has_status("Mantra_Jeweled_Pagoda_Deity"):
+		_fail("the Jeweled Pagoda's Deity form outlived the summon it empowered")
+	var plain: int = int(CombatManager._summon_templates.get("spirit_guardian", {}).get("base_hp", 0))
+	if not made.get("success", false):
+		_fail("the empowered summon was not made, so the check proves nothing")
+	elif made.has("unit") and plain > 0 and made["unit"].max_hp < plain * 3:
+		_fail("the Jeweled Pagoda's empowered summon has %d HP, wanted at least %d" % [made["unit"].max_hp, plain * 3])
+	CombatManager._interrupt_mantras(u, "test")
+	SpellMeasure._clear_field(grid)
+	_done()
+
+
+## A field for a mantra check: the reference layout, the field's preloaded
+## Poisoned lifted from the chanter.
+func _mantra_field() -> Dictionary:
+	var roles: Dictionary = SpellMeasure._build_field(self, grid,
+		{"caster": "normal", "skill": "", "level": 1, "aim": "enemy", "layout": "standard"},
+		SpellMeasure.STANDARD_LAYOUT)
+	CombatManager._remove_status_by_name(roles["caster"], "Poisoned")
+	return roles
 
 
 func _write_baseline() -> void:

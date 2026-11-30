@@ -199,6 +199,19 @@ static func recipients(selector: String, ctx: EffectContext) -> Array:
 			for unit in CombatManager.all_units:
 				if unit != null and _alive(unit) and _same_team(unit, ctx.caster):
 					out.append(unit)
+		"weakest_ally":
+			var weakest: Node = null
+			var low: float = 2.0
+			for unit in [ctx.caster] + ctx.area_units:
+				if unit == null or not is_instance_valid(unit) or not _alive(unit) \
+						or not _same_team(unit, ctx.caster) or int(unit.max_hp) <= 0:
+					continue
+				var share: float = float(unit.current_hp) / float(unit.max_hp)
+				if share < low:
+					low = share
+					weakest = unit
+			if weakest != null:
+				out.append(weakest)
 		"touched":
 			for unit in ctx.area_units:
 				if unit != null and is_instance_valid(unit) and _alive(unit):
@@ -757,6 +770,14 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 		return raised_out
 	var count: int = clampi(int(magnitude(effect.get("count", 1), ctx, null)), 1,
 		EffectVocab.MAX_SUMMON_COUNT if typeof(effect.get("count", 1)) == TYPE_DICTIONARY else 99)
+	if effect.has("max_owned"):
+		var serving: int = 0
+		for u in CombatManager._get_owned_summons(owner):
+			if str(u.get_meta("summon_template", "")) == what:
+				serving += 1
+		count = mini(count, int(effect["max_owned"]) - serving)
+		if count <= 0:
+			return _placed_entry("summon", what, false, "already %d serving" % serving, 0.0)
 	for i in count:
 		var spawned: Dictionary = CombatManager._spawn_summoned_unit(
 			owner, what, at, ctx.power)
@@ -974,6 +995,10 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 				else float(unit.current_hp) > line
 		"stacks_at_least":
 			return int(ctx.status_entry.get("stacks", 1)) >= int(cond[key])
+		"target_summoned_by_caster":
+			var owned: bool = ctx.caster != null and "summoner_id" in unit \
+				and int(unit.summoner_id) == ctx.caster.get_instance_id()
+			return owned == bool(cond[key])
 		"target_hp_pct_at_most", "target_hp_pct_above":
 			if not "current_hp" in unit or not "max_hp" in unit or int(unit.max_hp) <= 0:
 				return false
@@ -1032,7 +1057,8 @@ static func _save_roll(save: Dictionary, ctx: EffectContext, unit: Node) -> Dict
 			var passes: int = int(unit.aura_save_passes.get(ctx.container_id, 0)) \
 				if "aura_save_passes" in unit else 0
 			var dc: int = int(save["dc"]) - passes * int(save.get("dc_drop_per_pass", 0)) \
-				+ CombatManager.status_save_dc_bonus(ctx.caster)
+				+ CombatManager.status_save_dc_bonus(ctx.caster) \
+				+ int(save.get("dc_per_stack", 0)) * int(ctx.status_entry.get("stacks", 0))
 			var roll: Dictionary = SaveSystem.roll(unit, stat, maxi(1, dc))
 			if roll.success and "aura_save_passes" in unit:
 				unit.aura_save_passes[ctx.container_id] = passes + 1

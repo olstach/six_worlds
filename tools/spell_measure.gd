@@ -431,7 +431,6 @@ static func _clear_field(grid: CombatGrid) -> void:
 	CombatManager.active_zones.clear()
 	CombatManager._timed_obstacles.clear()
 	CombatManager._guarded.clear()
-	CombatManager._lord_of_death_casters.clear()
 	CombatManager._ignoring_resistance = false
 	grid.unit_positions.clear()
 	grid._initialize_grid()

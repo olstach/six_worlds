@@ -310,12 +310,7 @@ static func _gather(unit: Node, damage_type: String) -> Dictionary:
 				"drain":
 					_add(acc, -float(hold.amount), _hold_label(unit, str(hold.source_id)))
 
-	# 3. Mantras, which cover magic only — not poison, which is no more magic
-	#    than a sword is.
-	if DamageType.is_magic(damage_type) and "mantra_stat_bonuses" in unit:
-		var mantra: float = float(unit.mantra_stat_bonuses.get("magic_resist", 0))
-		if mantra != 0.0:
-			_add(acc, mantra, "mantra")
+	# 3. (Mantras: their resistances are holds and auras now, stage 4.)
 
 	# 4. Auras and the ground underfoot. Their `resist.` modifies are
 	#    read-time (AuraSystem.contributions, the one place their reach is

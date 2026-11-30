@@ -2621,7 +2621,8 @@ const FLAG_FOR_WORD: Dictionary = {
 ## Stage 4 Tasks 10-11: the mantras' statuses and auras (Mantra_<Name>,
 ## Mantra_<Name>_Deity, mantra_<name>...), checked by verify_items instead.
 func _added_after_baseline(name: String) -> bool:
-	return name in ADDED_AFTER_BASELINE or name.begins_with("Mantra_") or name.begins_with("mantra_")
+	return name in ADDED_AFTER_BASELINE or name.begins_with("Mantra_") or name.begins_with("mantra_") \
+		or name.begins_with("Jewel_Boon_")
 
 
 const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_Shelled",

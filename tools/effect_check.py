@@ -250,6 +250,7 @@ def _creature_tags():
         with open(path, encoding="utf-8") as fh:
             _collect_tags(json.load(fh), found)
     _collect_tags(_json("resources/data/races.json"), found)
+    _collect_tags(_json("resources/data/summon_templates.json"), found)
     return sorted(found)
 
 
@@ -1175,6 +1176,10 @@ def _condition_error(cond):
             if _is_number(cond[key]) and cond[key] >= 1:
                 return ""
             return "stacks_at_least needs a number, 1 or more"
+        if key == "target_summoned_by_caster":
+            if isinstance(cond[key], bool):
+                return ""
+            return "target_summoned_by_caster needs true or false"
         if key == "target_had_recently":
             if not _status_error(arg):
                 return ""

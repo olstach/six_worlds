@@ -439,6 +439,24 @@ class EffectVocabTests(unittest.TestCase):
         st["triggers"][0]["if"] = [{"stacks_at_least": 0}]
         self.assertNotEqual(check_status(st, "m"), [])
 
+    def test_mantra_vocabulary_stage4(self):
+        from effect_check import check_aura
+        st = {"name": "M", "polarity": "positive", "scope": "combat", "duration": {"kind": "permanent"},
+              "flags": ["commands_the_dead"],
+              "triggers": [{"on": "applied", "radius": 99, "line_of_sight": True, "effects": [
+                  {"op": "status", "action": "apply", "status": "Burning", "duration": 2,
+                   "to": "enemies_in_area", "save": {"stat": "constitution", "dc": 10, "dc_per_stack": 2}},
+                  {"op": "heal", "amount": 5, "to": "weakest_ally"},
+                  {"op": "heal", "amount": 5, "to": "allies_in_area",
+                   "if": [{"target_summoned_by_caster": True}]},
+                  {"op": "summon", "as": "spirit_guardian", "max_owned": 4, "to": "caster"}]}]}
+        self.assertEqual(check_status(st, "m"), [])
+        aura = {"name": "A", "radius": 4, "affects": "own_summons",
+                "while_inside": [{"op": "heal", "amount": 3, "if": [{"target_is": "black"}]}]}
+        self.assertEqual(check_aura(aura, "a"), [])
+        st["triggers"][0]["effects"][2]["if"] = [{"target_summoned_by_caster": "yes"}]
+        self.assertNotEqual(check_status(st, "m"), [])
+
     def test_trait_stage4(self):
         from effect_check import check_trait, check_upgrade
         ok = {"name": "T", "effects": [

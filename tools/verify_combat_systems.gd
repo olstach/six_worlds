@@ -413,12 +413,11 @@ func _check_duel_ends_the_moment_the_boss_yields() -> void:
 	var hero := _make_unit(Vector2i(24, 20), CombatManager.Team.PLAYER)
 	# So the blow lands at exactly the size we ask for, whatever kit rolled.
 	# Enemy resistance is no longer the unit field alone: Resistance._gather
-	# also sums effect holds and mantras, and apply_damage then applies the
+	# also sums effect holds (a mantra's among them), and apply_damage then applies the
 	# sheet's flat magic_resistance_pct (fire counts as magic) and the unit's
 	# damage-taken multipliers. Clear every one of those inputs.
 	king.resistances = {}
 	king.effect_holds = []
-	king.mantra_stat_bonuses = {}
 	var sheet_derived: Dictionary = king.character_data.get("derived", {})
 	sheet_derived["resistances"] = {}
 	sheet_derived["magic_resistance_pct"] = 0.0

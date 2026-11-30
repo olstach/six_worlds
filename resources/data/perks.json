@@ -1243,7 +1243,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, enemies suffer stacking -5% Armor and -5% resistance, and lose 3% of max Stamina and Mana (stacks up to 5 times). Deity Yoga — Abyssal Gaze: All enemies in line of sight suffer -20% Attack, -20% Armor, -5 Initiative, and lose 8% of max Stamina and Mana each turn.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Great_Black_One"
     },
     "mantra_of_the_blood_drinkers": {
       "name": "Mantra of the Blood Drinkers",
@@ -1252,7 +1253,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (line of sight): Enemies suffer stacking Black damage (5% Spellpower/turn, stacks up to 5 times). Damage dealt is reflected as healing to the caster and allies within 2 tiles. Deity Yoga — Wrathful Dance: - All damage dealt to enemies by any source is reflected as healing to allies in line of sight (50% of damage dealt) - Enemies suffer -20% Armor",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Blood_Drinkers"
     },
     "mantra_of_the_lord_of_death": {
       "name": "Mantra of the Lord of Death",
@@ -1261,7 +1263,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (4-tile radius): Each turn, Black summons regain 10% max HP and enemies in the area take stacking Black damage (3% Spellpower/turn, stacks up to 5 times). Deity Yoga — Nowhere to Run: - Summons act immediately at the start of each turn with +30% damage - Any enemy killed in the area has a 40% chance to rise as a temporary Black summon",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Lord_of_Death"
     },
     "friendly_aura": {
       "name": "Friendly Aura",
@@ -1542,7 +1545,8 @@
       "is_mantra": true,
       "also_requires": {
         "white_magic": 3
-      }
+      },
+      "status": "Mantra_White_Saviouress"
     },
     "mantra_of_the_lotus_pinnacle": {
       "name": "Mantra of the Lotus Pinnacle",
@@ -1551,7 +1555,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, raise all resistances of allies by +3% (stacks up to +15%). Deity Yoga — Immovable Spirit: Every turn, all enemies in line of sight make a Focus save. On failure: Pacified. On success: -50% Attack and Damage (non-stackable) until next turn.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Lotus_Pinnacle"
     },
     "lucid_rest": {
       "name": "Lucid Rest",
@@ -2019,7 +2024,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Allies gain a stacking +1 bonus to all d20 rolls (stacks up to +5). Deity Yoga — All-Accomplishing Wisdom: All of the caster's rolls gain +10 and cannot critically fail.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Green_Saviouress"
     },
     "mantra_of_the_roaring_one": {
       "name": "Mantra of the Roaring One",
@@ -2028,7 +2034,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, allies gain stacking +1 Movement and +3% crit chance (stacks up to 5 times). Deity Yoga — Lord of Hosts: Each turn, summon 1-3 Rudras (low HP, high Speed and damage, Air/Sorcery-tagged). They act immediately.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Roaring_One"
     },
     "residual_power": {
       "name": "Residual Power",
@@ -2190,7 +2197,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, the caster and allies regain 2% max Mana (increases by 1%/turn, up to 5%). Deity Yoga — The Rainbow Web: All spell costs reduced by 50% and Spellpower increased by 50% for all allies.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Interdependent_Arising"
     },
     "mantra_of_multiplying": {
       "name": "Mantra of Multiplying",
@@ -2199,7 +2207,8 @@
       "requires_perks": [],
       "description": "Ongoing effect: Each turn, the caster gains a stacking +5% Spellpower bonus (stacks up to 5 times). Deity Yoga — Bottomless Well: All spells are cast as if the caster has level 5 in the relevant skill. If they already do, +50% Spellpower.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Multiplying"
     },
     "observe_carefully": {
       "name": "Observe Carefully",
@@ -3188,7 +3197,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (line of sight): All enemies must pass increasingly difficult Constitution saves (starting DC 10, +2 per turn) or gain 1 stack of Burning. Deity Yoga — Body of the Lotus Sun: At the start of each turn, all burning enemies explode, dealing Fire damage in a 1-tile radius equal to 10% of their max HP per Burning stack.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Lotus_Blaze"
     },
     "mantra_of_the_red_lotus_lady": {
       "name": "Mantra of the Red Lotus Lady",
@@ -3197,7 +3207,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): All enemies must pass increasingly difficult Focus saves (starting DC 10, +2 per turn) or become Charmed for 2 turns. Deity Yoga — The Dance that Magnetizes the World: Enemies who critically fail the Focus save become Dominated instead of Charmed. Any enemy targeting the caster must pass a Focus save or lose their action.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Red_Lotus_Lady"
     },
     "mantra_of_the_horse_lord": {
       "name": "Mantra of the Horse Lord",
@@ -3206,7 +3217,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Caster and allies gain stacking +2 Initiative and +1 Movement per turn (stacks up to 5 times). Deity Yoga — The Neigh that Shakes the Steppe: All allies gain the full Initiative/Movement bonus plus +20% Attack and +20% Damage, and all melee attacks apply 1 stack of Burning.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Horse_Lord"
     },
     "clean_cast": {
       "name": "Clean Cast",
@@ -3405,7 +3417,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, allies gain stacking +5% magic damage resistance and +5% chance to negate incoming debuffs (stacks up to 5 times). Deity Yoga — She Would Drink the Blood of the World: Calculate the average percentage of HP lost across all allies. Deal that percentage of max HP as Sorcery damage to all enemies. Transfer all debuffs from allies to enemies, distributed randomly.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Lionheaded_Curse_Devourer"
     },
     "put_your_weight_into_it": {
       "name": "Put Your Weight Into It",
@@ -4425,7 +4438,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, the ally with the lowest HP% in radius regains increasing HP (5% Spellpower per stack, stacks up to 5). All allies gain +5% resistance to poison and disease per stack. Deity Yoga — The Healing That Asks Nothing: All allies are healed for 50% of max HP and cleansed of all negative status effects. For 2 turns, all healing effects on allies are tripled.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Medicine_Buddha"
     },
     "mantra_of_the_unshakeable_one": {
       "name": "Mantra of the Unshakeable One",
@@ -4434,7 +4448,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, enemies suffer stacking cold damage (3% Spellpower, stacks up to 5) and -1 Movement per stack. Allies gain +3% resistance to all damage per stack. Deity Yoga — Mirror of Still Water: All incoming damage to the caster and allies within 3 tiles is reflected back at 50%. All enemies in line of sight are Frozen for 1 turn (no save).",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Unshakeable_One"
     },
     "lingering_touch": {
       "name": "Lingering Touch",
@@ -4591,7 +4606,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, allies gain a random minor buff (+5% to one of: Attack, Armor, Dodge, Spellpower, Initiative). Buffs are stacking and persist until the mantra ends. Deity Yoga — The Gem That Grants All Prayers: All allies gain +25% to all stats. Buffs on allies cannot be dispelled or overwritten for the duration.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Wishfulfilling_Jewel"
     },
     "mantra_of_the_binding_word": {
       "name": "Mantra of the Binding Word",
@@ -4600,7 +4616,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (line of sight): Each turn, enemies suffer a random minor debuff (-5% to a random stat). Debuffs are stacking and persist until the mantra ends. Deity Yoga — Nothing Escapes the Word: All enemies suffer -25% to all stats. Debuffs on enemies cannot be cleansed. All enemy buffs are suppressed for the duration.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Binding_Word"
     },
     "light_on_your_feet": {
       "name": "Light on Your Feet",
@@ -5863,7 +5880,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, allies gain stacking +3% Armor and +3% physical damage resistance (stacks up to 5 times). The ground beneath allies becomes blessed, granting 2% max HP regeneration per turn. Deity Yoga — He Who Bears the Weight of All Worlds: All allies gain +40% Armor and immunity to all forced movement and knockdown. Enemies in contact with the ground take Earth damage (20% Spellpower) per turn. Allies cannot be reduced below 1 HP for the duration.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Earth_Store_Bodhisattva"
     },
     "undead_hunter": {
       "name": "Undead Hunter",
@@ -5881,7 +5899,8 @@
       "requires_perks": [],
       "description": "Ongoing effect: Each turn, crystal formations grow on 1 random tile within 3 tiles of the caster (blocks movement, has moderate HP). Allies adjacent to crystals gain +5% to all stats per adjacent crystal. Deity Yoga — The Mountain That Does Not Bend: Create a crystalline barrier encompassing all allies within 4 tiles. The barrier absorbs all incoming damage from outside (total HP = 200% of caster's Spellpower). While the barrier holds, allies inside gain +20% to all stats.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Jeweled_Mountain"
     },
     "resilient_summons": {
       "name": "Resilient Summons",
@@ -6030,7 +6049,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, summon a minor spirit guardian (1 HP, high Dodge, non-attacking). Each guardian provides +3% Armor to the nearest ally. Up to 4 spirit guardians can exist simultaneously. Deity Yoga — The Four Walls of Heaven: Summon 4 powerful Guardian Kings at the cardinal points around the caster. Each has high HP, high Armor, moderate damage, and provides +10% Armor and +10% resistance to one element (one per King) for all allies within 3 tiles. They last until destroyed.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Four_Guardian_Kings"
     },
     "mantra_of_the_jeweled_pagoda": {
       "name": "Mantra of the Jeweled Pagoda",
@@ -6039,7 +6059,8 @@
       "requires_perks": [],
       "description": "Ongoing effect: Each turn, the caster's Spellpower for summoning increases by +5% (stacks up to 5 times). All active summons gain +3% to all stats per stack. Deity Yoga — The Tower That Contains All Realms: Your next summoning spell calls the most powerful version of that creature. The summon has triple HP, double damage, and radiates an aura (2-tile radius) that grants allies +10% to all stats and inflicts enemies with -10% to all stats.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Jeweled_Pagoda"
     },
     "efficient_packing": {
       "name": "Efficient Packing",
