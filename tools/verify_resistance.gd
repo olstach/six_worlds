@@ -451,12 +451,11 @@ func _check_bombs_auras_and_brands_name_their_source() -> void:
 	thrower.character_data["skills"] = {"alchemy": 5}  # 3+ means no scatter
 	var victim := _make_unit(Vector2i(17, 16), 1)
 
-	# 1. A bomb, in the long status form and the bare-name form (the flashbang
-	#    and acid flask list bare names, and `.get()` on a String was a script
-	#    error that stopped the bomb half-way).
-	var bomb: Dictionary = {"effect": {"damage": 0, "aoe_radius": 1,
-		"statuses": [{"name": "Burning", "duration": 3, "chance": 100}, "Blinded"],
-		"status_duration": 2}}
+	# 1. A bomb (stage 4: `targeting` + `effects`, its blast an `area`).
+	var bomb: Dictionary = {"type": "bomb", "targeting": "enemy", "range": 4,
+		"area": {"shape": "circle", "size": 1, "origin": "target"},
+		"effects": [{"op": "status", "action": "apply", "status": "Burning", "duration": 3},
+			{"op": "status", "action": "apply", "status": "Blinded", "duration": 2}]}
 	CombatManager._use_bomb(thrower, bomb, victim.grid_position)
 	if _source_of(victim, "Burning") != thrower:
 		_fail("a bomb's Burning does not name the thrower as its source")

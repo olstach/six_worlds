@@ -146,11 +146,14 @@ func _check_status_chance_reaches_every_roll_site() -> void:
 		return
 	var src := f.get_as_text()
 	f.close()
-	# One definition plus oils, spell `status` effects, bombs and weapon procs.
+	# Spell `status` effects and bombs roll their chance in the shared effect
+	# resolver (stage 3a, stage 4), so it is counted too.
+	src += FileAccess.get_file_as_string("res://scripts/effects/effect_resolver.gd")
+	# One definition plus oils, the resolver (spells and bombs) and weapon procs.
 	var sites: int = src.count("effective_status_chance(") - 1
-	if sites < 4:
+	if sites < 3:
 		_fail("effective_status_chance is called from %d place(s), expected at least "
-			% sites + "4 (oils, spell status effects, bombs, weapon procs)")
+			% sites + "3 (oils, the resolver for spells and bombs, weapon procs)")
 	if not src.contains("wielder_data, float(passive[key])"):
 		_fail("weapon status procs do not go through effective_status_chance")
 	_done()

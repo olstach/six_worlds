@@ -698,7 +698,7 @@ func _on_tile_hovered(grid_pos: Vector2i) -> void:
 			else:
 				combat_grid.clear_aoe_preview()
 		elif sel_type == "bomb":
-			var radius = selected_item.get("effect", {}).get("aoe_radius", 1)
+			var radius: int = ItemInfo.radius_of(selected_item)
 			combat_grid.show_aoe_preview(grid_pos, radius)
 		else:
 			combat_grid.clear_aoe_preview()
@@ -1175,27 +1175,7 @@ func _build_item_tooltip(item: Dictionary) -> String:
 
 	var item_type = item.get("type", "")
 	if item_type == "potion":
-		var effect = item.get("effect", {})
-		var effect_type = effect.get("type", "")
-		match effect_type:
-			"heal":
-				lines.append("Restores %d HP" % effect.get("value", 0))
-			"restore_mana":
-				lines.append("Restores %d Mana" % effect.get("value", 0))
-			"buff":
-				var status = effect.get("status", "")
-				var resistance = effect.get("resistance", "")
-				if resistance != "":
-					lines.append("+%d %s resistance for %d turns" % [
-						effect.get("value", 0), resistance.capitalize(), effect.get("duration", 3)
-					])
-				else:
-					lines.append("+%d %s for %d turns" % [
-						effect.get("value", 0), effect.get("stat", "").capitalize(),
-						effect.get("duration", 3)
-					])
-			"cleanse":
-				lines.append("Removes: %s" % ", ".join(effect.get("statuses_removed", [])))
+		lines.append_array(TooltipText.item_effect_lines(ItemInfo.effects_of(item)))
 		lines.append("")
 		lines.append("Target: Self")
 	elif item_type == "scroll":
@@ -1222,20 +1202,9 @@ func _build_item_tooltip(item: Dictionary) -> String:
 		lines.append("Target: Self (lasts until next matching spell)")
 
 	elif item_type == "bomb":
-		var effect = item.get("effect", {})
-		var damage = effect.get("damage", 0)
-		var dmg_type = effect.get("damage_type", "")
-		var radius = effect.get("aoe_radius", 1)
-		var bomb_range = effect.get("range", 4)
-		if damage > 0:
-			lines.append("%d %s damage" % [damage, dmg_type.capitalize()])
-		lines.append("AoE radius: %d, Range: %d" % [radius, bomb_range])
-		var statuses = effect.get("statuses", [])
-		for s in statuses:
-			var chance = s.get("chance", 100)
-			var chance_text = "" if chance >= 100 else " (%d%% chance)" % chance
-			lines.append("Applies %s for %d turns%s" % [s.get("name", ""), s.get("duration", 0), chance_text])
-		if effect.get("hits_all", false):
+		lines.append_array(TooltipText.item_effect_lines(ItemInfo.effects_of(item)))
+		lines.append("AoE radius: %d, Range: %d" % [ItemInfo.radius_of(item), ItemInfo.range_of(item)])
+		if ItemInfo.targeting_of(item) == "ground":
 			lines.append("(Hits allies too!)")
 		lines.append("")
 		lines.append("Target: Thrown at tile")
@@ -1321,8 +1290,7 @@ func _on_item_selected(item: Dictionary) -> void:
 
 		"bomb":
 			# Enter targeting mode for thrown bomb
-			var effect = item.get("effect", {})
-			var bomb_range = effect.get("range", 4)
+			var bomb_range: int = ItemInfo.range_of(item)
 			var range_area = combat_grid.get_spell_range_tiles(unit.grid_position, 1, bomb_range)
 
 			current_action_mode = ActionMode.USE_ITEM
@@ -1330,7 +1298,7 @@ func _on_item_selected(item: Dictionary) -> void:
 			combat_grid.highlight_spell_range_and_area(range_area, range_area)
 
 			_log_message("Select target tile for %s (Range: %d, Radius: %d)..." % [
-				item.get("name", "?"), bomb_range, effect.get("aoe_radius", 1)
+				item.get("name", "?"), bomb_range, ItemInfo.radius_of(item)
 			])
 
 
@@ -4017,8 +3985,10 @@ func _ai_try_use_potion(unit: CombatUnit, effect_type: String) -> bool:
 		if item.is_empty() or item.get("type", "") != "potion":
 			continue
 
-		var effect = item.get("effect", {})
-		if effect.get("type", "") == effect_type:
+		# `effect_type` is what the AI wants: "heal" or "restore_mana".
+		var does: bool = ItemInfo.heal_of(item) > 0 if effect_type == "heal" \
+			else ItemInfo.restores(item, effect_type.trim_prefix("restore_")) > 0
+		if does:
 			var result = CombatManager.ai_use_combat_item(unit, item_id, unit.grid_position)
 			if result.get("success", false):
 				return true  # _on_item_used_in_combat logs it
@@ -4046,10 +4016,9 @@ func _ai_try_use_bomb(unit: CombatUnit, player_units: Array[Node], knobs: Dictio
 		if item.is_empty() or item.get("type", "") != "bomb":
 			continue
 
-		var effect = item.get("effect", {})
-		var bomb_range = effect.get("range", 4)
-		var aoe_radius = effect.get("aoe_radius", 1)
-		var hits_all: bool = effect.get("hits_all", false)
+		var bomb_range: int = ItemInfo.range_of(item)
+		var aoe_radius: int = ItemInfo.radius_of(item)
+		var hits_all: bool = ItemInfo.targeting_of(item) == "ground"
 
 		# Find best bomb target: the most opponents caught, then the preference
 		var best_pos = Vector2i(-1, -1)
@@ -4123,7 +4092,7 @@ func _ai_try_heal_ally(unit: CombatUnit, knobs: Dictionary) -> bool:
 		if inv_entry.get("quantity", 0) <= 0:
 			continue
 		var item = ItemSystem.get_item(inv_entry.get("item_id", ""))
-		if item.get("type", "") == "potion" and item.get("effect", {}).get("type", "") == "heal":
+		if item.get("type", "") == "potion" and ItemInfo.heal_of(item) > 0:
 			potion_id = inv_entry.get("item_id", "")
 			break
 	if potion_id == "":

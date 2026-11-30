@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 2
+const EXPECTED_CHECKS: int = 3
 
 var failures: int = 0
 var checks_run: int = 0
@@ -36,6 +36,7 @@ func _ready() -> void:
 		return
 
 	_check_an_anonymous_status_counts_attacks()
+	_check_consumables_are_effects()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -84,6 +85,41 @@ func _check_an_anonymous_status_counts_attacks() -> void:
 		ItemMeasure._strike(u, roles["enemy"])
 	if u.has_status("item:verify_attacks"):
 		_fail("an `attacks` status of 2 outlived two landed blows")
+	SpellMeasure._clear_field(grid)
+	_done()
+
+
+## Task 3: a consumable is `targeting` + `effects`, read through ItemInfo;
+## Panacea, Stamina Tonic and the two elixirs do what they say (in combat
+## Panacea and Stamina Tonic failed as "Unknown potion effect", and the
+## elixirs' bonuses were never applied).
+func _check_consumables_are_effects() -> void:
+	if ItemInfo.heal_of(ItemSystem.get_item("health_potion")) != 30:
+		_fail("ItemInfo.heal_of(health_potion) is %d, wanted 30"
+			% ItemInfo.heal_of(ItemSystem.get_item("health_potion")))
+	if ItemSystem.get_item("health_potion").has("effect"):
+		_fail("health_potion still carries the old `effect` block")
+	var roles: Dictionary = SpellMeasure._build_field(self, grid,
+		{"caster": "normal", "skill": "", "level": 1, "aim": "enemy", "layout": "standard"},
+		SpellMeasure.STANDARD_LAYOUT)
+	var u: CombatUnit = roles["caster"]
+	for id in ["panacea", "stamina_tonic", "elixir_of_vitality", "elixir_of_power"]:
+		u.actions_remaining = 2
+		CombatManager.turn_order = [u]
+		CombatManager.current_unit_index = 0
+		u.current_hp = 100
+		u.current_stamina = 0
+		ItemSystem.add_to_inventory(id, 1, true)
+		var r: Dictionary = CombatManager.use_combat_item(u, id, u.grid_position)
+		if not r.get("success", false):
+			_fail("%s failed in combat: %s" % [id, r.get("reason", "")])
+		if id == "panacea" and u.has_status("Poisoned"):
+			_fail("Panacea left its drinker Poisoned")
+		if id == "stamina_tonic" and u.current_stamina <= 0:
+			_fail("Stamina Tonic restored no stamina")
+	if not u.has_status("item:elixir_of_vitality") or not u.has_status("item:elixir_of_power"):
+		_fail("the elixirs' lasting bonuses did not land (%s)"
+			% [u.status_effects.map(func(e): return e.status)])
 	SpellMeasure._clear_field(grid)
 	_done()
 

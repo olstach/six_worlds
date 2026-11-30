@@ -8199,8 +8199,7 @@ func use_combat_item(user: Node, item_id: String, target_pos: Vector2i) -> Dicti
 			if targets.is_empty() and not str(spell.get("targeting", "single")) in ["ground", "aoe"]:
 				return {"success": false, "reason": "No valid targets"}
 	elif item_type == "bomb":
-		var effect = item.get("effect", {})
-		var bomb_range = effect.get("range", 4)
+		var bomb_range: int = ItemInfo.range_of(item)
 		var distance = spell_distance(user.grid_position, target_pos)
 		if distance > bomb_range:
 			return {"success": false, "reason": "Target out of range"}
@@ -8270,67 +8269,35 @@ func use_combat_item(user: Node, item_id: String, target_pos: Vector2i) -> Dicti
 ## the strength); `recipient` is who it lands on — the user unless given
 ## (AI units can hand a potion to an adjacent ally, see ai_use_combat_item).
 func _apply_potion_effect(user: Node, item: Dictionary, recipient: Node = null) -> Dictionary:
-	var effect = item.get("effect", {})
-	var effect_type = effect.get("type", "")
-	var result = {"success": true, "effects_applied": []}
+	if recipient == null:
+		recipient = user
+	var item_id: String = str(item.get("id", ""))
+	var effects: Array = ItemInfo.effects_of(item)
+	if effects.is_empty():
+		return {"success": false, "effects_applied": [], "reason": "%s does nothing" % item.get("name", item_id)}
+	# Alchemy (the user's, who administers it) strengthens what it heals,
+	# restores and deals.
+	var mult: float = 1.0 + _get_alchemy_bonus(user) / 100.0
+	var entries: Array[Dictionary] = resolve_item_effects(user, recipient, item_id, item,
+		ItemInfo.scaled(effects, mult))
+	return {"success": true, "effects_applied": _resolver_log_entries(entries)}
 
-	# Alchemy skill bonus: increases potion effectiveness
-	var alchemy_bonus = _get_alchemy_bonus(user)
-	# From here on `user` means the one drinking it
-	if recipient != null:
-		user = recipient
 
-	match effect_type:
-		"heal":
-			var base_value = effect.get("value", 0)
-			var heal_amount = int(base_value * (1.0 + alchemy_bonus / 100.0))
-			user.heal(heal_amount)
-			unit_healed.emit(user, heal_amount)
-			result.effects_applied.append({"type": "heal", "amount": heal_amount})
-
-		"restore_mana":
-			var base_value = effect.get("value", 0)
-			var mana_amount = int(base_value * (1.0 + alchemy_bonus / 100.0))
-			user.current_mana = mini(user.max_mana, user.current_mana + mana_amount)
-			result.effects_applied.append({"type": "restore_mana", "amount": mana_amount})
-
-		"buff":
-			var value = effect.get("value", 0)
-			var duration = effect.get("duration", 3)
-			# Check if it's a resistance buff
-			var resistance_type = effect.get("resistance", "")
-			if resistance_type != "":
-				# Apply as a status effect with resistance boost
-				var status_name = effect.get("status", "Buffed")
-				_apply_status_effect(user, status_name, duration, value)
-				result.effects_applied.append({
-					"type": "buff", "status": status_name,
-					"resistance": resistance_type, "value": value, "duration": duration
-				})
-			else:
-				var stat = effect.get("stat", "")
-				_apply_stat_modifier(user, stat, value, duration)
-				result.effects_applied.append({
-					"type": "buff", "stat": stat, "value": value, "duration": duration
-				})
-
-		"cleanse":
-			var statuses_to_remove = effect.get("statuses_removed", [])
-			var removed_count = 0
-			for i in range(user.status_effects.size() - 1, -1, -1):
-				var se = user.status_effects[i]
-				if se.get("status", "") in statuses_to_remove:
-					var removed_name = se.get("status", "")
-					_end_status(user, se, "cleansed")
-					status_effect_expired.emit(user, removed_name)
-					removed_count += 1
-			result.effects_applied.append({"type": "cleanse", "removed": removed_count})
-
-		_:
-			result.success = false
-			result["reason"] = "Unknown potion effect: " + effect_type
-
-	return result
+## Resolve an item's `effects` (already scaled) on `recipient`, `user` acting:
+## the container is "item", its id the item's. The item's inline status is
+## registered first, so an effect that applies "item:<id>" finds it.
+func resolve_item_effects(user: Node, recipient: Node, item_id: String, item: Dictionary,
+		effects: Array) -> Array[Dictionary]:
+	ItemInfo.ensure_status(item_id, item)
+	var ctx := EffectContext.new()
+	ctx.caster = user
+	ctx.target = recipient
+	ctx.container_kind = "item"
+	ctx.container_id = item_id
+	ctx.area_units = [recipient]
+	if recipient != null and "grid_position" in recipient:
+		ctx.target_pos = recipient.grid_position
+	return EffectResolver.resolve(effects, ctx)
 
 
 ## Use a scroll: cast the referenced spell without mana cost or skill requirement
@@ -8383,7 +8350,7 @@ func get_bomb_range(item_id: String) -> int:
 	var item = ItemSystem.get_item(item_id)
 	if item.is_empty() or item.get("type", "") != "bomb":
 		return 0
-	return item.get("effect", {}).get("range", 4)
+	return ItemInfo.range_of(item)
 
 
 ## Get the AoE radius for a bomb item
@@ -8391,7 +8358,7 @@ func get_bomb_aoe_radius(item_id: String) -> int:
 	var item = ItemSystem.get_item(item_id)
 	if item.is_empty() or item.get("type", "") != "bomb":
 		return 0
-	return item.get("effect", {}).get("aoe_radius", 1)
+	return ItemInfo.radius_of(item)
 
 
 ## Get Alchemy skill consumable_power bonus percentage
@@ -8437,16 +8404,13 @@ func _apply_charm(user: Node, item: Dictionary) -> Dictionary:
 
 ## Use a bomb: deal AoE damage at target position, optionally apply status effects
 func _use_bomb(user: Node, item: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var effect = item.get("effect", {})
-	var base_damage = effect.get("damage", 0)
-	var damage_type = effect.get("damage_type", "fire")
-	var aoe_radius = effect.get("aoe_radius", 1)
-	var statuses = effect.get("statuses", [])
-	var hits_all = effect.get("hits_all", false)  # true = hits allies too (smoke bomb)
+	var aoe_radius: int = ItemInfo.radius_of(item)
+	var hits_all: bool = ItemInfo.targeting_of(item) == "ground"  # true = hits allies too (smoke bomb)
+	var damage_type: String = ItemInfo.damage_type_of(item)
 
 	# Alchemy bonus increases bomb damage
 	var alchemy_bonus = _get_alchemy_bonus(user)
-	var total_damage = int(base_damage * (1.0 + alchemy_bonus / 100.0))
+	var effects: Array = ItemInfo.scaled(ItemInfo.effects_of(item), 1.0 + alchemy_bonus / 100.0)
 
 	# Bomb scatter: low Alchemy skill means the throw can land off-target by 1 tile.
 	# Alchemy 0 → 50% scatter chance; Alchemy 3+ → no scatter.
@@ -8475,44 +8439,18 @@ func _use_bomb(user: Node, item: Dictionary, target_pos: Vector2i) -> Dictionary
 			elif unit.team != user.team:
 				hit_units.append(unit)
 
+	# What the blast does to each unit it catches: the bomb's effects, the
+	# thrower acting (so their Ritual raises its chances and their skills
+	# scale the burns and venoms it leaves).
 	var results: Array[Dictionary] = []
 	for target in hit_units:
-		var unit_result: Dictionary = {"target": target, "effects_applied": []}
-
-		# Apply damage (respects resistance)
-		if total_damage > 0:
-			apply_damage(target, total_damage, damage_type)
-			unit_result.effects_applied.append({
-				"type": "damage", "amount": total_damage, "element": damage_type
-			})
-
-		# Apply status effects
-		for raw_entry in statuses:
-			# A bomb may list a status as a bare name ("Blinded") with one
-			# shared `status_duration`, or as {name, duration, chance}. The
-			# flashbang and acid flask use the bare form, and `.get()` on a
-			# String is a script error, so turn it into the long form first.
-			var status_entry: Dictionary = raw_entry if raw_entry is Dictionary \
-				else {"name": str(raw_entry), "duration": int(effect.get("status_duration", 2))}
-			# The thrower's Ritual makes it land more often.
-			var chance: float = effective_status_chance(
-				user.character_data if "character_data" in user else {},
-				float(status_entry.get("chance", 100)))
-			if randf() * 100.0 <= chance:
-				var status_name = status_entry.get("name", "")
-				var duration = status_entry.get("duration", 2)
-				# The thrower is the source, so their Fire Magic / Alchemy
-				# (burning_damage_pct, poison_damage_pct) scales the burn or
-				# venom a bomb leaves, the same as one from a spell or blade.
-				_apply_status_effect(target, status_name, duration, 0, user)
-				unit_result.effects_applied.append({
-					"type": "status", "status": status_name, "duration": duration
-				})
-
-		results.append(unit_result)
+		var entries: Array[Dictionary] = resolve_item_effects(user, target, str(item.get("id", "")),
+			item, effects)
+		results.append({"target": target, "effects_applied": _resolver_log_entries(entries)})
 
 	# Create ground effects from bomb damage type at actual landing position
-	_create_ground_effects_from_damage(actual_target_pos, aoe_radius, damage_type, 2)
+	if damage_type != "":
+		_create_ground_effects_from_damage(actual_target_pos, aoe_radius, damage_type, 2)
 
 	return {
 		"success": true,
@@ -8705,8 +8643,7 @@ func ai_use_combat_item(user: Node, item_id: String, target_pos: Vector2i) -> Di
 
 	# Validate targeting for bombs
 	if item_type == "bomb":
-		var effect = item.get("effect", {})
-		var bomb_range = effect.get("range", 4)
+		var bomb_range: int = ItemInfo.range_of(item)
 		var distance = spell_distance(user.grid_position, target_pos)
 		if distance > bomb_range:
 			return {"success": false, "reason": "Target out of range"}

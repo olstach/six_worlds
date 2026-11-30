@@ -1260,7 +1260,7 @@ for _iid, _it in _items_file["items"].items():
         err("item->type", f"item '{_iid}' has type {_it.get('type')!r}, which is not "
             "in items.json item_types")
     for _key, _nm in _item_status_names(_it):
-        if _nm not in statuses:
+        if _nm not in statuses and not _nm.startswith("item:"):   # an item's own inline status
             err("item->status", f"item '{_iid}': {_key} names status {_nm!r}, "
                 "which is not in statuses.json (names are case-sensitive)")
 

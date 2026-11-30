@@ -1,4 +1,223 @@
 {
   "_about": "Stage 4's deliberate changes to the item baseline (item_baseline.json is never re-recorded). Each group says why its entries changed; each entry is {\"<item>|<caster>\": {\"<dotted path>\": value}}, null deleting the path. verify_items applies them before it compares.",
-  "groups": {}
+  "groups": {
+    "consumables_are_effects": {
+      "why": "Task 3: consumables are targeting + effects. Panacea and Stamina Tonic failed in combat ('Unknown potion effect') and work now; the elixirs' lasting bonuses (+20 max HP, +15 spellpower, 5 turns) were never applied and are now an inline status; the plague flask's unread 'contagious' is the spreading Plague; a status chance below 100 (Bone Dust 80%) rolls through measure mode now (it was a bare randf); Fire Resistance Potion's status no longer carries a value its fixed 25 resistance never read.",
+      "entries": {
+        "bone_dust|normal": {
+          "units.enemy_5.stats.get_accuracy": -40.0,
+          "units.enemy_5.statuses": [
+            [
+              "Blinded",
+              1.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "elixir_of_power|normal": {
+          "units.caster.stats.get_spellpower": 27.0
+        },
+        "elixir_of_power|strong": {
+          "units.caster.stats.get_spellpower": 1480.0
+        },
+        "elixir_of_vitality|normal": {
+          "units.caster.hp_delta": 120.0
+        },
+        "elixir_of_vitality|strong": {
+          "units.caster.hp_delta": 140.0
+        },
+        "fire_resistance_potion|normal": {
+          "units.caster.statuses": [
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Fire_Resistance",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "fire_resistance_potion|strong": {
+          "units.caster.statuses": [
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Fire_Resistance",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "panacea|normal": {
+          "success": true,
+          "units.caster.hp_delta": 100000.0,
+          "units.caster.mana_delta": 9999.0,
+          "units.caster.statuses": []
+        },
+        "panacea|strong": {
+          "success": true,
+          "units.caster.hp_delta": 100000.0,
+          "units.caster.mana_delta": 9999.0,
+          "units.caster.statuses": []
+        },
+        "plague_flask|normal": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Plague",
+              2.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_2.statuses": [
+            [
+              "Plague",
+              2.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_4.statuses": [
+            [
+              "Plague",
+              2.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_5.statuses": [
+            [
+              "Plague",
+              2.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "plague_flask|strong": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Plague",
+              2.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_2.statuses": [
+            [
+              "Plague",
+              2.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_4.statuses": [
+            [
+              "Plague",
+              2.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_5.statuses": [
+            [
+              "Plague",
+              2.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "stamina_tonic|normal": {
+          "success": true
+        },
+        "stamina_tonic|strong": {
+          "success": true
+        }
+      }
+    }
+  }
 }

@@ -1810,12 +1810,14 @@
       "weight": 1,
       "value": 25,
       "description": "A red tincture that restores vitality.",
-      "effect": {
-        "type": "heal",
-        "value": 30,
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 30
+        }
+      ]
     },
     "greater_health_potion": {
       "name": "Greater Health Potion",
@@ -1824,12 +1826,14 @@
       "weight": 1,
       "value": 60,
       "description": "A concentrated healing draught.",
-      "effect": {
-        "type": "heal",
-        "value": 60,
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 60
+        }
+      ]
     },
     "mana_potion": {
       "name": "Mana Potion",
@@ -1838,12 +1842,16 @@
       "weight": 1,
       "value": 30,
       "description": "A shimmering blue elixir that restores magical energy.",
-      "effect": {
-        "type": "restore_mana",
-        "value": 25,
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "modify",
+          "value": "resource.mana",
+          "mode": "restore",
+          "amount": 25
+        }
+      ]
     },
     "greater_mana_potion": {
       "name": "Greater Mana Potion",
@@ -1852,12 +1860,16 @@
       "weight": 1,
       "value": 70,
       "description": "A potent distillation of magical essence.",
-      "effect": {
-        "type": "restore_mana",
-        "value": 50,
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "modify",
+          "value": "resource.mana",
+          "mode": "restore",
+          "amount": 50
+        }
+      ]
     },
     "fire_resistance_potion": {
       "name": "Fire Resistance Potion",
@@ -1866,15 +1878,16 @@
       "weight": 1,
       "value": 45,
       "description": "Grants temporary resistance to flames.",
-      "effect": {
-        "type": "buff",
-        "status": "Fire_Resistance",
-        "resistance": "fire",
-        "value": 25,
-        "duration": 3,
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Fire_Resistance",
+          "duration": 3
+        }
+      ]
     },
     "antidote": {
       "name": "Antidote",
@@ -1883,15 +1896,20 @@
       "weight": 1,
       "value": 20,
       "description": "Purges poison and stops bleeding.",
-      "effect": {
-        "type": "cleanse",
-        "statuses_removed": [
-          "Poisoned",
-          "Bleeding"
-        ],
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "status",
+          "action": "remove",
+          "select": {
+            "names": [
+              "Poisoned",
+              "Bleeding"
+            ]
+          }
+        }
+      ]
     },
     "scroll_firebolt": {
       "name": "Scroll of Firebolt",
@@ -2573,14 +2591,21 @@
       "weight": 1,
       "value": 35,
       "description": "An alchemical incendiary that explodes on impact.",
-      "effect": {
-        "damage": 20,
-        "damage_type": "fire",
-        "aoe_radius": 1,
-        "range": 4,
-        "statuses": []
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 4,
+      "area": {
+        "shape": "circle",
+        "size": 1,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 20,
+          "type": "fire"
+        }
+      ]
     },
     "frost_bomb": {
       "name": "Frost Bomb",
@@ -2589,20 +2614,27 @@
       "weight": 1,
       "value": 35,
       "description": "A flash-freezing alchemical flask.",
-      "effect": {
-        "damage": 15,
-        "damage_type": "ice",
-        "aoe_radius": 1,
-        "range": 4,
-        "statuses": [
-          {
-            "name": "Slowed",
-            "duration": 2,
-            "chance": 100
-          }
-        ]
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 4,
+      "area": {
+        "shape": "circle",
+        "size": 1,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 15,
+          "type": "ice"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Slowed",
+          "duration": 2
+        }
+      ]
     },
     "poison_bomb": {
       "name": "Poison Bomb",
@@ -2611,20 +2643,27 @@
       "weight": 1,
       "value": 50,
       "description": "A noxious cloud bomb that chokes everything in the area.",
-      "effect": {
-        "damage": 10,
-        "damage_type": "poison",
-        "aoe_radius": 2,
-        "range": 4,
-        "statuses": [
-          {
-            "name": "Poisoned",
-            "duration": 3,
-            "chance": 100
-          }
-        ]
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 4,
+      "area": {
+        "shape": "circle",
+        "size": 2,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 10,
+          "type": "poison"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Poisoned",
+          "duration": 3
+        }
+      ]
     },
     "smoke_bomb": {
       "name": "Smoke Bomb",
@@ -2633,21 +2672,22 @@
       "weight": 1,
       "value": 25,
       "description": "A blinding smoke cloud. Affects all units in the area.",
-      "effect": {
-        "damage": 0,
-        "damage_type": "",
-        "aoe_radius": 2,
-        "range": 3,
-        "hits_all": true,
-        "statuses": [
-          {
-            "name": "Blinded",
-            "duration": 2,
-            "chance": 100
-          }
-        ]
+      "slot": "inventory",
+      "targeting": "ground",
+      "range": 3,
+      "area": {
+        "shape": "circle",
+        "size": 2,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Blinded",
+          "duration": 2
+        }
+      ]
     },
     "holy_water_bomb": {
       "name": "Holy Water Bomb",
@@ -2656,14 +2696,21 @@
       "weight": 1,
       "value": 45,
       "description": "Consecrated water that scalds the unholy.",
-      "effect": {
-        "damage": 25,
-        "damage_type": "white",
-        "aoe_radius": 1,
-        "range": 4,
-        "statuses": []
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 4,
+      "area": {
+        "shape": "circle",
+        "size": 1,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 25,
+          "type": "white"
+        }
+      ]
     },
     "greater_fire_bomb": {
       "name": "Greater Fire Bomb",
@@ -2672,20 +2719,27 @@
       "weight": 1,
       "value": 80,
       "description": "A volatile alchemical explosive packed with concentrated flame powder.",
-      "effect": {
-        "damage": 40,
-        "damage_type": "fire",
-        "aoe_radius": 2,
-        "range": 5,
-        "statuses": [
-          {
-            "name": "Burning",
-            "duration": 2,
-            "chance": 100
-          }
-        ]
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 5,
+      "area": {
+        "shape": "circle",
+        "size": 2,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 40,
+          "type": "fire"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Burning",
+          "duration": 2
+        }
+      ]
     },
     "acid_bomb": {
       "name": "Acid Bomb",
@@ -2694,20 +2748,27 @@
       "weight": 1,
       "value": 50,
       "description": "A corrosive splash that eats through armor.",
-      "effect": {
-        "damage": 15,
-        "damage_type": "poison",
-        "aoe_radius": 1,
-        "range": 4,
-        "statuses": [
-          {
-            "name": "Armor_Reduced",
-            "duration": 3,
-            "chance": 100
-          }
-        ]
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 4,
+      "area": {
+        "shape": "circle",
+        "size": 1,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 15,
+          "type": "poison"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Armor_Reduced",
+          "duration": 3
+        }
+      ]
     },
     "thunder_bomb": {
       "name": "Thunder Bomb",
@@ -2716,20 +2777,27 @@
       "weight": 1,
       "value": 75,
       "description": "A concussive blast that stuns those caught in the detonation.",
-      "effect": {
-        "damage": 30,
-        "damage_type": "lightning",
-        "aoe_radius": 1,
-        "range": 5,
-        "statuses": [
-          {
-            "name": "Stunned",
-            "duration": 1,
-            "chance": 100
-          }
-        ]
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 5,
+      "area": {
+        "shape": "circle",
+        "size": 1,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 30,
+          "type": "lightning"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Stunned",
+          "duration": 1
+        }
+      ]
     },
     "flame_oil": {
       "name": "Flame Oil",
@@ -2912,12 +2980,16 @@
       "weight": 1,
       "value": 45,
       "description": "A bracing brew that floods the body with energy. Restores stamina and delays fatigue.",
-      "effect": {
-        "type": "restore_stamina",
-        "value": 40,
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "modify",
+          "value": "resource.stamina",
+          "mode": "restore",
+          "amount": 40
+        }
+      ]
     },
     "cure_all": {
       "name": "Cure-All",
@@ -2926,20 +2998,25 @@
       "weight": 1,
       "value": 60,
       "description": "A bitter draught that purges poison, disease, and curse alike, and douses burns, frost and stuns.",
-      "effect": {
-        "type": "cleanse",
-        "statuses_removed": [
-          "Poisoned",
-          "Bleeding",
-          "Burning",
-          "Frozen",
-          "Stunned",
-          "Cursed",
-          "Diseased"
-        ],
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "status",
+          "action": "remove",
+          "select": {
+            "names": [
+              "Poisoned",
+              "Bleeding",
+              "Burning",
+              "Frozen",
+              "Stunned",
+              "Cursed",
+              "Diseased"
+            ]
+          }
+        }
+      ]
     },
     "elixir_of_vitality": {
       "name": "Elixir of Vitality",
@@ -2948,14 +3025,39 @@
       "weight": 1,
       "value": 150,
       "description": "A deep crimson elixir that surges through the blood. Heals massively and temporarily increases maximum HP.",
-      "effect": {
-        "type": "heal",
-        "value": 100,
-        "max_hp_bonus": 20,
-        "max_hp_duration": 5,
-        "targeting": "self"
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "turns",
+          "base": 5
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.max_hp",
+            "mode": "fortify",
+            "amount": 20
+          }
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 100
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:elixir_of_vitality",
+          "duration": 5
+        }
+      ]
     },
     "elixir_of_power": {
       "name": "Elixir of Power",
@@ -2964,14 +3066,41 @@
       "weight": 1,
       "value": 150,
       "description": "A blazing golden elixir that ignites the mind. Restores mana fully and boosts spellpower for several turns.",
-      "effect": {
-        "type": "restore_mana",
-        "value": 999,
-        "spellpower_bonus": 15,
-        "spellpower_duration": 5,
-        "targeting": "self"
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "turns",
+          "base": 5
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.spellpower",
+            "mode": "fortify",
+            "amount": 15
+          }
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "modify",
+          "value": "resource.mana",
+          "mode": "restore",
+          "amount": 999
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:elixir_of_power",
+          "duration": 5
+        }
+      ]
     },
     "panacea": {
       "name": "Panacea",
@@ -2980,15 +3109,33 @@
       "weight": 1,
       "value": 400,
       "description": "The alchemist's masterwork. Heals all wounds, purges all ailments, and restores body and mind to peak condition.",
-      "effect": {
-        "type": "full_restore",
-        "heals_hp": true,
-        "heals_mana": true,
-        "heals_stamina": true,
-        "cleanses_all": true,
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "heal",
+          "amount": "full"
+        },
+        {
+          "op": "modify",
+          "value": "resource.mana",
+          "mode": "restore",
+          "amount": 9999
+        },
+        {
+          "op": "modify",
+          "value": "resource.stamina",
+          "mode": "restore",
+          "amount": 9999
+        },
+        {
+          "op": "status",
+          "action": "remove",
+          "select": {
+            "tag": "all_negative"
+          }
+        }
+      ]
     },
     "acid_flask": {
       "name": "Acid Flask",
@@ -2997,20 +3144,27 @@
       "weight": 1,
       "value": 70,
       "description": "A flask of corrosive alchemical acid. Dissolves armor on impact.",
-      "effect": {
-        "damage": 15,
-        "damage_type": "poison",
-        "aoe_radius": 1,
-        "range": 4,
-        "statuses": [
-          {
-            "name": "Armor_Reduced",
-            "duration": 3,
-            "chance": 100
-          }
-        ]
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 4,
+      "area": {
+        "shape": "circle",
+        "size": 1,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 15,
+          "type": "poison"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Armor_Reduced",
+          "duration": 3
+        }
+      ]
     },
     "flashbang": {
       "name": "Flashbang",
@@ -3019,18 +3173,33 @@
       "weight": 1,
       "value": 65,
       "description": "A blinding alchemical burst. Disorients all enemies in the area.",
-      "effect": {
-        "damage": 5,
-        "damage_type": "white",
-        "aoe_radius": 2,
-        "range": 4,
-        "statuses": [
-          "Blinded",
-          "Stunned"
-        ],
-        "status_duration": 1
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 4,
+      "area": {
+        "shape": "circle",
+        "size": 2,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5,
+          "type": "white"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Blinded",
+          "duration": 1
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Stunned",
+          "duration": 1
+        }
+      ]
     },
     "inferno_bomb": {
       "name": "Inferno Bomb",
@@ -3039,17 +3208,28 @@
       "weight": 2,
       "value": 180,
       "description": "An unstable alchemical charge that detonates in a massive fireball, leaving burning ground.",
-      "effect": {
-        "damage": 60,
-        "damage_type": "fire",
-        "aoe_radius": 3,
-        "range": 5,
-        "statuses": [
-          "Burning"
-        ],
-        "terrain_effect": "fire"
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 5,
+      "area": {
+        "shape": "circle",
+        "size": 3,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 60,
+          "type": "fire"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Burning",
+          "duration": 2
+        }
+      ],
+      "notes": "Its old terrain_effect 'fire' is what its fire damage already leaves on the ground."
     },
     "void_grenade": {
       "name": "Void Grenade",
@@ -3058,17 +3238,27 @@
       "weight": 1,
       "value": 200,
       "description": "Compressed extraplanar energy. On detonation, creates a spatial rift that disrupts all magic in the area.",
-      "effect": {
-        "damage": 45,
-        "damage_type": "space",
-        "aoe_radius": 2,
-        "range": 5,
-        "statuses": [
-          "Silenced"
-        ],
-        "status_duration": 2
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 5,
+      "area": {
+        "shape": "circle",
+        "size": 2,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 45,
+          "type": "space"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Silenced",
+          "duration": 2
+        }
+      ]
     },
     "plague_flask": {
       "name": "Plague Flask",
@@ -3077,18 +3267,33 @@
       "weight": 1,
       "value": 250,
       "description": "A biohazardous alchemical concoction. Spreads a fast-acting disease that jumps between enemies.",
-      "effect": {
-        "damage": 20,
-        "damage_type": "poison",
-        "aoe_radius": 2,
-        "range": 4,
-        "statuses": [
-          "Diseased",
-          "Poisoned"
-        ],
-        "contagious": true
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 4,
+      "area": {
+        "shape": "circle",
+        "size": 2,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 20,
+          "type": "poison"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Plague",
+          "duration": 2
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Poisoned",
+          "duration": 2
+        }
+      ]
     },
     "rations": {
       "name": "Rations",
@@ -14005,15 +14210,20 @@
       "weight": 1,
       "value": 15,
       "description": "Sharp-smelling crystals. Revives a stunned or dazed ally.",
-      "effect": {
-        "type": "cleanse",
-        "statuses_removed": [
-          "Stunned",
-          "Dazed"
-        ],
-        "targeting": "ally"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "ally",
+      "effects": [
+        {
+          "op": "status",
+          "action": "remove",
+          "select": {
+            "names": [
+              "Stunned",
+              "Dazed"
+            ]
+          }
+        }
+      ]
     },
     "healing_herb": {
       "name": "Healing Herb",
@@ -14022,12 +14232,14 @@
       "weight": 1,
       "value": 10,
       "description": "A bitter-tasting leaf with mild restorative properties.",
-      "effect": {
-        "type": "heal",
-        "value": 15,
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 15
+        }
+      ]
     },
     "healing_moss": {
       "name": "Healing Moss",
@@ -14036,12 +14248,14 @@
       "weight": 1,
       "value": 14,
       "description": "Grey-green, slow-growing, scraped from the north face of stones. Keeps for years.",
-      "effect": {
-        "type": "heal",
-        "value": 20,
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "heal",
+          "amount": 20
+        }
+      ]
     },
     "ghost_pepper": {
       "name": "Ghost Pepper",
@@ -14050,20 +14264,28 @@
       "weight": 1,
       "value": 20,
       "description": "A dried spirit-world pepper. Causes searing pain on contact — thrown at enemies, not eaten.",
-      "effect": {
-        "damage": 8,
-        "damage_type": "fire",
-        "aoe_radius": 1,
-        "range": 3,
-        "statuses": [
-          {
-            "name": "Burning",
-            "duration": 1,
-            "chance": 75
-          }
-        ]
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 3,
+      "area": {
+        "shape": "circle",
+        "size": 1,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 8,
+          "type": "fire"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Burning",
+          "duration": 1,
+          "chance": 75
+        }
+      ]
     },
     "spirit_salt": {
       "name": "Spirit Salt",
@@ -14072,15 +14294,20 @@
       "weight": 1,
       "value": 20,
       "description": "Coarse salt charged with purifying energy. Disrupts spirit possession and curses.",
-      "effect": {
-        "type": "cleanse",
-        "statuses_removed": [
-          "Cursed",
-          "Dominated"
-        ],
-        "targeting": "self"
-      },
-      "slot": "inventory"
+      "slot": "inventory",
+      "targeting": "self",
+      "effects": [
+        {
+          "op": "status",
+          "action": "remove",
+          "select": {
+            "names": [
+              "Cursed",
+              "Dominated"
+            ]
+          }
+        }
+      ]
     },
     "bone_dust": {
       "name": "Bone Dust",
@@ -14089,20 +14316,28 @@
       "weight": 1,
       "value": 18,
       "description": "Ground bone scattered in a cloud. Chokes and blinds anyone caught in it.",
-      "effect": {
-        "damage": 5,
-        "damage_type": "physical",
-        "aoe_radius": 2,
-        "range": 3,
-        "statuses": [
-          {
-            "name": "Blinded",
-            "duration": 1,
-            "chance": 80
-          }
-        ]
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 3,
+      "area": {
+        "shape": "circle",
+        "size": 2,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 5,
+          "type": "physical"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Blinded",
+          "duration": 1,
+          "chance": 80
+        }
+      ]
     },
     "firebomb": {
       "name": "Firebomb",
@@ -14111,20 +14346,27 @@
       "weight": 1,
       "value": 30,
       "description": "A clay flask of alchemical oil. Shatters on impact and ignites everything nearby.",
-      "effect": {
-        "damage": 20,
-        "damage_type": "fire",
-        "aoe_radius": 1,
-        "range": 4,
-        "statuses": [
-          {
-            "name": "Burning",
-            "duration": 2,
-            "chance": 100
-          }
-        ]
+      "slot": "inventory",
+      "targeting": "enemy",
+      "range": 4,
+      "area": {
+        "shape": "circle",
+        "size": 1,
+        "origin": "target"
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "damage",
+          "amount": 20,
+          "type": "fire"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Burning",
+          "duration": 2
+        }
+      ]
     },
     "fire_crystal": {
       "name": "Fire Crystal",
@@ -19354,19 +19596,27 @@
     },
     "cape": {
       "category": "armor",
-      "slots": ["back"]
+      "slots": [
+        "back"
+      ]
     },
     "eyewear": {
       "category": "armor",
-      "slots": ["face"]
+      "slots": [
+        "face"
+      ]
     },
     "face_cloth": {
       "category": "armor",
-      "slots": ["face"]
+      "slots": [
+        "face"
+      ]
     },
     "tool": {
       "category": "weapon",
-      "slots": ["weapon_main"],
+      "slots": [
+        "weapon_main"
+      ],
       "ranged": false
     },
     "herb": {

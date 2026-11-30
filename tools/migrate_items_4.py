@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Stage 4: move items.json onto the effect language, one kind at a time
+(docs/superpowers/plans/2026-11-30-effect-normalization-stage4.md).
+
+Each step converts what it owns and deletes the old field; a step whose items
+are already converted does nothing, so the script is re-runnable. Dry run by
+default; --write applies.
+
+  consumables   potions, herbs, medicine and bombs: `effect` becomes
+                `targeting` + `effects` (+ `area` and `range` for a bomb, and
+                an inline `status` for an elixir's lasting bonus)
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ITEMS = ROOT / "resources/data/items.json"
+
+
+def consumable(item):
+    """A potion, herb or medicine: what its `effect` said, as effects."""
+    e = item.pop("effect")
+    kind = e.get("type")
+    item["targeting"] = e.get("targeting", "self")
+    effects = []
+    if kind == "heal":
+        effects.append({"op": "heal", "amount": e["value"]})
+        if "max_hp_bonus" in e:
+            item["status"] = {"polarity": "positive", "categories": ["magical"], "scope": "combat",
+                              "duration": {"kind": "turns", "base": e.get("max_hp_duration", 5)},
+                              "while_active": [{"op": "modify", "value": "stat.max_hp",
+                                                "mode": "fortify", "amount": e["max_hp_bonus"]}]}
+    elif kind in ("restore_mana", "restore_stamina"):
+        resource = kind.split("_")[1]
+        effects.append({"op": "modify", "value": "resource." + resource, "mode": "restore",
+                        "amount": e["value"]})
+        if "spellpower_bonus" in e:
+            item["status"] = {"polarity": "positive", "categories": ["magical"], "scope": "combat",
+                              "duration": {"kind": "turns", "base": e.get("spellpower_duration", 5)},
+                              "while_active": [{"op": "modify", "value": "stat.spellpower",
+                                                "mode": "fortify", "amount": e["spellpower_bonus"]}]}
+    elif kind == "buff":
+        effects.append({"op": "status", "action": "apply", "status": e["status"],
+                        "duration": e.get("duration", 3)})
+    elif kind == "cleanse":
+        effects.append({"op": "status", "action": "remove",
+                        "select": {"names": list(e["statuses_removed"])}})
+    elif kind == "full_restore":
+        effects += [{"op": "heal", "amount": "full"},
+                    {"op": "modify", "value": "resource.mana", "mode": "restore", "amount": 9999},
+                    {"op": "modify", "value": "resource.stamina", "mode": "restore", "amount": 9999},
+                    {"op": "status", "action": "remove", "select": {"tag": "all_negative"}}]
+    else:
+        raise SystemExit(f"unknown consumable effect {kind!r}")
+    if "status" in item:
+        effects.append({"op": "status", "action": "apply", "status": None,
+                        "duration": item["status"]["duration"]["base"]})
+    item["effects"] = effects
+
+
+def bomb(item):
+    """A bomb: damage and statuses on whoever its blast catches."""
+    e = item.pop("effect")
+    item["targeting"] = "ground" if e.get("hits_all") else "enemy"
+    item["range"] = e.get("range", 4)
+    item["area"] = {"shape": "circle", "size": e.get("aoe_radius", 1), "origin": "target"}
+    effects = []
+    if e.get("damage", 0) > 0:
+        effects.append({"op": "damage", "amount": e["damage"], "type": e["damage_type"]})
+    for raw in e.get("statuses", []):
+        entry = raw if isinstance(raw, dict) else {"name": raw, "duration": e.get("status_duration", 2)}
+        name = entry["name"]
+        # The plague flask's `contagious` was never read: its disease is the
+        # spreading Plague now (stage 3b), which is what contagious meant.
+        if e.get("contagious") and name == "Diseased":
+            name = "Plague"
+        eff = {"op": "status", "action": "apply", "status": name, "duration": entry.get("duration", 2)}
+        if entry.get("chance", 100) < 100:
+            eff["chance"] = entry["chance"]
+        effects.append(eff)
+    item["effects"] = effects
+    # `terrain_effect: fire` (Inferno Bomb) is what its fire damage already
+    # leaves on the ground (_create_ground_effects_from_damage); nothing read
+    # the key, and nothing needs to.
+    if "terrain_effect" in e:
+        item["notes"] = (item.get("notes", "") + " Its old terrain_effect '%s' is what its %s damage "
+                         "already leaves on the ground." % (e["terrain_effect"], e["damage_type"])).strip()
+
+
+def step_consumables(items):
+    n = 0
+    for iid, item in items.items():
+        if not isinstance(item, dict) or "effect" not in item:
+            continue
+        if item.get("type") in ("potion", "herb", "medicine"):
+            consumable(item)
+            for eff in item["effects"]:
+                if eff.get("op") == "status" and eff.get("action") == "apply" and "status" in eff and eff["status"] is None:
+                    eff["status"] = "item:" + iid
+            n += 1
+        elif item.get("type") == "bomb":
+            bomb(item)
+            n += 1
+    return n
+
+
+STEPS = [("consumables", step_consumables)]
+
+
+def main(write):
+    data = json.loads(ITEMS.read_text(encoding="utf-8"))
+    for name, step in STEPS:
+        print(f"{name}: {step(data['items'])} items converted")
+    if write:
+        ITEMS.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    else:
+        print("(dry run; --write applies)")
+
+
+if __name__ == "__main__":
+    main("--write" in sys.argv)

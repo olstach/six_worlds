@@ -1453,6 +1453,24 @@ static func _spell_target_words(target) -> String:
 	return text
 
 
+## What an item's `effects` do, one capitalised line each (a potion, a bomb):
+## worded as a status's effects are, a removal as a spell's. Item amounts get
+## no spellpower, so nothing says "plus spellpower".
+static func item_effect_lines(effects: Array) -> Array[String]:
+	var out: Array[String] = []
+	for e in effects:
+		if typeof(e) != TYPE_DICTIONARY:
+			continue
+		var text: String
+		if str(e.get("op", "")) == "status" and str(e.get("action", "")) != "apply":
+			text = _spell_status_action(e)
+		else:
+			text = _effect_sentence(e, {}, "", "")
+		if text != "":
+			out.append(text.substr(0, 1).to_upper() + text.substr(1))
+	return out
+
+
 ## One spell effect as a lower-case phrase, saves aside (spell_body groups
 ## those). Falls back to the shared effect sentence for everything a status
 ## words too.
