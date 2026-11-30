@@ -148,13 +148,21 @@
       "accuracy_bonus": 0,
       "value": 15,
       "stack_size": 10,
-      "special_effect": {
-        "type": "aoe_fire",
-        "damage": 12,
-        "radius": 1,
-        "element": "fire"
-      },
-      "description": "Explodes on impact, dealing fire damage to all nearby units."
+      "description": "Explodes on impact, dealing fire damage to all nearby units.",
+      "triggers": [
+        {
+          "on": "hit",
+          "radius": 1,
+          "effects": [
+            {
+              "op": "damage",
+              "amount": 12,
+              "type": "fire",
+              "to": "all_in_area"
+            }
+          ]
+        }
+      ]
     },
     "venom_arrow": {
       "name": "Venom Arrow",
@@ -167,13 +175,21 @@
       "accuracy_bonus": 0,
       "value": 10,
       "stack_size": 10,
-      "special_effect": {
-        "type": "status",
-        "status": "Poisoned",
-        "duration": 3,
-        "chance": 100
-      },
-      "description": "Coated in fast-acting poison."
+      "description": "Coated in fast-acting poison.",
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Poisoned",
+              "duration": 3,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "frost_arrow": {
       "name": "Frost Arrow",
@@ -186,13 +202,22 @@
       "accuracy_bonus": 0,
       "value": 12,
       "stack_size": 10,
-      "special_effect": {
-        "type": "status",
-        "status": "Frozen",
-        "duration": 1,
-        "chance": 75
-      },
-      "description": "Chills the target, potentially freezing them solid."
+      "description": "Chills the target, potentially freezing them solid.",
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Frozen",
+              "duration": 1,
+              "to": "source",
+              "chance": 75
+            }
+          ]
+        }
+      ]
     },
     "silencing_arrow": {
       "name": "Silencing Arrow",
@@ -205,13 +230,22 @@
       "accuracy_bonus": 3,
       "value": 12,
       "stack_size": 10,
-      "special_effect": {
-        "type": "status",
-        "status": "Silenced",
-        "duration": 2,
-        "chance": 80
-      },
-      "description": "Disrupts spellcasting concentration on impact."
+      "description": "Disrupts spellcasting concentration on impact.",
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Silenced",
+              "duration": 2,
+              "to": "source",
+              "chance": 80
+            }
+          ]
+        }
+      ]
     }
   }
 }

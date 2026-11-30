@@ -642,7 +642,7 @@ func _check_on_hit_procs_spare_the_fallen() -> void:
 	# Every on-hit function goes through the guarded helper.
 	var src := FileAccess.get_file_as_string("res://scripts/autoload/combat_manager.gd")
 	for fn in ["func _process_on_hit_perks(", "func _process_weapon_on_hit_procs(",
-			"func _process_ammo_special_effect("]:
+			"func _fire_ammo_triggers("]:
 		var start := src.find(fn)
 		var stop := src.find("\nfunc ", start + 1)
 		if start < 0:

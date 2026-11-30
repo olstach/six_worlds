@@ -2356,11 +2356,9 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 		# --- On-hit perks, perk triggers and weapon procs ---
 		# Shared with the extra arms of a multi-arm chain.
 		_resolve_hit_procs(attacker, defender, result)
-		# --- Ammo special effects (fire arrow AoE, status procs) ---
+		# --- The loaded ammo's `hit` triggers (fire arrow burst, status procs) ---
 		if "get_selected_ammo" in attacker:
-			var ammo = attacker.get_selected_ammo()
-			if ammo.has("special_effect"):
-				_process_ammo_special_effect(attacker, defender, ammo)
+			_fire_ammo_triggers(attacker, defender, attacker.get_selected_ammo(), result)
 		# --- Weapon durability ---
 		_deduct_weapon_durability(attacker)
 
@@ -11229,36 +11227,34 @@ func _process_weapon_on_hit_procs(attacker: Node, defender: Node, result: Dictio
 	# `hit` triggers now (stage 4: ItemInfo.migrate_old_shape).
 
 
-## Process special effects from ammo: fire arrow AoE or status proc arrows.
-## Called on hit only — a missed shot produces no explosion or status.
-## apply_damage() is used for AoE hits (handles death, bleed-out, mantra interruption).
-func _process_ammo_special_effect(attacker: Node, defender: Node, ammo: Dictionary) -> void:
-	var effect = ammo.get("special_effect", {})
-	match effect.get("type", ""):
-
-		"aoe_fire":
-			var radius = effect.get("radius", 1)
-			var aoe_damage = effect.get("damage", 10)
-			var element = effect.get("element", "fire")
-			combat_log.emit("%s's %s explodes!" % [attacker.unit_name, ammo.get("name", "arrow")])
+## The loaded ammo's `triggers` on a landed blow (stage 4; it was
+## `special_effect`): a `hit` trigger's effects, `attacker` acting, `source`
+## the unit struck. A `radius` makes its area the units within that many
+## tiles of the struck unit (counted as the old burst did, without
+## diagonals), the struck unit aside: a Fire Arrow's burst.
+func _fire_ammo_triggers(attacker: Node, defender: Node, ammo: Dictionary, result: Dictionary) -> void:
+	for trigger in ammo.get("triggers", []):
+		if str(trigger.get("on", "")) != "hit":
+			continue
+		var ctx := EffectContext.new()
+		ctx.caster = attacker
+		ctx.source = defender
+		ctx.target = defender
+		ctx.container_kind = "ammo"
+		ctx.container_id = str(ammo.get("id", ""))
+		ctx.event = {"source": defender, "damage": int(result.get("damage", 0))}
+		ctx.target_pos = defender.grid_position
+		if trigger.has("radius"):
+			var near: Array = []
 			for unit in all_units:
-				if not unit.is_alive():
-					continue
-				var dist = abs(unit.grid_position.x - defender.grid_position.x) \
-						 + abs(unit.grid_position.y - defender.grid_position.y)
-				if dist > 0 and dist <= radius:
-					apply_damage(unit, aoe_damage, element)
-					combat_log.emit("%s is caught in the explosion." % unit.unit_name)
-
-		"status":
-			var chance = effect.get("chance", 100)
-			if randi() % 100 < chance:
-				var status = effect.get("status", "")
-				var duration = effect.get("duration", 2)
-				if status != "":
-					_apply_on_hit_status(defender, status, duration, 0, attacker)
-					combat_log.emit("%s is afflicted with %s from the arrow." % [defender.unit_name, status])
-
+				var d: int = absi(unit.grid_position.x - defender.grid_position.x) \
+					+ absi(unit.grid_position.y - defender.grid_position.y)
+				if unit != defender and unit.is_alive() and d <= int(trigger["radius"]):
+					near.append(unit)
+			ctx.area_units = near
+			if not near.is_empty():
+				combat_log.emit("%s's %s bursts!" % [attacker.unit_name, ammo.get("name", "arrow")])
+		EffectResolver.resolve(trigger.get("effects", []), ctx)
 
 ## Deduct durability from the attacker's equipped weapon after use.
 ## Durability cost per attack comes from ItemSystem.get_item_fragility(), which

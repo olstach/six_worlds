@@ -616,7 +616,7 @@ func get_accuracy() -> int:
 	return int(round(ValuePaths.apply_to(self, "stat.accuracy", total)))
 
 
-## Return the current ammo definition dict (includes id, bonuses, special_effect).
+## Return the current ammo definition dict (includes id, bonuses, triggers).
 ## Returns the matching default ammo when nothing is explicitly selected.
 func get_selected_ammo() -> Dictionary:
 	if not is_ranged_weapon():

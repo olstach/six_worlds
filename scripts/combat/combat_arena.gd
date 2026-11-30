@@ -932,15 +932,9 @@ func _show_ammo_panel(unit: CombatUnit) -> void:
 				tip_lines.append("+%d Damage" % dmg_bonus)
 			if acc_bonus != 0:
 				tip_lines.append("+%d Accuracy" % acc_bonus)
-			var fx = ammo.get("special_effect", {})
-			if not fx.is_empty():
-				match fx.get("type", ""):
-					"aoe_fire":
-						tip_lines.append("On hit: AoE fire blast (radius %d, %d dmg)" % [
-							fx.get("radius", 1), fx.get("damage", 0)])
-					"status":
-						tip_lines.append("On hit: %d%% chance to inflict %s for %d turns" % [
-							fx.get("chance", 100), fx.get("status", ""), fx.get("duration", 1)])
+			# The ammo's `triggers` (stage 4), worded as a status's are.
+			for line in TooltipText.describe_triggers(ammo.get("triggers", [])):
+				tip_lines.append(line)
 			var desc = ammo.get("description", "")
 			if not desc.is_empty():
 				tip_lines.append("")

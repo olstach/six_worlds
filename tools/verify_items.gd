@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 6
+const EXPECTED_CHECKS: int = 7
 
 var failures: int = 0
 var checks_run: int = 0
@@ -40,6 +40,7 @@ func _ready() -> void:
 	_check_oils_are_statuses()
 	_check_charms_are_statuses()
 	_check_worn_equipment_is_a_container()
+	_check_ammo_carries_triggers()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -299,6 +300,39 @@ func _check_worn_equipment_is_a_container() -> void:
 			% [u.current_hp - hp, ceili(u.max_hp * 0.07)])
 	for id in [old_blade, ring, amulet, regen]:
 		ItemSystem.remove_runtime_item(id)
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(saved)
+	_done()
+
+
+## Task 7: ammo is `triggers`: a Silencing Arrow's hit silences (held dice:
+## its 80% lands), a Fire Arrow's bursts on whoever stands next to the target.
+func _check_ammo_carries_triggers() -> void:
+	var saved: Dictionary = SpellMeasure._hold_still(0)
+	if ItemSystem.get_ammo("silencing_arrow").has("special_effect"):
+		_fail("silencing_arrow still carries special_effect")
+	var roles: Dictionary = SpellMeasure._build_field(self, grid,
+		{"caster": "normal", "skill": "", "level": 1, "aim": "enemy", "layout": "standard"},
+		SpellMeasure.STANDARD_LAYOUT)
+	var u: CombatUnit = roles["caster"]
+	var foe: CombatUnit = roles["enemy"]
+	CombatManager._fire_ammo_triggers(u, foe, ItemSystem.get_ammo("silencing_arrow"),
+		{"hit": true, "damage": 5})
+	if not foe.has_status("Silenced"):
+		_fail("a Silencing Arrow's hit did not silence")
+	var neighbour: CombatUnit = null
+	for other in CombatManager.all_units:
+		if other != foe and other != u and other.is_alive() \
+				and absi(other.grid_position.x - foe.grid_position.x) + absi(other.grid_position.y - foe.grid_position.y) == 1:
+			neighbour = other
+	if neighbour == null:
+		_fail("no unit stands next to the first enemy, so the Fire Arrow check proves nothing")
+	else:
+		var hp: int = neighbour.current_hp
+		CombatManager._fire_ammo_triggers(u, foe, ItemSystem.get_ammo("fire_arrow"),
+			{"hit": true, "damage": 5})
+		if neighbour.current_hp >= hp:
+			_fail("a Fire Arrow's burst missed the unit next to its target")
 	SpellMeasure._clear_field(grid)
 	SpellMeasure._let_go(saved)
 	_done()

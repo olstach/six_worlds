@@ -852,6 +852,17 @@ for _sid, _sp in load("resources/data/spells.json")["spells"].items():
         for _m in check_spell(_sp, f"spell '{_sid}'"):
             err("spell-shape", _m)
 
+# Stage 4: ammo's `triggers` (what a loaded arrow does on a hit), checked as a
+# status's are; `special_effect` is retired.
+for _aid, _am in load("resources/data/ammo.json")["ammo"].items():
+    if not isinstance(_am, dict):
+        continue
+    if "special_effect" in _am:
+        err("item-shape", f"ammo '{_aid}': 'special_effect' is retired (use triggers)")
+    if "triggers" in _am:
+        for _m in check_status({"name": "ammo", "triggers": _am["triggers"]}, f"ammo '{_aid}'"):
+            err("item-shape", _m)
+
 # Stage 4: every item in the item vocabulary (EffectVocab.validate_item).
 from effect_check import check_item  # noqa: E402
 for _iid, _it in load("resources/data/items.json")["items"].items():
