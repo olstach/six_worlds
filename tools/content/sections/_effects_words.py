@@ -389,6 +389,13 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
         text = f"lays a {str(e.get('zone', '')).replace('_', ' ')} zone"
     elif op == "resurrect":
         text = "raises the fallen"
+    elif op == "pick_one":
+        members = [_effect(m, on) for m in e.get("of", []) if isinstance(m, dict)]
+        text = "one of " + ", ".join(members) + ", picked at random"
+        target = {"caster": "itself", "allies_in_area": "each ally around it",
+                  "enemies_in_area": "each enemy around it"}.get(str(e.get("to", "")))
+        if target:
+            text += " for " + target
     if not text:
         return ""
     if when:

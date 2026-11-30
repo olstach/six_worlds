@@ -7598,11 +7598,11 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Mantra_Unshakeable_One_Deity** `Mantra_Unshakeable_One_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): 30% of the caster's Spellpower ice damage, Frozen (1 turn) · when it comes on (around it, within 3 tiles): Fortified (3 turns), Fortified (3 turns) · aura: Mirror of Still Water
   - desc: (empty)
-- **Mantra_Wishfulfilling_Jewel** `Mantra_Wishfulfilling_Jewel` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Wishfulfilling Jewel Deity (999 turns)
+- **Mantra_Wishfulfilling_Jewel** `Mantra_Wishfulfilling_Jewel` — positive · permanent · at the start of its turn (around it, within 3 tiles): one of Jewel Boon Dodge (999 turns), Jewel Boon Armor (999 turns), Jewel Boon Initiative (999 turns), Jewel Boon Crit (999 turns), Jewel Boon Spellpower (999 turns), picked at random for itself, one of Jewel Boon Dodge (999 turns), Jewel Boon Armor (999 turns), Jewel Boon Initiative (999 turns), Jewel Boon Crit (999 turns), Jewel Boon Spellpower (999 turns), picked at random for each ally around it · at the start of its turn (at 5 stacks, once a fight): Mantra Wishfulfilling Jewel Deity (999 turns)
   - desc: (empty)
 - **Mantra_Wishfulfilling_Jewel_Deity** `Mantra_Wishfulfilling_Jewel_Deity` — positive · permanent · aura: The Gem That Grants All Prayers
   - desc: (empty)
-- **Mantra_Binding_Word** `Mantra_Binding_Word` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Binding Word Deity (999 turns)
+- **Mantra_Binding_Word** `Mantra_Binding_Word` — positive · permanent · at the start of its turn (around it, within 99 tiles): one of Binding Bane Dodge (999 turns), Binding Bane Armor (999 turns), Binding Bane Initiative (999 turns), Binding Bane Accuracy (999 turns), Binding Bane Damage (999 turns), picked at random for each enemy around it · at the start of its turn (at 5 stacks, once a fight): Mantra Binding Word Deity (999 turns)
   - desc: (empty)
 - **Mantra_Binding_Word_Deity** `Mantra_Binding_Word_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): Weakened (3 turns), Slowed (3 turns), Dazed (3 turns) · aura: Nothing Escapes the Word
   - desc: (empty)

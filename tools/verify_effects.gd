@@ -2416,7 +2416,9 @@ func _unique_sorted(items: Array) -> Array:
 
 ## Statuses a tag picks since stage 3b on purpose: Lured is a mental status
 ## (Clarity lifts it, as its old "Cured by" word said).
-const TAGS_GAINED_3B: Dictionary = {"mental_negative": ["Lured"]}
+## (Stage 4 leftovers: the mind cleanse reads category `mental`, one group
+## with resist.mental, which also holds Demoralized and Pacified.)
+const TAGS_GAINED_3B: Dictionary = {"mental_negative": ["Lured", "Demoralized", "Pacified"]}
 
 
 ## Each StatusOps.TAGS selector picks exactly the statuses it picked before

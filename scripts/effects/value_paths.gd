@@ -183,8 +183,8 @@ static func apply_to(unit: Node, value: String, base: float, spell: Dictionary =
 static func _hold_counts(hold: Dictionary, spell: Dictionary, unit: Node = null) -> bool:
 	# `buffs_suppressed` (leftovers): a positive status's holds count for
 	# nothing while its carrier is suppressed (the Binding Word).
-	if unit != null and "status_effects" in unit and StatusRules.has_flag(unit, "buffs_suppressed") \
-			and _from_positive_status(unit, str(hold.get("source_id", ""))):
+	if unit != null and "status_effects" in unit and _from_positive_status(unit, str(hold.get("source_id", ""))) \
+			and StatusRules.has_flag(unit, "buffs_suppressed"):
 		return false
 	if hold.has("if") and unit != null:
 		var ctx := EffectContext.new()
@@ -198,12 +198,14 @@ static func _hold_counts(hold: Dictionary, spell: Dictionary, unit: Node = null)
 	return not spell.is_empty() and CombatManager._applies_to_spell(hold.applies_to, spell)
 
 
-## Is the hold source `source_id` a positive status entry on `unit`?
+## Is the hold source `source_id` a buff on `unit` that suppression reaches:
+## a positive `magical` status (what a dispel would take)? Gear, upgrades,
+## oils and charms are not buffs to suppress.
 static func _from_positive_status(unit: Node, source_id: String) -> bool:
 	for entry in unit.status_effects:
 		if str(entry.get("id", "")) == source_id:
-			return str(CombatManager.get_status_definition(str(entry.get("status", ""))).get(
-				"polarity", "")) == "positive"
+			var def: Dictionary = CombatManager.get_status_definition(str(entry.get("status", "")))
+			return str(def.get("polarity", "")) == "positive" and "magical" in def.get("categories", [])
 	return false
 
 

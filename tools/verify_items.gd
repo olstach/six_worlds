@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 13
+const EXPECTED_CHECKS: int = 14
 
 var failures: int = 0
 var checks_run: int = 0
@@ -47,6 +47,7 @@ func _ready() -> void:
 	_check_every_mantra_is_a_status()
 	_check_leftover_vocabulary()
 	_check_leftover_mantras()
+	_check_review_fixes()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -878,6 +879,147 @@ func _check_leftover_mantras() -> void:
 			break
 	SpellMeasure._clear_field(grid)
 
+	SpellMeasure._let_go(held)
+	_done()
+
+
+## The final review's findings, each pinned (stage 4 leftovers).
+func _check_review_fixes() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var roles: Dictionary = _mantra_field()
+	var u: CombatUnit = roles["caster"]
+	var ally: CombatUnit = roles["ally"]
+	var foe: CombatUnit = roles["enemy"]
+	var c: Dictionary = u.character_data
+
+	# I-1: a weapon swap in a fight rebuilds what is worn.
+	var blade: String = ItemSystem.register_runtime_item(ItemMeasure.synthetic_item("synthetic:weapon:stun_chance"))
+	c["active_weapon_set"] = 1
+	ItemSystem._set_equipped_item(c, "weapon_main", blade)
+	c["equipment"]["weapon_set_2"] = {"main": "", "off": ""}
+	CombatManager.prepare_unit_for_combat(u)
+	var worn: String = "worn:weapon_main:" + blade
+	if not u.has_status(worn):
+		_fail("the stun blade's worn status was not put on, so the swap check proves nothing")
+	var was_active: bool = CombatManager.combat_active
+	CombatManager.combat_active = true
+	ItemSystem.swap_weapon_set(c)
+	CombatManager.weapons_changed(u)
+	CombatManager.combat_active = was_active
+	if u.has_status(worn):
+		_fail("the swapped-away blade's procs stayed on")
+	if not CombatManager.is_idle_hand({"status": "worn:weapon_off:x"}) \
+			or CombatManager.is_idle_hand({"status": worn}):
+		_fail("is_idle_hand does not tell the off hand from the main hand")
+	ItemSystem.swap_weapon_set(c)
+	ItemSystem._set_equipped_item(c, "weapon_main", "")
+	ItemSystem.remove_runtime_item(blade)
+
+	# I-2: recomputing a wounded sheet with an HP upgrade heals nothing.
+	var ups: Array = c.get("upgrades", [])
+	c["upgrades"] = ups + ["battle_hardened"]
+	CharacterSystem.update_derived_stats(c)
+	c["derived"]["current_hp"] = int(c["derived"]["max_hp"] / 2)
+	var hurt: int = int(c["derived"]["current_hp"])
+	for i in 3:
+		CharacterSystem.update_derived_stats(c)
+	if int(c["derived"]["current_hp"]) != hurt:
+		_fail("three recomputes of a hurt sheet with Battle Hardened moved HP %d -> %d" % [hurt, c["derived"]["current_hp"]])
+	c["upgrades"] = ups
+	CharacterSystem.update_derived_stats(c)
+	if int(c["derived"]["current_hp"]) > int(c["derived"]["max_hp"]):
+		_fail("losing an HP upgrade left HP above the maximum")
+	u.init_from_character(c, CombatManager.Team.PLAYER)
+	CombatManager._remove_status_by_name(u, "Poisoned")
+
+	# I-3: stopping a chant ends the chanter's own gifts too.
+	CombatManager.start_chant(u, "mantra_of_the_wishfulfilling_jewel")
+	CombatManager._tick_status_effects_at(u, "turn_start")
+	CombatManager.end_chant(u, "mantra_of_the_wishfulfilling_jewel")
+	for who in [u, ally]:
+		for entry in who.status_effects:
+			if str(entry.get("status", "")).begins_with("Jewel_Boon_"):
+				_fail("a Jewel boon on %s outlived end_chant" % who.unit_name)
+				break
+
+	# I-4: an interrupted chanter keeps another chanter's bane.
+	CombatManager._apply_status_effect(u, "Binding_Bane_Dodge", 999, 0, foe)
+	CombatManager.start_chant(u, "lotus_refuge_mantra")
+	CombatManager._interrupt_mantras(u, "test")
+	if not u.has_status("Binding_Bane_Dodge"):
+		_fail("interrupting a chant cleansed an enemy's Binding bane")
+	CombatManager._remove_status_by_name(u, "Binding_Bane_Dodge")
+
+	# I-5: a chanter who falls ends the chant and its gifts.
+	CombatManager.start_chant(u, "mantra_of_the_wishfulfilling_jewel")
+	CombatManager._tick_status_effects_at(u, "turn_start")
+	CombatManager._start_bleed_out(u)
+	if not u.active_mantras.is_empty():
+		_fail("a chanter bleeding out is still chanting")
+	for entry in ally.status_effects:
+		if str(entry.get("status", "")).begins_with("Jewel_Boon_"):
+			_fail("a Jewel boon outlived its fallen chanter")
+			break
+	SpellMeasure._clear_field(grid)
+	roles = _mantra_field()
+	u = roles["caster"]
+	ally = roles["ally"]
+	foe = roles["enemy"]
+
+	# I-6: suppression spares gear (a non-magical buff).
+	CombatManager.register_anonymous_status("worn:test:plate", {"polarity": "positive",
+		"categories": ["physical"], "scope": "combat", "duration": {"kind": "permanent"},
+		"while_active": [{"op": "modify", "value": "stat.armor", "mode": "fortify", "amount": 7}]})
+	var bare: int = ally.get_armor()
+	CombatManager._apply_status_effect(ally, "worn:test:plate", 999, 0, ally)
+	CombatManager._apply_status_effect(ally, "Word_Bound", 2, 0, foe)
+	if ally.get_armor() != bare + 7:
+		_fail("buffs_suppressed switched off a worn item (armor %d, wanted %d)" % [ally.get_armor(), bare + 7])
+	CombatManager._remove_status_by_name(ally, "Word_Bound")
+	CombatManager._remove_status_by_name(ally, "worn:test:plate")
+
+	# I-7: a pick_one in a trigger is worded.
+	var lines: String = "\n".join(TooltipText.describe_triggers(
+		CombatManager.get_status_definition("Mantra_Binding_Word").get("triggers", [])))
+	if not "picked at random" in lines:
+		_fail("the Binding Word's random bane is not in its tooltip")
+
+	# I-8: one mental group: Lured is mental, and resist.mental refuses it.
+	if not "mental" in CombatManager.get_status_definition("Lured").get("categories", []):
+		_fail("Lured is not in the mental group")
+	ValuePaths.add_hold(ally, "resist.mental", "fortify", 100.0, "test:mind")
+	if CombatManager._apply_status_effect(ally, "Lured", 2, 0, foe):
+		_fail("resist.mental 100 let Lured land")
+	ValuePaths.release(ally, "test:mind")
+
+	# I-9: an enemy_damaged trigger that deals damage does not recurse.
+	CombatManager.register_anonymous_status("worn:test:echo", {"polarity": "positive",
+		"categories": ["physical"], "scope": "combat", "duration": {"kind": "permanent"},
+		"triggers": [{"on": "enemy_damaged", "effects": [
+			{"op": "damage", "amount": 1, "type": "true", "to": "source"}]}]})
+	CombatManager._apply_status_effect(u, "worn:test:echo", 999, 0, u)
+	var fhp: int = foe.current_hp
+	CombatManager.apply_damage(foe, 5, "true", null)
+	if fhp - foe.current_hp != 6:
+		_fail("an echoing enemy_damaged trigger took %d, wanted 6 (5 and one echo)" % (fhp - foe.current_hp))
+	CombatManager._remove_status_by_name(u, "worn:test:echo")
+
+	# I-10: splash from a stacked status is not multiplied twice.
+	var e2: CombatUnit = roles["enemy_2"]
+	var hp1: int = foe.current_hp
+	var hp2: int = e2.current_hp
+	var ctx := EffectContext.new()
+	ctx.caster = u
+	ctx.target = foe
+	ctx.container_kind = "status"
+	ctx.container_id = "test"
+	ctx.anonymous_damage = true
+	ctx.status_entry = {"stacks": 3}
+	EffectResolver.resolve([{"op": "damage", "amount": 2, "type": "true", "splash": 1}], ctx)
+	if hp1 - foe.current_hp != 6 or hp2 - e2.current_hp != 6:
+		_fail("a 3-stack splash of 2 took %d and %d, wanted 6 and 6" % [hp1 - foe.current_hp, hp2 - e2.current_hp])
+
+	SpellMeasure._clear_field(grid)
 	SpellMeasure._let_go(held)
 	_done()
 

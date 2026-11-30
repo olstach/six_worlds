@@ -634,7 +634,8 @@
 			"categories": [
 				"control",
 				"magical",
-				"cleansable"
+				"cleansable",
+				"mental"
 			],
 			"scope": "combat",
 			"duration": {
@@ -1669,7 +1670,8 @@
 			"categories": [
 				"control",
 				"magical",
-				"cleansable"
+				"cleansable",
+				"mental"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2130,7 +2132,8 @@
 			"polarity": "negative",
 			"categories": [
 				"magical",
-				"cleansable"
+				"cleansable",
+				"mental"
 			],
 			"scope": "combat",
 			"duration": {
@@ -2827,7 +2830,8 @@
 			"categories": [
 				"control",
 				"magical",
-				"cleansable"
+				"cleansable",
+				"mental"
 			],
 			"scope": "combat",
 			"duration": {

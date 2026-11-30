@@ -482,6 +482,7 @@
 		"+30 dodge"
 	],
 	"Mantra_Binding_Word": [
+		"at the start of its turn (around it, within 99 tiles): one of Binding Bane Dodge (999 turns), Binding Bane Armor (999 turns), Binding Bane Initiative (999 turns), Binding Bane Accuracy (999 turns), Binding Bane Damage (999 turns), picked at random for each enemy around it",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Binding Word Deity (999 turns)"
 	],
 	"Mantra_Binding_Word_Deity": [
@@ -670,6 +671,7 @@
 		"when it comes on (around it, within 3 tiles): Resolute (3 turns), Resolute (3 turns)"
 	],
 	"Mantra_Wishfulfilling_Jewel": [
+		"at the start of its turn (around it, within 3 tiles): one of Jewel Boon Dodge (999 turns), Jewel Boon Armor (999 turns), Jewel Boon Initiative (999 turns), Jewel Boon Crit (999 turns), Jewel Boon Spellpower (999 turns), picked at random for itself, one of Jewel Boon Dodge (999 turns), Jewel Boon Armor (999 turns), Jewel Boon Initiative (999 turns), Jewel Boon Crit (999 turns), Jewel Boon Spellpower (999 turns), picked at random for each ally around it",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Wishfulfilling Jewel Deity (999 turns)"
 	],
 	"Mantra_Wishfulfilling_Jewel_Deity": [],

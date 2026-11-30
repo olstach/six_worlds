@@ -1823,6 +1823,7 @@ func _on_swap_weapon_pressed() -> void:
 		return
 	AudioManager.play("ui_click")
 	ItemSystem.swap_weapon_set(unit.character_data)
+	CombatManager.weapons_changed(unit)
 	CombatManager.use_action(1)
 	_log_message("[color=#aaaaff]%s switches weapon sets.[/color]" % unit.unit_name)
 	_update_action_buttons()

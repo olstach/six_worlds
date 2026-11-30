@@ -40,15 +40,6 @@ const TAGS: Array[String] = [
 	"magical",          # positive and negative alike, which is what a true dispel is
 ]
 
-## The mind-affecting debuffs. No status carries the `mental` category yet —
-## they are all `control` — so the group has to be named somewhere, and naming
-## it here beats spelling it out in each of the spells that wants it.
-const MENTAL_STATUSES: Array[String] = [
-	"Confused", "Feared", "Charmed", "Berserk", "Forgetful", "Dominated",
-	"Chaotic", "Gloomy", "Terrified", "Despairing", "Lured",
-]
-
-
 static func is_op(op: String) -> bool:
 	return op in OPS
 
@@ -93,7 +84,10 @@ static func matches(entry: Dictionary, selector: Dictionary, defs: Dictionary) -
 		"positive":
 			return polarity == "positive" and magical
 		"mental_negative":
-			return polarity == "negative" and magical and name in MENTAL_STATUSES
+			# The mind's statuses carry category `mental` (stage 4 leftovers,
+			# tools/migrate_mantras_4.py MENTAL), the same group resist.mental
+			# and immune:mental reach.
+			return polarity == "negative" and magical and "mental" in def.get("categories", [])
 		"magical":
 			# A dispel does not care whose side an effect is on.
 			return magical

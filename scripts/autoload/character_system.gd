@@ -1247,6 +1247,18 @@ func _attribute_value(character: Dictionary, attr: String,
 func update_derived_stats(character: Dictionary) -> void:
 	var attrs = character.attributes
 	var derived = character.derived
+	# The pools as the last call left them. The maxima are worked out from
+	# scratch below (base, then the sheet's modifies, then wounds), and only
+	# the FINAL maximum is compared with the last one, once, at the end: a
+	# current value follows a real rise of its maximum and is clamped to it,
+	# and a recompute that changes nothing changes nothing. (Comparing each
+	# step's maximum with the one before gave a free heal on every call to a
+	# wounded character or one with an HP upgrade.)
+	var prev_pools: Dictionary = {}
+	for pool in ["hp", "mana", "stamina"]:
+		if derived.has("max_" + pool):
+			prev_pools[pool] = [int(derived["max_" + pool]),
+				int(derived.get("current_" + pool, derived["max_" + pool]))]
 
 	# Get equipment bonuses from ItemSystem
 	var equip_bonus: Dictionary = {}
@@ -1288,29 +1300,14 @@ func update_derived_stats(character: Dictionary) -> void:
 	var terms: Dictionary = CombatStats.attribute_terms(effective_attrs)
 
 	# HP from Constitution + equipment + earth affinity
-	var old_max_hp = derived.get("max_hp", 100)
+	# (Current values are settled at the end: see prev_pools.)
 	derived.max_hp = terms.max_hp + equip_bonus.get("max_hp", 0) + affinity_bonus.get("max_hp", 0)
-	# When max HP increases, increase current HP by the same amount
-	if derived.max_hp > old_max_hp:
-		derived.current_hp = derived.get("current_hp", derived.max_hp) + (derived.max_hp - old_max_hp)
-	derived.current_hp = min(derived.get("current_hp", derived.max_hp), derived.max_hp)
 
 	# Mana from Awareness + equipment
-	var old_max_mana = derived.get("max_mana", 100)
 	derived.max_mana = terms.max_mana + equip_bonus.get("max_mana", 0)
-	if derived.max_mana > old_max_mana:
-		derived.current_mana = derived.get("current_mana", derived.max_mana) + (derived.max_mana - old_max_mana)
-	derived.current_mana = min(derived.get("current_mana", derived.max_mana), derived.max_mana)
 
 	# Stamina from Constitution + Finesse + equipment
-	var old_max_stamina = derived.get("max_stamina", 50)
 	derived.max_stamina = terms.max_stamina + equip_bonus.get("max_stamina", 0)
-	if not "current_stamina" in derived:
-		derived.current_stamina = derived.max_stamina
-	else:
-		if derived.max_stamina > old_max_stamina:
-			derived.current_stamina += (derived.max_stamina - old_max_stamina)
-		derived.current_stamina = min(derived.current_stamina, derived.max_stamina)
 
 	# Initiative from Finesse + Awareness + equipment + air affinity
 	derived.initiative = terms.initiative + equip_bonus.get("initiative", 0) + affinity_bonus.get("initiative", 0)
@@ -1600,8 +1597,6 @@ func update_derived_stats(character: Dictionary) -> void:
 	# so "+10% max HP" counts what the flat gains brought. A rise in max HP or
 	# mana raises the current value with it, as a stronger body does.
 	var sheet_mods: Array = static_modifies(character)
-	var before_max_hp: int = int(derived.get("max_hp", 0))
-	var before_max_mana: int = int(derived.get("max_mana", 0))
 	for pass_mode in [["fortify", "drain"], ["multiply"]]:
 		for m in sheet_mods:
 			var mode: String = str(m.get("mode", ""))
@@ -1618,12 +1613,6 @@ func update_derived_stats(character: Dictionary) -> void:
 						"multiply": derived[key] = int(float(derived.get(key, 0)) * amount)
 					if typeof(derived[key]) == TYPE_FLOAT and is_equal_approx(derived[key], roundf(derived[key])):
 						derived[key] = int(derived[key])
-	if int(derived.get("max_hp", 0)) > before_max_hp:
-		derived.current_hp = derived.get("current_hp", 0) + int(derived.max_hp) - before_max_hp
-	if int(derived.get("max_mana", 0)) > before_max_mana:
-		derived.current_mana = derived.get("current_mana", 0) + int(derived.max_mana) - before_max_mana
-	derived.current_hp = mini(int(derived.get("current_hp", derived.max_hp)), int(derived.max_hp))
-	derived.current_mana = mini(int(derived.get("current_mana", derived.max_mana)), int(derived.max_mana))
 
 	# Apply persistent wound/disease stat penalties (percentage-based, multiplicative).
 	# get_stat_penalties returns e.g. {"dodge": -25, "max_hp": -20} meaning -25%, -20%.
@@ -1632,9 +1621,6 @@ func update_derived_stats(character: Dictionary) -> void:
 		for stat in wound_penalties:
 			var base_val: float = float(derived.get(stat, 0))
 			derived[stat] = int(base_val * (1.0 + float(wound_penalties[stat]) / 100.0))
-		# Clamp current values into the (possibly reduced) maxima
-		derived.current_hp = min(derived.get("current_hp", derived.max_hp), derived.max_hp)
-		derived.current_stamina = min(derived.get("current_stamina", derived.max_stamina), derived.max_stamina)
 
 	# Apply flat stat penalties from missing body parts (severed limbs etc.).
 	# These are additive reductions (not %-based), clamped to 0 to avoid negatives.
@@ -1643,6 +1629,19 @@ func update_derived_stats(character: Dictionary) -> void:
 		for stat in limb_penalties:
 			if stat in derived:
 				derived[stat] = maxi(0, derived[stat] + limb_penalties[stat])
+
+	# The pools: a current value rises with a real rise of its maximum since
+	# the last call, and never exceeds it. A new sheet starts full.
+	for pool in ["hp", "mana", "stamina"]:
+		var max_now: int = int(derived.get("max_" + pool, 0))
+		var cur: int = max_now
+		if prev_pools.has(pool):
+			cur = int(prev_pools[pool][1])
+			if max_now > int(prev_pools[pool][0]):
+				cur += max_now - int(prev_pools[pool][0])
+		elif derived.has("current_" + pool):
+			cur = int(derived["current_" + pool])
+		derived["current_" + pool] = clampi(cur, 0, max_now) if pool != "hp" else mini(cur, max_now)
 
 # ── Upgrades and the sheet's own modifies (stage 4) ─────────────────────────
 

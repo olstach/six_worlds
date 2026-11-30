@@ -217,7 +217,10 @@ for side, (title, element) in KINGS.items():
         "tags": ["earth", "construct", "guardian"], "auras": ["guardian_king_" + side]}
 
 # Statuses whose kind is a mind's (resist.mental, immune:mental reach them).
-MENTAL = ["Feared", "Charmed", "Confused", "Dominated", "Pacified", "Berserk", "Demoralized"]
+# One list for every use: resist.mental, immune:mental and the mental_negative
+# cleanse (StatusOps) all read the category.
+MENTAL = ["Feared", "Charmed", "Confused", "Dominated", "Pacified", "Berserk", "Demoralized",
+          "Forgetful", "Chaotic", "Gloomy", "Lured"]
 
 # perk id -> definition:
 #   self        the chanter's holds, per stack;  flags  its rule flags

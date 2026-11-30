@@ -105,6 +105,7 @@ static func _splash(effect: Dictionary, ctx: EffectContext, centre: Node) -> Arr
 	for k in ["splash", "if", "chance", "save", "on_save", "scale", "bonus_vs"]:
 		plain.erase(k)
 	plain["amount"] = amount
+	plain["_measured"] = true   # already holds the stacks: not multiplied again
 	var hostile: bool = not _same_team(centre, ctx.caster)
 	for unit in CombatManager.all_units:
 		if unit == centre or not is_instance_valid(unit) or not _alive(unit) \
@@ -454,14 +455,14 @@ static func _scaled_magnitude(effect: Dictionary, ctx: EffectContext, unit: Node
 	# A measured amount (what a blow or this very list dealt) already holds
 	# the stacks that made it, so it is not multiplied again.
 	var spec = effect.get("amount", 0)
-	var measured: bool = typeof(spec) == TYPE_DICTIONARY \
-		and str(spec.get("from", "")) in ["event.damage", "trigger.damage_dealt"]
+	var measured: bool = bool(effect.get("_measured", false)) or (typeof(spec) == TYPE_DICTIONARY \
+		and str(spec.get("from", "")) in ["event.damage", "trigger.damage_dealt"])
 	if ctx.status_entry.has("stacks") and not measured:
 		var n: float = float(ctx.status_entry["stacks"])
 		match str(effect.get("mode", "")):
 			"multiply":
 				m = pow(m, n)
-			"set":
+			"set", "raise_to":
 				pass
 			_:
 				m *= n

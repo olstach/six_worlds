@@ -499,7 +499,9 @@ func prepare_unit_for_combat(unit: Node) -> void:
 	var granted: Array = unit.get_meta("worn_granted", []) if unit.has_meta("worn_granted") else []
 	for entry in unit.status_effects.duplicate():
 		var name: String = str(entry.get("status", ""))
-		if name.begins_with("worn:") or name.begins_with("upgrade:") \
+		# (An upgrade's status stays: upgrades do not change mid-fight, and
+		# taking it off would reset its once-a-fight limits.)
+		if name.begins_with("worn:") \
 				or (name in granted and entry.get("source", null) == unit):
 			_end_status(unit, entry, "removed")
 	granted = []
@@ -531,6 +533,20 @@ func prepare_unit_for_combat(unit: Node) -> void:
 		register_anonymous_status(status_id, fight)
 		if not unit.has_status(status_id):
 			_apply_status_effect(unit, status_id, 999, 0, unit)
+
+
+## A weapon attack strikes with the main hand: the off-hand weapon's worn
+## status (its procs) does not answer that blow's `hit` and `crit`, as only
+## the striking weapon's passive ever did.
+static func is_idle_hand(entry: Dictionary) -> bool:
+	return str(entry.get("status", "")).begins_with("worn:weapon_off:")
+
+
+## Weapons were swapped mid-fight: what `unit` wears is rebuilt, so the new
+## set's procs work and the old set's stop.
+func weapons_changed(unit: Node) -> void:
+	if combat_active:
+		prepare_unit_for_combat(unit)
 
 
 ## The moment a fight actually begins, shared by both ways into one —
@@ -3215,8 +3231,20 @@ func _damage_redirect(unit: Node) -> Dictionary:
 ## `enemy_damaged` triggers (Blood Drinkers' Deity Yoga drinks it). `source`
 ## in the trigger is the unit hurt; a `reach` limits how far away it may be.
 func _fire_enemy_damaged(hurt: Node, damage: int, damage_type: String) -> void:
-	if not "team" in hurt:
+	# Damage an enemy_damaged trigger deals does not set off enemy_damaged
+	# again: without this, one such trigger dealing damage would recurse
+	# until the stack overflowed.
+	if not "team" in hurt or _in_enemy_damaged:
 		return
+	_in_enemy_damaged = true
+	_fire_enemy_damaged_now(hurt, damage, damage_type)
+	_in_enemy_damaged = false
+
+
+var _in_enemy_damaged: bool = false
+
+
+func _fire_enemy_damaged_now(hurt: Node, damage: int, damage_type: String) -> void:
 	for other in all_units.duplicate():
 		if other == null or other == hurt or not is_instance_valid(other) or other.is_dead \
 				or not "team" in other or other.team == hurt.team or not "status_effects" in other:
@@ -3240,6 +3268,10 @@ func _start_bleed_out(unit: Node) -> void:
 	unit.is_bleeding_out = true
 	unit.bleed_out_turns = BLEED_OUT_TURNS
 	unit.current_hp = 0
+	# A fallen chanter's chant ends, and with it what it gave (its gifts
+	# last "until the mantra ends").
+	if "active_mantras" in unit and not unit.active_mantras.is_empty():
+		_interrupt_mantras(unit, "%s's chant falls silent." % unit.unit_name)
 	AudioManager.play("debuff_apply")
 	unit_bleeding_out.emit(unit, BLEED_OUT_TURNS)
 
@@ -7856,7 +7888,7 @@ func _process_status_weapon_enchants(attacker: Node, defender: Node, result: Dic
 		return
 	var info := {"source": defender, "damage": int(result.get("damage", 0))}
 	for entry in attacker.status_effects.duplicate():
-		if _status_entry_index(attacker, entry) != -1:
+		if _status_entry_index(attacker, entry) != -1 and not is_idle_hand(entry):
 			_fire_status_triggers(attacker, entry, "hit", info)
 	# A duration of kind `attacks` (an oil) is spent one landed blow at a time.
 	for entry in attacker.status_effects.duplicate():
@@ -11299,7 +11331,10 @@ func _process_weapon_on_hit_procs(attacker: Node, defender: Node, result: Dictio
 
 	# A crit: the attacker's `crit` triggers (a worn Trishula's Pinned).
 	if result.get("crit", false):
-		_fire_status_event(attacker, "crit", {"source": defender, "damage": int(result.get("damage", 0))})
+		for entry in attacker.status_effects.duplicate():
+			if _status_entry_index(attacker, entry) != -1 and not is_idle_hand(entry):
+				_fire_status_triggers(attacker, entry, "crit",
+					{"source": defender, "damage": int(result.get("damage", 0))})
 		# 20% chance a crit inflicts a persistent wound on player characters.
 		# Hardened gives a 50% chance to negate it — see _crit_wound_negated.
 		# Ranged weapons (skill_tag: "ranged") draw from the ranged wound pool.
@@ -12161,14 +12196,14 @@ func end_chant(unit: Node, perk_id: String) -> void:
 		_release_mantra_gifts(unit)
 
 
-## The `mantra` statuses `chanter` put on OTHER units (the Wishfulfilling
-## Jewel's blessings, the Binding Word's banes, which last "until the mantra
-## ends") end when its last chant does. With two chants running, the gifts of
-## the one that stopped wait for the other.
+## The `mantra` statuses `chanter` put on units, itself included (the
+## Wishfulfilling Jewel's blessings, the Binding Word's banes, a Crystal
+## Barrier, which last "until the mantra ends"), end when its last chant
+## does. With two chants running, the gifts of the one that stopped wait for
+## the other. Gifts from OTHER chanters are not touched.
 func _release_mantra_gifts(chanter: Node) -> void:
 	for other in all_units:
-		if other == chanter or other == null or not is_instance_valid(other) \
-				or not "status_effects" in other:
+		if other == null or not is_instance_valid(other) or not "status_effects" in other:
 			continue
 		for entry in other.status_effects.duplicate():
 			var def: Dictionary = _status_effects.get(str(entry.get("status", "")), {})
@@ -12197,7 +12232,11 @@ func _interrupt_mantras(unit: Node, reason: String) -> void:
 	if not ("active_mantras" in unit) or unit.active_mantras.is_empty():
 		return
 	unit.active_mantras = {}
-	# The chant's statuses (stage 4) end with it, and what it gave others.
-	_end_statuses_of_category(unit, "mantra")
+	# The chant's own statuses and everything it gave end with it; another
+	# chanter's gifts on this unit (a boon, a bane) stay.
+	for entry in unit.status_effects.duplicate():
+		var name: String = str(entry.get("status", ""))
+		if name.begins_with("Mantra_") and "mantra" in _status_effects.get(name, {}).get("categories", []):
+			_end_status(unit, entry, "removed")
 	_release_mantra_gifts(unit)
 	combat_log.emit(reason)

@@ -494,6 +494,16 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 			text = "lays a %s zone" % str(effect.get("zone", "")).replace("_", " ")
 		"resurrect":
 			text = "raises the fallen"
+		"pick_one":
+			var members: Array[String] = []
+			for member in effect.get("of", []):
+				if typeof(member) == TYPE_DICTIONARY:
+					members.append(_effect_sentence(member, entry, on, ""))
+			text = "one of " + ", ".join(members) + ", picked at random"
+			var target: String = str(effect.get("to", ""))
+			if target in ["caster", "allies_in_area", "enemies_in_area"]:
+				text += " for " + {"caster": "itself", "allies_in_area": "each ally around it",
+					"enemies_in_area": "each enemy around it"}[target]
 	if text == "":
 		return ""
 	if when_words != "":
