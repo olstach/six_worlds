@@ -51,6 +51,10 @@
 		"ignores who is friend or foe",
 		"breaks concentration"
 	],
+	"Blazing_and_Dripping": [
+		"fire resistance +75%",
+		"ice resistance +75%"
+	],
 	"Bleeding": [
 		"3 physical damage (or the spell's value) at the start of each turn"
 	],
@@ -521,6 +525,9 @@
 		"immune to Confused",
 		"immune to Chaotic"
 	],
+	"Revealed": [
+		"pulled out of stealth"
+	],
 	"Riposte_Ready": [
 		"ripostes its next sword attack"
 	],
@@ -547,6 +554,7 @@
 	],
 	"Shadow_Cloaked": [
 		"+15 dodge",
+		"slips into stealth",
 		"harder to spot"
 	],
 	"Shadow_Pinned": [
@@ -651,6 +659,10 @@
 	"Trapped": [
 		"−10 armor",
 		"cannot move"
+	],
+	"True_Sight": [
+		"+2 ranged weapon range",
+		"sees through stealth and invisibility"
 	],
 	"Water_Immune": [
 		"immune to ice"

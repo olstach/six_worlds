@@ -142,7 +142,8 @@ both are kept current; this section is only a summary.**
   on the spell) and an `effects` list; an effect uses the save with
   `on_save: fail|pass`. `SpellPipeline` resolves one context per cast and
   `SpellInfo` answers questions about a spell; nothing reads the old blocks
-  (`damage`, `statuses_caused` ...). `special` still exists until 3b. Spec 10.7
+  (`damage`, `statuses_caused` ...). `special` is gone too (3b: built,
+  dropped or kept in `notes`; tools/migrate_special_3b.py). Spec 10.7
 - The crafting skill is `smithing` in code/data; races use `birth`
   terminology in UI code
 

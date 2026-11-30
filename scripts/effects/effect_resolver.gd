@@ -35,7 +35,7 @@ extends RefCounted
 
 
 ## Ops placed at a ground tile rather than done to a unit.
-const POSITION_OPS: Array[String] = ["summon", "zone"]
+const POSITION_OPS: Array[String] = ["summon", "zone", "terrain"]
 
 
 # ── Public API ───────────────────────────────────────────────────────────────
@@ -134,6 +134,8 @@ static func borrow(spec: Dictionary, ctx: EffectContext, recipient: Node) -> flo
 			v = floorf(v)
 	if spec.has("min"):
 		v = maxf(v, float(spec["min"]))
+	if spec.has("cap"):
+		v = minf(v, float(spec["cap"]))
 	return v
 
 
@@ -195,7 +197,8 @@ static func recipients(selector: String, ctx: EffectContext) -> Array:
 
 ## The creature tags `unit` has, for `target_is` and `bonus_vs`: its data's
 ## `tags`, plus "boss" when its enemy archetype lists the boss role, plus
-## "living" unless it is undead or a construct.
+## "living" unless it is undead or a construct, plus "summon" when someone
+## called it onto the field (Banishing Stake unmakes those).
 static func unit_tags(unit: Node) -> Array[String]:
 	var tags: Array[String] = []
 	if unit == null:
@@ -207,6 +210,8 @@ static func unit_tags(unit: Node) -> Array[String]:
 		tags.append("boss")
 	if not "undead" in tags and not "construct" in tags and not "living" in tags:
 		tags.append("living")
+	if "summoner_id" in unit and int(unit.summoner_id) != 0 and not "summon" in tags:
+		tags.append("summon")
 	return tags
 
 
@@ -277,6 +282,10 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			return _do_attack(effect, ctx, unit)
 		"pick_one":
 			return _do_pick_one(effect, ctx, unit)
+		"terrain":
+			return _do_terrain(effect, ctx)
+		"corpse":
+			return _do_corpse(effect, unit)
 	push_error("EffectResolver: op '%s' is not built yet" % op)
 	return _entry(op, unit, false, "op '%s' not built yet" % op, 0.0)
 
@@ -352,6 +361,13 @@ static func _do_damage(effect: Dictionary, ctx: EffectContext, unit: Node, m: fl
 		return _entry("damage", unit, true, "", float(int(m)))
 	if ctx.container_kind == "spell":
 		var dealt: int = SpellPipeline.damage(ctx, unit, m, type)
+		# `drain`: the caster regains that % of what landed (Life Drain).
+		if effect.has("drain") and dealt > 0 and ctx.caster != null and _alive(ctx.caster):
+			var back: int = _resource_restore(ctx.caster, "hp",
+				int(float(dealt) * float(effect["drain"]) / 100.0))
+			if back > 0:
+				CombatManager.combat_log.emit("%s drinks %d HP from %s."
+					% [ctx.caster.unit_name, back, unit.unit_name])
 		return _entry("damage", unit, true, "", float(dealt))
 	var dealer: Node = null if ctx.anonymous_damage else ctx.caster
 	if ctx.dot_tick and typeof(type) == TYPE_STRING:
@@ -739,6 +755,51 @@ static func _do_zone(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 		"" if placed else "the ground will not hold it", float(tiles.size()))
 	out["detail"] = {"tiles": tiles.size()}
 	return out
+
+
+## Change the ground of the cast's area (the spell's `area`, or the aimed tile
+## alone): lay `place` for the zone's rounds, or lift `clear` (and the cloud
+## zones, with `clouds`). Placed once per cast, like a zone.
+static func _do_terrain(effect: Dictionary, ctx: EffectContext) -> Dictionary:
+	var at: Vector2i = ctx.position()
+	var what: String = str(effect.get("place", "clear"))
+	if at == EffectContext.NO_POS:
+		return _no_position("terrain", what)
+	var tiles: Array = [at]
+	if ctx.container_kind == "spell" and ctx.spell.has("area"):
+		tiles = CombatManager.zone_footprint(ctx.spell, ctx.caster, at)
+	if effect.has("place"):
+		var turns: int = CombatManager.zone_turns(ctx.spell, ctx.power)
+		var laid: int = CombatManager.lay_terrain(tiles, what, turns)
+		if laid > 0 and ctx.caster != null:
+			CombatManager.combat_log.emit("%s fills the ground with %s for %d turns."
+				% [ctx.caster.unit_name, what, turns])
+		var out: Dictionary = _placed_entry("terrain", what, laid > 0,
+			"" if laid > 0 else "no ground to lay it on", float(laid))
+		out["detail"] = {"tiles": laid, "turns": turns}
+		return out
+	var done: Dictionary = CombatManager.clear_terrain(tiles, effect.get("clear", []),
+		bool(effect.get("clouds", false)))
+	if ctx.caster != null:
+		CombatManager.combat_log.emit("%s clears the air." % ctx.caster.unit_name)
+	var cleared: Dictionary = _placed_entry("terrain", what, true, "",
+		float(int(done.tiles) + int(done.zones)))
+	cleared["detail"] = done
+	return cleared
+
+
+## `corpse` with `action: destroy`: the body is gone, so nothing raises it
+## (CombatManager's resurrection and every raise read `corpse_destroyed`). Set
+## on a living target as well, it takes effect when that target falls: a
+## Balefire victim leaves no corpse.
+static func _do_corpse(effect: Dictionary, unit: Node) -> Dictionary:
+	if unit == null or not "corpse_destroyed" in unit:
+		return _entry("corpse", unit, false, "no body", 0.0)
+	match str(effect.get("action", "")):
+		"destroy":
+			unit.corpse_destroyed = true
+			return _entry("corpse", unit, true, "", 1.0)
+	return _entry("corpse", unit, false, "unknown action", 0.0)
 
 
 ## Raise the dead through CombatManager._apply_resurrection (tier, hp_pct and

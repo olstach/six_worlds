@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 73
+const EXPECTED_CHECKS: int = 74
 
 
 func _ready() -> void:
@@ -111,6 +111,7 @@ func _ready() -> void:
 	_check_scroll_casts_fire_casts()
 	_check_a_failed_scroll_cast_keeps_the_scroll()
 	_check_targeting_built_in_3b()
+	_check_special_keys_built_in_3b()
 	_check_a_min_max_magnitude_is_measured()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
@@ -2096,6 +2097,55 @@ func _check_targeting_built_in_3b() -> void:
 	if near.grid_position == before:
 		_fail("Chasm did not push the enemy next to where it was aimed")
 	_cleanup([caster, foe, a, b, c, other_caster, near])
+	_done()
+
+
+## Stage 3b's `special` keys that no baseline trace shows, cast the real way:
+## Banishing Stake unmakes a summon (and spares a creature that was not
+## summoned), Shadow Cloak hides its target, Crystal Light pulls everyone out
+## of stealth, Divine Eye's True_Sight lets a caster pick a hidden enemy, and
+## Smoke Cloud lays smoke that Clear Air lifts.
+func _check_special_keys_built_in_3b() -> void:
+	var caster := _make_unit(Vector2i(3, 3), 0, 12)
+	var summoned := _make_unit(Vector2i(5, 3), 1)
+	summoned.max_hp = 100000
+	summoned.current_hp = 100000
+	summoned.summoner_id = 12345
+	var born := _make_unit(Vector2i(5, 5), 1)
+	born.max_hp = 100000
+	born.current_hp = 100000
+	_cast_as(caster, "banishing_stake", summoned.grid_position)
+	if summoned.is_alive():
+		_fail("Banishing Stake did not unmake a summoned creature")
+	_cast_as(caster, "banishing_stake", born.grid_position)
+	if not born.is_alive():
+		_fail("Banishing Stake killed a creature nobody summoned")
+	# Shadow Cloak hides; Crystal Light reveals.
+	var ally := _make_unit(Vector2i(3, 5), 0)
+	_cast_as(caster, "shadow_cloak", ally.grid_position)
+	if not ally.is_stealthed:
+		_fail("Shadow Cloak did not put its target into stealth")
+	_cast_as(caster, "crystal_light", caster.grid_position)
+	if ally.is_stealthed:
+		_fail("Crystal Light did not pull a cloaked ally out of stealth")
+	# True sight: a stealthed enemy is a valid target only with True_Sight.
+	born.is_stealthed = true
+	var seen_before: bool = born.grid_position in CombatManager.get_spell_targets(caster, "magic_missile")
+	CombatManager._apply_status_effect(caster, "True_Sight", 3, 0, caster)
+	var seen_after: bool = born.grid_position in CombatManager.get_spell_targets(caster, "magic_missile")
+	if seen_before or not seen_after:
+		_fail("True_Sight: a stealthed enemy targetable before %s, after %s (wanted no, yes)"
+			% [seen_before, seen_after])
+	born.is_stealthed = false
+	# Smoke Cloud lays smoke on its area; Clear Air lifts it.
+	var at := Vector2i(6, 3)
+	_cast_as(caster, "smoke_cloud", at)
+	if int(CombatManager.combat_grid.get_terrain_effect(at).get("effect", 0)) != CombatGrid.TerrainEffect.SMOKE:
+		_fail("Smoke Cloud laid no smoke on the tile it was aimed at")
+	_cast_as(caster, "clear_air", at)
+	if int(CombatManager.combat_grid.get_terrain_effect(at).get("effect", 0)) == CombatGrid.TerrainEffect.SMOKE:
+		_fail("Clear Air left the smoke where it was")
+	_cleanup([caster, summoned, born, ally])
 	_done()
 
 

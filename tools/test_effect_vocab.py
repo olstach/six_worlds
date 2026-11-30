@@ -394,8 +394,24 @@ class EffectVocabTests(unittest.TestCase):
         # so a spell still carrying one fails; the overworld fields stay.
         self.assertEqual(check_spell(dict(SPELL_OK, translocate={"x": 1}), "s"), [])
         for legacy in ({"mana_cost": 40}, {"damage": 10}, {"aoe": {"type": "circle"}},
-                       {"statuses_caused": ["Burning"]}, {"on_failed_save": {}}):
+                       {"statuses_caused": ["Burning"]}, {"on_failed_save": {}},
+                       {"special": {"stun_chance": True}}):   # 3b: special is gone
             self.assertNotEqual(check_spell(dict(SPELL_OK, **legacy), "s"), [], legacy)
+
+    def test_terrain_and_corpse_ops(self):
+        # Stage 3b: the two ops the spells' `special` keys became.
+        ok = [{"op": "terrain", "place": "smoke"},
+              {"op": "terrain", "clear": ["smoke", "poison"], "clouds": True},
+              {"op": "corpse", "action": "destroy"},
+              {"op": "damage", "amount": 10, "type": "black", "drain": 100}]
+        for e in ok:
+            self.assertEqual(check_spell(dict(SPELL_OK, effects=[e]), "s"), [], e)
+        bad = [{"op": "terrain"}, {"op": "terrain", "place": "lava"},
+               {"op": "terrain", "place": "smoke", "clear": ["smoke"]},
+               {"op": "corpse", "action": "eat"},
+               {"op": "damage", "amount": 10, "type": "black", "drain": 0}]
+        for e in bad:
+            self.assertNotEqual(check_spell(dict(SPELL_OK, effects=[e]), "s"), [], e)
 
     # ── Stage 3a, Task 4: what the migrated spells needed ───────────────────
     def test_pick_one(self):

@@ -127,7 +127,12 @@ def _amount(a) -> str:
         if a.get("from") == "event.damage":
             return f"{int(a.get('pct', 100))}% of the damage"
         who, _, path = str(a.get("from", "")).partition(".")
-        return f"{int(a.get('pct', 100))}% of the {who}'s {path.split('.')[-1].replace('_', ' ').capitalize()}"
+        text = f"{int(a.get('pct', 100))}% of the {who}'s {path.split('.')[-1].replace('_', ' ').capitalize()}"
+        if "add" in a:
+            text += " + " + _num(a["add"])
+        if "cap" in a:
+            text += f" (at most {_num(a['cap'])})"
+        return text
     return _num(a) if isinstance(a, (int, float)) else str(a)
 
 
@@ -310,13 +315,24 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
     elif str(scale.get("per", "")).startswith("status_stack:"):
         stack = str(scale["per"]).removeprefix("status_stack:").replace("_", " ")
         text += f", {_num(scale.get('amount', 0))} more for each {stack} stack on the target"
+    elif scale.get("per") in ("debuff_on_target", "buff_on_target"):
+        each = "debuff" if scale["per"] == "debuff_on_target" else "buff"
+        text += f", {_num(scale.get('amount', 0))} more for each {each} on the target"
     elif scale.get("per"):
         text += f", more with {str(scale['per']).replace('_', ' ')}"
     if "chance" in e and op != "status" and float(e["chance"]) < 100:
         text += f" ({round(float(e['chance']))}% chance)"
+    bonus = e.get("bonus_vs") or {}
+    by_mult = {}
+    for tag, mult in bonus.items():
+        by_mult.setdefault(_num(mult), []).append(str(tag))
+    for key, tags in by_mult.items():
+        text += f" (x{key} against {', '.join(tags)})"
     for cond in e.get("if") or []:
         if isinstance(cond, dict) and "target_is" in cond:
             text += f" if it is a {str(cond['target_is']).replace('_', ' ')}"
+        if isinstance(cond, dict) and "target_side" in cond:
+            text += f" to {'allies' if cond['target_side'] == 'ally' else 'enemies'}"
     return text
 
 
@@ -470,6 +486,8 @@ def spell_effect(e: dict) -> str:
         text = _effect(e)
         if not e.get("plain"):
             text += " (plus spellpower)"
+        if "drain" in e:
+            text += f", and the caster regains {int(e['drain'])}% of it as HP"
     elif op == "heal":
         text = _effect(e)
         if _is_number(amount):
@@ -504,7 +522,18 @@ def spell_effect(e: dict) -> str:
         if e.get("cleanse"):
             text += " and cleanses them"
     elif op == "modify" and isinstance(amount, dict) and "pct_of" in amount:
-        text = f"takes {int(amount.get('value', 0))}% of the target's {str(amount['pct_of']).split('.')[1]}"
+        verb = "restores" if e.get("mode") == "restore" else "takes"
+        what = str(amount['pct_of']).split('.')[1].replace('_', ' ')
+        text = f"{verb} {int(amount.get('value', 0))}% of the target's {what}"
+    elif op == "terrain":
+        if "place" in e:
+            text = f"fills the area with {e['place']} for the spell's duration"
+        else:
+            text = "clears " + " and ".join(e.get("clear", [])) + " from the area"
+            if e.get("clouds"):
+                text += ", and disperses clouds"
+    elif op == "corpse":
+        text = "leaves no body to raise"
     else:
         text = _effect(e)
     if not text:
@@ -512,6 +541,10 @@ def spell_effect(e: dict) -> str:
     for cond in e.get("if") or []:
         if isinstance(cond, dict) and "target_has_status" in cond:
             text += f" if the target has {str(cond['target_has_status']).replace('_', ' ')}"
+        # A removal is worded here, not by _effect, so its side too.
+        if isinstance(cond, dict) and "target_side" in cond \
+                and op == "status" and e.get("action") != "apply":
+            text += f" from {'allies' if cond['target_side'] == 'ally' else 'enemies'}"
     return text
 
 

@@ -207,3 +207,36 @@ Domain spells are often priced one tier up, with no visible reason:
 
 Either domains have a deliberate surcharge (say so in `school_notes`) or these
 are errors.
+
+---
+
+## 7. Placeholder numbers (stage 3b)
+
+Numbers the `special` migration had to invent, because the key said "a
+chance" or "bonus damage" without one. Each is a first guess, in
+`spells.json` (or `statuses.json`), for the balance pass to settle.
+
+| Spell | What | Placeholder |
+|---|---|---|
+| Ice Bolt, Hail Storm | chance to freeze | 25% |
+| Blizzard, Cone of Frost | chance to freeze | 30% |
+| Ice Age | chance to freeze ("high") | 50% |
+| Thunderclap, Lightning, Thunderstorm, Chain Lightning, Ball Lightning | chance to stun | 25% |
+| Shocking Grasp | chance to stun | 35% |
+| Smite, Holy Light | against undead, devils, demons | x1.5 |
+| Divine Wrath | against undead, devils, demons ("devastating") | x2 |
+| Banishing Stake | against incorporeal, devils, demons | x1.5 |
+| Funeral Pyre | against undead | x1.5 |
+| Bone Spike | against the living | x1.3 |
+| Soul Burn | per debuff on the target | +10 |
+| Exploit Weakness | per debuff on the target | +15 |
+| Spellstrike | per buff on the target (then strips them) | +10 |
+| Life Drain | of the damage dealt, back as HP | 100% |
+| Steal Air | stamina taken | 20 |
+| Mana Flare | mana taken, and extra space damage equal to it | 50% of the target's mana, at most 40 |
+| Sheets of Ice | sheets | 3 |
+| Healer's Touch | stamina restored | 20% of max |
+| Gentle Breeze, Fragrant Sauna | stamina restored | 100% of max |
+| Blazing and Dripping | fire and water (ice) resistance | 75% (the key's own number) |
+| Divine Eye | range (the key said +50%) | +2 with ranged weapons |
+

@@ -2074,6 +2074,26 @@
       "base_crit": 5,
       "base_accuracy": 0,
       "resistances": {}
+    },
+    "Decoy": {
+      "display_name": "Decoy",
+      "base_hp": 5,
+      "base_mana": 0,
+      "base_stamina": 10,
+      "actions": 0,
+      "base_damage": 0,
+      "damage_type": "physical",
+      "base_initiative": 0,
+      "base_movement": 0,
+      "base_dodge": 0,
+      "base_armor": 0,
+      "base_crit": 0,
+      "base_accuracy": 0,
+      "resistances": {},
+      "tags": [
+        "illusion",
+        "decoy"
+      ]
     }
   }
 }

@@ -63,16 +63,18 @@
 	],
 	"balefire": [
 		"target: one enemy",
-		"70 hellfire damage (plus spellpower)"
+		"70 hellfire damage (plus spellpower)",
+		"leaves no body to raise"
 	],
 	"ball_lightning": [
 		"target: a chosen tile",
 		"40 lightning damage (plus spellpower)",
-		"Stunned (4 turns)"
+		"25% chance of Stunned (4 turns)"
 	],
 	"banishing_stake": [
 		"target: one enemy",
-		"50 space damage (plus spellpower)"
+		"50 space damage (x1.5 against incorporeal, devil, demon) (plus spellpower)",
+		"kills it outright"
 	],
 	"bark_skin": [
 		"target: one ally",
@@ -120,7 +122,8 @@
 	"blazing_and_dripping": [
 		"target: yourself",
 		"Focus Up (the spell's duration)",
-		"Awareness Up (the spell's duration)"
+		"Awareness Up (the spell's duration)",
+		"Blazing and Dripping (the spell's duration)"
 	],
 	"bless": [
 		"target: one ally",
@@ -161,7 +164,7 @@
 		"target: enemies in the area",
 		"area: Circle (radius 4)",
 		"70 ice damage (plus spellpower)",
-		"Frozen (the spell's duration)"
+		"30% chance of Frozen (the spell's duration)"
 	],
 	"blood_hunger": [
 		"target: one ally",
@@ -191,7 +194,7 @@
 	],
 	"bone_spike": [
 		"target: one enemy",
-		"50 piercing damage (plus spellpower)"
+		"50 piercing damage (x1.3 against living) (plus spellpower)"
 	],
 	"breath_of_fire": [
 		"target: enemies in the area",
@@ -227,7 +230,7 @@
 	"chain_lightning": [
 		"target: one enemy",
 		"70 lightning damage (plus spellpower)",
-		"Stunned (the spell's duration)"
+		"25% chance of Stunned (the spell's duration)"
 	],
 	"chameleon": [
 		"target: one ally",
@@ -271,7 +274,8 @@
 	],
 	"clear_air": [
 		"target: everyone in the area",
-		"area: Circle (radius 4)"
+		"area: Circle (radius 4)",
+		"clears smoke and poison from the area, and disperses clouds"
 	],
 	"clear_mind": [
 		"target: one ally",
@@ -304,7 +308,7 @@
 		"target: enemies in the area",
 		"area: Cone (length 4)",
 		"80 ice damage (plus spellpower)",
-		"Frozen (the spell's duration)"
+		"30% chance of Frozen (the spell's duration)"
 	],
 	"confusion": [
 		"target: one enemy",
@@ -332,7 +336,9 @@
 		"summons a Crystal Guardian"
 	],
 	"crystal_light": [
-		"target: the whole battlefield"
+		"target: the whole battlefield",
+		"removes Invisible, Blurred, Shadow Cloaked, Smoke Form, Chameleon, Shimmering, Phasing, Mirror Images",
+		"Revealed (1 turn)"
 	],
 	"cure": [
 		"target: one ally",
@@ -366,6 +372,7 @@
 	],
 	"death_rites": [
 		"target: a fallen ally",
+		"leaves no body to raise",
 		"Ancestors Blessing (the spell's duration)"
 	],
 	"death_shock": [
@@ -379,7 +386,8 @@
 		"save (Constitution, normal): on a fail kills it outright (immune: boss); on a pass 25% of max HP as poison damage"
 	],
 	"decoy": [
-		"target: a chosen tile"
+		"target: a chosen tile",
+		"summons a Decoy"
 	],
 	"dimensional_anchor": [
 		"target: a chosen tile",
@@ -400,7 +408,8 @@
 		"Divine Champion (the spell's duration)"
 	],
 	"divine_eye": [
-		"target: one ally"
+		"target: one ally",
+		"True Sight (the whole fight)"
 	],
 	"divine_inspiration": [
 		"target: one ally",
@@ -409,7 +418,7 @@
 	"divine_wrath": [
 		"target: enemies in the area",
 		"area: Circle (radius 4)",
-		"120 white damage (plus spellpower)"
+		"120 white damage (x2 against undead, devil, demon) (plus spellpower)"
 	],
 	"dominate": [
 		"target: one enemy",
@@ -482,7 +491,7 @@
 	],
 	"exploit_weakness": [
 		"target: one enemy",
-		"30 black damage (plus spellpower)"
+		"30 black damage, 15 more for each debuff on the target (plus spellpower)"
 	],
 	"false_terrain": [
 		"target: a chosen tile",
@@ -578,7 +587,8 @@
 		"target: allies in the area",
 		"area: Circle (radius 2)",
 		"heals 20 HP (plus half of spellpower)",
-		"removes Burning, Poisoned"
+		"removes Burning, Poisoned",
+		"restores 100% of the target's max stamina"
 	],
 	"freedom": [
 		"target: one ally",
@@ -591,7 +601,8 @@
 	"funeral_pyre": [
 		"target: a fallen ally",
 		"area: Circle (radius 2)",
-		"50 white fire damage (plus spellpower)"
+		"leaves no body to raise",
+		"50 white fire damage (x1.5 against undead) (plus spellpower)"
 	],
 	"fungal_zombie": [
 		"target: a body on the field",
@@ -607,7 +618,8 @@
 	],
 	"gentle_breeze": [
 		"target: one ally",
-		"heals 15 HP (plus half of spellpower)"
+		"heals 15 HP (plus half of spellpower)",
+		"restores 100% of the target's max stamina"
 	],
 	"get_out": [
 		"target: a chosen tile within 3 tiles",
@@ -693,7 +705,7 @@
 		"target: enemies in the area",
 		"area: Circle (radius 2)",
 		"45 ice damage (plus spellpower)",
-		"Frozen (the spell's duration)"
+		"25% chance of Frozen (the spell's duration)"
 	],
 	"hands_of_the_damned": [
 		"target: enemies in the area",
@@ -713,7 +725,8 @@
 	],
 	"healers_touch": [
 		"target: one ally",
-		"heals 50 HP (plus half of spellpower)"
+		"heals 50 HP (plus half of spellpower)",
+		"restores 20% of the target's max stamina"
 	],
 	"heat_ray": [
 		"target: enemies in the area",
@@ -744,7 +757,7 @@
 	"holy_light": [
 		"target: enemies in the area",
 		"area: Circle (radius 3)",
-		"45 white damage (plus spellpower)"
+		"45 white damage (x1.5 against undead, devil, demon) (plus spellpower)"
 	],
 	"holy_radiance": [
 		"target: enemies in the area",
@@ -763,12 +776,12 @@
 	"ice_age": [
 		"target: all enemies",
 		"100 ice damage (plus spellpower)",
-		"Frozen (the spell's duration)"
+		"50% chance of Frozen (the spell's duration)"
 	],
 	"ice_bolt": [
 		"target: one enemy",
 		"25 ice damage (plus spellpower)",
-		"Frozen (the spell's duration)"
+		"25% chance of Frozen (the spell's duration)"
 	],
 	"ice_devil": [
 		"target: a chosen tile",
@@ -863,7 +876,7 @@
 	],
 	"life_drain": [
 		"target: one enemy",
-		"25 black damage (plus spellpower)"
+		"25 black damage (plus spellpower), and the caster regains 100% of it as HP"
 	],
 	"lifelink": [
 		"target: one ally",
@@ -872,7 +885,7 @@
 	"lightning": [
 		"target: one enemy",
 		"60 lightning damage (plus spellpower)",
-		"Stunned (the spell's duration)"
+		"25% chance of Stunned (the spell's duration)"
 	],
 	"lightning_form": [
 		"target: yourself",
@@ -921,7 +934,9 @@
 	],
 	"mana_flare": [
 		"target: one enemy",
-		"25 space damage (plus spellpower)"
+		"25 space damage (plus spellpower)",
+		"50% of the target's Mana (at most 40) space damage",
+		"takes mana from the target equal to 50% of the target's Mana (at most 40)"
 	],
 	"mantric_armor": [
 		"target: yourself",
@@ -997,9 +1012,9 @@
 		"summons Mudling x3"
 	],
 	"mudra_of_touching_the_earth": [
-		"target: everyone",
-		"150 crushing damage (plus spellpower)",
-		"heals 150 HP (plus half of spellpower)"
+		"target: every unit",
+		"150 crushing damage to enemies (plus spellpower)",
+		"heals 150 HP to allies (plus half of spellpower)"
 	],
 	"murder_vines": [
 		"target: one enemy",
@@ -1267,7 +1282,7 @@
 	],
 	"sheets_of_ice": [
 		"target: a chosen tile",
-		"summons a Ice Sheet"
+		"summons Ice Sheet x3"
 	],
 	"shimmer": [
 		"target: one ally",
@@ -1278,9 +1293,9 @@
 		"Shining Mirage (the spell's duration)"
 	],
 	"shocking_grasp": [
-		"target: one enemy",
+		"target: one enemy in melee reach",
 		"20 lightning damage (plus spellpower)",
-		"Stunned (the spell's duration)"
+		"35% chance of Stunned (the spell's duration)"
 	],
 	"shrapnel_blast": [
 		"target: enemies in the area",
@@ -1324,11 +1339,12 @@
 	],
 	"smite": [
 		"target: one enemy",
-		"15 white damage (plus spellpower)"
+		"15 white damage (x1.5 against undead, devil, demon) (plus spellpower)"
 	],
 	"smoke_cloud": [
 		"target: a chosen tile within 4 tiles",
-		"area: Circle (radius 2)"
+		"area: Circle (radius 2)",
+		"fills the area with smoke for the spell's duration"
 	],
 	"smoke_form": [
 		"target: one ally",
@@ -1371,7 +1387,7 @@
 	],
 	"soul_burn": [
 		"target: one enemy",
-		"25 fire damage (plus spellpower)",
+		"25 fire damage, 10 more for each debuff on the target (plus spellpower)",
 		"Soul Burning (the spell's duration)"
 	],
 	"space_swap": [
@@ -1380,7 +1396,8 @@
 	],
 	"spellstrike": [
 		"target: one enemy",
-		"60 space damage (plus spellpower)"
+		"60 space damage, 10 more for each buff on the target (plus spellpower)",
+		"removes all positive effects"
 	],
 	"spontaneous_combustion": [
 		"target: one enemy",
@@ -1391,7 +1408,8 @@
 	"spore_explosion": [
 		"target: everyone in the area",
 		"area: Circle (radius 4)",
-		"150 crushing damage (plus spellpower)"
+		"150 crushing damage (plus spellpower)",
+		"Infected (the spell's duration) if it is a living"
 	],
 	"stake_the_threshold": [
 		"target: a chosen tile",
@@ -1401,7 +1419,8 @@
 	],
 	"steal_air": [
 		"target: one enemy",
-		"25 physical damage (plus spellpower)"
+		"25 physical damage (plus spellpower)",
+		"takes 20 stamina from the target"
 	],
 	"steal_blessings": [
 		"target: one enemy",
@@ -1471,9 +1490,9 @@
 		"Burning (the spell's duration)"
 	],
 	"sunrise": [
-		"target: everyone",
-		"120 solar damage (plus spellpower)",
-		"heals 100 HP (plus half of spellpower)"
+		"target: every unit",
+		"120 solar damage to enemies (plus spellpower)",
+		"heals 100 HP to allies (plus half of spellpower)"
 	],
 	"surge": [
 		"target: one enemy in melee reach",
@@ -1511,13 +1530,13 @@
 		"target: enemies in the area",
 		"area: Circle (radius 2, caster-centered)",
 		"25 lightning damage (plus spellpower)",
-		"Stunned (the spell's duration)"
+		"25% chance of Stunned (the spell's duration)"
 	],
 	"thunderstorm": [
 		"target: enemies in the area",
 		"area: Circle (radius 5)",
 		"100 lightning damage (plus spellpower)",
-		"Stunned (the spell's duration)"
+		"25% chance of Stunned (the spell's duration)"
 	],
 	"tongues_of_fire": [
 		"target: 2 to 5 strikes at enemies (more with spellpower)",
@@ -1565,8 +1584,8 @@
 	],
 	"up_to_eleven": [
 		"target: every other unit on the battlefield",
-		"Disoriented (the spell's duration)",
-		"save (Constitution, hard): on a fail Stunned (the spell's duration)"
+		"Disoriented (the spell's duration) to allies",
+		"save (Constitution, hard): on a fail Stunned (the spell's duration) to enemies"
 	],
 	"vajra_binding": [
 		"target: one enemy",
@@ -1623,8 +1642,12 @@
 	],
 	"vision_of_reality": [
 		"target: every unit",
-		"heals 30 HP (plus half of spellpower)",
-		"removes all negative effects"
+		"heals 30 HP to allies (plus half of spellpower)",
+		"removes all negative effects from allies",
+		"35 random element damage (25% chance) to enemies (plus spellpower)",
+		"25% chance of Blinded (the spell's duration) to enemies",
+		"25% chance of Confused (the spell's duration) to enemies",
+		"25% chance of Charmed (the spell's duration) to enemies"
 	],
 	"void_gust": [
 		"target: one enemy",

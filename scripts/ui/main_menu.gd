@@ -1505,15 +1505,49 @@ func _create_spell_card(spell_id: String, spell_data: Dictionary) -> PanelContai
 	return card
 
 
+## How much of a target's max stamina the spell gives back, in percent: its
+## `modify resource.stamina restore` effect, written as {"pct_of":
+## "target.max_stamina", "value": P} (Gentle Breeze 100, Healer's Touch 20).
+## A plain number is points, read against a max of 100 here. 0 if none.
+func _stamina_restore_pct(spell_data: Dictionary) -> float:
+	for e in SpellInfo.effects_of(spell_data):
+		if str(e.get("op", "")) != "modify" or str(e.get("value", "")) != "resource.stamina" \
+				or str(e.get("mode", "")) != "restore":
+			continue
+		var amount = e.get("amount", 0)
+		if typeof(amount) == TYPE_DICTIONARY:
+			return float(amount.get("value", 0))
+		return float(amount)
+	return 0.0
+
+
 ## Move the party somewhere: a tile, a town, or another plane.
 ##
 ##   {"how": "tile",   "range": 15}    where you point, on this map
 ##   {"how": "refuge"}                 the nearest town, wherever that is
 ##   {"how": "excursion", "steps": 30} another plane, briefly
 ##   {"how": "gate"}                   another plane, for good
-func _apply_translocation(spell_data: Dictionary, aim: Vector2i) -> String:
+##   {"how": "sanctuary"}              the last place the party healed (Cloud Gate)
+func _apply_translocation(spell_data: Dictionary, aim: Vector2i,
+		caster: Dictionary = {}) -> String:
 	var spec: Dictionary = spell_data["translocate"]
 	match str(spec.get("how", "")):
+		"sanctuary":
+			# Mana was already deducted by the Cast button: refund it if the
+			# gate has nowhere to open.
+			var loc: Dictionary = GameState.last_healing_location
+			var refund: Callable = func():
+				var d: Dictionary = caster.get("derived", {})
+				d["current_mana"] = d.get("current_mana", 0) + SpellInfo.mana_cost(spell_data)
+			if loc.is_empty():
+				refund.call()
+				return "The clouds find no remembered sanctuary — visit a town or teahouse first"
+			if loc.get("map_id", "") != MapManager.current_map_id:
+				refund.call()
+				return "The gate cannot reach across realms"
+			MapManager.teleport_party(Vector2i(int(loc.get("x", 0)), int(loc.get("y", 0))))
+			return "The party steps through the clouds to %s" % loc.get("name", "sanctuary")
+
 		"tile":
 			if aim.x < 0 or not MapManager.is_passable(aim):
 				return "Nowhere to step to"
@@ -1711,7 +1745,7 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 
 	# Going somewhere. Four spells, one block, distinguished by reach.
 	if spell_data.has("translocate") and MapManager:
-		return _apply_translocation(spell_data, aim)
+		return _apply_translocation(spell_data, aim, caster)
 
 	# A spell aimed at something out on the map, rather than at the party.
 	if spell_data.has("mob_effect") and MapManager:
@@ -1767,23 +1801,8 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 
 	var heal_value        = SpellInfo.heal_of(spell_data)
 	var removals: Array[Dictionary] = SpellInfo.removals(spell_data)
-	var special: Dictionary     = spell_data.get("special", {})
+	var stamina_pct: float      = _stamina_restore_pct(spell_data)
 	var results: Array[String]  = []
-
-	# Cloud Gate: teleport the party to the last healing location visited.
-	# Mana was already deducted by the Cast button — refund it if the gate fails.
-	if special.get("teleport_target", "") == "last_healing_location":
-		var loc: Dictionary = GameState.last_healing_location
-		var mana_cost: int = SpellInfo.mana_cost(spell_data)
-		var caster_derived: Dictionary = caster.get("derived", {})
-		if loc.is_empty():
-			caster_derived["current_mana"] = caster_derived.get("current_mana", 0) + mana_cost
-			return "The clouds find no remembered sanctuary — visit a town or teahouse first"
-		if loc.get("map_id", "") != MapManager.current_map_id:
-			caster_derived["current_mana"] = caster_derived.get("current_mana", 0) + mana_cost
-			return "The gate cannot reach across realms"
-		MapManager.teleport_party(Vector2i(int(loc.get("x", 0)), int(loc.get("y", 0))))
-		return "The party steps through the clouds to %s" % loc.get("name", "sanctuary")
 
 	for target in targets:
 		var target_name: String  = target.get("name", "?")
@@ -1804,16 +1823,13 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 				if actual > 0:
 					results.append("%s +%d HP" % [target_name, actual])
 
-		# Stamina restore. Three spells ask for it three ways — a flag, a
-		# percentage and "full" — and only the flag was read.
+		# Stamina restore: the spell's `modify resource.stamina restore`
+		# effect, as a share of the target's max (_stamina_restore_pct).
 		var stamina_restored := 0
 		var max_st: int = derived.get("max_stamina", 50)
 		var cur_st: int = derived.get("current_stamina", max_st)
-		if special.get("restores_stamina", false) or special.get("restore_stamina_full", false):
-			stamina_restored = max_st - cur_st
-		elif special.has("restore_stamina_percent"):
-			stamina_restored = mini(max_st - cur_st,
-				int(max_st * float(special["restore_stamina_percent"]) / 100.0))
+		if stamina_pct > 0.0:
+			stamina_restored = mini(max_st - cur_st, int(max_st * stamina_pct / 100.0))
 		if stamina_restored > 0:
 			derived["current_stamina"] = cur_st + stamina_restored
 			results.append("%s +%d stamina" % [target_name, stamina_restored])
@@ -1824,7 +1840,7 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 		var ow_statuses: Array = target.get("overworld_statuses", [])
 		if not target.has("overworld_statuses"):
 			target["overworld_statuses"] = ow_statuses
-		for granted in SpellInfo.statuses_applied(spell_data):
+		for granted in SpellInfo.statuses_applied(spell_data, true):
 			var already := false
 			for existing in ow_statuses:
 				if existing.get("status", "") == granted:

@@ -55,6 +55,7 @@ const FLAG_LABELS: Dictionary = {
 	"crit_vulnerability": "Vulnerable to critical hits",
 	"damage_on_move_attempt": "Takes damage when it tries to move",
 	"death_resistance": "Resists death",
+	"enters_stealth": "Slips into stealth",
 	"disengaged_from_combat": "Is out of the fight",
 	"flee_from_source": "Flees from whoever caused it",
 	"focus_save_on_damage": "Focus save on each hit, or lose actions",
@@ -90,6 +91,8 @@ const FLAG_LABELS: Dictionary = {
 	"skip_turn": "Skips next turn",
 	"spell_damage_reduction": "Takes less damage from spells",
 	"stealth_bonus": "Harder to spot",
+	"reveals": "Pulled out of stealth",
+	"see_through_stealth": "Sees through stealth and invisibility",
 	"stun_chance_on_hit": "Its hits may stun",
 	"treats_caster_as_ally": "Treats the caster as an ally",
 	"will_not_attack": "Will not attack",
@@ -447,15 +450,31 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 		elif per.begins_with("status_stack:"):
 			text += ", %s more for each %s stack on the target" % [
 				_num(float(scale.get("amount", 0))), per.trim_prefix("status_stack:").replace("_", " ")]
+		elif per in ["debuff_on_target", "buff_on_target"]:
+			text += ", %s more for each %s on the target" % [
+				_num(float(scale.get("amount", 0))), "debuff" if per == "debuff_on_target" else "buff"]
 		elif per != "":
 			text += ", more with %s" % per.replace("_", " ")
 	# A chance on a non-status effect; a status words its own (see below).
 	if effect.has("chance") and op != "status" and float(effect["chance"]) < 100.0:
 		text += " (%d%% chance)" % roundi(float(effect["chance"]))
+	# More against some: "x1.5 against undead, devil, demon".
+	var bonus: Dictionary = effect.get("bonus_vs", {})
+	if not bonus.is_empty():
+		var by_mult: Dictionary = {}
+		for tag in bonus:
+			var key: String = _num(float(bonus[tag]))
+			if not by_mult.has(key):
+				by_mult[key] = []
+			by_mult[key].append(str(tag))
+		for key in by_mult:
+			text += " (x%s against %s)" % [key, ", ".join(PackedStringArray(by_mult[key]))]
 	# Who it is for: "50% of max HP as black damage if it is a boss".
 	for condition in effect.get("if", []):
 		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_is"):
 			text += " if it is a %s" % str(condition["target_is"]).replace("_", " ")
+		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_side"):
+			text += " to %s" % ("allies" if str(condition["target_side"]) == "ally" else "enemies")
 	return text
 
 
@@ -566,6 +585,8 @@ static func _borrowed_words(amount: Dictionary, entry: Dictionary) -> String:
 	var text: String = "%d%% of the %s's %s" % [pct, who, shown]
 	if amount.has("add"):
 		text += " + " + _num(float(amount["add"]))
+	if amount.has("cap"):
+		text += " (at most %s)" % _num(float(amount["cap"]))
 	return text
 
 
@@ -1361,6 +1382,8 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 					text += " (plus %d spellpower)" % CombatManager._calculate_spell_bonus(caster, spell)
 				else:
 					text += " (plus spellpower)"
+			if effect.has("drain"):
+				text += ", and the caster regains %d%% of it as HP" % int(effect["drain"])
 		"heal":
 			text = _effect_sentence(effect, {}, "", "")
 			var amount = effect.get("amount", 0)
@@ -1410,10 +1433,21 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 		"modify":
 			var amount = effect.get("amount", 0)
 			if typeof(amount) == TYPE_DICTIONARY and amount.has("pct_of"):
-				text = "takes %d%% of the target's %s" % [int(amount.get("value", 0)),
-					str(amount["pct_of"]).get_slice(".", 1)]
+				text = "%s %d%% of the target's %s" % [
+					"restores" if str(effect.get("mode", "")) == "restore" else "takes",
+					int(amount.get("value", 0)),
+					str(amount["pct_of"]).get_slice(".", 1).replace("_", " ")]
 			else:
 				text = _effect_sentence(effect, {}, "", "")
+		"terrain":
+			if effect.has("place"):
+				text = "fills the area with %s for the spell's duration" % str(effect["place"])
+			else:
+				text = "clears %s from the area" % " and ".join(PackedStringArray(effect.get("clear", [])))
+				if bool(effect.get("clouds", false)):
+					text += ", and disperses clouds"
+		"corpse":
+			text = "leaves no body to raise"
 		_:
 			text = _effect_sentence(effect, {}, "", "")
 	if text == "":
@@ -1421,6 +1455,10 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 	for condition in effect.get("if", []):
 		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_has_status"):
 			text += " if the target has %s" % str(condition["target_has_status"]).replace("_", " ")
+		# A removal is worded here, not by _effect_sentence, so its side too.
+		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_side") \
+				and op == "status" and str(effect.get("action", "")) != "apply":
+			text += " from %s" % ("allies" if str(condition["target_side"]) == "ally" else "enemies")
 	return text
 
 

@@ -1727,28 +1727,35 @@
         "mana": 225
       },
       "target": {
-        "type": "global"
+        "type": "global",
+        "eligible": "all"
       },
       "effects": [
         {
           "op": "damage",
           "amount": 150,
-          "type": "crushing"
+          "type": "crushing",
+          "if": [
+            {
+              "target_side": "enemy"
+            }
+          ]
         },
         {
           "op": "heal",
-          "amount": 150
+          "amount": 150,
+          "if": [
+            {
+              "target_side": "ally"
+            }
+          ]
         }
       ],
       "requires": [
         "Sorcery 5"
       ],
-      "special": {
-        "damages_all_enemies": true,
-        "heals_all_allies": true,
-        "destroys_random_obstacles": true
-      },
-      "description": "Earthquake damages all enemies, heals all allies, destroys random obstacles"
+      "description": "Earthquake damages all enemies, heals all allies, destroys random obstacles",
+      "notes": "Unbuilt: it should also break a few obstacles on the field."
     },
     "oily_skin": {
       "name": "Oily Skin",
@@ -1819,10 +1826,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "disrupts_concentration": true,
-        "triggers_focus_save": true
-      },
       "description": "1 physical damage per turn, disrupts mantras/rituals with focus saves"
     },
     "infect": {
@@ -1952,14 +1955,14 @@
         {
           "op": "damage",
           "amount": 50,
-          "type": "piercing"
+          "type": "piercing",
+          "bonus_vs": {
+            "living": 1.3
+          }
         }
       ],
-      "special": {
-        "bonus_damage_vs_living": true,
-        "erupts_from_ground": true
-      },
-      "description": "Bone erupts from ground, physical damage, bonus vs living creatures"
+      "description": "Bone erupts from ground, physical damage, bonus vs living creatures",
+      "notes": "The spike erupts from the ground."
     },
     "fungal_zombie": {
       "name": "Fungal Zombie",
@@ -2035,11 +2038,8 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "debuffs_all_stats": true,
-        "poisons": true
-      },
-      "description": "Cursed ground debuffs all stats and poisons those standing on it"
+      "description": "Cursed ground debuffs all stats and poisons those standing on it",
+      "notes": "Unbuilt: it should also lower every stat of whoever stands in it."
     },
     "spore_explosion": {
       "name": "Spore Explosion",
@@ -2073,17 +2073,24 @@
           "op": "damage",
           "amount": 150,
           "type": "crushing"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Infected",
+          "if": [
+            {
+              "target_is": "living"
+            }
+          ]
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "effect_on_living": "Infect",
-        "effect_on_corpse": "Fungal_Zombie"
-      },
-      "description": "AoE - Infect on living creatures, Fungal Zombie on corpses"
+      "description": "AoE - Infect on living creatures, Fungal Zombie on corpses",
+      "notes": "Unbuilt: a corpse in the blast should rise as a Fungal Zombie."
     },
     "slippery_slope": {
       "name": "Slippery Slope",
@@ -2233,9 +2240,6 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "slows_movement": true
-      },
       "description": "Call up a patch of sucking mud. Characters moving through it are Slowed each turn they remain inside."
     },
     "be_like_water": {
@@ -2302,10 +2306,8 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "extinguishes_burning": true
-      },
-      "description": "Aura reduces fire damage taken by allies, extinguishes burning"
+      "description": "Aura reduces fire damage taken by allies, extinguishes burning",
+      "notes": "Unbuilt: the aura should put out Burning on allies inside it."
     },
     "bone_chill": {
       "name": "Bone Chill",
@@ -2439,13 +2441,10 @@
       "effects": [
         {
           "op": "summon",
-          "as": "Ice_Sheet"
+          "as": "Ice_Sheet",
+          "count": 3
         }
       ],
-      "special": {
-        "summon_count": 3,
-        "summon_hp": 1
-      },
       "description": "Three 1HP ice obstacles"
     },
     "naga": {
@@ -2530,11 +2529,8 @@
           "as": "Ice_Totem"
         }
       ],
-      "special": {
-        "attacks_with": "Ice_Bolt",
-        "freeze_chance": true
-      },
-      "description": "Static turret that shoots ice bolts with low damage but freeze chance"
+      "description": "Static turret that shoots ice bolts with low damage but freeze chance",
+      "notes": "The totem attacks with Ice Bolt; and can freeze."
     },
     "crustacean_knight": {
       "name": "Crustacean Knight",
@@ -2635,13 +2631,6 @@
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_width_per_tier"
-      },
-      "special": {
-        "status_duration_range": [
-          1,
-          3
-        ],
-        "status_scales_with": "spellpower"
       },
       "description": "3-4 tile wide band of ghost fish sweeps battlefield, water damage + Confusion"
     },
@@ -2847,9 +2836,6 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "freeze_chance": "upgrade_scaling"
-      },
       "description": "A sudden snap of cold flash-freezes all enemies in the area. No damage — pure CC. Hard Finesse save to resist. Pairs with Permafrost and other freeze-damage synergies."
     },
     "ice_bolt": {
@@ -2881,12 +2867,10 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Frozen"
+          "status": "Frozen",
+          "chance": 25
         }
       ],
-      "special": {
-        "freeze_chance": "upgrade_scaling"
-      },
       "description": "Ice damage + freeze chance"
     },
     "ripple": {
@@ -2971,15 +2955,13 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Frozen"
+          "status": "Frozen",
+          "chance": 25
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "freeze_chance": "upgrade_scaling"
       },
       "description": "Ice damage + freeze chance in AoE"
     },
@@ -3061,15 +3043,13 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Frozen"
+          "status": "Frozen",
+          "chance": 30
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "freeze_chance": "upgrade_scaling"
       },
       "description": "Ice damage + freeze chance in large AoE"
     },
@@ -3108,15 +3088,13 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Frozen"
+          "status": "Frozen",
+          "chance": 30
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_length_per_tier"
-      },
-      "special": {
-        "freeze_chance": "upgrade_scaling"
       },
       "description": "Ice damage + freeze chance in cone"
     },
@@ -3197,12 +3175,10 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Frozen"
+          "status": "Frozen",
+          "chance": 50
         }
       ],
-      "special": {
-        "freeze_chance": "high"
-      },
       "description": "Global freeze and ice damage to all enemies"
     },
     "cooling_mist": {
@@ -3562,9 +3538,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "poisons_melee_attackers": true
-      },
       "description": "Melee attackers become poisoned"
     },
     "festering_wound": {
@@ -3603,9 +3576,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "damage_increases_each_turn": true
-      },
       "description": "Poison DoT that increases each turn"
     },
     "pervasive_chill": {
@@ -3855,11 +3825,8 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "cloud_effect": true,
-        "heavy_sinks_to_low_ground": true
-      },
-      "description": "Persistent poison cloud, damage + poisoned + slowed"
+      "description": "Persistent poison cloud, damage + poisoned + slowed",
+      "notes": "Unbuilt: the heavy cloud should sink to low ground."
     },
     "wilting_curse": {
       "name": "Wilting Curse",
@@ -3893,15 +3860,8 @@
           "on_save": "fail"
         }
       ],
-      "special": {
-        "damage_multiplier_water_creatures": 2.0,
-        "immune": [
-          "Fire_Elemental",
-          "Undead",
-          "Construct"
-        ]
-      },
-      "description": "Major damage on failed Constitution save to all living enemies by evaporating water; 2x damage to water creatures, no damage to fire elementals/undead/constructs"
+      "description": "Major damage on failed Constitution save to all living enemies by evaporating water; 2x damage to water creatures, no damage to fire elementals/undead/constructs",
+      "notes": "Unbuilt: x2 against water creatures, once creatures carry a water tag."
     },
     "plague_waters": {
       "name": "Plague Waters",
@@ -3954,10 +3914,8 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "spreads_to_adjacent_enemies_each_turn": true
-      },
-      "description": "Disease that spreads between adjacent enemies each turn, poison damage + diseased (stat penalties + DoT)"
+      "description": "Disease that spreads between adjacent enemies each turn, poison damage + diseased (stat penalties + DoT)",
+      "notes": "Unbuilt: the disease should spread to adjacent enemies each turn (3c: propagation)."
     },
     "vajra_strike": {
       "name": "Vajra Strike",
@@ -3992,10 +3950,8 @@
           "status": "Stunned"
         }
       ],
-      "special": {
-        "visual": "vajra_meteor"
-      },
-      "description": "A vajra falls like a meteor, water damage + stun"
+      "description": "A vajra falls like a meteor, water damage + stun",
+      "notes": "Visual: a vajra falls like a meteor."
     },
     "vajra_binding": {
       "name": "Vajra Binding",
@@ -4038,10 +3994,8 @@
           "on_save": "fail"
         }
       ],
-      "special": {
-        "visual": "vajra_chains"
-      },
-      "description": "Target bound by vajra chains, rooted + silenced"
+      "description": "Target bound by vajra chains, rooted + silenced",
+      "notes": "Visual: vajra chains."
     },
     "vajra_mandala": {
       "name": "Vajra Mandala",
@@ -4165,10 +4119,8 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "visual": "vajra_rain"
-      },
-      "description": "Multiple vajras rain down, water damage + freeze + knockdown"
+      "description": "Multiple vajras rain down, water damage + freeze + knockdown",
+      "notes": "Visual: a rain of vajras."
     },
     "burning_weapon": {
       "name": "Burning Weapon",
@@ -4267,9 +4219,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "effect": "increase_burning_damage_dealt"
-      },
       "description": "Increase burning damage dealt by target's attacks"
     },
     "charm": {
@@ -4451,10 +4400,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "triggers_on": "enemy_enters_melee_range",
-        "effect": "charm_chance"
-      },
       "description": "Chance to charm enemies entering melee"
     },
     "smoke_form": {
@@ -4498,10 +4443,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "evasion_bonus": true,
-        "can_move_through_enemies": true
-      },
       "description": "Target becomes smoke, gains evasion, can move through enemies, 25% water vulnerability"
     },
     "solar_form": {
@@ -4583,10 +4524,8 @@
           "on_save": "fail"
         }
       ],
-      "special": {
-        "on_success": "target_joins_party"
-      },
-      "description": "If successful, target permanently joins party"
+      "description": "If successful, target permanently joins party",
+      "notes": "Unbuilt: a dominated enemy should join the party for good."
     },
     "will_o_wisp": {
       "name": "Will-o-wisp",
@@ -4883,10 +4822,8 @@
           "status": "Burning"
         }
       ],
-      "special": {
-        "requires": "target_was_burning_within_2_turns"
-      },
-      "description": "Re-ignite enemies who were burning recently (within 2 turns)"
+      "description": "Re-ignite enemies who were burning recently (within 2 turns)",
+      "notes": "Unbuilt: it should only work on a target that was Burning in the last 2 turns."
     },
     "smoke_cloud": {
       "name": "Smoke Cloud",
@@ -4918,13 +4855,15 @@
         "origin": "target"
       },
       "duration": "spellpower",
-      "effects": [],
+      "effects": [
+        {
+          "op": "terrain",
+          "place": "smoke"
+        }
+      ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "blocks_line_of_sight": true
       },
       "description": "Blocks line of sight"
     },
@@ -5077,11 +5016,6 @@
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "requires_status": "Burning",
-        "removes_status": "Burning",
-        "damage_scales_with": "burning_stacks"
       },
       "description": "Burning enemy explodes, removes burning stacks"
     },
@@ -5256,10 +5190,8 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "enhanced_in_smoke": true
-      },
-      "description": "Damage + silence in smoke areas"
+      "description": "Damage + silence in smoke areas",
+      "notes": "Unbuilt: it should be stronger on a target standing in smoke."
     },
     "flash_step": {
       "name": "Flash Step",
@@ -5387,13 +5319,8 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "persistent_projectile": true,
-        "moves_slowly": true,
-        "damages_each_turn": true
-      },
       "description": "Slow projectile, stays 3-4 turns, AoE fire damage + burning each turn",
-      "notes": "The area was written as centred on the projectile (aoe.centered_on), which nothing read: the engine anchors it at the target, and so does `area` (3b)."
+      "notes": "The area was written as centred on the projectile (aoe.centered_on), which nothing read: the engine anchors it at the target, and so does `area` (3b). Unbuilt: the orb should travel slowly across the field (3c: delivery). Unbuilt: burning what it passes each turn."
     },
     "firestorm": {
       "name": "Firestorm",
@@ -5591,12 +5518,6 @@
         "upgradeable": true,
         "upgrade_scaling": "+2_length_per_tier"
       },
-      "special": {
-        "damage_split": {
-          "fire": 0.5,
-          "white": 0.5
-        }
-      },
       "description": "Line damage (50% fire, 50% white) + burning",
       "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
     },
@@ -5773,23 +5694,30 @@
         "mana": 225
       },
       "target": {
-        "type": "global"
+        "type": "global",
+        "eligible": "all"
       },
       "effects": [
         {
           "op": "damage",
           "amount": 120,
-          "type": "solar"
+          "type": "solar",
+          "if": [
+            {
+              "target_side": "enemy"
+            }
+          ]
         },
         {
           "op": "heal",
-          "amount": 100
+          "amount": 100,
+          "if": [
+            {
+              "target_side": "ally"
+            }
+          ]
         }
       ],
-      "special": {
-        "damages_all_enemies": true,
-        "heals_all_allies": true
-      },
       "description": "Major fire/white damage to all enemies, heal allies"
     },
     "cursed_flame": {
@@ -5825,12 +5753,6 @@
           "status": "Burning"
         }
       ],
-      "special": {
-        "damage_split": {
-          "fire": 0.5,
-          "black": 0.5
-        }
-      },
       "description": "50% black magic damage + burning"
     },
     "melt_armor": {
@@ -5904,11 +5826,8 @@
           "status": "Burning"
         }
       ],
-      "special": {
-        "spreads_to_debuffed_targets": true,
-        "spreads_to_cursed_targets": true
-      },
-      "description": "Fire that spreads to nearby cursed/debuffed targets"
+      "description": "Fire that spreads to nearby cursed/debuffed targets",
+      "notes": "Unbuilt: the fire should spread to debuffed and cursed enemies (3c: propagation)."
     },
     "boiling_blood": {
       "name": "Boiling Blood",
@@ -6004,7 +5923,11 @@
         {
           "op": "damage",
           "amount": 25,
-          "type": "fire"
+          "type": "fire",
+          "scale": {
+            "per": "debuff_on_target",
+            "amount": 10
+          }
         },
         {
           "op": "status",
@@ -6013,9 +5936,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "damage_scales_with_debuffs_on_target": true
-      },
       "description": "Fire DoT that deals more damage for each debuff on target"
     },
     "fire_devil": {
@@ -6073,16 +5993,12 @@
           "op": "damage",
           "amount": 70,
           "type": "fire_black"
+        },
+        {
+          "op": "corpse",
+          "action": "destroy"
         }
       ],
-      "special": {
-        "damage_split": {
-          "fire": 0.5,
-          "black": 0.5
-        },
-        "prevents_resurrection": true,
-        "corpse_destroyed": true
-      },
       "description": "Cursed fire that prevents resurrection, destroys corpse on kill"
     },
     "hellfire": {
@@ -6133,13 +6049,6 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "damage_split": {
-          "fire": 0.5,
-          "black": 0.5
-        },
-        "blinding_effect": "no_ranged_no_targeted_spells_melee_half_hit"
-      },
       "description": "50% black magic damage + burning + blinding"
     },
     "electrify_weapon": {
@@ -6173,10 +6082,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "adds_air_damage": true,
-        "stun_chance": true
-      },
       "description": "Add air damage + stun chance to attacks"
     },
     "haste": {
@@ -6277,11 +6182,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "range_bonus": true,
-        "accuracy_bonus": true,
-        "critical_bonus": true
-      },
       "description": "Range, accuracy, and critical boost for ranged attacks"
     },
     "air_shield": {
@@ -6382,9 +6282,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "immune_to_melee": "unless_flyer"
-      },
       "description": "Grant flight"
     },
     "storm_lord": {
@@ -6416,11 +6313,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "lightning_aura_damages_attackers": true,
-        "grants_flight": true,
-        "immune_to_ranged": true
-      },
       "description": "Lightning aura damages attackers, flight, immunity to ranged"
     },
     "unseen_servant": {
@@ -6734,7 +6626,8 @@
       },
       "target": {
         "type": "single",
-        "eligible": "enemy"
+        "eligible": "enemy",
+        "range": "melee"
       },
       "effects": [
         {
@@ -6745,13 +6638,10 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Stunned"
+          "status": "Stunned",
+          "chance": 35
         }
       ],
-      "special": {
-        "stun_chance": true,
-        "melee_range": true
-      },
       "description": "Melee-range air damage with stun chance"
     },
     "blessed_shot": {
@@ -6783,11 +6673,6 @@
           "duration": 1
         }
       ],
-      "special": {
-        "next_ranged_guaranteed_hit": true,
-        "damage_boost": true,
-        "critical_boost": true
-      },
       "description": "Next ranged attack is guaranteed hit with boosted damage and critical"
     },
     "air_bomb": {
@@ -6871,15 +6756,13 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Stunned"
+          "status": "Stunned",
+          "chance": 25
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "stun_chance": true
       },
       "description": "Air damage + stun chance in AoE around caster",
       "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
@@ -6954,13 +6837,10 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Stunned"
+          "status": "Stunned",
+          "chance": 25
         }
       ],
-      "special": {
-        "stun_chance": true,
-        "high_damage": true
-      },
       "description": "High air damage with stun chance"
     },
     "ball_lightning": {
@@ -6996,17 +6876,12 @@
           "op": "status",
           "action": "apply",
           "status": "Stunned",
-          "duration": 4
+          "duration": 4,
+          "chance": 25
         }
       ],
-      "special": {
-        "persistent_projectile": true,
-        "damages_as_it_passes": true,
-        "explodes_on_obstacle_or_duration_end": true,
-        "explosion_aoe": 2,
-        "stun_chance": true
-      },
-      "description": "Persistent orb dealing lightning damage as it passes, explodes on obstacle or duration end"
+      "description": "Persistent orb dealing lightning damage as it passes, explodes on obstacle or duration end",
+      "notes": "Unbuilt: the ball should roll across the field, hurting what it passes and exploding (radius 2) on an obstacle or when it ends (3c: delivery)."
     },
     "chain_lightning": {
       "name": "Chain Lightning",
@@ -7037,16 +6912,12 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Stunned"
+          "status": "Stunned",
+          "chance": 25
         }
       ],
-      "special": {
-        "chains_to_nearby_enemies": true,
-        "chain_count": "spellpower",
-        "damage_reduction_per_chain": 0.15,
-        "stun_chance": true
-      },
-      "description": "Lightning that chains to nearby enemies, damage reduces per chain"
+      "description": "Lightning that chains to nearby enemies, damage reduces per chain",
+      "notes": "Unbuilt: it should jump to nearby enemies, a number set by spellpower, 15% weaker each jump (3c: propagation)."
     },
     "tornado": {
       "name": "Tornado",
@@ -7146,10 +7017,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "grants_flight": true,
-        "lightning_aura_damages_and_stuns": true
-      },
       "description": "Immunity to air, 50% physical immunity, 50% water vulnerability, flight, lightning aura damages and stuns nearby"
     },
     "thin_air": {
@@ -7220,16 +7087,13 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Stunned"
+          "status": "Stunned",
+          "chance": 25
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "stun_chance": true,
-        "high_damage": true
       },
       "description": "Major air damage with stun chance in large AoE"
     },
@@ -7309,11 +7173,8 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "allies_in_area_gain_phasing": true,
-        "physical_negation_25_percent": true
-      },
-      "description": "Allies in area gain 25% physical damage negation"
+      "description": "Allies in area gain 25% physical damage negation",
+      "notes": "Once meant to negate 25% of physical hits; the status gives +15 dodge."
     },
     "dimensional_rift": {
       "name": "Dimensional Rift",
@@ -7380,11 +7241,17 @@
         {
           "op": "heal",
           "amount": 15
+        },
+        {
+          "op": "modify",
+          "value": "resource.stamina",
+          "mode": "restore",
+          "amount": {
+            "pct_of": "target.max_stamina",
+            "value": 100
+          }
         }
       ],
-      "special": {
-        "restores_stamina": true
-      },
       "description": "Minor heal, restore Stamina"
     },
     "radiance": {
@@ -7453,13 +7320,19 @@
         "size": 4,
         "origin": "target"
       },
-      "effects": [],
+      "effects": [
+        {
+          "op": "terrain",
+          "clear": [
+            "smoke",
+            "poison"
+          ],
+          "clouds": true
+        }
+      ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "removes_cloud_effects": true
       },
       "description": "Remove cloud effects (smoke, poison, stinking)"
     },
@@ -7563,10 +7436,6 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "cloud_effect": true,
-        "stuns_in_area": true
-      },
       "description": "Cloud that stuns enemies inside"
     },
     "steal_air": {
@@ -7596,11 +7465,14 @@
           "op": "damage",
           "amount": 25,
           "type": "physical"
+        },
+        {
+          "op": "modify",
+          "value": "resource.stamina",
+          "mode": "absorb",
+          "amount": 20
         }
       ],
-      "special": {
-        "drains_stamina": true
-      },
       "description": "Draw the vital wind (prana) out of the target's breath. Deals physical damage and drains Stamina."
     },
     "poisonous_cloud": {
@@ -7651,10 +7523,6 @@
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "cloud_effect": true,
-        "damages_and_poisons_in_area": true
       },
       "description": "Cloud that damages and poisons enemies inside"
     },
@@ -7763,9 +7631,6 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "cloud_effect": true
-      },
       "description": "Cloud that instantly kills on failed Constitution save, damage otherwise"
     },
     "chameleon": {
@@ -7799,9 +7664,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "sneak_bonus": true
-      },
       "description": "Boost to stealth/sneak"
     },
     "decoy": {
@@ -7824,12 +7686,12 @@
         "type": "ground"
       },
       "duration": "spellpower",
-      "effects": [],
-      "special": {
-        "creates_illusion": true,
-        "draws_attacks": true,
-        "hp_scales_with_spellpower": true
-      },
+      "effects": [
+        {
+          "op": "summon",
+          "as": "Decoy"
+        }
+      ],
       "description": "Create illusory target that draws attacks, HP scales with spellpower"
     },
     "magic_shield": {
@@ -7863,9 +7725,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "spell_damage_reduction": true
-      },
       "description": "Protection from spell damage"
     },
     "blur": {
@@ -7899,10 +7758,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "dodge_bonus": true,
-        "attacks_have_miss_chance": true
-      },
       "description": "Shifting image grants dodge bonus, attacks have miss chance"
     },
     "invisibility": {
@@ -7969,12 +7824,8 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "creates_illusory_copies": true,
-        "copies_absorb_attacks": true,
-        "copy_count": "spellpower_scaling"
-      },
-      "description": "Create illusory copies, attacks may hit copies instead"
+      "description": "Create illusory copies, attacks may hit copies instead",
+      "notes": "Unbuilt: the copies should be units of their own, a number set by spellpower, each taking a hit."
     },
     "magic_mirror": {
       "name": "Magic Mirror",
@@ -8008,11 +7859,8 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "spell_reflect_chance": true,
-        "reflect_chance_calculation": "caster_spellpower_vs_enemy_spellpower"
-      },
-      "description": "Chance to reflect spells back to caster (spellpower vs spellpower)"
+      "description": "Chance to reflect spells back to caster (spellpower vs spellpower)",
+      "notes": "Once meant: reflect chance from caster's spellpower against the enemy's; the status reflects 50%."
     },
     "mantric_armor": {
       "name": "Mantric Armor",
@@ -8044,11 +7892,6 @@
           "duration": "until_destroyed"
         }
       ],
-      "special": {
-        "hp_shield": "spellpower_based",
-        "elemental_resistance": 25,
-        "must_destroy_before_damage": true
-      },
       "description": "HP shield based on spellpower, 25% elemental resistance, must be destroyed before caster takes damage"
     },
     "false_terrain": {
@@ -8082,12 +7925,8 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "disguises_terrain": true,
-        "can_hide_traps": true,
-        "can_create_fake_walls": true
-      },
-      "description": "Make area look different - hide traps, create illusory walls"
+      "description": "Make area look different - hide traps, create illusory walls",
+      "notes": "Unbuilt: it should disguise terrain, hide traps and raise fake walls (needs an illusion layer on the grid)."
     },
     "dimensional_anchor": {
       "name": "Dimensional Anchor",
@@ -8127,9 +7966,6 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "prevents_fleeing": true
-      },
       "description": "Lock down area - no teleportation, phasing, or fleeing for anyone"
     },
     "trickster_mask": {
@@ -8158,13 +7994,8 @@
           "as": "Trickster_Mask"
         }
       ],
-      "special": {
-        "low_hp": true,
-        "high_dodge": true,
-        "blinks_around": true,
-        "casts_cc_and_mental_spells": true
-      },
-      "description": "Summon floating mask - low HP, high dodge, blinks around casting CC and mental spells"
+      "description": "Summon floating mask - low HP, high dodge, blinks around casting CC and mental spells",
+      "notes": "Low HP, high dodge, blinks around, casts control and mental spells."
     },
     "puppet": {
       "name": "Puppet",
@@ -8192,11 +8023,8 @@
           "as": "Puppet"
         }
       ],
-      "special": {
-        "casts_white_and_black_spells": true,
-        "creepy_circus_vibe": true
-      },
-      "description": "Summon animated puppet with White and Black magic"
+      "description": "Summon animated puppet with White and Black magic",
+      "notes": "Casts White and Black spells; a creepy circus feel."
     },
     "nailing_dagger": {
       "name": "Nailing Dagger",
@@ -8224,11 +8052,8 @@
           "as": "Nailing_Dagger"
         }
       ],
-      "special": {
-        "phurba_spirit": true,
-        "pins_enemies": true
-      },
-      "description": "Summon a ritual dagger spirit that pins and binds enemies"
+      "description": "Summon a ritual dagger spirit that pins and binds enemies",
+      "notes": "A phurba spirit that pins enemies."
     },
     "eldritch_spawn": {
       "name": "Eldritch Spawn",
@@ -8256,11 +8081,8 @@
           "as": "Eldritch_Spawn"
         }
       ],
-      "special": {
-        "tentacles_and_eyes": true,
-        "from_outer_night": true
-      },
-      "description": "Summon a mass of tentacles and eyes from the Outer Night"
+      "description": "Summon a mass of tentacles and eyes from the Outer Night",
+      "notes": "Tentacles and eyes, from the outer night."
     },
     "mass_of_masks": {
       "name": "Mass of Masks",
@@ -8289,10 +8111,8 @@
           "as": "Mass_of_Masks"
         }
       ],
-      "special": {
-        "multiple_trickster_masks": true
-      },
-      "description": "Summon several trickster masks"
+      "description": "Summon several trickster masks",
+      "notes": "Several Trickster Masks."
     },
     "troupe_of_puppets": {
       "name": "Troupe of Puppets",
@@ -8321,11 +8141,8 @@
           "as": "Troupe_of_Puppets"
         }
       ],
-      "special": {
-        "multiple_puppets": true,
-        "creepy_circus_vibe": true
-      },
-      "description": "Summon a troupe of animated puppets"
+      "description": "Summon a troupe of animated puppets",
+      "notes": "Several Puppets; a creepy circus feel."
     },
     "dagger_swarm": {
       "name": "Dagger Swarm",
@@ -8354,11 +8171,8 @@
           "as": "Dagger_Swarm"
         }
       ],
-      "special": {
-        "multiple_daggers": true,
-        "attack_enemies": true
-      },
-      "description": "Summon a swarm of ritual daggers that attack enemies"
+      "description": "Summon a swarm of ritual daggers that attack enemies",
+      "notes": "Many daggers that attack enemies."
     },
     "eldritch_guardian": {
       "name": "Eldritch Guardian",
@@ -8387,11 +8201,8 @@
           "as": "Eldritch_Guardian"
         }
       ],
-      "special": {
-        "powerful_outer_being": true,
-        "rahula_like": true
-      },
-      "description": "Summon a powerful being from the Outer Night"
+      "description": "Summon a powerful being from the Outer Night",
+      "notes": "A powerful being from outside, Rahula-like."
     },
     "get_out": {
       "name": "Get Out",
@@ -8451,10 +8262,6 @@
           "type": "space"
         }
       ],
-      "special": {
-        "guaranteed_hit": true,
-        "reliable_damage": true
-      },
       "description": "Reliable space damage, guaranteed hit"
     },
     "nail_the_shadow": {
@@ -8493,10 +8300,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "pins_shadow": true,
-        "damage_if_move": true
-      },
       "description": "Pin enemy's shadow - rooted, takes damage if they try to move"
     },
     "blink": {
@@ -8555,12 +8358,30 @@
           "op": "damage",
           "amount": 25,
           "type": "space"
+        },
+        {
+          "op": "damage",
+          "type": "space",
+          "plain": true,
+          "amount": {
+            "from": "target.resource.mana",
+            "pct": 50,
+            "round": "down",
+            "cap": 40
+          }
+        },
+        {
+          "op": "modify",
+          "value": "resource.mana",
+          "mode": "absorb",
+          "amount": {
+            "from": "target.resource.mana",
+            "pct": 50,
+            "round": "down",
+            "cap": 40
+          }
         }
       ],
-      "special": {
-        "drains_mana": true,
-        "damage_based_on_mana_drained": true
-      },
       "description": "Remove some mana and deal space damage"
     },
     "stake_the_threshold": {
@@ -8604,11 +8425,8 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "place_dagger_barrier": true,
-        "enemies_crossing_damaged_and_slowed": true
-      },
-      "description": "Place dagger on ground, enemies crossing take space damage and are slowed"
+      "description": "Place dagger on ground, enemies crossing take space damage and are slowed",
+      "notes": "Unbuilt: the daggers should stay as a barrier that hurts and slows enemies who cross it (a zone, as Vine Trap)."
     },
     "phasing": {
       "name": "Phasing",
@@ -8641,9 +8459,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "physical_damage_negation_chance": 50
-      },
       "description": "50% chance to negate physical damage"
     },
     "space_swap": {
@@ -8752,9 +8567,6 @@
           "on_save": "fail"
         }
       ],
-      "special": {
-        "illusion_of_fear": true
-      },
       "description": "Illusion of enemy's fear, space damage + fear"
     },
     "banishing_stake": {
@@ -8782,13 +8594,22 @@
         {
           "op": "damage",
           "amount": 50,
-          "type": "space"
+          "type": "space",
+          "bonus_vs": {
+            "incorporeal": 1.5,
+            "devil": 1.5,
+            "demon": 1.5
+          }
+        },
+        {
+          "op": "kill",
+          "if": [
+            {
+              "target_is": "summon"
+            }
+          ]
         }
       ],
-      "special": {
-        "bonus_damage_to_spirits_demons": true,
-        "instantly_destroys_summons": true
-      },
       "description": "Extra damage to demons/spirits, instantly destroys summons"
     },
     "teleport": {
@@ -8864,12 +8685,8 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "dagger_orbits_target": true,
-        "continuous_damage": true,
-        "prevents_teleport_flee": true
-      },
-      "description": "Dagger orbits target, continuous damage, can't teleport or flee"
+      "description": "Dagger orbits target, continuous damage, can't teleport or flee",
+      "notes": "Visual: a dagger orbits the target."
     },
     "intervention": {
       "name": "Intervention",
@@ -9095,14 +8912,20 @@
         {
           "op": "damage",
           "amount": 60,
-          "type": "space"
+          "type": "space",
+          "scale": {
+            "per": "buff_on_target",
+            "amount": 10
+          }
+        },
+        {
+          "op": "status",
+          "action": "remove",
+          "select": {
+            "tag": "positive"
+          }
         }
       ],
-      "special": {
-        "strips_magical_defenses": true,
-        "removes_buffs": true,
-        "damage_per_buff_removed": true
-      },
       "description": "Strip magical defenses, damage increased per buff removed"
     },
     "shimmer": {
@@ -9136,11 +8959,8 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "minor_dodge_bonus": true,
-        "attackers_briefly_dazzled": true
-      },
-      "description": "Minor dodge buff, attackers are briefly dazzled (accuracy penalty on next attack)"
+      "description": "Minor dodge buff, attackers are briefly dazzled (accuracy penalty on next attack)",
+      "notes": "Unbuilt: attackers should be briefly dazzled."
     },
     "freedom": {
       "name": "Freedom",
@@ -9213,11 +9033,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "cannot_be_targeted": true,
-        "cannot_target_enemies": true,
-        "breaks_on_offensive_action": true
-      },
       "description": "Target can't be targeted or target enemies, breaks on offensive action"
     },
     "invulnerability": {
@@ -9289,9 +9104,6 @@
           "on_save": "fail"
         }
       ],
-      "special": {
-        "fear_chance": true
-      },
       "description": "Space damage, chance of fear"
     },
     "confusion": {
@@ -9467,12 +9279,8 @@
           "as": "Mamo"
         }
       ],
-      "special": {
-        "casts_black_and_space_spells": true,
-        "casts_poison_spells": true,
-        "associated_with_disease": true
-      },
-      "description": "Summon a mamo hag that attacks with Black, Space, and poison magic"
+      "description": "Summon a mamo hag that attacks with Black, Space, and poison magic",
+      "notes": "Casts Black, Space and poison spells; associated with disease."
     },
     "liberate": {
       "name": "Liberate",
@@ -9546,9 +9354,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "initiative_bonus": true
-      },
       "description": "Buff initiative"
     },
     "soothing_presence": {
@@ -9619,9 +9424,6 @@
           "on_save": "fail"
         }
       ],
-      "special": {
-        "chance_to_disengage": true
-      },
       "description": "Chance to make enemy disengage from combat"
     },
     "bless": {
@@ -9654,10 +9456,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "attack_bonus": true,
-        "defense_bonus": true
-      },
       "description": "Buff attack and defense"
     },
     "regeneration": {
@@ -9695,9 +9493,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "heal_per_turn": true
-      },
       "description": "Heal over time"
     },
     "mirth": {
@@ -9730,11 +9525,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "initiative_bonus": true,
-        "speed_bonus": true,
-        "damage_bonus": true
-      },
       "description": "Buff initiative, speed, and damage"
     },
     "prayer": {
@@ -9812,10 +9602,6 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "stronger_pacify": true,
-        "affects_all_enemies": true
-      },
       "description": "Strong pacify effect on all enemies in range",
       "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
     },
@@ -9849,11 +9635,8 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "buffs_two_highest_stats": true,
-        "considerable_bonus": true
-      },
-      "description": "Considerably buff target's two highest stats"
+      "description": "Considerably buff target's two highest stats",
+      "notes": "Once meant to raise the target's two highest stats; the status gives damage and spellpower."
     },
     "aura_of_blessing": {
       "name": "Aura of Blessing",
@@ -9915,10 +9698,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "buffs_all_stats": true,
-        "considerable_bonus": true
-      },
       "description": "Considerably buff all of target's stats"
     },
     "guiding_light": {
@@ -9947,10 +9726,8 @@
           "as": "Guiding_Light"
         }
       ],
-      "special": {
-        "provides_vision": true
-      },
-      "description": "Summon minor spirit that provides vision and small buff"
+      "description": "Summon minor spirit that provides vision and small buff",
+      "notes": "A light that lets the party see."
     },
     "kinnara": {
       "name": "Kinnara",
@@ -9978,13 +9755,8 @@
           "as": "Kinnara"
         }
       ],
-      "special": {
-        "man_bird_hybrid": true,
-        "fast": true,
-        "defensive_fighter": true,
-        "support_abilities": true
-      },
-      "description": "Summon a kinnara - man-bird hybrid, fast, defensive, support"
+      "description": "Summon a kinnara - man-bird hybrid, fast, defensive, support",
+      "notes": "A bird-bodied celestial musician: fast, defensive, supports allies."
     },
     "godling": {
       "name": "Godling",
@@ -10012,14 +9784,8 @@
           "as": "Godling"
         }
       ],
-      "special": {
-        "flying": true,
-        "support_white_mage": true,
-        "does_not_fight": true,
-        "luminous_humanoid": true,
-        "dissipates_into_light": true
-      },
-      "description": "Summon a godling - small luminous humanoid in silks, heals and buffs, dissipates into light"
+      "description": "Summon a godling - small luminous humanoid in silks, heals and buffs, dissipates into light",
+      "notes": "A flying, luminous humanoid white mage that does not fight and dissolves into light."
     },
     "symbol_of_healing": {
       "name": "Symbol of Healing",
@@ -10047,11 +9813,8 @@
           "as": "Symbol_of_Healing"
         }
       ],
-      "special": {
-        "static": true,
-        "healing_aura": true
-      },
-      "description": "Summon static healing totem"
+      "description": "Summon static healing totem",
+      "notes": "A fixed symbol with a healing aura."
     },
     "host_of_kinnaras": {
       "name": "Host of Kinnaras",
@@ -10080,13 +9843,8 @@
           "as": "Host_of_Kinnaras"
         }
       ],
-      "special": {
-        "multiple_kinnaras": true,
-        "healing": true,
-        "ranged": true,
-        "melee": true
-      },
-      "description": "Summon several kinnaras with healing, ranged, and melee capabilities"
+      "description": "Summon several kinnaras with healing, ranged, and melee capabilities",
+      "notes": "Several Kinnaras: healing, ranged and melee."
     },
     "avenger": {
       "name": "Avenger",
@@ -10115,11 +9873,8 @@
           "as": "Avenger"
         }
       ],
-      "special": {
-        "powerful_fighter": true,
-        "white_damage": true
-      },
-      "description": "Summon a powerful avenging spirit"
+      "description": "Summon a powerful avenging spirit",
+      "notes": "A powerful fighter dealing White damage."
     },
     "smite": {
       "name": "Smite",
@@ -10145,12 +9900,14 @@
         {
           "op": "damage",
           "amount": 15,
-          "type": "white"
+          "type": "white",
+          "bonus_vs": {
+            "undead": 1.5,
+            "devil": 1.5,
+            "demon": 1.5
+          }
         }
       ],
-      "special": {
-        "bonus_damage_vs_undead_demons": true
-      },
       "description": "White damage, bonus vs undead and demons"
     },
     "lesser_heal": {
@@ -10265,13 +10022,8 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "special": {
-        "destroys_weak_undead": true,
-        "fears_strong_undead": true,
-        "respects_undead_allies": true
-      },
       "description": "Destroy weak undead, cause fear in strong undead (Focus save). Does not affect undead allies.",
-      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
+      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster). Undead allies are spared (it targets undead enemies). Unbuilt: weak undead should be destroyed outright."
     },
     "dispel": {
       "name": "Dispel",
@@ -10365,15 +10117,17 @@
         {
           "op": "damage",
           "amount": 45,
-          "type": "white"
+          "type": "white",
+          "bonus_vs": {
+            "undead": 1.5,
+            "devil": 1.5,
+            "demon": 1.5
+          }
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "bonus_damage_vs_undead_demons": true
       },
       "description": "AoE white damage, bonus vs undead and demons"
     },
@@ -10502,15 +10256,17 @@
         {
           "op": "damage",
           "amount": 120,
-          "type": "white"
+          "type": "white",
+          "bonus_vs": {
+            "undead": 2.0,
+            "devil": 2.0,
+            "demon": 2.0
+          }
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "devastating_vs_undead_demons": true
       },
       "description": "Major AoE white damage, devastating to undead and demons"
     },
@@ -10544,10 +10300,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "awareness_bonus": true,
-        "focus_bonus": true
-      },
       "description": "Gain insight from ancestors, temporary Awareness and Focus buff"
     },
     "ancestral_spirit": {
@@ -10576,11 +10328,8 @@
           "as": "Ancestral_Spirit"
         }
       ],
-      "special": {
-        "honored_dead": true,
-        "support_fighter": true
-      },
-      "description": "Summon an ancestral spirit to fight alongside you"
+      "description": "Summon an ancestral spirit to fight alongside you",
+      "notes": "One of the honoured dead, fighting in support."
     },
     "death_rites": {
       "name": "Death Rites",
@@ -10608,17 +10357,17 @@
       "duration": "spellpower",
       "effects": [
         {
+          "op": "corpse",
+          "action": "destroy"
+        },
+        {
           "op": "status",
           "action": "apply",
           "status": "Ancestors_Blessing",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "to": "party"
         }
       ],
-      "special": {
-        "lays_corpse_to_rest": true,
-        "prevents_raising_as_undead": true,
-        "buffs_nearby_allies": true
-      },
       "description": "Lay corpse to rest (prevents raising), nearby allies receive ancestor's blessing"
     },
     "lifelink": {
@@ -10652,9 +10401,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "heal_50_percent_of_damage_dealt": true
-      },
       "description": "Gain 50% of damage dealt as HP"
     },
     "pain_mirror": {
@@ -10718,21 +10464,22 @@
       },
       "effects": [
         {
+          "op": "corpse",
+          "action": "destroy"
+        },
+        {
           "op": "damage",
           "amount": 50,
-          "type": "white_fire"
+          "type": "white_fire",
+          "to": "enemies_in_area",
+          "bonus_vs": {
+            "undead": 1.5
+          }
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "corpse_disappears": true,
-        "prevents_resurrection": true,
-        "white_fire_explosion": true,
-        "damages_all_enemies_in_aoe": true,
-        "bonus_damage_vs_undead": true
       },
       "description": "Corpse disappears in white/fire explosion, damages all enemies nearby, bonus vs undead"
     },
@@ -10767,10 +10514,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "triggers_when_ally_dies": true,
-        "attack_damage_buff": true
-      },
       "description": "When an ally dies, gain attack and damage buff for several turns"
     },
     "ancestral_guardian": {
@@ -10800,11 +10543,8 @@
           "as": "Ancestral_Guardian"
         }
       ],
-      "special": {
-        "powerful_ancestor": true,
-        "protective": true
-      },
-      "description": "Summon a powerful ancestral guardian"
+      "description": "Summon a powerful ancestral guardian",
+      "notes": "A powerful, protective ancestor."
     },
     "karmic_bond": {
       "name": "Karmic Bond",
@@ -10836,11 +10576,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "links_two_allies": true,
-        "share_healing_received": true,
-        "both_get_75_percent": true
-      },
       "description": "Link two allies, both receive 75% of any healing to either"
     },
     "honored_dead": {
@@ -10871,11 +10606,8 @@
           "as": "Honored_Dead"
         }
       ],
-      "special": {
-        "host_of_ancestors": true,
-        "buffed_spirits": true
-      },
-      "description": "Summon a host of buffed ancestral spirits"
+      "description": "Summon a host of buffed ancestral spirits",
+      "notes": "A host of ancestors, the spirits strengthened."
     },
     "eternal_vow": {
       "name": "Eternal Vow",
@@ -10907,11 +10639,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "when_target_dies": true,
-        "return_next_turn": true,
-        "return_with_20_percent_hp": true
-      },
       "description": "When target dies, they return next turn with 20% HP"
     },
     "gloom": {
@@ -10976,9 +10703,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "lifesteal_on_attacks": true
-      },
       "description": "Buff that grants lifesteal on all attacks"
     },
     "curse": {
@@ -11076,10 +10800,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "stealth_bonus": true,
-        "dodge_bonus": true
-      },
       "description": "Stealth and dodge bonus"
     },
     "doom": {
@@ -11151,9 +10871,6 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "debuff_all_attributes": true
-      },
       "description": "Debuff all attributes and deal black damage over time"
     },
     "zombie": {
@@ -11208,13 +10925,8 @@
           "as": "Imp"
         }
       ],
-      "special": {
-        "flying": true,
-        "high_dodge": true,
-        "low_damage": true,
-        "annoying": true
-      },
-      "description": "Summon an imp - flying, high dodge, low damage, annoying"
+      "description": "Summon an imp - flying, high dodge, low damage, annoying",
+      "notes": "Flying, hard to hit, weak and annoying."
     },
     "skeleton": {
       "name": "Skeleton",
@@ -11269,11 +10981,8 @@
           "as": "Vampire_Bats"
         }
       ],
-      "special": {
-        "swarm": true,
-        "lifesteal": true
-      },
-      "description": "Summon a swarm of vampire bats"
+      "description": "Summon a swarm of vampire bats",
+      "notes": "A swarm that drinks blood."
     },
     "vetala": {
       "name": "Vetala",
@@ -11301,13 +11010,8 @@
           "as": "Vetala"
         }
       ],
-      "special": {
-        "casts_black_magic": true,
-        "casts_fire_magic": true,
-        "casts_random_element": true,
-        "vampiric_attack": true
-      },
-      "description": "Summon a vetala - casts Black, Fire, and one random element, has vampiric attacks"
+      "description": "Summon a vetala - casts Black, Fire, and one random element, has vampiric attacks",
+      "notes": "Casts Black, Fire and random-element spells; its attack drinks life."
     },
     "zombie_horde": {
       "name": "Zombie Horde",
@@ -11363,14 +11067,8 @@
           "as": "Mara"
         }
       ],
-      "special": {
-        "casts_black_magic": true,
-        "casts_space_magic": true,
-        "mental_manipulation": true,
-        "illusions": true,
-        "summons_weaker_black_creatures": true
-      },
-      "description": "Summon a mara - black devil with mental manipulation, illusions, and summoning"
+      "description": "Summon a mara - black devil with mental manipulation, illusions, and summoning",
+      "notes": "Casts Black and Space spells: mental manipulation, illusions, and calls weaker black creatures."
     },
     "swarm_of_imps": {
       "name": "Swarm of Imps",
@@ -11455,13 +11153,8 @@
           "as": "Undead_Yogi"
         }
       ],
-      "special": {
-        "casts_black_magic": true,
-        "casts_variety_of_elemental_spells": true,
-        "powerful_vengeful_spirit": true,
-        "lich_like": true
-      },
-      "description": "Summon an undead yogi - lich-like caster with Black and various elemental magic"
+      "description": "Summon an undead yogi - lich-like caster with Black and various elemental magic",
+      "notes": "A lich-like vengeful spirit casting Black and elemental spells."
     },
     "daughter_of_mara": {
       "name": "Daughter of Mara",
@@ -11490,13 +11183,8 @@
           "as": "Daughter_of_Mara"
         }
       ],
-      "special": {
-        "charms": true,
-        "dominates": true,
-        "mental_debuffs": true,
-        "illusions": true
-      },
-      "description": "Summon a daughter of Mara - charms, dominates, casts mental debuffs and illusions"
+      "description": "Summon a daughter of Mara - charms, dominates, casts mental debuffs and illusions",
+      "notes": "Charms, dominates, debuffs the mind, casts illusions."
     },
     "undead_host": {
       "name": "Undead Host",
@@ -11583,10 +11271,8 @@
           "as": "Imp_Collector"
         }
       ],
-      "special": {
-        "constantly_spawns_imps": true
-      },
-      "description": "Summon an imp collector that constantly spawns imps"
+      "description": "Summon an imp collector that constantly spawns imps",
+      "notes": "It keeps spawning Imps."
     },
     "voidbolt": {
       "name": "Voidbolt",
@@ -11644,10 +11330,8 @@
           "type": "black"
         }
       ],
-      "special": {
-        "if_kills_raise_as_zombie": true
-      },
-      "description": "Black damage, if it kills the target, raise them as allied zombie"
+      "description": "Black damage, if it kills the target, raise them as allied zombie",
+      "notes": "Unbuilt: a target it kills should rise as a Zombie on the caster's side."
     },
     "behind_you": {
       "name": "Behind You",
@@ -11675,10 +11359,8 @@
           "mode": "behind"
         }
       ],
-      "special": {
-        "assassin_setup": true
-      },
-      "description": "Teleport directly behind target enemy. 'While you sit here making plans, the Lord of Death stands behind you, smacking his lips.'"
+      "description": "Teleport directly behind target enemy. 'While you sit here making plans, the Lord of Death stands behind you, smacking his lips.'",
+      "notes": "Sets up an assassination."
     },
     "life_drain": {
       "name": "Life Drain",
@@ -11706,12 +11388,10 @@
         {
           "op": "damage",
           "amount": 25,
-          "type": "black"
+          "type": "black",
+          "drain": 100
         }
       ],
-      "special": {
-        "heal_for_damage_dealt": true
-      },
       "description": "Steal HP from enemy"
     },
     "hands_of_the_damned": {
@@ -11854,12 +11534,13 @@
         {
           "op": "damage",
           "amount": 30,
-          "type": "black"
+          "type": "black",
+          "scale": {
+            "per": "debuff_on_target",
+            "amount": 15
+          }
         }
       ],
-      "special": {
-        "bonus_damage_per_debuff_on_target": true
-      },
       "description": "Black damage, bonus damage for each debuff on target"
     },
     "death_shock": {
@@ -11890,11 +11571,8 @@
           "type": "black"
         }
       ],
-      "special": {
-        "if_kills_chain_to_next_target": true,
-        "same_damage_to_next": true
-      },
-      "description": "Major black damage, if it kills, same damage to next nearest enemy"
+      "description": "Major black damage, if it kills, same damage to next nearest enemy",
+      "notes": "Unbuilt: if it kills, it should strike the next enemy for the same damage (3c: propagation)."
     },
     "black_lightning": {
       "name": "Black Lightning",
@@ -11929,12 +11607,8 @@
           "status": "Blinded"
         }
       ],
-      "special": {
-        "like_lightning_but_black": true,
-        "blinds": true,
-        "less_damage_than_normal_lightning": true
-      },
-      "description": "Black damage + blind, like lightning but less damage"
+      "description": "Black damage + blind, like lightning but less damage",
+      "notes": "Lightning, but Black."
     },
     "voidstorm": {
       "name": "Voidstorm",
@@ -12456,21 +12130,33 @@
         "mana": 135
       },
       "target": {
-        "type": "battlefield"
+        "type": "battlefield",
+        "eligible": "all"
       },
-      "effects": [],
-      "special": {
-        "dispels_all_battlefield": [
-          "Invisible",
-          "Blurred",
-          "Shadow_Cloaked",
-          "Smoke_Form",
-          "Chameleon",
-          "Shimmering",
-          "Phasing",
-          "Mirror_Images"
-        ]
-      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "remove",
+          "select": {
+            "names": [
+              "Invisible",
+              "Blurred",
+              "Shadow_Cloaked",
+              "Smoke_Form",
+              "Chameleon",
+              "Shimmering",
+              "Phasing",
+              "Mirror_Images"
+            ]
+          }
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Revealed",
+          "duration": 1
+        }
+      ],
       "description": "Flood the battlefield with pure crystal light. Instantly removes all stealth, invisibility, blur, smoke-form, and illusion effects from every unit on the field — allies and enemies alike."
     },
     "steam_jet": {
@@ -12561,14 +12247,20 @@
               "Poisoned"
             ]
           }
+        },
+        {
+          "op": "modify",
+          "value": "resource.stamina",
+          "mode": "restore",
+          "amount": {
+            "pct_of": "target.max_stamina",
+            "value": 100
+          }
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
-      },
-      "special": {
-        "restore_stamina_full": true
       },
       "description": "Envelop allies in healing steam — remove Burning and Poisoned, restore all stamina, heal a little HP",
       "domain": "steam"
@@ -12817,11 +12509,10 @@
         "type": "self"
       },
       "effects": [],
-      "special": {
-        "teleport_target": "last_healing_location",
-        "affects_party": true
-      },
-      "description": "Open a gate through the clouds. Teleports the entire party to the last teahouse, temple, or town visited. Works in and out of combat — a last resort as much as a convenience."
+      "description": "Open a gate through the clouds. Teleports the entire party to the last teahouse, temple, or town visited. Works in and out of combat — a last resort as much as a convenience.",
+      "translocate": {
+        "how": "sanctuary"
+      }
     },
     "rainbow_orb": {
       "name": "Rainbow Orb",
@@ -12966,21 +12657,70 @@
       "effects": [
         {
           "op": "heal",
-          "amount": 30
+          "amount": 30,
+          "if": [
+            {
+              "target_side": "ally"
+            }
+          ]
         },
         {
           "op": "status",
           "action": "remove",
           "select": {
             "tag": "all_negative"
-          }
+          },
+          "if": [
+            {
+              "target_side": "ally"
+            }
+          ]
+        },
+        {
+          "op": "damage",
+          "amount": 35,
+          "type": "random_elemental",
+          "chance": 25,
+          "if": [
+            {
+              "target_side": "enemy"
+            }
+          ]
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Blinded",
+          "chance": 25,
+          "if": [
+            {
+              "target_side": "enemy"
+            }
+          ]
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Confused",
+          "chance": 25,
+          "if": [
+            {
+              "target_side": "enemy"
+            }
+          ]
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Charmed",
+          "chance": 25,
+          "if": [
+            {
+              "target_side": "enemy"
+            }
+          ]
         }
       ],
-      "special": {
-        "heals_all_allies": true,
-        "cleanses_all_allies": true,
-        "applies_rainbow_orb_to_all_enemies": true
-      },
       "description": "A flash of pure awareness. All allies receive a light heal and have all debuffs lifted. All enemies simultaneously receive the Rainbow Orb — each of its four effects rolling independently per target.",
       "domain": "rainbow"
     },
@@ -13016,13 +12756,9 @@
           "duration": "spellpower"
         }
       ],
-      "special": {
-        "elemental_resistance_all_pct": 50,
-        "reflect_chance_pct": 10,
-        "reflect_damage_pct": 50
-      },
       "description": "Wrap yourself in a mantle of prismatic light. Gain 50% resistance to all elemental damage. Each incoming hit has a 10% chance to reflect 50% of the damage back to the source.",
-      "domain": "rainbow"
+      "domain": "rainbow",
+      "notes": "Once meant: 50% elemental resistance and a 10% chance to reflect 50% of damage; the status gives +15 dodge and +15% magic resistance."
     },
     "inner_flame": {
       "name": "Inner Flame",
@@ -13186,12 +12922,14 @@
           "action": "apply",
           "status": "Awareness_Up",
           "duration": "spellpower"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Blazing_and_Dripping",
+          "duration": "spellpower"
         }
       ],
-      "special": {
-        "fire_resist_pct": 75,
-        "water_resist_pct": 75
-      },
       "description": "+75% fire and water resistance, +3 FCS and +3 AWR for duration. The inner fire blazes from the secret chakra; the crown amrita melts and drips down into it, renewing the body."
     },
     "clear_mind": {
@@ -13265,18 +13003,14 @@
         "upgrade_scaling": "single → aoe → all_allies"
       },
       "duration": "combat",
-      "effects": [],
-      "special": {
-        "see_through_stealth": [
-          "Invisible",
-          "Chameleon",
-          "Shadow_Cloaked",
-          "Blurred",
-          "Mirror_Images",
-          "Smoke_Form"
-        ],
-        "range_bonus_pct": 50
-      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "True_Sight",
+          "duration": "combat"
+        }
+      ],
       "description": "Target sees through all stealth, invisibility, blur, and illusion for the rest of combat. +50% range for ranged attacks and spells. Note: distinct from Crystal Light (Earth/Space), which dispels these effects once battlefield-wide rather than granting ongoing personal vision."
     },
     "radiant_visage": {
@@ -13571,9 +13305,6 @@
           "on_save": "fail"
         }
       ],
-      "special": {
-        "silence_chance": 50
-      },
       "description": "Speak a syllable of pure negation. Minor black damage; 50% chance to Silence for 1 turn (Focus save to resist). Against casters, this is harassment. Against mantras already in progress, it may be devastating."
     },
     "mark_for_death": {
@@ -13607,11 +13338,6 @@
           "duration": 3
         }
       ],
-      "special": {
-        "next_hit_damage_bonus_pct": 50,
-        "consumed_on_hit": true,
-        "note": "Status is consumed on the first hit received; if not consumed, expires after 3 turns"
-      },
       "description": "Mark a target with the sigil of ending. No damage — but the next time the target is struck, that hit deals 50% additional damage of its original type. Consumed on trigger. The mark lasts up to 3 turns."
     },
     "healers_touch": {
@@ -13640,12 +13366,17 @@
         {
           "op": "heal",
           "amount": 50
+        },
+        {
+          "op": "modify",
+          "value": "resource.stamina",
+          "mode": "restore",
+          "amount": {
+            "pct_of": "target.max_stamina",
+            "value": 20
+          }
         }
       ],
-      "special": {
-        "restore_stamina_percent": 20,
-        "note": "Restores 20% of max Stamina in addition to HP"
-      },
       "description": "Lay hands on the target with focused intent. Restores moderate HP and 20% of max Stamina — useful for fighters who have spent themselves as much as those who've taken wounds."
     },
     "burrow": {
@@ -13674,10 +13405,8 @@
           "mode": "adjacent"
         }
       ],
-      "special": {
-        "melee_attack_on_emerge": true
-      },
-      "description": "Sink into the earth and surface beside the target, striking as you emerge."
+      "description": "Sink into the earth and surface beside the target, striking as you emerge.",
+      "notes": "Unbuilt: it should make a free melee attack when it surfaces."
     },
     "lava_walking": {
       "name": "Lava Walking",

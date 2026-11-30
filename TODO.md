@@ -2602,8 +2602,43 @@ Moving content onto one shared effect language. The design is at
         code)"; decide which become categories. `cleansable` is information
         only: a cleanse takes every negative magical status, and the tooltip
         says "Removed by" from that rule.
-      - `special` itself (about 55 keys read, the rest not), `damage_per_turn`,
-        `cost_modifier` and `damage_modifier` (removed, noted).
+      - [x] ~~`special` itself~~ *3b: gone from every spell, and the validator
+        rejects it (tools/migrate_special_3b.py has the per-spell table). Of
+        247 keys: stale ones dropped (the status, compound damage type or zone
+        already did it), flavour and summon behaviour moved to `notes`, and
+        these built: freeze/stun `chance` (25-50%), `bonus_vs` (Smite, Holy
+        Light, Divine Wrath, Banishing Stake, Funeral Pyre, Bone Spike),
+        `scale` per debuff/buff (Soul Burn, Exploit Weakness, Spellstrike,
+        which also strips buffs), damage `drain` (Life Drain), absorb (Steal
+        Air's stamina, Mana Flare's mana, capped), stamina restores (also on
+        the map), Sheets of Ice x3, Spore Explosion infects the living,
+        Mudra / Sunrise / Vision of Reality hurt enemies and heal allies (they
+        healed the enemies; Vision also strikes enemies as a Rainbow Orb),
+        Crystal Light dispels and `Revealed`, Divine Eye's `True_Sight`,
+        Shadow Cloak's `enters_stealth`, Blazing and Dripping's 75%
+        resistances, the `corpse` op (Balefire, Funeral Pyre, Death Rites;
+        Funeral Pyre now burns the enemies round the body, not the body),
+        the `terrain` op (Smoke Cloud, Clear Air), Decoy as a summon template,
+        Cloud Gate as `translocate: sanctuary`, Shocking Grasp at melee range.
+        Expected traces: spell_changes_3b.json group `special_built_3b`.
+        New numbers: SPELL_REVIEW_2026-11.md section 7.*
+      - [ ] **Left unbuilt by the `special` migration** (each in the spell's
+        `notes` as "Unbuilt: ..."):
+        - 3c (delivery and propagation): Chain Lightning and Death Shock
+          chain, Ball Lightning and Searing Orb travel, Plague Waters and
+          Witch Fire spread.
+        - Design calls: Dominate joins for good, Mirror Image copies as
+          units, False Terrain's illusion layer (with the Fool's Gold and Ball
+          Lightning items above).
+        - Smaller: Ember needs "was Burning in the last 2 turns"; Choking
+          Smoke stronger in smoke; Turn Undead destroys weak undead; Death
+          Bolt raises its kill; Burrow's attack on surfacing; Stake the
+          Threshold's dagger barrier (a zone, as Vine Trap); Spore
+          Explosion's corpse rising; Shimmer dazzling attackers; Dampening
+          Aura putting out Burning; Blighted Ground lowering every stat;
+          Mudra breaking obstacles; Miasma sinking; Wilting Curse x2 against
+          water creatures (no creature carries a water tag).
+      - `damage_per_turn`, `cost_modifier` and `damage_modifier` (removed, noted).
       - ~~`mana_drain`'s second line reads awkwardly~~ (3b: "takes mana from
         the target equal to 50% of the caster's Spellpower"); `_tier_save_gates_status`
         reads a resolve-time subset (edge, no data); ~~`dispellable` remains in
@@ -2643,7 +2678,9 @@ as single-target spells of their level.
 **Watch (3b):** Scalding Fog's growing burn is 5 fire per Scalded stack with
 no spellpower in it (the cast's hit still has it); the 23 save-gated CC
 spells now miss on a passed save, which may make Charm, Berserk and the
-like feel weaker than before.
+like feel weaker than before. The ice and lightning spells used to freeze or
+stun every time; they now do it 25-50% of the time (SPELL_REVIEW section 7),
+a large cut to Ice Bolt, Lightning and Thunderclap in particular.
 
 **Overpowered**
 - [ ] `stinking_cloud` (L1, 15 mana) — a radius-2 zone that stuns for

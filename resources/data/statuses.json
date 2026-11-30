@@ -2204,6 +2204,7 @@
 				"kind": "spellpower"
 			},
 			"flags": [
+				"enters_stealth",
 				"stealth_bonus"
 			],
 			"while_active": [
@@ -4590,6 +4591,74 @@
 				"breaks_concentration"
 			],
 			"description": "Locked in stone. It cannot move or act until it breaks free (Strength) or the stone crumbles."
+		},
+		{
+			"name": "True_Sight",
+			"icon": "👁",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "spellpower"
+			},
+			"flags": [
+				"see_through_stealth"
+			],
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.range",
+					"mode": "fortify",
+					"amount": 2
+				}
+			],
+			"description": "Sees through stealth and invisibility, and +2 range with ranged weapons."
+		},
+		{
+			"name": "Revealed",
+			"icon": "✨",
+			"polarity": "neutral",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"flags": [
+				"reveals"
+			],
+			"description": "Pulled out of stealth by the light."
+		},
+		{
+			"name": "Blazing_and_Dripping",
+			"icon": "🔥💧",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "spellpower"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "resist.fire",
+					"mode": "fortify",
+					"amount": 75
+				},
+				{
+					"op": "modify",
+					"value": "resist.ice",
+					"mode": "fortify",
+					"amount": 75
+				}
+			],
+			"description": "+75% fire and water (ice) resistance."
 		}
 	]
 }

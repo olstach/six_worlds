@@ -29,10 +29,25 @@ extends RefCounted
 ## `pick_one` (stage 3a Task 4) is a group: it resolves ONE of the effects in
 ## its `of` list, picked by CombatManager.pick_index (a spell's old
 ## `random_one_of`: Rain of Mud blinds, slows or disarms).
+## Stage 3b, from the spells' retired `special` keys:
+##   terrain  changes the ground of the cast's area: `place` lays a terrain
+##            effect (Smoke Cloud's smoke), `clear` lifts the named ones and
+##            `clouds: true` also disperses every zone marked `cloud` (Clear Air)
+##   corpse   `action: destroy` leaves its recipient no body to raise
+##            (Balefire, Funeral Pyre, Death Rites)
 const OPS: Array[String] = [
 	"damage", "heal", "modify", "status", "move", "kill", "summon", "zone", "resurrect",
-	"attack", "negate", "reflect", "pick_one",
+	"attack", "negate", "reflect", "pick_one", "terrain", "corpse",
 ]
+
+## The terrain effects a `terrain` op may name: CombatGrid.TerrainEffect, in
+## lower case. A literal, so the Python mirror can read it.
+const TERRAIN_NAMES: Array[String] = [
+	"fire", "ice", "poison", "acid", "blessed", "cursed", "wet", "stormy", "void", "smoke",
+]
+
+## What a `corpse` op does to the body.
+const CORPSE_ACTIONS: Array[String] = ["destroy"]
 
 ## Ops that only make sense BEFORE an attack or spell lands, because they
 ## change what it does: `negate` (it misses outright) and `reflect` (it turns
@@ -141,12 +156,12 @@ const SAVE_FIELDS: Array[String] = ["stat", "tier", "dc", "dc_drop_per_pass", "d
 
 # ── Spells (stage 3a) ────────────────────────────────────────────────────────
 
-## The keys a migrated spell may have (spec 4.3). `special` stays until 3b,
-## `upgrades` is data only (spec 9). Anything else fails as a typo.
+## The keys a migrated spell may have (spec 4.3). `upgrades` is data only
+## (spec 9). Anything else fails as a typo; `special` is gone since 3b.
 const SPELL_FIELDS: Array[String] = [
 	"name", "schools", "subschool", "level", "theme", "tags", "description", "notes",
 	"cost", "target", "area", "save", "duration", "effects", "on_kill", "domain",
-	"requires", "special", "upgrades",
+	"requires", "upgrades",
 ]
 
 ## Overworld casts, read by main_menu as today. They move in stage 5.
@@ -164,6 +179,9 @@ const LEGACY_SPELL_FIELDS: Array[String] = [
 	"on_passed_save", "on_allies", "on_enemies", "requires_status", "summon",
 	"summon_count", "zone", "push", "reposition", "scatter", "resurrection", "aura",
 	"enemy_only", "range", "damage_per_turn", "cost_modifier", "damage_modifier",
+	# Stage 3b: every key was dropped, kept as a note, or built
+	# (tools/migrate_special_3b.py).
+	"special",
 ]
 
 ## What a spell costs. Mana is the only cost the casting code charges.
@@ -284,9 +302,10 @@ const SPELL_SCHOOLS: Array[String] = [
 ##   add      a flat number added after that
 ##   round    "down" or "up" to a whole number
 ##   min      the smallest the result may be
+##   cap      the largest (Mana Flare takes half a target's mana, at most 40)
 const BORROW_SOURCES: Array[String] = ["status.value", "status.stacks", "event.damage"]
 const BORROW_UNIT_PREFIXES: Array[String] = ["caster", "target", "source"]
-const BORROW_FIELDS: Array[String] = ["from", "pct", "default", "add", "round", "min"]
+const BORROW_FIELDS: Array[String] = ["from", "pct", "default", "add", "round", "min", "cap"]
 const ROUNDINGS: Array[String] = ["down", "up"]
 
 ## What may clear a `damage`-mode modify. `cleanse` clears when a status of the
@@ -369,7 +388,7 @@ const FLAGS: Array[String] = [
 	"charm_chance_on_enemy_melee_approach", "controlled_by_caster",
 	"copies_absorb_attacks", "counts_as_demoralized", "crit_vulnerability",
 	"damage_on_move_attempt", "death_resistance",
-	"disengaged_from_combat", "flee_from_source", "focus_save_on_damage",
+	"disengaged_from_combat", "enters_stealth", "flee_from_source", "focus_save_on_damage",
 	"forced_movement_toward_target", "grants_extra_action", "grants_flight",
 	"grants_stealth", "hp_cannot_drop_below_1", "hp_shield", "ignores_allegiance",
 	"immune_to_ground_effects", "immune_to_melee_unless_flyer", "immune_to_ranged",
@@ -378,8 +397,9 @@ const FLAGS: Array[String] = [
 	"must_attack_taunter", "next_attack_misses", "next_ranged_guaranteed_hit",
 	"prevents_teleportation", "prone_chance_on_movement", "random_movement",
 	"random_target", "ranged_damage_reduction", "remove_all_debuffs",
-	"return_on_death_next_turn", "riposte_next_sword_attack", "rooted",
-	"share_healing_75_percent", "skip_next_action", "skip_turn", "spell_damage_reduction",
+	"return_on_death_next_turn", "reveals", "riposte_next_sword_attack", "rooted",
+	"see_through_stealth", "share_healing_75_percent", "skip_next_action", "skip_turn",
+	"spell_damage_reduction",
 	"stealth_bonus", "stun_chance_on_hit",
 	"treats_caster_as_ally", "will_not_attack", "will_not_attack_caster",
 ]
@@ -482,7 +502,8 @@ const REST_KINDS: Array[String] = ["quick", "camp", "full"]
 ## Fields each op may carry besides SHARED_FIELDS. `required` ones are listed
 ## separately in _validate_op().
 const OP_FIELDS: Dictionary = {
-	"damage": ["amount", "type", "plain"],
+	# `drain`: the caster regains this % of the damage dealt as HP (Life Drain).
+	"damage": ["amount", "type", "plain", "drain"],
 	"heal": ["amount"],
 	"modify": ["value", "mode", "amount"],
 	"status": ["action", "status", "duration", "stacks", "select", "count",
@@ -496,6 +517,8 @@ const OP_FIELDS: Dictionary = {
 	"negate": [],
 	"reflect": [],
 	"pick_one": ["of"],
+	"terrain": ["place", "clear", "clouds"],
+	"corpse": ["action"],
 }
 
 ## Who a status operation takes statuses `from` and puts them `onto`
@@ -523,7 +546,7 @@ static var _creature_tags: Array[String] = []
 static var _creature_tags_loaded: bool = false
 
 ## Creature tags that mean something to the rules without appearing in data.
-const BUILT_IN_CREATURE_TAGS: Array[String] = ["boss", "living"]
+const BUILT_IN_CREATURE_TAGS: Array[String] = ["boss", "living", "summon"]
 
 const ENEMY_DATA_DIR: String = "res://resources/data/enemies"
 const RACES_PATH: String = "res://resources/data/races.json"
@@ -1326,6 +1349,8 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 				_validate_damage_type(effect["type"], where, errs)
 			if effect.has("plain") and typeof(effect["plain"]) != TYPE_BOOL:
 				errs.append("%s: damage 'plain' must be true or false" % where)
+			if effect.has("drain") and not (_is_number(effect["drain"]) and effect["drain"] > 0):
+				errs.append("%s: damage 'drain' must be a percent above 0" % where)
 		"heal":
 			_require(effect, ["amount"], where, errs)
 			_validate_magnitude(effect, "amount", true, where, errs)
@@ -1384,6 +1409,25 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 				errs.append("%s: resurrect cleanse must be true or false" % where)
 		"pick_one":
 			_validate_pick_one(effect, where, errs)
+		"terrain":
+			# One of the two: lay a terrain, or lift some (and the clouds).
+			if effect.has("place") == (effect.has("clear") or effect.has("clouds")):
+				errs.append("%s: terrain needs either 'place' or 'clear'/'clouds'" % where)
+			if effect.has("place") and not effect["place"] in TERRAIN_NAMES:
+				errs.append("%s: terrain '%s' unknown (%s)" % [where, effect["place"], ", ".join(TERRAIN_NAMES)])
+			if effect.has("clear"):
+				if typeof(effect["clear"]) != TYPE_ARRAY:
+					errs.append("%s: terrain 'clear' must be a list of terrain names" % where)
+				else:
+					for t in effect["clear"]:
+						if not t in TERRAIN_NAMES:
+							errs.append("%s: terrain '%s' unknown (%s)" % [where, t, ", ".join(TERRAIN_NAMES)])
+			if effect.has("clouds") and typeof(effect["clouds"]) != TYPE_BOOL:
+				errs.append("%s: terrain 'clouds' must be true or false" % where)
+		"corpse":
+			_require(effect, ["action"], where, errs)
+			if effect.has("action") and not effect["action"] in CORPSE_ACTIONS:
+				errs.append("%s: corpse action '%s' unknown (%s)" % [where, effect["action"], ", ".join(CORPSE_ACTIONS)])
 
 
 static func _validate_modify(effect: Dictionary, where: String, errs: Array[String]) -> void:
@@ -1553,7 +1597,7 @@ static func _validate_borrow(m: Dictionary, field: String, where: String, errs: 
 	var msg := borrow_source_error(str(m["from"]))
 	if not msg.is_empty():
 		errs.append("%s: %s" % [where, msg])
-	for k in ["pct", "default", "add", "min"]:
+	for k in ["pct", "default", "add", "min", "cap"]:
 		if m.has(k) and not _is_number(m[k]):
 			errs.append("%s: %s borrowed '%s' must be a number" % [where, field, k])
 	if m.has("round") and not m["round"] in ROUNDINGS:

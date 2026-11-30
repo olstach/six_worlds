@@ -108,13 +108,17 @@ static func heal_of(spell: Dictionary) -> Variant:
 
 
 ## The statuses the spell applies to every target, in order: what the old
-## `statuses_caused` listed.
-static func statuses_applied(spell: Dictionary) -> Array[String]:
+## `statuses_caused` listed. `with_party` also counts those sent `to: party`,
+## for the map, where every target is a party member (Death Rites).
+static func statuses_applied(spell: Dictionary, with_party: bool = false) -> Array[String]:
 	var out: Array[String] = []
+	var aimed: Array[String] = ["target"]
+	if with_party:
+		aimed.append("party")
 	for effect in effects_of(spell):
 		if typeof(effect) == TYPE_DICTIONARY and str(effect.get("op", "")) == "status" \
 				and str(effect.get("action", "")) == "apply" and is_unconditional(effect) \
-				and str(effect.get("to", "target")) == "target":
+				and str(effect.get("to", "target")) in aimed:
 			out.append(str(effect.get("status", "")))
 	return out
 

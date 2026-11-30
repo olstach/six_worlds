@@ -851,7 +851,7 @@ for _sid, _sp in _spells.items():
 
 # ── Translocation ───────────────────────────────────────────────────────────
 _mm_src3 = open(os.path.join(ROOT, "scripts/autoload/map_manager.gd"), encoding="utf-8").read()
-_HOWS = {"tile", "refuge", "excursion", "gate"}
+_HOWS = {"tile", "refuge", "excursion", "gate", "sanctuary"}
 for _sid, _sp in _spells.items():
     _tr = _sp.get("translocate")
     if _tr is None:

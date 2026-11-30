@@ -84,7 +84,6 @@ var call_the_shot_used_this_turn: bool = false  # Prevents call_the_shot from be
 var necromancer_raises: int = 0            # How many undead this unit has raised this combat (max 2)
 var in_free_attack: bool = false           # Recursion guard for cleave/relentless free attacks
 var is_stealthed: bool = false             # Whether this unit is in stealth (shadow_strike system)
-var see_through_stealth: bool = false      # Divine Eye: can target stealthed/invisible units
 var status_effects: Array = []  # Active status effects on this unit
 
 # Unbroken (Armor 10): the first time each combat this unit would drop below

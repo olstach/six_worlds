@@ -2613,7 +2613,15 @@ const FLAG_FOR_WORD: Dictionary = {
 ##   Stone_Shelled, Imprisoned   stage 3b: Stone Shell and Stone Prison (verify_spells baseline)
 ##   vine_trap, vajra_gate   stage 3b: Vine Trap and Vajra Gate (verify_spells baseline)
 const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_Shelled",
-	"Imprisoned", "vine_trap", "vajra_gate"]
+	"Imprisoned", "vine_trap", "vajra_gate",
+	# The spells' `special` keys, built (tools/migrate_special_3b.py):
+	"True_Sight", "Revealed", "Blazing_and_Dripping"]
+
+## Flags a status gained when a spell's `special` key became one: the key
+## used to do on the spell what the flag now does on the status.
+const FLAGS_FROM_SPECIAL_3B: Dictionary = {
+	"Shadow_Cloaked": ["enters_stealth"],    # shadow_cloak's special.stealth_bonus
+}
 
 ## Statuses a hard-coded name list used to pick out, now carrying a flag.
 const FLAG_FOR_NAME: Dictionary = {
@@ -2698,7 +2706,7 @@ func _check_flags_match_old_words() -> void:
 				pass   # Task 6 made each a periodic effect, trigger or save: `effects` is gone
 			elif word in UNBUILT_WORDS:
 				unbuilt.append(word)
-		for f in FLAG_FOR_NAME.get(name, []):
+		for f in FLAG_FOR_NAME.get(name, []) + FLAGS_FROM_SPECIAL_3B.get(name, []):
 			if not f in want_flags:
 				want_flags.append(f)
 		var got_flags: Array = defs[name].get("flags", [])

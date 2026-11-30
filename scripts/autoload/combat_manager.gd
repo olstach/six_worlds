@@ -3354,6 +3354,56 @@ func zone_footprint(container: Dictionary, caster: Node, target_pos: Vector2i) -
 	return AoEResolver.get_tiles(footprint, caster.grid_position, target_pos, grid_sz)
 
 
+## Lay the terrain effect `terrain_name` (EffectVocab.TERRAIN_NAMES, e.g.
+## "smoke") on every walkable tile of `tiles` for `turns` rounds. Returns how
+## many tiles took it. Smoke blocks sight; the hazards hurt whoever stands in
+## them (CombatGrid.TERRAIN_HAZARDS).
+func lay_terrain(tiles: Array, terrain_name: String, turns: int) -> int:
+	if combat_grid == null:
+		return 0
+	var kind: int = int(CombatGrid.TerrainEffect.get(terrain_name.to_upper(), CombatGrid.TerrainEffect.NONE))
+	if kind == CombatGrid.TerrainEffect.NONE:
+		push_warning("CombatManager: no terrain effect '%s'" % terrain_name)
+		return 0
+	var laid: int = 0
+	for pos in tiles:
+		var tile = combat_grid.tiles.get(pos)
+		if tile != null and tile.walkable:
+			combat_grid.add_terrain_effect(pos, kind, turns)
+			laid += 1
+	return laid
+
+
+## Lift the terrain effects named in `names` from `tiles`, and, when `clouds`
+## is true, disperse every zone marked `cloud` that covers any of those tiles
+## (Clear Air: smoke, poison on the ground, Poison Cloud, Scalding Fog).
+## Returns {"tiles": cleared, "zones": dispersed}.
+func clear_terrain(tiles: Array, names: Array, clouds: bool) -> Dictionary:
+	var kinds: Array[int] = []
+	for n in names:
+		kinds.append(int(CombatGrid.TerrainEffect.get(str(n).to_upper(), CombatGrid.TerrainEffect.NONE)))
+	var cleared: int = 0
+	if combat_grid:
+		for pos in tiles:
+			var fx: Dictionary = combat_grid.get_terrain_effect(pos)
+			if int(fx.get("effect", CombatGrid.TerrainEffect.NONE)) in kinds:
+				combat_grid.remove_terrain_effect(pos)
+				cleared += 1
+	var dispersed: int = 0
+	if clouds:
+		for i in range(active_zones.size() - 1, -1, -1):
+			var zone: Dictionary = active_zones[i]
+			if not bool(zone.def.get("cloud", false)):
+				continue
+			for pos in tiles:
+				if (zone.tiles as Dictionary).has(pos):
+					combat_log.emit("%s disperses." % zone.name)
+					active_zones.remove_at(i)
+					dispersed += 1
+					break
+	return {"tiles": cleared, "zones": dispersed}
+
+
 ## How many rounds a zone lasts: `duration` (a number, or "spellpower" for the
 ## cast's spellpower bonus), default 3, clamped to 2..12.
 func zone_turns(container: Dictionary, spellpower_bonus: int) -> int:
@@ -4085,6 +4135,16 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 	var cast_ctx: EffectContext = spell_effects_context(caster, spell, spellpower_bonus)
 	cast_ctx.target_pos = target_pos
 	cast_ctx.area_units = targets
+	# A spell aimed at a body with an area around it (Funeral Pyre): its
+	# target is the corpse, and its area is whoever stands near the corpse,
+	# for the effects aimed `to` the area.
+	if targeting == "any_corpse" and spell.has("area"):
+		var near: Array = []
+		for pos in zone_footprint(spell, caster, target_pos):
+			var stood = get_unit_at(pos)
+			if stood != null and stood.is_alive():
+				near.append(stood)
+		cast_ctx.area_units = near
 	var aimed: Node = null
 	for unit in targets:
 		if unit.grid_position == target_pos:
@@ -4159,125 +4219,23 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		return {"success": true, "spell": spell, "targets": [caster],
 			"results": move_results, "mana_cost": mana_cost}
 
-	# --- Illusion spells: spawn a decoy unit that draws enemy attacks ---
-	if targeting == "ground" and spell.get("special", {}).get("creates_illusion", false):
+	# --- Spells that only change the ground: Smoke Cloud, Clear Air ---
+	# A `terrain` op is placed (EffectResolver.POSITION_OPS): once per cast,
+	# on the cast's area. A spell made of nothing else touches nobody, so it
+	# resolves here and has no targets. (Both were `special` keys until 3b:
+	# `blocks_line_of_sight` and `removes_cloud_effects`.)
+	var terrain_ops: Array = SpellInfo.effects_of(spell).filter(
+		func(e): return str(e.get("op", "")) == "terrain")
+	if not terrain_ops.is_empty() and terrain_ops.size() == SpellInfo.effects_of(spell).size():
 		if spend_action:
 			use_action(1)
-		var duration = spellpower_bonus if spell.get("duration", 0) == "spellpower" else int(spell.get("duration", 3))
-		if duration <= 0:
-			duration = 3
-		var illusion_hp = maxi(5, spellpower_bonus * 2)
-		var illusion_data: Dictionary = {
-			"name": "Decoy",
-			"archetype_name": "Illusion",
-			"max_hp": illusion_hp,
-			"max_mana": 0,
-			"actions": 0,  # Illusions can't act
-			"inventory": [],
-			"skills": {},
-			"known_spells": [],
-			"perks": [],
-			"tags": ["illusion", "decoy"],
-			"derived": {
-				"max_hp": illusion_hp, "current_hp": illusion_hp,
-				"max_mana": 0, "current_mana": 0,
-				"max_stamina": 10, "current_stamina": 10,
-				"initiative": 0, "movement": 0,
-				"dodge": 0, "armor": 0, "crit_chance": 0.0,
-				"accuracy": 0, "damage": 0, "damage_type": "none",
-				"resistances": {},
-			},
-			"equipped_weapon": {"name": "None", "damage": 0, "damage_type": "none", "range": 1}
-		}
-		var decoy_unit = CombatUnit.new()
-		decoy_unit.summoner_id = caster.get_instance_id()
-		decoy_unit.init_as_enemy(illusion_data)
-		decoy_unit.team = caster.team
-		# Find a valid spawn position
-		var spawn_pos = Vector2i(-1, -1)
-		if combat_grid != null and not combat_grid.is_occupied(target_pos) and combat_grid.is_valid_position(target_pos):
-			spawn_pos = target_pos
-		else:
-			for radius in range(1, 4):
-				for dx in range(-radius, radius + 1):
-					for dy in range(-radius, radius + 1):
-						if abs(dx) != radius and abs(dy) != radius:
-							continue
-						var candidate = target_pos + Vector2i(dx, dy)
-						if combat_grid != null and combat_grid.is_valid_position(candidate) and not combat_grid.is_occupied(candidate):
-							spawn_pos = candidate
-							break
-					if spawn_pos != Vector2i(-1, -1):
-						break
-				if spawn_pos != Vector2i(-1, -1):
-					break
-		if spawn_pos == Vector2i(-1, -1):
-			return {"success": false, "reason": "No space for decoy", "mana_cost": 0}
-		combat_grid.place_unit(decoy_unit, spawn_pos)
-		all_units.append(decoy_unit)
-		turn_order.append(decoy_unit)
-		unit_deployed.emit(decoy_unit, spawn_pos)
-		combat_log.emit("%s creates a Decoy — %d HP, lasts %d turns!" % [caster.unit_name, illusion_hp, duration])
-		var illusion_result = {"success": true, "type": "illusion", "unit": decoy_unit, "position": spawn_pos, "duration": duration}
-		spell_cast.emit(caster, spell, [], [illusion_result])
-		_process_spell_cast_perks(caster, null, spell, illusion_result)
-		return {"success": true, "spell": spell, "targets": [], "results": [illusion_result], "mana_cost": mana_cost}
-
-	# --- Ground-effect spells: place terrain effects at target location ---
-	# e.g. smoke_cloud — blocks_line_of_sight in spell.special means SMOKE terrain
-	# (Smoke Cloud has an area, so it reads as "aoe": the branch asked for
-	# "ground" alone and never ran.)
-	if targeting in ["ground", "aoe"] and spell.get("special", {}).get("blocks_line_of_sight", false):
-		if spend_action:
-			use_action(1)
-		var aoe_radius = int(spell.get("area", {}).get("size", 1))
-		# Clamped as a zone's rounds are (zone_turns): a spellpower duration
-		# alone would leave smoke for hundreds of turns from a strong caster.
-		var duration: int = zone_turns(spell, spellpower_bonus)
-		var tiles_in_area = combat_grid.get_tiles_in_radius(target_pos, aoe_radius)
-		for pos in tiles_in_area:
-			var tile = combat_grid.tiles.get(pos)
-			if tile != null and tile.walkable:
-				combat_grid.add_terrain_effect(pos, CombatGrid.TerrainEffect.SMOKE, duration)
-		combat_log.emit("%s casts Smoke Cloud — sight blocked for %d turns!" % [caster.unit_name, duration])
-		var ground_result = {"effect": "smoke", "tiles_affected": tiles_in_area.size(), "duration": duration}
+		var ground_ctx: EffectContext = spell_effects_context(caster, spell, spellpower_bonus)
+		ground_ctx.target_pos = target_pos
+		var ground_entries: Array[Dictionary] = EffectResolver.resolve(terrain_ops, ground_ctx)
+		var ground_result = {"effect": "terrain", "effects_applied": _resolver_log_entries(ground_entries)}
 		spell_cast.emit(caster, spell, [], [ground_result])
 		_process_spell_cast_perks(caster, null, spell, ground_result)
 		return {"success": true, "spell": spell, "targets": [], "results": [ground_result], "mana_cost": mana_cost}
-
-	# --- Clear Air: blow away smoke, poison on the ground and cloud zones ---
-	# `special.removes_cloud_effects`: in the spell's area, SMOKE and POISON
-	# terrain is cleared, and every zone marked `cloud` that covers any of
-	# those tiles disperses. It does nothing to anyone, so it has no targets.
-	if targeting == "aoe" and spell.get("special", {}).get("removes_cloud_effects", false):
-		if spend_action:
-			use_action(1)
-		var area_tiles: Array = AoEResolver.get_tiles(spell.get("area", {}), caster.grid_position,
-			target_pos, combat_grid.grid_size if combat_grid else Vector2i(16, 10))
-		var cleared: int = 0
-		if combat_grid:
-			for pos in area_tiles:
-				var fx: Dictionary = combat_grid.get_terrain_effect(pos)
-				if int(fx.get("effect", CombatGrid.TerrainEffect.NONE)) in [
-						CombatGrid.TerrainEffect.SMOKE, CombatGrid.TerrainEffect.POISON]:
-					combat_grid.remove_terrain_effect(pos)
-					cleared += 1
-		var dispersed: int = 0
-		for i in range(active_zones.size() - 1, -1, -1):
-			var zone: Dictionary = active_zones[i]
-			if not bool(zone.def.get("cloud", false)):
-				continue
-			for pos in area_tiles:
-				if (zone.tiles as Dictionary).has(pos):
-					combat_log.emit("%s disperses." % zone.name)
-					active_zones.remove_at(i)
-					dispersed += 1
-					break
-		combat_log.emit("%s clears the air." % caster.unit_name)
-		var clear_result = {"effect": "clear_air", "tiles_cleared": cleared, "zones_dispersed": dispersed}
-		spell_cast.emit(caster, spell, [], [clear_result])
-		_process_spell_cast_perks(caster, null, spell, clear_result)
-		return {"success": true, "spell": spell, "targets": [], "results": [clear_result], "mana_cost": mana_cost}
 
 	# Apply effects to each target
 	#
@@ -4684,10 +4642,9 @@ func _calculate_status_duration(caster: Node, spell: Dictionary, bonus: int) -> 
 ## the rest itself: the effects placed at a tile (summon, zone, the caster
 ## moving) and the ones whose `to` picks its own recipients.
 ##
-## Then, as always: a spell that burns its target's corpse
-## (`special.prevents_resurrection`), the spell's other `special` keys
-## (_apply_spell_special; stage 3b moves them into effects), and the caster's
-## on-cast perks (_process_spell_cast_perks).
+## Then the caster's on-cast perks (_process_spell_cast_perks). (A burnt
+## corpse, stealth and true sight were `special` keys read here until 3b; they
+## are the `corpse` op and status flags now.)
 ##
 ## `ctx` is the cast's context (spell_effects_context, with the cast's power
 ## and target_pos). A caller without one (a scroll, an imbued arrow, a test)
@@ -4728,15 +4685,6 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 
 	result.effects_applied = _spell_log_entries(effects, entries, ctx, target)
 
-	# --- Corpse destruction: a body burned to nothing cannot be raised ---
-	if spell.get("special", {}).get("prevents_resurrection", false):
-		if "corpse_destroyed" in target:
-			target.corpse_destroyed = true
-
-	# --- Special effects (from spell.special; untouched until stage 3b) ---
-	var special = spell.get("special", {})
-	if not special.is_empty():
-		_apply_spell_special(caster, target, spell, special, result)
 
 	# --- Post-effects: perk triggers on spell cast ---
 	_process_spell_cast_perks(caster, target, spell, result)
@@ -5014,44 +4962,6 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 	combat_log.emit("%s summons %s!" % [caster.unit_name, summon_unit.unit_name])
 
 	return {"success": true, "type": "summon", "unit": summon_unit, "position": spawn_pos}
-
-
-## Process spell.special fields: battlefield dispels, see-through-stealth, etc.
-func _apply_spell_special(caster: Node, target: Node, spell: Dictionary, special: Dictionary, result: Dictionary) -> void:
-	# Crystal Light: dispels_all_battlefield — strip listed statuses from ALL units
-	var bf_dispel = special.get("dispels_all_battlefield", [])
-	if not bf_dispel.is_empty():
-		var stripped_count: int = 0
-		for unit in all_units:
-			if unit.is_dead:
-				continue
-			for status_name in bf_dispel:
-				if unit.has_status(status_name):
-					_remove_status_by_name(unit, status_name)
-					stripped_count += 1
-			# Also break stealth on all units (Crystal Light reveals everything)
-			if "is_stealthed" in unit and unit.is_stealthed:
-				_leave_stealth(unit)
-				combat_log.emit("%s is revealed by the blinding light!" % unit.unit_name)
-				stripped_count += 1
-		combat_log.emit("Crystal Light strips %d concealment effects!" % stripped_count)
-		result.effects_applied.append({"type": "battlefield_dispel", "count": stripped_count})
-
-	# Divine Eye: see_through_stealth — grant the target permanent stealth vision
-	var see_through = special.get("see_through_stealth", [])
-	if not see_through.is_empty():
-		if "see_through_stealth" in target:
-			target.see_through_stealth = true
-		else:
-			target.set("see_through_stealth", true)
-		combat_log.emit("%s gains true sight — stealth and illusions cannot fool them!" % target.unit_name)
-		result.effects_applied.append({"type": "true_sight"})
-
-	# stealth_bonus: mark that this spell grants stealth advantage (for detection DC)
-	if special.get("stealth_bonus", false):
-		if "is_stealthed" in target:
-			target.is_stealthed = true
-			combat_log.emit("%s is cloaked in shadow." % target.unit_name)
 
 
 ## Process passive perks that trigger when a spell hits a target.
@@ -5595,6 +5505,16 @@ func _on_status_landed(unit: Node, def: Dictionary, status: String, fresh: bool)
 	if fresh and StatusRules.def_has_flag(def, "grants_stealth") and "is_stealthed" in unit:
 		unit.is_stealthed = true
 		combat_log.emit("%s fades from sight." % unit.unit_name)
+	# Shadow Cloak: into stealth, without Invisible's harder-to-spot DC. Stays
+	# until someone spots the unit, as stealth entered any other way.
+	if fresh and StatusRules.def_has_flag(def, "enters_stealth") and "is_stealthed" in unit \
+			and not unit.is_stealthed:
+		unit.is_stealthed = true
+		combat_log.emit("%s is cloaked in shadow." % unit.unit_name)
+	# Crystal Light: whoever carries `reveals` is pulled out of stealth.
+	if StatusRules.def_has_flag(def, "reveals") and "is_stealthed" in unit and unit.is_stealthed:
+		_leave_stealth(unit)
+		combat_log.emit("%s is revealed by the light!" % unit.unit_name)
 
 	# Show floating status applied text on the unit
 	if unit.has_method("show_status_applied"):
@@ -7785,7 +7705,8 @@ func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 		"single", "single_any":
 			# Any enemy in range (Manhattan/diamond for spells), or anyone at
 			# all for single_any; `living_enemy` / `undead_enemy` filter.
-			var caster_true_sight = "see_through_stealth" in caster and caster.see_through_stealth
+			# True sight: Divine Eye's True_Sight status.
+			var caster_true_sight: bool = StatusRules.has_flag(caster, "see_through_stealth")
 			for unit in all_units:
 				if not unit.is_alive():
 					continue

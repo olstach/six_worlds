@@ -79,6 +79,8 @@ def _gd_string(src, name):
 # ── The approved lists, read from effect_vocab.gd ───────────────────────────
 _vocab_src = _read("scripts/effects/effect_vocab.gd")
 OPS_PY = _gd_list(_vocab_src, "OPS")
+TERRAIN_NAMES = _gd_list(_vocab_src, "TERRAIN_NAMES")
+CORPSE_ACTIONS = _gd_list(_vocab_src, "CORPSE_ACTIONS")
 MODES_PY = _gd_list(_vocab_src, "MODES")
 MODES_BY_NAMESPACE = _gd_dict_of_lists(_vocab_src, "MODES_BY_NAMESPACE")
 NAMESPACES = _gd_list(_vocab_src, "NAMESPACES")
@@ -708,6 +710,8 @@ def _validate_op(op, effect, where, errs):
             _validate_damage_type(effect["type"], where, errs)
         if "plain" in effect and not isinstance(effect["plain"], bool):
             errs.append(f"{where}: damage 'plain' must be true or false")
+        if "drain" in effect and not (_is_number(effect["drain"]) and effect["drain"] > 0):
+            errs.append(f"{where}: damage 'drain' must be a percent above 0")
     elif op == "heal":
         _require(effect, ["amount"], where, errs)
         _validate_magnitude(effect, "amount", True, where, errs)
@@ -765,6 +769,25 @@ def _validate_op(op, effect, where, errs):
             errs.append(f"{where}: resurrect cleanse must be true or false")
     elif op == "pick_one":
         _validate_pick_one(effect, where, errs)
+    elif op == "terrain":
+        # One of the two: lay a terrain, or lift some (and the clouds).
+        if ("place" in effect) == ("clear" in effect or "clouds" in effect):
+            errs.append(f"{where}: terrain needs either 'place' or 'clear'/'clouds'")
+        if "place" in effect and effect["place"] not in TERRAIN_NAMES:
+            errs.append(f"{where}: terrain '{effect['place']}' unknown ({_j(TERRAIN_NAMES)})")
+        if "clear" in effect:
+            if not isinstance(effect["clear"], list):
+                errs.append(f"{where}: terrain 'clear' must be a list of terrain names")
+            else:
+                for t in effect["clear"]:
+                    if t not in TERRAIN_NAMES:
+                        errs.append(f"{where}: terrain '{t}' unknown ({_j(TERRAIN_NAMES)})")
+        if "clouds" in effect and not isinstance(effect["clouds"], bool):
+            errs.append(f"{where}: terrain 'clouds' must be true or false")
+    elif op == "corpse":
+        _require(effect, ["action"], where, errs)
+        if "action" in effect and effect["action"] not in CORPSE_ACTIONS:
+            errs.append(f"{where}: corpse action '{effect['action']}' unknown ({_j(CORPSE_ACTIONS)})")
 
 
 def _validate_pick_one(effect, where, errs):
@@ -926,7 +949,7 @@ def _validate_borrow(m, field, where, errs):
     msg = borrow_source_error(str(m["from"]))
     if msg:
         errs.append(f"{where}: {msg}")
-    for k in ("pct", "default", "add", "min"):
+    for k in ("pct", "default", "add", "min", "cap"):
         if k in m and not _is_number(m[k]):
             errs.append(f"{where}: {field} borrowed '{k}' must be a number")
     if "round" in m and m["round"] not in ROUNDINGS:

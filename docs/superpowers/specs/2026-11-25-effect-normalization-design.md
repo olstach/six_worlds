@@ -906,3 +906,33 @@ from every old block, and what each reader became, is in
 - Rejuvenate's full heal in combat, Mudling's three summons, the broader Gentle
   Removal, heals clearing lasting damage and Sonic Boom's ground chip are
   spells doing what their data said; they are listed in TODO 17 for Olaf.
+
+### 10.8 As built (stage 3b)
+
+- `special` is gone from every spell and is a legacy spell field: the
+  validator rejects it. `tools/migrate_special_3b.py` is the per-spell table
+  of all 247 keys, each dropped (stale), kept in `notes` (flavour, or
+  "Unbuilt: ..."), or built. What was left unbuilt is listed in TODO.md
+  section 15 ("Left unbuilt by the `special` migration"); chain, travel and
+  spread wait for 3c.
+- Two ops. `terrain` is placed once per cast on the spell's area: `place`
+  lays a terrain effect (EffectVocab.TERRAIN_NAMES) for the zone's rounds,
+  `clear` lifts the named ones and `clouds: true` disperses every zone marked
+  `cloud`. `corpse` with `action: destroy` sets `corpse_destroyed` (on a
+  living target it takes effect when it falls).
+- Damage `drain`: the caster regains that % of the spell damage dealt as HP.
+- A borrowed magnitude may carry `cap`, the largest it may be (`max` was
+  taken: `{min, max}` is a roll).
+- Flags `enters_stealth`, `reveals` and `see_through_stealth` (statuses
+  Shadow_Cloaked, Revealed, True_Sight). The CombatUnit property
+  `see_through_stealth` is gone; true sight is the flag.
+- Creature tag `summon` (a unit someone called onto the field), built in like
+  `boss` and `living`.
+- A corpse-aimed spell with an area (Funeral Pyre) has as its area the living
+  units near the body, for effects sent `to` the area.
+- `translocate: {how: "sanctuary"}` (Cloud Gate): the last place the party
+  healed. Stamina restores on the map read the spell's
+  `modify resource.stamina restore` effect; `SpellInfo.statuses_applied(spell,
+  true)` also counts statuses sent `to: party`.
+- Decoy is a summon template; the hand-built decoy branch is gone.
+- Placeholder numbers: `docs/plans/SPELL_REVIEW_2026-11.md` section 7.
