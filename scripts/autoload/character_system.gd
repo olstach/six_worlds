@@ -1595,6 +1595,39 @@ func update_derived_stats(character: Dictionary) -> void:
 				var element = stat.replace("_resistance", "")
 				derived["resistances"][element] = derived["resistances"].get(element, 0) + amount
 
+	# The sheet's own lasting modifies (stage 4): an upgrade's `effects` on a
+	# derived stat or a resistance. Fortify and drain first, then multiplies,
+	# so "+10% max HP" counts what the flat gains brought. A rise in max HP or
+	# mana raises the current value with it, as a stronger body does.
+	var sheet_mods: Array = static_modifies(character)
+	var before_max_hp: int = int(derived.get("max_hp", 0))
+	var before_max_mana: int = int(derived.get("max_mana", 0))
+	for pass_mode in [["fortify", "drain"], ["multiply"]]:
+		for m in sheet_mods:
+			var mode: String = str(m.get("mode", ""))
+			if not mode in pass_mode:
+				continue
+			var value: String = str(m.get("value", ""))
+			var key: String = value.get_slice(".", 1)
+			var amount: float = float(m.get("amount", 0))
+			match value.get_slice(".", 0):
+				"stat":
+					match mode:
+						"fortify": derived[key] = derived.get(key, 0) + amount
+						"drain": derived[key] = derived.get(key, 0) - amount
+						"multiply": derived[key] = int(float(derived.get(key, 0)) * amount)
+					if typeof(derived[key]) == TYPE_FLOAT and is_equal_approx(derived[key], roundf(derived[key])):
+						derived[key] = int(derived[key])
+				"resist":
+					var sign: float = -1.0 if mode == "drain" else 1.0
+					derived["resistances"][key] = derived["resistances"].get(key, 0) + int(sign * amount)
+	if int(derived.get("max_hp", 0)) > before_max_hp:
+		derived.current_hp = derived.get("current_hp", 0) + int(derived.max_hp) - before_max_hp
+	if int(derived.get("max_mana", 0)) > before_max_mana:
+		derived.current_mana = derived.get("current_mana", 0) + int(derived.max_mana) - before_max_mana
+	derived.current_hp = mini(int(derived.get("current_hp", derived.max_hp)), int(derived.max_hp))
+	derived.current_mana = mini(int(derived.get("current_mana", derived.max_mana)), int(derived.max_mana))
+
 	# Apply persistent wound/disease stat penalties (percentage-based, multiplicative).
 	# get_stat_penalties returns e.g. {"dodge": -25, "max_hp": -20} meaning -25%, -20%.
 	if WoundSystem and not character.get("wounds", []).is_empty():
@@ -1613,6 +1646,50 @@ func update_derived_stats(character: Dictionary) -> void:
 		for stat in limb_penalties:
 			if stat in derived:
 				derived[stat] = maxi(0, derived[stat] + limb_penalties[stat])
+
+# ── Upgrades and the sheet's own modifies (stage 4) ─────────────────────────
+
+var _upgrades: Dictionary = {}
+
+
+## An upgrade's definition (upgrades.json), or {}.
+func get_upgrade(upgrade_id: String) -> Dictionary:
+	if _upgrades.is_empty():
+		var f := FileAccess.open("res://resources/data/upgrades.json", FileAccess.READ)
+		if f != null:
+			var parsed = JSON.parse_string(f.get_as_text())
+			if parsed is Dictionary:
+				_upgrades = parsed.get("upgrades", {})
+	return _upgrades.get(upgrade_id, {})
+
+
+## The ids of the upgrades `character` owns: its `upgrades` (each an id, or
+## {"id": ...}) and its `persistent_upgrades`.
+func upgrade_ids(character: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for entry in character.get("upgrades", []) + character.get("persistent_upgrades", []):
+		var id: String = str(entry.get("id", "")) if entry is Dictionary else str(entry)
+		if id != "" and not id in out:
+			out.append(id)
+	return out
+
+
+## Does anything `character` owns unlock `what` (EffectVocab.UNLOCKS)?
+func has_unlock(character: Dictionary, what: String) -> bool:
+	for id in upgrade_ids(character):
+		if what in get_upgrade(id).get("unlocks", []):
+			return true
+	return false
+
+
+## The lasting modifies the sheet sums for `character`: its upgrades'
+## `effects` (validated by EffectVocab.validate_sheet_modifies).
+func static_modifies(character: Dictionary) -> Array:
+	var out: Array = []
+	for id in upgrade_ids(character):
+		out.append_array(get_upgrade(id).get("effects", []))
+	return out
+
 
 ## Get player character
 func get_player() -> Dictionary:

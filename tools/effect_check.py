@@ -1327,6 +1327,61 @@ def check_item(item, where):
     return errs
 
 
+UPGRADE_FIELDS = _gd_list(_vocab_src, "UPGRADE_FIELDS")
+UNLOCKS = _gd_list(_vocab_src, "UNLOCKS")
+SHEET_STATS = _gd_list(_cs_src, "DERIVED")
+
+
+def check_sheet_modifies(lst, where, errs):
+    """Mirror of EffectVocab.validate_sheet_modifies."""
+    if not isinstance(lst, list):
+        errs.append(f"{where}: 'effects' must be a list of modifies")
+        return
+    for i, e in enumerate(lst):
+        at = f"{where}.effects[{i}]"
+        if not isinstance(e, dict) or e.get("op") != "modify":
+            errs.append(f"{at}: a sheet effect must be a modify")
+            continue
+        value = str(e.get("value", ""))
+        ns, _, name = value.partition(".")
+        mode = str(e.get("mode", ""))
+        if not _is_number(e.get("amount")):
+            errs.append(f"{at}: a sheet modify's amount is a number")
+        if ns == "stat":
+            if name not in SHEET_STATS:
+                errs.append(f"{at}: '{name}' is not a derived stat (CombatStats.DERIVED)")
+            if mode not in ("fortify", "drain", "multiply"):
+                errs.append(f"{at}: mode '{mode}' on a sheet stat (fortify, drain, multiply)")
+        elif ns in ("attribute", "skill", "resist"):
+            msg = _value_path_error(value)
+            if msg:
+                errs.append(f"{at}: {msg}")
+            if mode not in ("fortify", "drain"):
+                errs.append(f"{at}: mode '{mode}' on a sheet {ns} (fortify, drain)")
+        else:
+            errs.append(f"{at}: '{value}' is not something a sheet sums")
+
+
+def check_upgrade(up, where):
+    """Mirror of EffectVocab.validate_upgrade."""
+    errs = []
+    for k in up:
+        if k not in UPGRADE_FIELDS:
+            errs.append(f"{where}: unknown upgrade field '{k}'")
+    if "effects" in up:
+        check_sheet_modifies(up["effects"], where, errs)
+    fight = {"name": "upgrade"}
+    for k in ("while_active", "triggers"):
+        if k in up:
+            fight[k] = up[k]
+    if len(fight) > 1:
+        errs.extend(check_status(fight, where))
+    for u in up.get("unlocks", []):
+        if u not in UNLOCKS:
+            errs.append(f"{where}: unknown unlock '{u}' ({_j(UNLOCKS)})")
+    return errs
+
+
 def check_spell(spell, where):
     """Validate one spells.json entry in the migrated shape (spec 4.3).
 

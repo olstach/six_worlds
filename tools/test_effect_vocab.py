@@ -424,6 +424,20 @@ class EffectVocabTests(unittest.TestCase):
         self.assertNotEqual(check_item(dict(ring, flags=["glowing"]), "i"), [])
         self.assertNotEqual(check_item(dict(ring, sparkle=1), "i"), [])
 
+    def test_upgrade_stage4(self):
+        from effect_check import check_upgrade
+        ok = {"name": "U", "description": "d", "category": "combat", "rarity": "rare",
+              "effects": [{"op": "modify", "value": "stat.max_hp", "mode": "multiply", "amount": 1.1},
+                          {"op": "modify", "value": "resist.magic", "mode": "fortify", "amount": 10}],
+              "triggers": [{"on": "damaged", "limit": {"per": "combat", "count": 1},
+                            "effects": [{"op": "heal", "amount": 5}]}],
+              "unlocks": ["manual_deployment"]}
+        self.assertEqual(check_upgrade(ok, "u"), [])
+        for bad in [{"effects": [{"op": "heal", "amount": 5}]},
+                    {"effects": [{"op": "modify", "value": "stat.nonsense", "mode": "fortify", "amount": 1}]},
+                    {"unlocks": ["flying"]}, {"perk": "x"}]:
+            self.assertNotEqual(check_upgrade(bad, "u"), [], bad)
+
     def test_worn_vocabulary_stage4(self):
         # Stage 4 Task 6: what worn equipment needed, every piece universal.
         ok = [{"op": "modify", "value": "resist.Bleeding", "mode": "fortify", "amount": 50},

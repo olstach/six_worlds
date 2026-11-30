@@ -9,10 +9,10 @@
 					"leadership": 2
 				}
 			},
-			"effects": {
-				"enables_manual_deployment": true
-			},
-			"rarity": "uncommon"
+			"rarity": "uncommon",
+			"unlocks": [
+				"manual_deployment"
+			]
 		},
 		"battle_hardened": {
 			"name": "Battle Hardened",
@@ -23,9 +23,14 @@
 					"constitution": 12
 				}
 			},
-			"effects": {
-				"max_hp_percent": 10
-			},
+			"effects": [
+				{
+					"op": "modify",
+					"value": "stat.max_hp",
+					"mode": "multiply",
+					"amount": 1.1
+				}
+			],
 			"rarity": "common"
 		},
 		"quick_reflexes": {
@@ -37,9 +42,14 @@
 					"finesse": 12
 				}
 			},
-			"effects": {
-				"initiative": 5
-			},
+			"effects": [
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "fortify",
+					"amount": 5
+				}
+			],
 			"rarity": "common"
 		},
 		"arcane_reservoir": {
@@ -51,9 +61,14 @@
 					"awareness": 12
 				}
 			},
-			"effects": {
-				"max_mana_percent": 15
-			},
+			"effects": [
+				{
+					"op": "modify",
+					"value": "stat.max_mana",
+					"mode": "multiply",
+					"amount": 1.15
+				}
+			],
 			"rarity": "common"
 		},
 		"eagle_eye": {
@@ -65,10 +80,15 @@
 					"ranged": 3
 				}
 			},
-			"effects": {
-				"ranged_range": 1
-			},
-			"rarity": "uncommon"
+			"rarity": "uncommon",
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.range",
+					"mode": "fortify",
+					"amount": 1
+				}
+			]
 		},
 		"nimble_fighter": {
 			"name": "Nimble Fighter",
@@ -79,9 +99,14 @@
 					"finesse": 14
 				}
 			},
-			"effects": {
-				"dodge": 5
-			},
+			"effects": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "fortify",
+					"amount": 5
+				}
+			],
 			"rarity": "uncommon"
 		},
 		"spell_focus": {
@@ -93,9 +118,14 @@
 					"focus": 14
 				}
 			},
-			"effects": {
-				"spellpower": 3
-			},
+			"effects": [
+				{
+					"op": "modify",
+					"value": "stat.spellpower",
+					"mode": "fortify",
+					"amount": 3
+				}
+			],
 			"rarity": "uncommon"
 		},
 		"iron_will": {
@@ -108,9 +138,14 @@
 					"constitution": 12
 				}
 			},
-			"effects": {
-				"magic_resistance_all": 10
-			},
+			"effects": [
+				{
+					"op": "modify",
+					"value": "resist.magic",
+					"mode": "fortify",
+					"amount": 10
+				}
+			],
 			"rarity": "rare"
 		},
 		"second_wind": {
@@ -122,12 +157,30 @@
 					"constitution": 14
 				}
 			},
-			"effects": {
-				"second_wind": true,
-				"second_wind_threshold": 25,
-				"second_wind_heal": 25
-			},
-			"rarity": "rare"
+			"rarity": "rare",
+			"triggers": [
+				{
+					"on": "damaged",
+					"if": [
+						{
+							"target_hp_pct_at_most": 25
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 25
+							}
+						}
+					]
+				}
+			]
 		},
 		"ambush_master": {
 			"name": "Ambush Master",
@@ -138,10 +191,28 @@
 					"guile": 3
 				}
 			},
-			"effects": {
-				"first_strike_damage_percent": 50
-			},
-			"rarity": "rare"
+			"rarity": "rare",
+			"triggers": [
+				{
+					"on": "hit",
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "event.damage",
+								"pct": 50,
+								"round": "down"
+							},
+							"type": "physical",
+							"to": "source"
+						}
+					]
+				}
+			]
 		}
 	},
 	"categories": {

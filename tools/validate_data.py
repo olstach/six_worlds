@@ -863,6 +863,13 @@ for _aid, _am in load("resources/data/ammo.json")["ammo"].items():
         for _m in check_status({"name": "ammo", "triggers": _am["triggers"]}, f"ammo '{_aid}'"):
             err("item-shape", _m)
 
+# Stage 4: upgrades are effects (sheet), while_active / triggers (fight), unlocks.
+from effect_check import check_upgrade  # noqa: E402
+for _uid, _up in load("resources/data/upgrades.json")["upgrades"].items():
+    if isinstance(_up, dict):
+        for _m in check_upgrade(_up, f"upgrade '{_uid}'"):
+            err("upgrade-shape", _m)
+
 # Stage 4: every item in the item vocabulary (EffectVocab.validate_item).
 from effect_check import check_item  # noqa: E402
 for _iid, _it in load("resources/data/items.json")["items"].items():

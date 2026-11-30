@@ -509,7 +509,9 @@ const DEFAULT_TRIGGER_LIMIT: int = 3
 ## of the carrier, for its `*_in_area` effects.
 const TRIGGER_FIELDS: Array[String] = ["on", "if", "chance", "effects", "reach", "limit",
 	"consume", "radius"]
-const LIMIT_PER: Array[String] = ["turn"]
+## `combat` (stage 4): once a fight (a Second Wind); the count is never reset
+## within it, and a fight's statuses are new.
+const LIMIT_PER: Array[String] = ["turn", "combat"]
 
 ## When a status's `periodic` effects run: the start or the end of the
 ## carrier's turn. Left out, `when` means turn_start.
@@ -1254,6 +1256,73 @@ static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
 				errs.append("%s: linger zone '%s' is not in zones.json" % [where, p.get("zone", "")])
 		if p.has("falloff") and _is_number(p["falloff"]) and (p["falloff"] < 0 or p["falloff"] >= 1):
 			errs.append("%s: chain falloff must be a number from 0 to below 1" % where)
+
+
+# ── Upgrades and sheet modifies (stage 4) ───────────────────────────────────
+
+## An upgrade (upgrades.json), a lasting gain a character owns:
+##   effects       modifies the character sheet sums (validate_sheet_modifies):
+##                 counted everywhere, in a fight or out of one
+##   while_active, triggers   what it does in a fight, as an `upgrade:<id>`
+##                 status built at its start (CombatManager.prepare_unit_for_combat)
+##   unlocks       what it opens up (UNLOCKS)
+const UPGRADE_FIELDS: Array[String] = ["name", "description", "category", "requirements",
+	"rarity", "effects", "while_active", "triggers", "unlocks", "notes"]
+const UNLOCKS: Array[String] = ["manual_deployment"]
+
+
+## A list of modifies a character sheet sums (an upgrade's or a trait's
+## `effects`): CharacterSystem.update_derived_stats reads them. Each is a
+## modify of an attribute, a skill, a resistance or a derived stat
+## (CombatStats.DERIVED), fortify or drain; a derived stat may also multiply.
+static func validate_sheet_modifies(list, where: String, errs: Array[String]) -> void:
+	if typeof(list) != TYPE_ARRAY:
+		errs.append("%s: 'effects' must be a list of modifies" % where)
+		return
+	for i in list.size():
+		var e = list[i]
+		var at := "%s.effects[%d]" % [where, i]
+		if typeof(e) != TYPE_DICTIONARY or str(e.get("op", "")) != "modify":
+			errs.append("%s: a sheet effect must be a modify" % at)
+			continue
+		var value: String = str(e.get("value", ""))
+		var ns: String = value.get_slice(".", 0)
+		var name: String = value.get_slice(".", 1)
+		var mode: String = str(e.get("mode", ""))
+		if not _is_number(e.get("amount", null)):
+			errs.append("%s: a sheet modify's amount is a number" % at)
+		if ns == "stat":
+			if not name in CombatStats.DERIVED:
+				errs.append("%s: '%s' is not a derived stat (CombatStats.DERIVED)" % [at, name])
+			if not mode in ["fortify", "drain", "multiply"]:
+				errs.append("%s: mode '%s' on a sheet stat (fortify, drain, multiply)" % [at, mode])
+		elif ns in ["attribute", "skill", "resist"]:
+			var msg := _value_path_error(value)
+			if not msg.is_empty():
+				errs.append("%s: %s" % [at, msg])
+			if not mode in ["fortify", "drain"]:
+				errs.append("%s: mode '%s' on a sheet %s (fortify, drain)" % [at, mode, ns])
+		else:
+			errs.append("%s: '%s' is not something a sheet sums" % [at, value])
+
+
+static func validate_upgrade(up: Dictionary, where: String) -> Array[String]:
+	var errs: Array[String] = []
+	for key in up:
+		if not key in UPGRADE_FIELDS:
+			errs.append("%s: unknown upgrade field '%s'" % [where, key])
+	if up.has("effects"):
+		validate_sheet_modifies(up["effects"], where, errs)
+	var fight: Dictionary = {"name": "upgrade"}
+	for k in ["while_active", "triggers"]:
+		if up.has(k):
+			fight[k] = up[k]
+	if fight.size() > 1:
+		errs.append_array(validate_status(fight, where))
+	for u in up.get("unlocks", []):
+		if not u in UNLOCKS:
+			errs.append("%s: unknown unlock '%s' (%s)" % [where, u, ", ".join(UNLOCKS)])
+	return errs
 
 
 # ── Items (stage 4) ──────────────────────────────────────────────────────────

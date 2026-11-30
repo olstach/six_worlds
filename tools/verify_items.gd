@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 7
+const EXPECTED_CHECKS: int = 8
 
 var failures: int = 0
 var checks_run: int = 0
@@ -41,6 +41,7 @@ func _ready() -> void:
 	_check_charms_are_statuses()
 	_check_worn_equipment_is_a_container()
 	_check_ammo_carries_triggers()
+	_check_upgrades_are_effects()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -335,6 +336,40 @@ func _check_ammo_carries_triggers() -> void:
 			_fail("a Fire Arrow's burst missed the unit next to its target")
 	SpellMeasure._clear_field(grid)
 	SpellMeasure._let_go(saved)
+	_done()
+
+
+## Task 8: upgrades are effects (the sheet's), triggers and while_active (the
+## fight's, an upgrade:<id> status) and unlocks. Battle Hardened gives 10% more
+## max HP; Second Wind heals once, below 25% HP; Tactician still unlocks
+## deployment. (Nine of the ten upgrades did nothing before: nothing read them.)
+func _check_upgrades_are_effects() -> void:
+	var c: Dictionary = CharacterSystem.create_blank_character()
+	CharacterSystem.update_derived_stats(c)
+	var plain_hp: int = int(c["derived"]["max_hp"])
+	c["upgrades"] = ["battle_hardened", "second_wind", "tactician"]
+	CharacterSystem.update_derived_stats(c)
+	if int(c["derived"]["max_hp"]) != int(plain_hp * 1.1):
+		_fail("Battle Hardened gave %d max HP, wanted %d" % [int(c["derived"]["max_hp"]), int(plain_hp * 1.1)])
+	if not CharacterSystem.has_unlock(c, "manual_deployment"):
+		_fail("Tactician no longer unlocks manual deployment")
+	var roles: Dictionary = SpellMeasure._build_field(self, grid,
+		{"caster": "normal", "skill": "", "level": 1, "aim": "enemy", "layout": "standard"},
+		SpellMeasure.STANDARD_LAYOUT)
+	var u: CombatUnit = roles["caster"]
+	u.character_data["upgrades"] = ["second_wind"]
+	CombatManager.prepare_unit_for_combat(u)
+	CombatManager._remove_status_by_name(u, "Poisoned")
+	u.current_hp = int(u.max_hp * 0.30)
+	var heals: int = 0
+	for i in 3:
+		var before: int = u.current_hp
+		CombatManager.apply_damage(u, int(u.max_hp * 0.1), "true")
+		if u.current_hp > before - int(u.max_hp * 0.1):
+			heals += 1
+	if heals != 1:
+		_fail("Second Wind healed %d times in three blows below 25%%, wanted once" % heals)
+	SpellMeasure._clear_field(grid)
 	_done()
 
 

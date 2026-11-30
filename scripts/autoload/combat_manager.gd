@@ -64,7 +64,6 @@ const CASTER_SKILLS: Array[String] = ["fire_magic", "water_magic", "earth_magic"
 	"sorcery", "enchantment", "summoning", "white", "black", "ritual"]
 
 # Tactician upgrade ID for manual deployment
-const TACTICIAN_UPGRADE_ID: String = "tactician"
 
 # Loot system constants
 # Budget-based loot: enemy inventories are collected, filtered, and turned into drops.
@@ -501,7 +500,8 @@ func prepare_unit_for_combat(unit: Node) -> void:
 	var granted: Array = unit.get_meta("worn_granted", []) if unit.has_meta("worn_granted") else []
 	for entry in unit.status_effects.duplicate():
 		var name: String = str(entry.get("status", ""))
-		if name.begins_with("worn:") or (name in granted and entry.get("source", null) == unit):
+		if name.begins_with("worn:") or name.begins_with("upgrade:") \
+				or (name in granted and entry.get("source", null) == unit):
 			_end_status(unit, entry, "removed")
 	granted = []
 	for pair in ItemInfo.equipped(unit.character_data):
@@ -515,6 +515,23 @@ func prepare_unit_for_combat(unit: Node) -> void:
 			_apply_status_effect(unit, str(named), 999, 0, unit)
 			granted.append(str(named))
 	unit.set_meta("worn_granted", granted)
+	# An upgrade's fight side (its while_active and triggers), as upgrade:<id>.
+	for upgrade_id in CharacterSystem.upgrade_ids(unit.character_data):
+		var up: Dictionary = CharacterSystem.get_upgrade(upgrade_id)
+		var fight: Dictionary = {}
+		for k in ["while_active", "triggers"]:
+			if up.has(k):
+				fight[k] = up[k]
+		if fight.is_empty():
+			continue
+		fight["polarity"] = "positive"
+		fight["categories"] = ["physical"]
+		fight["scope"] = "combat"
+		fight["duration"] = {"kind": "permanent"}
+		var status_id: String = "upgrade:" + upgrade_id
+		register_anonymous_status(status_id, fight)
+		if not unit.has_status(status_id):
+			_apply_status_effect(unit, status_id, 999, 0, unit)
 
 
 ## The moment a fight actually begins, shared by both ways into one —
@@ -1342,15 +1359,9 @@ func get_character_combat_role(char_data: Dictionary) -> int:
 func _party_has_tactician() -> bool:
 	if not CharacterSystem:
 		return false
-
 	for character in CharacterSystem.get_party():
-		var upgrades = character.get("upgrades", [])
-		for upgrade in upgrades:
-			if upgrade is Dictionary and upgrade.get("id", "") == TACTICIAN_UPGRADE_ID:
-				return true
-			elif upgrade is String and upgrade == TACTICIAN_UPGRADE_ID:
-				return true
-
+		if CharacterSystem.has_unlock(character, "manual_deployment"):
+			return true
 	return false
 
 
@@ -5973,7 +5984,7 @@ func _trigger_has_room(entry: Dictionary, index: int, trigger: Dictionary, again
 	var lim: Dictionary = _trigger_limit(trigger)
 	if lim.is_empty():
 		return true
-	var uses: Dictionary = entry.get("_trigger_uses", {}).get(index, {})
+	var uses: Dictionary = entry.get(_uses_key(lim), {}).get(index, {})
 	if int(uses.get("used", 0)) >= int(lim.get("count", EffectVocab.DEFAULT_TRIGGER_LIMIT)):
 		return false
 	if bool(lim.get("once_per_source", false)) and against != null \
@@ -5986,13 +5997,20 @@ func _trigger_has_room(entry: Dictionary, index: int, trigger: Dictionary, again
 func _spend_trigger(entry: Dictionary, index: int, trigger: Dictionary, against: Node) -> void:
 	if _trigger_limit(trigger).is_empty():
 		return
-	var all: Dictionary = entry.get("_trigger_uses", {})
+	var key: String = _uses_key(_trigger_limit(trigger))
+	var all: Dictionary = entry.get(key, {})
 	var uses: Dictionary = all.get(index, {"used": 0, "seen": {}})
 	uses["used"] = int(uses.get("used", 0)) + 1
 	if against != null:
 		uses["seen"][against.get_instance_id()] = true
 	all[index] = uses
-	entry["_trigger_uses"] = all
+	entry[key] = all
+
+
+## Where a trigger's uses are counted: a `per: turn` limit's count is cleared
+## at its carrier's turn; a `per: combat` one is kept for the fight.
+func _uses_key(lim: Dictionary) -> String:
+	return "_combat_trigger_uses" if str(lim.get("per", "turn")) == "combat" else "_trigger_uses"
 
 
 ## How many times the limited triggers of `entry` have fired since its
