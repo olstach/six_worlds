@@ -373,11 +373,14 @@ static func _trigger_brackets(trigger: Dictionary) -> String:
 			bits.append("within %d tile%s" % [int(reach), "" if int(reach) == 1 else "s"])
 	if trigger.has("radius"):
 		bits.append("around it, within %d tiles" % int(trigger["radius"]))
+	for cond in trigger.get("if", []):
+		if typeof(cond) == TYPE_DICTIONARY and cond.has("stacks_at_least"):
+			bits.append("at %d stacks" % int(cond["stacks_at_least"]))
 	var limit: Dictionary = trigger.get("limit", {})
 	if not limit.is_empty():
 		var count: int = int(limit.get("count", 1))
 		var times: String = "once" if count == 1 else "up to %d times" % count
-		var text: String = "%s a turn" % times
+		var text: String = "%s a %s" % [times, "fight" if str(limit.get("per", "turn")) == "combat" else "turn"]
 		if bool(limit.get("once_per_source", false)):
 			text += ", once per attacker"
 		bits.append(text)
@@ -421,6 +424,8 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 			var amount = effect.get("amount", 0)
 			if typeof(amount) == TYPE_STRING and str(amount) == "full":
 				text = "heals to full HP"
+			elif typeof(amount) == TYPE_DICTIONARY and amount.has("pct_of"):
+				text = "heals %d%% of max HP" % int(amount.get("value", 0))
 			else:
 				text = "heals %s HP" % _amount_words(amount, entry)
 				if who == "":
@@ -819,13 +824,16 @@ static func _status_aura_lines(def: Dictionary) -> Array[String]:
 		if bool(adef.get("self_included", false)) and affects != "self":
 			who += " and self"
 		var reach: String = "the whole battlefield" if radius >= 20 else "within %d" % radius
+		if bool(adef.get("line_of_sight", false)):
+			reach += " in sight"
 		var effects: Array[String] = []
 		for effect in adef.get("while_inside", []):
 			var text: String = _aura_effect_text(effect)
 			if text != "":
 				effects.append(text)
-		lines.append("Aura: %s (%s %s): %s" % [str(adef.get("name", aura_id)), who, reach,
-			", ".join(effects) if not effects.is_empty() else "no effect"])
+		var per_stack: String = " (per stack)" if bool(adef.get("scales_with_stacks", false)) else ""
+		lines.append("Aura: %s (%s %s): %s%s" % [str(adef.get("name", aura_id)), who, reach,
+			", ".join(effects) if not effects.is_empty() else "no effect", per_stack])
 	return lines
 
 
@@ -848,8 +856,13 @@ static func _aura_effect_text(effect: Dictionary) -> String:
 					int(save_spec.get("dc", 12))]
 			return text + " each turn"
 		"heal":
+			if amount is Dictionary and amount.has("pct_of"):
+				return "heals %d%% of max HP each turn" % int(amount.get("value", 0))
 			return "heals %d each turn" % int(amount)
 		"damage":
+			if amount is Dictionary and amount.has("pct_of"):
+				return "%d%% of max HP as %s damage each turn" % [int(amount.get("value", 0)),
+					DamageType.display_name(str(effect.get("type", "physical"))).to_lower()]
 			return "%d %s damage each turn" % [int(amount),
 				DamageType.display_name(str(effect.get("type", "physical"))).to_lower()]
 		"modify":

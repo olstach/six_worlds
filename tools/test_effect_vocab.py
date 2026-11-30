@@ -424,6 +424,21 @@ class EffectVocabTests(unittest.TestCase):
         self.assertNotEqual(check_item(dict(ring, flags=["glowing"]), "i"), [])
         self.assertNotEqual(check_item(dict(ring, sparkle=1), "i"), [])
 
+    def test_mantra_frame_stage4(self):
+        from effect_check import check_aura
+        aura = {"name": "A", "radius": 99, "affects": "enemies", "line_of_sight": True,
+                "scales_with_stacks": True, "while_inside": [{"op": "heal", "amount": 3}]}
+        self.assertEqual(check_aura(aura, "a"), [])
+        st = {"name": "M", "polarity": "positive", "categories": ["mantra"], "scope": "combat",
+              "duration": {"kind": "permanent"},
+              "stacking": {"mode": "stack", "max": 5, "grow": {"on": "turn_start", "by": 1}},
+              "triggers": [{"on": "turn_start", "if": [{"stacks_at_least": 5}],
+                            "limit": {"per": "combat", "count": 1}, "radius": 3,
+                            "effects": [{"op": "heal", "amount": 5, "to": "allies_in_area"}]}]}
+        self.assertEqual(check_status(st, "m"), [])
+        st["triggers"][0]["if"] = [{"stacks_at_least": 0}]
+        self.assertNotEqual(check_status(st, "m"), [])
+
     def test_trait_stage4(self):
         from effect_check import check_trait, check_upgrade
         ok = {"name": "T", "effects": [

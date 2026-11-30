@@ -2376,7 +2376,7 @@ func _check_status_numbers_match_baseline() -> void:
 	var shown: int = 0
 	for name in defs:
 		if not str(name).begins_with("_") and not baseline.has(name) \
-				and not name in ADDED_AFTER_BASELINE:
+				and not _added_after_baseline(str(name)):
 			_fail("status %s is not in the baseline (added after it was captured?)" % name)
 	for name in baseline:
 		if not defs.has(name):
@@ -2434,7 +2434,7 @@ func _check_status_tags_select_same() -> void:
 		# Two old names now map to one (Fire_Vulnerable_50 and Fire_Vulnerable),
 		# so the mapped fixture list is deduplicated too.
 		a = _unique_sorted(a)
-		b = _unique_sorted(b).filter(func(n): return not n in ADDED_AFTER_BASELINE)
+		b = _unique_sorted(b).filter(func(n): return not _added_after_baseline(str(n)))
 		a = _unique_sorted(a + TAGS_GAINED_3B.get(tag, []))
 		if a != b:
 			var lost: Array = a.filter(func(n): return not n in b)
@@ -2618,6 +2618,12 @@ const FLAG_FOR_WORD: Dictionary = {
 ##   Scalded, scalding_fog   stage 3b: Scalding Fog (_check_scalding_fog_grows_each_turn)
 ##   Stone_Shelled, Imprisoned   stage 3b: Stone Shell and Stone Prison (verify_spells baseline)
 ##   vine_trap, vajra_gate   stage 3b: Vine Trap and Vajra Gate (verify_spells baseline)
+## Stage 4 Tasks 10-11: the mantras' statuses and auras (Mantra_<Name>,
+## Mantra_<Name>_Deity, mantra_<name>...), checked by verify_items instead.
+func _added_after_baseline(name: String) -> bool:
+	return name in ADDED_AFTER_BASELINE or name.begins_with("Mantra_") or name.begins_with("mantra_")
+
+
 const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_Shelled",
 	"Imprisoned", "vine_trap", "vajra_gate",
 	# The spells' `special` keys, built (tools/migrate_special_3b.py):
@@ -3123,7 +3129,7 @@ func _check_aura_numbers_match_baseline() -> void:
 		var was: Dictionary = baseline.get(section, {})
 		var is_now: Dictionary = now.get(section, {})
 		for row in is_now:
-			if not was.has(row) and not row in ADDED_AFTER_BASELINE:
+			if not was.has(row) and not _added_after_baseline(str(row)):
 				_fail("%s %s is not in the aura baseline (added after it was captured?)" % [section, row])
 		for row in was:
 			if not is_now.has(row):

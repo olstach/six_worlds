@@ -4938,6 +4938,329 @@
 				}
 			],
 			"description": "Cold in the joints: -1 movement, -2 initiative. Fire thaws it."
+		},
+		{
+			"name": "Mantra_Turquoise_Mirror",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "fortify",
+					"amount": 5
+				},
+				{
+					"op": "modify",
+					"value": "resist.magic",
+					"mode": "fortify",
+					"amount": 5
+				}
+			],
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Reflect",
+							"duration": 3,
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Mantra_Turquoise_Mirror_Deity",
+							"duration": 999,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mantra_Turquoise_Mirror_Deity",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "mantra_turquoise_mirror_deity"
+		},
+		{
+			"name": "Mantra_Diamond_Nail",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_diamond_nail",
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 50,
+								"round": "up"
+							},
+							"type": "space",
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Rooted",
+							"duration": 2,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 4
+				}
+			]
+		},
+		{
+			"name": "Mantra_Lotus_Refuge",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_lotus_refuge",
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 20,
+								"round": "up"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 20,
+								"round": "up"
+							},
+							"to": "allies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Fortified",
+							"duration": 2,
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Fortified",
+							"duration": 2,
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 3
+				}
+			]
+		},
+		{
+			"name": "Mantra_Golden_Wheel",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"aura": "mantra_golden_wheel",
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Inspired",
+							"duration": 3,
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Inspired",
+							"duration": 3,
+							"to": "allies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Weakened",
+							"duration": 3,
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 99
+				}
+			]
+		},
+		{
+			"name": "Mantra_Immovable_Light",
+			"icon": "🕉",
+			"polarity": "positive",
+			"categories": [
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5,
+				"grow": {
+					"on": "turn_start",
+					"by": 1
+				}
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "fortify",
+					"amount": 5
+				}
+			],
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"stacks_at_least": 5
+						}
+					],
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Invincible",
+							"duration": 3,
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Fortified",
+							"duration": 3,
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 3
+				}
+			]
 		}
 	]
 }

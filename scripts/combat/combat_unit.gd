@@ -1023,11 +1023,10 @@ func set_skill_cooldown(perk_id: String, turns: int) -> void:
 ## Toggle a mantra on/off. Returns true if the mantra is now active.
 func toggle_mantra(perk_id: String) -> bool:
 	if perk_id in active_mantras:
-		active_mantras.erase(perk_id)
-		deity_yoga_triggered.erase(perk_id)  # Reset so DY can fire again on next activation
+		CombatManager.end_chant(self, perk_id)  # DY can fire again on the next chant
 		return false
 	else:
-		active_mantras[perk_id] = 0
+		CombatManager.start_chant(self, perk_id)
 		return true
 
 

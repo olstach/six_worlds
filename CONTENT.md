@@ -7484,6 +7484,21 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Revealed** `Revealed` — neutral · turns 1 · pulled out of stealth
   - desc: Pulled out of stealth by the light.
 
+## Mantra `mantra`
+
+- **Mantra_Turquoise_Mirror** `Mantra_Turquoise_Mirror` — positive · permanent · +5 dodge · magic damage resistance +5% · at the start of its turn (at 5 stacks, once a fight): Reflect (3 turns), Mantra Turquoise Mirror Deity (999 turns)
+  - desc: (empty)
+- **Mantra_Turquoise_Mirror_Deity** `Mantra_Turquoise_Mirror_Deity` — positive · permanent · aura: Hall of Reflections
+  - desc: (empty)
+- **Mantra_Diamond_Nail** `Mantra_Diamond_Nail` — positive · permanent · at the start of its turn (around it, within 4 tiles, at 5 stacks, once a fight): 50% of the caster's Spellpower space damage, Rooted (2 turns) · aura: Diamond Nail
+  - desc: (empty)
+- **Mantra_Lotus_Refuge** `Mantra_Lotus_Refuge` — positive · permanent · at the start of its turn (around it, within 3 tiles, at 5 stacks, once a fight): heals 20% of max HP, heals 20% of max HP, Fortified (2 turns), Fortified (2 turns) · aura: Lotus Refuge
+  - desc: (empty)
+- **Mantra_Golden_Wheel** `Mantra_Golden_Wheel` — positive · permanent · at the start of its turn (around it, within 99 tiles, at 5 stacks, once a fight): Inspired (3 turns), Inspired (3 turns), Weakened (3 turns) · aura: Golden Wheel
+  - desc: (empty)
+- **Mantra_Immovable_Light** `Mantra_Immovable_Light` — positive · permanent · +5 armor · at the start of its turn (around it, within 3 tiles, at 5 stacks, once a fight): Invincible (3 turns), Fortified (3 turns)
+  - desc: (empty)
+
 # Traits
 
 ## Physical `physical`

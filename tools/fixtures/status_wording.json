@@ -424,6 +424,25 @@
 	"Major_Dodge": [
 		"+30 dodge"
 	],
+	"Mantra_Diamond_Nail": [
+		"at the start of its turn (around it, within 4 tiles, at 5 stacks, once a fight): 50% of the caster's Spellpower space damage, Rooted (2 turns)"
+	],
+	"Mantra_Golden_Wheel": [
+		"at the start of its turn (around it, within 99 tiles, at 5 stacks, once a fight): Inspired (3 turns), Inspired (3 turns), Weakened (3 turns)"
+	],
+	"Mantra_Immovable_Light": [
+		"+5 armor",
+		"at the start of its turn (around it, within 3 tiles, at 5 stacks, once a fight): Invincible (3 turns), Fortified (3 turns)"
+	],
+	"Mantra_Lotus_Refuge": [
+		"at the start of its turn (around it, within 3 tiles, at 5 stacks, once a fight): heals 20% of max HP, heals 20% of max HP, Fortified (2 turns), Fortified (2 turns)"
+	],
+	"Mantra_Turquoise_Mirror": [
+		"+5 dodge",
+		"magic damage resistance +5%",
+		"at the start of its turn (at 5 stacks, once a fight): Reflect (3 turns), Mantra Turquoise Mirror Deity (999 turns)"
+	],
+	"Mantra_Turquoise_Mirror_Deity": [],
 	"Mantric_Armor": [
 		"magic damage resistance +25%",
 		"damage is taken from a shield first"

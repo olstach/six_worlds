@@ -3279,8 +3279,7 @@ func _kill_unit(unit: Node) -> void:
 	if killer != null and not killer.is_dead and not killer.active_mantras.is_empty():
 		var killer_char_dw = killer.character_data if "character_data" in killer else {}
 		if PerkSystem.has_perk(killer_char_dw, "dharma_warrior"):
-			for m_id in killer.active_mantras:
-				killer.active_mantras[m_id] += 1
+			advance_mantras(killer, 1)
 			combat_log.emit("%s: Dharma Warrior — kill advances mantra!" % killer.unit_name)
 
 	# The killer's `kills` triggers (Hungry Ghost Binding raises the slain).
@@ -11525,8 +11524,7 @@ func _process_on_hit_perks(attacker: Node, defender: Node, result: Dictionary) -
 			if not attacker.active_mantras.is_empty():
 				var att_char_omomof = attacker.character_data if "character_data" in attacker else {}
 				if PerkSystem.has_perk(att_char_omomof, "one_mind_one_fist"):
-					for m_id in attacker.active_mantras:
-						attacker.active_mantras[m_id] += 1  # Extra progress point
+					advance_mantras(attacker, 1)  # Extra progress point
 		else:
 			attacker.unarmed_hit_stacks = 0
 
@@ -11986,12 +11984,57 @@ func _get_owned_summons(caster: Node) -> Array:
 # MANTRA SYSTEM
 # ============================================
 
+## The status a mantra perk's chant puts on the chanter (`status` in
+## perks.json, stage 4), or "" for a mantra still run by _apply_mantra_tick.
+## Its Deity Yoga form is the same name with "_Deity".
+func mantra_status_of(perk_id: String) -> String:
+	return str(PerkSystem.get_perk_data(perk_id).get("status", ""))
+
+
+## Begin chanting `perk_id`: its status goes on the chanter with one stack and
+## grows a stack at each of its turn starts (stacking.grow); its field is the
+## status's aura. `active_mantras` keeps the record the UI and the AI read.
+func start_chant(unit: Node, perk_id: String) -> void:
+	unit.active_mantras[perk_id] = 0
+	var status: String = mantra_status_of(perk_id)
+	if status != "":
+		_apply_status_effect(unit, status, 999, 0, unit)
+
+
+## Stop chanting `perk_id`: its status and its Deity Yoga form end.
+func end_chant(unit: Node, perk_id: String) -> void:
+	unit.active_mantras.erase(perk_id)
+	unit.deity_yoga_triggered.erase(perk_id)
+	var status: String = mantra_status_of(perk_id)
+	if status != "":
+		_remove_status_by_name(unit, status)
+		_remove_status_by_name(unit, status + "_Deity")
+
+
+## A perk that hurries the chant (Dharma Warrior, One Mind One Fist): every
+## mantra `unit` chants gains `by` turns, its status `by` stacks (up to its
+## max; the Deity Yoga trigger sees them at the next turn start).
+func advance_mantras(unit: Node, by: int) -> void:
+	for m_id in unit.active_mantras:
+		unit.active_mantras[m_id] += by
+		var status: String = mantra_status_of(m_id)
+		var entry: Dictionary = _status_entry_named(unit, status) if status != "" else {}
+		if not entry.is_empty():
+			var cap: int = int(_status_effects.get(status, {}).get("stacking", {}).get("max", 0))
+			var now: int = int(entry.get("stacks", 1)) + by
+			entry["stacks"] = mini(now, cap) if cap > 0 else now
+			_refresh_status_holds(unit, entry)
+
+
 ## Interrupt all active mantras on a unit (heavy hit, hard CC, or spell cast).
 ## Returns immediately if there are no active mantras (cheap guard).
 func _interrupt_mantras(unit: Node, reason: String) -> void:
 	if not ("active_mantras" in unit) or unit.active_mantras.is_empty():
 		return
 	unit.active_mantras = {}
+	unit.deity_yoga_triggered = {}
+	# The chant's statuses (stage 4) end with it.
+	_end_statuses_of_category(unit, "mantra")
 	unit.mantra_stat_bonuses = {}
 	_lord_of_death_casters.erase(unit)
 	combat_log.emit(reason)
@@ -12019,6 +12062,8 @@ func _process_mantra_effects_and_auras(unit: Node) -> void:
 		var stacks = mini(unit.active_mantras[perk_id], 5)
 		if stacks == 0:
 			continue  # Just started chanting this turn — no effect yet
+		if mantra_status_of(perk_id) != "":
+			continue  # a status now (stage 4): its stacks, aura and Deity trigger
 
 		_apply_mantra_tick(unit, perk_id, stacks, spellpower, char_data)
 

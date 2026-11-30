@@ -301,11 +301,14 @@ const CONDITIONS: Array[String] = CombatStats.PERK_CONDITIONS
 ##       the last RECENT_ROUNDS rounds (Ember rekindles a fire just out)
 ##   target_hp_pct_at_most / _above  the recipient's HP as a % of its max (a
 ##       number): Lucky Escape's dodge below 25%, a second wind
+##   stacks_at_least  (stage 4) the status whose trigger or effect this is has
+##       at least this many stacks (a mantra's Deity Yoga at 5)
 ##   target_in_terrain  the recipient stands in that terrain effect
 ##       (TERRAIN_NAMES; Choking Smoke is worse in smoke)
 const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks", "spell_school",
 	"target_has_status", "target_side", "target_hp_at_most", "target_hp_above",
-	"target_had_recently", "target_in_terrain", "target_hp_pct_at_most", "target_hp_pct_above"]
+	"target_had_recently", "target_in_terrain", "target_hp_pct_at_most", "target_hp_pct_above",
+	"stacks_at_least"]
 ## How far back `target_had_recently` looks, in combat rounds.
 const RECENT_ROUNDS: int = 2
 ## What a `target_side` condition may name.
@@ -367,6 +370,9 @@ const STATUS_CATEGORIES: Array[String] = [
 	# A weapon coating and a charm (stage 4): one of each at a time, a new
 	# one replaces the old.
 	"oil", "charm",
+	# A chanted mantra and its Deity Yoga form (stage 4): ended together when
+	# the chant is interrupted or stopped.
+	"mantra",
 	# How a status leaves. `cleansable` is INFORMATION ONLY: the old design word
 	# for "a cleanse lifts it", kept for stage 3b and read by nothing. What a
 	# cleanse really takes is every negative `magical` status (StatusOps
@@ -1002,8 +1008,13 @@ static func validate_list(effects: Array, where: String, intercepting: bool = fa
 # status.stacks, or a pct_of the recipient's own SHEET value).
 
 ## The keys an aura definition may have ("_" keys are comments).
+## `scales_with_stacks` (stage 4): the aura's numbers multiply by its carrier
+## status's stack count, as a status's own do (a mantra's field grows each
+## turn of the chant). `line_of_sight`: it reaches only units the emitter can
+## see.
 const AURA_FIELDS: Array[String] = [
 	"name", "radius", "affects", "self_included", "invert_for_enemies", "while_inside",
+	"scales_with_stacks", "line_of_sight",
 ]
 
 ## The keys a zone definition may have. The effect lists are on the second
@@ -2212,6 +2223,10 @@ static func _condition_error(cond) -> String:
 				if _is_number(cond[key]) and cond[key] >= 0:
 					return ""
 				return "%s needs a percentage" % key
+			"stacks_at_least":
+				if _is_number(cond[key]) and cond[key] >= 1:
+					return ""
+				return "stacks_at_least needs a number, 1 or more"
 			"target_had_recently":
 				if _status_error(arg).is_empty():
 					return ""

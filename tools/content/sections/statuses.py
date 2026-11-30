@@ -52,10 +52,14 @@ def describe_triggers(triggers) -> list:
                         else f"within {int(reach)} tile{'' if int(reach) == 1 else 's'}")
         if "radius" in t:
             bits.append(f"around it, within {int(t['radius'])} tiles")
+        for cond in t.get("if", []) or []:
+            if isinstance(cond, dict) and "stacks_at_least" in cond:
+                bits.append(f"at {int(cond['stacks_at_least'])} stacks")
         lim = t.get("limit") or {}
         if lim:
             n = int(lim.get("count", 1))
-            text = ("once" if n == 1 else f"up to {n} times") + " a turn"
+            per = "fight" if lim.get("per") == "combat" else "turn"
+            text = ("once" if n == 1 else f"up to {n} times") + f" a {per}"
             if lim.get("once_per_source"):
                 text += ", once per attacker"
             bits.append(text)

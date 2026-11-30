@@ -971,7 +971,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, enemies suffer stacking -1 Movement, -10% teleport success, and -5% Dodge (stacks up to 5 times). Deity Yoga — Pierce the Obstructors: All enemies in a 4-tile radius take major Space damage (50% Spellpower) each turn in addition to the movement penalties.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Diamond_Nail"
     },
     "lady_of_the_turquoise_mirror_mantra": {
       "name": "Lady of the Turquoise Mirror Mantra",
@@ -980,7 +981,8 @@
       "requires_perks": [],
       "description": "Ongoing effect: Each turn, the caster gains stacking +5% Dodge and +5% magic resistance (stacks up to 5 times). Deity Yoga — Hall of Reflections: All attacks and single-target spells targeting the caster have a 60% chance of reflecting fully to the attacker. Dodge bonuses are shared with allies within 3 tiles.",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Turquoise_Mirror"
     },
     "widened_grace": {
       "name": "Widened Grace",
@@ -1108,7 +1110,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (3-tile radius): Each turn, allies gain stacking regeneration (+3% max HP/turn, stacks up to 5 times) and +10% resistance to fear and despair. Deity Yoga — Field of Refuge: - All allies automatically succeed morale and fear saves - 30% of incoming damage to allies is redirected to the caster - All healing effects are maximized (no variance, full value)",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Lotus_Refuge"
     },
     "golden_wheel_mantra": {
       "name": "Golden Wheel Mantra",
@@ -1117,7 +1120,8 @@
       "requires_perks": [],
       "description": "Ongoing effect (line of sight): Each turn, enemies who attacked last turn suffer stacking -5% Attack and -5% Damage (stacks up to 5 times). Deity Yoga — Turning the Law: - Enemies who attack take 30% of their dealt damage as reflected White damage - Allies gain +20% Attack against enemies affected by the Wheel - Status effects applied by allies cannot be resisted for 1 round",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Golden_Wheel"
     },
     "immovable_light_mantra": {
       "name": "Immovable Light Mantra",
@@ -1126,7 +1130,8 @@
       "requires_perks": [],
       "description": "Ongoing effect: Each turn, the caster gains stacking +5% Armor, +5% all resistances, and immunity to forced movement (stacks up to 5 times). Deity Yoga — Pillar of the World: - The caster cannot drop below 1 HP - Allies within 3 tiles gain +30% all resistances - Area denial and corruption terrain effects are suppressed within 4 tiles",
       "flavor": "",
-      "is_mantra": true
+      "is_mantra": true,
+      "status": "Mantra_Immovable_Light"
     },
     "touch_of_gloom": {
       "name": "Touch of Gloom",

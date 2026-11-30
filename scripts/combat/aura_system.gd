@@ -196,12 +196,24 @@ static func _instance(aura_id: String, source_kind: String, source_id: String, m
 		"self_included": bool(def.get("self_included", false)),
 		"invert_for_enemies": bool(def.get("invert_for_enemies", false)),
 		"effects": effects,
-		# Only the value: a stack count would multiply the aura's numbers,
-		# which no aura has ever done.
-		"status_entry": {"value": status_entry.get("value", 0)} if not status_entry.is_empty() else {},
+		# Only the value, unless the aura `scales_with_stacks`: then the
+		# carrier's stack count rides along and multiplies its numbers, as a
+		# status's own are (a mantra's field).
+		"status_entry": _entry_for(def, status_entry),
+		"line_of_sight": bool(def.get("line_of_sight", false)),
 		"source_kind": source_kind,
 		"source_id": source_id,
 	}
+
+
+## What of the carrier's status entry an aura instance keeps (see _instance).
+static func _entry_for(def: Dictionary, status_entry: Dictionary) -> Dictionary:
+	if status_entry.is_empty():
+		return {}
+	var out: Dictionary = {"value": status_entry.get("value", 0)}
+	if bool(def.get("scales_with_stacks", false)):
+		out["stacks"] = int(status_entry.get("stacks", 1))
+	return out
 
 
 ## Apply an `aura_value` override to one effect (see _instance).
@@ -263,6 +275,9 @@ static func reaches(aura: Dictionary, source: Node, target: Node, distance: int)
 	if target == null or (("is_dead" in target) and target.is_dead):
 		return false
 	if distance > int(aura.get("radius", 2)):
+		return false
+	if bool(aura.get("line_of_sight", false)) and target != source and CombatManager.combat_grid \
+			and not CombatManager.combat_grid.has_line_of_sight(source.grid_position, target.grid_position):
 		return false
 
 	if target == source:
@@ -355,6 +370,17 @@ static func _contribution(e: Dictionary, unit: Node, status_entry: Dictionary,
 		amount = EffectResolver.borrow(spec, ctx, unit)
 	else:
 		amount = float(spec)
+	# A stacking carrier's count (scales_with_stacks), as EffectResolver does
+	# for a status's own numbers: a multiply compounds, a set does not grow.
+	if status_entry.has("stacks"):
+		var n: float = float(status_entry["stacks"])
+		match mode:
+			"multiply":
+				amount = pow(amount, n)
+			"set":
+				pass
+			_:
+				amount *= n
 	if mode == "multiply":
 		if sign_mult < 0.0:
 			amount = 2.0 - amount

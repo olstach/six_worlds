@@ -318,7 +318,12 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
         if not isinstance(a, dict) or a.get("from") != "event.damage":
             text += _note(a)
     elif op == "heal":
-        text = "heals to full HP" if a == "full" else f"heals {_amount(a)} HP"
+        if a == "full":
+            text = "heals to full HP"
+        elif isinstance(a, dict) and "pct_of" in a:
+            text = f"heals {int(a.get('value', 0))}% of max HP"
+        else:
+            text = f"heals {_amount(a)} HP"
         if who:
             text += " for " + who
         text += _note(a)

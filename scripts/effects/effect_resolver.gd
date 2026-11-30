@@ -972,6 +972,8 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 			var line: float = magnitude(cond[key], ctx, unit)
 			return float(unit.current_hp) <= line if key == "target_hp_at_most" \
 				else float(unit.current_hp) > line
+		"stacks_at_least":
+			return int(ctx.status_entry.get("stacks", 1)) >= int(cond[key])
 		"target_hp_pct_at_most", "target_hp_pct_above":
 			if not "current_hp" in unit or not "max_hp" in unit or int(unit.max_hp) <= 0:
 				return false

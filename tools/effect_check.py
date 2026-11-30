@@ -1171,6 +1171,10 @@ def _condition_error(cond):
             if _is_number(cond[key]) and cond[key] >= 0:
                 return ""
             return f"{key} needs a percentage"
+        if key == "stacks_at_least":
+            if _is_number(cond[key]) and cond[key] >= 1:
+                return ""
+            return "stacks_at_least needs a number, 1 or more"
         if key == "target_had_recently":
             if not _status_error(arg):
                 return ""

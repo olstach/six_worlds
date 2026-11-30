@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 9
+const EXPECTED_CHECKS: int = 10
 
 var failures: int = 0
 var checks_run: int = 0
@@ -43,6 +43,7 @@ func _ready() -> void:
 	_check_ammo_carries_triggers()
 	_check_upgrades_are_effects()
 	_check_traits_are_effects()
+	_check_mantras_are_statuses()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -400,6 +401,50 @@ func _check_traits_are_effects() -> void:
 	if c["emotional_baseline"] != base_before:
 		_fail("gaining and losing Sharp-Eyed left the baseline at %s, was %s"
 			% [c["emotional_baseline"], base_before])
+	_done()
+
+
+## Task 10: a mantra is a stacking status (one stack when the chant begins,
+## one more at each of the chanter's turn starts, up to 5) with its field as an
+## aura that grows with those stacks; at 5 stacks its Deity Yoga form, a second
+## status, comes on. Interrupting the chant ends both.
+func _check_mantras_are_statuses() -> void:
+	var roles: Dictionary = SpellMeasure._build_field(self, grid,
+		{"caster": "normal", "skill": "", "level": 1, "aim": "enemy", "layout": "standard"},
+		SpellMeasure.STANDARD_LAYOUT)
+	var u: CombatUnit = roles["caster"]
+	var ally: CombatUnit = roles["ally"]
+	CombatManager._remove_status_by_name(u, "Poisoned")
+	var dodge0: int = u.get_dodge()
+	CombatManager.start_chant(u, "lady_of_the_turquoise_mirror_mantra")
+	for i in 2:
+		CombatManager._tick_status_effects_at(u, "turn_start")
+	if u.get_dodge() != dodge0 + 15:
+		_fail("three stacks of the Turquoise Mirror gave %+d dodge, wanted +15" % (u.get_dodge() - dodge0))
+	for i in 3:
+		CombatManager._tick_status_effects_at(u, "turn_start")
+	if not u.has_status("Mantra_Turquoise_Mirror_Deity"):
+		_fail("five stacks of the Turquoise Mirror did not bring on its Deity Yoga")
+	CombatManager._interrupt_mantras(u, "test")
+	for entry in u.status_effects:
+		if str(entry.get("status", "")).begins_with("Mantra_"):
+			_fail("interrupting left %s on the chanter" % entry["status"])
+	if u.get_dodge() != dodge0:
+		_fail("the Turquoise Mirror's dodge outlived the interrupted chant")
+
+	# Lotus Refuge: allies within 3 heal 3% of their max HP per stack.
+	CombatManager.start_chant(u, "lotus_refuge_mantra")
+	CombatManager._tick_status_effects_at(u, "turn_start")   # 2 stacks
+	if CombatManager._grid_distance(u.grid_position, ally.grid_position) > 3:
+		_fail("the ally stands beyond 3 tiles, so the Lotus Refuge check proves nothing")
+	ally.current_hp = int(ally.max_hp / 2)
+	var hp: int = ally.current_hp
+	CombatManager._process_auras(u)
+	var want: int = ceili(ally.max_hp * 0.03) * 2
+	if ally.current_hp - hp != want:
+		_fail("Lotus Refuge at 2 stacks healed an ally %d, wanted %d" % [ally.current_hp - hp, want])
+	CombatManager._interrupt_mantras(u, "test")
+	SpellMeasure._clear_field(grid)
 	_done()
 
 
