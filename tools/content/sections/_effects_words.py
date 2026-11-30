@@ -656,7 +656,25 @@ def spell_body(sp: dict) -> list:
     on_kill = sp.get("on_kill") or {}
     if "raise" in on_kill:
         out.append(f"If it kills: the body rises as a {str(on_kill['raise']).replace('_', ' ')} on your side")
+    prop = (sp.get("delivery") or {}).get("propagation") or {}
+    if "chain" in prop:
+        c = prop["chain"]
+        out.append(f"Chains to {_grows_words(c.get('count', 0))} more enemies within {int(c.get('range', 3))} "
+                   f"tiles, {round(float(c.get('falloff', 0)) * 100)}% weaker each jump")
+    if "cascade" in prop:
+        cs = prop["cascade"]
+        out.append(f"If it kills, it strikes on at the nearest enemy within {int(cs.get('range', 3))} tiles "
+                   f"(up to {int(cs.get('max', 1))} times)")
     return out
+
+
+def _grows_words(n) -> str:
+    """A number that may grow with the cast: '3', or '2 (+1 per 40 spellpower)'."""
+    if not isinstance(n, dict):
+        return _num(n)
+    per = float(n.get("per_spellpower", 0))
+    growth = f"+1 per {round(1 / per)} spellpower" if 0 < per < 1 else f"+{_num(per)} per spellpower"
+    return f"{_num(n.get('base', 0))} ({growth})"
 
 
 def spell_parts(sp: dict) -> list:

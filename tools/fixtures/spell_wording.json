@@ -233,7 +233,8 @@
 	"chain_lightning": [
 		"target: one enemy",
 		"70 lightning damage (plus spellpower)",
-		"25% chance of Stunned (the spell's duration)"
+		"25% chance of Stunned (the spell's duration)",
+		"chains to 2 (+1 per 40 spellpower) more enemies within 3 tiles, 15% weaker each jump"
 	],
 	"chameleon": [
 		"target: one ally",
@@ -384,7 +385,8 @@
 	],
 	"death_shock": [
 		"target: one enemy",
-		"80 black damage (plus spellpower)"
+		"80 black damage (plus spellpower)",
+		"if it kills, it strikes on at the nearest enemy within 4 tiles (up to 3 times)"
 	],
 	"deathfog": [
 		"target: a chosen tile",
@@ -1105,7 +1107,7 @@
 		"target: enemies in the area",
 		"area: Circle (radius 3)",
 		"40 poison damage (plus spellpower)",
-		"Diseased (the spell's duration)",
+		"Plague (the spell's duration)",
 		"Poisoned (the spell's duration)"
 	],
 	"planar_shift": [
@@ -1710,7 +1712,7 @@
 	"witch_fire": [
 		"target: one enemy",
 		"20 fire damage (plus spellpower)",
-		"Burning (the spell's duration)"
+		"Witchfire (the spell's duration)"
 	],
 	"wrathful_binding": [
 		"target: one enemy",

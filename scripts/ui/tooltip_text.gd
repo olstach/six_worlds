@@ -843,9 +843,12 @@ static func _status_spread_line(spread: Dictionary) -> String:
 	var chance: float = float(spread.get("chance", 0))
 	if chance <= 0.0:
 		return ""
-	var where: String = "an adjacent unit"
+	var who: String = "ally of its carrier" if str(spread.get("to", "")) == "adjacent_allies" else "unit"
+	var where: String = "an adjacent " + who
 	if int(spread.get("reach", 1)) > 1:
-		where = "a unit within %d tiles" % int(spread.get("reach", 1))
+		where = "%s %s within %d tiles" % ["an" if who.begins_with("a") else "a", who, int(spread.get("reach", 1))]
+	if spread.has("needs"):
+		where += " that already suffers"
 	return "Can spread to %s (%d%% chance each turn)" % [where, roundi(chance)]
 
 
@@ -1351,7 +1354,27 @@ static func spell_body(spell: Dictionary, caster = null) -> PackedStringArray:
 	var on_kill: Dictionary = spell.get("on_kill", {})
 	if on_kill.has("raise"):
 		out.append("If it kills: the body rises as a %s on your side" % str(on_kill["raise"]).replace("_", " "))
+	var prop: Dictionary = spell.get("delivery", {}).get("propagation", {})
+	if prop.has("chain"):
+		var chain: Dictionary = prop["chain"]
+		out.append("Chains to %s more enemies within %d tiles, %d%% weaker each jump" % [
+			_grows_words(chain.get("count", 0)), int(chain.get("range", 3)),
+			roundi(float(chain.get("falloff", 0)) * 100.0)])
+	if prop.has("cascade"):
+		var cascade: Dictionary = prop["cascade"]
+		out.append("If it kills, it strikes on at the nearest enemy within %d tiles (up to %d times)"
+			% [int(cascade.get("range", 3)), int(cascade.get("max", 1))])
 	return out
+
+
+## A number that may grow with the cast: "3", or "2 (+1 per 40 spellpower)".
+static func _grows_words(n) -> String:
+	if typeof(n) != TYPE_DICTIONARY:
+		return _num(float(n))
+	var per: float = float(n.get("per_spellpower", 0))
+	var growth: String = ("+1 per %d spellpower" % roundi(1.0 / per)) if per > 0.0 and per < 1.0 \
+		else "+%s per spellpower" % _num(per)
+	return "%s (%s)" % [_num(float(n.get("base", 0))), growth]
 
 
 ## Lower-case the first letter of a line ("Cannot move" -> "cannot move"),

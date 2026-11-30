@@ -9478,6 +9478,407 @@
           "units.enemy_5.statuses": []
         }
       }
+    },
+    "propagation_built_3b": {
+      "why": "Chain and spread, built ahead of the rest of 3c: Chain Lightning chains (2 + 1 per 40 spellpower jumps, range 3, 15% weaker each), Death Shock cascades on a kill (range 4, up to 3), Plague Waters applies Plague (Diseased that spreads 50% a turn through the carrier's side), Witch Fire applies Witchfire (Burning that leaps 50% a turn, within 2, to an already afflicted ally of its carrier).",
+      "entries": {
+        "chain_lightning|normal": {
+          "log": [
+            "enemy:damage",
+            "enemy:status",
+            "enemy_2:damage",
+            "enemy_2:status",
+            "enemy_4:damage",
+            "enemy_4:status",
+            "enemy_3:damage",
+            "enemy_3:status",
+            "enemy_5:damage",
+            "enemy_5:status"
+          ],
+          "rolls": [
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "chance",
+              25.0
+            ],
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "chance",
+              25.0
+            ],
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "chance",
+              25.0
+            ],
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "chance",
+              25.0
+            ],
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "chance",
+              25.0
+            ]
+          ],
+          "units.enemy_2.hp_delta": -164.0,
+          "units.enemy_2.statuses": [
+            [
+              "Stunned",
+              10.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_3.hp_delta": -118.0,
+          "units.enemy_3.statuses": [
+            [
+              "Stunned",
+              10.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_4.hp_delta": -139.0,
+          "units.enemy_4.statuses": [
+            [
+              "Stunned",
+              10.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_5.hp_delta": -100.0,
+          "units.enemy_5.statuses": [
+            [
+              "Stunned",
+              10.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "chain_lightning|strong": {
+          "log": [
+            "enemy:damage",
+            "enemy:status",
+            "enemy_2:damage",
+            "enemy_2:status",
+            "enemy_4:damage",
+            "enemy_4:status",
+            "enemy_3:damage",
+            "enemy_3:status",
+            "enemy_5:damage",
+            "enemy_5:status"
+          ],
+          "rolls": [
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "chance",
+              32.5
+            ],
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "chance",
+              32.5
+            ],
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "chance",
+              32.5
+            ],
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "chance",
+              32.5
+            ],
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "chance",
+              32.5
+            ]
+          ],
+          "units.enemy_2.hp_delta": -1338.0,
+          "units.enemy_2.statuses": [
+            [
+              "Stunned",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_3.hp_delta": -967.0,
+          "units.enemy_3.statuses": [
+            [
+              "Stunned",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_4.hp_delta": -1137.0,
+          "units.enemy_4.statuses": [
+            [
+              "Stunned",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_5.hp_delta": -822.0,
+          "units.enemy_5.statuses": [
+            [
+              "Stunned",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "plague_waters|normal": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Plague",
+              11.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              11.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_2.statuses": [
+            [
+              "Plague",
+              11.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              11.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_3.statuses": [
+            [
+              "Plague",
+              11.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              11.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_4.statuses": [
+            [
+              "Plague",
+              11.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              11.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_5.statuses": [
+            [
+              "Plague",
+              11.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              11.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "plague_waters|strong": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Plague",
+              107.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_2.statuses": [
+            [
+              "Plague",
+              107.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_3.statuses": [
+            [
+              "Plague",
+              107.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_4.statuses": [
+            [
+              "Plague",
+              107.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_5.statuses": [
+            [
+              "Plague",
+              107.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "witch_fire|normal": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Witchfire",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "witch_fire|strong": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Witchfire",
+              127.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
     }
   }
 }

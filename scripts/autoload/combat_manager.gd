@@ -4384,6 +4384,11 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		results.append({"target": null, "cast_wide": true, "effects_applied":
 			_resolver_log_entries(EffectResolver.resolve(wide, cast_ctx))})
 
+	# Chain and cascade (delivery.propagation): the spell goes on from where
+	# it landed.
+	if not spell.get("delivery", {}).get("propagation", {}).is_empty() and aimed != null:
+		_propagate(caster, spell, spellpower_bonus, cast_ctx, aimed, results, standing)
+
 	# Summons and ground changes in a spell that also hits people resolve
 	# after its targets: Spore Explosion's blast makes the corpses its spores
 	# raise, Chasm's rift opens where the enemies stood, Mudra breaks the
@@ -7437,6 +7442,13 @@ func _process_status_spread(unit: Node) -> void:
 		for adj in adjacent:
 			if adj.is_dead or adj.is_bleeding_out:
 				continue
+			# `adjacent_allies`: only the carrier's own side.
+			if str(spread.get("to", "adjacent")) == "adjacent_allies" and adj.team != unit.team:
+				continue
+			# `needs`: only one already carrying a status of that tag.
+			if spread.has("needs") and StatusOps.select(adj, {"tag": str(spread["needs"])},
+					_status_effects).is_empty():
+				continue
 			if not adj.has_status(status_name):
 				var spread_duration = int(def.get("duration", {}).get("base", 2))
 				_apply_status_effect(adj, status_name, spread_duration)
@@ -9473,6 +9485,67 @@ func get_skill_targeting(combat_data: Dictionary) -> String:
 
 ## The targets of a cast that are still standing (alive, not bleeding out)
 ## before it lands, as unit -> true. See _pay_kill_rewards.
+## A spell's `delivery.propagation` after it has landed on `first`:
+##   chain    jump to the nearest other enemy within `range` of the last one
+##            hit, `count` times, each jump `falloff` weaker (Chain Lightning)
+##   cascade  for each target it kills, the whole spell goes on to the nearest
+##            enemy within `range`, at most `max` times (Death Shock)
+## Each new target is added to `standing`, so a kill there pays the spell's
+## on_kill too, and its result to `results`.
+func _propagate(caster: Node, spell: Dictionary, bonus: int, ctx: EffectContext,
+		first: Node, results: Array, standing: Dictionary) -> void:
+	var prop: Dictionary = spell.get("delivery", {}).get("propagation", {})
+	var hit: Array = [first]
+	if prop.has("chain"):
+		var chain: Dictionary = prop["chain"]
+		var jumps: int = int(EffectResolver.magnitude(chain.get("count", 0), ctx, null))
+		var mult: float = 1.0
+		var last: Node = first
+		for i in jumps:
+			var next: Node = _next_in_line(caster, last, int(chain.get("range", 3)), hit)
+			if next == null:
+				break
+			mult *= 1.0 - float(chain.get("falloff", 0.0))
+			hit.append(next)
+			combat_log.emit("The spell leaps from %s to %s!" % [last.unit_name, next.unit_name])
+			standing[next] = true
+			ctx.damage_mult = mult
+			results.append(_apply_spell_effects(caster, next, spell, bonus, ctx))
+			ctx.damage_mult = 1.0
+			last = next
+	if prop.has("cascade"):
+		var cascade: Dictionary = prop["cascade"]
+		var left: int = int(cascade.get("max", 1))
+		var victim: Node = first
+		while left > 0 and is_instance_valid(victim) and not victim.is_alive():
+			var next: Node = _next_in_line(caster, victim, int(cascade.get("range", 3)), hit)
+			if next == null:
+				break
+			hit.append(next)
+			combat_log.emit("%s falls, and the spell strikes on at %s!" % [victim.unit_name, next.unit_name])
+			standing[next] = true
+			results.append(_apply_spell_effects(caster, next, spell, bonus, ctx))
+			victim = next
+			left -= 1
+
+
+## The nearest living enemy of `caster` within `reach` tiles of `from` that is
+## not in `already`, for a chain or cascade to go on to.
+func _next_in_line(caster: Node, from: Node, reach: int, already: Array) -> Node:
+	var best: Node = null
+	var best_d: int = 9999
+	for unit in all_units:
+		if not is_instance_valid(unit) or not unit.is_alive() or unit in already:
+			continue
+		if "team" in unit and unit.team == caster.team:
+			continue
+		var d: int = _grid_distance(from.grid_position, unit.grid_position)
+		if d <= reach and d < best_d:
+			best_d = d
+			best = unit
+	return best
+
+
 func _standing_targets(targets: Array) -> Dictionary:
 	var standing: Dictionary = {}
 	for target in targets:

@@ -169,7 +169,7 @@ const SAVE_FIELDS: Array[String] = ["stat", "tier", "dc", "dc_drop_per_pass", "d
 ## (spec 9). Anything else fails as a typo; `special` is gone since 3b.
 const SPELL_FIELDS: Array[String] = [
 	"name", "schools", "subschool", "level", "theme", "tags", "description", "notes",
-	"cost", "target", "area", "save", "duration", "effects", "on_kill", "domain",
+	"cost", "target", "area", "save", "duration", "effects", "on_kill", "domain", "delivery",
 	"requires", "upgrades",
 ]
 
@@ -517,7 +517,11 @@ const SAVE_WHEN: Array[String] = ["turn_start"]
 ## A status's `spread` {to, reach?, chance, when}: at `when`, with `chance`
 ## percent, it jumps to one unit within `reach` tiles (default 1) that does
 ## not have it yet. `to: adjacent` is the one target rule built.
-const SPREAD_TO: Array[String] = ["adjacent"]
+## `adjacent_allies`: only the carrier's own side (Plague: the disease goes
+## through the enemy ranks, not into the healer who came to look). A spread
+## may also `need` a status tag on the one it jumps to (Witchfire only takes
+## the already afflicted).
+const SPREAD_TO: Array[String] = ["adjacent", "adjacent_allies"]
 const SPREAD_WHEN: Array[String] = ["turn_start"]
 
 ## Values of {"rest": ...}.
@@ -742,8 +746,10 @@ static func validate_status(def: Dictionary, where: String) -> Array[String]:
 			errs.append("%s: 'spread' must be {to, reach?, chance, when}" % where)
 		else:
 			for k in sp:
-				if not k in ["to", "reach", "chance", "when"]:
+				if not k in ["to", "reach", "chance", "when", "needs"]:
 					errs.append("%s: spread has unknown key '%s'" % [where, k])
+			if sp.has("needs") and not StatusOps.is_tag(str(sp["needs"])):
+				errs.append("%s: spread needs '%s', which is not a status tag" % [where, sp["needs"]])
 			if not sp.get("to", null) in SPREAD_TO:
 				errs.append("%s: spread to '%s' unknown (%s)" % [where, sp.get("to", null), ", ".join(SPREAD_TO)])
 			if not sp.get("when", null) in SPREAD_WHEN:
@@ -996,6 +1002,8 @@ static func validate_spell(spell: Dictionary, where: String) -> Array[String]:
 		_validate_target(spell["target"], where + ".target", errs)
 	if spell.has("area"):
 		_validate_area(spell["area"], where + ".area", errs)
+	if spell.has("delivery"):
+		_validate_delivery(spell["delivery"], where + ".delivery", errs)
 	if spell.has("duration"):
 		_validate_spell_duration(spell["duration"], where + ".duration", errs)
 
@@ -1071,6 +1079,70 @@ static func _validate_area(a, where: String, errs: Array[String]) -> void:
 
 
 ## A spell's (or zone's) `duration`: turns, or one of DURATION_WORDS.
+## A spell's `delivery` (spec 4.5): its `kind` and its `propagation`. Built so
+## far: chain and cascade; the other kinds and propagations are stage 3c.
+const DELIVERY_FIELDS: Array[String] = ["kind", "propagation"]
+const DELIVERY_KINDS: Array[String] = ["instant"]
+##   chain    {count, range, falloff}: after the first target, it jumps to the
+##            nearest other enemy within `range` of the last one hit, `count`
+##            times (a number or {base, per_spellpower}), each jump `falloff`
+##            weaker (0.15: 15% less damage per jump)
+##   cascade  {on: "kill", max, range}: each target it kills sends the whole
+##            spell on to the nearest enemy within `range`, `max` times
+const PROPAGATIONS: Array[String] = ["chain", "cascade"]
+const CHAIN_FIELDS: Array[String] = ["count", "range", "falloff"]
+const CASCADE_FIELDS: Array[String] = ["on", "max", "range"]
+const CASCADE_ON: Array[String] = ["kill"]
+
+
+static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
+	if typeof(d) != TYPE_DICTIONARY:
+		errs.append("%s: must be an object {kind?, propagation?}" % where)
+		return
+	for k in d:
+		if not k in DELIVERY_FIELDS:
+			errs.append("%s: unknown key '%s' (approved: %s)" % [where, k, ", ".join(DELIVERY_FIELDS)])
+	if d.has("kind") and not d["kind"] in DELIVERY_KINDS:
+		errs.append("%s: kind '%s' is not built (%s)" % [where, d["kind"], ", ".join(DELIVERY_KINDS)])
+	var prop = d.get("propagation", {})
+	if typeof(prop) != TYPE_DICTIONARY:
+		errs.append("%s: propagation must be an object" % where)
+		return
+	for k in prop:
+		if not k in PROPAGATIONS:
+			errs.append("%s: propagation '%s' is not built (%s)" % [where, k, ", ".join(PROPAGATIONS)])
+	if prop.has("chain"):
+		var c = prop["chain"]
+		if typeof(c) != TYPE_DICTIONARY:
+			errs.append("%s: chain must be {count, range, falloff}" % where)
+		else:
+			for k in c:
+				if not k in CHAIN_FIELDS:
+					errs.append("%s: chain has unknown key '%s'" % [where, k])
+			var n = c.get("count", null)
+			if not (_is_number(n) or (typeof(n) == TYPE_DICTIONARY and n.has("base") and _is_number(n["base"])
+					and _is_number(n.get("per_spellpower", 0)))):
+				errs.append("%s: chain count must be a number or {base, per_spellpower}" % where)
+			if not (_is_number(c.get("range", null)) and c["range"] >= 1):
+				errs.append("%s: chain range must be a number of tiles, 1 or more" % where)
+			if c.has("falloff") and not (_is_number(c["falloff"]) and c["falloff"] >= 0 and c["falloff"] < 1):
+				errs.append("%s: chain falloff must be a number from 0 to below 1" % where)
+	if prop.has("cascade"):
+		var cs = prop["cascade"]
+		if typeof(cs) != TYPE_DICTIONARY:
+			errs.append("%s: cascade must be {on, max, range}" % where)
+		else:
+			for k in cs:
+				if not k in CASCADE_FIELDS:
+					errs.append("%s: cascade has unknown key '%s'" % [where, k])
+			if not cs.get("on", null) in CASCADE_ON:
+				errs.append("%s: cascade on '%s' unknown (%s)" % [where, cs.get("on", null), ", ".join(CASCADE_ON)])
+			if not (_is_number(cs.get("max", null)) and cs["max"] >= 1):
+				errs.append("%s: cascade max must be a number, 1 or more" % where)
+			if not (_is_number(cs.get("range", null)) and cs["range"] >= 1):
+				errs.append("%s: cascade range must be a number of tiles, 1 or more" % where)
+
+
 static func _validate_spell_duration(d, where: String, errs: Array[String]) -> void:
 	if _is_number(d):
 		if d < 0:

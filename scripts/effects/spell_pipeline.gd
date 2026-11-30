@@ -54,6 +54,10 @@ static func damage(ctx: EffectContext, target: Node, amount: float, type) -> int
 	# Variance ±15% (exactly 1.0 in measure mode)
 	total_damage = int(total_damage * CombatManager.variance(0.15))
 
+	# A chain's later jumps are weaker (delivery.propagation.chain.falloff).
+	if ctx.damage_mult != 1.0:
+		total_damage = int(total_damage * ctx.damage_mult)
+
 	# Magic_Shield / Golden_Defense: 25% spell damage reduction
 	if StatusRules.has_flag(target, "spell_damage_reduction"):
 		total_damage = int(total_damage * 0.75)

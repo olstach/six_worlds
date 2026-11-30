@@ -2619,9 +2619,13 @@ Moving content onto one shared effect language. The design is at
         New numbers: SPELL_REVIEW_2026-11.md section 7.*
       - [ ] **Left unbuilt by the `special` migration** (each in the spell's
         `notes` as "Unbuilt: ..."):
-        - 3c (delivery and propagation): Chain Lightning and Death Shock
-          chain, Ball Lightning and Searing Orb travel, Plague Waters and
-          Witch Fire spread.
+        - [x] ~~3c items~~ *Built ahead of 3c: spell `delivery.propagation`
+          with `chain` (Chain Lightning: 2 + 1 per 40 spellpower jumps, range
+          3, 15% weaker each; ctx.damage_mult) and `cascade` on kill (Death
+          Shock: range 4, up to 3); Ball Lightning and Searing Orb travel as
+          moving summons; spread `to: adjacent_allies` and `needs` (Plague,
+          Witchfire). Burning's spreads_base_level_only was already true (a
+          spread copy carries no value).*
         - [x] ~~Design calls~~ *Built to Olaf's rulings (2026-11-30): Charm
           (Enthralled) and Dominate turn the victim to the caster's side
           (flag `joins_caster_side`), back when the status ends; a Dominated
@@ -2666,7 +2670,10 @@ Moving content onto one shared effect language. The design is at
         and smoke branches: confirm intended.
       - Reflected spells (mirror, `incoming_spell`) keep the cast context;
         confirm every perk that reads it.
-    - **3c inherits:** `delivery` and `propagation`, and imbued arrows
+    - **3c inherits:** the rest of `delivery` (kinds bolt, beam, touch;
+      `projectile` is the mover summon now) and `propagation` (pierce, bounce,
+      split, linger, return; chain and cascade are built), every propagation
+      number as a value path, and imbued arrows
       (`_resolve_imbued_attack`: an arrow resolves only `to: target` effects
       and fires no `casts`; weapon delivery is stage 5).
     - **Found during 3a:**

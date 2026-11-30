@@ -63,7 +63,7 @@
 				"chance": 15,
 				"when": "turn_start"
 			},
-			"notes": "Unbuilt (stage 2b Task 6): spread.spreads_base_level_only Cured by (design, not built in code): water_damage, cooling_mist."
+			"notes": "A spread copy carries no value of its own, so it burns at its base 5 whatever the fire it came from (spreads_base_level_only). Cured by (design, not built in code): water_damage, cooling_mist."
 		},
 		{
 			"name": "Poisoned",
@@ -4769,6 +4769,93 @@
 				"cannot_be_targeted"
 			],
 			"description": "Nothing can be aimed at it."
+		},
+		{
+			"name": "Plague",
+			"icon": "🤢",
+			"polarity": "negative",
+			"categories": [
+				"disease",
+				"magical",
+				"cleansable"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "spellpower"
+			},
+			"periodic": {
+				"when": "turn_start",
+				"effects": [
+					{
+						"op": "damage",
+						"amount": {
+							"from": "status.value",
+							"default": 10
+						},
+						"type": "poison"
+					}
+				]
+			},
+			"spread": {
+				"to": "adjacent_allies",
+				"chance": 50,
+				"when": "turn_start"
+			},
+			"affliction": "disease",
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "attribute.constitution",
+					"mode": "drain",
+					"amount": 2
+				},
+				{
+					"op": "modify",
+					"value": "attribute.strength",
+					"mode": "drain",
+					"amount": 2
+				}
+			],
+			"description": "A disease that goes through ranks: as Diseased, and half the time each turn it passes to an ally beside its carrier."
+		},
+		{
+			"name": "Witchfire",
+			"icon": "🔥",
+			"polarity": "negative",
+			"categories": [
+				"elemental.fire",
+				"magical",
+				"cleansable"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "turns",
+				"base": 3
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"periodic": {
+				"when": "turn_start",
+				"effects": [
+					{
+						"op": "damage",
+						"amount": {
+							"from": "status.value",
+							"default": 5
+						},
+						"type": "fire"
+					}
+				]
+			},
+			"spread": {
+				"to": "adjacent_allies",
+				"reach": 2,
+				"chance": 50,
+				"when": "turn_start",
+				"needs": "all_negative"
+			},
+			"description": "A fire that hunts the afflicted: it burns as Burning, and leaps to a nearby ally of its carrier who already suffers."
 		}
 	]
 }

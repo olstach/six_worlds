@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 76
+const EXPECTED_CHECKS: int = 77
 
 
 func _ready() -> void:
@@ -114,6 +114,7 @@ func _ready() -> void:
 	_check_special_keys_built_in_3b()
 	_check_unbuilt_notes_built_in_3b()
 	_check_summons_that_act_built_in_3b()
+	_check_propagation_built_in_3b()
 	_check_a_min_max_magnitude_is_measured()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
@@ -2300,6 +2301,50 @@ func _check_summons_that_act_built_in_3b() -> void:
 		if not ball.has_meta("spent"):
 			_fail("the Ball Lightning did not burst when it ran into the enemy")
 	_cleanup([caster, target] + balls)
+	_done()
+
+
+## Chain and spread (3b, ahead of 3c): Death Shock strikes on when it kills;
+## Plague spreads to its carrier's side only; Witchfire only to the afflicted.
+func _check_propagation_built_in_3b() -> void:
+	var caster := _make_unit(Vector2i(3, 3), 0, 12)
+	var weak := _make_unit(Vector2i(5, 3), 1)
+	weak.max_hp = 1
+	weak.current_hp = 1
+	var next := _make_unit(Vector2i(6, 4), 1)
+	next.max_hp = 100000
+	next.current_hp = 100000
+	_cast_as(caster, "death_shock", weak.grid_position)
+	if weak.is_alive() or next.current_hp >= 100000:
+		_fail("Death Shock killed %s and struck on %s, wanted both"
+			% [not weak.is_alive(), next.current_hp < 100000])
+	_cleanup([weak, next])
+	# Plague: an ally of the carrier catches it, an enemy of the carrier never.
+	var sick := _make_unit(Vector2i(10, 5), 1)
+	var friend := _make_unit(Vector2i(10, 6), 1)
+	var stranger := _make_unit(Vector2i(11, 5), 0)
+	CombatManager._apply_status_effect(sick, "Plague", 9, 0, caster)
+	for i in 40:
+		CombatManager._process_status_spread(sick)
+	if not friend.has_status("Plague"):
+		_fail("Plague never spread to its carrier's ally in 40 turns")
+	if stranger.has_status("Plague"):
+		_fail("Plague spread to someone of the other side")
+	_cleanup([sick, friend, stranger])
+	# Witchfire: an ally with nothing on it is safe; an afflicted one catches it.
+	var torch := _make_unit(Vector2i(10, 9), 1)
+	var clean := _make_unit(Vector2i(10, 10), 1)
+	CombatManager._apply_status_effect(torch, "Witchfire", 9, 0, caster)
+	for i in 40:
+		CombatManager._process_status_spread(torch)
+	if clean.has_status("Witchfire"):
+		_fail("Witchfire spread to an ally with no affliction")
+	CombatManager._apply_status_effect(clean, "Slowed", 9, 0, caster)
+	for i in 40:
+		CombatManager._process_status_spread(torch)
+	if not clean.has_status("Witchfire"):
+		_fail("Witchfire never spread to an afflicted ally in 40 turns")
+	_cleanup([caster, torch, clean])
 	_done()
 
 

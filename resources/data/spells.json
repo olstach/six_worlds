@@ -3914,7 +3914,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Diseased",
+          "status": "Plague",
           "duration": "spellpower"
         },
         {
@@ -3928,8 +3928,7 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "description": "Disease that spreads between adjacent enemies each turn, poison damage + diseased (stat penalties + DoT)",
-      "notes": "Unbuilt: the disease should spread to adjacent enemies each turn (3c: propagation)."
+      "description": "Disease that spreads between adjacent enemies each turn, poison damage + diseased (stat penalties + DoT)"
     },
     "vajra_strike": {
       "name": "Vajra Strike",
@@ -5850,11 +5849,10 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Burning"
+          "status": "Witchfire"
         }
       ],
-      "description": "Fire that spreads to nearby cursed/debuffed targets",
-      "notes": "Unbuilt: the fire should spread to debuffed and cursed enemies (3c: propagation)."
+      "description": "Fire that spreads to nearby cursed/debuffed targets"
     },
     "boiling_blood": {
       "name": "Boiling Blood",
@@ -6950,7 +6948,18 @@
         }
       ],
       "description": "Lightning that chains to nearby enemies, damage reduces per chain",
-      "notes": "Unbuilt: it should jump to nearby enemies, a number set by spellpower, 15% weaker each jump (3c: propagation)."
+      "delivery": {
+        "propagation": {
+          "chain": {
+            "count": {
+              "base": 2,
+              "per_spellpower": 0.025
+            },
+            "range": 3,
+            "falloff": 0.15
+          }
+        }
+      }
     },
     "tornado": {
       "name": "Tornado",
@@ -11665,7 +11674,15 @@
         }
       ],
       "description": "Major black damage, if it kills, same damage to next nearest enemy",
-      "notes": "Unbuilt: if it kills, it should strike the next enemy for the same damage (3c: propagation)."
+      "delivery": {
+        "propagation": {
+          "cascade": {
+            "on": "kill",
+            "max": 3,
+            "range": 4
+          }
+        }
+      }
     },
     "black_lightning": {
       "name": "Black Lightning",

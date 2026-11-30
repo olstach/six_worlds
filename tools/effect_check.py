@@ -408,8 +408,10 @@ def check_status(d, where):
             errs.append(f"{where}: 'spread' must be {{to, reach?, chance, when}}")
         else:
             for k in sp:
-                if k not in ("to", "reach", "chance", "when"):
+                if k not in ("to", "reach", "chance", "when", "needs"):
                     errs.append(f"{where}: spread has unknown key '{k}'")
+            if "needs" in sp and str(sp["needs"]) not in STATUS_TAGS:
+                errs.append(f"{where}: spread needs '{sp['needs']}', which is not a status tag")
             if sp.get("to") not in SPREAD_TO:
                 errs.append(f"{where}: spread to '{sp.get('to')}' unknown ({_j(SPREAD_TO)})")
             if sp.get("when") not in SPREAD_WHEN:
@@ -1158,6 +1160,63 @@ def _check_inside_effect(e, label, errs):
             errs.append(f"{label}: a while_inside modify's amount is a number, a status borrow or a pct_of")
 
 
+DELIVERY_FIELDS = _gd_list(_vocab_src, "DELIVERY_FIELDS")
+DELIVERY_KINDS = _gd_list(_vocab_src, "DELIVERY_KINDS")
+PROPAGATIONS = _gd_list(_vocab_src, "PROPAGATIONS")
+CHAIN_FIELDS = _gd_list(_vocab_src, "CHAIN_FIELDS")
+CASCADE_FIELDS = _gd_list(_vocab_src, "CASCADE_FIELDS")
+CASCADE_ON = _gd_list(_vocab_src, "CASCADE_ON")
+
+
+def _check_delivery(d, where, errs):
+    """Mirror of EffectVocab._validate_delivery."""
+    if not isinstance(d, dict):
+        errs.append(f"{where}: must be an object {{kind?, propagation?}}")
+        return
+    for k in d:
+        if k not in DELIVERY_FIELDS:
+            errs.append(f"{where}: unknown key '{k}' (approved: {_j(DELIVERY_FIELDS)})")
+    if "kind" in d and d["kind"] not in DELIVERY_KINDS:
+        errs.append(f"{where}: kind '{d['kind']}' is not built ({_j(DELIVERY_KINDS)})")
+    prop = d.get("propagation", {})
+    if not isinstance(prop, dict):
+        errs.append(f"{where}: propagation must be an object")
+        return
+    for k in prop:
+        if k not in PROPAGATIONS:
+            errs.append(f"{where}: propagation '{k}' is not built ({_j(PROPAGATIONS)})")
+    if "chain" in prop:
+        c = prop["chain"]
+        if not isinstance(c, dict):
+            errs.append(f"{where}: chain must be {{count, range, falloff}}")
+        else:
+            for k in c:
+                if k not in CHAIN_FIELDS:
+                    errs.append(f"{where}: chain has unknown key '{k}'")
+            n = c.get("count")
+            if not (_is_number(n) or (isinstance(n, dict) and "base" in n and _is_number(n["base"])
+                                      and _is_number(n.get("per_spellpower", 0)))):
+                errs.append(f"{where}: chain count must be a number or {{base, per_spellpower}}")
+            if not (_is_number(c.get("range")) and c["range"] >= 1):
+                errs.append(f"{where}: chain range must be a number of tiles, 1 or more")
+            if "falloff" in c and not (_is_number(c["falloff"]) and 0 <= c["falloff"] < 1):
+                errs.append(f"{where}: chain falloff must be a number from 0 to below 1")
+    if "cascade" in prop:
+        cs = prop["cascade"]
+        if not isinstance(cs, dict):
+            errs.append(f"{where}: cascade must be {{on, max, range}}")
+        else:
+            for k in cs:
+                if k not in CASCADE_FIELDS:
+                    errs.append(f"{where}: cascade has unknown key '{k}'")
+            if cs.get("on") not in CASCADE_ON:
+                errs.append(f"{where}: cascade on '{cs.get('on')}' unknown ({_j(CASCADE_ON)})")
+            if not (_is_number(cs.get("max")) and cs["max"] >= 1):
+                errs.append(f"{where}: cascade max must be a number, 1 or more")
+            if not (_is_number(cs.get("range")) and cs["range"] >= 1):
+                errs.append(f"{where}: cascade range must be a number of tiles, 1 or more")
+
+
 def check_spell(spell, where):
     """Validate one spells.json entry in the migrated shape (spec 4.3).
 
@@ -1188,6 +1247,8 @@ def check_spell(spell, where):
 
     if "target" in spell:
         _check_target(spell["target"], where + ".target", errs)
+    if "delivery" in spell:
+        _check_delivery(spell["delivery"], where + ".delivery", errs)
     if "area" in spell:
         _check_area(spell["area"], where + ".area", errs)
     if "duration" in spell:

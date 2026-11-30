@@ -21,6 +21,10 @@ var target_pos: Vector2i = NO_POS
 ## Every unit inside the container's area, for the *_in_area selectors.
 var area_units: Array = []
 
+## A spell's damage is multiplied by this (1 normally): a chain's jumps lower
+## it by their falloff (CombatManager._propagate).
+var damage_mult: float = 1.0
+
 ## What kind of thing holds the effects ("spell", "status", "test" ...).
 var container_kind: String = ""
 ## Its id ("fireball", "Burning" ...). Also names persistent damage entries.

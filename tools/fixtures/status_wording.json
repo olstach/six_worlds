@@ -487,6 +487,11 @@
 	"Pinned": [
 		"cannot move"
 	],
+	"Plague": [
+		"−2 Constitution",
+		"−2 Strength",
+		"10 poison damage (or the spell's value) at the start of each turn"
+	],
 	"Poison_Skin": [
 		"when struck in melee: Poisoned (3 turns) on the attacker, unless already Poisoned"
 	],
@@ -695,6 +700,9 @@
 	"Weakened": [
 		"−10 accuracy",
 		"−5 damage"
+	],
+	"Witchfire": [
+		"5 fire damage (or the spell's value) at the start of each turn"
 	],
 	"Wrathfully_Bound": [
 		"25 space damage (or the spell's value) at the start of each turn",

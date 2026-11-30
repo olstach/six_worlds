@@ -6147,7 +6147,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Major damage on failed Constitution save to all living enemies by evaporating water; 2x damage to water creatures, no damage to fire elementals/undead/constructs
   - theme: water
-- **Plague Waters** `plague_waters` — Water + Black · L9 · 225 mana · target: enemies in the area · area: Circle (radius 3) · 40 poison damage (plus spellpower) · Diseased (the spell's duration) · Poisoned (the spell's duration)
+- **Plague Waters** `plague_waters` — Water + Black · L9 · 225 mana · target: enemies in the area · area: Circle (radius 3) · 40 poison damage (plus spellpower) · Plague (the spell's duration) · Poisoned (the spell's duration)
   - desc: Disease that spreads between adjacent enemies each turn, poison damage + diseased (stat penalties + DoT)
   - theme: poison
 - **Vajra Rain** `vajra_rain` — Water + Space · L9 · 225 mana · target: enemies in the area · area: Circle (radius 4) · 100 crushing damage (plus spellpower) · Frozen (the spell's duration) · Prone (the spell's duration)
@@ -6381,7 +6381,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Melt Armor** `melt_armor` — Fire + Black · L3 · 40 mana · target: one enemy · Armor Reduced (the spell's duration) · Fire Vulnerable (the spell's duration)
   - desc: Reduce armor, fire vulnerability
   - theme: fire
-- **Witch Fire** `witch_fire` — Fire + Black · L3 · 40 mana · target: one enemy · 20 fire damage (plus spellpower) · Burning (the spell's duration)
+- **Witch Fire** `witch_fire` — Fire + Black · L3 · 40 mana · target: one enemy · 20 fire damage (plus spellpower) · Witchfire (the spell's duration)
   - desc: Fire that spreads to nearby cursed/debuffed targets
   - theme: fire
 - **Heat Transfer** `heat_transfer` — Fire + Air + Sorcery · L3 · 75 mana · target: yourself · moves Burning from all allies onto all enemies
@@ -6651,7 +6651,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Ball Lightning** `ball_lightning` — Air + Sorcery · L7 · 135 mana · target: a chosen tile · summons a Ball Lightning for 4 turns · 40 lightning damage (plus spellpower) to whatever it touches · 25% chance of Stunned (4 turns) to whatever it touches
   - desc: Persistent orb dealing lightning damage as it passes, explodes on obstacle or duration end
   - theme: lightning
-- **Chain Lightning** `chain_lightning` — Air + Sorcery · L7 · 135 mana · target: one enemy · 70 lightning damage (plus spellpower) · 25% chance of Stunned (the spell's duration)
+- **Chain Lightning** `chain_lightning` — Air + Sorcery · L7 · 135 mana · target: one enemy · 70 lightning damage (plus spellpower) · 25% chance of Stunned (the spell's duration) · chains to 2 (+1 per 40 spellpower) more enemies within 3 tiles, 15% weaker each jump
   - desc: Lightning that chains to nearby enemies, damage reduces per chain
   - theme: lightning
 - **Tornado** `tornado` — Air + Sorcery · L7 · 135 mana · target: a chosen tile · area: Circle (radius 2) · 20 physical damage (plus spellpower) · scatters the target up to 2 tiles · lays a tornado zone for the spell's duration
@@ -7009,7 +7009,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Daughter of Mara** `daughter_of_mara` — Black + Summoning · L7 · 135 mana · target: a chosen tile · summons a Daughter of Mara
   - desc: Summon a daughter of Mara - charms, dominates, casts mental debuffs and illusions
   - theme: demon
-- **Death Shock** `death_shock` — Black + Sorcery · L7 · 135 mana · target: one enemy · 80 black damage (plus spellpower)
+- **Death Shock** `death_shock` — Black + Sorcery · L7 · 135 mana · target: one enemy · 80 black damage (plus spellpower) · if it kills, it strikes on at the nearest enemy within 4 tiles (up to 3 times)
   - desc: Major black damage, if it kills, same damage to next nearest enemy
   - theme: void
 - **Black Lightning** `black_lightning` — Black + Sorcery · L7 · 135 mana · target: one enemy · 50 black damage (plus spellpower) · Blinded (the spell's duration)
@@ -7131,6 +7131,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Scalded** `Scalded` — negative · turns 2
   - desc: Scalding steam. Each turn spent in the fog adds a stack, and the fog burns 5 fire damage per stack.
+- **Witchfire** `Witchfire` — negative · turns 3 · 5 fire damage (or the spell's value) at the start of each turn · spreads 50% a turn
+  - desc: A fire that hunts the afflicted: it burns as Burning, and leaps to a nearby ally of its carrier who already suffers.
 
 ## Poison `poison`
 
@@ -7443,6 +7445,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Diseased** `Diseased` — negative · spellpower · −2 Constitution · −2 Strength · 10 poison damage (or the spell's value) at the start of each turn · spreads 30% a turn
   - desc: (empty)
+- **Plague** `Plague` — negative · spellpower · −2 Constitution · −2 Strength · 10 poison damage (or the spell's value) at the start of each turn · spreads 50% a turn
+  - desc: A disease that goes through ranks: as Diseased, and half the time each turn it passes to an ally beside its carrier.
 
 ## Negative `negative`
 
