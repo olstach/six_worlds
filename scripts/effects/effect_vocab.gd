@@ -367,8 +367,10 @@ const ELEMENTS: Array[String] = ["space", "air", "fire", "water", "earth"]
 const SCOPES: Array[String] = ["combat", "world", "persistent"]
 
 ## What `duration.kind` may be.
+## `attacks` (stage 4): counted down by one each time the carrier's weapon blow
+## lands, not each turn (an oil lasts so many blows).
 const DURATION_KINDS: Array[String] = [
-	"turns", "spellpower", "until_save", "until_destroyed", "permanent", "instant",
+	"turns", "spellpower", "until_save", "until_destroyed", "permanent", "instant", "attacks",
 ]
 
 ## What `stacking.mode` may be. A status with no `stacking` block stacks
@@ -1231,6 +1233,101 @@ static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
 			errs.append("%s: chain falloff must be a number from 0 to below 1" % where)
 
 
+# ── Items (stage 4) ──────────────────────────────────────────────────────────
+
+## What an item is and says about itself: its kind, its slot, its numbers
+## (`stats`, `skill_bonuses`, the requirements and the generated-weapon
+## fields), and the named handlers a few items keep (special_mechanic,
+## active_ability). Not effects.
+const ITEM_BASE_FIELDS: Array[String] = [
+	"name", "type", "slot", "rarity", "weight", "value", "description", "material",
+	"quality", "enchantment", "stats", "two_handed", "requirements", "abilities",
+	"skill_bonuses", "element", "weapon_class", "durability", "max_durability",
+	"set_pair", "special_mechanic", "supply_type", "supply_amount", "charge_max",
+	"charge_discount", "chod_cost_pct", "active_ability", "throw_mana_cost",
+	"throw_base_damage", "throw_save_dc", "spell_id", "spell_bonus",
+	"prosthetic_region", "prosthetic_mitigation", "damage", "accuracy", "skill",
+	"gilding", "random_generate", "fragile", "pass_through", "retrievable",
+	"special_attack", "sweep_accuracy_penalty", "armor_pierce", "notes",
+]
+## What an item DOES, in the effect language:
+##   targeting   who a consumable is used on (ITEM_TARGETINGS)
+##   effects     what using it does (a consumable), resolved as a spell's are
+##   area, range a thrown item's blast and reach (a bomb)
+##   status      an inline status definition (no `name`): the item's own
+##               lasting effect, registered as the anonymous status "item:<id>"
+##   while_equipped, flags, triggers, aura   what wearing it does: the worn
+##               item is a status for the fight ("worn:<slot>")
+##   grants_statuses   named statuses worn equipment puts on its wearer
+const ITEM_FIELDS: Array[String] = [
+	"targeting", "effects", "area", "range", "status", "while_equipped", "flags",
+	"triggers", "aura", "grants_statuses",
+]
+## The old fields each stage 4 task retires, still read until it does.
+const ITEM_PENDING_FIELDS: Array[String] = [
+	"effect", "passive", "resistances", "grants_status", "on_crit_status",
+	"on_crit_duration", "passive_aura", "aura_value",
+]
+## Retired: nothing reads them, so an item carrying one fails.
+const LEGACY_ITEM_FIELDS: Array[String] = []
+const ITEM_TARGETINGS: Array[String] = ["self", "ally", "enemy", "ground"]
+
+
+## Validate one items.json entry: its fields, its consumable effects, its
+## inline status, and what wearing it does (checked as a status would be).
+static func validate_item(item: Dictionary, where: String) -> Array[String]:
+	var errs: Array[String] = []
+	for key in item:
+		if String(key).begins_with("_"):
+			continue
+		if key in LEGACY_ITEM_FIELDS:
+			errs.append("%s: '%s' is an old item field nothing reads any more" % [where, key])
+		elif not (key in ITEM_BASE_FIELDS or key in ITEM_FIELDS or key in ITEM_PENDING_FIELDS):
+			errs.append("%s: unknown item field '%s'" % [where, key])
+	if item.has("targeting") and not item["targeting"] in ITEM_TARGETINGS:
+		errs.append("%s: targeting '%s' unknown (%s)" % [where, item["targeting"], ", ".join(ITEM_TARGETINGS)])
+	if item.has("effects"):
+		if typeof(item["effects"]) != TYPE_ARRAY:
+			errs.append("%s: 'effects' must be a list" % where)
+		else:
+			errs.append_array(validate_list(item["effects"], where + ".effects"))
+	if item.has("area"):
+		_validate_area(item["area"], where + ".area", errs)
+	if item.has("range") and not (_is_number(item["range"]) and item["range"] >= 0):
+		errs.append("%s: range must be a number of tiles" % where)
+	if item.has("status"):
+		if typeof(item["status"]) != TYPE_DICTIONARY or item["status"].has("name"):
+			errs.append("%s: 'status' must be a status definition without a name" % where)
+		else:
+			var inline: Dictionary = item["status"].duplicate()
+			inline["name"] = "item_status"
+			errs.append_array(validate_status(inline, where + ".status"))
+	var worn: Dictionary = {"name": "worn"}
+	for k in ["flags", "triggers", "aura"]:
+		if item.has(k):
+			worn[k] = item[k]
+	if item.has("while_equipped"):
+		worn["while_active"] = item["while_equipped"]
+		# Wearing holds a value while worn; it never harms one for good.
+		if typeof(item["while_equipped"]) == TYPE_ARRAY:
+			for e in item["while_equipped"]:
+				if typeof(e) == TYPE_DICTIONARY and str(e.get("op", "")) == "modify" \
+						and not e.get("mode", "") in HOLD_MODES:
+					errs.append("%s.while_equipped: mode '%s' is not a hold (%s)"
+						% [where, e.get("mode", ""), ", ".join(HOLD_MODES)])
+	if worn.size() > 1:
+		errs.append_array(validate_status(worn, where))
+	if item.has("grants_statuses"):
+		if typeof(item["grants_statuses"]) != TYPE_ARRAY:
+			errs.append("%s: grants_statuses must be a list of status names" % where)
+		else:
+			for s in item["grants_statuses"]:
+				var msg := _status_error(str(s))
+				if not msg.is_empty():
+					errs.append("%s: grants_statuses: %s" % [where, msg])
+	return errs
+
+
 static func _validate_spell_duration(d, where: String, errs: Array[String]) -> void:
 	if _is_number(d):
 		if d < 0:
@@ -1934,9 +2031,22 @@ static func _status_error(status_name: String) -> String:
 	if defs.is_empty():
 		push_error("EffectVocab: CombatManager has loaded no statuses; cannot check '%s'" % status_name)
 		return "statuses.json is not loaded, so '%s' cannot be checked" % status_name
-	if not defs.has(status_name):
+	if not defs.has(status_name) and not is_anonymous_status(status_name):
 		return "status '%s' is not in statuses.json" % status_name
 	return ""
+
+
+## An anonymous status: defined inline by its owner and registered under one
+## of these prefixes (CombatManager.register_anonymous_status), never in
+## statuses.json.
+const ANONYMOUS_STATUS_PREFIXES: Array[String] = ["item:", "worn:", "upgrade:", "ammo:"]
+
+
+static func is_anonymous_status(status_name: String) -> bool:
+	for prefix in ANONYMOUS_STATUS_PREFIXES:
+		if status_name.begins_with(prefix) and status_name.length() > prefix.length():
+			return true
+	return false
 
 
 ## One entry of an `if` list: a plain condition string, {"target_has": status

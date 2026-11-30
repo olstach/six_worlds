@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 1
+const EXPECTED_CHECKS: int = 2
 
 var failures: int = 0
 var checks_run: int = 0
@@ -34,6 +34,8 @@ func _ready() -> void:
 		_write_baseline()
 		get_tree().quit(0)
 		return
+
+	_check_an_anonymous_status_counts_attacks()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -57,6 +59,33 @@ func _done() -> void:
 func _fail(message: String) -> void:
 	printerr("  FAIL: ", message)
 	failures += 1
+
+
+## Task 2: an anonymous status registers and applies like a named one, and a
+## duration of kind `attacks` counts landed blows, not turns.
+func _check_an_anonymous_status_counts_attacks() -> void:
+	CombatManager.register_anonymous_status("item:verify_attacks", {
+		"polarity": "positive", "categories": ["magical"], "scope": "combat",
+		"duration": {"kind": "attacks", "base": 2},
+		"while_active": [{"op": "modify", "value": "stat.accuracy", "mode": "fortify", "amount": 1000}]})
+	if CombatManager.get_status_definition("item:verify_attacks").is_empty():
+		_fail("register_anonymous_status did not register item:verify_attacks")
+		_done()
+		return
+	var roles: Dictionary = SpellMeasure._build_field(self, grid,
+		{"caster": "normal", "skill": "", "level": 1, "aim": "enemy", "layout": "standard"},
+		SpellMeasure.STANDARD_LAYOUT)
+	var u: CombatUnit = roles["caster"]
+	CombatManager._apply_status_effect(u, "item:verify_attacks", 2, 0, u)
+	CombatManager._tick_durations_only(u)
+	if not u.has_status("item:verify_attacks"):
+		_fail("a turn passing ended an `attacks` status")
+	for i in 2:
+		ItemMeasure._strike(u, roles["enemy"])
+	if u.has_status("item:verify_attacks"):
+		_fail("an `attacks` status of 2 outlived two landed blows")
+	SpellMeasure._clear_field(grid)
+	_done()
 
 
 func _write_baseline() -> void:

@@ -4,7 +4,7 @@
 # so the two validators are held to one standard.
 import json, os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from effect_check import check_effect, check_effects, check_status, check_aura, check_zone, check_spell, SAVE_TIERS, VOCAB_SAVE_TIERS, SAVE_STATS, SAVE_ATTRIBUTES, AREA_SHAPES, OPS_PY, MODES_PY, FLAGS as FLAGS_PY
+from effect_check import check_item, check_effect, check_effects, check_status, check_aura, check_zone, check_spell, SAVE_TIERS, VOCAB_SAVE_TIERS, SAVE_STATS, SAVE_ATTRIBUTES, AREA_SHAPES, OPS_PY, MODES_PY, FLAGS as FLAGS_PY
 
 VALID = [
     {"op": "damage", "amount": 20, "type": "fire"},
@@ -397,6 +397,32 @@ class EffectVocabTests(unittest.TestCase):
                        {"statuses_caused": ["Burning"]}, {"on_failed_save": {}},
                        {"special": {"stun_chance": True}}):   # 3b: special is gone
             self.assertNotEqual(check_spell(dict(SPELL_OK, **legacy), "s"), [], legacy)
+
+    def test_item_container(self):
+        # Stage 4 Task 2: a consumable is targeting + effects; a lasting item
+        # effect is a status, inline or named; worn effects are a status's.
+        potion = {"name": "Potion", "type": "potion", "slot": "inventory", "rarity": "common",
+                  "weight": 1, "value": 1, "description": "",
+                  "targeting": "self", "effects": [{"op": "heal", "amount": 30}]}
+        self.assertEqual(check_item(potion, "i"), [])
+        self.assertNotEqual(check_item(dict(potion, targeting="sky"), "i"), [])
+        oil = dict(potion, type="oil", targeting="self",
+                   effects=[{"op": "status", "action": "apply", "status": "item:o"}],
+                   status={"polarity": "positive", "scope": "combat",
+                           "duration": {"kind": "attacks", "base": 3}})
+        self.assertEqual(check_item(oil, "i"), [])
+        ring = {"name": "Ring", "type": "ring", "slot": "ring1", "rarity": "common",
+                "weight": 1, "value": 1, "description": "",
+                "while_equipped": [{"op": "modify", "value": "resist.fire", "mode": "fortify", "amount": 15}],
+                "flags": ["immune:Bleeding"],
+                "triggers": [{"on": "hit", "chance": 20, "effects": [
+                    {"op": "status", "action": "apply", "status": "Poisoned", "to": "source"}]}]}
+        self.assertEqual(check_item(ring, "i"), [])
+        bad = dict(ring, while_equipped=[{"op": "modify", "value": "attribute.strength",
+                                          "mode": "damage", "amount": 1}])
+        self.assertNotEqual(check_item(bad, "i"), [])
+        self.assertNotEqual(check_item(dict(ring, flags=["glowing"]), "i"), [])
+        self.assertNotEqual(check_item(dict(ring, sparkle=1), "i"), [])
 
     def test_delivery_and_propagation_3c(self):
         # Stage 3c: delivery kinds, every propagation, and their value paths.

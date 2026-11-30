@@ -417,6 +417,25 @@ func get_status_definition(status_name: String) -> Dictionary:
 	return _status_effects.get(status_name, {})
 
 
+## Add a status defined inline by its owner (an item's own status, a worn
+## item, an upgrade, loaded ammo) to the status table under `id`, which carries
+## one of EffectVocab.ANONYMOUS_STATUS_PREFIXES ("item:flame_oil"). It then
+## applies, triggers, holds and expires like any status; it never appears in
+## statuses.json or CONTENT.md. Registering the same id again replaces it.
+func register_anonymous_status(id: String, def: Dictionary) -> void:
+	if not EffectVocab.is_anonymous_status(id):
+		push_error("CombatManager.register_anonymous_status: '%s' has no anonymous prefix (%s)"
+			% [id, ", ".join(EffectVocab.ANONYMOUS_STATUS_PREFIXES)])
+		return
+	var full: Dictionary = def.duplicate(true)
+	full["name"] = id
+	var errs: Array[String] = EffectVocab.validate_status(full, id)
+	if not errs.is_empty():
+		push_error("CombatManager.register_anonymous_status: %s" % errs[0])
+		return
+	_status_effects[id] = full
+
+
 ## True when summon_templates.json defines this template id. EffectVocab uses
 ## it to check `summon` effects without reaching into the private table.
 func has_summon_template(template_id: String) -> bool:
@@ -1424,8 +1443,8 @@ func _tick_durations_only(unit: Node) -> void:
 			var effect: Dictionary = unit.status_effects[i]
 			var status_name: String = str(effect.get("status", ""))
 			var effect_def: Dictionary = _status_effects.get(status_name, {})
-			if str(effect_def.get("duration", {}).get("kind", "")) == "until_save":
-				continue   # only a save removes these, and the downed make none
+			if str(effect_def.get("duration", {}).get("kind", "")) in ["until_save", "attacks"]:
+				continue   # only a save removes these (a blow, an `attacks` one), and the downed make none
 			effect["duration"] = int(effect.get("duration", 1)) - 1
 			effect["turns_active"] = int(effect.get("turns_active", 0)) + 1
 			if effect["duration"] > 0:
@@ -6550,6 +6569,8 @@ func _process_status_effects(unit: Node) -> bool:
 				# Don't decrement — only saves can remove this
 				pass
 			# If saved, duration is already 0 from above
+		elif str(effect_def.get("duration", {}).get("kind", "")) == "attacks":
+			pass   # counted in landed blows (_process_status_weapon_enchants), not turns
 		else:
 			# Normal duration decrement
 			effect.duration -= 1
@@ -7749,6 +7770,18 @@ func _process_status_weapon_enchants(attacker: Node, defender: Node, result: Dic
 	for entry in attacker.status_effects.duplicate():
 		if _status_entry_index(attacker, entry) != -1:
 			_fire_status_triggers(attacker, entry, "hit", info)
+	# A duration of kind `attacks` (an oil) is spent one landed blow at a time.
+	for entry in attacker.status_effects.duplicate():
+		var name: String = str(entry.get("status", ""))
+		if _status_entry_index(attacker, entry) == -1 \
+				or str(_status_effects.get(name, {}).get("duration", {}).get("kind", "")) != "attacks":
+			continue
+		entry["duration"] = int(entry.get("duration", 1)) - 1
+		if int(entry["duration"]) <= 0:
+			_end_status(attacker, entry, "expired")
+			if attacker.has_method("show_status_expired"):
+				attacker.show_status_expired(name)
+			status_effect_expired.emit(attacker, name)
 
 
 ## Process stat modifier durations

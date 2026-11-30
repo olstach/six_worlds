@@ -117,6 +117,12 @@ IMMUNE_FLAG_PREFIX = _gd_string(_vocab_src, "IMMUNE_FLAG_PREFIX")
 STATUS_TRIGGERS = _gd_list(_vocab_src, "STATUS_TRIGGERS")
 PERIODIC_WHEN = _gd_list(_vocab_src, "PERIODIC_WHEN")
 STATUS_FIELDS = _gd_list(_vocab_src, "STATUS_FIELDS")
+ITEM_BASE_FIELDS = _gd_list(_vocab_src, "ITEM_BASE_FIELDS")
+ITEM_FIELDS = _gd_list(_vocab_src, "ITEM_FIELDS")
+ITEM_PENDING_FIELDS = _gd_list(_vocab_src, "ITEM_PENDING_FIELDS")
+LEGACY_ITEM_FIELDS = _gd_list(_vocab_src, "LEGACY_ITEM_FIELDS")
+ITEM_TARGETINGS = _gd_list(_vocab_src, "ITEM_TARGETINGS")
+ANONYMOUS_STATUS_PREFIXES = _gd_list(_vocab_src, "ANONYMOUS_STATUS_PREFIXES")
 LEGACY_STATUS_FIELDS = _gd_list(_vocab_src, "LEGACY_STATUS_FIELDS")
 OP_FIELDS = _gd_dict_of_lists(_vocab_src, "OP_FIELDS")
 INTERCEPT_OPS = _gd_list(_vocab_src, "INTERCEPT_OPS")
@@ -1107,7 +1113,8 @@ def _pct_of_error(source):
 def _status_error(status_name):
     if not STATUS_NAMES:
         return f"statuses.json is not loaded, so '{status_name}' cannot be checked"
-    if status_name not in STATUS_NAMES:
+    if status_name not in STATUS_NAMES and not any(
+            status_name.startswith(p) and len(status_name) > len(p) for p in ANONYMOUS_STATUS_PREFIXES):
         return f"status '{status_name}' is not in statuses.json"
     return ""
 
@@ -1252,6 +1259,57 @@ def _check_delivery(d, where, errs):
             errs.append(f"{where}: linger zone '{p.get('zone', '')}' is not in zones.json")
         if "falloff" in p and _is_number(p["falloff"]) and not 0 <= p["falloff"] < 1:
             errs.append(f"{where}: chain falloff must be a number from 0 to below 1")
+
+
+def check_item(item, where):
+    """Mirror of EffectVocab.validate_item (stage 4)."""
+    errs = []
+    for k in item:
+        if str(k).startswith("_"):
+            continue
+        if k in LEGACY_ITEM_FIELDS:
+            errs.append(f"{where}: '{k}' is an old item field nothing reads any more")
+        elif not (k in ITEM_BASE_FIELDS or k in ITEM_FIELDS or k in ITEM_PENDING_FIELDS):
+            errs.append(f"{where}: unknown item field '{k}'")
+    if "targeting" in item and item["targeting"] not in ITEM_TARGETINGS:
+        errs.append(f"{where}: targeting '{item['targeting']}' unknown ({_j(ITEM_TARGETINGS)})")
+    if "effects" in item:
+        if not isinstance(item["effects"], list):
+            errs.append(f"{where}: 'effects' must be a list")
+        else:
+            errs.extend(check_effects(item["effects"], where + ".effects"))
+    if "area" in item:
+        _check_area(item["area"], where + ".area", errs)
+    if "range" in item and not (_is_number(item["range"]) and item["range"] >= 0):
+        errs.append(f"{where}: range must be a number of tiles")
+    if "status" in item:
+        if not isinstance(item["status"], dict) or "name" in item["status"]:
+            errs.append(f"{where}: 'status' must be a status definition without a name")
+        else:
+            errs.extend(check_status(dict(item["status"], name="item_status"), where + ".status"))
+    worn = {"name": "worn"}
+    for k in ("flags", "triggers", "aura"):
+        if k in item:
+            worn[k] = item[k]
+    if "while_equipped" in item:
+        worn["while_active"] = item["while_equipped"]
+        # Wearing holds a value while worn; it never harms one for good.
+        if isinstance(item["while_equipped"], list):
+            for e in item["while_equipped"]:
+                if isinstance(e, dict) and e.get("op") == "modify" and e.get("mode") not in HOLD_MODES:
+                    errs.append(f"{where}.while_equipped: mode '{e.get('mode')}' is not a hold "
+                                f"({_j(HOLD_MODES)})")
+    if len(worn) > 1:
+        errs.extend(check_status(worn, where))
+    if "grants_statuses" in item:
+        if not isinstance(item["grants_statuses"], list):
+            errs.append(f"{where}: grants_statuses must be a list of status names")
+        else:
+            for st in item["grants_statuses"]:
+                msg = _status_error(str(st))
+                if msg:
+                    errs.append(f"{where}: grants_statuses: {msg}")
+    return errs
 
 
 def check_spell(spell, where):

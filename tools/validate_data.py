@@ -842,6 +842,13 @@ for _sid, _sp in load("resources/data/spells.json")["spells"].items():
         for _m in check_spell(_sp, f"spell '{_sid}'"):
             err("spell-shape", _m)
 
+# Stage 4: every item in the item vocabulary (EffectVocab.validate_item).
+from effect_check import check_item  # noqa: E402
+for _iid, _it in load("resources/data/items.json")["items"].items():
+    if isinstance(_it, dict):
+        for _m in check_item(_it, f"item '{_iid}'"):
+            err("item-shape", _m)
+
 # A spell's on_kill is an object: {"gold": {...}} and/or {"raise": template}.
 _summon_templates_3b = json.load(open(os.path.join(ROOT, "resources/data/summon_templates.json"),
                                       encoding="utf-8"))["templates"]
