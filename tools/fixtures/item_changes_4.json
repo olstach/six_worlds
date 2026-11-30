@@ -1,0 +1,4 @@
+{
+  "_about": "Stage 4's deliberate changes to the item baseline (item_baseline.json is never re-recorded). Each group says why its entries changed; each entry is {\"<item>|<caster>\": {\"<dotted path>\": value}}, null deleting the path. verify_items applies them before it compares.",
+  "groups": {}
+}
