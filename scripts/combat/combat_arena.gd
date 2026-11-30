@@ -4423,7 +4423,9 @@ func _find_nearest_enemy(unit: CombatUnit, enemies: Array[Node]) -> CombatUnit:
 ## Manually tracks unit.actions_remaining.
 func _run_bonus_turn(unit: CombatUnit) -> void:
 	unit.actions_remaining = unit.character_data.get("actions", 2)
-	var player_units = CombatManager.get_team_units(CombatManager.Team.PLAYER)
+	# Its foes: the other team (this was always the PLAYER team, so a player's
+	# own summons, the usual case, turned on the party).
+	var player_units = CombatManager.get_team_units(1 - int(unit.team))
 	if player_units.is_empty():
 		return
 	var nearest = _find_nearest_enemy(unit, player_units)

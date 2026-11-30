@@ -73,20 +73,23 @@ const SUMMON_OWNERS: Array[String] = ["caster", "target"]
 
 ## How a `modify` changes a value.
 const MODES: Array[String] = [
-	"fortify", "drain", "damage", "restore", "absorb", "set", "multiply",
+	"fortify", "drain", "damage", "restore", "absorb", "set", "multiply", "raise_to",
 ]
 
 ## Which modes each namespace accepts. `resource` modes are all instant
 ## (restore / drain / absorb act once); the others last while their status does.
 const MODES_BY_NAMESPACE: Dictionary = {
 	"resource": ["restore", "drain", "absorb"],
-	"attribute": ["fortify", "drain", "damage", "restore"],
-	"skill": ["fortify", "drain", "damage", "restore"],
+	# `raise_to` (leftovers): lifts the value to at least `amount`, as a
+	# fortify by the difference worked out when it lands (Multiplying's Deity
+	# Yoga casts as if at level 5).
+	"attribute": ["fortify", "drain", "damage", "restore", "raise_to"],
+	"skill": ["fortify", "drain", "damage", "restore", "raise_to"],
 	"stat": ["fortify", "drain", "set", "multiply"],
 	"resist": ["fortify", "drain", "set"],
 	# Group targets: one effect on many `skill.` / `attribute.` values.
-	"skills": ["fortify", "drain", "damage", "restore"],
-	"attributes": ["fortify", "drain", "damage", "restore"],
+	"skills": ["fortify", "drain", "damage", "restore", "raise_to"],
+	"attributes": ["fortify", "drain", "damage", "restore", "raise_to"],
 	# Affinity is held on the unit like a stat; pressure is instant.
 	"affinity": ["fortify", "drain", "set", "multiply"],
 	"pressure": ["fortify", "drain"],
@@ -136,16 +139,27 @@ const STATS: Array[String] = [
 	"damage", "armor", "crit_chance", "spellpower",
 	"max_hp", "magic_damage_taken", "physical_damage_taken", "mana_cost_pct",
 	"range", "spellpower_pct", "lifesteal_pct",
+	# Leftovers (mantra descriptions), each universal:
+	#   roll_bonus           added to every d20 save the unit rolls
+	#   healing_taken        a multiplier (base 1) on every heal the unit gets
+	#   damage_redirect_pct  this % of the damage the unit takes goes instead
+	#                        to whoever gives it (an aura's emitter, a
+	#                        status's applier)
+	#   teleport_block       % chance a placed move (teleport, swap ...) of
+	#                        the unit fails
+	"roll_bonus", "healing_taken", "damage_redirect_pct", "teleport_block",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
 ## total a getter can scale: only fortify and drain mean anything on them.
-const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "lifesteal_pct"]
+const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "lifesteal_pct",
+	"damage_redirect_pct", "teleport_block"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
 ## taken by them. Only `multiply` means anything here; a fortify of 0.2 would
 ## turn a x1.2 into a x21 without a word, so the other modes are refused.
-const MULTIPLY_ONLY_STATS: Array[String] = ["magic_damage_taken", "physical_damage_taken"]
+const MULTIPLY_ONLY_STATS: Array[String] = ["magic_damage_taken", "physical_damage_taken",
+	"healing_taken"]
 
 ## Extra resist names beyond the damage types in damage_types.json. Each names
 ## a group of types, and Resistance decides which hits it reaches:
@@ -158,7 +172,9 @@ const RESIST_GROUPS: Array[String] = ["all_elemental", "all", "magic"]
 ## Resistances to STATUSES rather than damage (stage 4): `resist.<Status>` is
 ## the % chance that very status is shrugged off, and `resist.debuffs` the %
 ## chance any negative status is (CombatManager._resists_status).
-const STATUS_RESIST_GROUPS: Array[String] = ["debuffs"]
+## `resist.mental` (leftovers): the chance any status of category `mental`
+## is (Feared, Charmed, Confused ...).
+const STATUS_RESIST_GROUPS: Array[String] = ["debuffs", "mental"]
 ## `resist.<affliction>` (Resistance.AFFLICTIONS: bleed, poison, disease) is a
 ## resistance to CATCHING it, read by Resistance.resists_affliction. Poison is
 ## also a damage type, so resist.poison reduces poison damage as well.
@@ -278,9 +294,19 @@ const SELECTORS: Array[String] = [
 	"weakest_ally",
 ]
 
+## What `on_save` may say. `crit_fail` (leftovers): the save failed by 10 or
+## more, or rolled a natural 1 (Red Lotus Lady's Deity Yoga dominates those).
+const ON_SAVE: Array[String] = ["fail", "pass", "crit_fail"]
+## How far below the DC a save must land to be a critical failure.
+const CRIT_FAIL_MARGIN: int = 10
+
 ## Fields any effect may carry, whatever its op.
 const SHARED_FIELDS: Array[String] = [
 	"op", "to", "chance", "save", "on_save", "if", "scale", "bonus_vs", "cleared_by",
+	# `splash` (leftovers): tiles. The effect also lands on every unit on the
+	# recipient's side within that many tiles of it, with the amount worked
+	# out on the recipient (Lotus Blaze's burning foes explode).
+	"splash",
 ]
 
 ## What a `scale` may grow with. `status_stack:<name>` is accepted by prefix.
@@ -312,12 +338,19 @@ const CONDITIONS: Array[String] = CombatStats.PERK_CONDITIONS
 ##       caster called (a Lord of Death tends only its own dead)
 ##   stacks_at_least  (stage 4) the status whose trigger or effect this is has
 ##       at least this many stacks (a mantra's Deity Yoga at 5)
+##   caster_has_status  (leftovers) the caster carries that very status (a
+##       mantra reads its own Deity Yoga form)
+##   target_within  (leftovers) the recipient is at most this many tiles from
+##       the caster (Blood Drinkers heals those within 2 of the chanter)
+##   target_attacked_recently  (leftovers, true/false) the recipient made an
+##       attack this round or the last (the Golden Wheel judges attackers)
 ##   target_in_terrain  the recipient stands in that terrain effect
 ##       (TERRAIN_NAMES; Choking Smoke is worse in smoke)
 const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks", "spell_school",
 	"target_has_status", "target_side", "target_hp_at_most", "target_hp_above",
 	"target_had_recently", "target_in_terrain", "target_hp_pct_at_most", "target_hp_pct_above",
-	"stacks_at_least", "target_summoned_by_caster"]
+	"stacks_at_least", "target_summoned_by_caster", "caster_has_status", "target_within",
+	"target_attacked_recently"]
 ## How far back `target_had_recently` looks, in combat rounds.
 const RECENT_ROUNDS: int = 2
 ## What a `target_side` condition may name.
@@ -342,6 +375,12 @@ const SPELL_SCHOOLS: Array[String] = [
 ##   status.stacks   the entry's stack count
 ##   event.damage    the damage of the event that fired the trigger (the blow
 ##                   that struck, the hit that landed)
+##   trigger.damage_dealt  (leftovers) the damage the effects before this one
+##                   in the same list dealt, all recipients together (Blood
+##                   Drinkers heals with what it drew)
+##   allies.hp_lost_pct  (leftovers) the share of their max HP the caster's
+##                   side has lost, averaged over its living units (the Curse
+##                   Devourer repays it)
 ##   caster.<path>   the unit the effects belong to (who applied a status, or
 ##                   the carrier, in a trigger that answers something)
 ##   target.<path>   the recipient
@@ -353,7 +392,8 @@ const SPELL_SCHOOLS: Array[String] = [
 ##   round    "down" or "up" to a whole number
 ##   min      the smallest the result may be
 ##   cap      the largest (Mana Flare takes half a target's mana, at most 40)
-const BORROW_SOURCES: Array[String] = ["status.value", "status.stacks", "event.damage"]
+const BORROW_SOURCES: Array[String] = ["status.value", "status.stacks", "event.damage",
+	"trigger.damage_dealt", "allies.hp_lost_pct"]
 const BORROW_UNIT_PREFIXES: Array[String] = ["caster", "target", "source"]
 const BORROW_FIELDS: Array[String] = ["from", "pct", "default", "add", "round", "min", "cap"]
 const ROUNDINGS: Array[String] = ["down", "up"]
@@ -415,7 +455,7 @@ const STACKING_MODES: Array[String] = ["refresh", "stack", "independent"]
 
 ## The `modify` modes that LAST (and so may sit in a status's `while_active`).
 ## restore and absorb are instant, so they belong in `periodic` or a trigger.
-const LASTING_MODES: Array[String] = ["fortify", "drain", "set", "multiply", "damage"]
+const LASTING_MODES: Array[String] = ["fortify", "drain", "set", "multiply", "damage", "raise_to"]
 
 ## Namespaces a `while_active` modify may not change, whatever its mode: every
 ## change to a resource (hp, mana ...) and every push of pressure happens once,
@@ -441,6 +481,18 @@ const FLAGS: Array[String] = [
 	# comes at triple HP and double damage, which spends the status (the
 	# Jeweled Pagoda).
 	"commands_the_dead", "empowers_next_summon",
+	# Leftovers (mantra descriptions), each universal:
+	#   no_critical_fail        a natural 1 on the carrier's save is not an
+	#                           automatic failure
+	#   statuses_unresistable   statuses the carrier applies skip the
+	#                           recipient's saves and resistances
+	#   buffs_undispellable     the carrier's positive statuses cannot be
+	#                           dispelled, cleansed or removed by an enemy
+	#   debuffs_uncleansable    the carrier's negative statuses cannot be
+	#                           cleansed or removed
+	#   buffs_suppressed        the carrier's positive statuses hold nothing
+	"no_critical_fail", "statuses_unresistable", "buffs_undispellable",
+	"debuffs_uncleansable", "buffs_suppressed",
 	"attack_breaks_invisibility", "attack_damage_buff_when_ally_dies",
 	"attacks_closest_creature", "attacks_have_miss_chance",
 	"breaks_concentration", "breaks_on_damage_from_source", "breaks_on_offensive_action",
@@ -487,6 +539,9 @@ const IMMUNE_FLAG_PREFIX: String = "immune:"
 ##   crit                the carrier's weapon blow was a critical hit; `source`
 ##                       is the unit it hit
 ##   kills               the carrier brought a unit down; `source` is the slain
+##   enemy_damaged       (leftovers) a unit hostile to the carrier took damage
+##                       (after it landed); `source` is the unit hurt and
+##                       event.damage how much (a `reach` limits how far)
 ##   casts               the carrier cast a spell (after it resolved); the spell's
 ##                       schools are what a `spell_school` condition reads. A
 ##                       `casts` has no other unit, so `source` names nobody.
@@ -500,6 +555,7 @@ const STATUS_TRIGGERS: Array[String] = [
 	"enemy_enters_reach", "ally_threatened", "casts", "damaged", "crit", "kills",
 	# Stage 4: the moment the status comes on (a mantra's Deity Yoga burst).
 	"applied",
+	"enemy_damaged",
 ]
 
 ## What `upkeep` may charge, and how often. A status with an upkeep costs its
@@ -520,7 +576,8 @@ const INTERCEPT_TRIGGERS: Array[String] = ["attacked_in_melee", "incoming_attack
 ## `reach` (tiles, or "weapon" for the carrier's own attack range; a `struck`
 ## with reach 1 answers melee attackers only).
 const REACTION_TRIGGERS: Array[String] = ["attacked_in_melee", "enemy_enters_reach", "ally_threatened"]
-const REACH_TRIGGERS: Array[String] = ["struck", "attacked_in_melee", "enemy_enters_reach", "ally_threatened"]
+const REACH_TRIGGERS: Array[String] = ["struck", "attacked_in_melee", "enemy_enters_reach", "ally_threatened",
+	"enemy_damaged"]
 const DEFAULT_TRIGGER_LIMIT: int = 3
 
 ## Fields a trigger may carry. `limit` is {per: "turn", count, once_per_source?}:
@@ -597,7 +654,9 @@ const OP_FIELDS: Dictionary = {
 	"damage": ["amount", "type", "plain", "drain"],
 	"heal": ["amount"],
 	"modify": ["value", "mode", "amount", "applies_to"],
-	"status": ["action", "status", "duration", "stacks", "select", "count",
+	# `value` (leftovers): a magnitude put on the applied entry, what its
+	# effects borrow as status.value (a shield's pool, a burn's tick).
+	"status": ["action", "status", "duration", "stacks", "select", "count", "value",
 		"from", "onto", "into", "per_status", "damage_type", "radius"],
 	"move": ["mode", "tiles", "blocked_damage", "variance", "direction", "per_spellpower"],
 	"kill": ["immune"],
@@ -606,7 +665,9 @@ const OP_FIELDS: Dictionary = {
 	# with the cast: {base, per_spellpower}, at most MAX_SUMMON_COUNT.
 	# `max_owned` (stage 4): no more than this many of `as` serving the owner
 	# at once; the summon makes up the difference (the Four Guardian Kings).
-	"summon": ["as", "count", "owner", "from", "duration", "max_owned"],
+	# `acts_now` (leftovers, true): each creature takes a turn at once (the
+	# Roaring One's Rudras).
+	"summon": ["as", "count", "owner", "from", "duration", "max_owned", "acts_now"],
 	# `sinks`: a heavy cloud keeps to the low ground (Miasma): it leaves the
 	# tiles above the aimed one and pours into the lower tiles round its edge.
 	"zone": ["zone", "aoe", "duration", "gate", "sinks"],
@@ -1675,8 +1736,8 @@ static func _validate_shared(effect: Dictionary, where: String, errs: Array[Stri
 					errs.append("%s: save tier '%s' unknown (known: %s)"
 						% [where, s.get("tier", ""), ", ".join(SaveSystem.TIERS.keys())])
 	if effect.has("on_save"):
-		if not effect["on_save"] in ["fail", "pass"]:
-			errs.append("%s: 'on_save' must be \"fail\" or \"pass\"" % where)
+		if not effect["on_save"] in ON_SAVE:
+			errs.append("%s: 'on_save' must be one of %s" % [where, ", ".join(ON_SAVE)])
 		if not effect.has("save") and spell_ctx != SPELL_SAVE:
 			errs.append("%s: 'on_save' without a 'save'" % where)
 
@@ -1691,6 +1752,11 @@ static func _validate_shared(effect: Dictionary, where: String, errs: Array[Stri
 
 	if effect.has("scale"):
 		_validate_scale(effect["scale"], where, errs)
+
+	if effect.has("splash"):
+		var sp = effect["splash"]
+		if not _is_number(sp) or int(sp) < 1 or float(sp) != float(int(sp)):
+			errs.append("%s: 'splash' is a whole number of tiles, 1 or more" % where)
 
 	if effect.has("bonus_vs"):
 		if typeof(effect["bonus_vs"]) != TYPE_DICTIONARY:
@@ -1720,8 +1786,11 @@ static func _validate_scale(scale, where: String, errs: Array[String]) -> void:
 	if not per_ok:
 		errs.append("%s: scale.per '%s' is not approved (%s, or %s<status>)"
 			% [where, per, ", ".join(SCALE_PER), SCALE_STATUS_STACK_PREFIX])
-	if not _is_number(scale.get("amount", null)):
-		errs.append("%s: scale.amount must be a number" % where)
+	# A number, or any magnitude (10% of the recipient's max HP per stack).
+	if typeof(scale.get("amount", null)) == TYPE_DICTIONARY:
+		_validate_magnitude(scale, "amount", false, where + " scale", errs)
+	elif not _is_number(scale.get("amount", null)):
+		errs.append("%s: scale.amount must be a number or a magnitude" % where)
 	if scale.has("cap") and not _is_number(scale["cap"]):
 		errs.append("%s: scale.cap must be a number" % where)
 
@@ -1790,6 +1859,7 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 			_validate_modify(effect, where, errs)
 		"status":
 			_validate_status(effect, where, errs)
+			_validate_magnitude(effect, "value", false, where, errs)
 		"move":
 			_require(effect, ["mode"], where, errs)
 			if effect.has("mode") and not (typeof(effect["mode"]) == TYPE_STRING
@@ -2042,8 +2112,11 @@ static func _validate_magnitude(effect: Dictionary, field: String, allow_full: b
 		var msg := _pct_of_error(String(m["pct_of"]))
 		if not msg.is_empty():
 			errs.append("%s: %s" % [where, msg])
-		if not _is_number(m["value"]):
-			errs.append("%s: %s pct_of value must be a number" % [where, field])
+		# The share may itself be borrowed (the Curse Devourer's average loss).
+		if typeof(m["value"]) == TYPE_DICTIONARY and m["value"].has("from"):
+			_validate_borrow(m["value"], field + " pct_of value", where, errs)
+		elif not _is_number(m["value"]):
+			errs.append("%s: %s pct_of value must be a number or a borrowed value" % [where, field])
 	elif m.has("from"):
 		_validate_borrow(m, field, where, errs)
 	else:
@@ -2249,10 +2322,18 @@ static func _condition_error(cond) -> String:
 				if _is_number(cond[key]) and cond[key] >= 1:
 					return ""
 				return "stacks_at_least needs a number, 1 or more"
-			"target_summoned_by_caster":
+			"target_summoned_by_caster", "target_attacked_recently":
 				if typeof(cond[key]) == TYPE_BOOL:
 					return ""
-				return "target_summoned_by_caster needs true or false"
+				return "%s needs true or false" % key
+			"caster_has_status":
+				if _status_error(arg).is_empty():
+					return ""
+				return "caster_has_status '%s' is not a status" % arg
+			"target_within":
+				if _is_number(cond[key]) and cond[key] >= 0:
+					return ""
+				return "target_within needs a number of tiles, 0 or more"
 			"target_had_recently":
 				if _status_error(arg).is_empty():
 					return ""

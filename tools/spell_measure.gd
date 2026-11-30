@@ -464,7 +464,9 @@ static func _flags(u: CombatUnit, roles: Dictionary) -> Dictionary:
 	for m in u.get_meta_list():
 		# When each status ended (target_had_recently's memory, 3b): every
 		# cleanse writes it, and what it remembers the statuses already show.
-		if str(m) == "ended_statuses":
+		# The round of its last attack (target_attacked_recently, leftovers):
+		# bookkeeping, as above.
+		if str(m) in ["ended_statuses", "last_attack_round"]:
 			continue
 		metas.append([str(m), _safe(u.get_meta(m), roles)])
 	metas.sort()

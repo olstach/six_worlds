@@ -1417,7 +1417,7 @@
 	"spontaneous_combustion": [
 		"target: one enemy",
 		"area: Circle (radius 1)",
-		"0 fire damage, 20 more for each Burning stack on the target (plus spellpower) if the target has Burning",
+		"20 as fire damage for each Burning stack on the target (plus spellpower) if the target has Burning",
 		"removes Burning if the target has Burning"
 	],
 	"spore_explosion": [

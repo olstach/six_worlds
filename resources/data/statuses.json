@@ -250,7 +250,8 @@
 			"categories": [
 				"control",
 				"magical",
-				"cleansable"
+				"cleansable",
+				"mental"
 			],
 			"scope": "combat",
 			"duration": {
@@ -273,7 +274,8 @@
 			"categories": [
 				"control",
 				"magical",
-				"cleansable"
+				"cleansable",
+				"mental"
 			],
 			"scope": "combat",
 			"duration": {
@@ -651,7 +653,8 @@
 			"categories": [
 				"control",
 				"magical",
-				"cleansable"
+				"cleansable",
+				"mental"
 			],
 			"scope": "combat",
 			"duration": {
@@ -671,7 +674,8 @@
 			"categories": [
 				"control",
 				"magical",
-				"cleansable"
+				"cleansable",
+				"mental"
 			],
 			"scope": "combat",
 			"duration": {
@@ -811,7 +815,8 @@
 			"icon": "🎭",
 			"polarity": "negative",
 			"categories": [
-				"control"
+				"control",
+				"mental"
 			],
 			"scope": "combat",
 			"duration": {
@@ -1788,7 +1793,8 @@
 				"control",
 				"magical",
 				"cleansable",
-				"breaks_on_damage"
+				"breaks_on_damage",
+				"mental"
 			],
 			"scope": "combat",
 			"duration": {
@@ -3382,7 +3388,8 @@
 			"polarity": "negative",
 			"categories": [
 				"magical",
-				"cleansable"
+				"cleansable",
+				"mental"
 			],
 			"scope": "combat",
 			"duration": {
@@ -5013,16 +5020,22 @@
 			"aura": "mantra_turquoise_mirror_deity",
 			"triggers": [
 				{
+					"on": "incoming_attack",
+					"chance": 60,
 					"effects": [
 						{
-							"op": "status",
-							"action": "apply",
-							"status": "Reflect",
-							"duration": 3,
-							"to": "caster"
+							"op": "reflect"
 						}
-					],
-					"on": "applied"
+					]
+				},
+				{
+					"on": "incoming_spell",
+					"chance": 60,
+					"effects": [
+						{
+							"op": "reflect"
+						}
+					]
 				}
 			]
 		},
@@ -5133,8 +5146,26 @@
 					"by": 1
 				}
 			},
-			"aura": "mantra_golden_wheel",
 			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Wheel_Judged",
+							"duration": 2,
+							"to": "enemies_in_area",
+							"if": [
+								{
+									"target_attacked_recently": true
+								}
+							]
+						}
+					],
+					"radius": 99,
+					"line_of_sight": true,
+					"on": "turn_start"
+				},
 				{
 					"on": "turn_start",
 					"if": [
@@ -5183,7 +5214,16 @@
 					"value": "stat.armor",
 					"mode": "fortify",
 					"amount": 5
+				},
+				{
+					"op": "modify",
+					"value": "resist.all",
+					"mode": "fortify",
+					"amount": 5
 				}
+			],
+			"flags": [
+				"immune:Pushed"
 			],
 			"triggers": [
 				{
@@ -5214,15 +5254,15 @@
 			"icon": "💎",
 			"polarity": "positive",
 			"categories": [
-				"magical"
+				"magical",
+				"mantra"
 			],
 			"scope": "combat",
 			"duration": {
-				"kind": "turns",
-				"base": 1
+				"kind": "permanent"
 			},
 			"stacking": {
-				"mode": "refresh"
+				"mode": "stack"
 			},
 			"while_active": [
 				{
@@ -5238,15 +5278,15 @@
 			"icon": "💎",
 			"polarity": "positive",
 			"categories": [
-				"magical"
+				"magical",
+				"mantra"
 			],
 			"scope": "combat",
 			"duration": {
-				"kind": "turns",
-				"base": 1
+				"kind": "permanent"
 			},
 			"stacking": {
-				"mode": "refresh"
+				"mode": "stack"
 			},
 			"while_active": [
 				{
@@ -5262,15 +5302,15 @@
 			"icon": "💎",
 			"polarity": "positive",
 			"categories": [
-				"magical"
+				"magical",
+				"mantra"
 			],
 			"scope": "combat",
 			"duration": {
-				"kind": "turns",
-				"base": 1
+				"kind": "permanent"
 			},
 			"stacking": {
-				"mode": "refresh"
+				"mode": "stack"
 			},
 			"while_active": [
 				{
@@ -5286,15 +5326,15 @@
 			"icon": "💎",
 			"polarity": "positive",
 			"categories": [
-				"magical"
+				"magical",
+				"mantra"
 			],
 			"scope": "combat",
 			"duration": {
-				"kind": "turns",
-				"base": 1
+				"kind": "permanent"
 			},
 			"stacking": {
-				"mode": "refresh"
+				"mode": "stack"
 			},
 			"while_active": [
 				{
@@ -5310,15 +5350,15 @@
 			"icon": "💎",
 			"polarity": "positive",
 			"categories": [
-				"magical"
+				"magical",
+				"mantra"
 			],
 			"scope": "combat",
 			"duration": {
-				"kind": "turns",
-				"base": 1
+				"kind": "permanent"
 			},
 			"stacking": {
-				"mode": "refresh"
+				"mode": "stack"
 			},
 			"while_active": [
 				{
@@ -5347,16 +5387,6 @@
 				{
 					"effects": [
 						{
-							"op": "damage",
-							"amount": {
-								"from": "caster.stat.spellpower",
-								"pct": 50,
-								"round": "up"
-							},
-							"type": "space",
-							"to": "enemies_in_area"
-						},
-						{
 							"op": "status",
 							"action": "apply",
 							"status": "Rooted",
@@ -5366,6 +5396,38 @@
 					],
 					"radius": 4,
 					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 50,
+								"round": "up"
+							},
+							"type": "space",
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 4,
+					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 50,
+								"round": "up"
+							},
+							"type": "space",
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 4,
+					"on": "turn_start"
 				}
 			]
 		},
@@ -5383,6 +5445,7 @@
 			"stacking": {
 				"mode": "refresh"
 			},
+			"aura": "mantra_lotus_refuge_deity",
 			"triggers": [
 				{
 					"effects": [
@@ -5438,6 +5501,7 @@
 			"stacking": {
 				"mode": "refresh"
 			},
+			"aura": "mantra_golden_wheel_deity",
 			"triggers": [
 				{
 					"effects": [
@@ -5465,6 +5529,26 @@
 					],
 					"radius": 99,
 					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Law_Unresisted",
+							"duration": 1,
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Law_Unresisted",
+							"duration": 1,
+							"to": "allies_in_area"
+						}
+					],
+					"radius": 99,
+					"on": "applied"
 				}
 			]
 		},
@@ -5482,27 +5566,12 @@
 			"stacking": {
 				"mode": "refresh"
 			},
-			"triggers": [
-				{
-					"effects": [
-						{
-							"op": "status",
-							"action": "apply",
-							"status": "Invincible",
-							"duration": 3,
-							"to": "caster"
-						},
-						{
-							"op": "status",
-							"action": "apply",
-							"status": "Fortified",
-							"duration": 3,
-							"to": "allies_in_area"
-						}
-					],
-					"radius": 3,
-					"on": "applied"
-				}
+			"aura": [
+				"mantra_immovable_light_deity",
+				"mantra_immovable_light_shelter"
+			],
+			"flags": [
+				"hp_cannot_drop_below_1"
 			]
 		},
 		{
@@ -5524,16 +5593,10 @@
 					"by": 1
 				}
 			},
+			"aura": "mantra_great_black_one",
 			"triggers": [
 				{
 					"effects": [
-						{
-							"op": "status",
-							"action": "apply",
-							"status": "Weakened",
-							"duration": 2,
-							"to": "enemies_in_area"
-						},
 						{
 							"op": "modify",
 							"value": "resource.stamina",
@@ -5597,23 +5660,10 @@
 			"stacking": {
 				"mode": "refresh"
 			},
+			"aura": "mantra_great_black_one_deity",
 			"triggers": [
 				{
 					"effects": [
-						{
-							"op": "status",
-							"action": "apply",
-							"status": "Weakened",
-							"duration": 3,
-							"to": "enemies_in_area"
-						},
-						{
-							"op": "status",
-							"action": "apply",
-							"status": "Slowed",
-							"duration": 3,
-							"to": "enemies_in_area"
-						},
 						{
 							"op": "modify",
 							"value": "resource.stamina",
@@ -5640,6 +5690,35 @@
 					"radius": 99,
 					"line_of_sight": true,
 					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "modify",
+							"value": "resource.stamina",
+							"mode": "drain",
+							"amount": {
+								"pct_of": "target.max_stamina",
+								"value": 8,
+								"round": "up"
+							},
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "modify",
+							"value": "resource.mana",
+							"mode": "drain",
+							"amount": {
+								"pct_of": "target.max_mana",
+								"value": 8,
+								"round": "up"
+							},
+							"to": "enemies_in_area"
+						}
+					],
+					"radius": 99,
+					"line_of_sight": true,
+					"on": "turn_start"
 				}
 			]
 		},
@@ -5674,34 +5753,33 @@
 							},
 							"type": "black",
 							"to": "enemies_in_area"
-						}
-					],
-					"radius": 99,
-					"line_of_sight": true,
-					"on": "turn_start"
-				},
-				{
-					"effects": [
+						},
 						{
 							"op": "heal",
 							"amount": {
-								"from": "caster.stat.spellpower",
-								"pct": 2.5,
-								"round": "up"
+								"from": "trigger.damage_dealt",
+								"pct": 50,
+								"round": "down"
 							},
 							"to": "caster"
 						},
 						{
 							"op": "heal",
 							"amount": {
-								"from": "caster.stat.spellpower",
-								"pct": 2.5,
-								"round": "up"
+								"from": "trigger.damage_dealt",
+								"pct": 50,
+								"round": "down"
 							},
-							"to": "allies_in_area"
+							"to": "allies_in_area",
+							"if": [
+								{
+									"target_within": 2
+								}
+							]
 						}
 					],
-					"radius": 2,
+					"radius": 99,
+					"line_of_sight": true,
 					"on": "turn_start"
 				},
 				{
@@ -5741,6 +5819,7 @@
 			"stacking": {
 				"mode": "refresh"
 			},
+			"aura": "mantra_blood_drinkers_deity",
 			"triggers": [
 				{
 					"effects": [
@@ -5782,6 +5861,31 @@
 					],
 					"radius": 99,
 					"on": "applied"
+				},
+				{
+					"on": "enemy_damaged",
+					"radius": 99,
+					"line_of_sight": true,
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"from": "event.damage",
+								"pct": 50,
+								"round": "down"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "heal",
+							"amount": {
+								"from": "event.damage",
+								"pct": 50,
+								"round": "down"
+							},
+							"to": "allies_in_area"
+						}
+					]
 				}
 			]
 		},
@@ -5859,6 +5963,7 @@
 			"stacking": {
 				"mode": "refresh"
 			},
+			"aura": "mantra_lord_of_death_deity",
 			"flags": [
 				"commands_the_dead"
 			],
@@ -6013,6 +6118,7 @@
 			"stacking": {
 				"mode": "refresh"
 			},
+			"aura": "mantra_white_saviouress_deity",
 			"triggers": [
 				{
 					"effects": [
@@ -6124,6 +6230,36 @@
 					"radius": 99,
 					"line_of_sight": true,
 					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Pacified",
+							"duration": 2,
+							"to": "enemies_in_area",
+							"save": {
+								"stat": "focus",
+								"dc": 15
+							}
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Weakened",
+							"duration": 2,
+							"to": "enemies_in_area",
+							"save": {
+								"stat": "focus",
+								"dc": 15
+							},
+							"on_save": "pass"
+						}
+					],
+					"radius": 99,
+					"line_of_sight": true,
+					"on": "turn_start"
 				}
 			]
 		},
@@ -6188,12 +6324,14 @@
 			"while_active": [
 				{
 					"op": "modify",
-					"value": "stat.accuracy",
+					"value": "stat.roll_bonus",
 					"mode": "fortify",
-					"amount": 20
+					"amount": 10
 				}
 			],
-			"aura": "mantra_green_saviouress_deity"
+			"flags": [
+				"no_critical_fail"
+			]
 		},
 		{
 			"name": "Mantra_Roaring_One",
@@ -6261,10 +6399,25 @@
 							"op": "summon",
 							"as": "rudra",
 							"count": 2,
+							"max_owned": 6,
+							"acts_now": true,
 							"to": "caster"
 						}
 					],
 					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "summon",
+							"as": "rudra",
+							"count": 2,
+							"max_owned": 6,
+							"acts_now": true,
+							"to": "caster"
+						}
+					],
+					"on": "turn_start"
 				}
 			]
 		},
@@ -6426,6 +6579,12 @@
 					"value": "stat.spellpower_pct",
 					"mode": "fortify",
 					"amount": 50
+				},
+				{
+					"op": "modify",
+					"value": "skills.magic",
+					"mode": "raise_to",
+					"amount": 5
 				}
 			]
 		},
@@ -6510,22 +6669,53 @@
 					"effects": [
 						{
 							"op": "damage",
-							"amount": {
-								"pct_of": "target.max_hp",
-								"value": 10,
-								"round": "up"
-							},
+							"amount": 0,
 							"type": "fire",
 							"to": "enemies_in_area",
+							"scale": {
+								"per": "status_stack:Burning",
+								"amount": {
+									"pct_of": "target.max_hp",
+									"value": 10,
+									"round": "up"
+								}
+							},
 							"if": [
 								{
 									"target_has_status": "Burning"
 								}
-							]
+							],
+							"splash": 1
 						}
 					],
 					"radius": 99,
 					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": 0,
+							"type": "fire",
+							"to": "enemies_in_area",
+							"scale": {
+								"per": "status_stack:Burning",
+								"amount": {
+									"pct_of": "target.max_hp",
+									"value": 10,
+									"round": "up"
+								}
+							},
+							"if": [
+								{
+									"target_has_status": "Burning"
+								}
+							],
+							"splash": 1
+						}
+					],
+					"radius": 99,
+					"on": "turn_start"
 				}
 			]
 		},
@@ -6554,6 +6744,24 @@
 						{
 							"op": "status",
 							"action": "apply",
+							"status": "Dominated",
+							"duration": 2,
+							"to": "enemies_in_area",
+							"save": {
+								"stat": "focus",
+								"dc": 10,
+								"dc_per_stack": 2
+							},
+							"on_save": "crit_fail",
+							"if": [
+								{
+									"caster_has_status": "Mantra_Red_Lotus_Lady_Deity"
+								}
+							]
+						},
+						{
+							"op": "status",
+							"action": "apply",
 							"status": "Charmed",
 							"duration": 2,
 							"to": "enemies_in_area",
@@ -6561,7 +6769,12 @@
 								"stat": "focus",
 								"dc": 10,
 								"dc_per_stack": 2
-							}
+							},
+							"if": [
+								{
+									"target_lacks": "Dominated"
+								}
+							]
 						}
 					],
 					"radius": 3,
@@ -6621,6 +6834,30 @@
 					],
 					"radius": 99,
 					"on": "applied"
+				},
+				{
+					"on": "incoming_attack",
+					"effects": [
+						{
+							"op": "negate",
+							"save": {
+								"stat": "focus",
+								"dc": 15
+							}
+						}
+					]
+				},
+				{
+					"on": "incoming_spell",
+					"effects": [
+						{
+							"op": "negate",
+							"save": {
+								"stat": "focus",
+								"dc": 15
+							}
+						}
+					]
 				}
 			]
 		},
@@ -6762,29 +6999,17 @@
 				{
 					"effects": [
 						{
-							"op": "status",
-							"action": "remove",
-							"select": {
-								"tag": "negative",
-								"count": 1
+							"op": "damage",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": {
+									"from": "allies.hp_lost_pct"
+								},
+								"round": "down"
 							},
-							"to": "caster"
+							"type": "fire",
+							"to": "enemies_in_area"
 						},
-						{
-							"op": "status",
-							"action": "remove",
-							"select": {
-								"tag": "negative",
-								"count": 1
-							},
-							"to": "allies_in_area"
-						}
-					],
-					"radius": 3,
-					"on": "applied"
-				},
-				{
-					"effects": [
 						{
 							"op": "status",
 							"action": "apply",
@@ -6794,6 +7019,21 @@
 						}
 					],
 					"radius": 99,
+					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "transfer",
+							"select": {
+								"tag": "all_negative"
+							},
+							"from": "all_allies",
+							"onto": "all_enemies",
+							"to": "caster"
+						}
+					],
 					"on": "applied"
 				}
 			]
@@ -6907,6 +7147,20 @@
 								"tag": "all_negative"
 							},
 							"to": "allies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Boundless_Healing",
+							"duration": 2,
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Boundless_Healing",
+							"duration": 2,
+							"to": "allies_in_area"
 						}
 					],
 					"radius": 3,
@@ -6933,7 +7187,10 @@
 					"by": 1
 				}
 			},
-			"aura": "mantra_unshakeable_one",
+			"aura": [
+				"mantra_unshakeable_one",
+				"mantra_unshakeable_one_cold"
+			],
 			"triggers": [
 				{
 					"effects": [
@@ -6945,13 +7202,6 @@
 								"round": "up"
 							},
 							"type": "ice",
-							"to": "enemies_in_area"
-						},
-						{
-							"op": "status",
-							"action": "apply",
-							"status": "Slowed",
-							"duration": 2,
 							"to": "enemies_in_area"
 						}
 					],
@@ -6995,6 +7245,7 @@
 			"stacking": {
 				"mode": "refresh"
 			},
+			"aura": "mantra_unshakeable_one_deity",
 			"triggers": [
 				{
 					"effects": [
@@ -7012,7 +7263,7 @@
 							"op": "status",
 							"action": "apply",
 							"status": "Frozen",
-							"duration": 2,
+							"duration": 1,
 							"to": "enemies_in_area"
 						}
 					],
@@ -7072,31 +7323,31 @@
 									"op": "status",
 									"action": "apply",
 									"status": "Jewel_Boon_Dodge",
-									"duration": 1
+									"duration": 999
 								},
 								{
 									"op": "status",
 									"action": "apply",
 									"status": "Jewel_Boon_Armor",
-									"duration": 1
+									"duration": 999
 								},
 								{
 									"op": "status",
 									"action": "apply",
 									"status": "Jewel_Boon_Initiative",
-									"duration": 1
+									"duration": 999
 								},
 								{
 									"op": "status",
 									"action": "apply",
 									"status": "Jewel_Boon_Crit",
-									"duration": 1
+									"duration": 999
 								},
 								{
 									"op": "status",
 									"action": "apply",
 									"status": "Jewel_Boon_Spellpower",
-									"duration": 1
+									"duration": 999
 								}
 							]
 						},
@@ -7108,31 +7359,31 @@
 									"op": "status",
 									"action": "apply",
 									"status": "Jewel_Boon_Dodge",
-									"duration": 1
+									"duration": 999
 								},
 								{
 									"op": "status",
 									"action": "apply",
 									"status": "Jewel_Boon_Armor",
-									"duration": 1
+									"duration": 999
 								},
 								{
 									"op": "status",
 									"action": "apply",
 									"status": "Jewel_Boon_Initiative",
-									"duration": 1
+									"duration": 999
 								},
 								{
 									"op": "status",
 									"action": "apply",
 									"status": "Jewel_Boon_Crit",
-									"duration": 1
+									"duration": 999
 								},
 								{
 									"op": "status",
 									"action": "apply",
 									"status": "Jewel_Boon_Spellpower",
-									"duration": 1
+									"duration": 999
 								}
 							]
 						}
@@ -7198,8 +7449,50 @@
 					"by": 1
 				}
 			},
-			"aura": "mantra_binding_word",
 			"triggers": [
+				{
+					"effects": [
+						{
+							"op": "pick_one",
+							"to": "enemies_in_area",
+							"of": [
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Binding_Bane_Dodge",
+									"duration": 999
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Binding_Bane_Armor",
+									"duration": 999
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Binding_Bane_Initiative",
+									"duration": 999
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Binding_Bane_Accuracy",
+									"duration": 999
+								},
+								{
+									"op": "status",
+									"action": "apply",
+									"status": "Binding_Bane_Damage",
+									"duration": 999
+								}
+							]
+						}
+					],
+					"radius": 99,
+					"line_of_sight": true,
+					"on": "turn_start"
+				},
 				{
 					"on": "turn_start",
 					"if": [
@@ -7237,6 +7530,7 @@
 			"stacking": {
 				"mode": "refresh"
 			},
+			"aura": "mantra_binding_word_deity",
 			"triggers": [
 				{
 					"effects": [
@@ -7287,7 +7581,10 @@
 					"by": 1
 				}
 			},
-			"aura": "mantra_earth_store_bodhisattva",
+			"aura": [
+				"mantra_earth_store_bodhisattva",
+				"mantra_earth_store_ground"
+			],
 			"triggers": [
 				{
 					"effects": [
@@ -7364,6 +7661,48 @@
 					],
 					"radius": 3,
 					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 20,
+								"round": "up"
+							},
+							"type": "crushing",
+							"to": "enemies_in_area",
+							"if": [
+								{
+									"target_lacks": "Flying"
+								}
+							]
+						}
+					],
+					"radius": 99,
+					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "caster.stat.spellpower",
+								"pct": 20,
+								"round": "up"
+							},
+							"type": "crushing",
+							"to": "enemies_in_area",
+							"if": [
+								{
+									"target_lacks": "Flying"
+								}
+							]
+						}
+					],
+					"radius": 99,
+					"on": "turn_start"
 				}
 			]
 		},
@@ -7386,19 +7725,16 @@
 					"by": 1
 				}
 			},
-			"aura": "mantra_jeweled_mountain",
 			"triggers": [
 				{
 					"effects": [
 						{
-							"op": "status",
-							"action": "apply",
-							"status": "Weakened",
-							"duration": 2,
-							"to": "enemies_in_area"
+							"op": "summon",
+							"as": "crystal_formation",
+							"max_owned": 5,
+							"to": "caster"
 						}
 					],
-					"radius": 3,
 					"on": "turn_start"
 				},
 				{
@@ -7451,6 +7787,36 @@
 							},
 							"type": "crushing",
 							"to": "enemies_in_area"
+						}
+					],
+					"radius": 4,
+					"on": "applied"
+				},
+				{
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Crystal_Barrier",
+							"duration": 999,
+							"value": {
+								"from": "caster.stat.spellpower",
+								"pct": 50,
+								"round": "up"
+							},
+							"to": "caster"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Crystal_Barrier",
+							"duration": 999,
+							"value": {
+								"from": "caster.stat.spellpower",
+								"pct": 50,
+								"round": "up"
+							},
+							"to": "allies_in_area"
 						}
 					],
 					"radius": 4,
@@ -7526,14 +7892,31 @@
 			"stacking": {
 				"mode": "refresh"
 			},
-			"aura": "mantra_four_guardian_kings_deity",
 			"triggers": [
 				{
 					"effects": [
 						{
 							"op": "summon",
-							"as": "stone_guardian",
-							"count": 4,
+							"as": "guardian_king_north",
+							"count": 1,
+							"to": "caster"
+						},
+						{
+							"op": "summon",
+							"as": "guardian_king_south",
+							"count": 1,
+							"to": "caster"
+						},
+						{
+							"op": "summon",
+							"as": "guardian_king_east",
+							"count": 1,
+							"to": "caster"
+						},
+						{
+							"op": "summon",
+							"as": "guardian_king_west",
+							"count": 1,
 							"to": "caster"
 						}
 					],
@@ -7609,6 +7992,442 @@
 			},
 			"flags": [
 				"empowers_next_summon"
+			]
+		},
+		{
+			"name": "Binding_Bane_Dodge",
+			"icon": "📜",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "drain",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"name": "Binding_Bane_Armor",
+			"icon": "📜",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "drain",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"name": "Binding_Bane_Initiative",
+			"icon": "📜",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "drain",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"name": "Binding_Bane_Accuracy",
+			"icon": "📜",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.accuracy",
+					"mode": "drain",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"name": "Binding_Bane_Damage",
+			"icon": "📜",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.damage",
+					"mode": "drain",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"name": "Wheel_Judged",
+			"icon": "☸",
+			"polarity": "negative",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 5
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.accuracy",
+					"mode": "drain",
+					"amount": 5
+				},
+				{
+					"op": "modify",
+					"value": "stat.damage",
+					"mode": "drain",
+					"amount": 5
+				}
+			]
+		},
+		{
+			"name": "Law_Turned",
+			"icon": "☸",
+			"polarity": "negative",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "drain",
+					"amount": 20
+				}
+			],
+			"triggers": [
+				{
+					"on": "hit",
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "event.damage",
+								"pct": 30,
+								"round": "down"
+							},
+							"type": "white",
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Law_Unresisted",
+			"icon": "☸",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"statuses_unresistable"
+			]
+		},
+		{
+			"name": "Pillar_Sheltered",
+			"icon": "🕋",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"immune_to_ground_effects",
+				"immune_to_terrain_hazards"
+			]
+		},
+		{
+			"name": "Steppe_Fire",
+			"icon": "🐎",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"on": "hit",
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Burning",
+							"duration": 2,
+							"to": "source",
+							"if": [
+								{
+									"target_within": 1
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Boundless_Healing",
+			"icon": "⚕",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.healing_taken",
+					"mode": "multiply",
+					"amount": 3
+				}
+			]
+		},
+		{
+			"name": "Still_Water",
+			"icon": "🌊",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"on": "damaged",
+					"effects": [
+						{
+							"op": "damage",
+							"amount": {
+								"from": "event.damage",
+								"pct": 50,
+								"round": "down"
+							},
+							"type": "ice",
+							"to": "source"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Jewel_Sealed",
+			"icon": "💎",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"buffs_undispellable"
+			]
+		},
+		{
+			"name": "Word_Bound",
+			"icon": "📜",
+			"polarity": "negative",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"debuffs_uncleansable",
+				"buffs_suppressed"
+			]
+		},
+		{
+			"name": "Earth_Held",
+			"icon": "⛰",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"hp_cannot_drop_below_1",
+				"immune:Pushed",
+				"immune:Prone",
+				"immune:Knocked_Down"
+			]
+		},
+		{
+			"name": "Crystal_Barrier",
+			"icon": "💎",
+			"polarity": "positive",
+			"categories": [
+				"magical",
+				"shield",
+				"mantra"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"hp_shield"
+			],
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "fortify",
+					"amount": 20
+				},
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "fortify",
+					"amount": 20
+				},
+				{
+					"op": "modify",
+					"value": "stat.accuracy",
+					"mode": "fortify",
+					"amount": 20
+				},
+				{
+					"op": "modify",
+					"value": "stat.damage",
+					"mode": "fortify",
+					"amount": 20
+				},
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "fortify",
+					"amount": 20
+				}
 			]
 		}
 	]

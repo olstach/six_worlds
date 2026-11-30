@@ -98,6 +98,11 @@ var anonymous_damage: bool = false
 ## to poison (CombatManager.status_tick_damage).
 var dot_tick: bool = false
 
+## The damage the effects resolved so far in this list have dealt, every
+## recipient together (leftovers): what {"from": "trigger.damage_dealt"}
+## reads, so a later heal in the same list can give back what was drawn.
+var damage_dealt: float = 0.0
+
 
 ## The tile a position op acts on: target_pos if set, else the target unit's
 ## tile, else NO_POS (the caller must refuse that loudly).

@@ -84,7 +84,39 @@ static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 			out.append(_resolve_one(effect, ctx, body))
 			continue
 		for unit in recipients(str(effect.get("to", "target")), ctx):
-			out.append(_resolve_one(effect, ctx, unit))
+			var one: Dictionary = _resolve_one(effect, ctx, unit)
+			out.append(one)
+			if effect.has("splash") and bool(one.get("applied", false)):
+				out.append_array(_splash(effect, ctx, unit))
+	return out
+
+
+## `splash`: the effect also lands on every living unit on `centre`'s side
+## (judged against the caster) within that many tiles of it, `centre` left
+## out (it had its share). The amount is worked out once, on the centre (ten
+## per cent of a burning foe's max HP per stack is ITS fire), and the gates
+## (if, chance, save) were the centre's: the splash is the centre bursting.
+static func _splash(effect: Dictionary, ctx: EffectContext, centre: Node) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if centre == null or not "grid_position" in centre:
+		return out
+	var amount: float = _scaled_magnitude(effect, ctx, centre)
+	var plain: Dictionary = effect.duplicate()
+	for k in ["splash", "if", "chance", "save", "on_save", "scale", "bonus_vs"]:
+		plain.erase(k)
+	plain["amount"] = amount
+	var hostile: bool = not _same_team(centre, ctx.caster)
+	for unit in CombatManager.all_units:
+		if unit == centre or not is_instance_valid(unit) or not _alive(unit) \
+				or not "grid_position" in unit:
+			continue
+		if (not _same_team(unit, ctx.caster)) != hostile:
+			continue
+		if CombatManager.spell_distance(centre.grid_position, unit.grid_position) > int(effect["splash"]):
+			continue
+		var landed: Dictionary = _resolve_one(plain, ctx, unit)
+		landed["splash_from"] = centre
+		out.append(landed)
 	return out
 
 
@@ -115,8 +147,11 @@ static func magnitude(spec: Variant, ctx: EffectContext, recipient: Node) -> flo
 				# Through CombatManager so measure mode can pin and record it
 				return CombatManager.roll_range(spec["min"], spec["max"])
 			if spec.has("pct_of"):
+				var pct = spec.get("value", 0)
+				var pct_n: float = borrow(pct, ctx, recipient) if typeof(pct) == TYPE_DICTIONARY \
+					else float(pct)
 				var share: float = _read_source(str(spec["pct_of"]), ctx, recipient) \
-					* float(spec.get("value", 0)) / 100.0
+					* pct_n / 100.0
 				match str(spec.get("round", "")):
 					"up":
 						share = ceilf(share)
@@ -161,6 +196,10 @@ static func _borrowed_raw(source: String, ctx: EffectContext, recipient: Node) -
 			return float(ctx.status_entry.get("stacks", 1))
 		"event.damage":
 			return float(ctx.event.get("damage", 0))
+		"trigger.damage_dealt":
+			return ctx.damage_dealt
+		"allies.hp_lost_pct":
+			return allies_hp_lost_pct(ctx.caster)
 	var prefix: String = source.get_slice(".", 0)
 	var path: String = source.substr(prefix.length() + 1)
 	match prefix:
@@ -172,6 +211,22 @@ static func _borrowed_raw(source: String, ctx: EffectContext, recipient: Node) -
 			return _read_value_path(path, ctx.source)
 	push_error("EffectResolver: cannot borrow from '%s'" % source)
 	return 0.0
+
+
+## The share of their max HP the living units on `unit`'s side have lost,
+## averaged (0 to 100). 0 when there is nobody to ask.
+static func allies_hp_lost_pct(unit: Node) -> float:
+	if unit == null or not "team" in unit:
+		return 0.0
+	var total: float = 0.0
+	var n: int = 0
+	for other in CombatManager.all_units:
+		if other == null or not is_instance_valid(other) or not _alive(other) \
+				or not _same_team(other, unit) or int(other.max_hp) <= 0:
+			continue
+		total += 100.0 * float(other.max_hp - other.current_hp) / float(other.max_hp)
+		n += 1
+	return total / float(n) if n > 0 else 0.0
 
 
 ## The units a `to` selector names. Area selectors read ctx.area_units and
@@ -247,6 +302,23 @@ static func unit_tags(unit: Node) -> Array[String]:
 
 # ── One effect on one recipient ──────────────────────────────────────────────
 
+## Would `effect` get past its own `if`, `chance` and `save` on `unit`? For
+## an effect that is not resolved here (an intercept's negate or reflect,
+## which the hook acts on): the same three gates _resolve_one asks.
+static func gate(effect: Dictionary, ctx: EffectContext, unit: Node) -> bool:
+	if unit == null:
+		return not (effect.has("if") or effect.has("save"))
+	for cond in effect.get("if", []):
+		if not _condition_met(cond, ctx, unit):
+			return false
+	if effect.has("chance") and not CombatManager.roll_under(float(effect["chance"])):
+		return false
+	if effect.has("save"):
+		var roll: Dictionary = _save_roll(effect["save"], ctx, unit)
+		if not save_outcome_wanted(str(effect.get("on_save", "fail")), roll):
+			return false
+	return true
+
 static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dictionary:
 	var op: String = str(effect["op"])
 
@@ -279,16 +351,15 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 	# 4. `save`: rolled once per recipient, then reused. In a spell the save is
 	# the spell's own, rolled by SpellPipeline.save on the first `on_save`.
 	if ctx.container_kind == "spell" and effect.has("on_save"):
-		var spell_passed: bool = SpellPipeline.save(ctx, unit)
+		var spell_roll: Dictionary = _unresisted(effect, ctx, SpellPipeline.save_roll(ctx, unit))
 		var spell_wanted: String = str(effect["on_save"])
-		if (spell_wanted == "fail" and spell_passed) or (spell_wanted == "pass" and not spell_passed):
-			return _entry(op, unit, false, "save %s" % ("passed" if spell_passed else "failed"), 0.0)
+		if not save_outcome_wanted(spell_wanted, spell_roll):
+			return _entry(op, unit, false, "save %s" % _save_word(spell_roll), 0.0)
 	elif effect.has("save"):
-		var roll: Dictionary = _save_roll(effect["save"], ctx, unit)
+		var roll: Dictionary = _unresisted(effect, ctx, _save_roll(effect["save"], ctx, unit))
 		var wanted: String = str(effect.get("on_save", "fail"))
-		var passed: bool = bool(roll.get("success", false))
-		if (wanted == "fail" and passed) or (wanted == "pass" and not passed):
-			return _entry(op, unit, false, "save %s" % ("passed" if passed else "failed"), 0.0)
+		if not save_outcome_wanted(wanted, roll):
+			return _entry(op, unit, false, "save %s" % _save_word(roll), 0.0)
 
 	# 5. How much: the magnitude, then scale, then bonus_vs.
 	var m: float = _scaled_magnitude(effect, ctx, unit)
@@ -327,11 +398,46 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 	return _entry(op, unit, false, "op '%s' not built yet" % op, 0.0)
 
 
+## Does a save that came out as `roll` take the `on_save` branch `wanted`?
+##   fail       the save failed (a critical failure is a failure too)
+##   pass       it passed
+##   crit_fail  it failed by EffectVocab.CRIT_FAIL_MARGIN or more, or the die
+##              showed a natural 1
+static func save_outcome_wanted(wanted: String, roll: Dictionary) -> bool:
+	var passed: bool = bool(roll.get("success", false))
+	match wanted:
+		"pass":
+			return passed
+		"crit_fail":
+			return not passed and (int(roll.get("roll", 0)) == 1
+				or int(roll.get("margin", 0)) <= -EffectVocab.CRIT_FAIL_MARGIN)
+	return not passed
+
+
+static func _save_word(roll: Dictionary) -> String:
+	return "passed" if bool(roll.get("success", false)) else "failed"
+
+
+## A caster with `statuses_unresistable` lands its statuses through any save:
+## for a status it applies, the save counts as failed (not critically).
+static func _unresisted(effect: Dictionary, ctx: EffectContext, roll: Dictionary) -> Dictionary:
+	if str(effect.get("op", "")) == "status" and str(effect.get("action", "apply")) == "apply" \
+			and ctx.caster != null and is_instance_valid(ctx.caster) \
+			and StatusRules.has_flag(ctx.caster, "statuses_unresistable"):
+		var forced: Dictionary = roll.duplicate()
+		forced["success"] = false
+		forced["margin"] = mini(int(roll.get("margin", -1)), -1)
+		return forced
+	return roll
+
+
 static func _scaled_magnitude(effect: Dictionary, ctx: EffectContext, unit: Node) -> float:
 	var m: float = magnitude(effect.get("amount", 0), ctx, unit)
 	if effect.has("scale"):
 		var scale: Dictionary = effect["scale"]
-		var grow: float = float(scale.get("amount", 0)) * _scale_count(str(scale.get("per", "")), ctx, unit)
+		# The amount per step is any magnitude, read for this recipient.
+		var step: float = magnitude(scale.get("amount", 0), ctx, unit)
+		var grow: float = step * _scale_count(str(scale.get("per", "")), ctx, unit)
 		if scale.has("cap"):
 			grow = minf(grow, float(scale["cap"]))
 		m += grow
@@ -345,7 +451,12 @@ static func _scaled_magnitude(effect: Dictionary, ctx: EffectContext, unit: Node
 	# `multiply` compounds instead (Slowed ×0.5 twice is ×0.25, where ×1.0
 	# would speed you up), and a `set` is the same number however many times
 	# it lands.
-	if ctx.status_entry.has("stacks"):
+	# A measured amount (what a blow or this very list dealt) already holds
+	# the stacks that made it, so it is not multiplied again.
+	var spec = effect.get("amount", 0)
+	var measured: bool = typeof(spec) == TYPE_DICTIONARY \
+		and str(spec.get("from", "")) in ["event.damage", "trigger.damage_dealt"]
+	if ctx.status_entry.has("stacks") and not measured:
 		var n: float = float(ctx.status_entry["stacks"])
 		match str(effect.get("mode", "")):
 			"multiply":
@@ -384,6 +495,8 @@ const NO_ZERO_DAMAGE_KINDS: Array[String] = ["status", "aura", "zone"]
 ## Deathfog's passed save costs a quarter of the victim's health, no more.
 static func _do_damage(effect: Dictionary, ctx: EffectContext, unit: Node, m: float) -> Dictionary:
 	var type = effect["type"]
+	# What really comes off is measured, for trigger.damage_dealt.
+	var hp_before: int = int(unit.current_hp) if "current_hp" in unit else 0
 	if bool(effect.get("plain", false)):
 		# At least 1 when anything is owed, as the old passed-save share was
 		# (maxi(1, max_hp * pct / 100)).
@@ -395,9 +508,12 @@ static func _do_damage(effect: Dictionary, ctx: EffectContext, unit: Node, m: fl
 				CombatManager.apply_damage(unit, int(shares[part]), str(part))
 		else:
 			CombatManager.apply_damage(unit, int(m), str(type))
+		if "current_hp" in unit:
+			ctx.damage_dealt += float(maxi(0, hp_before - int(unit.current_hp)))
 		return _entry("damage", unit, true, "", float(int(m)))
 	if ctx.container_kind == "spell":
 		var dealt: int = SpellPipeline.damage(ctx, unit, m, type)
+		ctx.damage_dealt += float(maxi(0, dealt))
 		# `drain`: the caster regains that % of what landed (Life Drain).
 		if effect.has("drain") and dealt > 0 and ctx.caster != null and _alive(ctx.caster):
 			var back: int = _resource_restore(ctx.caster, "hp",
@@ -417,6 +533,9 @@ static func _do_damage(effect: Dictionary, ctx: EffectContext, unit: Node, m: fl
 			CombatManager.apply_damage(unit, int(parts[part]), str(part), dealer)
 	else:
 		CombatManager.apply_damage(unit, int(m), str(type), dealer)
+	# What really came off (after resistance, armour and shields).
+	if "current_hp" in unit:
+		ctx.damage_dealt += float(maxi(0, hp_before - int(unit.current_hp)))
 	return _entry("damage", unit, true, "", m)
 
 
@@ -478,6 +597,25 @@ static func _do_modify(effect: Dictionary, ctx: EffectContext, unit: Node, m: fl
 	# Pressure is instant and has no hold: it goes straight to PsychologySystem.
 	if ns == "pressure":
 		return _do_pressure(unit, name, mode, m)
+
+	# `raise_to`: at least `m`, as a fortify of each member by what it lacks
+	# when this lands (a group is its members, each lifted on its own).
+	if mode == "raise_to":
+		if ctx.hold_source.is_empty() or not "character_data" in unit:
+			return _entry("modify", unit, false, "raise_to needs a hold_source and a sheet", 0.0)
+		var lifted: float = 0.0
+		var members: Array[String] = ValuePaths.expand(value) if ns in ["skills", "attributes"] \
+			else [value] as Array[String]
+		for member in members:
+			var what: String = member.get_slice(".", 1)
+			var now: float = float(CharacterSystem.get_effective_skill_level(unit.character_data, what)) \
+				if member.begins_with("skill.") \
+				else float(CharacterSystem.get_effective_attribute(unit.character_data, what))
+			var lack: float = floorf(m) - now
+			if lack > 0.0:
+				ValuePaths.add_hold(unit, member, "fortify", lack, ctx.hold_source)
+				lifted += lack
+		return _entry("modify", unit, true, "", lifted)
 
 	# A group target is its members, one after another, with the same effect.
 	# The entry reports the members' total.
@@ -583,12 +721,14 @@ static func _do_status(effect: Dictionary, ctx: EffectContext, unit: Node) -> Di
 		# names itself so the status refreshes instead of stacking again
 		# (CombatManager._apply_status_effect, `maintainer`). Each of an
 		# effect's own `stacks` counts as its own keeper.
+		# `value`: put on the entry (a shield's pool), worked out for this unit.
+		var value: int = int(magnitude(effect["value"], ctx, unit)) if effect.has("value") else 0
 		var keeper: String = ""
 		if ctx.container_kind in MAINTAINING_KINDS:
 			keeper = "%s:%s" % [ctx.container_kind, ctx.container_id]
 		for i in maxi(1, int(effect.get("stacks", 1))):
 			var mine: String = keeper if keeper == "" or i == 0 else "%s#%d" % [keeper, i]
-			if CombatManager._apply_status_effect(unit, str(effect["status"]), duration, 0, ctx.caster, mine):
+			if CombatManager._apply_status_effect(unit, str(effect["status"]), duration, value, ctx.caster, mine):
 				landed = true
 		var applied_entry: Dictionary = _entry("status", unit, true, "", float(duration)) if landed \
 			else _entry("status", unit, false, "resisted", 0.0)
@@ -793,6 +933,9 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 				if creature.has_meta("mover"):
 					creature.set_meta("mover_spell", ctx.spell)
 					creature.set_meta("mover_spell_id", ctx.container_id)
+				# `acts_now`: it takes a turn at once (the Roaring One's Rudras).
+				if bool(effect.get("acts_now", false)):
+					CombatManager.grant_bonus_turn(creature)
 	var out: Dictionary = _placed_entry("summon", what, made > 0,
 		"" if made > 0 else "no space for summon", float(made))
 	# What _spawn_summoned_unit answered for each, for the cast's report.
@@ -995,6 +1138,19 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 				else float(unit.current_hp) > line
 		"stacks_at_least":
 			return int(ctx.status_entry.get("stacks", 1)) >= int(cond[key])
+		"caster_has_status":
+			return ctx.caster != null and is_instance_valid(ctx.caster) \
+				and ctx.caster.has_method("has_status") and ctx.caster.has_status(arg)
+		"target_within":
+			if ctx.caster == null or not "grid_position" in unit or not "grid_position" in ctx.caster:
+				return false
+			return CombatManager.spell_distance(ctx.caster.grid_position, unit.grid_position) \
+				<= int(cond[key])
+		"target_attacked_recently":
+			# CombatManager stamps the round of a unit's last attack on it.
+			var last: int = int(unit.get_meta("last_attack_round", -99)) if unit.has_meta("last_attack_round") else -99
+			var recent: bool = CombatManager.combat_round - last <= 1
+			return recent == bool(cond[key])
 		"target_summoned_by_caster":
 			var owned: bool = ctx.caster != null and "summoner_id" in unit \
 				and int(unit.summoner_id) == ctx.caster.get_instance_id()

@@ -83,7 +83,8 @@ DAMAGE_NAMES = _damage_names()
 SOURCE_WORDS = {"struck": "the attacker", "attacked_in_melee": "the attacker",
                 "incoming_attack": "the attacker", "incoming_spell": "the caster",
                 "hit": "the unit it hit", "enemy_enters_reach": "the enemy that came close",
-                "ally_threatened": "the threatening enemy", "damaged": "whoever hurt it"}
+                "ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
+                "enemy_damaged": "the enemy hurt"}
 TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of its turn",
                  "turn_end": "at the end of its turn", "struck": "when struck",
                  "applied": "when it comes on",
@@ -91,11 +92,15 @@ TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of it
                  "incoming_attack": "when attacked",
                  "incoming_spell": "when targeted by a spell",
                  "enemy_enters_reach": "when an enemy comes within reach",
-                 "ally_threatened": "when an ally is threatened", "damaged": "when it takes damage"}
+                 "ally_threatened": "when an ally is threatened", "damaged": "when it takes damage",
+                 "enemy_damaged": "when an enemy takes damage"}
 PERIODIC_WORDS = {"turn_start": "at the start of each turn",
                   "turn_end": "at the end of each turn"}
 STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged weapon range",
-              "mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower"}
+              "mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower",
+              "roll_bonus": "to every save", "healing_taken": "healing received",
+              "damage_redirect_pct": "% of the damage it takes goes to its protector",
+              "teleport_block": "% chance a teleport fails"}
 
 
 def _applies_words(e: dict) -> str:
@@ -164,6 +169,10 @@ def _amount(a) -> str:
             return _num(float(a.get("default", 0)) + float(a.get("add", 0)))
         if a.get("from") == "event.damage":
             return f"{int(a.get('pct', 100))}% of the damage"
+        if a.get("from") == "trigger.damage_dealt":
+            return f"{int(a.get('pct', 100))}% of the damage it dealt"
+        if a.get("from") == "allies.hp_lost_pct":
+            return "the allies' average share of HP lost"
         who, _, path = str(a.get("from", "")).partition(".")
         text = f"{int(a.get('pct', 100))}% of the {who}'s {path.split('.')[-1].replace('_', ' ').capitalize()}"
         if "add" in a:
@@ -261,8 +270,13 @@ def _modify(e: dict) -> str:
             return f"{word} halved" if num and amt == 0.5 else f"{word} x{shown}"
         if mode == "set":
             return f"{word} set to {shown}"
+    if ns in ("skills", "attributes") and mode == "raise_to":
+        group = name.replace(".", " ").replace("_", " ")
+        return f"{group.capitalize()} {ns} at least {shown}"
     if ns in ("attribute", "skill"):
         label = name.replace("_", " ").capitalize()
+        if mode == "raise_to":
+            return f"{label} at least {shown}"
         if mode in ("fortify", "drain"):
             return f"{signed} {label}{note}"
         if mode == "damage":
@@ -304,6 +318,7 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
     who = SOURCE_WORDS.get(on, "the other unit") if other == "source" else ""
     a = e.get("amount")
     text = ""
+    scaled_already = False
     if op == "damage":
         kind = _kind(e.get("type", "physical"))
         if isinstance(a, dict) and a.get("from") == "event.damage":
@@ -312,9 +327,17 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
             text = ("reflects " + share) if taken else share
             if "min" in a:
                 text += f" (at least {int(a['min'])})"
+        elif isinstance(a, dict) and a.get("pct_of") == "target.max_hp" and isinstance(a.get("value"), dict):
+            text = f"a share of max HP ({_amount(a['value'])}) as {kind} damage"
         elif isinstance(a, dict) and a.get("pct_of") == "target.max_hp":
             text = (f"it dies ({kind} damage)" if float(a.get("value", 0)) >= 100
                     else f"{int(a.get('value', 0))}% of max HP as {kind} damage")
+        elif _is_zero(a) and str((e.get("scale") or {}).get("per", "")).startswith("status_stack:"):
+            # All of it grows with the stacks (TooltipText does the same).
+            sc = e["scale"]
+            text = (f"{_scale_amount(sc.get('amount', 0))} as {kind} damage for each "
+                    f"{str(sc['per']).removeprefix('status_stack:').replace('_', ' ')} stack on the target")
+            scaled_already = True
         else:
             text = f"{_amount(a)} {kind} damage"
         if who:
@@ -324,6 +347,10 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
     elif op == "heal":
         if a == "full":
             text = "heals to full HP"
+        elif isinstance(a, dict) and a.get("from") == "trigger.damage_dealt":
+            text = f"heals {int(a.get('pct', 100))}% of the damage it dealt"
+        elif isinstance(a, dict) and a.get("from") == "event.damage":
+            text = f"heals {int(a.get('pct', 100))}% of that damage"
         elif isinstance(a, dict) and "pct_of" in a:
             text = f"heals {int(a.get('value', 0))}% of max HP"
         else:
@@ -352,6 +379,10 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
     elif op == "summon":
         n, what = int(e.get("count", 1)), str(e.get("as", "")).replace("_", " ")
         text = f"a {what} emerges" if n == 1 else f"{n} {what} emerge"
+        if "max_owned" in e:
+            text += f" (up to {int(e['max_owned'])} at once)"
+        if e.get("acts_now"):
+            text += ", acting at once"
     elif op == "kill":
         text = f"kills it outright (immune: {', '.join(e.get('immune', ['boss']))})"
     elif op == "zone":
@@ -362,15 +393,16 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
         return ""
     if when:
         text += " " + when
-    scale = e.get("scale") or {}
+    scale = {} if scaled_already else (e.get("scale") or {})
+    step = _scale_amount(scale.get("amount", 0)) if scale else ""
     if scale.get("per") == "turn_active":
-        text += f", {_num(scale.get('amount', 0))} more for each turn it has lasted"
+        text += f", {step} more for each turn it has lasted"
     elif str(scale.get("per", "")).startswith("status_stack:"):
         stack = str(scale["per"]).removeprefix("status_stack:").replace("_", " ")
-        text += f", {_num(scale.get('amount', 0))} more for each {stack} stack on the target"
+        text += f", {step} more for each {stack} stack on the target"
     elif scale.get("per") in ("debuff_on_target", "buff_on_target"):
         each = "debuff" if scale["per"] == "debuff_on_target" else "buff"
-        text += f", {_num(scale.get('amount', 0))} more for each {each} on the target"
+        text += f", {step} more for each {each} on the target"
     elif scale.get("per"):
         text += f", more with {str(scale['per']).replace('_', ' ')}"
     if "chance" in e and op != "status" and float(e["chance"]) < 100:
@@ -393,7 +425,61 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
                          f"{str(cond['target_had_recently']).replace('_', ' ')}")
             if "target_in_terrain" in cond:
                 text += f" if it stands in {cond['target_in_terrain']}"
+            if "target_within" in cond:
+                text += f" within {int(cond['target_within'])} tiles"
+            if "caster_has_status" in cond:
+                text += f" while it has {str(cond['caster_has_status']).replace('_', ' ')}"
+            if "target_attacked_recently" in cond:
+                text += (" if it attacked this turn or the last" if cond["target_attacked_recently"]
+                         else " if it has not attacked this turn or the last")
+    if "splash" in e:
+        reach = int(e["splash"])
+        text += f", and its own side within {reach} tile{'' if reach == 1 else 's'}"
+    text += _save_words(e)
     return text
+
+
+def _crit_fail_margin() -> int:
+    """EffectVocab.CRIT_FAIL_MARGIN, read from the gd file (10 if it cannot be)."""
+    path = _ROOT / "scripts/effects/effect_vocab.gd"
+    if not path.is_file():
+        return 10
+    m = re.search(r"const CRIT_FAIL_MARGIN: int = (\d+)", path.read_text(encoding="utf-8"))
+    return int(m.group(1)) if m else 10
+
+
+CRIT_FAIL_MARGIN = _crit_fail_margin()
+
+
+def _save_words(e: dict) -> str:
+    """' unless it passes a Focus save (DC 10, +2 a stack)' (TooltipText._save_words)."""
+    sv = e.get("save")
+    if not isinstance(sv, dict):
+        return ""
+    what = f"{str(sv.get('stat', '')).capitalize()} save"
+    dc = f"DC {int(sv['dc'])}" if "dc" in sv else str(sv.get("tier", "normal"))
+    if "dc_per_stack" in sv:
+        dc += f", +{int(sv['dc_per_stack'])} a stack"
+    on = e.get("on_save", "fail")
+    if on == "pass":
+        return f" if it passes a {what} ({dc})"
+    if on == "crit_fail":
+        return f" if it fails a {what} ({dc}) by {CRIT_FAIL_MARGIN} or more"
+    return f" unless it passes a {what} ({dc})"
+
+
+def _is_zero(a) -> bool:
+    return isinstance(a, (int, float)) and not isinstance(a, bool) and abs(float(a)) < 1e-9
+
+
+def _scale_amount(a) -> str:
+    """How much one step of a `scale` adds: "2", or "10% of max HP"."""
+    if isinstance(a, dict) and "pct_of" in a:
+        what = str(a["pct_of"]).removeprefix("target.").replace("max_hp", "max HP").replace("_", " ")
+        return f"{_num(a.get('value', 0))}% of {what}"
+    if isinstance(a, (int, float)):
+        return _num(a)
+    return _amount(a)
 
 
 def _hp_line_words(cond: dict) -> str:

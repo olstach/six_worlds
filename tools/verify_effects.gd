@@ -2622,7 +2622,18 @@ const FLAG_FOR_WORD: Dictionary = {
 ## Mantra_<Name>_Deity, mantra_<name>...), checked by verify_items instead.
 func _added_after_baseline(name: String) -> bool:
 	return name in ADDED_AFTER_BASELINE or name.begins_with("Mantra_") or name.begins_with("mantra_") \
-		or name.begins_with("Jewel_Boon_")
+		or name.begins_with("Jewel_Boon_") or name in LEFTOVER_STATUSES
+
+
+## The mantra descriptions' helper statuses (stage 4 leftovers,
+## tools/migrate_mantras_4.py EXTRA_STATUSES).
+const LEFTOVER_STATUSES: Array[String] = ["Binding_Bane_Dodge", "Binding_Bane_Armor",
+	"Binding_Bane_Initiative", "Binding_Bane_Accuracy", "Binding_Bane_Damage", "Wheel_Judged",
+	"Law_Turned", "Law_Unresisted", "Pillar_Sheltered", "Steppe_Fire", "Boundless_Healing",
+	"Still_Water", "Jewel_Sealed", "Word_Bound", "Earth_Held", "Crystal_Barrier",
+	# ... and the auras of the creatures the chants call.
+	"crystal_resonance", "guardian_spirit_ward", "guardian_king_north", "guardian_king_south",
+	"guardian_king_east", "guardian_king_west"]
 
 
 const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_Shelled",

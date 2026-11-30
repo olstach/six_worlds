@@ -55,7 +55,11 @@ class_name AuraSystem
 ## Who an aura reaches. `self_included` adds the emitter on top of any of these.
 ## `own_summons` (stage 4): only the summons the emitter called (a Jeweled
 ## Pagoda's chant feeds its own creatures).
-const AFFECTS: Array[String] = ["allies", "enemies", "all", "self", "own_summons"]
+## `nearest_ally` (leftovers): the one ally closest to the emitter, within
+## the radius; an ally who is not a summon is preferred, so a ward a spirit
+## guardian gives goes to a fighter, not to the guardian beside it. A tie goes
+## to the unit first in the fight's list.
+const AFFECTS: Array[String] = ["allies", "enemies", "all", "self", "own_summons", "nearest_ally"]
 
 const DATA_PATH := "res://resources/data/auras.json"
 
@@ -300,7 +304,31 @@ static func reaches(aura: Dictionary, source: Node, target: Node, distance: int)
 			return false
 		"own_summons":
 			return "summoner_id" in target and int(target.summoner_id) == source.get_instance_id()
+		"nearest_ally":
+			return same_team and nearest_ally(source, int(aura.get("radius", 2))) == target
 	return false
+
+
+## The ally `source` is nearest to within `radius` (not itself), preferring
+## one that is not a summon; null when there is none.
+static func nearest_ally(source: Node, radius: int) -> Node:
+	var best: Node = null
+	var best_key: int = 1 << 30
+	for unit in CombatManager.all_units:
+		if unit == source or unit == null or not is_instance_valid(unit) \
+				or (("is_dead" in unit) and unit.is_dead) or not "grid_position" in unit:
+			continue
+		if not ("team" in unit and "team" in source and unit.team == source.team):
+			continue
+		var dist: int = CombatManager._aura_distance(source, unit)
+		if dist > radius:
+			continue
+		var summoned: bool = "summoner_id" in unit and int(unit.summoner_id) != 0
+		var key: int = dist + (1000 if summoned else 0)
+		if key < best_key:
+			best_key = key
+			best = unit
+	return best
 
 
 ## The sign this aura's numbers take for `target` — negated for the far team

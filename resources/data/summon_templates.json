@@ -1803,6 +1803,9 @@
       "tags": [
         "guardian_spirit",
         "construct"
+      ],
+      "auras": [
+        "guardian_spirit_ward"
       ]
     },
     "rudra": {
@@ -2224,6 +2227,144 @@
         "hits": "around",
         "radius": 2
       }
+    },
+    "crystal_formation": {
+      "display_name": "Crystal Formation",
+      "base_hp": 30,
+      "base_mana": 0,
+      "base_stamina": 0,
+      "actions": 0,
+      "base_damage": 0,
+      "damage_type": "crushing",
+      "base_initiative": 1,
+      "base_movement": 0,
+      "base_dodge": 0,
+      "base_armor": 10,
+      "base_crit": 0,
+      "base_accuracy": 0,
+      "resistances": {
+        "crushing": -25
+      },
+      "tags": [
+        "earth",
+        "construct",
+        "crystal"
+      ],
+      "auras": [
+        "crystal_resonance"
+      ]
+    },
+    "guardian_king_north": {
+      "display_name": "Guardian King of the North",
+      "base_hp": 80,
+      "base_mana": 0,
+      "base_stamina": 50,
+      "actions": 2,
+      "base_damage": 15,
+      "damage_type": "crushing",
+      "base_initiative": 8,
+      "base_movement": 2,
+      "base_dodge": 5,
+      "base_armor": 18,
+      "base_crit": 5,
+      "base_accuracy": 80,
+      "resistances": {
+        "crushing": 25,
+        "physical": 15,
+        "ice": 25
+      },
+      "tags": [
+        "earth",
+        "construct",
+        "guardian"
+      ],
+      "auras": [
+        "guardian_king_north"
+      ]
+    },
+    "guardian_king_south": {
+      "display_name": "Guardian King of the South",
+      "base_hp": 80,
+      "base_mana": 0,
+      "base_stamina": 50,
+      "actions": 2,
+      "base_damage": 15,
+      "damage_type": "crushing",
+      "base_initiative": 8,
+      "base_movement": 2,
+      "base_dodge": 5,
+      "base_armor": 18,
+      "base_crit": 5,
+      "base_accuracy": 80,
+      "resistances": {
+        "crushing": 25,
+        "physical": 15,
+        "fire": 25
+      },
+      "tags": [
+        "earth",
+        "construct",
+        "guardian"
+      ],
+      "auras": [
+        "guardian_king_south"
+      ]
+    },
+    "guardian_king_east": {
+      "display_name": "Guardian King of the East",
+      "base_hp": 80,
+      "base_mana": 0,
+      "base_stamina": 50,
+      "actions": 2,
+      "base_damage": 15,
+      "damage_type": "crushing",
+      "base_initiative": 8,
+      "base_movement": 2,
+      "base_dodge": 5,
+      "base_armor": 18,
+      "base_crit": 5,
+      "base_accuracy": 80,
+      "resistances": {
+        "crushing": 25,
+        "physical": 15,
+        "lightning": 25
+      },
+      "tags": [
+        "earth",
+        "construct",
+        "guardian"
+      ],
+      "auras": [
+        "guardian_king_east"
+      ]
+    },
+    "guardian_king_west": {
+      "display_name": "Guardian King of the West",
+      "base_hp": 80,
+      "base_mana": 0,
+      "base_stamina": 50,
+      "actions": 2,
+      "base_damage": 15,
+      "damage_type": "crushing",
+      "base_initiative": 8,
+      "base_movement": 2,
+      "base_dodge": 5,
+      "base_armor": 18,
+      "base_crit": 5,
+      "base_accuracy": 80,
+      "resistances": {
+        "crushing": 25,
+        "physical": 15,
+        "space": 25
+      },
+      "tags": [
+        "earth",
+        "construct",
+        "guardian"
+      ],
+      "auras": [
+        "guardian_king_west"
+      ]
     }
   }
 }

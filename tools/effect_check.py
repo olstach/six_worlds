@@ -93,6 +93,7 @@ STATS = _gd_list(_vocab_src, "STATS")
 RESIST_GROUPS = _gd_list(_vocab_src, "RESIST_GROUPS")
 SELECTORS = _gd_list(_vocab_src, "SELECTORS")
 SHARED_FIELDS = _gd_list(_vocab_src, "SHARED_FIELDS")
+ON_SAVE = _gd_list(_vocab_src, "ON_SAVE")
 SCALE_PER = _gd_list(_vocab_src, "SCALE_PER")
 SCALE_STATUS_STACK_PREFIX = _gd_string(_vocab_src, "SCALE_STATUS_STACK_PREFIX")
 CONDITION_KEYS = _gd_list(_vocab_src, "CONDITION_KEYS")
@@ -629,8 +630,8 @@ def _validate_shared(effect, where, errs, spell_ctx=NOT_SPELL):
                     errs.append(f"{where}: save tier '{s.get('tier', '')}' unknown "
                                 f"(known: {_j(SAVE_TIERS)})")
     if "on_save" in effect:
-        if effect["on_save"] not in ["fail", "pass"]:
-            errs.append(f"{where}: 'on_save' must be \"fail\" or \"pass\"")
+        if effect["on_save"] not in ON_SAVE:
+            errs.append(f"{where}: 'on_save' must be one of {_j(ON_SAVE)}")
         if "save" not in effect and spell_ctx != SPELL_SAVE:
             errs.append(f"{where}: 'on_save' without a 'save'")
 
@@ -645,6 +646,11 @@ def _validate_shared(effect, where, errs, spell_ctx=NOT_SPELL):
 
     if "scale" in effect:
         _validate_scale(effect["scale"], where, errs)
+
+    if "splash" in effect:
+        sp = effect["splash"]
+        if not _is_number(sp) or isinstance(sp, bool) or int(sp) < 1 or float(sp) != float(int(sp)):
+            errs.append(f"{where}: 'splash' is a whole number of tiles, 1 or more")
 
     if "bonus_vs" in effect:
         bv = effect["bonus_vs"]
@@ -674,8 +680,11 @@ def _validate_scale(scale, where, errs):
     if not per_ok:
         errs.append(f"{where}: scale.per '{per}' is not approved ({_j(SCALE_PER)}, "
                     f"or {SCALE_STATUS_STACK_PREFIX}<status>)")
-    if not _is_number(scale.get("amount")):
-        errs.append(f"{where}: scale.amount must be a number")
+    # A number, or any magnitude (10% of the recipient's max HP per stack).
+    if isinstance(scale.get("amount"), dict):
+        _validate_magnitude(scale, "amount", False, where + " scale", errs)
+    elif not _is_number(scale.get("amount")):
+        errs.append(f"{where}: scale.amount must be a number or a magnitude")
     if "cap" in scale and not _is_number(scale["cap"]):
         errs.append(f"{where}: scale.cap must be a number")
 
@@ -747,6 +756,7 @@ def _validate_op(op, effect, where, errs):
         _validate_modify(effect, where, errs)
     elif op == "status":
         _validate_status(effect, where, errs)
+        _validate_magnitude(effect, "value", False, where, errs)
     elif op == "move":
         _require(effect, ["mode"], where, errs)
         if "mode" in effect and not (isinstance(effect["mode"], str)
@@ -990,8 +1000,11 @@ def _validate_magnitude(effect, field, allow_full, where, errs):
         msg = _pct_of_error(str(m["pct_of"]))
         if msg:
             errs.append(f"{where}: {msg}")
-        if not _is_number(m["value"]):
-            errs.append(f"{where}: {field} pct_of value must be a number")
+        # The share may itself be borrowed (the Curse Devourer's average loss).
+        if isinstance(m["value"], dict) and "from" in m["value"]:
+            _validate_borrow(m["value"], field + " pct_of value", where, errs)
+        elif not _is_number(m["value"]):
+            errs.append(f"{where}: {field} pct_of value must be a number or a borrowed value")
     elif "from" in m:
         _validate_borrow(m, field, where, errs)
     else:
@@ -1176,10 +1189,18 @@ def _condition_error(cond):
             if _is_number(cond[key]) and cond[key] >= 1:
                 return ""
             return "stacks_at_least needs a number, 1 or more"
-        if key == "target_summoned_by_caster":
+        if key in ("target_summoned_by_caster", "target_attacked_recently"):
             if isinstance(cond[key], bool):
                 return ""
-            return "target_summoned_by_caster needs true or false"
+            return f"{key} needs true or false"
+        if key == "caster_has_status":
+            if not _status_error(arg):
+                return ""
+            return f"caster_has_status '{arg}' is not a status"
+        if key == "target_within":
+            if _is_number(cond[key]) and not isinstance(cond[key], bool) and cond[key] >= 0:
+                return ""
+            return "target_within needs a number of tiles, 0 or more"
         if key == "target_had_recently":
             if not _status_error(arg):
                 return ""

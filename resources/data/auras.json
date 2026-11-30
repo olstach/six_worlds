@@ -475,12 +475,25 @@
       "affects": "enemies",
       "while_inside": [
         {
-          "op": "status",
-          "action": "apply",
-          "status": "Slowed",
-          "duration": 2
+          "op": "modify",
+          "value": "stat.movement",
+          "mode": "drain",
+          "amount": 1
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "drain",
+          "amount": 5
+        },
+        {
+          "op": "modify",
+          "value": "stat.teleport_block",
+          "mode": "fortify",
+          "amount": 10
         }
-      ]
+      ],
+      "scales_with_stacks": true
     },
     "mantra_lotus_refuge": {
       "name": "Lotus Refuge",
@@ -494,24 +507,22 @@
             "value": 3,
             "round": "up"
           }
+        },
+        {
+          "op": "modify",
+          "value": "resist.Feared",
+          "mode": "fortify",
+          "amount": 10
+        },
+        {
+          "op": "modify",
+          "value": "resist.Demoralized",
+          "mode": "fortify",
+          "amount": 10
         }
       ],
       "self_included": true,
       "scales_with_stacks": true
-    },
-    "mantra_golden_wheel": {
-      "name": "Golden Wheel",
-      "radius": 99,
-      "affects": "enemies",
-      "while_inside": [
-        {
-          "op": "status",
-          "action": "apply",
-          "status": "Weakened",
-          "duration": 2
-        }
-      ],
-      "line_of_sight": true
     },
     "mantra_lord_of_death": {
       "name": "Lord of Death",
@@ -555,26 +566,13 @@
       "while_inside": [
         {
           "op": "modify",
-          "value": "stat.accuracy",
+          "value": "stat.roll_bonus",
           "mode": "fortify",
-          "amount": 5
+          "amount": 1
         }
       ],
       "self_included": true,
       "scales_with_stacks": true
-    },
-    "mantra_green_saviouress_deity": {
-      "name": "All-Accomplishing Wisdom",
-      "radius": 3,
-      "affects": "allies",
-      "while_inside": [
-        {
-          "op": "modify",
-          "value": "stat.accuracy",
-          "mode": "fortify",
-          "amount": 10
-        }
-      ]
     },
     "mantra_roaring_one": {
       "name": "Roaring One",
@@ -680,6 +678,21 @@
           "value": "stat.accuracy",
           "mode": "fortify",
           "amount": 20
+        },
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "target.damage",
+            "value": 20
+          }
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Steppe_Fire",
+          "duration": 2
         }
       ],
       "self_included": true
@@ -789,23 +802,15 @@
           "value": "stat.accuracy",
           "mode": "fortify",
           "amount": 25
-        }
-      ],
-      "self_included": true
-    },
-    "mantra_binding_word": {
-      "name": "Binding Word",
-      "radius": 99,
-      "affects": "enemies",
-      "while_inside": [
+        },
         {
           "op": "status",
           "action": "apply",
-          "status": "Weakened",
+          "status": "Jewel_Sealed",
           "duration": 2
         }
       ],
-      "line_of_sight": true
+      "self_included": true
     },
     "mantra_earth_store_bodhisattva": {
       "name": "Earth Store",
@@ -816,7 +821,13 @@
           "op": "modify",
           "value": "stat.armor",
           "mode": "fortify",
-          "amount": 5
+          "amount": 3
+        },
+        {
+          "op": "modify",
+          "value": "resist.physical",
+          "mode": "fortify",
+          "amount": 3
         }
       ],
       "self_included": true,
@@ -831,25 +842,16 @@
           "op": "modify",
           "value": "stat.armor",
           "mode": "fortify",
-          "amount": 25
+          "amount": 40
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Earth_Held",
+          "duration": 2
         }
       ],
       "self_included": true
-    },
-    "mantra_jeweled_mountain": {
-      "name": "Jeweled Mountain",
-      "radius": 3,
-      "affects": "allies",
-      "while_inside": [
-        {
-          "op": "modify",
-          "value": "stat.armor",
-          "mode": "fortify",
-          "amount": 5
-        }
-      ],
-      "self_included": true,
-      "scales_with_stacks": true
     },
     "mantra_jeweled_mountain_deity": {
       "name": "The Mountain That Does Not Bend",
@@ -861,26 +863,6 @@
           "value": "stat.armor",
           "mode": "fortify",
           "amount": 30
-        }
-      ],
-      "self_included": true
-    },
-    "mantra_four_guardian_kings_deity": {
-      "name": "The Four Walls of Heaven",
-      "radius": 3,
-      "affects": "allies",
-      "while_inside": [
-        {
-          "op": "modify",
-          "value": "stat.armor",
-          "mode": "fortify",
-          "amount": 25
-        },
-        {
-          "op": "modify",
-          "value": "stat.accuracy",
-          "mode": "fortify",
-          "amount": 25
         }
       ],
       "self_included": true
@@ -910,6 +892,392 @@
         }
       ],
       "scales_with_stacks": true
+    },
+    "guardian_spirit_ward": {
+      "name": "Spirit Ward",
+      "radius": 99,
+      "affects": "nearest_ally",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": 3
+        }
+      ]
+    },
+    "crystal_resonance": {
+      "name": "Crystal Resonance",
+      "radius": 1,
+      "affects": "allies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 5
+        },
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": 5
+        },
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 5
+        },
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": 5
+        },
+        {
+          "op": "modify",
+          "value": "stat.initiative",
+          "mode": "fortify",
+          "amount": 5
+        }
+      ]
+    },
+    "guardian_king_north": {
+      "name": "Guardian King of the North",
+      "radius": 3,
+      "affects": "allies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": 10
+        },
+        {
+          "op": "modify",
+          "value": "resist.ice",
+          "mode": "fortify",
+          "amount": 10
+        }
+      ],
+      "self_included": true
+    },
+    "guardian_king_south": {
+      "name": "Guardian King of the South",
+      "radius": 3,
+      "affects": "allies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": 10
+        },
+        {
+          "op": "modify",
+          "value": "resist.fire",
+          "mode": "fortify",
+          "amount": 10
+        }
+      ],
+      "self_included": true
+    },
+    "guardian_king_east": {
+      "name": "Guardian King of the East",
+      "radius": 3,
+      "affects": "allies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": 10
+        },
+        {
+          "op": "modify",
+          "value": "resist.lightning",
+          "mode": "fortify",
+          "amount": 10
+        }
+      ],
+      "self_included": true
+    },
+    "guardian_king_west": {
+      "name": "Guardian King of the West",
+      "radius": 3,
+      "affects": "allies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": 10
+        },
+        {
+          "op": "modify",
+          "value": "resist.space",
+          "mode": "fortify",
+          "amount": 10
+        }
+      ],
+      "self_included": true
+    },
+    "mantra_lotus_refuge_deity": {
+      "name": "Field of Refuge",
+      "radius": 3,
+      "affects": "allies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "resist.Feared",
+          "mode": "fortify",
+          "amount": 100
+        },
+        {
+          "op": "modify",
+          "value": "resist.Demoralized",
+          "mode": "fortify",
+          "amount": 100
+        },
+        {
+          "op": "modify",
+          "value": "stat.damage_redirect_pct",
+          "mode": "fortify",
+          "amount": 30
+        },
+        {
+          "op": "modify",
+          "value": "stat.healing_taken",
+          "mode": "multiply",
+          "amount": 1.25
+        }
+      ]
+    },
+    "mantra_golden_wheel_deity": {
+      "name": "Turning the Law",
+      "radius": 99,
+      "affects": "enemies",
+      "while_inside": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Law_Turned",
+          "duration": 2
+        }
+      ],
+      "line_of_sight": true
+    },
+    "mantra_immovable_light_deity": {
+      "name": "Pillar of the World",
+      "radius": 3,
+      "affects": "allies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "resist.all",
+          "mode": "fortify",
+          "amount": 30
+        }
+      ]
+    },
+    "mantra_immovable_light_shelter": {
+      "name": "Pillar's Shelter",
+      "radius": 4,
+      "affects": "allies",
+      "while_inside": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Pillar_Sheltered",
+          "duration": 2
+        }
+      ],
+      "self_included": true
+    },
+    "mantra_great_black_one": {
+      "name": "Great Black One",
+      "radius": 3,
+      "affects": "enemies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "drain",
+          "amount": 5
+        },
+        {
+          "op": "modify",
+          "value": "resist.all",
+          "mode": "drain",
+          "amount": 5
+        }
+      ],
+      "scales_with_stacks": true
+    },
+    "mantra_great_black_one_deity": {
+      "name": "Abyssal Gaze",
+      "radius": 99,
+      "affects": "enemies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "drain",
+          "amount": 20
+        },
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "drain",
+          "amount": 20
+        },
+        {
+          "op": "modify",
+          "value": "stat.initiative",
+          "mode": "drain",
+          "amount": 5
+        }
+      ],
+      "line_of_sight": true
+    },
+    "mantra_blood_drinkers_deity": {
+      "name": "Wrathful Dance",
+      "radius": 99,
+      "affects": "enemies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "drain",
+          "amount": 20
+        }
+      ],
+      "line_of_sight": true
+    },
+    "mantra_lord_of_death_deity": {
+      "name": "Nowhere to Run",
+      "radius": 99,
+      "affects": "own_summons",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "target.damage",
+            "value": 30
+          }
+        }
+      ]
+    },
+    "mantra_white_saviouress_deity": {
+      "name": "Tranquil Flow",
+      "radius": 99,
+      "affects": "allies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "resist.mental",
+          "mode": "fortify",
+          "amount": 100
+        },
+        {
+          "op": "modify",
+          "value": "resist.debuffs",
+          "mode": "fortify",
+          "amount": 50
+        }
+      ],
+      "self_included": true
+    },
+    "mantra_unshakeable_one_cold": {
+      "name": "Unshakeable Cold",
+      "radius": 3,
+      "affects": "enemies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.movement",
+          "mode": "drain",
+          "amount": 1
+        }
+      ],
+      "scales_with_stacks": true
+    },
+    "mantra_unshakeable_one_deity": {
+      "name": "Mirror of Still Water",
+      "radius": 3,
+      "affects": "allies",
+      "while_inside": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Still_Water",
+          "duration": 2
+        }
+      ],
+      "self_included": true
+    },
+    "mantra_binding_word_deity": {
+      "name": "Nothing Escapes the Word",
+      "radius": 99,
+      "affects": "enemies",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "drain",
+          "amount": 25
+        },
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "drain",
+          "amount": 25
+        },
+        {
+          "op": "modify",
+          "value": "stat.initiative",
+          "mode": "drain",
+          "amount": 10
+        },
+        {
+          "op": "modify",
+          "value": "stat.crit_chance",
+          "mode": "drain",
+          "amount": 10
+        },
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "drain",
+          "amount": 25
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Word_Bound",
+          "duration": 2
+        }
+      ],
+      "line_of_sight": true
+    },
+    "mantra_earth_store_ground": {
+      "name": "Blessed Ground",
+      "radius": 3,
+      "affects": "allies",
+      "while_inside": [
+        {
+          "op": "heal",
+          "amount": {
+            "pct_of": "target.max_hp",
+            "value": 2,
+            "round": "up"
+          }
+        }
+      ],
+      "self_included": true
     }
   },
   "_comment_immune_system": "Immune System guards against three afflictions — things that happen to you rather than things that hit you — with `resist.poison`, `resist.bleed` and `resist.disease`. Its 15 reads as a 15% chance not to catch them (Resistance.resists_affliction) and, for poison, 15% off poison damage too (Resistance.total)."

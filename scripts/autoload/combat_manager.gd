@@ -2070,6 +2070,10 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 	if not can_unit_attack(attacker):
 		return {"success": false, "reason": "Cannot attack in current state"}
 
+	# The round of its last attack, for `target_attacked_recently` (the
+	# Golden Wheel judges those who strike).
+	attacker.set_meta("last_attack_round", combat_round)
+
 	# Disarmed units cannot make weapon attacks (they can still cast spells)
 	if StatusRules.has_flag(attacker, "cannot_make_weapon_attacks"):
 		combat_log.emit("%s is disarmed and cannot make weapon attacks!" % attacker.unit_name)
@@ -3043,6 +3047,24 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 		if not is_equal_approx(aura_mult, 1.0):
 			damage = maxi(1, int(damage * aura_mult))
 
+	# ── 4b. Redirection ─────────────────────────────────────────────────────
+	#
+	# `stat.damage_redirect_pct` (leftovers): that share of the damage goes to
+	# whoever gives the unit the number instead (Field of Refuge sends 30% of
+	# the allies' hurt to its chanter). The redirected part is dealt to the
+	# protector as it was (its own resistances apply), by no one, so two
+	# protectors cannot pass it back and forth for ever.
+	if damage > 0 and not _redirecting:
+		var guard: Dictionary = _damage_redirect(unit)
+		if not guard.is_empty():
+			var moved: int = int(floor(float(damage) * minf(float(guard.pct), 100.0) / 100.0))
+			if moved > 0:
+				damage -= moved
+				_redirecting = true
+				combat_log.emit("%s takes %d of the blow meant for %s." % [guard.unit.unit_name, moved, unit.unit_name])
+				apply_damage(guard.unit, moved, damage_type, null)
+				_redirecting = false
+
 	# ── 5. Shields, and the things that keep a unit alive ───────────────────
 	#
 	# Mantric_Armor: hp_shield absorbs damage before HP. Shield pool lives in the
@@ -3130,6 +3152,7 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 		_fire_status_event(unit, "damaged", {"source": source, "damage": damage,
 			"damage_type": damage_type})
 		_cure_statuses(unit, "damage", damage_type)
+		_fire_enemy_damaged(unit, damage, damage_type)
 
 	if unit.current_hp <= 0 and not unit.is_bleeding_out:
 		_start_bleed_out(unit)
@@ -3152,6 +3175,64 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 		var max_hp = unit.max_hp
 		if max_hp > 0 and float(damage) / float(max_hp) >= 0.15:
 			_interrupt_mantras(unit, "%s's concentration breaks from the heavy blow!" % unit.unit_name)
+
+
+## True while apply_damage deals a redirected share, so that share is not
+## redirected again.
+var _redirecting: bool = false
+
+
+## Who takes a share of `unit`'s damage, and how much: the giver of the
+## largest `stat.damage_redirect_pct` reaching it. An aura's is its emitter
+## (the label AuraSystem gives it); a status's hold is its applier, when that
+## unit is still standing. {} when nobody does.
+func _damage_redirect(unit: Node) -> Dictionary:
+	var best: Dictionary = {}
+	for c in AuraSystem.contributions(unit):
+		if str(c.get("value", "")) != "stat.damage_redirect_pct" or float(c.get("amount", 0)) <= 0.0:
+			continue
+		var label: String = str(c.get("label", ""))
+		if not label.begins_with("aura:"):
+			continue
+		var giver: Object = instance_from_id(int(label.get_slice(":", 1)))
+		if giver == null or giver == unit or not is_instance_valid(giver) or giver.is_dead:
+			continue
+		if best.is_empty() or float(c.amount) > float(best.pct):
+			best = {"unit": giver, "pct": float(c.amount)}
+	for hold in ValuePaths.holds_on(unit, "stat.damage_redirect_pct"):
+		var giver = null
+		for entry in unit.status_effects:
+			if str(entry.get("id", "")) == str(hold.get("source_id", "")):
+				giver = entry.get("source", null)
+		if typeof(giver) != TYPE_OBJECT or not is_instance_valid(giver) or giver == unit or giver.is_dead:
+			continue
+		if best.is_empty() or float(hold.get("amount", 0)) > float(best.pct):
+			best = {"unit": giver, "pct": float(hold.get("amount", 0))}
+	return best
+
+
+## Tell every unit hostile to `hurt` that it took damage: their statuses'
+## `enemy_damaged` triggers (Blood Drinkers' Deity Yoga drinks it). `source`
+## in the trigger is the unit hurt; a `reach` limits how far away it may be.
+func _fire_enemy_damaged(hurt: Node, damage: int, damage_type: String) -> void:
+	if not "team" in hurt:
+		return
+	for other in all_units.duplicate():
+		if other == null or other == hurt or not is_instance_valid(other) or other.is_dead \
+				or not "team" in other or other.team == hurt.team or not "status_effects" in other:
+			continue
+		for entry in other.status_effects.duplicate():
+			if _status_entry_index(other, entry) == -1:
+				continue
+			var triggers: Array = _status_effects.get(str(entry.get("status", "")), {}).get("triggers", [])
+			for i in triggers.size():
+				var t = triggers[i]
+				if typeof(t) != TYPE_DICTIONARY or str(t.get("on", "")) != "enemy_damaged":
+					continue
+				if t.has("reach") and _grid_distance(other.grid_position, hurt.grid_position) > int(t["reach"]):
+					continue
+				_run_status_trigger(other, entry, i, {"source": hurt, "damage": damage,
+					"damage_type": damage_type})
 
 
 ## Start bleed-out state for a unit
@@ -5475,8 +5556,13 @@ const IMMUNE_PREFIX: String = EffectVocab.IMMUNE_FLAG_PREFIX
 ## a status, a spell). True if this time it is shrugged off.
 func _resists_status(unit: Node, status: String) -> bool:
 	var chance: float = ValuePaths.apply_to(unit, "resist." + status, 0.0)
-	if str(_status_effects.get(status, {}).get("polarity", "")) == "negative":
+	var sdef: Dictionary = _status_effects.get(status, {})
+	if str(sdef.get("polarity", "")) == "negative":
 		chance += ValuePaths.apply_to(unit, "resist.debuffs", 0.0)
+	# `resist.mental` and any other category group (EffectVocab.STATUS_RESIST_GROUPS).
+	for group in EffectVocab.STATUS_RESIST_GROUPS:
+		if group != "debuffs" and group in sdef.get("categories", []):
+			chance += ValuePaths.apply_to(unit, "resist." + group, 0.0)
 	return chance > 0.0 and roll_under(chance)
 
 func _apply_status_effect(unit: Node, status: String, duration: int, value: int = 0, source: Node = null,
@@ -5487,7 +5573,10 @@ func _apply_status_effect(unit: Node, status: String, duration: int, value: int 
 	var def = _status_effects.get(status, {})
 
 	# --- Talisman perk immunity/resistance checks ---
-	if _resists_status(unit, status):
+	# (An applier with `statuses_unresistable` is not shrugged off.)
+	var unresistable: bool = source != null and typeof(source) == TYPE_OBJECT \
+		and is_instance_valid(source) and StatusRules.has_flag(source, "statuses_unresistable")
+	if not unresistable and _resists_status(unit, status):
 		if unit.has_method("show_resisted_text"):
 			unit.show_resisted_text()
 		return false
@@ -5636,10 +5725,19 @@ func _command_the_dead(unit: Node) -> void:
 	for s in _get_owned_summons(unit):
 		s.lord_of_death_empowered = true
 		combat_log.emit("%s acts under the Lord of Death's command!" % s.unit_name)
-		if get_tree() != null:
-			var arena = get_tree().get_first_node_in_group("combat_arena")
-			if arena != null and arena.has_method("_run_bonus_turn"):
-				arena._run_bonus_turn(s)
+		grant_bonus_turn(s)
+
+
+## `unit` takes a free turn now, outside the turn order (the arena plays it:
+## it closes on its nearest foe and attacks). Nothing happens without an arena
+## (a headless test). Used by commands_the_dead and a summon's `acts_now`.
+func grant_bonus_turn(unit: Node) -> void:
+	if unit == null or not is_instance_valid(unit) or get_tree() == null:
+		return
+	unit.set_meta("bonus_turns_granted", int(unit.get_meta("bonus_turns_granted", 0)) + 1)
+	var arena = get_tree().get_first_node_in_group("combat_arena")
+	if arena != null and arena.has_method("_run_bonus_turn"):
+		arena._run_bonus_turn(unit)
 
 
 ## A status with no `stacking` block stacks (owner ruling 2026-11-27).
@@ -5809,7 +5907,7 @@ func _refresh_status_holds(unit: Node, entry: Dictionary) -> void:
 	var held: Array = []
 	for effect in def.get("while_active", []):
 		if typeof(effect) == TYPE_DICTIONARY and effect.get("op", "") == "modify" \
-				and effect.get("mode", "") in ["fortify", "drain", "set", "multiply"]:
+				and effect.get("mode", "") in ["fortify", "drain", "set", "multiply", "raise_to"]:
 			held.append(effect)
 	_resolve_status_effects(unit, entry, held, true)
 
@@ -5922,8 +6020,12 @@ func _run_status_trigger(unit: Node, entry: Dictionary, index: int, info: Dictio
 	for effect in trigger.get("effects", []):
 		var op: String = str(effect.get("op", ""))
 		if op in EffectVocab.INTERCEPT_OPS:
-			out[op] = true
-			out.acted = true
+			# Its own `if`, `chance` and `save` (leftovers): a save is the
+			# other unit's (Red Lotus Lady: who targets her keeps their head
+			# or loses the action).
+			if EffectResolver.gate(effect, ctx, against):
+				out[op] = true
+				out.acted = true
 		else:
 			rest.append(effect)
 	if defer and not rest.is_empty():
@@ -6300,9 +6402,25 @@ func _remove_selected_statuses(unit: Node, selector: Dictionary,
 	var picked: Array = StatusOps.select(unit, selector, _status_effects)
 	var removed := 0
 	for entry in picked:
+		if _status_protected(unit, entry):
+			continue
 		if _remove_status_by_name(unit, entry.get("status", ""), reason):
 			removed += 1
 	return removed
+
+
+## Is `entry` on `unit` beyond a dispel, cleanse, steal or transfer? A
+## positive status while the unit carries `buffs_undispellable` (the
+## Wishfulfilling Jewel's sealed blessings), a negative one while it carries
+## `debuffs_uncleansable` (the Binding Word's). Running out, an interrupted
+## chant and the status's own end are not removals and are not stopped.
+func _status_protected(unit: Node, entry: Dictionary) -> bool:
+	var polarity: String = str(_status_effects.get(str(entry.get("status", "")), {}).get("polarity", ""))
+	if polarity == "positive":
+		return StatusRules.has_flag(unit, "buffs_undispellable")
+	if polarity == "negative":
+		return StatusRules.has_flag(unit, "debuffs_uncleansable")
+	return false
 
 
 ## Which unit a status op means by "caster", "target", "all_allies", "all_enemies".
@@ -6365,6 +6483,8 @@ func _apply_status_op(caster: Node, target: Node, op_spec: Dictionary,
 			var taken := 0
 			for victim in _units_for_role(op_spec.get("from", "target"), caster, target):
 				for entry in StatusOps.select(victim, selector, _status_effects):
+					if _status_protected(victim, entry):
+						continue
 					var name: String = entry.get("status", "")
 					var left: int = int(entry.get("duration", 1))
 					var value: int = int(entry.get("value", 0))
@@ -6391,6 +6511,8 @@ func _apply_status_op(caster: Node, target: Node, op_spec: Dictionary,
 			var carried: Array = []
 			for source in sources:
 				for entry in StatusOps.select(source, selector, _status_effects):
+					if _status_protected(source, entry):
+						continue
 					var name: String = entry.get("status", "")
 					var left: int = int(entry.get("duration", 1))
 					var stacks: int = int(entry.get("stacks", 1))
@@ -6445,7 +6567,8 @@ func _cleanse_status_effects(unit: Node, count: int) -> int:
 		var status_name = unit.status_effects[i].get("status", "")
 		var def = _status_effects.get(status_name, {})
 		# Only cleanse debuffs in the `magical` category (what a dispel takes)
-		if def.get("polarity", "") == "negative" and "magical" in def.get("categories", []):
+		if def.get("polarity", "") == "negative" and "magical" in def.get("categories", []) \
+				and not _status_protected(unit, unit.status_effects[i]):
 			to_remove.append(i)
 			removed += 1
 
@@ -11820,6 +11943,14 @@ func reposition(unit: Node, spec: Dictionary, source: Node = null,
 		result.reason = "cannot be moved"
 		combat_log.emit("%s cannot be moved." % unit.unit_name)
 		return result
+	# `stat.teleport_block` (leftovers): that % chance a placed move fails
+	# (the Diamond Nail pins foes to the ground they stand on).
+	if not Repositioning.is_travelled(mode):
+		var block: float = ValuePaths.apply_to(unit, "stat.teleport_block", 0.0)
+		if block > 0.0 and roll_under(minf(block, 100.0)):
+			result.reason = "the move fails"
+			combat_log.emit("%s is held fast; the move fails." % unit.unit_name)
+			return result
 	if not Repositioning.is_travelled(mode) and StatusRules.has_flag(unit, "prevents_teleportation"):
 		result.immune = true
 		result.reason = "anchored to this plane"
@@ -12026,6 +12157,23 @@ func end_chant(unit: Node, perk_id: String) -> void:
 	if status != "":
 		_remove_status_by_name(unit, status)
 		_remove_status_by_name(unit, status + "_Deity")
+	if unit.active_mantras.is_empty():
+		_release_mantra_gifts(unit)
+
+
+## The `mantra` statuses `chanter` put on OTHER units (the Wishfulfilling
+## Jewel's blessings, the Binding Word's banes, which last "until the mantra
+## ends") end when its last chant does. With two chants running, the gifts of
+## the one that stopped wait for the other.
+func _release_mantra_gifts(chanter: Node) -> void:
+	for other in all_units:
+		if other == chanter or other == null or not is_instance_valid(other) \
+				or not "status_effects" in other:
+			continue
+		for entry in other.status_effects.duplicate():
+			var def: Dictionary = _status_effects.get(str(entry.get("status", "")), {})
+			if "mantra" in def.get("categories", []) and entry.get("source", null) == chanter:
+				_end_status(other, entry, "removed")
 
 
 ## A perk that hurries the chant (Dharma Warrior, One Mind One Fist): every
@@ -12049,6 +12197,7 @@ func _interrupt_mantras(unit: Node, reason: String) -> void:
 	if not ("active_mantras" in unit) or unit.active_mantras.is_empty():
 		return
 	unit.active_mantras = {}
-	# The chant's statuses (stage 4) end with it.
+	# The chant's statuses (stage 4) end with it, and what it gave others.
 	_end_statuses_of_category(unit, "mantra")
+	_release_mantra_gifts(unit)
 	combat_log.emit(reason)

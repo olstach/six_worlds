@@ -1118,6 +1118,11 @@ func heal(amount: int) -> void:
 	var healing_pct: float = character_data.get("derived", {}).get("healing_pct", 0.0)
 	if healing_pct != 0.0:
 		amount = int(amount * (1.0 + healing_pct / 100.0))
+	# `stat.healing_taken` (leftovers): a multiplier on every heal received
+	# (the Medicine Buddha's Deity Yoga triples it).
+	var taken: float = ValuePaths.apply_to(self, "stat.healing_taken", 1.0)
+	if not is_equal_approx(taken, 1.0):
+		amount = int(amount * maxf(0.0, taken))
 	current_hp = mini(max_hp, current_hp + amount)
 	# Keep character_data in sync so HP persists after combat
 	var derived_heal = character_data.get("derived", {})

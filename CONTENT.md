@@ -6366,7 +6366,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fire Lotus** `fire_lotus` — Fire + Sorcery · L3 · 40 mana · target: enemies in the area · area: Nova ring (radius 2) · 25 fire damage (plus spellpower) · Burning (the spell's duration)
   - desc: Nova - ring damage, safe center
   - theme: fire
-- **Spontaneous Combustion** `spontaneous_combustion` — Fire + Sorcery · L3 · 40 mana · target: one enemy · area: Circle (radius 1) · 0 fire damage, 20 more for each Burning stack on the target (plus spellpower) if the target has Burning · removes Burning if the target has Burning
+- **Spontaneous Combustion** `spontaneous_combustion` — Fire + Sorcery · L3 · 40 mana · target: one enemy · area: Circle (radius 1) · 20 as fire damage for each Burning stack on the target (plus spellpower) if the target has Burning · removes Burning if the target has Burning
   - desc: Burning enemy explodes, removes burning stacks
   - theme: fire
 - **Blinding Light** `blinding_light` — Fire + White · L3 · 40 mana · target: enemies in the area · area: Circle (radius 3) · Blinded (the spell's duration)
@@ -7375,15 +7375,19 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Half of what is aimed at it passes straight through.
 - **Intangible** `Intangible` — positive · permanent · cannot be targeted
   - desc: Nothing can be aimed at it.
-- **Jewel_Boon_Dodge** `Jewel_Boon_Dodge` — positive · turns 1 · +5 dodge
+- **Law_Unresisted** `Law_Unresisted` — positive · turns 1 · the statuses it applies cannot be resisted
   - desc: (empty)
-- **Jewel_Boon_Armor** `Jewel_Boon_Armor` — positive · turns 1 · +5 armor
+- **Pillar_Sheltered** `Pillar_Sheltered` — positive · turns 2 · immune to ground effects · immune to terrain hazards
   - desc: (empty)
-- **Jewel_Boon_Initiative** `Jewel_Boon_Initiative` — positive · turns 1 · +5 initiative
+- **Steppe_Fire** `Steppe_Fire` — positive · turns 2 · when it hits: Burning (2 turns) on the unit it hit within 1 tiles
   - desc: (empty)
-- **Jewel_Boon_Crit** `Jewel_Boon_Crit` — positive · turns 1 · +5 crit chance
+- **Boundless_Healing** `Boundless_Healing` — positive · turns 2 · healing received x3
   - desc: (empty)
-- **Jewel_Boon_Spellpower** `Jewel_Boon_Spellpower` — positive · turns 1 · +5 spellpower
+- **Still_Water** `Still_Water` — positive · turns 2 · when it takes damage: 50% of the damage dealt as ice damage to whoever hurt it
+  - desc: (empty)
+- **Jewel_Sealed** `Jewel_Sealed` — positive · turns 2 · its buffs cannot be dispelled or removed
+  - desc: (empty)
+- **Earth_Held** `Earth_Held` — positive · turns 2 · hP cannot drop below 1 · immune to Pushed · immune to Prone · immune to Knocked Down
   - desc: (empty)
 
 ## Stealth `stealth`
@@ -7418,6 +7422,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Glass_Globe** `Glass_Globe` — positive · spellpower · +5 armor · when it takes damage (around it, within 2 tiles): 20 slashing damage, Bleeding (3 turns), then it ends
   - desc: Encased in a globe of conjured glass. Shatters on any damage received, dealing slashing AoE + guaranteed bleed to all within 2 tiles.
+- **Crystal_Barrier** `Crystal_Barrier` — positive · permanent · +20 dodge · +20 armor · +20 accuracy · +20 damage · +20 initiative · damage is taken from a shield first
+  - desc: (empty)
 
 ## Transformation `transformation`
 
@@ -7466,6 +7472,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Force_Miss** `Force_Miss` — negative · turns 1 · its next attack misses
   - desc: The next attack made by this unit automatically misses.
+- **Wheel_Judged** `Wheel_Judged` — negative · turns 2 · −5 accuracy · −5 damage
+  - desc: (empty)
+- **Law_Turned** `Law_Turned` — negative · turns 2 · −20 dodge · when it hits: 30% of the damage dealt as white damage
+  - desc: (empty)
+- **Word_Bound** `Word_Bound` — negative · turns 2 · its debuffs cannot be cleansed or removed · its buffs do nothing
+  - desc: (empty)
 
 ## Stance `stance`
 
@@ -7498,51 +7510,61 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Mantra_Turquoise_Mirror** `Mantra_Turquoise_Mirror` — positive · permanent · +5 dodge · magic damage resistance +5% · at the start of its turn (at 5 stacks, once a fight): Mantra Turquoise Mirror Deity (999 turns)
   - desc: (empty)
-- **Mantra_Turquoise_Mirror_Deity** `Mantra_Turquoise_Mirror_Deity` — positive · permanent · when it comes on: Reflect (3 turns) · aura: Hall of Reflections
+- **Mantra_Turquoise_Mirror_Deity** `Mantra_Turquoise_Mirror_Deity` — positive · permanent · when attacked (60% chance): it is turned back on whoever sent it · when targeted by a spell (60% chance): it is turned back on whoever sent it · aura: Hall of Reflections
   - desc: (empty)
 - **Mantra_Diamond_Nail** `Mantra_Diamond_Nail` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Diamond Nail Deity (999 turns) · aura: Diamond Nail
   - desc: (empty)
 - **Mantra_Lotus_Refuge** `Mantra_Lotus_Refuge` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Lotus Refuge Deity (999 turns) · aura: Lotus Refuge
   - desc: (empty)
-- **Mantra_Golden_Wheel** `Mantra_Golden_Wheel` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Golden Wheel Deity (999 turns) · aura: Golden Wheel
+- **Mantra_Golden_Wheel** `Mantra_Golden_Wheel` — positive · permanent · at the start of its turn (around it, within 99 tiles): Wheel Judged (2 turns) if it attacked this turn or the last · at the start of its turn (at 5 stacks, once a fight): Mantra Golden Wheel Deity (999 turns)
   - desc: (empty)
-- **Mantra_Immovable_Light** `Mantra_Immovable_Light` — positive · permanent · +5 armor · at the start of its turn (at 5 stacks, once a fight): Mantra Immovable Light Deity (999 turns)
+- **Mantra_Immovable_Light** `Mantra_Immovable_Light` — positive · permanent · +5 armor · all damage resistance +5% · at the start of its turn (at 5 stacks, once a fight): Mantra Immovable Light Deity (999 turns) · immune to Pushed
   - desc: (empty)
-- **Mantra_Diamond_Nail_Deity** `Mantra_Diamond_Nail_Deity` — positive · permanent · when it comes on (around it, within 4 tiles): 50% of the caster's Spellpower space damage, Rooted (2 turns)
+- **Jewel_Boon_Dodge** `Jewel_Boon_Dodge` — positive · permanent · +5 dodge
   - desc: (empty)
-- **Mantra_Lotus_Refuge_Deity** `Mantra_Lotus_Refuge_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): heals 20% of max HP, heals 20% of max HP, Fortified (2 turns), Fortified (2 turns)
+- **Jewel_Boon_Armor** `Jewel_Boon_Armor` — positive · permanent · +5 armor
   - desc: (empty)
-- **Mantra_Golden_Wheel_Deity** `Mantra_Golden_Wheel_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): Inspired (3 turns), Inspired (3 turns), Weakened (3 turns)
+- **Jewel_Boon_Initiative** `Jewel_Boon_Initiative` — positive · permanent · +5 initiative
   - desc: (empty)
-- **Mantra_Immovable_Light_Deity** `Mantra_Immovable_Light_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): Invincible (3 turns), Fortified (3 turns)
+- **Jewel_Boon_Crit** `Jewel_Boon_Crit` — positive · permanent · +5 crit chance
   - desc: (empty)
-- **Mantra_Great_Black_One** `Mantra_Great_Black_One` — positive · permanent · at the start of its turn (around it, within 3 tiles): Weakened (2 turns), drains 3% of max stamina, drains 3% of max mana · at the start of its turn (at 5 stacks, once a fight): Mantra Great Black One Deity (999 turns)
+- **Jewel_Boon_Spellpower** `Jewel_Boon_Spellpower` — positive · permanent · +5 spellpower
   - desc: (empty)
-- **Mantra_Great_Black_One_Deity** `Mantra_Great_Black_One_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): Weakened (3 turns), Slowed (3 turns), drains 8% of max stamina, drains 8% of max mana
+- **Mantra_Diamond_Nail_Deity** `Mantra_Diamond_Nail_Deity` — positive · permanent · when it comes on (around it, within 4 tiles): Rooted (2 turns) · when it comes on (around it, within 4 tiles): 50% of the caster's Spellpower space damage · at the start of its turn (around it, within 4 tiles): 50% of the caster's Spellpower space damage
   - desc: (empty)
-- **Mantra_Blood_Drinkers** `Mantra_Blood_Drinkers` — positive · permanent · at the start of its turn (around it, within 99 tiles): 5% of the caster's Spellpower black damage · at the start of its turn (around it, within 2 tiles): heals 2% of the caster's Spellpower HP, heals 2% of the caster's Spellpower HP · at the start of its turn (at 5 stacks, once a fight): Mantra Blood Drinkers Deity (999 turns)
+- **Mantra_Lotus_Refuge_Deity** `Mantra_Lotus_Refuge_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): heals 20% of max HP, heals 20% of max HP, Fortified (2 turns), Fortified (2 turns) · aura: Field of Refuge
   - desc: (empty)
-- **Mantra_Blood_Drinkers_Deity** `Mantra_Blood_Drinkers_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): 25% of the caster's Spellpower black damage · when it comes on (around it, within 99 tiles): heals 12% of the caster's Spellpower HP, heals 12% of the caster's Spellpower HP
+- **Mantra_Golden_Wheel_Deity** `Mantra_Golden_Wheel_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): Inspired (3 turns), Inspired (3 turns), Weakened (3 turns) · when it comes on (around it, within 99 tiles): Law Unresisted (1 turn), Law Unresisted (1 turn) · aura: Turning the Law
+  - desc: (empty)
+- **Mantra_Immovable_Light_Deity** `Mantra_Immovable_Light_Deity` — positive · permanent · hP cannot drop below 1 · aura: Pillar of the World · aura: Pillar's Shelter
+  - desc: (empty)
+- **Mantra_Great_Black_One** `Mantra_Great_Black_One` — positive · permanent · at the start of its turn (around it, within 3 tiles): drains 3% of max stamina, drains 3% of max mana · at the start of its turn (at 5 stacks, once a fight): Mantra Great Black One Deity (999 turns) · aura: Great Black One
+  - desc: (empty)
+- **Mantra_Great_Black_One_Deity** `Mantra_Great_Black_One_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): drains 8% of max stamina, drains 8% of max mana · at the start of its turn (around it, within 99 tiles): drains 8% of max stamina, drains 8% of max mana · aura: Abyssal Gaze
+  - desc: (empty)
+- **Mantra_Blood_Drinkers** `Mantra_Blood_Drinkers` — positive · permanent · at the start of its turn (around it, within 99 tiles): 5% of the caster's Spellpower black damage, heals 50% of the damage it dealt, heals 50% of the damage it dealt within 2 tiles · at the start of its turn (at 5 stacks, once a fight): Mantra Blood Drinkers Deity (999 turns)
+  - desc: (empty)
+- **Mantra_Blood_Drinkers_Deity** `Mantra_Blood_Drinkers_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): 25% of the caster's Spellpower black damage · when it comes on (around it, within 99 tiles): heals 12% of the caster's Spellpower HP, heals 12% of the caster's Spellpower HP · when an enemy takes damage (around it, within 99 tiles): heals 50% of that damage, heals 50% of that damage · aura: Wrathful Dance
   - desc: (empty)
 - **Mantra_Lord_of_Death** `Mantra_Lord_of_Death` — positive · permanent · at the start of its turn (around it, within 4 tiles): 3% of the caster's Spellpower black damage · at the start of its turn (at 5 stacks, once a fight): Mantra Lord of Death Deity (999 turns) · aura: Lord of Death
   - desc: (empty)
-- **Mantra_Lord_of_Death_Deity** `Mantra_Lord_of_Death_Deity` — positive · permanent · when it comes on (around it, within 4 tiles): 20% of the caster's Spellpower black damage, Feared (3 turns) · its summons act at once; slain foes nearby may rise for it
+- **Mantra_Lord_of_Death_Deity** `Mantra_Lord_of_Death_Deity` — positive · permanent · when it comes on (around it, within 4 tiles): 20% of the caster's Spellpower black damage, Feared (3 turns) · its summons act at once; slain foes nearby may rise for it · aura: Nowhere to Run
   - desc: (empty)
 - **Mantra_White_Saviouress** `Mantra_White_Saviouress` — positive · permanent · at the start of its turn (around it, within 3 tiles): heals 1% of max HP, heals 1% of max HP, restores 1% of max mana, restores 1% of max mana, restores 1% of max stamina, restores 1% of max stamina · at the start of its turn (at 5 stacks, once a fight): Mantra White Saviouress Deity (999 turns)
   - desc: (empty)
-- **Mantra_White_Saviouress_Deity** `Mantra_White_Saviouress_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): Resolute (3 turns), Resolute (3 turns)
+- **Mantra_White_Saviouress_Deity** `Mantra_White_Saviouress_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): Resolute (3 turns), Resolute (3 turns) · aura: Tranquil Flow
   - desc: (empty)
 - **Mantra_Lotus_Pinnacle** `Mantra_Lotus_Pinnacle` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Lotus Pinnacle Deity (999 turns) · aura: Lotus Pinnacle
   - desc: (empty)
-- **Mantra_Lotus_Pinnacle_Deity** `Mantra_Lotus_Pinnacle_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): Pacified (2 turns), Weakened (2 turns)
+- **Mantra_Lotus_Pinnacle_Deity** `Mantra_Lotus_Pinnacle_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): Pacified (2 turns) unless it passes a Focus save (DC 15), Weakened (2 turns) if it passes a Focus save (DC 15) · at the start of its turn (around it, within 99 tiles): Pacified (2 turns) unless it passes a Focus save (DC 15), Weakened (2 turns) if it passes a Focus save (DC 15)
   - desc: (empty)
 - **Mantra_Green_Saviouress** `Mantra_Green_Saviouress` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Green Saviouress Deity (999 turns) · aura: Green Saviouress
   - desc: (empty)
-- **Mantra_Green_Saviouress_Deity** `Mantra_Green_Saviouress_Deity` — positive · permanent · +20 accuracy · aura: All-Accomplishing Wisdom
+- **Mantra_Green_Saviouress_Deity** `Mantra_Green_Saviouress_Deity` — positive · permanent · +10 to every save · a natural 1 is not an automatic failure on its saves
   - desc: (empty)
 - **Mantra_Roaring_One** `Mantra_Roaring_One` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Roaring One Deity (999 turns) · aura: Roaring One
   - desc: (empty)
-- **Mantra_Roaring_One_Deity** `Mantra_Roaring_One_Deity` — positive · permanent · when it comes on: 2 rudra emerge · aura: Lord of Hosts
+- **Mantra_Roaring_One_Deity** `Mantra_Roaring_One_Deity` — positive · permanent · when it comes on: 2 rudra emerge (up to 6 at once), acting at once · at the start of its turn: 2 rudra emerge (up to 6 at once), acting at once · aura: Lord of Hosts
   - desc: (empty)
 - **Mantra_Interdependent_Arising** `Mantra_Interdependent_Arising` — positive · permanent · at the start of its turn (around it, within 3 tiles): restores 2% of max mana, restores 2% of max mana · at the start of its turn (at 5 stacks, once a fight): Mantra Interdependent Arising Deity (999 turns)
   - desc: (empty)
@@ -7550,15 +7572,15 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Mantra_Multiplying** `Mantra_Multiplying` — positive · permanent · +5% spellpower · at the start of its turn (at 5 stacks, once a fight): Mantra Multiplying Deity (999 turns)
   - desc: (empty)
-- **Mantra_Multiplying_Deity** `Mantra_Multiplying_Deity` — positive · permanent · +50% spellpower
+- **Mantra_Multiplying_Deity** `Mantra_Multiplying_Deity` — positive · permanent · +50% spellpower · magic skills at least 5
   - desc: (empty)
-- **Mantra_Lotus_Blaze** `Mantra_Lotus_Blaze` — positive · permanent · at the start of its turn (around it, within 99 tiles): Burning (2 turns) · at the start of its turn (at 5 stacks, once a fight): Mantra Lotus Blaze Deity (999 turns)
+- **Mantra_Lotus_Blaze** `Mantra_Lotus_Blaze` — positive · permanent · at the start of its turn (around it, within 99 tiles): Burning (2 turns) unless it passes a Constitution save (DC 10, +2 a stack) · at the start of its turn (at 5 stacks, once a fight): Mantra Lotus Blaze Deity (999 turns)
   - desc: (empty)
-- **Mantra_Lotus_Blaze_Deity** `Mantra_Lotus_Blaze_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): 10% of max HP as fire damage
+- **Mantra_Lotus_Blaze_Deity** `Mantra_Lotus_Blaze_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): 10% of max HP as fire damage for each Burning stack on the target, and its own side within 1 tile · at the start of its turn (around it, within 99 tiles): 10% of max HP as fire damage for each Burning stack on the target, and its own side within 1 tile
   - desc: (empty)
-- **Mantra_Red_Lotus_Lady** `Mantra_Red_Lotus_Lady` — positive · permanent · at the start of its turn (around it, within 3 tiles): Charmed (2 turns) · at the start of its turn (at 5 stacks, once a fight): Mantra Red Lotus Lady Deity (999 turns)
+- **Mantra_Red_Lotus_Lady** `Mantra_Red_Lotus_Lady` — positive · permanent · at the start of its turn (around it, within 3 tiles): Dominated (2 turns) while it has Mantra Red Lotus Lady Deity if it fails a Focus save (DC 10, +2 a stack) by 10 or more, Charmed (2 turns), unless already Dominated unless it passes a Focus save (DC 10, +2 a stack) · at the start of its turn (at 5 stacks, once a fight): Mantra Red Lotus Lady Deity (999 turns)
   - desc: (empty)
-- **Mantra_Red_Lotus_Lady_Deity** `Mantra_Red_Lotus_Lady_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): Charmed (3 turns)
+- **Mantra_Red_Lotus_Lady_Deity** `Mantra_Red_Lotus_Lady_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): Charmed (3 turns) unless it passes a Focus save (DC 15) · when attacked: the attack misses unless it passes a Focus save (DC 15) · when targeted by a spell: the attack misses unless it passes a Focus save (DC 15)
   - desc: (empty)
 - **Mantra_Horse_Lord** `Mantra_Horse_Lord` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Horse Lord Deity (999 turns) · aura: Horse Lord
   - desc: (empty)
@@ -7566,39 +7588,49 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Mantra_Lionheaded_Curse_Devourer** `Mantra_Lionheaded_Curse_Devourer` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Lionheaded Curse Devourer Deity (999 turns) · aura: Curse Devourer
   - desc: (empty)
-- **Mantra_Lionheaded_Curse_Devourer_Deity** `Mantra_Lionheaded_Curse_Devourer_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): removes statuses, removes statuses · when it comes on (around it, within 99 tiles): Weakened (3 turns) · aura: She Would Drink the Blood of the World
+- **Mantra_Lionheaded_Curse_Devourer_Deity** `Mantra_Lionheaded_Curse_Devourer_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): a share of max HP (the allies' average share of HP lost) as fire damage, Weakened (3 turns) · when it comes on: transfers statuses · aura: She Would Drink the Blood of the World
   - desc: (empty)
 - **Mantra_Medicine_Buddha** `Mantra_Medicine_Buddha` — positive · permanent · at the start of its turn (around it, within 3 tiles): heals 5% of the caster's Spellpower HP · at the start of its turn (at 5 stacks, once a fight): Mantra Medicine Buddha Deity (999 turns) · aura: Medicine Buddha
   - desc: (empty)
-- **Mantra_Medicine_Buddha_Deity** `Mantra_Medicine_Buddha_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): heals 50% of max HP, heals 50% of max HP, removes statuses, removes statuses
+- **Mantra_Medicine_Buddha_Deity** `Mantra_Medicine_Buddha_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): heals 50% of max HP, heals 50% of max HP, removes statuses, removes statuses, Boundless Healing (2 turns), Boundless Healing (2 turns)
   - desc: (empty)
-- **Mantra_Unshakeable_One** `Mantra_Unshakeable_One` — positive · permanent · at the start of its turn (around it, within 3 tiles): 3% of the caster's Spellpower ice damage, Slowed (2 turns) · at the start of its turn (at 5 stacks, once a fight): Mantra Unshakeable One Deity (999 turns) · aura: Unshakeable One
+- **Mantra_Unshakeable_One** `Mantra_Unshakeable_One` — positive · permanent · at the start of its turn (around it, within 3 tiles): 3% of the caster's Spellpower ice damage · at the start of its turn (at 5 stacks, once a fight): Mantra Unshakeable One Deity (999 turns) · aura: Unshakeable One · aura: Unshakeable Cold
   - desc: (empty)
-- **Mantra_Unshakeable_One_Deity** `Mantra_Unshakeable_One_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): 30% of the caster's Spellpower ice damage, Frozen (2 turns) · when it comes on (around it, within 3 tiles): Fortified (3 turns), Fortified (3 turns)
+- **Mantra_Unshakeable_One_Deity** `Mantra_Unshakeable_One_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): 30% of the caster's Spellpower ice damage, Frozen (1 turn) · when it comes on (around it, within 3 tiles): Fortified (3 turns), Fortified (3 turns) · aura: Mirror of Still Water
   - desc: (empty)
 - **Mantra_Wishfulfilling_Jewel** `Mantra_Wishfulfilling_Jewel` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Wishfulfilling Jewel Deity (999 turns)
   - desc: (empty)
 - **Mantra_Wishfulfilling_Jewel_Deity** `Mantra_Wishfulfilling_Jewel_Deity` — positive · permanent · aura: The Gem That Grants All Prayers
   - desc: (empty)
-- **Mantra_Binding_Word** `Mantra_Binding_Word` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Binding Word Deity (999 turns) · aura: Binding Word
+- **Mantra_Binding_Word** `Mantra_Binding_Word` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Binding Word Deity (999 turns)
   - desc: (empty)
-- **Mantra_Binding_Word_Deity** `Mantra_Binding_Word_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): Weakened (3 turns), Slowed (3 turns), Dazed (3 turns)
+- **Mantra_Binding_Word_Deity** `Mantra_Binding_Word_Deity` — positive · permanent · when it comes on (around it, within 99 tiles): Weakened (3 turns), Slowed (3 turns), Dazed (3 turns) · aura: Nothing Escapes the Word
   - desc: (empty)
-- **Mantra_Earth_Store_Bodhisattva** `Mantra_Earth_Store_Bodhisattva` — positive · permanent · at the start of its turn (around it, within 3 tiles): Weakened (2 turns) · at the start of its turn (at 5 stacks, once a fight): Mantra Earth Store Bodhisattva Deity (999 turns) · aura: Earth Store
+- **Mantra_Earth_Store_Bodhisattva** `Mantra_Earth_Store_Bodhisattva` — positive · permanent · at the start of its turn (around it, within 3 tiles): Weakened (2 turns) · at the start of its turn (at 5 stacks, once a fight): Mantra Earth Store Bodhisattva Deity (999 turns) · aura: Earth Store · aura: Blessed Ground
   - desc: (empty)
-- **Mantra_Earth_Store_Bodhisattva_Deity** `Mantra_Earth_Store_Bodhisattva_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): heals 20% of max HP, heals 20% of max HP · aura: He Who Bears the Weight of All Worlds
+- **Mantra_Earth_Store_Bodhisattva_Deity** `Mantra_Earth_Store_Bodhisattva_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): heals 20% of max HP, heals 20% of max HP · when it comes on (around it, within 99 tiles): 20% of the caster's Spellpower crushing damage · at the start of its turn (around it, within 99 tiles): 20% of the caster's Spellpower crushing damage · aura: He Who Bears the Weight of All Worlds
   - desc: (empty)
-- **Mantra_Jeweled_Mountain** `Mantra_Jeweled_Mountain` — positive · permanent · at the start of its turn (around it, within 3 tiles): Weakened (2 turns) · at the start of its turn (at 5 stacks, once a fight): Mantra Jeweled Mountain Deity (999 turns) · aura: Jeweled Mountain
+- **Mantra_Jeweled_Mountain** `Mantra_Jeweled_Mountain` — positive · permanent · at the start of its turn: a crystal formation emerges (up to 5 at once) · at the start of its turn (at 5 stacks, once a fight): Mantra Jeweled Mountain Deity (999 turns)
   - desc: (empty)
-- **Mantra_Jeweled_Mountain_Deity** `Mantra_Jeweled_Mountain_Deity` — positive · permanent · when it comes on (around it, within 4 tiles): 25% of the caster's Spellpower crushing damage · aura: The Mountain That Does Not Bend
+- **Mantra_Jeweled_Mountain_Deity** `Mantra_Jeweled_Mountain_Deity` — positive · permanent · when it comes on (around it, within 4 tiles): 25% of the caster's Spellpower crushing damage · when it comes on (around it, within 4 tiles): Crystal Barrier (999 turns), Crystal Barrier (999 turns) · aura: The Mountain That Does Not Bend
   - desc: (empty)
-- **Mantra_Four_Guardian_Kings** `Mantra_Four_Guardian_Kings` — positive · permanent · at the start of its turn: a spirit guardian emerges · at the start of its turn (at 5 stacks, once a fight): Mantra Four Guardian Kings Deity (999 turns)
+- **Mantra_Four_Guardian_Kings** `Mantra_Four_Guardian_Kings` — positive · permanent · at the start of its turn: a spirit guardian emerges (up to 4 at once) · at the start of its turn (at 5 stacks, once a fight): Mantra Four Guardian Kings Deity (999 turns)
   - desc: (empty)
-- **Mantra_Four_Guardian_Kings_Deity** `Mantra_Four_Guardian_Kings_Deity` — positive · permanent · when it comes on: 4 stone guardian emerge · aura: The Four Walls of Heaven
+- **Mantra_Four_Guardian_Kings_Deity** `Mantra_Four_Guardian_Kings_Deity` — positive · permanent · when it comes on: a guardian king north emerges, a guardian king south emerges, a guardian king east emerges, a guardian king west emerges
   - desc: (empty)
 - **Mantra_Jeweled_Pagoda** `Mantra_Jeweled_Pagoda` — positive · permanent · +5 spellpower · at the start of its turn (at 5 stacks, once a fight): Mantra Jeweled Pagoda Deity (999 turns) · aura: Jeweled Pagoda
   - desc: (empty)
 - **Mantra_Jeweled_Pagoda_Deity** `Mantra_Jeweled_Pagoda_Deity` — positive · permanent · its next summon comes at triple HP and double damage
+  - desc: (empty)
+- **Binding_Bane_Dodge** `Binding_Bane_Dodge` — negative · permanent · −5 dodge
+  - desc: (empty)
+- **Binding_Bane_Armor** `Binding_Bane_Armor` — negative · permanent · −5 armor
+  - desc: (empty)
+- **Binding_Bane_Initiative** `Binding_Bane_Initiative` — negative · permanent · −5 initiative
+  - desc: (empty)
+- **Binding_Bane_Accuracy** `Binding_Bane_Accuracy` — negative · permanent · −5 accuracy
+  - desc: (empty)
+- **Binding_Bane_Damage** `Binding_Bane_Damage` — negative · permanent · −5 damage
   - desc: (empty)
 
 # Traits
@@ -10721,6 +10753,11 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Illusory Wall** `Illusory_Wall` — hp 1 · damage 0 · illusion, obstacle
 - **Ball Lightning** `Ball_Lightning` — hp 1 · damage 0 · construct, object
 - **Searing Orb** `Searing_Orb` — hp 1 · damage 0 · construct, object
+- **Crystal Formation** `crystal_formation` — hp 30 · damage 0 · earth, construct, crystal
+- **Guardian King of the North** `guardian_king_north` — hp 80 · damage 15 · earth, construct, guardian
+- **Guardian King of the South** `guardian_king_south` — hp 80 · damage 15 · earth, construct, guardian
+- **Guardian King of the East** `guardian_king_east` — hp 80 · damage 15 · earth, construct, guardian
+- **Guardian King of the West** `guardian_king_west` — hp 80 · damage 15 · earth, construct, guardian
 
 ## Name parts `name_parts`
 

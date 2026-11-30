@@ -56,6 +56,11 @@ const FLAG_LABELS: Dictionary = {
 	"death_resistance": "Resists death",
 	"enters_stealth": "Slips into stealth",
 	"karma_sight": "Sees how choices weigh on karma",
+	"no_critical_fail": "A natural 1 is not an automatic failure on its saves",
+	"statuses_unresistable": "The statuses it applies cannot be resisted",
+	"buffs_undispellable": "Its buffs cannot be dispelled or removed",
+	"debuffs_uncleansable": "Its debuffs cannot be cleansed or removed",
+	"buffs_suppressed": "Its buffs do nothing",
 	"commands_the_dead": "Its summons act at once; slain foes nearby may rise for it",
 	"empowers_next_summon": "Its next summon comes at triple HP and double damage",
 	"joins_caster_side": "Fights for whoever bound it",
@@ -127,6 +132,7 @@ const TRIGGER_WORDS: Dictionary = {
 	"enemy_enters_reach": "When an enemy comes within reach",
 	"ally_threatened": "When an ally is threatened",
 	"damaged": "When it takes damage",
+	"enemy_damaged": "When an enemy takes damage",
 }
 
 ## Who `to: "source"` is, by what set the trigger off.
@@ -135,6 +141,7 @@ const SOURCE_WORDS: Dictionary = {
 	"incoming_attack": "the attacker", "incoming_spell": "the caster",
 	"hit": "the unit it hit", "enemy_enters_reach": "the enemy that came close",
 	"ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
+	"enemy_damaged": "the enemy hurt",
 }
 
 ## What a `periodic` effect's `when` reads as.
@@ -399,6 +406,7 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 	var text: String = ""
 	var note: String = _borrow_note(effect.get("amount", null), entry)
 	var who: String = _source_words(effect, on)
+	var scaled_already: bool = false
 	# The `note` ("or the spell's value") goes after who it hits, so it reads
 	# "10 lightning damage to the attacker (plus the spell's value)".
 	match op:
@@ -411,10 +419,20 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 				text = ("reflects " + share) if taken == "taken" else share
 				if amount.has("min"):
 					text += " (at least %d)" % int(amount["min"])
+			elif typeof(amount) == TYPE_DICTIONARY and str(amount.get("pct_of", "")) == "target.max_hp" \
+					and typeof(amount.get("value", 0)) == TYPE_DICTIONARY:
+				text = "a share of max HP (%s) as %s damage" % [_borrowed_words(amount["value"], entry), kind]
 			elif typeof(amount) == TYPE_DICTIONARY and str(amount.get("pct_of", "")) == "target.max_hp":
 				text = "%d%% of max HP as %s damage" % [int(amount.get("value", 0)), kind]
 				if float(amount.get("value", 0)) >= 100.0:
 					text = "it dies (%s damage)" % kind
+			elif _is_zero(amount) and str(effect.get("scale", {}).get("per", "")).begins_with("status_stack:"):
+				# All of it grows with the stacks: "10% of max HP as fire
+				# damage for each Burning stack on the target".
+				var sc: Dictionary = effect["scale"]
+				text = "%s as %s damage for each %s stack on the target" % [_scale_amount_words(sc.get("amount", 0)),
+					kind, str(sc["per"]).trim_prefix("status_stack:").replace("_", " ")]
+				scaled_already = true
 			else:
 				text = "%s %s damage" % [_amount_words(amount, entry), kind]
 				if who == "":
@@ -427,6 +445,10 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 			var amount = effect.get("amount", 0)
 			if typeof(amount) == TYPE_STRING and str(amount) == "full":
 				text = "heals to full HP"
+			elif typeof(amount) == TYPE_DICTIONARY and str(amount.get("from", "")) == "trigger.damage_dealt":
+				text = "heals %d%% of the damage it dealt" % int(amount.get("pct", 100))
+			elif typeof(amount) == TYPE_DICTIONARY and str(amount.get("from", "")) == "event.damage":
+				text = "heals %d%% of that damage" % int(amount.get("pct", 100))
 			elif typeof(amount) == TYPE_DICTIONARY and amount.has("pct_of"):
 				text = "heals %d%% of max HP" % int(amount.get("value", 0))
 			else:
@@ -460,6 +482,10 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 			var count: int = int(effect.get("count", 1))
 			var what: String = str(effect.get("as", "")).replace("_", " ")
 			text = ("a %s emerges" % what) if count == 1 else ("%d %s emerge" % [count, what])
+			if effect.has("max_owned"):
+				text += " (up to %d at once)" % int(effect["max_owned"])
+			if bool(effect.get("acts_now", false)):
+				text += ", acting at once"
 		"kill":
 			# A kill outside a spell's save still spares its `immune` tags.
 			text = "kills it outright (immune: %s)" % ", ".join(
@@ -474,16 +500,17 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 		text += " " + when_words
 	# Growth: a scale per turn the status has lasted, or per something else.
 	var scale: Dictionary = effect.get("scale", {})
-	if not scale.is_empty():
+	if not scale.is_empty() and not scaled_already:
 		var per: String = str(scale.get("per", ""))
+		var step: String = _scale_amount_words(scale.get("amount", 0))
 		if per == "turn_active":
-			text += ", %s more for each turn it has lasted" % _num(float(scale.get("amount", 0)))
+			text += ", %s more for each turn it has lasted" % step
 		elif per.begins_with("status_stack:"):
 			text += ", %s more for each %s stack on the target" % [
-				_num(float(scale.get("amount", 0))), per.trim_prefix("status_stack:").replace("_", " ")]
+				step, per.trim_prefix("status_stack:").replace("_", " ")]
 		elif per in ["debuff_on_target", "buff_on_target"]:
 			text += ", %s more for each %s on the target" % [
-				_num(float(scale.get("amount", 0))), "debuff" if per == "debuff_on_target" else "buff"]
+				step, "debuff" if per == "debuff_on_target" else "buff"]
 		elif per != "":
 			text += ", more with %s" % per.replace("_", " ")
 	# A chance on a non-status effect; a status words its own (see below).
@@ -513,7 +540,52 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 					str(condition["target_had_recently"]).replace("_", " ")]
 			if condition.has("target_in_terrain"):
 				text += " if it stands in %s" % str(condition["target_in_terrain"])
+			if condition.has("target_within"):
+				text += " within %d tiles" % int(condition["target_within"])
+			if condition.has("caster_has_status"):
+				text += " while it has %s" % str(condition["caster_has_status"]).replace("_", " ")
+			if condition.has("target_attacked_recently"):
+				text += " if it attacked this turn or the last" if bool(condition["target_attacked_recently"]) \
+					else " if it has not attacked this turn or the last"
+	if effect.has("splash"):
+		var reach: int = int(effect["splash"])
+		text += ", and its own side within %d tile%s" % [reach, "" if reach == 1 else "s"]
+	text += _save_words(effect)
 	return text
+
+
+## " unless it passes a Focus save (DC 10, +2 a stack)": an effect's own save
+## and which branch it takes (EffectVocab.ON_SAVE).
+static func _save_words(effect: Dictionary) -> String:
+	var save_spec = effect.get("save", null)
+	if typeof(save_spec) != TYPE_DICTIONARY:
+		return ""
+	var what: String = "%s save" % str(save_spec.get("stat", "")).capitalize()
+	var dc: String = "DC %d" % int(save_spec["dc"]) if save_spec.has("dc") \
+		else "%s" % str(save_spec.get("tier", "normal"))
+	if save_spec.has("dc_per_stack"):
+		dc += ", +%d a stack" % int(save_spec["dc_per_stack"])
+	match str(effect.get("on_save", "fail")):
+		"pass":
+			return " if it passes a %s (%s)" % [what, dc]
+		"crit_fail":
+			return " if it fails a %s (%s) by %d or more" % [what, dc, EffectVocab.CRIT_FAIL_MARGIN]
+	return " unless it passes a %s (%s)" % [what, dc]
+
+
+## True when a magnitude is the number 0.
+static func _is_zero(amount) -> bool:
+	return typeof(amount) in [TYPE_INT, TYPE_FLOAT] and is_zero_approx(float(amount))
+
+
+## How much one step of a `scale` adds: "2", or "10% of max HP".
+static func _scale_amount_words(amount) -> String:
+	if typeof(amount) == TYPE_DICTIONARY and amount.has("pct_of"):
+		return "%s%% of %s" % [_num(float(amount.get("value", 0))),
+			str(amount["pct_of"]).trim_prefix("target.").replace("max_hp", "max HP").replace("_", " ")]
+	if typeof(amount) in [TYPE_INT, TYPE_FLOAT]:
+		return _num(float(amount))
+	return _amount_words(amount)
 
 
 ## " if it has 30 HP or less (+2 per spellpower)" for an HP-line condition.
@@ -628,6 +700,10 @@ static func _borrowed_words(amount: Dictionary, entry: Dictionary) -> String:
 		return _num(float(EffectResolver.magnitude(spec, ctx, null)))
 	if from == "event.damage":
 		return "%d%% of the damage" % int(amount.get("pct", 100))
+	if from == "trigger.damage_dealt":
+		return "%d%% of the damage it dealt" % int(amount.get("pct", 100))
+	if from == "allies.hp_lost_pct":
+		return "the allies' average share of HP lost"
 	# caster.skill.leadership, target.attribute.focus ...: "50% of the caster's Leadership".
 	var who: String = from.get_slice(".", 0)
 	var path: String = from.substr(who.length() + 1)
@@ -666,6 +742,9 @@ const STAT_WORDS: Dictionary = {
 	"crit_chance": "crit chance", "spellpower": "spellpower",
 	"max_hp": "max HP", "range": "ranged weapon range",
 	"mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower",
+	"roll_bonus": "to every save", "healing_taken": "healing received",
+	"damage_redirect_pct": "% of the damage it takes goes to its protector",
+	"teleport_block": "% chance a teleport fails",
 }
 
 
@@ -751,12 +830,18 @@ static func _modify_sentence(effect: Dictionary, entry: Dictionary, note: String
 						return "Takes %d%% %s %s damage" % [absi(pct), "more" if pct >= 0 else "less",
 							name.trim_suffix("_damage_taken")]
 					if is_number and is_equal_approx(amount, 0.5):
-						return "%s halved" % word.capitalize()
-					return "%s x%s" % [word.capitalize(), shown]
+						return "%s halved" % _ucfirst(word)
+					return "%s x%s" % [_ucfirst(word), shown]
 				"set":
-					return "%s set to %s" % [word.capitalize(), shown]
+					return "%s set to %s" % [_ucfirst(word), shown]
+		"skills", "attributes":
+			if mode == "raise_to":
+				var group: String = value.substr(ns.length() + 1).replace(".", " ").replace("_", " ")
+				return "%s %s at least %s" % [group.capitalize(), ns, shown]
 		"attribute", "skill":
 			var label: String = name.replace("_", " ").capitalize()
+			if mode == "raise_to":
+				return "%s at least %s" % [label, shown]
 			match mode:
 				"fortify", "drain":
 					return "%s %s%s" % [signed_text, label, note]
@@ -817,6 +902,11 @@ static func _status_trigger_lines(entry: Dictionary, def: Dictionary) -> Array[S
 
 ## One line per aura the status emits, read from auras.json through
 ## AuraSystem — "Aura: Soothing Presence (allies within 2): heals 5 each turn".
+## Who an aura reaches, in words (AuraSystem.AFFECTS).
+const AURA_WHO: Dictionary = {"self": "self", "all": "everyone", "allies": "allies",
+	"enemies": "enemies", "own_summons": "own summons", "nearest_ally": "the nearest ally"}
+
+
 static func _status_aura_lines(def: Dictionary) -> Array[String]:
 	var lines: Array[String] = []
 	for aura_id in AuraSystem._aura_ids_of(def):
@@ -825,8 +915,7 @@ static func _status_aura_lines(def: Dictionary) -> Array[String]:
 			continue
 		var radius: int = int(adef.get("radius", 2))
 		var affects: String = str(adef.get("affects", "allies"))
-		var who: String = "self" if affects == "self" else (
-			"everyone" if affects == "all" else affects)
+		var who: String = str(AURA_WHO.get(affects, affects))
 		if bool(adef.get("self_included", false)) and affects != "self":
 			who += " and self"
 		var reach: String = "the whole battlefield" if radius >= 20 else "within %d" % radius
@@ -888,7 +977,10 @@ static func _aura_effect_text(effect: Dictionary) -> String:
 				return "%+d%% %s resistance" % [n, _resist_name(name)]
 			if name == "max_hp":
 				return "%+d max HP" % n
-			return "%+d %s" % [n, name.replace("_", " ")]
+			var word: String = str(STAT_WORDS.get(name, name.replace("_", " ")))
+			if word.begins_with("%"):
+				return "%+d%s" % [n, word]
+			return "%+d %s" % [n, word]
 	return ""
 
 

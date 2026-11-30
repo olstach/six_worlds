@@ -181,6 +181,11 @@ static func apply_to(unit: Node, value: String, base: float, spell: Dictionary =
 ## Does a hold count here? Only an `applies_to` hold can fail to: it needs a
 ## spell it fits (CombatManager._applies_to_spell).
 static func _hold_counts(hold: Dictionary, spell: Dictionary, unit: Node = null) -> bool:
+	# `buffs_suppressed` (leftovers): a positive status's holds count for
+	# nothing while its carrier is suppressed (the Binding Word).
+	if unit != null and "status_effects" in unit and StatusRules.has_flag(unit, "buffs_suppressed") \
+			and _from_positive_status(unit, str(hold.get("source_id", ""))):
+		return false
 	if hold.has("if") and unit != null:
 		var ctx := EffectContext.new()
 		ctx.caster = unit
@@ -191,6 +196,15 @@ static func _hold_counts(hold: Dictionary, spell: Dictionary, unit: Node = null)
 	if not hold.has("applies_to"):
 		return true
 	return not spell.is_empty() and CombatManager._applies_to_spell(hold.applies_to, spell)
+
+
+## Is the hold source `source_id` a positive status entry on `unit`?
+static func _from_positive_status(unit: Node, source_id: String) -> bool:
+	for entry in unit.status_effects:
+		if str(entry.get("id", "")) == source_id:
+			return str(CombatManager.get_status_definition(str(entry.get("status", ""))).get(
+				"polarity", "")) == "positive"
+	return false
 
 
 ## Step 1 alone: the sum of the fortify holds on `value` minus the drains.

@@ -1025,12 +1025,28 @@ can use it, never as an item-only field.
   save `dc_per_stack`; selector `weakest_ally`; summon `max_owned`; aura
   `scales_with_stacks`, `line_of_sight` and affects `own_summons`; summon
   templates' tags count as creature tags.
-- **Not built** (each needs vocabulary): a heal worth a share of the damage
-  the same trigger dealt (Blood Drinkers per enemy); damage scaled by the
-  target's stacks of a status as a share of max HP, and splash to its
-  neighbours (Lotus Blaze Deity); a save's margin (Red Lotus Lady's
-  crit-fail Dominated); an aura to the nearest ally only (Four Guardian
-  Kings); and the parts of mantra descriptions the old code never built
-  (Field of Refuge's damage redirect, Lotus Refuge's fear resistance ...).
+- **Leftovers, built (2026-11-30)**: what the mantra descriptions said and
+  no code did, each as universal vocabulary. Borrows `trigger.damage_dealt`
+  (what the list's earlier effects dealt: Blood Drinkers gives back half)
+  and `allies.hp_lost_pct`; a `pct_of`'s value may be borrowed; a `scale`'s
+  amount may be any magnitude (10% of max HP per Burning stack); shared field
+  `splash` (the effect also lands on the recipient's side within N tiles,
+  amount worked out on the recipient); `on_save: crit_fail` (failed by
+  `CRIT_FAIL_MARGIN` 10, or a natural 1); conditions `caster_has_status`,
+  `target_within`, `target_attacked_recently`; trigger `enemy_damaged`;
+  intercept ops (negate, reflect) honour their own `if`/`chance`/`save` (a
+  save is the attacker's); aura affects `nearest_ally` (a non-summon
+  preferred); stats `roll_bonus` (every save), `healing_taken` (multiplier),
+  `damage_redirect_pct` (to the aura's emitter or the status's applier),
+  `teleport_block`; flags `no_critical_fail`, `statuses_unresistable`,
+  `buffs_undispellable`, `debuffs_uncleansable`, `buffs_suppressed`;
+  `resist.mental` (status category `mental`); mode `raise_to` on skills and
+  attributes (at least N, as a fortify by the lack); status op `value`;
+  summon `acts_now`. A chant's `mantra` statuses on others (the Jewel's
+  boons, the Word's banes) end with the chanter's last chant. Each mantra's
+  table entry in `tools/migrate_mantras_4.py` follows its description; a
+  Deity form's per-turn part is a `deity_tick` (on `applied` and
+  `turn_start`). The four Guardian Kings are four templates, one element
+  each; the Jeweled Mountain grows `crystal_formation` summons.
   `food_multiplier` and `rest_recovery_multiplier` on traits wait for stage 5
   (`world.` / `party.` values).

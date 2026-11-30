@@ -2710,9 +2710,20 @@ Moving content onto one shared effect language. The design is at
         an aura and a Deity Yoga status. Every new piece of vocabulary is
         universal (Olaf's ruling).*
     - **Left from stage 4:**
-      - [ ] Mantra parts that need vocabulary (spec 10.10 "Not built"):
-        per-enemy lifesteal, Lotus Blaze's explosion per Burning stack and
-        splash, a save's margin, an aura to the nearest ally.
+      - [x] Mantra parts that needed vocabulary, and every part of a
+        mantra description the old code never built (spec 10.10
+        "Leftovers, built", 2026-11-30).
+      - [ ] Review the leftovers' design calls (the leftovers ledger, kept
+        in `.superpowers/backups/stage4-leftovers-ledger.md`): where a
+        description was vague the numbers are guesses (Field of Refuge's
+        "maximized" healing is x1.25 healing taken; Jeweled Mountain's
+        barrier is a 50%-of-spellpower shield on each ally within 4; the
+        Roaring One keeps at most 6 Rudras; the Curse Devourer's "Sorcery"
+        damage is fire).
+      - [ ] **Deity Yoga needs tinkering (Olaf, 2026-11-30).** It is fine
+        for now: it comes on at 5 stacks of the chant, once a fight, and lasts
+        as long as the chant does, with a one-time burst. How it is reached,
+        how long it lasts and how strong the forms are is to be revisited.
       - [ ] Review the design calls made while moving mantras (the stage 4
         ledger's Task 10-11 rulings): Deity forms last while the chant does,
         described resistances replace the old armor stand-ins, Roaring One

@@ -241,6 +241,10 @@ func _trait_field(trait_id: String, field: String, fallback: float) -> float:
 
 ## (Stage 4: the `resist.` modifies of everything the sheet sums, traits and
 ## upgrades alike.)
+## The standing resistances a character's sheet effects give: its traits AND
+## its upgrades (stage 4: one sheet sum, CharacterSystem.sheet_sum), so a
+## wound check reading this sees an Iron Will as it sees a trait. Intended:
+## a resistance is a resistance wherever it came from.
 func get_resistances(character: Dictionary) -> Dictionary:
 	return CharacterSystem.sheet_sum(character, "resist")
 

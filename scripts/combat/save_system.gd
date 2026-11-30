@@ -121,7 +121,13 @@ static func roll(defender: Node, save_type: String, dc: int) -> Dictionary:
 	else:
 		die = randi() % 20 + 1
 	var total: int = die + _attribute_of(defender, _norm(save_type)) + _bonus_for(defender, _norm(save_type))
-	var success: bool = die == 20 or (die != 1 and total >= dc)
+	# `stat.roll_bonus` (leftovers) adds to every save; `no_critical_fail`
+	# takes away the natural 1's automatic failure (the Green Saviouress).
+	if defender != null and is_instance_valid(defender) and "effect_holds" in defender:
+		total += int(ValuePaths.apply_to(defender, "stat.roll_bonus", 0.0))
+	var no_fumble: bool = defender != null and is_instance_valid(defender) \
+		and "status_effects" in defender and StatusRules.has_flag(defender, "no_critical_fail")
+	var success: bool = die == 20 or ((die != 1 or no_fumble) and total >= dc)
 	return {
 		"success": success,
 		"roll": die,

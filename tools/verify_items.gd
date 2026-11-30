@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 11
+const EXPECTED_CHECKS: int = 13
 
 var failures: int = 0
 var checks_run: int = 0
@@ -45,6 +45,8 @@ func _ready() -> void:
 	_check_traits_are_effects()
 	_check_mantras_are_statuses()
 	_check_every_mantra_is_a_status()
+	_check_leftover_vocabulary()
+	_check_leftover_mantras()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -487,14 +489,18 @@ func _check_every_mantra_is_a_status() -> void:
 	for i in 3:
 		CombatManager._tick_status_effects_at(u, "turn_start")
 	var hp: int = foe.current_hp
-	CombatManager._tick_status_effects_at(u, "turn_start")   # the 5th stack
-	CombatManager._tick_status_effects_at(u, "turn_start")   # the Deity trigger
+	CombatManager._tick_status_effects_at(u, "turn_start")   # the 5th stack: Deity Yoga
 	var lost: int = hp - foe.current_hp
 	var once: int = ceili(u.get_spellpower() * 0.5)
 	if CombatManager._grid_distance(u.grid_position, foe.grid_position) > 4:
 		_fail("the enemy stands beyond 4 tiles, so the Diamond Nail check proves nothing")
 	elif lost < once or lost >= once * 2:
-		_fail("the Diamond Nail's burst took %d, wanted about %d (not multiplied by stacks)" % [lost, once])
+		_fail("the Diamond Nail's Deity Yoga took %d, wanted about %d (not multiplied by stacks)" % [lost, once])
+	# ... and strikes again at each turn of the Deity form (leftovers).
+	hp = foe.current_hp
+	CombatManager._tick_status_effects_at(u, "turn_start")
+	if foe.is_alive() and hp - foe.current_hp < once:
+		_fail("the Diamond Nail's Deity form took %d at its next turn, wanted about %d" % [hp - foe.current_hp, once])
 	CombatManager._interrupt_mantras(u, "test")
 	SpellMeasure._clear_field(grid)
 
@@ -560,6 +566,319 @@ func _check_every_mantra_is_a_status() -> void:
 		_fail("the Jeweled Pagoda's empowered summon has %d HP, wanted at least %d" % [made["unit"].max_hp, plain * 3])
 	CombatManager._interrupt_mantras(u, "test")
 	SpellMeasure._clear_field(grid)
+	_done()
+
+
+## The leftovers' universal vocabulary, each piece on its own (stage 4
+## leftovers: the mantra descriptions' unbuilt parts). Measure mode holds the
+## dice: chances land, and forced_save picks the die (0 a natural 1, 1 a 20).
+func _check_leftover_vocabulary() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+
+	# on_save crit_fail: a natural 1, or failing by 10 or more.
+	if not EffectResolver.save_outcome_wanted("crit_fail", {"success": false, "roll": 5, "margin": -10}) \
+			or EffectResolver.save_outcome_wanted("crit_fail", {"success": false, "roll": 5, "margin": -9}) \
+			or not EffectResolver.save_outcome_wanted("crit_fail", {"success": false, "roll": 1, "margin": 3}) \
+			or not EffectResolver.save_outcome_wanted("fail", {"success": false, "roll": 1, "margin": -12}) \
+			or EffectResolver.save_outcome_wanted("crit_fail", {"success": true, "roll": 20, "margin": -15}):
+		_fail("on_save crit_fail does not mean a natural 1 or failing by 10")
+
+	var roles: Dictionary = _mantra_field()
+	var u: CombatUnit = roles["caster"]
+	var ally: CombatUnit = roles["ally"]
+	var foe: CombatUnit = roles["enemy"]
+
+	# stat.roll_bonus and no_critical_fail: a natural 1 at DC 5 fails, then
+	# passes with +10 and no automatic fumble (the Green Saviouress's form).
+	if SaveSystem.roll(u, "focus", 5).success:
+		_fail("a natural 1 passed a save with nothing to help it")
+	CombatManager._apply_status_effect(u, "Mantra_Green_Saviouress_Deity", 999, 0, u)
+	if not SaveSystem.roll(u, "focus", 5).success:
+		_fail("roll_bonus 10 and no_critical_fail did not pass a natural 1 at DC 5")
+	CombatManager._remove_status_by_name(u, "Mantra_Green_Saviouress_Deity")
+
+	# stat.healing_taken: Boundless Healing triples a heal.
+	ally.current_hp = 1
+	ally.heal(10)
+	var plain: int = ally.current_hp - 1
+	CombatManager._apply_status_effect(ally, "Boundless_Healing", 2, 0, u)
+	ally.current_hp = 1
+	ally.heal(10)
+	if ally.current_hp - 1 != int(plain * 3.0):
+		_fail("Boundless Healing healed %d, wanted %d (x3)" % [ally.current_hp - 1, int(plain * 3.0)])
+	ally.current_hp = ally.max_hp
+
+	# statuses_unresistable: a sure resistance to debuffs, beaten.
+	ValuePaths.add_hold(ally, "resist.debuffs", "fortify", 100.0, "test:resist")
+	if CombatManager._apply_status_effect(ally, "Weakened", 2, 0, foe):
+		_fail("resist.debuffs 100 did not shrug off Weakened, so the next check proves nothing")
+	CombatManager._apply_status_effect(foe, "Law_Unresisted", 1, 0, foe)
+	if not CombatManager._apply_status_effect(ally, "Weakened", 2, 0, foe):
+		_fail("an applier with statuses_unresistable was still resisted")
+	ValuePaths.release(ally, "test:resist")
+	CombatManager._remove_status_by_name(ally, "Weakened")
+
+	# buffs_undispellable / debuffs_uncleansable.
+	CombatManager._apply_status_effect(ally, "Fortified", 3, 0, u)
+	CombatManager._apply_status_effect(ally, "Jewel_Sealed", 2, 0, u)
+	CombatManager._remove_selected_statuses(ally, {"tag": "positive"})
+	if not ally.has_status("Fortified"):
+		_fail("a sealed buff (buffs_undispellable) was removed")
+	CombatManager._apply_status_effect(foe, "Weakened", 3, 0, u)
+	CombatManager._apply_status_effect(foe, "Word_Bound", 2, 0, u)
+	CombatManager._cleanse_status_effects(foe, 99)
+	CombatManager._remove_selected_statuses(foe, {"tag": "all_negative"})
+	if not foe.has_status("Weakened"):
+		_fail("a bound debuff (debuffs_uncleansable) was cleansed")
+
+	# buffs_suppressed: Fortified's +10 armor counts for nothing.
+	CombatManager._remove_status_by_name(ally, "Jewel_Sealed")
+	var armored: int = ally.get_armor()
+	CombatManager._apply_status_effect(ally, "Word_Bound", 2, 0, foe)
+	if ally.get_armor() != armored - 10:
+		_fail("buffs_suppressed left armor %d, wanted %d" % [ally.get_armor(), armored - 10])
+	CombatManager._remove_status_by_name(ally, "Word_Bound")
+	CombatManager._remove_status_by_name(ally, "Fortified")
+
+	# raise_to: magic skills at least 5 while it lasts, and back after.
+	var c: Dictionary = u.character_data
+	var fire0: int = CharacterSystem.get_effective_skill_level(c, "fire_magic")
+	CombatManager._apply_status_effect(u, "Mantra_Multiplying_Deity", 999, 0, u)
+	if CharacterSystem.get_effective_skill_level(c, "fire_magic") != maxi(5, fire0):
+		_fail("raise_to left Fire magic at %d, wanted %d" % [
+			CharacterSystem.get_effective_skill_level(c, "fire_magic"), maxi(5, fire0)])
+	CombatManager._remove_status_by_name(u, "Mantra_Multiplying_Deity")
+	if CharacterSystem.get_effective_skill_level(c, "fire_magic") != fire0:
+		_fail("raise_to outlived its status (Fire magic %d, was %d)" % [
+			CharacterSystem.get_effective_skill_level(c, "fire_magic"), fire0])
+
+	# stat.teleport_block: a sure block stops a placed move, not a shove.
+	ValuePaths.add_hold(foe, "stat.teleport_block", "fortify", 100.0, "test:block")
+	var at: Vector2i = foe.grid_position
+	CombatManager.reposition(foe, {"mode": "teleport", "range": 3}, u, at + Vector2i(0, 3))
+	if foe.grid_position != at:
+		_fail("teleport_block 100 let a teleport through")
+	ValuePaths.release(foe, "test:block")
+
+	# target_attacked_recently: an attack stamps the round.
+	var ctx := EffectContext.new()
+	ctx.caster = u
+	if EffectResolver._condition_met({"target_attacked_recently": true}, ctx, foe):
+		_fail("a unit that never attacked counts as having attacked")
+	CombatManager.attack_unit(foe, ally, true)
+	if not EffectResolver._condition_met({"target_attacked_recently": true}, ctx, foe):
+		_fail("a unit that just attacked does not count as having attacked")
+
+	# target_within, caster_has_status, allies.hp_lost_pct.
+	if not EffectResolver._condition_met({"target_within": 1}, ctx, ally) \
+			or EffectResolver._condition_met({"target_within": 1}, ctx, roles["enemy_3"]):
+		_fail("target_within does not measure from the caster")
+	CombatManager._apply_status_effect(u, "Reflect", 2, 0, u)
+	if not EffectResolver._condition_met({"caster_has_status": "Reflect"}, ctx, foe) \
+			or EffectResolver._condition_met({"caster_has_status": "Burning"}, ctx, foe):
+		_fail("caster_has_status does not read the caster's statuses")
+	CombatManager._remove_status_by_name(u, "Reflect")
+	u.current_hp = u.max_hp
+	ally.current_hp = ally.max_hp
+	var lost_pct: float = EffectResolver.allies_hp_lost_pct(u)
+	ally.current_hp = int(ally.max_hp / 2.0)
+	var half: float = EffectResolver.allies_hp_lost_pct(u)
+	if lost_pct > 0.01 or half <= 0.0:
+		_fail("allies.hp_lost_pct read %.1f whole and %.1f with an ally at half" % [lost_pct, half])
+	ally.current_hp = ally.max_hp
+
+	# trigger.damage_dealt and splash, through resolve() itself.
+	var e_hp: int = foe.current_hp
+	var e2: CombatUnit = roles["enemy_2"]
+	var e3: CombatUnit = roles["enemy_3"]
+	var e2_hp: int = e2.current_hp
+	var e3_hp: int = e3.current_hp
+	u.current_hp = 1
+	ctx = EffectContext.new()
+	ctx.caster = u
+	ctx.target = foe
+	ctx.container_kind = "status"
+	ctx.container_id = "test"
+	ctx.anonymous_damage = true
+	EffectResolver.resolve([
+		{"op": "damage", "amount": 8, "type": "true", "splash": 1},
+		{"op": "heal", "amount": {"from": "trigger.damage_dealt", "pct": 50, "round": "down"}, "to": "caster"},
+	], ctx)
+	var dealt: int = (e_hp - foe.current_hp) + (e2_hp - e2.current_hp)
+	if e2_hp - e2.current_hp <= 0:
+		_fail("splash 1 did not reach the enemy beside the target")
+	if e3_hp != e3.current_hp:
+		_fail("splash 1 reached an enemy 3 tiles away")
+	if u.current_hp - 1 != int(dealt * 0.5):
+		_fail("a heal of 50%% of trigger.damage_dealt gave %d, wanted %d (of %d dealt)"
+			% [u.current_hp - 1, int(dealt * 0.5), dealt])
+	u.current_hp = u.max_hp
+
+	# A gated intercept: a negate with a save stops only a failed save.
+	var trig_ctx := EffectContext.new()
+	trig_ctx.caster = u
+	if not EffectResolver.gate({"op": "negate", "save": {"stat": "focus", "dc": 15}}, trig_ctx, foe):
+		_fail("a natural 1 passed the negate's save")
+	CombatManager.forced_save = 1
+	trig_ctx = EffectContext.new()
+	trig_ctx.caster = u
+	if EffectResolver.gate({"op": "negate", "save": {"stat": "focus", "dc": 15}}, trig_ctx, foe):
+		_fail("a natural 20 failed the negate's save")
+	CombatManager.forced_save = 0
+
+	# aura nearest_ally: a spirit guardian's ward is +3 armor on ONE ally.
+	var armor_before: int = u.get_armor() + ally.get_armor()
+	var made: Dictionary = CombatManager._spawn_summoned_unit(u, "spirit_guardian", u.grid_position + Vector2i(-1, 0), 0)
+	if not made.get("success", false):
+		_fail("no spirit guardian was made, so the nearest_ally check proves nothing")
+	elif u.get_armor() + ally.get_armor() != armor_before + 3:
+		_fail("a spirit guardian's ward gave %+d armor between chanter and ally, wanted +3"
+			% (u.get_armor() + ally.get_armor() - armor_before))
+
+	# summon acts_now: the creature is given a turn at once.
+	var rudra: Dictionary = {}
+	var acts: Array = EffectResolver.resolve([{"op": "summon", "as": "rudra", "count": 1,
+		"acts_now": true, "to": "caster"}], ctx)
+	for spawned in acts[0].get("detail", {}).get("spawned", []):
+		rudra = spawned
+	if rudra.is_empty() or not rudra.get("unit", null) \
+			or int(rudra["unit"].get_meta("bonus_turns_granted", 0)) != 1:
+		_fail("a summon with acts_now was not given its turn")
+
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(held)
+	_done()
+
+
+## The leftovers' mantras, end to end: Blood Drinkers gives back what it
+## drew, its Deity form drinks every enemy's hurt, Lotus Blaze's burning foes
+## explode by their stacks, Red Lotus Lady dominates a critical failure only
+## in Deity Yoga, Field of Refuge takes 30% of an ally's hurt, Tranquil Flow
+## refuses a mind's status, and a chant's gifts end with it.
+func _check_leftover_mantras() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+
+	# Blood Drinkers: the chanter heals 50% of what the tick drew.
+	var roles: Dictionary = _mantra_field()
+	var u: CombatUnit = roles["caster"]
+	var before: Dictionary = {}
+	for role in SpellMeasure.ENEMY_ROLES:
+		before[role] = roles[role].current_hp
+	u.current_hp = 1
+	CombatManager.start_chant(u, "mantra_of_the_blood_drinkers")
+	CombatManager._tick_status_effects_at(u, "turn_start")
+	var drawn: int = 0
+	for role in SpellMeasure.ENEMY_ROLES:
+		drawn += int(before[role]) - roles[role].current_hp
+	if drawn <= 0:
+		_fail("Blood Drinkers drew nothing, so its heal proves nothing")
+	elif u.current_hp - 1 != int(drawn * 0.5):
+		_fail("Blood Drinkers healed its chanter %d of %d drawn, wanted %d" % [u.current_hp - 1, drawn, int(drawn * 0.5)])
+	# Its Deity form: an enemy's hurt heals the chanter by half.
+	CombatManager._apply_status_effect(u, "Mantra_Blood_Drinkers_Deity", 999, 0, u)
+	u.current_hp = 1
+	var foe: CombatUnit = roles["enemy"]
+	var fhp: int = foe.current_hp
+	CombatManager.apply_damage(foe, 20, "true", null)
+	var hurt: int = fhp - foe.current_hp
+	if u.current_hp - 1 != int(hurt * 0.5):
+		_fail("Wrathful Dance healed %d when an enemy took %d, wanted %d" % [u.current_hp - 1, hurt, int(hurt * 0.5)])
+	CombatManager._interrupt_mantras(u, "test")
+	SpellMeasure._clear_field(grid)
+
+	# Lotus Blaze's Deity form: 10% of max HP per Burning stack, and splash.
+	roles = _mantra_field()
+	u = roles["caster"]
+	foe = roles["enemy"]
+	var e2: CombatUnit = roles["enemy_2"]
+	var e3: CombatUnit = roles["enemy_3"]
+	CombatManager._apply_status_effect(foe, "Burning", 3, 0, u)
+	CombatManager._apply_status_effect(foe, "Burning", 3, 0, u)
+	var stacks: int = 0
+	for entry in foe.status_effects:
+		if str(entry.get("status", "")) == "Burning":
+			stacks += int(entry.get("stacks", 1))
+	var hp1: int = foe.current_hp
+	var hp2: int = e2.current_hp
+	var hp3: int = e3.current_hp
+	CombatManager._apply_status_effect(u, "Mantra_Lotus_Blaze_Deity", 999, 0, u)
+	var want: int = ceili(foe.max_hp * 0.10) * stacks
+	if hp1 - foe.current_hp <= 0 or hp2 - e2.current_hp <= 0:
+		_fail("Lotus Blaze's explosion missed the burning foe or its neighbour (%d, %d)"
+			% [hp1 - foe.current_hp, hp2 - e2.current_hp])
+	elif DamageType.is_magic("fire") and foe.get_resistance("fire") == 0 and hp1 - foe.current_hp != want:
+		_fail("Lotus Blaze's explosion took %d from a %d-stack burning foe, wanted %d" % [hp1 - foe.current_hp, stacks, want])
+	if hp3 != e3.current_hp and not e3.has_status("Burning"):
+		_fail("Lotus Blaze's splash reached an enemy beyond 1 tile")
+	CombatManager._interrupt_mantras(u, "test")
+	SpellMeasure._clear_field(grid)
+
+	# Red Lotus Lady: a natural 1 charms; in Deity Yoga it dominates instead.
+	roles = _mantra_field()
+	u = roles["caster"]
+	foe = roles["enemy"]
+	CombatManager.start_chant(u, "mantra_of_the_red_lotus_lady")
+	CombatManager._tick_status_effects_at(u, "turn_start")
+	if not foe.has_status("Charmed") or foe.has_status("Dominated"):
+		_fail("Red Lotus Lady without Deity Yoga did not charm (only) on a natural 1")
+	CombatManager._interrupt_mantras(u, "test")
+	SpellMeasure._clear_field(grid)
+	roles = _mantra_field()
+	u = roles["caster"]
+	foe = roles["enemy_2"]   # beyond the first enemy, still within 3
+	CombatManager.start_chant(u, "mantra_of_the_red_lotus_lady")
+	CombatManager._apply_status_effect(u, "Mantra_Red_Lotus_Lady_Deity", 999, 0, u)
+	CombatManager._remove_status_by_name(foe, "Charmed")   # its burst's, not the tick's
+	CombatManager._tick_status_effects_at(u, "turn_start")
+	if not foe.has_status("Dominated") or foe.has_status("Charmed"):
+		_fail("Red Lotus Lady in Deity Yoga did not dominate (only) a critical failure")
+	CombatManager._interrupt_mantras(u, "test")
+	SpellMeasure._clear_field(grid)
+
+	# Field of Refuge: 30% of an ally's hurt goes to the chanter.
+	roles = _mantra_field()
+	u = roles["caster"]
+	var ally: CombatUnit = roles["ally"]
+	CombatManager._apply_status_effect(u, "Mantra_Lotus_Refuge_Deity", 999, 0, u)
+	u.current_hp = u.max_hp
+	ally.current_hp = ally.max_hp
+	CombatManager.apply_damage(ally, 20, "true", null)
+	if ally.max_hp - ally.current_hp != 14 or u.max_hp - u.current_hp != 6:
+		_fail("Field of Refuge split 20 damage %d to the ally and %d to the chanter, wanted 14 and 6"
+			% [ally.max_hp - ally.current_hp, u.max_hp - u.current_hp])
+	SpellMeasure._clear_field(grid)
+
+	# Tranquil Flow: resist.mental 100 refuses Feared.
+	roles = _mantra_field()
+	u = roles["caster"]
+	ally = roles["ally"]
+	CombatManager._apply_status_effect(u, "Mantra_White_Saviouress_Deity", 999, 0, u)
+	CombatManager._remove_status_by_name(ally, "Resolute")   # its burst; the aura is the test
+	if CombatManager._apply_status_effect(ally, "Feared", 2, 0, roles["enemy"]):
+		_fail("Tranquil Flow (resist.mental 100) let Feared land")
+	SpellMeasure._clear_field(grid)
+
+	# The Wishfulfilling Jewel's boons stack and end with the chant.
+	roles = _mantra_field()
+	u = roles["caster"]
+	ally = roles["ally"]
+	CombatManager.start_chant(u, "mantra_of_the_wishfulfilling_jewel")
+	for i in 3:
+		CombatManager._tick_status_effects_at(u, "turn_start")
+	var boons: int = 0
+	for entry in ally.status_effects:
+		if str(entry.get("status", "")).begins_with("Jewel_Boon_"):
+			boons += int(entry.get("stacks", 1))
+	if boons != 3:
+		_fail("three turns of the Wishfulfilling Jewel left %d boons on an ally, wanted 3" % boons)
+	CombatManager._interrupt_mantras(u, "test")
+	for entry in ally.status_effects:
+		if str(entry.get("status", "")).begins_with("Jewel_Boon_"):
+			_fail("a Jewel boon outlived the chant")
+			break
+	SpellMeasure._clear_field(grid)
+
+	SpellMeasure._let_go(held)
 	_done()
 
 

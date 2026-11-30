@@ -51,6 +51,21 @@
 		"ignores who is friend or foe",
 		"breaks concentration"
 	],
+	"Binding_Bane_Accuracy": [
+		"−5 accuracy"
+	],
+	"Binding_Bane_Armor": [
+		"−5 armor"
+	],
+	"Binding_Bane_Damage": [
+		"−5 damage"
+	],
+	"Binding_Bane_Dodge": [
+		"−5 dodge"
+	],
+	"Binding_Bane_Initiative": [
+		"−5 initiative"
+	],
 	"Blazing_and_Dripping": [
 		"fire resistance +75%",
 		"ice resistance +75%"
@@ -84,6 +99,9 @@
 	],
 	"Boiling_Blood": [
 		"15 fire damage (or the spell's value) at the start of each turn"
+	],
+	"Boundless_Healing": [
+		"healing received x3"
 	],
 	"Burning": [
 		"5 fire damage (or the spell's value) at the start of each turn"
@@ -131,6 +149,14 @@
 	],
 	"Counterstance": [
 		"when attacked in melee (up to 3 times a turn, once per attacker): makes a free attack against the attacker"
+	],
+	"Crystal_Barrier": [
+		"+20 dodge",
+		"+20 armor",
+		"+20 accuracy",
+		"+20 damage",
+		"+20 initiative",
+		"damage is taken from a shield first"
 	],
 	"Crystal_Diadem": [
 		"+8 initiative",
@@ -207,6 +233,12 @@
 	"Drowning": [
 		"15 physical damage (or the spell's value) at the start of each turn",
 		"cannot move"
+	],
+	"Earth_Held": [
+		"hP cannot drop below 1",
+		"immune to Pushed",
+		"immune to Prone",
+		"immune to Knocked Down"
 	],
 	"Electrified_Weapon": [
 		"when it hits: 20% of the damage dealt as lightning damage (at least 1) to the unit it hit",
@@ -392,6 +424,9 @@
 	"Jewel_Boon_Spellpower": [
 		"+5 spellpower"
 	],
+	"Jewel_Sealed": [
+		"its buffs cannot be dispelled or removed"
+	],
 	"Karmic_Bond": [
 		"shares 75% of healing with its bond"
 	],
@@ -407,6 +442,13 @@
 		"loses 1 action"
 	],
 	"Lava_Walking": [],
+	"Law_Turned": [
+		"−20 dodge",
+		"when it hits: 30% of the damage dealt as white damage"
+	],
+	"Law_Unresisted": [
+		"the statuses it applies cannot be resisted"
+	],
 	"Levitating": [
 		"immune to ground effects",
 		"immune to terrain hazards"
@@ -446,52 +488,60 @@
 		"when it comes on (around it, within 99 tiles): Weakened (3 turns), Slowed (3 turns), Dazed (3 turns)"
 	],
 	"Mantra_Blood_Drinkers": [
-		"at the start of its turn (around it, within 99 tiles): 5% of the caster's Spellpower black damage",
-		"at the start of its turn (around it, within 2 tiles): heals 2% of the caster's Spellpower HP, heals 2% of the caster's Spellpower HP",
+		"at the start of its turn (around it, within 99 tiles): 5% of the caster's Spellpower black damage, heals 50% of the damage it dealt, heals 50% of the damage it dealt within 2 tiles",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Blood Drinkers Deity (999 turns)"
 	],
 	"Mantra_Blood_Drinkers_Deity": [
 		"when it comes on (around it, within 99 tiles): 25% of the caster's Spellpower black damage",
-		"when it comes on (around it, within 99 tiles): heals 12% of the caster's Spellpower HP, heals 12% of the caster's Spellpower HP"
+		"when it comes on (around it, within 99 tiles): heals 12% of the caster's Spellpower HP, heals 12% of the caster's Spellpower HP",
+		"when an enemy takes damage (around it, within 99 tiles): heals 50% of that damage, heals 50% of that damage"
 	],
 	"Mantra_Diamond_Nail": [
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Diamond Nail Deity (999 turns)"
 	],
 	"Mantra_Diamond_Nail_Deity": [
-		"when it comes on (around it, within 4 tiles): 50% of the caster's Spellpower space damage, Rooted (2 turns)"
+		"when it comes on (around it, within 4 tiles): Rooted (2 turns)",
+		"when it comes on (around it, within 4 tiles): 50% of the caster's Spellpower space damage",
+		"at the start of its turn (around it, within 4 tiles): 50% of the caster's Spellpower space damage"
 	],
 	"Mantra_Earth_Store_Bodhisattva": [
 		"at the start of its turn (around it, within 3 tiles): Weakened (2 turns)",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Earth Store Bodhisattva Deity (999 turns)"
 	],
 	"Mantra_Earth_Store_Bodhisattva_Deity": [
-		"when it comes on (around it, within 3 tiles): heals 20% of max HP, heals 20% of max HP"
+		"when it comes on (around it, within 3 tiles): heals 20% of max HP, heals 20% of max HP",
+		"when it comes on (around it, within 99 tiles): 20% of the caster's Spellpower crushing damage",
+		"at the start of its turn (around it, within 99 tiles): 20% of the caster's Spellpower crushing damage"
 	],
 	"Mantra_Four_Guardian_Kings": [
-		"at the start of its turn: a spirit guardian emerges",
+		"at the start of its turn: a spirit guardian emerges (up to 4 at once)",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Four Guardian Kings Deity (999 turns)"
 	],
 	"Mantra_Four_Guardian_Kings_Deity": [
-		"when it comes on: 4 stone guardian emerge"
+		"when it comes on: a guardian king north emerges, a guardian king south emerges, a guardian king east emerges, a guardian king west emerges"
 	],
 	"Mantra_Golden_Wheel": [
+		"at the start of its turn (around it, within 99 tiles): Wheel Judged (2 turns) if it attacked this turn or the last",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Golden Wheel Deity (999 turns)"
 	],
 	"Mantra_Golden_Wheel_Deity": [
-		"when it comes on (around it, within 99 tiles): Inspired (3 turns), Inspired (3 turns), Weakened (3 turns)"
+		"when it comes on (around it, within 99 tiles): Inspired (3 turns), Inspired (3 turns), Weakened (3 turns)",
+		"when it comes on (around it, within 99 tiles): Law Unresisted (1 turn), Law Unresisted (1 turn)"
 	],
 	"Mantra_Great_Black_One": [
-		"at the start of its turn (around it, within 3 tiles): Weakened (2 turns), drains 3% of max stamina, drains 3% of max mana",
+		"at the start of its turn (around it, within 3 tiles): drains 3% of max stamina, drains 3% of max mana",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Great Black One Deity (999 turns)"
 	],
 	"Mantra_Great_Black_One_Deity": [
-		"when it comes on (around it, within 99 tiles): Weakened (3 turns), Slowed (3 turns), drains 8% of max stamina, drains 8% of max mana"
+		"when it comes on (around it, within 99 tiles): drains 8% of max stamina, drains 8% of max mana",
+		"at the start of its turn (around it, within 99 tiles): drains 8% of max stamina, drains 8% of max mana"
 	],
 	"Mantra_Green_Saviouress": [
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Green Saviouress Deity (999 turns)"
 	],
 	"Mantra_Green_Saviouress_Deity": [
-		"+20 accuracy"
+		"+10 to every save",
+		"a natural 1 is not an automatic failure on its saves"
 	],
 	"Mantra_Horse_Lord": [
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Horse Lord Deity (999 turns)"
@@ -501,10 +551,12 @@
 	],
 	"Mantra_Immovable_Light": [
 		"+5 armor",
-		"at the start of its turn (at 5 stacks, once a fight): Mantra Immovable Light Deity (999 turns)"
+		"all damage resistance +5%",
+		"at the start of its turn (at 5 stacks, once a fight): Mantra Immovable Light Deity (999 turns)",
+		"immune to Pushed"
 	],
 	"Mantra_Immovable_Light_Deity": [
-		"when it comes on (around it, within 3 tiles): Invincible (3 turns), Fortified (3 turns)"
+		"hP cannot drop below 1"
 	],
 	"Mantra_Interdependent_Arising": [
 		"at the start of its turn (around it, within 3 tiles): restores 2% of max mana, restores 2% of max mana",
@@ -512,11 +564,12 @@
 	],
 	"Mantra_Interdependent_Arising_Deity": [],
 	"Mantra_Jeweled_Mountain": [
-		"at the start of its turn (around it, within 3 tiles): Weakened (2 turns)",
+		"at the start of its turn: a crystal formation emerges (up to 5 at once)",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Jeweled Mountain Deity (999 turns)"
 	],
 	"Mantra_Jeweled_Mountain_Deity": [
-		"when it comes on (around it, within 4 tiles): 25% of the caster's Spellpower crushing damage"
+		"when it comes on (around it, within 4 tiles): 25% of the caster's Spellpower crushing damage",
+		"when it comes on (around it, within 4 tiles): Crystal Barrier (999 turns), Crystal Barrier (999 turns)"
 	],
 	"Mantra_Jeweled_Pagoda": [
 		"+5 spellpower",
@@ -529,8 +582,8 @@
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Lionheaded Curse Devourer Deity (999 turns)"
 	],
 	"Mantra_Lionheaded_Curse_Devourer_Deity": [
-		"when it comes on (around it, within 3 tiles): removes statuses, removes statuses",
-		"when it comes on (around it, within 99 tiles): Weakened (3 turns)"
+		"when it comes on (around it, within 99 tiles): a share of max HP (the allies' average share of HP lost) as fire damage, Weakened (3 turns)",
+		"when it comes on: transfers statuses"
 	],
 	"Mantra_Lord_of_Death": [
 		"at the start of its turn (around it, within 4 tiles): 3% of the caster's Spellpower black damage",
@@ -541,17 +594,19 @@
 		"its summons act at once; slain foes nearby may rise for it"
 	],
 	"Mantra_Lotus_Blaze": [
-		"at the start of its turn (around it, within 99 tiles): Burning (2 turns)",
+		"at the start of its turn (around it, within 99 tiles): Burning (2 turns) unless it passes a Constitution save (DC 10, +2 a stack)",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Lotus Blaze Deity (999 turns)"
 	],
 	"Mantra_Lotus_Blaze_Deity": [
-		"when it comes on (around it, within 99 tiles): 10% of max HP as fire damage"
+		"when it comes on (around it, within 99 tiles): 10% of max HP as fire damage for each Burning stack on the target, and its own side within 1 tile",
+		"at the start of its turn (around it, within 99 tiles): 10% of max HP as fire damage for each Burning stack on the target, and its own side within 1 tile"
 	],
 	"Mantra_Lotus_Pinnacle": [
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Lotus Pinnacle Deity (999 turns)"
 	],
 	"Mantra_Lotus_Pinnacle_Deity": [
-		"when it comes on (around it, within 99 tiles): Pacified (2 turns), Weakened (2 turns)"
+		"when it comes on (around it, within 99 tiles): Pacified (2 turns) unless it passes a Focus save (DC 15), Weakened (2 turns) if it passes a Focus save (DC 15)",
+		"at the start of its turn (around it, within 99 tiles): Pacified (2 turns) unless it passes a Focus save (DC 15), Weakened (2 turns) if it passes a Focus save (DC 15)"
 	],
 	"Mantra_Lotus_Refuge": [
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Lotus Refuge Deity (999 turns)"
@@ -564,27 +619,31 @@
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Medicine Buddha Deity (999 turns)"
 	],
 	"Mantra_Medicine_Buddha_Deity": [
-		"when it comes on (around it, within 3 tiles): heals 50% of max HP, heals 50% of max HP, removes statuses, removes statuses"
+		"when it comes on (around it, within 3 tiles): heals 50% of max HP, heals 50% of max HP, removes statuses, removes statuses, Boundless Healing (2 turns), Boundless Healing (2 turns)"
 	],
 	"Mantra_Multiplying": [
 		"+5% spellpower",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Multiplying Deity (999 turns)"
 	],
 	"Mantra_Multiplying_Deity": [
-		"+50% spellpower"
+		"+50% spellpower",
+		"magic skills at least 5"
 	],
 	"Mantra_Red_Lotus_Lady": [
-		"at the start of its turn (around it, within 3 tiles): Charmed (2 turns)",
+		"at the start of its turn (around it, within 3 tiles): Dominated (2 turns) while it has Mantra Red Lotus Lady Deity if it fails a Focus save (DC 10, +2 a stack) by 10 or more, Charmed (2 turns), unless already Dominated unless it passes a Focus save (DC 10, +2 a stack)",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Red Lotus Lady Deity (999 turns)"
 	],
 	"Mantra_Red_Lotus_Lady_Deity": [
-		"when it comes on (around it, within 99 tiles): Charmed (3 turns)"
+		"when it comes on (around it, within 99 tiles): Charmed (3 turns) unless it passes a Focus save (DC 15)",
+		"when attacked: the attack misses unless it passes a Focus save (DC 15)",
+		"when targeted by a spell: the attack misses unless it passes a Focus save (DC 15)"
 	],
 	"Mantra_Roaring_One": [
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Roaring One Deity (999 turns)"
 	],
 	"Mantra_Roaring_One_Deity": [
-		"when it comes on: 2 rudra emerge"
+		"when it comes on: 2 rudra emerge (up to 6 at once), acting at once",
+		"at the start of its turn: 2 rudra emerge (up to 6 at once), acting at once"
 	],
 	"Mantra_Turquoise_Mirror": [
 		"+5 dodge",
@@ -592,14 +651,15 @@
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Turquoise Mirror Deity (999 turns)"
 	],
 	"Mantra_Turquoise_Mirror_Deity": [
-		"when it comes on: Reflect (3 turns)"
+		"when attacked (60% chance): it is turned back on whoever sent it",
+		"when targeted by a spell (60% chance): it is turned back on whoever sent it"
 	],
 	"Mantra_Unshakeable_One": [
-		"at the start of its turn (around it, within 3 tiles): 3% of the caster's Spellpower ice damage, Slowed (2 turns)",
+		"at the start of its turn (around it, within 3 tiles): 3% of the caster's Spellpower ice damage",
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Unshakeable One Deity (999 turns)"
 	],
 	"Mantra_Unshakeable_One_Deity": [
-		"when it comes on (around it, within 99 tiles): 30% of the caster's Spellpower ice damage, Frozen (2 turns)",
+		"when it comes on (around it, within 99 tiles): 30% of the caster's Spellpower ice damage, Frozen (1 turn)",
 		"when it comes on (around it, within 3 tiles): Fortified (3 turns), Fortified (3 turns)"
 	],
 	"Mantra_White_Saviouress": [
@@ -681,6 +741,10 @@
 	],
 	"Physical_Resist": [
 		"physical resistance +50%"
+	],
+	"Pillar_Sheltered": [
+		"immune to ground effects",
+		"immune to terrain hazards"
 	],
 	"Pinned": [
 		"cannot move"
@@ -821,6 +885,12 @@
 	"Soul_Burning": [
 		"20 black damage (or the spell's value) at the start of each turn"
 	],
+	"Steppe_Fire": [
+		"when it hits: Burning (2 turns) on the unit it hit within 1 tiles"
+	],
+	"Still_Water": [
+		"when it takes damage: 50% of the damage dealt as ice damage to whoever hurt it"
+	],
 	"Stone_Shelled": [
 		"physical resistance +30%",
 		"cannot move"
@@ -902,8 +972,16 @@
 		"−10 accuracy",
 		"−5 damage"
 	],
+	"Wheel_Judged": [
+		"−5 accuracy",
+		"−5 damage"
+	],
 	"Witchfire": [
 		"5 fire damage (or the spell's value) at the start of each turn"
+	],
+	"Word_Bound": [
+		"its debuffs cannot be cleansed or removed",
+		"its buffs do nothing"
 	],
 	"Wrathfully_Bound": [
 		"25 space damage (or the spell's value) at the start of each turn",

@@ -676,6 +676,73 @@ class EffectVocabTests(unittest.TestCase):
             self.assertEqual(check_status(st, st["name"]), [], st["name"])
 
 
+class LeftoverVocabulary(unittest.TestCase):
+    """Stage 4 leftovers: the universal pieces the mantra descriptions needed."""
+
+    def test_splash_is_whole_tiles(self):
+        ok = {"op": "damage", "amount": 5, "type": "fire", "splash": 1}
+        self.assertEqual(check_effect(ok, "x"), [])
+        for bad in (0, 1.5, "1", True):
+            self.assertTrue(check_effect(dict(ok, splash=bad), "x"), bad)
+
+    def test_on_save_crit_fail(self):
+        e = {"op": "status", "action": "apply", "status": "Dominated", "duration": 2,
+             "save": {"stat": "focus", "dc": 10}, "on_save": "crit_fail"}
+        self.assertEqual(check_effect(e, "x"), [])
+        self.assertTrue(check_effect(dict(e, on_save="critical"), "x"))
+
+    def test_new_conditions(self):
+        base = {"op": "heal", "amount": 5}
+        for cond in ({"target_within": 2}, {"caster_has_status": "Burning"},
+                     {"target_attacked_recently": True}):
+            self.assertEqual(check_effect(dict(base, **{"if": [cond]}), "x"), [], cond)
+        for cond in ({"target_within": -1}, {"caster_has_status": "Nope"},
+                     {"target_attacked_recently": "yes"}):
+            self.assertTrue(check_effect(dict(base, **{"if": [cond]}), "x"), cond)
+
+    def test_borrowed_measures(self):
+        heal = {"op": "heal", "amount": {"from": "trigger.damage_dealt", "pct": 50}}
+        self.assertEqual(check_effect(heal, "x"), [])
+        share = {"op": "damage", "type": "fire",
+                 "amount": {"pct_of": "target.max_hp", "value": {"from": "allies.hp_lost_pct"}}}
+        self.assertEqual(check_effect(share, "x"), [])
+        self.assertTrue(check_effect(dict(share, amount={"pct_of": "target.max_hp", "value": "x"}), "x"))
+
+    def test_scale_amount_may_be_a_magnitude(self):
+        e = {"op": "damage", "amount": 0, "type": "fire",
+             "scale": {"per": "status_stack:Burning", "amount": {"pct_of": "target.max_hp", "value": 10}}}
+        self.assertEqual(check_effect(e, "x"), [])
+        e["scale"]["amount"] = {"pct_of": "target.nope", "value": 10}
+        self.assertTrue(check_effect(e, "x"))
+
+    def test_status_value_and_summon_acts_now(self):
+        st = {"op": "status", "action": "apply", "status": "Burning", "duration": 2,
+              "value": {"from": "caster.stat.spellpower", "pct": 50}}
+        self.assertEqual(check_effect(st, "x"), [])
+        self.assertEqual(check_effect({"op": "summon", "as": "rudra", "acts_now": True}, "x"), [])
+
+    def test_raise_to_and_new_stats(self):
+        hold = dict(STATUS_MINIMAL, while_active=[
+            {"op": "modify", "value": "skills.magic", "mode": "raise_to", "amount": 5},
+            {"op": "modify", "value": "stat.roll_bonus", "mode": "fortify", "amount": 2},
+            {"op": "modify", "value": "stat.healing_taken", "mode": "multiply", "amount": 3}])
+        self.assertEqual(check_status(hold, "x"), [])
+        bad = dict(STATUS_MINIMAL, while_active=[
+            {"op": "modify", "value": "stat.healing_taken", "mode": "fortify", "amount": 3}])
+        self.assertTrue(check_status(bad, "x"))
+
+    def test_enemy_damaged_trigger_and_flags(self):
+        st = dict(STATUS_MINIMAL, flags=["no_critical_fail", "buffs_suppressed"], triggers=[
+            {"on": "enemy_damaged", "reach": 3,
+             "effects": [{"op": "heal", "amount": {"from": "event.damage", "pct": 50}, "to": "caster"}]}])
+        self.assertEqual(check_status(st, "x"), [])
+
+    def test_nearest_ally_aura(self):
+        a = {"name": "Ward", "radius": 99, "affects": "nearest_ally",
+             "while_inside": [{"op": "modify", "value": "stat.armor", "mode": "fortify", "amount": 3}]}
+        self.assertEqual(check_aura(a, "x"), [])
+
+
 SPELL_OK = {"name": "Bolt", "schools": ["Air", "Sorcery"], "level": 3, "theme": "storm",
             "tags": [], "description": "x",
             "cost": {"mana": 40},
