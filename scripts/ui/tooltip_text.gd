@@ -1339,7 +1339,15 @@ static func spell(spell: Dictionary, caster = null, header: bool = true) -> Stri
 ## land, and the tooltip must not say otherwise.
 static func spell_body(spell: Dictionary, caster = null) -> PackedStringArray:
 	var out := PackedStringArray()
-	out.append("Target: " + _spell_target_words(spell.get("target", {})))
+	var target_line: String = "Target: " + _spell_target_words(spell.get("target", {}))
+	match SpellInfo.delivery_kind(spell):
+		"touch":
+			target_line += " in melee reach"
+		"bolt":
+			target_line += " (a bolt: the first unit or wall in its way stops it)"
+		"beam":
+			target_line += " (a beam: it stops at the first wall)"
+	out.append(target_line)
 	var area = spell.get("area", null)
 	if typeof(area) == TYPE_DICTIONARY and not area.is_empty():
 		out.append("Area: " + AoEResolver.describe(area))
@@ -1381,6 +1389,21 @@ static func spell_body(spell: Dictionary, caster = null) -> PackedStringArray:
 		var cascade: Dictionary = prop["cascade"]
 		out.append("If it kills, it strikes on at the nearest enemy within %d tiles (up to %d times)"
 			% [int(cascade.get("range", 3)), int(cascade.get("max", 1))])
+	if prop.has("pierce"):
+		var through: String = _grows_words(prop["pierce"].get("count", 0))
+		out.append("Pierces %s more unit%s on its line" % [through, "" if through == "1" else "s"])
+	if prop.has("bounce"):
+		out.append("Ricochets %s times to the nearest unit within %d tiles, friend or foe" % [
+			_grows_words(prop["bounce"].get("count", 0)), int(prop["bounce"].get("range", 3))])
+	if prop.has("split"):
+		out.append("Splits into %s shards on enemies within %d tiles, at %d%% power" % [
+			_grows_words(prop["split"].get("count", 0)), int(prop["split"].get("spread", 1)),
+			roundi(float(prop["split"].get("power", 0.5)) * 100.0)])
+	if prop.has("linger"):
+		out.append("Leaves a %s zone where it lands for %d turns" % [
+			str(prop["linger"].get("zone", "")).replace("_", " "), int(prop["linger"].get("turns", 3))])
+	if bool(prop.get("return", false)):
+		out.append("Comes back to you, striking everyone on the way")
 	return out
 
 
@@ -1427,8 +1450,6 @@ static func _spell_target_words(target) -> String:
 	var reach = target.get("range", null)
 	if typeof(reach) in [TYPE_INT, TYPE_FLOAT]:
 		text += " within %d tile%s" % [int(reach), "" if int(reach) == 1 else "s"]
-	elif reach != null and str(reach) == "melee":
-		text += " in melee reach"
 	return text
 
 

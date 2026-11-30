@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 79
+const EXPECTED_CHECKS: int = 80
 
 
 func _ready() -> void:
@@ -117,6 +117,7 @@ func _ready() -> void:
 	_check_propagation_built_in_3b()
 	_check_cures_and_damaged_triggers_built_in_3b()
 	_check_status_words_built_in_3b()
+	_check_delivery_and_propagation_3c()
 	_check_a_min_max_magnitude_is_measured()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
@@ -2406,6 +2407,79 @@ func _check_status_words_built_in_3b() -> void:
 	for pos in [from + Vector2i(1, 0), from + Vector2i(2, 0)]:
 		grid.tiles[pos] = CombatGrid.GridTile.new(CombatGrid.TileType.FLOOR)
 	_cleanup([pusher, pushed])
+	_done()
+
+
+## Stage 3c: a bolt hits the first unit in its way and a wall stops it; a
+## beam stops at a wall; a touch reaches 1; a hold with `applies_to` grants a
+## chain to bolts and not to beams; bounce, split, return and linger each do
+## what they say (on copies of Ice Bolt, as no spell carries them yet).
+func _check_delivery_and_propagation_3c() -> void:
+	var grid: CombatGrid = CombatManager.combat_grid
+	var caster := _make_unit(Vector2i(3, 3), 0, 12)
+	var friend := _make_unit(Vector2i(5, 3), 0)
+	var foe := _make_unit(Vector2i(7, 3), 1)
+	for u in [friend, foe]:
+		u.max_hp = 100000
+		u.current_hp = 100000
+	_cast_as(caster, "ice_bolt", foe.grid_position)
+	if friend.current_hp >= 100000 or foe.current_hp < 100000:
+		_fail("a bolt at an enemy behind a friend: friend hurt %s, enemy hurt %s (wanted yes, no)"
+			% [friend.current_hp < 100000, foe.current_hp < 100000])
+	_cleanup([friend])
+	grid.tiles[Vector2i(5, 3)] = CombatGrid.GridTile.new(CombatGrid.TileType.WALL)
+	foe.current_hp = 100000
+	_cast_as(caster, "ice_bolt", foe.grid_position)
+	if foe.current_hp < 100000:
+		_fail("a bolt went through a wall")
+	if CombatManager.beam_reaches(caster.grid_position, foe.grid_position):
+		_fail("a beam reaches through a wall")
+	grid.tiles[Vector2i(5, 3)] = CombatGrid.GridTile.new(CombatGrid.TileType.FLOOR)
+	if int(CombatManager.get_spell("shocking_grasp").get("range", 0)) != 1:
+		_fail("a touch spell reaches %s, wanted 1" % CombatManager.get_spell("shocking_grasp").get("range", 0))
+	# A hold: +1 chain to bolts.
+	ValuePaths.add_hold(caster, "propagation.chain.count", "fortify", 1.0, "verify:arcing", {"delivery": "bolt"})
+	var on_bolt: Dictionary = CombatManager.propagation_of(caster, CombatManager.get_spell("ice_bolt"))
+	var on_beam: Dictionary = CombatManager.propagation_of(caster, CombatManager.get_spell("sunbeam"))
+	if int(on_bolt.get("chain", {}).get("count", 0)) != 1 or on_beam.has("chain"):
+		_fail("a +1 chain hold for bolts gave a bolt %s and a beam %s" % [on_bolt, on_beam])
+	ValuePaths.release(caster, "verify:arcing")
+	# Bounce, split, return and linger on copies of Ice Bolt.
+	var a := _make_unit(Vector2i(9, 3), 1)
+	var b := _make_unit(Vector2i(9, 5), 1)
+	var c := _make_unit(Vector2i(4, 6), 1)
+	for u in [foe, a, b, c]:
+		u.max_hp = 100000
+		u.current_hp = 100000
+	var base: Dictionary = CombatManager.get_spell("ice_bolt")
+	for kind in ["bounce", "split", "return", "linger"]:
+		var spell: Dictionary = base.duplicate(true)
+		var prop: Dictionary = {"bounce": {"count": 1, "range": 3}, "split": {"count": 2, "spread": 2, "power": 0.5},
+			"return": true, "linger": {"zone": "poison_cloud", "turns": 3}}
+		spell["delivery"] = {"kind": "bolt", "propagation": {kind: prop[kind]}}
+		var zones_before: int = CombatManager.active_zones.size()
+		var hp_before: Array = [a.current_hp, b.current_hp]
+		var targets: Array[Node] = [foe]
+		var aim: Vector2i = foe.grid_position
+		if kind == "return":
+			# Instant, aimed at a at (9, 3): on its way back to the caster at
+			# (3, 3) it passes the foe at (7, 3).
+			spell["delivery"]["kind"] = "instant"
+			aim = a.grid_position
+			targets = [a]
+			foe.current_hp = 100000
+		CombatManager._resolve_cast(caster, spell, targets, aim, 12, 0, false)
+		match kind:
+			"bounce", "split":
+				if a.current_hp >= hp_before[0] and b.current_hp >= hp_before[1]:
+					_fail("%s from the foe at (7, 3) reached neither unit near it" % kind)
+			"return":
+				if foe.current_hp >= 100000:
+					_fail("a returning bolt did not strike the unit between its impact and the caster")
+			"linger":
+				if CombatManager.active_zones.size() <= zones_before:
+					_fail("a lingering bolt left no zone where it landed")
+	_cleanup([caster, foe, a, b, c])
 	_done()
 
 

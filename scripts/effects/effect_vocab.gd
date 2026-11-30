@@ -90,6 +90,9 @@ const MODES_BY_NAMESPACE: Dictionary = {
 	# Affinity is held on the unit like a stat; pressure is instant.
 	"affinity": ["fortify", "drain", "set", "multiply"],
 	"pressure": ["fortify", "drain"],
+	# A spell's propagation numbers, held by a status or item (stage 3c):
+	# `propagation.<kind>.<field>`, filtered by the modify's `applies_to`.
+	"propagation": ["fortify", "drain"],
 }
 
 ## The categories of skills.json a group path `skills.<category>` may name.
@@ -98,11 +101,11 @@ const SKILL_GROUP_CATEGORIES: Array[String] = ["magic", "combat", "general"]
 ## The first word of a value path ("attribute.strength"). `propagation`,
 ## `spell`, `party` and `world` are added in later stages.
 const NAMESPACES: Array[String] = ["attribute", "skill", "resource", "stat", "resist",
-	"skills", "attributes", "affinity", "pressure"]
+	"skills", "attributes", "affinity", "pressure", "propagation"]
 
 ## Namespaces a number is never READ from (a pct_of or a borrow): a group is
 ## many values, and pressure is only ever pushed.
-const UNREADABLE_NAMESPACES: Array[String] = ["skills", "attributes", "pressure"]
+const UNREADABLE_NAMESPACES: Array[String] = ["skills", "attributes", "pressure", "propagation"]
 
 const ATTRIBUTES: Array[String] = [
 	"strength", "constitution", "finesse", "focus", "awareness", "charm", "luck",
@@ -217,7 +220,8 @@ const TARGET_ELIGIBLE: Array[String] = [
 ]
 
 ## `target.range` besides a number of tiles.
-const TARGET_RANGE_WORDS: Array[String] = ["melee"]
+## (Empty since 3c: "melee" became `delivery.kind: touch`.)
+const TARGET_RANGE_WORDS: Array[String] = []
 
 ## The shapes AoEResolver.get_tiles resolves today.
 const AREA_SHAPES: Array[String] = [
@@ -546,7 +550,7 @@ const OP_FIELDS: Dictionary = {
 	# `drain`: the caster regains this % of the damage dealt as HP (Life Drain).
 	"damage": ["amount", "type", "plain", "drain"],
 	"heal": ["amount"],
-	"modify": ["value", "mode", "amount"],
+	"modify": ["value", "mode", "amount", "applies_to"],
 	"status": ["action", "status", "duration", "stacks", "select", "count",
 		"from", "onto", "into", "per_status", "damage_type", "radius"],
 	"move": ["mode", "tiles", "blocked_damage", "variance", "direction", "per_spellpower"],
@@ -1034,6 +1038,13 @@ static func validate_spell(spell: Dictionary, where: String) -> Array[String]:
 		_validate_area(spell["area"], where + ".area", errs)
 	if spell.has("delivery"):
 		_validate_delivery(spell["delivery"], where + ".delivery", errs)
+		# What each kind needs of the spell's aim.
+		var kind: String = str(spell["delivery"].get("kind", "instant")) if typeof(spell["delivery"]) == TYPE_DICTIONARY else ""
+		var aim: String = str(spell.get("target", {}).get("type", ""))
+		if kind in ["bolt", "touch"] and aim != "single":
+			errs.append("%s.delivery: a %s needs a single target, not '%s'" % [where, kind, aim])
+		if kind == "beam" and str(spell.get("area", {}).get("shape", "")) != "line":
+			errs.append("%s.delivery: a beam needs a line area" % where)
 	if spell.has("duration"):
 		_validate_spell_duration(spell["duration"], where + ".duration", errs)
 
@@ -1109,20 +1120,67 @@ static func _validate_area(a, where: String, errs: Array[String]) -> void:
 
 
 ## A spell's (or zone's) `duration`: turns, or one of DURATION_WORDS.
-## A spell's `delivery` (spec 4.5): its `kind` and its `propagation`. Built so
-## far: chain and cascade; the other kinds and propagations are stage 3c.
+## A spell's `delivery` (spec 4.5, stage 3c): its `kind` and its `propagation`.
+##   instant  (the default) it simply happens to its target(s)
+##   bolt     it flies from the caster toward the aimed tile: the first unit
+##            on the way takes it, friend or foe, and a wall or a standing
+##            obstacle stops it (single-target spells)
+##   beam     a line spell that stops at the first wall or standing obstacle
+##   touch    single target, in reach of the caster's hand (range 1)
+## A projectile that stays on the field is a summon with a `mover` (Ball
+## Lightning), not a delivery kind.
 const DELIVERY_FIELDS: Array[String] = ["kind", "propagation"]
-const DELIVERY_KINDS: Array[String] = ["instant"]
+const DELIVERY_KINDS: Array[String] = ["instant", "bolt", "beam", "touch"]
 ##   chain    {count, range, falloff}: after the first target, it jumps to the
 ##            nearest other enemy within `range` of the last one hit, `count`
 ##            times (a number or {base, per_spellpower}), each jump `falloff`
 ##            weaker (0.15: 15% less damage per jump)
 ##   cascade  {on: "kill", max, range}: each target it kills sends the whole
 ##            spell on to the nearest enemy within `range`, `max` times
-const PROPAGATIONS: Array[String] = ["chain", "cascade"]
-const CHAIN_FIELDS: Array[String] = ["count", "range", "falloff"]
-const CASCADE_FIELDS: Array[String] = ["on", "max", "range"]
+##   pierce   {count}: a bolt passes through its first unit and strikes up to
+##            `count` more further along its line
+##   bounce   {count, range}: from where it lands it ricochets `count` times,
+##            each to the nearest unit (either side) within `range` that it can
+##            see and has not struck
+##   split    {count, spread, power}: where it lands, `count` shards strike
+##            units within `spread` tiles at `power` (0.5: half damage)
+##   linger   {zone, turns}: where it lands (a beam: its whole path) is left
+##            a zone for `turns` rounds
+##   return   true: it comes back to the caster, striking every unit on the
+##            way back
+const PROPAGATIONS: Array[String] = ["chain", "cascade", "pierce", "bounce", "split",
+	"linger", "return"]
+const PROPAGATION_FIELDS: Dictionary = {
+	"chain": ["count", "range", "falloff"],
+	"cascade": ["on", "max", "range"],
+	"pierce": ["count"],
+	"bounce": ["count", "range"],
+	"split": ["count", "spread", "power"],
+	"linger": ["zone", "turns"],
+}
+## The numbers a `propagation.<kind>.<field>` value path may name, so a status
+## or item can change them (a modify with `applies_to`: "+1 chain to
+## lightning spells").
+const PROPAGATION_NUMBERS: Dictionary = {
+	"chain": ["count", "range", "falloff"],
+	"cascade": ["max", "range"],
+	"pierce": ["count"],
+	"bounce": ["count", "range"],
+	"split": ["count", "spread", "power"],
+	"linger": ["turns"],
+}
+## What a propagation starts from when a hold grants one the spell lacks.
+const PROPAGATION_DEFAULTS: Dictionary = {
+	"chain": {"count": 0, "range": 3, "falloff": 0.15},
+	"cascade": {"on": "kill", "max": 0, "range": 3},
+	"pierce": {"count": 0},
+	"bounce": {"count": 0, "range": 3},
+	"split": {"count": 0, "spread": 1, "power": 0.5},
+}
 const CASCADE_ON: Array[String] = ["kill"]
+## What a modify's `applies_to` may filter on: a spell school, a spell tag,
+## or its delivery kind. Only `propagation.` holds read it so far.
+const APPLIES_TO_KEYS: Array[String] = ["school", "tag", "delivery"]
 
 
 static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
@@ -1141,36 +1199,36 @@ static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
 	for k in prop:
 		if not k in PROPAGATIONS:
 			errs.append("%s: propagation '%s' is not built (%s)" % [where, k, ", ".join(PROPAGATIONS)])
-	if prop.has("chain"):
-		var c = prop["chain"]
-		if typeof(c) != TYPE_DICTIONARY:
-			errs.append("%s: chain must be {count, range, falloff}" % where)
-		else:
-			for k in c:
-				if not k in CHAIN_FIELDS:
-					errs.append("%s: chain has unknown key '%s'" % [where, k])
-			var n = c.get("count", null)
-			if not (_is_number(n) or (typeof(n) == TYPE_DICTIONARY and n.has("base") and _is_number(n["base"])
-					and _is_number(n.get("per_spellpower", 0)))):
-				errs.append("%s: chain count must be a number or {base, per_spellpower}" % where)
-			if not (_is_number(c.get("range", null)) and c["range"] >= 1):
-				errs.append("%s: chain range must be a number of tiles, 1 or more" % where)
-			if c.has("falloff") and not (_is_number(c["falloff"]) and c["falloff"] >= 0 and c["falloff"] < 1):
-				errs.append("%s: chain falloff must be a number from 0 to below 1" % where)
-	if prop.has("cascade"):
-		var cs = prop["cascade"]
-		if typeof(cs) != TYPE_DICTIONARY:
-			errs.append("%s: cascade must be {on, max, range}" % where)
-		else:
-			for k in cs:
-				if not k in CASCADE_FIELDS:
-					errs.append("%s: cascade has unknown key '%s'" % [where, k])
-			if not cs.get("on", null) in CASCADE_ON:
-				errs.append("%s: cascade on '%s' unknown (%s)" % [where, cs.get("on", null), ", ".join(CASCADE_ON)])
-			if not (_is_number(cs.get("max", null)) and cs["max"] >= 1):
-				errs.append("%s: cascade max must be a number, 1 or more" % where)
-			if not (_is_number(cs.get("range", null)) and cs["range"] >= 1):
-				errs.append("%s: cascade range must be a number of tiles, 1 or more" % where)
+	for kind in prop:
+		if not kind in PROPAGATIONS:
+			continue
+		var p = prop[kind]
+		if kind == "return":
+			if typeof(p) != TYPE_BOOL:
+				errs.append("%s: return must be true or false" % where)
+			continue
+		if typeof(p) != TYPE_DICTIONARY:
+			errs.append("%s: %s must be an object (%s)" % [where, kind, ", ".join(PROPAGATION_FIELDS[kind])])
+			continue
+		for k in p:
+			if not k in PROPAGATION_FIELDS[kind]:
+				errs.append("%s: %s has unknown key '%s'" % [where, kind, k])
+		for k in PROPAGATION_NUMBERS.get(kind, []):
+			if not p.has(k):
+				continue
+			var n = p[k]
+			var grows: bool = typeof(n) == TYPE_DICTIONARY and n.has("base") and _is_number(n["base"]) \
+				and _is_number(n.get("per_spellpower", 0))
+			if not (_is_number(n) or (grows and k == "count")):
+				errs.append("%s: %s.%s must be a number%s" % [where, kind, k,
+					" or {base, per_spellpower}" if k == "count" else ""])
+		if kind == "cascade" and not p.get("on", null) in CASCADE_ON:
+			errs.append("%s: cascade on '%s' unknown (%s)" % [where, p.get("on", null), ", ".join(CASCADE_ON)])
+		if kind == "linger":
+			if not Zone.exists(str(p.get("zone", ""))):
+				errs.append("%s: linger zone '%s' is not in zones.json" % [where, p.get("zone", "")])
+		if p.has("falloff") and _is_number(p["falloff"]) and (p["falloff"] < 0 or p["falloff"] >= 1):
+			errs.append("%s: chain falloff must be a number from 0 to below 1" % where)
 
 
 static func _validate_spell_duration(d, where: String, errs: Array[String]) -> void:
@@ -1603,6 +1661,18 @@ static func _validate_modify(effect: Dictionary, where: String, errs: Array[Stri
 				# the amount again, which reads the affinity ... without end.
 				errs.append("%s: a modify of %s cannot read its amount from %s itself"
 					% [where, effect["value"], effect["value"]])
+	if effect.has("applies_to"):
+		var at = effect["applies_to"]
+		if not String(effect.get("value", "")).begins_with("propagation."):
+			errs.append("%s: 'applies_to' is only read on a propagation. value so far" % where)
+		if typeof(at) != TYPE_DICTIONARY or at.is_empty():
+			errs.append("%s: 'applies_to' must be an object like {\"school\": \"air\"}" % where)
+		else:
+			for k in at:
+				if not k in APPLIES_TO_KEYS:
+					errs.append("%s: applies_to has unknown key '%s' (approved: %s)" % [where, k, ", ".join(APPLIES_TO_KEYS)])
+			if at.has("delivery") and not at["delivery"] in DELIVERY_KINDS:
+				errs.append("%s: applies_to delivery '%s' unknown (%s)" % [where, at["delivery"], ", ".join(DELIVERY_KINDS)])
 	_validate_magnitude(effect, "amount", false, where, errs)
 
 
@@ -1795,6 +1865,17 @@ static func _value_path_error(path: String) -> String:
 	if parts.size() == 3 and parts[0] == "skills" and parts[1] == "element":
 		return "" if parts[2] in ELEMENTS \
 			else "unknown element '%s' in '%s' (approved: %s)" % [parts[2], path, ", ".join(ELEMENTS)]
+	# The other 3-word path: propagation.<kind>.<number>.
+	if parts.size() == 3 and parts[0] == "propagation":
+		if not PROPAGATION_NUMBERS.has(parts[1]):
+			return "unknown propagation '%s' in '%s' (approved: %s)" % [parts[1], path,
+				", ".join(PackedStringArray(PROPAGATION_NUMBERS.keys()))]
+		if not parts[2] in PROPAGATION_NUMBERS[parts[1]]:
+			return "'%s' is not a number of %s (approved: %s)" % [parts[2], parts[1],
+				", ".join(PROPAGATION_NUMBERS[parts[1]])]
+		return ""
+	if parts[0] == "propagation":
+		return "value path '%s' must look like propagation.<kind>.<number>" % path
 	if parts.size() != 2:
 		return "value path '%s' must look like namespace.name" % path
 	var ns := parts[0]

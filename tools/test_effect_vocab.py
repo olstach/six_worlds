@@ -398,6 +398,33 @@ class EffectVocabTests(unittest.TestCase):
                        {"special": {"stun_chance": True}}):   # 3b: special is gone
             self.assertNotEqual(check_spell(dict(SPELL_OK, **legacy), "s"), [], legacy)
 
+    def test_delivery_and_propagation_3c(self):
+        # Stage 3c: delivery kinds, every propagation, and their value paths.
+        bolt = dict(SPELL_OK, target={"type": "single", "eligible": "enemy"},
+                    delivery={"kind": "bolt", "propagation": {
+                        "pierce": {"count": 1}, "bounce": {"count": 1, "range": 3},
+                        "split": {"count": 2, "spread": 1, "power": 0.5},
+                        "linger": {"zone": "poison_cloud", "turns": 2}, "return": True,
+                        "chain": {"count": {"base": 2, "per_spellpower": 0.025}, "range": 3, "falloff": 0.15},
+                        "cascade": {"on": "kill", "max": 2, "range": 4}}})
+        self.assertEqual(check_spell(bolt, "s"), [])
+        for bad in ({"kind": "laser"}, {"propagation": {"warp": {}}},
+                    {"propagation": {"return": "yes"}}, {"propagation": {"linger": {"zone": "nowhere"}}},
+                    {"propagation": {"pierce": {"count": "lots"}}}):
+            self.assertNotEqual(check_spell(dict(SPELL_OK, delivery=bad), "s"), [], bad)
+        # A beam needs a line area; a bolt a single target.
+        self.assertNotEqual(check_spell(dict(SPELL_OK, delivery={"kind": "beam"}), "s"), [])
+        self.assertNotEqual(check_spell(dict(SPELL_OK, target={"type": "aoe"}, delivery={"kind": "bolt"}), "s"), [])
+        # A hold on a propagation number, narrowed by applies_to.
+        ok = {"op": "modify", "value": "propagation.chain.count", "mode": "fortify", "amount": 1,
+              "applies_to": {"school": "air"}}
+        self.assertEqual(check_effect(ok, "t"), [])
+        for bad in (dict(ok, value="propagation.chain.colour"), dict(ok, value="propagation.warp.count"),
+                    dict(ok, applies_to={"weather": "rain"}),
+                    {"op": "modify", "value": "stat.dodge", "mode": "fortify", "amount": 1,
+                     "applies_to": {"school": "air"}}):
+            self.assertNotEqual(check_effect(bad, "t"), [], bad)
+
     def test_terrain_and_corpse_ops(self):
         # Stage 3b: the two ops the spells' `special` keys became.
         ok = [{"op": "terrain", "place": "smoke"},

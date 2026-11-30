@@ -2676,12 +2676,19 @@ Moving content onto one shared effect language. The design is at
         and smoke branches: confirm intended.
       - Reflected spells (mirror, `incoming_spell`) keep the cast context;
         confirm every perk that reads it.
-    - **3c inherits:** the rest of `delivery` (kinds bolt, beam, touch;
-      `projectile` is the mover summon now) and `propagation` (pierce, bounce,
-      split, linger, return; chain and cascade are built), every propagation
-      number as a value path, and imbued arrows
-      (`_resolve_imbued_attack`: an arrow resolves only `to: target` effects
-      and fires no `casts`; weapon delivery is stage 5).
+    - [x] ~~**3c: delivery and propagation**~~ *Done (2026-11-30). A spell's
+      `delivery.kind` is instant, bolt (Ice Bolt, Voidbolt, Death Bolt, Solar
+      Spear: the first unit on its line takes it, a wall stops it), beam (Heat
+      Ray, Sunbeam, Steam Jet: stops at a wall) or touch (the four former
+      `range: "melee"` spells); a lasting projectile is a `mover` summon.
+      `propagation`: chain, cascade, pierce (Solar Spear 1), bounce, split,
+      linger, return; every number is a value path
+      (`propagation.<kind>.<number>`) a status or item can hold, narrowed by
+      the modify's `applies_to` {school, tag, delivery}
+      (CombatManager.propagation_of). Imbued arrows resolve the spell's
+      cast-wide effects and propagation and announce the cast. Bounce, split,
+      linger and return have no spell yet; verify_spells tests them on copies
+      of Ice Bolt. Weapon attacks' own delivery stays stage 5.*
     - **Found during 3a:**
       - [x] ~~`get_out` cannot be cast.~~ *3b: aimed at the ground, 3 tiles.*
       - [x] ~~`verify_economy_bonuses` till test is flaky.~~ *3b: seeded.*

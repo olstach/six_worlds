@@ -936,3 +936,37 @@ from every old block, and what each reader became, is in
   true)` also counts statuses sent `to: party`.
 - Decoy is a summon template; the hand-built decoy branch is gone.
 - Placeholder numbers: `docs/plans/SPELL_REVIEW_2026-11.md` section 7.
+
+Later in 3b, every "Unbuilt" note was built (TODO.md section 15 lists each):
+conditions target_hp_at_most / _above, target_had_recently,
+target_in_terrain; terrain obstacle / break_obstacles; zone `sinks`; attack at
+the target; summon from corpses_in_area, with `duration`, a count that grows,
+template `statuses`, `fixed_hp` and `mover` (moving summons strike with their
+spell's `to: touched` effects); on_kill `raise`; flags joins_caster_side,
+joins_party_after_combat, random_spells, knocked_back, walks_on_water,
+warms_relationships; spread to adjacent_allies and `needs`; status
+`cured_by` {damage | status}; the `damaged` trigger with `consume` and
+`radius`.
+
+### 10.9 As built (stage 3c)
+
+- `delivery.kind`: instant (default), bolt (single target; Bresenham line from
+  the caster, the first living unit up to the aimed tile takes it, a wall or
+  standing obstacle stops it), beam (a line area, cut at the first wall or
+  standing obstacle), touch (single target, reach 1; replaces the
+  `range: "melee"` word, which is gone). The spec's `projectile` is a summon
+  with a `mover` (Ball Lightning, Searing Orb), not a delivery kind.
+- `propagation`: chain {count, range, falloff}, cascade {on: kill, max,
+  range}, pierce {count} (bolts), bounce {count, range} (either side, line of
+  sight), split {count, spread, power} (enemies round the impact), linger
+  {zone, turns} (the impact tile; a beam's whole path), return (true: strikes
+  every unit between the impact and the caster). Counts may be {base,
+  per_spellpower}.
+- Value paths `propagation.<kind>.<number>` (EffectVocab.PROPAGATION_NUMBERS),
+  modes fortify / drain, held like any modify; the hold keeps the modify's
+  `applies_to` {school, tag, delivery}. CombatManager.propagation_of(caster,
+  spell) adds the fitting holds to the spell's own propagation; a hold may
+  grant a kind the spell lacks (PROPAGATION_DEFAULTS), and a kind left with
+  no count does nothing.
+- Imbued arrows resolve the spell's cast-wide effects and propagation, pay
+  on_kill and announce `casts`. Weapon attacks' own delivery is stage 5.

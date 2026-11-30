@@ -50,7 +50,7 @@ const _MAX_TERMS: Array[String] = ["hp", "mana", "stamina"]
 ## replaces the first rather than stacking, so re-applying a buff refreshes it.
 ## A bad value path or a mode the namespace does not allow is a loud error.
 static func add_hold(unit: Node, value: String, mode: String, amount: float,
-		source_id: String) -> void:
+		source_id: String, applies_to: Dictionary = {}) -> void:
 	if not EffectVocab.is_value_path(value):
 		push_error("ValuePaths.add_hold: unknown value path '%s'" % value)
 		return
@@ -77,8 +77,13 @@ static func add_hold(unit: Node, value: String, mode: String, amount: float,
 	for member in members:
 		_remove(unit, member, source_id)
 		# Appended last, so a later `set` beats an earlier one.
-		unit.effect_holds.append({"value": member, "mode": mode, "amount": amount,
-			"source_id": source_id})
+		var hold: Dictionary = {"value": member, "mode": mode, "amount": amount,
+			"source_id": source_id}
+		# `applies_to` narrows whom the hold is for (a propagation number held
+		# for lightning spells only: CombatManager.propagation_of reads it).
+		if not applies_to.is_empty():
+			hold["applies_to"] = applies_to.duplicate()
+		unit.effect_holds.append(hold)
 	_after_change(unit, members)
 
 

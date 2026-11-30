@@ -32,6 +32,13 @@ static func is_placed(effect) -> bool:
 	return op == "move" and str(effect.get("to", "target")) == "caster"
 
 
+## How the spell travels (EffectVocab.DELIVERY_KINDS): "instant" unless its
+## `delivery` says otherwise.
+static func delivery_kind(spell: Dictionary) -> String:
+	var d = spell.get("delivery", {})
+	return str(d.get("kind", "instant")) if typeof(d) == TYPE_DICTIONARY else "instant"
+
+
 ## The spell's effects, or [] when it has none.
 static func effects_of(spell: Dictionary) -> Array:
 	var list = spell.get("effects", [])

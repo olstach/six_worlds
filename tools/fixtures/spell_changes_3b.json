@@ -10438,6 +10438,45 @@
           ]
         }
       }
+    },
+    "delivery_3c": {
+      "why": "Stage 3c delivery: bolts (Ice Bolt, Voidbolt, Death Bolt, Solar Spear) hit the first unit on their line, beams (Heat Ray, Sunbeam, Steam Jet) stop at walls, touch spells reach 1; Solar Spear pierces one unit.",
+      "entries": {
+        "solar_spear|normal": {
+          "log": [
+            "enemy:damage",
+            "enemy_2:damage"
+          ],
+          "rolls": [
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "variance",
+              0.15
+            ]
+          ],
+          "units.enemy_2.hp_delta": -176.0
+        },
+        "solar_spear|strong": {
+          "log": [
+            "enemy:damage",
+            "enemy_2:damage"
+          ],
+          "rolls": [
+            [
+              "variance",
+              0.15
+            ],
+            [
+              "variance",
+              0.15
+            ]
+          ],
+          "units.enemy_2.hp_delta": -1866.0
+        }
+      }
     }
   }
 }

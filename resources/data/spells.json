@@ -136,8 +136,7 @@
       },
       "target": {
         "type": "single",
-        "eligible": "enemy",
-        "range": "melee"
+        "eligible": "enemy"
       },
       "effects": [
         {
@@ -146,7 +145,10 @@
           "type": "crushing"
         }
       ],
-      "description": "Physical damage in melee range"
+      "description": "Physical damage in melee range",
+      "delivery": {
+        "kind": "touch"
+      }
     },
     "tangleroot": {
       "name": "Tangleroot",
@@ -2696,8 +2698,7 @@
       },
       "target": {
         "type": "single",
-        "eligible": "enemy",
-        "range": "melee"
+        "eligible": "enemy"
       },
       "effects": [
         {
@@ -2712,7 +2713,10 @@
           "blocked_damage": 10
         }
       ],
-      "description": "Push one enemy in melee 1 tile, minor damage"
+      "description": "Push one enemy in melee 1 tile, minor damage",
+      "delivery": {
+        "kind": "touch"
+      }
     },
     "rain": {
       "name": "Rain",
@@ -2885,7 +2889,10 @@
           "chance": 25
         }
       ],
-      "description": "Ice damage + freeze chance"
+      "description": "Ice damage + freeze chance",
+      "delivery": {
+        "kind": "bolt"
+      }
     },
     "ripple": {
       "name": "Ripple",
@@ -5125,7 +5132,10 @@
         "upgrade_scaling": "+2_length_per_tier"
       },
       "description": "Line from caster, damages all in path",
-      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
+      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster).",
+      "delivery": {
+        "kind": "beam"
+      }
     },
     "ignite": {
       "name": "Ignite",
@@ -5556,7 +5566,10 @@
         "upgrade_scaling": "+2_length_per_tier"
       },
       "description": "Line damage (50% fire, 50% white) + burning",
-      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
+      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster).",
+      "delivery": {
+        "kind": "beam"
+      }
     },
     "solar_spear": {
       "name": "Solar Spear",
@@ -5585,7 +5598,15 @@
           "type": "solar"
         }
       ],
-      "description": "Solar damage, single target"
+      "description": "Solar damage, single target",
+      "delivery": {
+        "kind": "bolt",
+        "propagation": {
+          "pierce": {
+            "count": 1
+          }
+        }
+      }
     },
     "inner_fire": {
       "name": "Inner Fire",
@@ -6662,8 +6683,7 @@
       },
       "target": {
         "type": "single",
-        "eligible": "enemy",
-        "range": "melee"
+        "eligible": "enemy"
       },
       "effects": [
         {
@@ -6678,7 +6698,10 @@
           "chance": 35
         }
       ],
-      "description": "Melee-range air damage with stun chance"
+      "description": "Melee-range air damage with stun chance",
+      "delivery": {
+        "kind": "touch"
+      }
     },
     "blessed_shot": {
       "name": "Blessed Shot",
@@ -11419,7 +11442,10 @@
           "type": "black"
         }
       ],
-      "description": "Fire a bolt of void-darkness at the target. Reliable single-target black damage."
+      "description": "Fire a bolt of void-darkness at the target. Reliable single-target black damage.",
+      "delivery": {
+        "kind": "bolt"
+      }
     },
     "death_bolt": {
       "name": "Death Bolt",
@@ -11451,6 +11477,9 @@
       "description": "Black damage, if it kills the target, raise them as allied zombie",
       "on_kill": {
         "raise": "Zombie"
+      },
+      "delivery": {
+        "kind": "bolt"
       }
     },
     "behind_you": {
@@ -11982,8 +12011,7 @@
       },
       "target": {
         "type": "single",
-        "eligible": "enemy",
-        "range": "melee"
+        "eligible": "enemy"
       },
       "effects": [
         {
@@ -11997,7 +12025,10 @@
           "status": "Bleeding"
         }
       ],
-      "description": "Conjure a shard of glass and drive it into an enemy at melee range. Light slashing damage, guaranteed Bleeding."
+      "description": "Conjure a shard of glass and drive it into an enemy at melee range. Light slashing damage, guaranteed Bleeding.",
+      "delivery": {
+        "kind": "touch"
+      }
     },
     "powdered_glass": {
       "name": "Powdered Glass",
@@ -12337,7 +12368,10 @@
       },
       "description": "Blast of scalding steam in a 3-tile line from the caster toward the cursor — moderate fire damage to all in the path",
       "domain": "steam",
-      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster)."
+      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster).",
+      "delivery": {
+        "kind": "beam"
+      }
     },
     "fragrant_sauna": {
       "name": "Fragrant Sauna",

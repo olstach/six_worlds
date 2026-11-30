@@ -465,8 +465,6 @@ def _target_words(target) -> str:
     reach = target.get("range")
     if _is_number(reach):
         text += f" within {int(reach)} tile{'' if int(reach) == 1 else 's'}"
-    elif reach is not None and str(reach) == "melee":
-        text += " in melee reach"
     return text
 
 
@@ -626,7 +624,15 @@ def spell_body(sp: dict) -> list:
     """What a spell does, one capitalised line each (TooltipText.spell_body):
     the target, the area, the effects that always land, then the save with
     what each side of it does. A save no effect answers to gets no line."""
-    out = ["Target: " + _target_words(sp.get("target", {}))]
+    target_line = "Target: " + _target_words(sp.get("target", {}))
+    kind = str((sp.get("delivery") or {}).get("kind", "instant"))
+    if kind == "touch":
+        target_line += " in melee reach"
+    elif kind == "bolt":
+        target_line += " (a bolt: the first unit or wall in its way stops it)"
+    elif kind == "beam":
+        target_line += " (a beam: it stops at the first wall)"
+    out = [target_line]
     area = sp.get("area")
     if isinstance(area, dict) and area:
         out.append("Area: " + _aoe_words(area))
@@ -665,6 +671,23 @@ def spell_body(sp: dict) -> list:
         cs = prop["cascade"]
         out.append(f"If it kills, it strikes on at the nearest enemy within {int(cs.get('range', 3))} tiles "
                    f"(up to {int(cs.get('max', 1))} times)")
+    if "pierce" in prop:
+        through = _grows_words(prop['pierce'].get('count', 0))
+        out.append(f"Pierces {through} more unit{'' if through == '1' else 's'} on its line")
+    if "bounce" in prop:
+        b = prop["bounce"]
+        out.append(f"Ricochets {_grows_words(b.get('count', 0))} times to the nearest unit within "
+                   f"{int(b.get('range', 3))} tiles, friend or foe")
+    if "split" in prop:
+        sp_ = prop["split"]
+        out.append(f"Splits into {_grows_words(sp_.get('count', 0))} shards on enemies within "
+                   f"{int(sp_.get('spread', 1))} tiles, at {round(float(sp_.get('power', 0.5)) * 100)}% power")
+    if "linger" in prop:
+        lg = prop["linger"]
+        out.append(f"Leaves a {str(lg.get('zone', '')).replace('_', ' ')} zone where it lands for "
+                   f"{int(lg.get('turns', 3))} turns")
+    if prop.get("return"):
+        out.append("Comes back to you, striking everyone on the way")
     return out
 
 

@@ -867,6 +867,18 @@ def _validate_modify(effect, where, errs):
             elif ns == "affinity" and _reads_value(effect.get("amount"), str(effect["value"])):
                 errs.append(f"{where}: a modify of {effect['value']} cannot read its amount "
                             f"from {effect['value']} itself")
+    if "applies_to" in effect:
+        at = effect["applies_to"]
+        if not str(effect.get("value", "")).startswith("propagation."):
+            errs.append(f"{where}: 'applies_to' is only read on a propagation. value so far")
+        if not isinstance(at, dict) or not at:
+            errs.append(f"{where}: 'applies_to' must be an object like {{\"school\": \"air\"}}")
+        else:
+            for k in at:
+                if k not in APPLIES_TO_KEYS:
+                    errs.append(f"{where}: applies_to has unknown key '{k}' (approved: {_j(APPLIES_TO_KEYS)})")
+            if "delivery" in at and at["delivery"] not in DELIVERY_KINDS:
+                errs.append(f"{where}: applies_to delivery '{at['delivery']}' unknown ({_j(DELIVERY_KINDS)})")
     _validate_magnitude(effect, "amount", False, where, errs)
 
 
@@ -1034,6 +1046,15 @@ def _value_path_error(path):
         if parts[2] in ELEMENTS:
             return ""
         return f"unknown element '{parts[2]}' in '{path}' (approved: {_j(ELEMENTS)})"
+    # The other 3-word path: propagation.<kind>.<number>.
+    if len(parts) == 3 and parts[0] == "propagation":
+        if parts[1] not in PROPAGATION_NUMBERS:
+            return f"unknown propagation '{parts[1]}' in '{path}' (approved: {_j(list(PROPAGATION_NUMBERS))})"
+        if parts[2] not in PROPAGATION_NUMBERS[parts[1]]:
+            return f"'{parts[2]}' is not a number of {parts[1]} (approved: {_j(PROPAGATION_NUMBERS[parts[1]])})"
+        return ""
+    if parts[0] == "propagation":
+        return f"value path '{path}' must look like propagation.<kind>.<number>"
     if len(parts) != 2:
         return f"value path '{path}' must look like namespace.name"
     ns, name = parts
@@ -1180,8 +1201,9 @@ def _check_inside_effect(e, label, errs):
 DELIVERY_FIELDS = _gd_list(_vocab_src, "DELIVERY_FIELDS")
 DELIVERY_KINDS = _gd_list(_vocab_src, "DELIVERY_KINDS")
 PROPAGATIONS = _gd_list(_vocab_src, "PROPAGATIONS")
-CHAIN_FIELDS = _gd_list(_vocab_src, "CHAIN_FIELDS")
-CASCADE_FIELDS = _gd_list(_vocab_src, "CASCADE_FIELDS")
+PROPAGATION_FIELDS = _gd_dict_of_lists(_vocab_src, "PROPAGATION_FIELDS")
+PROPAGATION_NUMBERS = _gd_dict_of_lists(_vocab_src, "PROPAGATION_NUMBERS")
+APPLIES_TO_KEYS = _gd_list(_vocab_src, "APPLIES_TO_KEYS")
 CASCADE_ON = _gd_list(_vocab_src, "CASCADE_ON")
 
 
@@ -1202,36 +1224,34 @@ def _check_delivery(d, where, errs):
     for k in prop:
         if k not in PROPAGATIONS:
             errs.append(f"{where}: propagation '{k}' is not built ({_j(PROPAGATIONS)})")
-    if "chain" in prop:
-        c = prop["chain"]
-        if not isinstance(c, dict):
-            errs.append(f"{where}: chain must be {{count, range, falloff}}")
-        else:
-            for k in c:
-                if k not in CHAIN_FIELDS:
-                    errs.append(f"{where}: chain has unknown key '{k}'")
-            n = c.get("count")
-            if not (_is_number(n) or (isinstance(n, dict) and "base" in n and _is_number(n["base"])
-                                      and _is_number(n.get("per_spellpower", 0)))):
-                errs.append(f"{where}: chain count must be a number or {{base, per_spellpower}}")
-            if not (_is_number(c.get("range")) and c["range"] >= 1):
-                errs.append(f"{where}: chain range must be a number of tiles, 1 or more")
-            if "falloff" in c and not (_is_number(c["falloff"]) and 0 <= c["falloff"] < 1):
-                errs.append(f"{where}: chain falloff must be a number from 0 to below 1")
-    if "cascade" in prop:
-        cs = prop["cascade"]
-        if not isinstance(cs, dict):
-            errs.append(f"{where}: cascade must be {{on, max, range}}")
-        else:
-            for k in cs:
-                if k not in CASCADE_FIELDS:
-                    errs.append(f"{where}: cascade has unknown key '{k}'")
-            if cs.get("on") not in CASCADE_ON:
-                errs.append(f"{where}: cascade on '{cs.get('on')}' unknown ({_j(CASCADE_ON)})")
-            if not (_is_number(cs.get("max")) and cs["max"] >= 1):
-                errs.append(f"{where}: cascade max must be a number, 1 or more")
-            if not (_is_number(cs.get("range")) and cs["range"] >= 1):
-                errs.append(f"{where}: cascade range must be a number of tiles, 1 or more")
+    for kind, p in prop.items():
+        if kind not in PROPAGATIONS:
+            continue
+        if kind == "return":
+            if not isinstance(p, bool):
+                errs.append(f"{where}: return must be true or false")
+            continue
+        if not isinstance(p, dict):
+            errs.append(f"{where}: {kind} must be an object ({_j(PROPAGATION_FIELDS[kind])})")
+            continue
+        for k in p:
+            if k not in PROPAGATION_FIELDS[kind]:
+                errs.append(f"{where}: {kind} has unknown key '{k}'")
+        for k in PROPAGATION_NUMBERS.get(kind, []):
+            if k not in p:
+                continue
+            n = p[k]
+            grows = isinstance(n, dict) and "base" in n and _is_number(n["base"]) \
+                and _is_number(n.get("per_spellpower", 0))
+            if not (_is_number(n) or (grows and k == "count")):
+                errs.append(f"{where}: {kind}.{k} must be a number"
+                            + (" or {base, per_spellpower}" if k == "count" else ""))
+        if kind == "cascade" and p.get("on") not in CASCADE_ON:
+            errs.append(f"{where}: cascade on '{p.get('on')}' unknown ({_j(CASCADE_ON)})")
+        if kind == "linger" and str(p.get("zone", "")) not in ZONES:
+            errs.append(f"{where}: linger zone '{p.get('zone', '')}' is not in zones.json")
+        if "falloff" in p and _is_number(p["falloff"]) and not 0 <= p["falloff"] < 1:
+            errs.append(f"{where}: chain falloff must be a number from 0 to below 1")
 
 
 def check_spell(spell, where):
@@ -1266,6 +1286,13 @@ def check_spell(spell, where):
         _check_target(spell["target"], where + ".target", errs)
     if "delivery" in spell:
         _check_delivery(spell["delivery"], where + ".delivery", errs)
+        dl = spell["delivery"] if isinstance(spell["delivery"], dict) else {}
+        kind = str(dl.get("kind", "instant"))
+        aim = str((spell.get("target") or {}).get("type", ""))
+        if kind in ("bolt", "touch") and aim != "single":
+            errs.append(f"{where}.delivery: a {kind} needs a single target, not '{aim}'")
+        if kind == "beam" and str((spell.get("area") or {}).get("shape", "")) != "line":
+            errs.append(f"{where}.delivery: a beam needs a line area")
     if "area" in spell:
         _check_area(spell["area"], where + ".area", errs)
     if "duration" in spell:

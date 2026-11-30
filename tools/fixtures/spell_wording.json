@@ -375,7 +375,7 @@
 		"summons a Daughter of Mara"
 	],
 	"death_bolt": [
-		"target: one enemy",
+		"target: one enemy (a bolt: the first unit or wall in its way stops it)",
 		"20 black damage (plus spellpower)",
 		"if it kills: the body rises as a Zombie on your side"
 	],
@@ -741,7 +741,7 @@
 		"restores 20% of the target's max stamina"
 	],
 	"heat_ray": [
-		"target: enemies in the area",
+		"target: enemies in the area (a beam: it stops at the first wall)",
 		"area: Line (length 6)",
 		"50 fire damage (plus spellpower)",
 		"Burning (the spell's duration)"
@@ -791,7 +791,7 @@
 		"50% chance of Frozen (the spell's duration)"
 	],
 	"ice_bolt": [
-		"target: one enemy",
+		"target: one enemy (a bolt: the first unit or wall in its way stops it)",
 		"25 ice damage (plus spellpower)",
 		"25% chance of Frozen (the spell's duration)"
 	],
@@ -1380,8 +1380,9 @@
 		"summons a Solar Guardian"
 	],
 	"solar_spear": [
-		"target: one enemy",
-		"60 solar damage (plus spellpower)"
+		"target: one enemy (a bolt: the first unit or wall in its way stops it)",
+		"60 solar damage (plus spellpower)",
+		"pierces 1 more unit on its line"
 	],
 	"song_of_peace": [
 		"target: enemies in the area",
@@ -1443,7 +1444,7 @@
 		"steals all positive effects"
 	],
 	"steam_jet": [
-		"target: enemies in the area",
+		"target: enemies in the area (a beam: it stops at the first wall)",
 		"area: Line (length 3)",
 		"20 fire damage (plus spellpower)"
 	],
@@ -1500,7 +1501,7 @@
 		"save (Constitution, normal): on a fail Silenced (the spell's duration), Suffocating (the spell's duration)"
 	],
 	"sunbeam": [
-		"target: enemies in the area",
+		"target: enemies in the area (a beam: it stops at the first wall)",
 		"area: Line (length 5)",
 		"30 solar damage (plus spellpower)",
 		"Burning (the spell's duration)"
@@ -1677,7 +1678,7 @@
 		"save (Focus, normal): on a fail Feared (the spell's duration)"
 	],
 	"voidbolt": [
-		"target: one enemy",
+		"target: one enemy (a bolt: the first unit or wall in its way stops it)",
 		"15 black damage (plus spellpower)"
 	],
 	"voidstorm": [

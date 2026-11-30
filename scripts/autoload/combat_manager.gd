@@ -2290,9 +2290,26 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 			elif not imbued.is_empty():
 				var bonus: int = _calculate_spell_bonus(attacker, imbued)
 				var imbue_standing: Dictionary = _standing_targets([defender])
+				# The arrow is the spell's delivery: one context, as a cast's,
+				# so its effects that pick their own recipients, its propagation
+				# and its `casts` announcement all happen as they would cast.
+				var imbue_ctx: EffectContext = spell_effects_context(attacker, imbued, bonus)
+				imbue_ctx.target_pos = defender.grid_position
+				imbue_ctx.area_units = [defender]
 				var delivered: Dictionary = _apply_spell_effects(
-					attacker, defender, imbued, bonus)
-				_pay_kill_rewards(attacker, imbued, imbue_standing, [delivered])
+					attacker, defender, imbued, bonus, imbue_ctx)
+				var imbue_results: Array = [delivered]
+				var wide: Array = SpellPipeline.cast_effects(imbued)
+				if not wide.is_empty():
+					imbue_ctx.target = defender
+					imbue_results.append({"target": null, "cast_wide": true, "effects_applied":
+						_resolver_log_entries(EffectResolver.resolve(wide, imbue_ctx))})
+				var imbue_prop: Dictionary = propagation_of(attacker, imbued, imbue_ctx)
+				if not imbue_prop.is_empty():
+					_propagate(attacker, imbued, bonus, imbue_ctx, defender, defender.grid_position,
+						imbue_prop, imbue_results, imbue_standing)
+				_pay_kill_rewards(attacker, imbued, imbue_standing, imbue_results)
+				_announce_cast(attacker, {"success": true, "spell": imbued})
 				result["imbued_spell"] = imbued_id
 				result["imbued_result"] = delivered
 				combat_log.emit("%s's arrow carries %s home."
@@ -3890,8 +3907,10 @@ func get_spell(spell_id: String) -> Dictionary:
 	# Range from the target block, or a default from the spell's tier.
 	var raw_range = target.get("range", "")
 	var tier: int = ceili(int(spell.get("level", 1)) / 2.0)  # 1->1, 2->1, 3->2 ... 9->5
-	if raw_range is String:
-		spell["range"] = 1 if raw_range == "melee" else 3 + tier
+	if SpellInfo.delivery_kind(spell) == "touch":
+		spell["range"] = 1    # a touch reaches as far as the caster's hand
+	elif raw_range is String:
+		spell["range"] = 3 + tier
 	elif raw_range is int or raw_range is float:
 		spell["range"] = int(raw_range)
 	else:
@@ -4236,6 +4255,31 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		target_pos: Vector2i, spellpower_bonus: int, mana_cost: int,
 		spend_action: bool) -> Dictionary:
 	var targeting = spell.get("targeting", "single")
+	# How it travels (SpellInfo.delivery_kind). A bolt hits the first unit on
+	# its way, or the wall that stops it; a beam stops at the first wall.
+	var impact_pos: Vector2i = target_pos
+	var delivery: String = SpellInfo.delivery_kind(spell)
+	if delivery == "bolt" and combat_grid != null and caster != null:
+		var flight: Dictionary = bolt_flight(caster, target_pos, spell_reach(caster, spell))
+		var struck: Node = flight.first
+		var struck_only: Array[Node] = []
+		if struck != null:
+			struck_only.append(struck)
+		targets = struck_only
+		if struck != null:
+			impact_pos = struck.grid_position
+			if struck.grid_position != target_pos:
+				combat_log.emit("%s is in the way!" % struck.unit_name)
+		else:
+			impact_pos = flight.end
+			combat_log.emit("The bolt strikes nothing.")
+		target_pos = impact_pos
+	elif delivery == "beam" and combat_grid != null and caster != null:
+		var in_beam: Array[Node] = []
+		for unit in targets:
+			if beam_reaches(caster.grid_position, unit.grid_position):
+				in_beam.append(unit)
+		targets = in_beam
 	# ONE context for the whole cast (spell_effects_context): the cast's power
 	# (overcast, terrain and moon included), the tile it was aimed at, every
 	# target as its area, and one save cache, so a target is rolled for once
@@ -4391,10 +4435,12 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		results.append({"target": null, "cast_wide": true, "effects_applied":
 			_resolver_log_entries(EffectResolver.resolve(wide, cast_ctx))})
 
-	# Chain and cascade (delivery.propagation): the spell goes on from where
-	# it landed.
-	if not spell.get("delivery", {}).get("propagation", {}).is_empty() and aimed != null:
-		_propagate(caster, spell, spellpower_bonus, cast_ctx, aimed, results, standing)
+	# Propagation (delivery.propagation, and whatever the caster's holds add):
+	# the spell goes on from where it landed.
+	var prop: Dictionary = propagation_of(caster, spell, cast_ctx)
+	if not prop.is_empty():
+		_propagate(caster, spell, spellpower_bonus, cast_ctx, aimed, impact_pos, prop,
+			results, standing)
 
 	# Summons and ground changes in a spell that also hits people resolve
 	# after its targets: Spore Explosion's blast makes the corpses its spores
@@ -9518,35 +9564,188 @@ func get_skill_targeting(combat_data: Dictionary) -> String:
 
 ## The targets of a cast that are still standing (alive, not bleeding out)
 ## before it lands, as unit -> true. See _pay_kill_rewards.
-## A spell's `delivery.propagation` after it has landed on `first`:
+## The propagation a cast of `spell` by `caster` carries: the spell's own
+## `delivery.propagation`, its counts worked out with the cast's power, plus
+## every `propagation.<kind>.<number>` hold on the caster whose `applies_to`
+## fits the spell (a school, a tag, a delivery kind). A hold may grant a kind
+## the spell lacks, starting from EffectVocab.PROPAGATION_DEFAULTS; a kind
+## left with no count (or max) does nothing.
+func propagation_of(caster: Node, spell: Dictionary, ctx: EffectContext = null) -> Dictionary:
+	if ctx == null:
+		ctx = EffectContext.new()
+	var own = spell.get("delivery", {}).get("propagation", {}) if typeof(spell.get("delivery", {})) == TYPE_DICTIONARY else {}
+	var out: Dictionary = {}
+	for kind in own:
+		out[kind] = (own[kind] as Dictionary).duplicate() if typeof(own[kind]) == TYPE_DICTIONARY else own[kind]
+		if typeof(out[kind]) == TYPE_DICTIONARY and typeof(out[kind].get("count", 0)) == TYPE_DICTIONARY:
+			out[kind]["count"] = int(EffectResolver.magnitude(out[kind]["count"], ctx, null))
+	if caster != null and "effect_holds" in caster:
+		for hold in caster.effect_holds:
+			var value: String = str(hold.get("value", ""))
+			if not value.begins_with("propagation.") or not _applies_to_spell(hold.get("applies_to", {}), spell):
+				continue
+			var kind: String = value.get_slice(".", 1)
+			var field: String = value.get_slice(".", 2)
+			if not out.has(kind):
+				out[kind] = (EffectVocab.PROPAGATION_DEFAULTS.get(kind, {}) as Dictionary).duplicate()
+			var sign: float = -1.0 if str(hold.get("mode", "")) == "drain" else 1.0
+			out[kind][field] = float(out[kind].get(field, 0)) + sign * float(hold.get("amount", 0))
+	# A kind with nothing to do is dropped.
+	for kind in out.keys():
+		var p = out[kind]
+		if typeof(p) == TYPE_DICTIONARY and (p.has("count") and float(p["count"]) <= 0.0 \
+				or kind == "cascade" and float(p.get("max", 0)) <= 0.0):
+			out.erase(kind)
+	return out
+
+
+## Does a hold's `applies_to` fit `spell`? Empty fits every spell.
+func _applies_to_spell(applies_to: Dictionary, spell: Dictionary) -> bool:
+	if applies_to.has("school"):
+		var wanted: String = str(applies_to["school"]).to_lower()
+		var schools: Array = spell.get("schools", []).map(func(x): return str(x).to_lower())
+		if not wanted in schools and str(spell.get("subschool", "")).to_lower() != wanted:
+			return false
+	if applies_to.has("tag") and not str(applies_to["tag"]) in spell.get("tags", []):
+		return false
+	if applies_to.has("delivery") and SpellInfo.delivery_kind(spell) != str(applies_to["delivery"]):
+		return false
+	return true
+
+
+## A bolt's flight from `caster` toward `aim`, out to `reach` tiles: its path
+## (Bresenham, carried on past `aim` to the full reach for a pierce), stopped
+## by a wall, a pit's edge of the grid or a standing obstacle. `first` is the
+## first living unit on the way up to and including `aim` (null if none),
+## `units` every living unit on the whole path in order, `end` the last tile
+## it reaches.
+func bolt_flight(caster: Node, aim: Vector2i, reach: int) -> Dictionary:
+	var from: Vector2i = caster.grid_position
+	var out: Dictionary = {"first": null, "units": [], "path": [], "end": from}
+	var d: Vector2i = aim - from
+	if d == Vector2i.ZERO or combat_grid == null:
+		return out
+	var k: int = ceili(float(reach * 2) / float(maxi(absi(d.x), absi(d.y))))
+	var line: Array[Vector2i] = combat_grid._get_line_tiles(from, from + d * maxi(1, k))
+	var past_aim: bool = false
+	for i in range(1, line.size()):
+		var pos: Vector2i = line[i]
+		if _grid_distance(from, pos) > reach or not combat_grid.is_valid_position(pos) \
+				or _stops_a_bolt(pos):
+			break
+		out.path.append(pos)
+		out.end = pos
+		var unit: Node = get_unit_at(pos)
+		if unit != null and unit != caster and unit.is_alive():
+			out.units.append(unit)
+			if out.first == null and not past_aim:
+				out.first = unit
+		if pos == aim:
+			past_aim = true
+	return out
+
+
+## A wall or a standing obstacle stops a bolt; a pit, water or smoke do not.
+func _stops_a_bolt(pos: Vector2i) -> bool:
+	var tile = combat_grid.tiles.get(pos)
+	if tile == null:
+		return true
+	return tile.type == CombatGrid.TileType.WALL or combat_grid.has_blocking_obstacle(pos)
+
+
+## Does a beam from `from` reach `to`? Not if a wall or standing obstacle lies
+## between them.
+func beam_reaches(from: Vector2i, to: Vector2i) -> bool:
+	if combat_grid == null:
+		return true
+	var line: Array[Vector2i] = combat_grid._get_line_tiles(from, to)
+	for i in range(1, line.size() - 1):
+		if _stops_a_bolt(line[i]):
+			return false
+	return true
+
+
+## The propagation `prop` (propagation_of) after the cast has landed on `first`
+## (null when a bolt struck nothing) at `impact`:
 ##   chain    jump to the nearest other enemy within `range` of the last one
 ##            hit, `count` times, each jump `falloff` weaker (Chain Lightning)
+##   pierce   a bolt strikes up to `count` more units further along its line
+##   bounce   ricochet `count` times to the nearest unit, either side, within
+##            `range` that it can see
+##   split    `count` shards on the enemies within `spread` of the impact, at
+##            `power` of the damage
 ##   cascade  for each target it kills, the whole spell goes on to the nearest
 ##            enemy within `range`, at most `max` times (Death Shock)
+##   return   back to the caster, striking every unit between
+##   linger   a zone where it landed (a beam: along its path)
 ## Each new target is added to `standing`, so a kill there pays the spell's
 ## on_kill too, and its result to `results`.
 func _propagate(caster: Node, spell: Dictionary, bonus: int, ctx: EffectContext,
-		first: Node, results: Array, standing: Dictionary) -> void:
-	var prop: Dictionary = spell.get("delivery", {}).get("propagation", {})
-	var hit: Array = [first]
-	if prop.has("chain"):
+		first: Node, impact: Vector2i, prop: Dictionary, results: Array, standing: Dictionary) -> void:
+	var hit: Array = []
+	if first != null:
+		hit.append(first)
+	var strike := func(unit: Node, mult: float, why: String) -> void:
+		hit.append(unit)
+		combat_log.emit(why)
+		standing[unit] = true
+		ctx.damage_mult = mult
+		results.append(_apply_spell_effects(caster, unit, spell, bonus, ctx))
+		ctx.damage_mult = 1.0
+	var last_pos: Vector2i = impact
+	if prop.has("chain") and first != null:
 		var chain: Dictionary = prop["chain"]
-		var jumps: int = int(EffectResolver.magnitude(chain.get("count", 0), ctx, null))
 		var mult: float = 1.0
 		var last: Node = first
-		for i in jumps:
+		for i in int(chain.get("count", 0)):
 			var next: Node = _next_in_line(caster, last, int(chain.get("range", 3)), hit)
 			if next == null:
 				break
 			mult *= 1.0 - float(chain.get("falloff", 0.0))
-			hit.append(next)
-			combat_log.emit("The spell leaps from %s to %s!" % [last.unit_name, next.unit_name])
-			standing[next] = true
-			ctx.damage_mult = mult
-			results.append(_apply_spell_effects(caster, next, spell, bonus, ctx))
-			ctx.damage_mult = 1.0
+			strike.call(next, mult, "The spell leaps from %s to %s!" % [last.unit_name, next.unit_name])
 			last = next
-	if prop.has("cascade"):
+			last_pos = next.grid_position
+	if prop.has("pierce") and first != null and SpellInfo.delivery_kind(spell) == "bolt":
+		var flight: Dictionary = bolt_flight(caster, impact, spell_reach(caster, spell))
+		var left: int = int(prop["pierce"].get("count", 0))
+		for unit in flight.units:
+			if left <= 0:
+				break
+			if unit in hit:
+				continue
+			strike.call(unit, 1.0, "It passes through and strikes %s!" % unit.unit_name)
+			last_pos = unit.grid_position
+			left -= 1
+	if prop.has("bounce"):
+		var bounce: Dictionary = prop["bounce"]
+		for i in int(bounce.get("count", 0)):
+			var next: Node = null
+			var best: int = 9999
+			for unit in all_units:
+				if not is_instance_valid(unit) or not unit.is_alive() or unit == caster or unit in hit:
+					continue
+				var dist: int = _grid_distance(last_pos, unit.grid_position)
+				if dist <= int(bounce.get("range", 3)) and dist < best \
+						and beam_reaches(last_pos, unit.grid_position):
+					best = dist
+					next = unit
+			if next == null:
+				break
+			strike.call(next, 1.0, "It ricochets into %s!" % next.unit_name)
+			last_pos = next.grid_position
+	if prop.has("split"):
+		var split: Dictionary = prop["split"]
+		var shards: int = int(split.get("count", 0))
+		for unit in all_units:
+			if shards <= 0:
+				break
+			if not is_instance_valid(unit) or not unit.is_alive() or unit in hit \
+					or ("team" in unit and unit.team == caster.team) \
+					or _grid_distance(impact, unit.grid_position) > int(split.get("spread", 1)):
+				continue
+			strike.call(unit, float(split.get("power", 0.5)), "A shard of it strikes %s!" % unit.unit_name)
+			shards -= 1
+	if prop.has("cascade") and first != null:
 		var cascade: Dictionary = prop["cascade"]
 		var left: int = int(cascade.get("max", 1))
 		var victim: Node = first
@@ -9554,12 +9753,24 @@ func _propagate(caster: Node, spell: Dictionary, bonus: int, ctx: EffectContext,
 			var next: Node = _next_in_line(caster, victim, int(cascade.get("range", 3)), hit)
 			if next == null:
 				break
-			hit.append(next)
-			combat_log.emit("%s falls, and the spell strikes on at %s!" % [victim.unit_name, next.unit_name])
-			standing[next] = true
-			results.append(_apply_spell_effects(caster, next, spell, bonus, ctx))
+			strike.call(next, 1.0, "%s falls, and the spell strikes on at %s!" % [victim.unit_name, next.unit_name])
 			victim = next
 			left -= 1
+	if bool(prop.get("return", false)) and combat_grid != null:
+		var back: Array[Vector2i] = combat_grid._get_line_tiles(impact, caster.grid_position)
+		var returned: Array = []
+		for i in range(1, back.size() - 1):
+			var unit: Node = get_unit_at(back[i])
+			if unit != null and unit != caster and unit.is_alive() and not unit in returned:
+				returned.append(unit)
+				strike.call(unit, 1.0, "It comes back, striking %s!" % unit.unit_name)
+	if prop.has("linger"):
+		var linger: Dictionary = prop["linger"]
+		var tiles: Array = [impact]
+		if SpellInfo.delivery_kind(spell) == "beam":
+			tiles = zone_footprint(spell, caster, impact).filter(
+				func(p): return beam_reaches(caster.grid_position, p))
+		place_zone(str(linger.get("zone", "")), tiles, caster, int(linger.get("turns", 3)))
 
 
 ## The nearest living enemy of `caster` within `reach` tiles of `from` that is

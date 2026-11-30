@@ -6002,7 +6002,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > A sudden snap of cold flash-freezes all enemies in the area. No damage — pure CC. Hard Finesse save to resist. Pairs with Permafrost and other freeze-damage synergies.
   - theme: ice
-- **Ice Bolt** `ice_bolt` — Water + Sorcery · L3 · 40 mana · target: one enemy · 25 ice damage (plus spellpower) · 25% chance of Frozen (the spell's duration)
+- **Ice Bolt** `ice_bolt` — Water + Sorcery · L3 · 40 mana · target: one enemy (a bolt: the first unit or wall in its way stops it) · 25 ice damage (plus spellpower) · 25% chance of Frozen (the spell's duration)
   - desc: Ice damage + freeze chance
   - theme: ice
 - **Blessed Waters** `blessed_waters` — Water + White · L3 · 40 mana · target: allies in the area · area: Circle (radius 2) · heals 35 HP (plus half of spellpower) · removes Burning
@@ -6017,7 +6017,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Festering Wound** `festering_wound` — Water + Black · L3 · 40 mana · target: one enemy · 5 poison damage (plus spellpower) · Festering (the spell's duration)
   - desc: Poison DoT that increases each turn
   - theme: poison
-- **Steam Jet** `steam_jet` — Water + Fire + Sorcery · L3 · 40 mana · target: enemies in the area · area: Line (length 3) · 20 fire damage (plus spellpower)
+- **Steam Jet** `steam_jet` — Water + Fire + Sorcery · L3 · 40 mana · target: enemies in the area (a beam: it stops at the first wall) · area: Line (length 3) · 20 fire damage (plus spellpower)
   - desc: Blast of scalding steam in a 3-tile line from the caster toward the cursor — moderate fire damage to all in the path
   - theme: steam
 - **Fragrant Sauna** `fragrant_sauna` — Water + Fire + White · L3 · 75 mana · target: allies in the area · area: Circle (radius 2) · heals 20 HP (plus half of spellpower) · removes Burning, Poisoned · restores 100% of the target's max stamina
@@ -6375,7 +6375,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Clarity** `clarity` — Fire + White · L3 · 40 mana · target: one ally · Awareness Buff (the spell's duration) · removes all mental negative effects · removes Blinded
   - desc: Remove negative mental effects, boost Awareness
   - theme: solar
-- **Sunbeam** `sunbeam` — Fire + White · L3 · 40 mana · target: enemies in the area · area: Line (length 5) · 30 solar damage (plus spellpower) · Burning (the spell's duration)
+- **Sunbeam** `sunbeam` — Fire + White · L3 · 40 mana · target: enemies in the area (a beam: it stops at the first wall) · area: Line (length 5) · 30 solar damage (plus spellpower) · Burning (the spell's duration)
   - desc: Line damage (50% fire, 50% white) + burning
   - theme: solar
 - **Melt Armor** `melt_armor` — Fire + Black · L3 · 40 mana · target: one enemy · Armor Reduced (the spell's duration) · Fire Vulnerable (the spell's duration)
@@ -6411,7 +6411,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fireball** `fireball` — Fire + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 2) · 45 fire damage (plus spellpower) · Burning (the spell's duration)
   - desc: AoE fire damage + burning
   - theme: fire
-- **Heat Ray** `heat_ray` — Fire + Sorcery · L5 · 75 mana · target: enemies in the area · area: Line (length 6) · 50 fire damage (plus spellpower) · Burning (the spell's duration)
+- **Heat Ray** `heat_ray` — Fire + Sorcery · L5 · 75 mana · target: enemies in the area (a beam: it stops at the first wall) · area: Line (length 6) · 50 fire damage (plus spellpower) · Burning (the spell's duration)
   - desc: Line from caster, damages all in path
   - theme: fire
 - **Ignite** `ignite` — Fire + Sorcery · L5 · 75 mana · target: enemies in the area · area: All visible tiles · Burning (the spell's duration)
@@ -6423,7 +6423,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Flash Step** `flash_step` — Fire + Sorcery · L5 · 75 mana · target: a chosen tile within 5 tiles · area: Circle (radius 1, caster-centered) · 25 fire damage (plus spellpower) · teleports the caster up to 5 tiles
   - desc: Short-range teleport, leave fire damage at departure point
   - theme: fire
-- **Solar Spear** `solar_spear` — Fire + White · L5 · 75 mana · target: one enemy · 60 solar damage (plus spellpower)
+- **Solar Spear** `solar_spear` — Fire + White · L5 · 75 mana · target: one enemy (a bolt: the first unit or wall in its way stops it) · 60 solar damage (plus spellpower) · pierces 1 more unit on its line
   - desc: Solar damage, single target
   - theme: solar
 - **Inner Fire** `inner_fire` — Fire + White · L5 · 75 mana · target: one ally · Focus Buff Major (the spell's duration)
@@ -6926,7 +6926,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Imp** `imp` — Black + Summoning · L1 · 15 mana · target: a chosen tile · summons a Imp
   - desc: Summon an imp - flying, high dodge, low damage, annoying
   - theme: demon
-- **Voidbolt** `voidbolt` — Black + Sorcery · L1 · 15 mana · target: one enemy · 15 black damage (plus spellpower)
+- **Voidbolt** `voidbolt` — Black + Sorcery · L1 · 15 mana · target: one enemy (a bolt: the first unit or wall in its way stops it) · 15 black damage (plus spellpower)
   - desc: Fire a bolt of void-darkness at the target. Reliable single-target black damage.
   - theme: void
 - **Bitter Word** `bitter_word` — Black + Sorcery · L1 · 15 mana · target: one enemy · 12 black damage (plus spellpower) · save (Focus, normal): on a fail Silenced (the spell's duration)
@@ -6948,7 +6948,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Vampire Bats** `vampire_bats` — Black + Summoning · L3 · 40 mana · target: a chosen tile · summons a Vampire Bats
   - desc: Summon a swarm of vampire bats
   - theme: vampiric
-- **Death Bolt** `death_bolt` — Black + Sorcery · L3 · 40 mana · target: one enemy · 20 black damage (plus spellpower) · if it kills: the body rises as a Zombie on your side
+- **Death Bolt** `death_bolt` — Black + Sorcery · L3 · 40 mana · target: one enemy (a bolt: the first unit or wall in its way stops it) · 20 black damage (plus spellpower) · if it kills: the body rises as a Zombie on your side
   - desc: Black damage, if it kills the target, raise them as allied zombie
   - theme: undead
 - **Behind You** `behind_you` — Black + Sorcery · L3 · 40 mana · target: one enemy · teleports behind the target

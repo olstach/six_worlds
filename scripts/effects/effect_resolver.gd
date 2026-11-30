@@ -506,7 +506,7 @@ static func _do_modify(effect: Dictionary, ctx: EffectContext, unit: Node, m: fl
 		push_error("EffectResolver: '%s' %s needs ctx.hold_source (who releases the hold?)"
 			% [mode, value])
 		return _entry("modify", unit, false, "no hold_source for %s" % mode, 0.0)
-	ValuePaths.add_hold(unit, value, mode, m, ctx.hold_source)
+	ValuePaths.add_hold(unit, value, mode, m, ctx.hold_source, effect.get("applies_to", {}))
 	return _entry("modify", unit, true, "", m)
 
 
