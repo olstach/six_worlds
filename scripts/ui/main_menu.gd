@@ -913,12 +913,12 @@ func _update_quirks(character: Dictionary) -> void:
 
 		# Short mechanical summary (stat changes, pressure offsets)
 		var effects: Array[String] = []
-		for attr in t.get("stat_modifiers", {}):
-			var val: int = int(t["stat_modifiers"][attr])
-			effects.append(("%+d " % val) + attr.capitalize())
-		for skill in t.get("skill_modifiers", {}):
-			var val: int = int(t["skill_modifiers"][skill])
-			effects.append(("%+d " % val) + skill.replace("_", " ").capitalize())
+		var attrs: Dictionary = TraitSystem.trait_mods(t, "attribute")
+		for attr in attrs:
+			effects.append(("%+d " % int(attrs[attr])) + attr.capitalize())
+		var skills: Dictionary = TraitSystem.trait_mods(t, "skill")
+		for skill in skills:
+			effects.append(("%+d " % int(skills[skill])) + skill.replace("_", " ").capitalize())
 		var effect_label := Label.new()
 		effect_label.text = "  ".join(effects) if not effects.is_empty() else ""
 		effect_label.add_theme_font_size_override("font_size", 11)

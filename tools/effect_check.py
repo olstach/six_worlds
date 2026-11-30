@@ -1332,7 +1332,7 @@ UNLOCKS = _gd_list(_vocab_src, "UNLOCKS")
 SHEET_STATS = _gd_list(_cs_src, "DERIVED")
 
 
-def check_sheet_modifies(lst, where, errs):
+def check_sheet_modifies(lst, where, errs, allow_pressure=False):
     """Mirror of EffectVocab.validate_sheet_modifies."""
     if not isinstance(lst, list):
         errs.append(f"{where}: 'effects' must be a list of modifies")
@@ -1352,7 +1352,7 @@ def check_sheet_modifies(lst, where, errs):
                 errs.append(f"{at}: '{name}' is not a derived stat (CombatStats.DERIVED)")
             if mode not in ("fortify", "drain", "multiply"):
                 errs.append(f"{at}: mode '{mode}' on a sheet stat (fortify, drain, multiply)")
-        elif ns in ("attribute", "skill", "resist"):
+        elif ns in ("attribute", "skill", "resist") or (allow_pressure and ns == "pressure"):
             msg = _value_path_error(value)
             if msg:
                 errs.append(f"{at}: {msg}")
@@ -1379,6 +1379,17 @@ def check_upgrade(up, where):
     for u in up.get("unlocks", []):
         if u not in UNLOCKS:
             errs.append(f"{where}: unknown unlock '{u}' ({_j(UNLOCKS)})")
+    return errs
+
+
+LEGACY_TRAIT_FIELDS = _gd_list(_vocab_src, "LEGACY_TRAIT_FIELDS")
+
+
+def check_trait(t, where):
+    """Mirror of EffectVocab.validate_trait."""
+    errs = [f"{where}: '{k}' is retired (use effects)" for k in LEGACY_TRAIT_FIELDS if k in t]
+    if "effects" in t:
+        check_sheet_modifies(t["effects"], where, errs, allow_pressure=True)
     return errs
 
 

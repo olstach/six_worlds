@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 8
+const EXPECTED_CHECKS: int = 9
 
 var failures: int = 0
 var checks_run: int = 0
@@ -42,6 +42,7 @@ func _ready() -> void:
 	_check_worn_equipment_is_a_container()
 	_check_ammo_carries_triggers()
 	_check_upgrades_are_effects()
+	_check_traits_are_effects()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -370,6 +371,35 @@ func _check_upgrades_are_effects() -> void:
 	if heals != 1:
 		_fail("Second Wind healed %d times in three blows below 25%%, wanted once" % heals)
 	SpellMeasure._clear_field(grid)
+	_done()
+
+
+## Task 9: a trait is `effects` the sheet sums: Strong +1 Strength, Venom Ward
+## 50 poison resistance; a pressure modify moves the emotional baseline when
+## the trait is gained and back when it is lost.
+func _check_traits_are_effects() -> void:
+	for id in ["strong", "venom_ward", "sharp_eyed"]:
+		var t: Dictionary = TraitSystem.get_trait(id)
+		if t.has("stat_modifiers") or t.has("resistances") or t.has("pressure_modifiers") \
+				or not t.has("effects"):
+			_fail("trait %s is not in the effects shape" % id)
+	var c: Dictionary = CharacterSystem.create_blank_character()
+	CharacterSystem.update_derived_stats(c)
+	var str0: int = CharacterSystem.get_effective_attribute(c, "strength")
+	c["traits"] = ["strong", "venom_ward"]
+	CharacterSystem.update_derived_stats(c)
+	if CharacterSystem.get_effective_attribute(c, "strength") != str0 + 1:
+		_fail("Strong did not give +1 Strength")
+	if int(c["derived"]["resistances"].get("poison", 0)) != 50:
+		_fail("Venom Ward gave %d poison resistance, wanted 50" % int(c["derived"]["resistances"].get("poison", 0)))
+	var base_before: Dictionary = c.get("emotional_baseline", {}).duplicate()
+	TraitSystem.add_trait(c, "sharp_eyed")
+	if is_equal_approx(float(c["emotional_baseline"].get("air", 0)), float(base_before.get("air", 0))):
+		_fail("gaining Sharp-Eyed did not move the air baseline")
+	TraitSystem.remove_trait(c, "sharp_eyed")
+	if c["emotional_baseline"] != base_before:
+		_fail("gaining and losing Sharp-Eyed left the baseline at %s, was %s"
+			% [c["emotional_baseline"], base_before])
 	_done()
 
 

@@ -1276,14 +1276,13 @@ func update_derived_stats(character: Dictionary) -> void:
 		character["skill_bonuses"] = {}
 	for skill_id in character["skill_bonuses"]:
 		character["skill_bonuses"][skill_id].erase("traits")
-	if TraitSystem:
-		for trait_id in character.get("traits", []):
-			var t := TraitSystem.get_trait(trait_id)
-			for skill_id in t.get("skill_modifiers", {}):
-				if not skill_id in character["skill_bonuses"]:
-					character["skill_bonuses"][skill_id] = {}
-				var prev: int = character["skill_bonuses"][skill_id].get("traits", 0)
-				character["skill_bonuses"][skill_id]["traits"] = prev + int(t["skill_modifiers"][skill_id])
+	# (Stage 4: every `skill.` modify the sheet sums, traits and upgrades; the
+	# source key stays "traits".)
+	var sheet_skills: Dictionary = sheet_sum(character, "skill")
+	for skill_id in sheet_skills:
+		if not skill_id in character["skill_bonuses"]:
+			character["skill_bonuses"][skill_id] = {}
+		character["skill_bonuses"][skill_id]["traits"] = int(sheet_skills[skill_id])
 
 	# Attribute-driven terms come from the one shared formula.
 	var terms: Dictionary = CombatStats.attribute_terms(effective_attrs)
@@ -1595,8 +1594,9 @@ func update_derived_stats(character: Dictionary) -> void:
 				var element = stat.replace("_resistance", "")
 				derived["resistances"][element] = derived["resistances"].get(element, 0) + amount
 
-	# The sheet's own lasting modifies (stage 4): an upgrade's `effects` on a
-	# derived stat or a resistance. Fortify and drain first, then multiplies,
+	# The sheet's own lasting modifies (stage 4): an upgrade's or a trait's
+	# `effects` on a derived stat (attributes, skills and resistances were
+	# summed above, through sheet_sum). Fortify and drain first, then multiplies,
 	# so "+10% max HP" counts what the flat gains brought. A rise in max HP or
 	# mana raises the current value with it, as a stronger body does.
 	var sheet_mods: Array = static_modifies(character)
@@ -1618,9 +1618,6 @@ func update_derived_stats(character: Dictionary) -> void:
 						"multiply": derived[key] = int(float(derived.get(key, 0)) * amount)
 					if typeof(derived[key]) == TYPE_FLOAT and is_equal_approx(derived[key], roundf(derived[key])):
 						derived[key] = int(derived[key])
-				"resist":
-					var sign: float = -1.0 if mode == "drain" else 1.0
-					derived["resistances"][key] = derived["resistances"].get(key, 0) + int(sign * amount)
 	if int(derived.get("max_hp", 0)) > before_max_hp:
 		derived.current_hp = derived.get("current_hp", 0) + int(derived.max_hp) - before_max_hp
 	if int(derived.get("max_mana", 0)) > before_max_mana:
@@ -1682,12 +1679,36 @@ func has_unlock(character: Dictionary, what: String) -> bool:
 	return false
 
 
-## The lasting modifies the sheet sums for `character`: its upgrades'
-## `effects` (validated by EffectVocab.validate_sheet_modifies).
+## The lasting modifies the sheet sums for `character`: its traits' and its
+## upgrades' `effects` (validated by EffectVocab.validate_sheet_modifies).
+## (A trait's `pressure.` modifies are not summed: they move the emotional
+## baseline once, when the trait is gained, and back when it is lost.)
 func static_modifies(character: Dictionary) -> Array:
 	var out: Array = []
+	if TraitSystem:
+		for trait_id in character.get("traits", []):
+			out.append_array(TraitSystem.get_trait(trait_id).get("effects", []))
 	for id in upgrade_ids(character):
 		out.append_array(get_upgrade(id).get("effects", []))
+	return out
+
+
+## {name: amount} of every `<namespace>.` modify the sheet sums for
+## `character` (attribute, skill, resist): fortify adds, drain takes away.
+func sheet_sum(character: Dictionary, ns: String) -> Dictionary:
+	return sum_modifies(static_modifies(character), ns)
+
+
+## {name: amount} of the `<namespace>.` fortify and drain modifies in `list`.
+static func sum_modifies(list: Array, ns: String) -> Dictionary:
+	var out: Dictionary = {}
+	for m in list:
+		var value: String = str(m.get("value", ""))
+		if value.get_slice(".", 0) != ns or not str(m.get("mode", "")) in ["fortify", "drain"]:
+			continue
+		var name: String = value.get_slice(".", 1)
+		var amount: int = int(m.get("amount", 0))
+		out[name] = int(out.get(name, 0)) + (-amount if str(m.get("mode", "")) == "drain" else amount)
 	return out
 
 

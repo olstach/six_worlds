@@ -5,11 +5,14 @@
     "description": "Doors seem a little narrow.",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {
-      "strength": 1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.strength",
+        "mode": "fortify",
+        "amount": 1
+      }
+    ],
     "event_tags": [
       "strong"
     ],
@@ -25,11 +28,14 @@
     "description": "A fragile constitution, easily tired and slow to heal.",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {
-      "constitution": -1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.constitution",
+        "mode": "fortify",
+        "amount": -1
+      }
+    ],
     "event_tags": [
       "frail"
     ],
@@ -45,11 +51,14 @@
     "description": "An awkward gait that hampers quick movement.",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {
-      "finesse": -1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.finesse",
+        "mode": "fortify",
+        "amount": -1
+      }
+    ],
     "event_tags": [
       "clubfooted"
     ],
@@ -65,11 +74,14 @@
     "description": "Naturally fast reflexes and light feet.",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {
-      "finesse": 1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.finesse",
+        "mode": "fortify",
+        "amount": 1
+      }
+    ],
     "event_tags": [
       "quick"
     ],
@@ -83,13 +95,20 @@
     "description": "Nothing escapes their notice.",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {
-      "awareness": 1
-    },
-    "pressure_modifiers": {
-      "air": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "sharp_eyed"
     ],
@@ -107,11 +126,14 @@
     "description": "Weary of asking others to repeat themselves, they begrudgingly accepted their condition.",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {
-      "awareness": -1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": -1
+      }
+    ],
     "event_tags": [
       "hard_of_hearing"
     ],
@@ -127,9 +149,7 @@
     "description": "Five second rule!",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "iron_stomach",
       "food"
@@ -146,13 +166,20 @@
     "description": "A pleasing appearance opens many doors.",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {
-      "charm": 1
-    },
-    "pressure_modifiers": {
-      "earth": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "attractive"
     ],
@@ -168,13 +195,20 @@
     "description": "Sleep with one eye open, gripping the pillow tight.",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {
-      "awareness": 1
-    },
-    "pressure_modifiers": {
-      "air": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "light_sleeper"
     ],
@@ -188,9 +222,7 @@
     "description": "The owl of wisdom flies after midnight.",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "night_owl"
     ],
@@ -206,13 +238,20 @@
     "description": "Quick to anger, slow to forgive.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {
-      "charm": -1
-    },
-    "pressure_modifiers": {
-      "water": -15
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": -1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -15
+      }
+    ],
     "event_tags": [
       "hot_tempered"
     ],
@@ -231,12 +270,20 @@
     "description": "Once you endure the first impulse, you can wait almost indefinitely.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": 10,
-      "fire": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "patient"
     ],
@@ -255,12 +302,20 @@
     "description": "Faces danger without flinching.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "air": 10,
-      "water": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": 10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "brave"
     ],
@@ -278,13 +333,20 @@
     "description": "Easily frightened; prefers to avoid confrontation.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {
-      "charm": -1
-    },
-    "pressure_modifiers": {
-      "air": -15
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": -1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": -15
+      }
+    ],
     "event_tags": [
       "timid"
     ],
@@ -305,13 +367,20 @@
     "description": "Irresistibly drawn to the unknown.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": 10
-    },
-    "skill_modifiers": {
-      "learning": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.learning",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": 10
+      }
+    ],
     "event_tags": [
       "curious"
     ],
@@ -330,11 +399,14 @@
     "description": "Hard to sway in any direction — for good or ill.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "earth": -10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "stubborn"
     ],
@@ -352,14 +424,26 @@
     "description": "Extends goodwill freely, perhaps too freely.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {
-      "charm": 1,
-      "awareness": -1
-    },
-    "pressure_modifiers": {
-      "air": 10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": -1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": 10
+      }
+    ],
     "event_tags": [
       "trusting"
     ],
@@ -378,14 +462,26 @@
     "description": "Trusts no one at face value.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {
-      "charm": -1,
-      "awareness": 1
-    },
-    "pressure_modifiers": {
-      "air": -10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": -1
+      },
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "suspicious"
     ],
@@ -405,14 +501,26 @@
     "description": "Always calculating what they stand to gain.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "fire": -10,
-      "earth": -5
-    },
-    "skill_modifiers": {
-      "trade": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.trade",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": -10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "greedy"
     ],
@@ -433,13 +541,20 @@
     "description": "Gives freely, expects little in return.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {
-      "charm": 1
-    },
-    "pressure_modifiers": {
-      "earth": 10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": 10
+      }
+    ],
     "event_tags": [
       "generous"
     ],
@@ -458,11 +573,14 @@
     "description": "A deep sadness runs beneath the surface.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": -10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "melancholic"
     ],
@@ -482,13 +600,20 @@
     "description": "Takes great pride in their appearance and reputation.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {
-      "charm": 1
-    },
-    "pressure_modifiers": {
-      "earth": -10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "vain"
     ],
@@ -509,13 +634,20 @@
     "description": "Details slip away; rarely remembers what was said.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": -5
-    },
-    "skill_modifiers": {
-      "learning": -1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.learning",
+        "mode": "fortify",
+        "amount": -1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "forgetful"
     ],
@@ -531,13 +663,20 @@
     "description": "Remembers everything — names, faces, slights.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": 5
-    },
-    "skill_modifiers": {
-      "learning": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.learning",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "sharp_memory"
     ],
@@ -555,11 +694,14 @@
     "description": "Takes great pleasure in fine food and good company at table.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "fire": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "gourmand",
       "food"
@@ -579,9 +721,7 @@
     "description": "Aren't those beady eyes just adorable?",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "bird_lover",
       "animals"
@@ -598,13 +738,20 @@
     "description": "Did you know most gamblers walk away from the table right before a big win?",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {
-      "luck": 1
-    },
-    "pressure_modifiers": {
-      "fire": -10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.luck",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "gambler"
     ],
@@ -622,13 +769,20 @@
     "description": "Always has a tale ready — some true, most embellished.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "air": 5
-    },
-    "skill_modifiers": {
-      "persuasion": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.persuasion",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "storyteller"
     ],
@@ -645,11 +799,14 @@
     "description": "Compelled to gather and catalogue curious objects.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "fire": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "collector"
     ],
@@ -665,11 +822,14 @@
     "description": "There are no coincidences, only signs!",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": -10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "superstitious"
     ],
@@ -690,11 +850,14 @@
     "description": "When the sun goes down, the glass goes up.",
     "category": "behavioral",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "fire": -10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "night_drinker"
     ],
@@ -714,14 +877,26 @@
     "description": "Always watching. Always expecting the worst. Wait, did you hear that?",
     "category": "behavioral",
     "inborn": false,
-    "stat_modifiers": {
-      "awareness": 1,
-      "charm": -1
-    },
-    "pressure_modifiers": {
-      "air": -15
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": -1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": -15
+      }
+    ],
     "event_tags": [
       "paranoid",
       "suspicious"
@@ -743,13 +918,20 @@
     "description": "Feels more at home among the visions than the flesh.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {
-      "focus": 1
-    },
-    "pressure_modifiers": {
-      "space": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.focus",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "dreamer"
     ],
@@ -766,11 +948,14 @@
     "description": "Particular about cleanliness and order; unsettled by squalor.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "earth": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "fastidious"
     ],
@@ -786,12 +971,20 @@
     "description": "Disturbing memories surface at the worst moments.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": -15,
-      "space": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -15
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "haunted"
     ],
@@ -811,14 +1004,26 @@
     "description": "Violence no longer shocks, only excites the senses.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {
-      "constitution": 1
-    },
-    "pressure_modifiers": {
-      "water": -10,
-      "air": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.constitution",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "war_hardened"
     ],
@@ -837,11 +1042,14 @@
     "description": "Carrying a loss that has not yet found its shape.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": -20
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -20
+      }
+    ],
     "event_tags": [
       "grief_struck"
     ],
@@ -860,12 +1068,20 @@
     "description": "Has taken lives that weigh on the soul.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": -10,
-      "earth": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "blood_handed"
     ],
@@ -886,13 +1102,20 @@
     "description": "Has broken a solemn vow. The weight of it is visible.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {
-      "charm": -2
-    },
-    "pressure_modifiers": {
-      "earth": -10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": -2
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "oath_breaker"
     ],
@@ -912,14 +1135,26 @@
     "description": "A sincere and practiced faith shapes every act.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": 10
-    },
-    "skill_modifiers": {
-      "yoga": 1,
-      "ritual": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.yoga",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.ritual",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": 10
+      }
+    ],
     "event_tags": [
       "devout"
     ],
@@ -937,13 +1172,20 @@
     "description": "Once practiced, now adrift. The forms remain but the heart has gone.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": -10
-    },
-    "skill_modifiers": {
-      "ritual": -1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.ritual",
+        "mode": "fortify",
+        "amount": -1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "lapsed"
     ],
@@ -963,12 +1205,20 @@
     "description": "A hard-won calm. Seldom ruffled by what once would have stung.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "fire": 5,
-      "water": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": 5
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "composed"
     ],
@@ -984,14 +1234,26 @@
     "description": "A rare flash of clarity left a permanent mark.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {
-      "focus": 1
-    },
-    "pressure_modifiers": {
-      "space": 15,
-      "fire": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.focus",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": 15
+      },
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "enlightened"
     ],
@@ -1008,12 +1270,20 @@
     "description": "Dependent on something — herbs, drink, or something stranger.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "fire": -15,
-      "earth": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": -15
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "addiction"
     ],
@@ -1034,11 +1304,14 @@
     "description": "Forged in the fires and torments of hell. Instinctively at home in its rabid violence and hierarchy.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "fire": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "hell_born",
       "infernal"
@@ -1051,11 +1324,14 @@
     "description": "A body built for water and coiling grace, equally at home in the deep as on land.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "serpentine",
       "aquatic",
@@ -1070,11 +1346,14 @@
     "description": "Born of the water. Breathes and moves freely in aquatic environments. If the entire party shares this trait, the party may traverse water tiles without penalty in both combat and overworld.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "aquatic",
       "oceanic",
@@ -1088,13 +1367,20 @@
     "description": "Sustained winged flight. If the entire party shares this trait, the party may traverse air tiles and elevated terrain in combat and overworld.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "finesse": 1
-    },
-    "pressure_modifiers": {
-      "air": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.finesse",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "skyborn",
       "avian",
@@ -1108,12 +1394,20 @@
     "description": "Dense natural plating — chitin, thick hide, or bone — makes this creature hard to put down.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "constitution": 2,
-      "finesse": -1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.constitution",
+        "mode": "fortify",
+        "amount": 2
+      },
+      {
+        "op": "modify",
+        "value": "attribute.finesse",
+        "mode": "fortify",
+        "amount": -1
+      }
+    ],
     "event_tags": [
       "armored",
       "heavy_form"
@@ -1126,12 +1420,20 @@
     "description": "The natural speed and precision of a born hunter.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "finesse": 2,
-      "constitution": -1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.finesse",
+        "mode": "fortify",
+        "amount": 2
+      },
+      {
+        "op": "modify",
+        "value": "attribute.constitution",
+        "mode": "fortify",
+        "amount": -1
+      }
+    ],
     "event_tags": [
       "swift",
       "predator_grace"
@@ -1144,15 +1446,38 @@
     "description": "Born into a collective, this creature is never truly alone. Shared purpose dampens individual anxiety.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "fire": -5,
-      "water": -5,
-      "earth": -5,
-      "air": -5,
-      "space": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": -5
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -5
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -5
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": -5
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "colony_mind",
       "collective"
@@ -1165,11 +1490,14 @@
     "description": "A massive build that weathers punishment others could not survive.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "constitution": 1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.constitution",
+        "mode": "fortify",
+        "amount": 1
+      }
+    ],
     "event_tags": [
       "bulky",
       "bear_kin"
@@ -1182,12 +1510,14 @@
     "description": "Generations of hunting venomous prey have made this creature resistant to poisons.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
-    "resistances": {
-      "poison": 50
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "resist.poison",
+        "mode": "fortify",
+        "amount": 50
+      }
+    ],
     "event_tags": [
       "venom_ward",
       "venom_immune"
@@ -1200,11 +1530,14 @@
     "description": "Quick hands and a quicker mind.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {
-      "guile": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.guile",
+        "mode": "fortify",
+        "amount": 1
+      }
+    ],
     "event_tags": [
       "nimble_mischief",
       "trickster"
@@ -1217,11 +1550,14 @@
     "description": "Natural weapons of uncommon sharpness.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {
-      "unarmed": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.unarmed",
+        "mode": "fortify",
+        "amount": 1
+      }
+    ],
     "event_tags": [
       "taloned_strike",
       "raptor_kin"
@@ -1234,11 +1570,14 @@
     "description": "Exceptional speed even among the creatures of the sky.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "finesse": 1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.finesse",
+        "mode": "fortify",
+        "amount": 1
+      }
+    ],
     "event_tags": [
       "swift_wing",
       "swift_flier"
@@ -1251,11 +1590,14 @@
     "description": "Sees equally in darkness and light, perceiving what others miss.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "awareness": 1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": 1
+      }
+    ],
     "event_tags": [
       "night_vision",
       "owl_kin"
@@ -1271,15 +1613,26 @@
     "description": "The body is dead, or was never fully alive. Disease and poison find less purchase; the usual urgencies of flesh have gone quiet.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": -5
-    },
-    "skill_modifiers": {},
-    "resistances": {
-      "disease": 50,
-      "poison": 25
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "resist.disease",
+        "mode": "fortify",
+        "amount": 50
+      },
+      {
+        "op": "modify",
+        "value": "resist.poison",
+        "mode": "fortify",
+        "amount": 25
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "undead",
       "undead_nature"
@@ -1292,16 +1645,26 @@
     "description": "Barely present in the physical world — more dissolution than body. Food, wealth and violence seem somehow exotic.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "constitution": -1
-    },
-    "pressure_modifiers": {
-      "earth": -5
-    },
-    "skill_modifiers": {},
-    "resistances": {
-      "physical": 50
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.constitution",
+        "mode": "fortify",
+        "amount": -1
+      },
+      {
+        "op": "modify",
+        "value": "resist.physical",
+        "mode": "fortify",
+        "amount": 50
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "incorporeal",
       "non_physical"
@@ -1314,13 +1677,20 @@
     "description": "Long ages of accumulated experience have sharpened recall and insight. What others learn in a lifetime, this being has lived through many times over.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "awareness": 1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {
-      "learning": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.learning",
+        "mode": "fortify",
+        "amount": 1
+      }
+    ],
     "event_tags": [
       "ancient_memory",
       "long_lived"
@@ -1333,12 +1703,20 @@
     "description": "Mouth like a gate, throat like a needle.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "earth": 10,
-      "water": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": 10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "insatiable",
       "hungry_ghost_curse"
@@ -1353,9 +1731,7 @@
     "description": "Some lives grant wisdom, others grief - this one grants you a superior weapon.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [],
     "purgeable_by": [],
     "purge_difficulty": 0
@@ -1365,9 +1741,7 @@
     "description": "Maybe they inherited it, maybe they've hoarded it by themselves - the important part is the weight of the purse.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "greed"
     ],
@@ -1379,12 +1753,20 @@
     "description": "When you don't have what you like, like what you have.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "earth": 10,
-      "fire": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": 10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "content"
     ],
@@ -1404,13 +1786,20 @@
     "description": "Has held to a vow through the circumstances that made holding it expensive.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "earth": 15
-    },
-    "skill_modifiers": {
-      "yoga": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.yoga",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": 15
+      }
+    ],
     "event_tags": [
       "oath_keeper"
     ],
@@ -1429,14 +1818,26 @@
     "description": "Easy to like, and easy about liking other people.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {
-      "charm": 1
-    },
-    "pressure_modifiers": {
-      "fire": 10,
-      "water": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": 10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "warm_hearted"
     ],
@@ -1452,14 +1853,26 @@
     "description": "Has put down something they wanted badly, on purpose, and did not pick it back up.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "fire": 15,
-      "earth": 5
-    },
-    "skill_modifiers": {
-      "yoga": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.yoga",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": 15
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "renunciate"
     ],
@@ -1475,11 +1888,14 @@
     "description": "Has spared someone who could not have stopped them.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": 15
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 15
+      }
+    ],
     "event_tags": [
       "merciful"
     ],
@@ -1497,12 +1913,20 @@
     "description": "Sees what is in front of them without dressing it up.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": 10,
-      "space": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "clear_eyed"
     ],
@@ -1520,13 +1944,20 @@
     "description": "Here and now.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {
-      "awareness": 1
-    },
-    "pressure_modifiers": {
-      "space": 10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": 10
+      }
+    ],
     "event_tags": [
       "present"
     ],
@@ -1543,11 +1974,14 @@
     "description": "Takes uncomplicated pleasure in other people's luck.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "air": 10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": 10
+      }
+    ],
     "event_tags": [
       "celebrant"
     ],
@@ -1566,12 +2000,20 @@
     "description": "Measures their life against other people's, and comes up short every time.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "air": -10,
-      "earth": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": -10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "covetous"
     ],
@@ -1590,11 +2032,14 @@
     "description": "At first, asking questions was difficult, then it became impossible.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": -10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "incurious"
     ],
@@ -1614,12 +2059,20 @@
     "description": "Forgets nothing that was done to them, and keeps the ledger current.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": -10,
-      "air": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "grudge_bearer"
     ],
@@ -1638,16 +2091,32 @@
     "description": "Dull, throbbing, always there.",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {
-      "constitution": -1
-    },
-    "pressure_modifiers": {
-      "water": -10,
-      "earth": -5
-    },
-    "skill_modifiers": {
-      "yoga": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.constitution",
+        "mode": "fortify",
+        "amount": -1
+      },
+      {
+        "op": "modify",
+        "value": "skill.yoga",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "chronic_pain"
     ],
@@ -1665,11 +2134,14 @@
     "description": "The drinking is only the last part of the pleasure.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": 10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 10
+      }
+    ],
     "event_tags": [
       "tea_ritualist"
     ],
@@ -1686,9 +2158,7 @@
     "description": "Composes constantly in their head, and occasionally, without warning, out loud.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "poet"
     ],
@@ -1705,9 +2175,7 @@
     "description": "Prides themselves on never turning down a challenge.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "duelist"
     ],
@@ -1725,9 +2193,7 @@
     "description": "Improves the story a little every time it is told.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "braggart"
     ],
@@ -1746,9 +2212,7 @@
     "description": "The party schedule will wait, the shrine must be circumambulated.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "pilgrim"
     ],
@@ -1765,9 +2229,7 @@
     "description": "Owes money somewhere, to someone with an unusually long memory.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "debtor"
     ],
@@ -1783,9 +2245,7 @@
     "description": "Incurably charming, and worst of all at the least convenient moments.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "flirt"
     ],
@@ -1803,9 +2263,7 @@
     "description": "The farther away you are from your home, the easier it is to see it through rose-colored glasses.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "homesick"
     ],
@@ -1822,9 +2280,7 @@
     "description": "Early bird gets to gloat when others wake up.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "early_riser"
     ],
@@ -1842,9 +2298,7 @@
     "description": "Eats little, sleeps hard, and wants less than the people around them.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "ascetic"
     ],
@@ -1867,9 +2321,7 @@
     "description": "Keeps the dead's days. Leaves food out on the right nights, wherever they are.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "mourner"
     ],
@@ -1886,9 +2338,7 @@
     "description": "Knows everyone's business within a day of arriving anywhere.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "gossip"
     ],
@@ -1906,9 +2356,7 @@
     "description": "Cannot part with money without a grimace.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "scrimper"
     ],
@@ -1926,9 +2374,7 @@
     "description": "Good with animals, and they appear to know it right away.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "beast_tender"
     ],
@@ -1944,9 +2390,7 @@
     "description": "Will not eat anything that had a mother.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "sworn_vegetarian"
     ],
@@ -1965,9 +2409,7 @@
     "description": "Carrying something they have told nobody, and have no plans to.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "secret_bearer"
     ],
@@ -1985,9 +2427,7 @@
     "description": "The wound closed. The body it closed on is not quite the one they had before.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [],
     "event_tags": [
       "scarred"
     ],
@@ -2003,11 +2443,14 @@
     "description": "Something is gone that used to be there. Warmth still seems to linger in the void.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "earth": -10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "maimed"
     ],
@@ -2023,12 +2466,20 @@
     "description": "Was owed to something, and was not collected. It has changed how they walk into rooms.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": 5,
-      "space": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 5
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "death_touched"
     ],
@@ -2045,13 +2496,20 @@
     "description": "Sits every night, whether or not the night deserves it.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": 5
-    },
-    "skill_modifiers": {
-      "yoga": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.yoga",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "steady_practice"
     ],
@@ -2068,14 +2526,26 @@
     "description": "Has said it enough times that it says itself now, under everything else.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": 10
-    },
-    "skill_modifiers": {
-      "yoga": 1,
-      "ritual": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.yoga",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.ritual",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": 10
+      }
+    ],
     "event_tags": [
       "mantra_worn"
     ],
@@ -2091,13 +2561,20 @@
     "description": "Has done the purification rites often enough to stop finding them strange.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "earth": 5
-    },
-    "skill_modifiers": {
-      "ritual": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.ritual",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "ash_marked"
     ],
@@ -2113,11 +2590,14 @@
     "description": "Has killed something that everyone agreed could not be killed.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "bloodied"
     ],
@@ -2133,12 +2613,20 @@
     "description": "Walked out of something that nobody else walked out of.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": -10,
-      "space": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "sole_survivor"
     ],
@@ -2158,11 +2646,14 @@
     "description": "Has been on the road long enough to stop thinking of settling down.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {
-      "logistics": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.logistics",
+        "mode": "fortify",
+        "amount": 1
+      }
+    ],
     "event_tags": [
       "long_marched"
     ],
@@ -2179,12 +2670,20 @@
     "description": "Met something that had no business being kind to them, and was anyway.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": 10,
-      "water": 10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": 10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 10
+      }
+    ],
     "event_tags": [
       "touched_by_grace"
     ],
@@ -2201,12 +2700,20 @@
     "description": "Something happened. They have not described it, and are not going to.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": -10,
-      "air": -10
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.air",
+        "mode": "fortify",
+        "amount": -10
+      }
+    ],
     "event_tags": [
       "harrowed"
     ],
@@ -2226,12 +2733,20 @@
     "description": "Saw something that quietly reordered what they had thought possible.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": 10,
-      "fire": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": 10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "beauty_struck"
     ],
@@ -2248,12 +2763,20 @@
     "description": "Past enjoying it, now it's just an everyday fact.",
     "category": "acquired",
     "inborn": false,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "fire": -10,
-      "earth": -5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": -10
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "drunk"
     ],
@@ -2275,12 +2798,20 @@
     "description": "Takes it only at the festivals - and isn't every day a festival of its own kind?",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "space": -5,
-      "water": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -5
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "bhang_enjoyer"
     ],
@@ -2299,11 +2830,14 @@
     "description": "Reads ground the way other people read letters. Knows what passed, how long ago, and whether it was hungry.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {},
-    "skill_modifiers": {
-      "ranged": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "skill.ranged",
+        "mode": "fortify",
+        "amount": 1
+      }
+    ],
     "event_tags": [
       "hunter"
     ],
@@ -2323,11 +2857,14 @@
     "description": "Has never once passed an animal without stopping.",
     "category": "behavioral",
     "inborn": true,
-    "stat_modifiers": {},
-    "pressure_modifiers": {
-      "water": 5
-    },
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "pet_lover"
     ],
@@ -2346,11 +2883,14 @@
     "description": "Struggles in the dark, misses details and enemies.",
     "category": "physical",
     "inborn": true,
-    "stat_modifiers": {
-      "awareness": -1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": -1
+      }
+    ],
     "event_tags": [
       "impaired_vision"
     ],
@@ -2368,16 +2908,32 @@
     "description": "Lifetimes of the twisted disciplines — breath held to stillness, hunger cultivated rather than sated, the body worked into a shape that only makes sense mid-leap. It is a real practice. It is simply pointed the wrong way.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "strength": 1
-    },
-    "pressure_modifiers": {
-      "fire": -5
-    },
-    "skill_modifiers": {
-      "yoga": 1,
-      "unarmed": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.strength",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.yoga",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.unarmed",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "hunters_yoga",
       "apex_predator",
@@ -2391,15 +2947,26 @@
     "description": "Bound to a place, a hoard, or a promise made before memory. The binding is not resented; it is the shape of the self. Ask what is being guarded and the answer comes back older than the question.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "charm": 1
-    },
-    "pressure_modifiers": {
-      "earth": 5
-    },
-    "skill_modifiers": {
-      "ritual": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.ritual",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "guardian_geas",
       "oath_bound",
@@ -2413,15 +2980,26 @@
     "description": "Where this one stands, a line forms. It is not courage exactly — closer to the certainty that the fight has already been decided and everyone else is simply catching up.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "charm": 1
-    },
-    "pressure_modifiers": {
-      "fire": 5
-    },
-    "skill_modifiers": {
-      "leadership": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.leadership",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "war_banner",
       "battle_spirit"
@@ -2434,15 +3012,26 @@
     "description": "Wears the dead the way others wear a coat, and has worn many. Something of each one stays behind in the way the hands move.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "focus": 1
-    },
-    "pressure_modifiers": {
-      "water": -5
-    },
-    "skill_modifiers": {
-      "sorcery": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.focus",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.sorcery",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "corpse_rider",
       "possession",
@@ -2456,15 +3045,26 @@
     "description": "Ruled something once and has not accepted the loss of it. Every room is a court held in absentia, every slight a matter of record.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "charm": 1
-    },
-    "pressure_modifiers": {
-      "space": -5
-    },
-    "skill_modifiers": {
-      "leadership": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.charm",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.leadership",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "sovereign_grudge",
       "deposed",
@@ -2478,15 +3078,26 @@
     "description": "Thinks in pressures and distances no surface creature has words for. The magic that comes of it is correspondingly difficult to explain and difficult to argue with.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "focus": 1
-    },
-    "pressure_modifiers": {
-      "water": 5
-    },
-    "skill_modifiers": {
-      "water_magic": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.focus",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.water_magic",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.water",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "deep_current",
       "abyssal",
@@ -2500,15 +3111,26 @@
     "description": "Wealth is not spent here, it is accumulated and remembered. Every piece of it has a provenance, and the provenance is the point.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "awareness": 1
-    },
-    "pressure_modifiers": {
-      "earth": 5
-    },
-    "skill_modifiers": {
-      "trade": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.trade",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": 5
+      }
+    ],
     "event_tags": [
       "hoard_keeper",
       "treasure_wise",
@@ -2522,15 +3144,26 @@
     "description": "Stood too near the place where things stop and came back with the cold still in them. Silence follows this one into rooms.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "focus": 1
-    },
-    "pressure_modifiers": {
-      "space": -5
-    },
-    "skill_modifiers": {
-      "black_magic": 1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.focus",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.black_magic",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.space",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "void_touched",
       "entropy",
@@ -2544,11 +3177,14 @@
     "description": "The head comes up before the sound arrives. Alertness inherited rather than learned.",
     "category": "racial",
     "inborn": true,
-    "stat_modifiers": {
-      "awareness": 1
-    },
-    "pressure_modifiers": {},
-    "skill_modifiers": {},
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.awareness",
+        "mode": "fortify",
+        "amount": 1
+      }
+    ],
     "event_tags": [
       "first_to_know",
       "alert",
@@ -2562,16 +3198,32 @@
     "description": "Runs first and reasons afterwards. Whatever else is true, nothing has ever caught them.",
     "category": "personality",
     "inborn": true,
-    "stat_modifiers": {
-      "finesse": 1
-    },
-    "pressure_modifiers": {
-      "fire": -5,
-      "earth": -5
-    },
-    "skill_modifiers": {
-      "might": -1
-    },
+    "effects": [
+      {
+        "op": "modify",
+        "value": "attribute.finesse",
+        "mode": "fortify",
+        "amount": 1
+      },
+      {
+        "op": "modify",
+        "value": "skill.might",
+        "mode": "fortify",
+        "amount": -1
+      },
+      {
+        "op": "modify",
+        "value": "pressure.fire",
+        "mode": "fortify",
+        "amount": -5
+      },
+      {
+        "op": "modify",
+        "value": "pressure.earth",
+        "mode": "fortify",
+        "amount": -5
+      }
+    ],
     "event_tags": [
       "craven",
       "coward",

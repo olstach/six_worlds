@@ -424,6 +424,16 @@ class EffectVocabTests(unittest.TestCase):
         self.assertNotEqual(check_item(dict(ring, flags=["glowing"]), "i"), [])
         self.assertNotEqual(check_item(dict(ring, sparkle=1), "i"), [])
 
+    def test_trait_stage4(self):
+        from effect_check import check_trait, check_upgrade
+        ok = {"name": "T", "effects": [
+            {"op": "modify", "value": "attribute.strength", "mode": "fortify", "amount": 1},
+            {"op": "modify", "value": "pressure.air", "mode": "fortify", "amount": -5}]}
+        self.assertEqual(check_trait(ok, "t"), [])
+        self.assertNotEqual(check_trait({"stat_modifiers": {"strength": 1}}, "t"), [])
+        # pressure is a trait's alone: an upgrade has no gain/loss moment to move it
+        self.assertNotEqual(check_upgrade({"effects": ok["effects"][1:]}, "u"), [])
+
     def test_upgrade_stage4(self):
         from effect_check import check_upgrade
         ok = {"name": "U", "description": "d", "category": "combat", "rarity": "rare",

@@ -20,11 +20,15 @@ def _context(t: dict) -> str:
     parts = []
     if t.get("inborn"):
         parts.append("inborn")
-    mods = t.get("stat_modifiers")
-    if isinstance(mods, dict) and mods:
+    # The attribute modifies among its effects (stage 4), as "strength +1".
+    mods = {}
+    for e in t.get("effects", []) or []:
+        ns, _, name = str(e.get("value", "")).partition(".")
+        if ns == "attribute" and e.get("mode") in ("fortify", "drain"):
+            amount = e.get("amount", 0)
+            mods[name] = mods.get(name, 0) + (-amount if e.get("mode") == "drain" else amount)
+    if mods:
         parts.append(", ".join(_fmt_mod(k, v) for k, v in mods.items()))
-    elif mods:                       # a non-dict value: show it as-is
-        parts.append(str(mods))
     return " · ".join(parts).replace("\n", " ").replace("`", "'")
 
 

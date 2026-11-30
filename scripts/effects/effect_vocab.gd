@@ -1275,7 +1275,10 @@ const UNLOCKS: Array[String] = ["manual_deployment"]
 ## `effects`): CharacterSystem.update_derived_stats reads them. Each is a
 ## modify of an attribute, a skill, a resistance or a derived stat
 ## (CombatStats.DERIVED), fortify or drain; a derived stat may also multiply.
-static func validate_sheet_modifies(list, where: String, errs: Array[String]) -> void:
+## `allow_pressure`: a trait's `pressure.` modifies, which move the emotional
+## baseline when it is gained and back when it is lost.
+static func validate_sheet_modifies(list, where: String, errs: Array[String],
+		allow_pressure: bool = false) -> void:
 	if typeof(list) != TYPE_ARRAY:
 		errs.append("%s: 'effects' must be a list of modifies" % where)
 		return
@@ -1296,7 +1299,7 @@ static func validate_sheet_modifies(list, where: String, errs: Array[String]) ->
 				errs.append("%s: '%s' is not a derived stat (CombatStats.DERIVED)" % [at, name])
 			if not mode in ["fortify", "drain", "multiply"]:
 				errs.append("%s: mode '%s' on a sheet stat (fortify, drain, multiply)" % [at, mode])
-		elif ns in ["attribute", "skill", "resist"]:
+		elif ns in ["attribute", "skill", "resist"] or (allow_pressure and ns == "pressure"):
 			var msg := _value_path_error(value)
 			if not msg.is_empty():
 				errs.append("%s: %s" % [at, msg])
@@ -1322,6 +1325,22 @@ static func validate_upgrade(up: Dictionary, where: String) -> Array[String]:
 	for u in up.get("unlocks", []):
 		if not u in UNLOCKS:
 			errs.append("%s: unknown unlock '%s' (%s)" % [where, u, ", ".join(UNLOCKS)])
+	return errs
+
+
+## A trait (traits.json): its `effects` are sheet modifies, `pressure.`
+## allowed. The old keys are LEGACY_TRAIT_FIELDS.
+const LEGACY_TRAIT_FIELDS: Array[String] = ["stat_modifiers", "skill_modifiers",
+	"resistances", "pressure_modifiers"]
+
+
+static func validate_trait(t: Dictionary, where: String) -> Array[String]:
+	var errs: Array[String] = []
+	for key in LEGACY_TRAIT_FIELDS:
+		if t.has(key):
+			errs.append("%s: '%s' is retired (use effects)" % [where, key])
+	if t.has("effects"):
+		validate_sheet_modifies(t["effects"], where, errs, true)
 	return errs
 
 

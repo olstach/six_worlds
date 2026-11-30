@@ -863,6 +863,13 @@ for _aid, _am in load("resources/data/ammo.json")["ammo"].items():
         for _m in check_status({"name": "ammo", "triggers": _am["triggers"]}, f"ammo '{_aid}'"):
             err("item-shape", _m)
 
+# Stage 4: traits are effects (sheet modifies, pressure. allowed).
+from effect_check import check_trait  # noqa: E402
+for _tid, _t in load("resources/data/traits.json").items():
+    if not _tid.startswith("_") and isinstance(_t, dict):
+        for _m in check_trait(_t, f"trait '{_tid}'"):
+            err("trait-shape", _m)
+
 # Stage 4: upgrades are effects (sheet), while_active / triggers (fight), unlocks.
 from effect_check import check_upgrade  # noqa: E402
 for _uid, _up in load("resources/data/upgrades.json")["upgrades"].items():

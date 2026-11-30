@@ -6,9 +6,10 @@ extends Node
 ## personality, behavioral, acquired (events, wounds, practice rewards, blessings, curses).
 ## Stored as a list of IDs in character["traits"].
 ##
-## Stat modifiers   → applied in CharacterSystem.update_derived_stats() via get_attribute_bonus()
-## Skill modifiers  → written into character["skill_bonuses"]["traits"] source during update_derived_stats()
-## Pressure offsets → applied to emotional_baseline when a trait is added or removed
+## Effects (stage 4) → a list of modifies: attribute., skill. and resist. are summed by
+##                     CharacterSystem.update_derived_stats() (sheet_sum, shared with
+##                     upgrades); pressure. moves emotional_baseline when the trait is
+##                     added and back when it is removed
 ## Event tags       → referenced by event requirements: {"trait": "curious"}
 ## Purge            → use remove_trait(); purgeable_by lists which skills can remove it
 ## Bond tags        → the vocabulary RelationshipSystem scores party rapport on
@@ -89,13 +90,16 @@ func has_trait(character: Dictionary, trait_id: String) -> bool:
 
 ## Returns the total attribute bonus dict from all of the character's traits.
 ## Keys are attribute names ("strength", "charm", etc.), values are summed ints.
+## (Stage 4: the `attribute.` modifies of everything the sheet sums, traits
+## and upgrades alike: CharacterSystem.sheet_sum.)
 func get_attribute_bonus(character: Dictionary) -> Dictionary:
-	var bonus: Dictionary = {}
-	for trait_id in character.get("traits", []):
-		var t := get_trait(trait_id)
-		for attr in t.get("stat_modifiers", {}):
-			bonus[attr] = bonus.get(attr, 0) + int(t["stat_modifiers"][attr])
-	return bonus
+	return CharacterSystem.sheet_sum(character, "attribute")
+
+
+## A trait's own modifies of one namespace ("attribute", "skill", "resist",
+## "pressure") as {name: amount}: fortify adds, drain takes away.
+func trait_mods(t: Dictionary, ns: String) -> Dictionary:
+	return CharacterSystem.sum_modifies(t.get("effects", []), ns)
 
 
 # ============================================
@@ -235,13 +239,10 @@ func _trait_field(trait_id: String, field: String, fallback: float) -> float:
 	return float(def[field])
 
 
+## (Stage 4: the `resist.` modifies of everything the sheet sums, traits and
+## upgrades alike.)
 func get_resistances(character: Dictionary) -> Dictionary:
-	var total: Dictionary = {}
-	for trait_id in character.get("traits", []):
-		var t := get_trait(trait_id)
-		for damage_type in t.get("resistances", {}):
-			total[damage_type] = total.get(damage_type, 0) + int(t["resistances"][damage_type])
-	return total
+	return CharacterSystem.sheet_sum(character, "resist")
 
 
 ## Plain-language lines describing everything a trait actually does.
@@ -255,16 +256,21 @@ func describe_effects(trait_id: String) -> Array[String]:
 	if t.is_empty():
 		return lines
 
-	for attr in t.get("stat_modifiers", {}):
-		lines.append("%+d %s" % [int(t["stat_modifiers"][attr]), attr.capitalize()])
-	for skill in t.get("skill_modifiers", {}):
-		lines.append("%+d %s" % [int(t["skill_modifiers"][skill]),
-				skill.replace("_", " ").capitalize()])
+	var attrs: Dictionary = trait_mods(t, "attribute")
+	for attr in attrs:
+		lines.append("%+d %s" % [int(attrs[attr]), attr.capitalize()])
+	var skills: Dictionary = trait_mods(t, "skill")
+	for skill in skills:
+		lines.append("%+d %s" % [int(skills[skill]), skill.replace("_", " ").capitalize()])
+	var resists: Dictionary = trait_mods(t, "resist")
+	for r in resists:
+		lines.append("%+d%% %s resistance" % [int(resists[r]), r.replace("_", " ").capitalize()])
 
 	# Pressure shifts the baseline that emotional decay pulls toward, which is
 	# opaque as a bare number — name the pole it leans to instead.
-	for element in t.get("pressure_modifiers", {}):
-		var amount: float = float(t["pressure_modifiers"][element])
+	var pressure: Dictionary = trait_mods(t, "pressure")
+	for element in pressure:
+		var amount: float = float(pressure[element])
 		if is_zero_approx(amount):
 			continue
 		lines.append("Rests nearer %s (%s %+d)" % [
@@ -342,9 +348,10 @@ func try_purge(character: Dictionary, trait_id: String, skill_used: String, diff
 func _apply_pressure_offset(character: Dictionary, trait_id: String, sign: int) -> void:
 	var t := get_trait(trait_id)
 	var baseline: Dictionary = character.get("emotional_baseline", {})
-	for element in t.get("pressure_modifiers", {}):
+	var pressure: Dictionary = trait_mods(t, "pressure")
+	for element in pressure:
 		if element in baseline:
 			baseline[element] = clamp(
-				baseline[element] + sign * float(t["pressure_modifiers"][element]),
+				baseline[element] + sign * float(pressure[element]),
 				-100.0, 100.0
 			)
