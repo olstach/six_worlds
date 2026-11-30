@@ -5729,7 +5729,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fool's Gold** `fools_gold` — Earth + Sorcery · L1 · 15 mana · target: a chosen tile · summons a Fools Gold for the spell's duration
   - desc: An illusion of treasure: enemies within 4 tiles are drawn toward it, a step a turn.
   - theme: gold
-- **Herbal Remedy** `herbal_remedy` — Earth + White · L1 · 15 mana · target: one ally · heals 15 HP (plus half of spellpower) · removes Bleeding, Poisoned
+- **Herbal Remedy** `herbal_remedy` — Earth + White · L1 · 15 mana · target: one ally · heals 15 HP (plus half of spellpower) · removes Bleeding, Poisoned, Festering, Diseased
   - desc: Heal minor HP, remove bleeding and poison
   - theme: plant
 - **Oily Skin** `oily_skin` — Earth + Black · L1 · 15 mana · target: one enemy · Fire Vulnerable (the spell's duration)
@@ -6372,7 +6372,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Blinding Light** `blinding_light` — Fire + White · L3 · 40 mana · target: enemies in the area · area: Circle (radius 3) · Blinded (the spell's duration)
   - desc: Blind enemies in AoE
   - theme: solar
-- **Clarity** `clarity` — Fire + White · L3 · 40 mana · target: one ally · Awareness Buff (the spell's duration) · removes all mental negative effects
+- **Clarity** `clarity` — Fire + White · L3 · 40 mana · target: one ally · Awareness Buff (the spell's duration) · removes all mental negative effects · removes Blinded
   - desc: Remove negative mental effects, boost Awareness
   - theme: solar
 - **Sunbeam** `sunbeam` — Fire + White · L3 · 40 mana · target: enemies in the area · area: Line (length 5) · 30 solar damage (plus spellpower) · Burning (the spell's duration)
@@ -6755,7 +6755,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Mana Flare** `mana_flare` — Space + Sorcery · L3 · 40 mana · target: one enemy · 25 space damage (plus spellpower) · 50% of the target's Mana (at most 40) space damage · takes mana from the target equal to 50% of the target's Mana (at most 40)
   - desc: Remove some mana and deal space damage
   - theme: space
-- **Freedom** `freedom` — Space + White · L3 · 40 mana · target: one ally · removes Rooted, Slowed, Held, Paralyzed, Immobilized, Grounded
+- **Freedom** `freedom` — Space + White · L3 · 40 mana · target: one ally · removes Rooted, Slowed, Held, Paralyzed, Immobilized, Grounded, Petrified, Shadow Pinned, Caged, Entangled, Trapped, Pinned, Subjugated
   - desc: Remove paralysis, slow, root, and earthbound effects
   - theme: space
 - **Confusion** `confusion` — Space + Black · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Confused (the spell's duration)
@@ -7100,7 +7100,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Trapped** `Trapped` — negative · spellpower · −10 armor · cannot move
   - desc: (empty)
-- **Grappled** `Grappled` — negative · turns 99 · −15 dodge · cannot move
+- **Grappled** `Grappled` — negative · turns 99 · −15 dodge · cannot move · save strength
   - desc: Held in a grapple — cannot move; attackers get +30% accuracy.
 - **Taunt** `Taunt` — negative · turns 2 · must attack whoever taunted it
   - desc: Compelled to target the unit that applied this taunt.
@@ -7329,7 +7329,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Yaksha_Strength** `Yaksha_Strength` — positive · spellpower · +13 damage
   - desc: (empty)
-- **Crystal_Diadem** `Crystal_Diadem` — positive · spellpower · +8 initiative · +13 spellpower
+- **Crystal_Diadem** `Crystal_Diadem` — positive · spellpower · +8 initiative · +13 spellpower · when it takes damage (50% chance): it ends
   - desc: Crown of living crystal: major Focus and Awareness bonus. 50% chance to shatter and be lost whenever the wearer takes damage.
 - **Strength_Up** `Strength_Up` — positive · spellpower · +2 Strength
   - desc: +2 Strength.
@@ -7404,7 +7404,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Mantric_Armor** `Mantric_Armor` — positive · until_destroyed · magic damage resistance +25% · damage is taken from a shield first
   - desc: (empty)
-- **Glass_Globe** `Glass_Globe` — positive · spellpower · +5 armor
+- **Glass_Globe** `Glass_Globe` — positive · spellpower · +5 armor · when it takes damage (around it, within 2 tiles): 20 slashing damage, Bleeding (3 turns), then it ends
   - desc: Encased in a globe of conjured glass. Shatters on any damage received, dealing slashing AoE + guaranteed bleed to all within 2 tiles.
 
 ## Transformation `transformation`

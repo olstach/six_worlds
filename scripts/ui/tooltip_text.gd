@@ -116,6 +116,7 @@ const TRIGGER_WORDS: Dictionary = {
 	"incoming_spell": "When targeted by a spell",
 	"enemy_enters_reach": "When an enemy comes within reach",
 	"ally_threatened": "When an ally is threatened",
+	"damaged": "When it takes damage",
 }
 
 ## Who `to: "source"` is, by what set the trigger off.
@@ -123,7 +124,7 @@ const SOURCE_WORDS: Dictionary = {
 	"struck": "the attacker", "attacked_in_melee": "the attacker",
 	"incoming_attack": "the attacker", "incoming_spell": "the caster",
 	"hit": "the unit it hit", "enemy_enters_reach": "the enemy that came close",
-	"ally_threatened": "the threatening enemy",
+	"ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
 }
 
 ## What a `periodic` effect's `when` reads as.
@@ -177,6 +178,14 @@ static func status(status_name: String, entry: Dictionary = {}, def: Dictionary 
 		lines.append(trigger_line)
 	for aura_line in _status_aura_lines(def):
 		lines.append(aura_line)
+	var cures: Array[String] = []
+	for cure in def.get("cured_by", []):
+		if cure.has("damage"):
+			cures.append("%s damage" % DamageType.display_name(str(cure["damage"])).to_lower())
+		elif cure.has("status"):
+			cures.append(str(cure["status"]).replace("_", " "))
+	if not cures.is_empty():
+		lines.append("Ended by " + ", ".join(cures))
 	var spread_line: String = _status_spread_line(def.get("spread", {}))
 	if spread_line != "":
 		lines.append(spread_line)
@@ -324,6 +333,8 @@ static func describe_triggers(triggers: Array, entry: Dictionary = {}) -> Packed
 			continue
 		var on: String = str(trigger.get("on", ""))
 		var parts := describe_effects(trigger.get("effects", []), entry, on)
+		if bool(trigger.get("consume", false)):
+			parts.append("it ends" if parts.is_empty() else "then it ends")
 		if parts.is_empty():
 			continue
 		var line: String = _when_words(trigger) + _trigger_brackets(trigger) + ": " + ", ".join(parts)
@@ -353,6 +364,8 @@ static func _trigger_brackets(trigger: Dictionary) -> String:
 			bits.append("within weapon reach")
 		else:
 			bits.append("within %d tile%s" % [int(reach), "" if int(reach) == 1 else "s"])
+	if trigger.has("radius"):
+		bits.append("around it, within %d tiles" % int(trigger["radius"]))
 	var limit: Dictionary = trigger.get("limit", {})
 	if not limit.is_empty():
 		var count: int = int(limit.get("count", 1))

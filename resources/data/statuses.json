@@ -26,7 +26,11 @@
 					"amount": 50
 				}
 			],
-			"notes": "Cured by (design, not built in code): fire_damage."
+			"cured_by": [
+				{
+					"damage": "fire"
+				}
+			]
 		},
 		{
 			"name": "Burning",
@@ -63,7 +67,12 @@
 				"chance": 15,
 				"when": "turn_start"
 			},
-			"notes": "A spread copy carries no value of its own, so it burns at its base 5 whatever the fire it came from (spreads_base_level_only). Cured by (design, not built in code): water_damage, cooling_mist."
+			"notes": "A spread copy carries no value of its own, so it burns at its base 5 whatever the fire it came from (spreads_base_level_only).",
+			"cured_by": [
+				{
+					"damage": "ice"
+				}
+			]
 		},
 		{
 			"name": "Poisoned",
@@ -92,8 +101,7 @@
 					}
 				]
 			},
-			"affliction": "poison",
-			"notes": "Cured by (design, not built in code): herbal_remedy."
+			"affliction": "poison"
 		},
 		{
 			"name": "Bleeding",
@@ -122,8 +130,7 @@
 					}
 				]
 			},
-			"affliction": "bleed",
-			"notes": "Cured by (design, not built in code): herbal_remedy, cauterize."
+			"affliction": "bleed"
 		},
 		{
 			"name": "Rooted",
@@ -140,8 +147,7 @@
 			},
 			"flags": [
 				"cannot_move"
-			],
-			"notes": "Cured by (design, not built in code): freedom."
+			]
 		},
 		{
 			"name": "Slowed",
@@ -164,7 +170,11 @@
 					"amount": 0.5
 				}
 			],
-			"notes": "Cured by (design, not built in code): freedom, haste."
+			"cured_by": [
+				{
+					"status": "Hasted"
+				}
+			]
 		},
 		{
 			"name": "Soaked",
@@ -214,8 +224,7 @@
 					"mode": "fortify",
 					"amount": 100
 				}
-			],
-			"notes": "Cured by (design, not built in code): freedom."
+			]
 		},
 		{
 			"name": "Silenced",
@@ -255,8 +264,7 @@
 			"default_duration_range": [
 				1,
 				3
-			],
-			"notes": "Cured by (design, not built in code): clarity."
+			]
 		},
 		{
 			"name": "Feared",
@@ -277,7 +285,11 @@
 				"breaks_concentration",
 				"counts_as_demoralized"
 			],
-			"notes": "Cured by (design, not built in code): clarity, encourage."
+			"cured_by": [
+				{
+					"status": "Encouraged"
+				}
+			]
 		},
 		{
 			"name": "Prone",
@@ -324,8 +336,7 @@
 				"cannot_move",
 				"cannot_act",
 				"breaks_concentration"
-			],
-			"notes": "Cured by (design, not built in code): freedom."
+			]
 		},
 		{
 			"name": "Drowning",
@@ -507,8 +518,7 @@
 					"mode": "fortify",
 					"amount": 10
 				}
-			],
-			"notes": "Cured by (design, not built in code): steal_blessings."
+			]
 		},
 		{
 			"name": "Hasted",
@@ -535,7 +545,11 @@
 					"amount": 2
 				}
 			],
-			"notes": "Cured by (design, not built in code): slow."
+			"cured_by": [
+				{
+					"status": "Slowed"
+				}
+			]
 		},
 		{
 			"name": "Regenerating",
@@ -574,8 +588,7 @@
 				"cannot_be_targeted",
 				"attack_breaks_invisibility",
 				"grants_stealth"
-			],
-			"notes": "Cured by (design, not built in code): true_sight."
+			]
 		},
 		{
 			"name": "Death_Immunity",
@@ -629,8 +642,7 @@
 			"flags": [
 				"cannot_attack",
 				"cannot_cast"
-			],
-			"notes": "Cured by (design, not built in code): clarity."
+			]
 		},
 		{
 			"name": "Charmed",
@@ -650,8 +662,7 @@
 				"will_not_attack_caster",
 				"breaks_concentration",
 				"breaks_on_damage_from_source"
-			],
-			"notes": "Cured by (design, not built in code): clarity, damage_from_caster."
+			]
 		},
 		{
 			"name": "Berserk",
@@ -670,8 +681,7 @@
 				"attacks_closest_creature",
 				"ignores_allegiance",
 				"breaks_concentration"
-			],
-			"notes": "Cured by (design, not built in code): clarity."
+			]
 		},
 		{
 			"name": "Bloodlust",
@@ -717,8 +727,7 @@
 					"mode": "drain",
 					"amount": 40
 				}
-			],
-			"notes": "Cured by (design, not built in code): clarity."
+			]
 		},
 		{
 			"name": "Fireshield",
@@ -858,7 +867,11 @@
 					"amount": 25
 				}
 			],
-			"notes": "Cured by (design, not built in code): water_damage."
+			"cured_by": [
+				{
+					"damage": "ice"
+				}
+			]
 		},
 		{
 			"name": "Water_Vulnerable_Minor",
@@ -1371,8 +1384,7 @@
 					}
 				]
 			},
-			"affliction": "poison",
-			"notes": "Cured by (design, not built in code): herbal_remedy."
+			"affliction": "poison"
 		},
 		{
 			"name": "Diseased",
@@ -1406,7 +1418,6 @@
 				"when": "turn_start"
 			},
 			"affliction": "disease",
-			"notes": "Cured by (design, not built in code): herbal_remedy, cure_disease.",
 			"while_active": [
 				{
 					"op": "modify",
@@ -1573,8 +1584,7 @@
 			"flags": [
 				"rooted",
 				"damage_on_move_attempt"
-			],
-			"notes": "Cured by (design, not built in code): freedom."
+			]
 		},
 		{
 			"name": "Wrathfully_Bound",
@@ -1664,7 +1674,7 @@
 				"random_movement",
 				"breaks_concentration"
 			],
-			"notes": "Unbuilt: random_attacks, random_spellcasting Cured by (design, not built in code): clarity."
+			"notes": "Unbuilt: random_attacks, random_spellcasting"
 		},
 		{
 			"name": "Paralyzed",
@@ -1688,8 +1698,7 @@
 				"cannot_move",
 				"cannot_act",
 				"breaks_concentration"
-			],
-			"notes": "Cured by (design, not built in code): freedom."
+			]
 		},
 		{
 			"name": "Invulnerable",
@@ -2467,8 +2476,7 @@
 			"flags": [
 				"cannot_move",
 				"cannot_be_targeted"
-			],
-			"notes": "Cured by (design, not built in code): freedom."
+			]
 		},
 		{
 			"name": "Constitution_Buff",
@@ -2570,7 +2578,11 @@
 					"amount": 15
 				}
 			],
-			"notes": "Cured by (design, not built in code): freedom, fire_damage."
+			"cured_by": [
+				{
+					"damage": "fire"
+				}
+			]
 		},
 		{
 			"name": "Extra_Action",
@@ -2731,8 +2743,7 @@
 				"cannot_move",
 				"cannot_act",
 				"breaks_concentration"
-			],
-			"notes": "Cured by (design, not built in code): freedom."
+			]
 		},
 		{
 			"name": "Initiative_Buff",
@@ -2816,8 +2827,7 @@
 			},
 			"flags": [
 				"forced_movement_toward_target"
-			],
-			"notes": "Cured by (design, not built in code): clarity."
+			]
 		},
 		{
 			"name": "Major_Dodge",
@@ -3015,7 +3025,11 @@
 			"flags": [
 				"prone_chance_on_movement"
 			],
-			"notes": "Cured by (design, not built in code): fire_damage."
+			"cured_by": [
+				{
+					"damage": "fire"
+				}
+			]
 		},
 		{
 			"name": "Slowed_After_Escape",
@@ -3039,7 +3053,11 @@
 					"amount": 0.5
 				}
 			],
-			"notes": "Cured by (design, not built in code): haste."
+			"cured_by": [
+				{
+					"status": "Hasted"
+				}
+			]
 		},
 		{
 			"name": "Solar_Form",
@@ -3086,7 +3104,11 @@
 				}
 			],
 			"aura": "light_aura",
-			"notes": "Cured by (design, not built in code): water_damage."
+			"cured_by": [
+				{
+					"damage": "ice"
+				}
+			]
 		},
 		{
 			"name": "Soul_Burning",
@@ -3202,8 +3224,7 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			],
-			"notes": "Cured by (design, not built in code): freedom."
+			]
 		},
 		{
 			"name": "Water_Immune",
@@ -3310,7 +3331,11 @@
 				}
 			],
 			"description": "Held in a grapple — cannot move; attackers get +30% accuracy.",
-			"notes": "Cured by (design, not built in code): strength_check."
+			"save": {
+				"stat": "strength",
+				"dc": 15,
+				"when": "turn_start"
+			}
 		},
 		{
 			"name": "Force_Miss",
@@ -3445,19 +3470,29 @@
 					"amount": 5
 				}
 			],
-			"special": {
-				"shatters_on_damage_received": {
-					"damage": 20,
-					"damage_type": "slashing",
+			"description": "Encased in a globe of conjured glass. Shatters on any damage received, dealing slashing AoE + guaranteed bleed to all within 2 tiles.",
+			"triggers": [
+				{
+					"on": "damaged",
+					"consume": true,
 					"radius": 2,
-					"statuses": [
-						"Bleeding"
-					],
-					"bleed_guaranteed": true,
-					"consumes_status": true
+					"effects": [
+						{
+							"op": "damage",
+							"amount": 20,
+							"type": "slashing",
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Bleeding",
+							"duration": 3,
+							"to": "enemies_in_area"
+						}
+					]
 				}
-			},
-			"description": "Encased in a globe of conjured glass. Shatters on any damage received, dealing slashing AoE + guaranteed bleed to all within 2 tiles."
+			]
 		},
 		{
 			"name": "Crystal_Diadem",
@@ -3484,10 +3519,15 @@
 					"amount": 13
 				}
 			],
-			"special": {
-				"chance_to_lose_on_damage_received": 50
-			},
-			"description": "Crown of living crystal: major Focus and Awareness bonus. 50% chance to shatter and be lost whenever the wearer takes damage."
+			"description": "Crown of living crystal: major Focus and Awareness bonus. 50% chance to shatter and be lost whenever the wearer takes damage.",
+			"triggers": [
+				{
+					"on": "damaged",
+					"chance": 50,
+					"consume": true,
+					"effects": []
+				}
+			]
 		},
 		{
 			"name": "Strength_Up",
@@ -3750,8 +3790,7 @@
 			"flags": [
 				"cannot_move"
 			],
-			"_note": "Applied by Trishula on crit. Cannot move, can still act.",
-			"notes": "Cured by (design, not built in code): freedom."
+			"_note": "Applied by Trishula on crit. Cannot move, can still act."
 		},
 		{
 			"name": "Subjugated",
@@ -3771,8 +3810,7 @@
 				"cannot_move",
 				"cannot_attack"
 			],
-			"_note": "Applied by Phurba throw on failed Focus save (DC 16). Cannot move or attack, but can still cast spells.",
-			"notes": "Cured by (design, not built in code): freedom."
+			"_note": "Applied by Phurba throw on failed Focus save (DC 16). Cannot move or attack, but can still cast spells."
 		},
 		{
 			"name": "Weakened",
@@ -4855,7 +4893,12 @@
 				"when": "turn_start",
 				"needs": "all_negative"
 			},
-			"description": "A fire that hunts the afflicted: it burns as Burning, and leaps to a nearby ally of its carrier who already suffers."
+			"description": "A fire that hunts the afflicted: it burns as Burning, and leaps to a nearby ally of its carrier who already suffers.",
+			"cured_by": [
+				{
+					"damage": "ice"
+				}
+			]
 		}
 	]
 }

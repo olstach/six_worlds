@@ -45,7 +45,7 @@ const TAGS: Array[String] = [
 ## it here beats spelling it out in each of the spells that wants it.
 const MENTAL_STATUSES: Array[String] = [
 	"Confused", "Feared", "Charmed", "Berserk", "Forgetful", "Dominated",
-	"Chaotic", "Gloomy", "Terrified", "Despairing",
+	"Chaotic", "Gloomy", "Terrified", "Despairing", "Lured",
 ]
 
 

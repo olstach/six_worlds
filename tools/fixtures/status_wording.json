@@ -129,7 +129,8 @@
 	],
 	"Crystal_Diadem": [
 		"+8 initiative",
-		"+13 spellpower"
+		"+13 spellpower",
+		"when it takes damage (50% chance): it ends"
 	],
 	"Cursed": [
 		"−10 accuracy",
@@ -287,7 +288,8 @@
 		"when targeted by a spell (50% chance): the attack misses"
 	],
 	"Glass_Globe": [
-		"+5 armor"
+		"+5 armor",
+		"when it takes damage (around it, within 2 tiles): 20 slashing damage, Bleeding (3 turns), then it ends"
 	],
 	"Gloomy": [
 		"−1 movement",

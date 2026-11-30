@@ -36,6 +36,8 @@ def describe_triggers(triggers) -> list:
     for t in triggers or []:
         on = str(t.get("on", ""))
         parts = [x for x in (_effect(e, on) for e in t.get("effects", [])) if x]
+        if t.get("consume"):
+            parts.append("then it ends" if parts else "it ends")
         if not parts:
             continue
         when = TRIGGER_WORDS.get(on, on.replace("_", " "))
@@ -48,6 +50,8 @@ def describe_triggers(triggers) -> list:
         if reach is not None and not (on == "struck" and reach == 1):
             bits.append("within weapon reach" if reach == "weapon"
                         else f"within {int(reach)} tile{'' if int(reach) == 1 else 's'}")
+        if "radius" in t:
+            bits.append(f"around it, within {int(t['radius'])} tiles")
         lim = t.get("limit") or {}
         if lim:
             n = int(lim.get("count", 1))

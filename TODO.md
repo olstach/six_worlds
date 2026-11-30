@@ -2477,10 +2477,10 @@ Moving content onto one shared effect language. The design is at
         data and description said (a flag had made it x1.5).* Still there,
         and working through their own code: the three map keys
         (`grants_movement_ability`, `grants_travel_speed_pct`,
-        `grants_concealment`, read by MapManager; stage 5, the world) and
-        `special` on Glass_Globe and Crystal_Diadem (read by name in
-        apply_damage; moving them needs a "took damage" trigger, which
-        `struck` is not: it fires for weapon blows only).
+        `grants_concealment`, read by MapManager; stage 5, the world).
+        ~~`special` on Glass_Globe and Crystal_Diadem~~ *3b: a `damaged`
+        trigger (any damage) with `consume` and `radius`; no status has a
+        `special` now.*
       - Trap Maker's `payload_scale` is unread.
       - No real status uses `stacking.grow` or `upkeep` yet; only the test
         statuses in `verify_effects` do.
@@ -2592,9 +2592,15 @@ Moving content onto one shared effect language. The design is at
         takes 50% of its max HP as black damage instead.*
       - [x] ~~Liberate has no pass branch.~~ *3b: its 50% max HP damage is the
         pass branch. Its HP threshold is still unbuilt (notes).*
-      - The dropped `dispel_methods` words (clarity, freedom, herbal_remedy ...)
-        sit in each status's `notes` as "Cured by (design, not built in
-        code)"; decide which become categories. `cleansable` is information
+      - [x] ~~The dropped `dispel_methods` words~~ *Built in 3b: a status's
+        `cured_by` ({damage: type} or {status: name}) ends it in the fight:
+        fire thaws Frozen, Entangled and Slippery Terrain; ice (water) puts
+        out Burning, Witchfire, Smoke Form and Solar Form; Hasted and Slowed
+        cancel; Encouraged ends Feared. The spells named got the statuses
+        they missed (Freedom, Herbal Remedy, Clarity: Blinded; Lured is
+        mental now); Grappled rolls Strength each turn. The rest were
+        already true (Cooling Mist, Cauterize, Steal Blessings, Charm breaking
+        on the caster's damage, True Sight seeing the Invisible).* `cleansable` is information
         only: a cleanse takes every negative magical status, and the tooltip
         says "Removed by" from that rule.
       - [x] ~~`special` itself~~ *3b: gone from every spell, and the validator

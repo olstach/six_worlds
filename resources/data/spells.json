@@ -1578,7 +1578,9 @@
           "select": {
             "names": [
               "Bleeding",
-              "Poisoned"
+              "Poisoned",
+              "Festering",
+              "Diseased"
             ]
           }
         }
@@ -5497,6 +5499,15 @@
           "select": {
             "tag": "mental_negative"
           }
+        },
+        {
+          "op": "status",
+          "action": "remove",
+          "select": {
+            "names": [
+              "Blinded"
+            ]
+          }
         }
       ],
       "description": "Remove negative mental effects, boost Awareness"
@@ -9053,7 +9064,14 @@
               "Held",
               "Paralyzed",
               "Immobilized",
-              "Grounded"
+              "Grounded",
+              "Petrified",
+              "Shadow_Pinned",
+              "Caged",
+              "Entangled",
+              "Trapped",
+              "Pinned",
+              "Subjugated"
             ]
           }
         }

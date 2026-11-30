@@ -83,14 +83,14 @@ DAMAGE_NAMES = _damage_names()
 SOURCE_WORDS = {"struck": "the attacker", "attacked_in_melee": "the attacker",
                 "incoming_attack": "the attacker", "incoming_spell": "the caster",
                 "hit": "the unit it hit", "enemy_enters_reach": "the enemy that came close",
-                "ally_threatened": "the threatening enemy"}
+                "ally_threatened": "the threatening enemy", "damaged": "whoever hurt it"}
 TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of its turn",
                  "turn_end": "at the end of its turn", "struck": "when struck",
                  "hit": "when it hits", "attacked_in_melee": "when attacked in melee",
                  "incoming_attack": "when attacked",
                  "incoming_spell": "when targeted by a spell",
                  "enemy_enters_reach": "when an enemy comes within reach",
-                 "ally_threatened": "when an ally is threatened"}
+                 "ally_threatened": "when an ally is threatened", "damaged": "when it takes damage"}
 PERIODIC_WORDS = {"turn_start": "at the start of each turn",
                   "turn_end": "at the end of each turn"}
 STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged weapon range"}

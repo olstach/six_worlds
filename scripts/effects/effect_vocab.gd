@@ -440,6 +440,8 @@ const IMMUNE_FLAG_PREFIX: String = "immune:"
 ##   incoming_spell      an offensive spell is about to land on the carrier
 ##   enemy_enters_reach  an enemy moved into the carrier's reach
 ##   ally_threatened     an enemy moved next to an ally within the carrier's reach
+##   damaged             the carrier took damage of any kind (after it landed);
+##                       `source` is whoever dealt it, if anyone
 ##   casts               the carrier cast a spell (after it resolved); the spell's
 ##                       schools are what a `spell_school` condition reads. A
 ##                       `casts` has no other unit, so `source` names nobody.
@@ -450,7 +452,7 @@ const IMMUNE_FLAG_PREFIX: String = "immune:"
 const STATUS_TRIGGERS: Array[String] = [
 	"expire", "turn_start", "turn_end", "struck", "hit",
 	"attacked_in_melee", "incoming_attack", "incoming_spell",
-	"enemy_enters_reach", "ally_threatened", "casts",
+	"enemy_enters_reach", "ally_threatened", "casts", "damaged",
 ]
 
 ## What `upkeep` may charge, and how often. A status with an upkeep costs its
@@ -477,7 +479,11 @@ const DEFAULT_TRIGGER_LIMIT: int = 3
 ## Fields a trigger may carry. `limit` is {per: "turn", count, once_per_source?}:
 ## at most `count` firings until the carrier's next turn begins, and with
 ## once_per_source at most one for each other unit.
-const TRIGGER_FIELDS: Array[String] = ["on", "if", "chance", "effects", "reach", "limit"]
+## `consume`: the status ends the moment the trigger fires (Glass_Globe
+## shatters). `radius`: the trigger's area, the units within that many tiles
+## of the carrier, for its `*_in_area` effects.
+const TRIGGER_FIELDS: Array[String] = ["on", "if", "chance", "effects", "reach", "limit",
+	"consume", "radius"]
 const LIMIT_PER: Array[String] = ["turn"]
 
 ## When a status's `periodic` effects run: the start or the end of the
@@ -491,8 +497,14 @@ const PERIODIC_WHEN: Array[String] = ["turn_start", "turn_end"]
 const STATUS_FIELDS: Array[String] = [
 	"name", "icon", "polarity", "categories", "scope", "duration", "stacking",
 	"flags", "while_active", "periodic", "triggers", "save", "aura", "spread",
-	"cleared_by", "upkeep", "link", "description", "notes",
+	"cleared_by", "upkeep", "link", "description", "notes", "cured_by",
 ]
+
+## A status's `cured_by`: what ends it in the fight (stage 3b, the old
+## dispel_methods words). {"damage": <type>}: taking that damage type (fire
+## thaws Frozen, water puts out Burning); {"status": <name>}: being given
+## that status (Hasted ends Slowed, Encouraged ends Feared).
+const CURED_BY_KINDS: Array[String] = ["damage", "status"]
 
 ## Old fields a few statuses still carry, outside stage 2b's scope: each is
 ## read by its own code (Glass_Globe's `special`, the map's movement and
@@ -764,6 +776,19 @@ static func validate_status(def: Dictionary, where: String) -> Array[String]:
 	if def.has("cleared_by"):
 		_validate_cleared_by(def["cleared_by"], where, errs)
 
+	if def.has("cured_by"):
+		var cures = def["cured_by"]
+		if typeof(cures) != TYPE_ARRAY or cures.is_empty():
+			errs.append("%s: 'cured_by' must be a non-empty list" % where)
+		else:
+			for cure in cures:
+				if typeof(cure) != TYPE_DICTIONARY or cure.size() != 1 or not cure.keys()[0] in CURED_BY_KINDS:
+					errs.append("%s: each cured_by entry is {\"damage\": type} or {\"status\": name}" % where)
+				elif cure.has("damage"):
+					_validate_damage_type(cure["damage"], where + ".cured_by", errs)
+				elif not _status_error(str(cure["status"])).is_empty():
+					errs.append("%s: cured_by status '%s' is not a status" % [where, cure["status"]])
+
 	return errs
 
 
@@ -872,6 +897,10 @@ static func _validate_trigger(t: Dictionary, label: String, errs: Array[String])
 			% [label, on, ", ".join(STATUS_TRIGGERS)])
 	if t.has("chance") and (not _is_number(t["chance"]) or t["chance"] < 0 or t["chance"] > 100):
 		errs.append("%s: trigger chance must be a number from 0 to 100" % label)
+	if t.has("consume") and typeof(t["consume"]) != TYPE_BOOL:
+		errs.append("%s: trigger consume must be true or false" % label)
+	if t.has("radius") and not (_is_number(t["radius"]) and t["radius"] >= 1):
+		errs.append("%s: trigger radius must be a number of tiles, 1 or more" % label)
 	if t.has("if"):
 		if typeof(t["if"]) != TYPE_ARRAY:
 			errs.append("%s: 'if' must be a list of conditions" % label)

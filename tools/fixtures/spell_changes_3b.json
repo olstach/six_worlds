@@ -9879,6 +9879,565 @@
           ]
         }
       }
+    },
+    "cures_built_3b": {
+      "why": "The statuses' 'Cured by (design)' words built: cured_by on statuses (ice damage puts out Burning and Witchfire, fire thaws Frozen, Hasted and Slowed cancel, Encouraged ends Feared); Clarity also lifts Blinded (and Lured is a mental status); Freedom and Herbal Remedy take the rest of their lists.",
+      "entries": {
+        "blizzard|normal": {
+          "units.enemy.statuses": [
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Frozen",
+              10.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "blizzard|strong": {
+          "units.enemy.statuses": [
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Frozen",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "clarity|normal": {
+          "log": [
+            "ally:status",
+            "ally:cleanse",
+            "ally:cleanse"
+          ]
+        },
+        "clarity|strong": {
+          "log": [
+            "ally:status",
+            "ally:cleanse",
+            "ally:cleanse"
+          ]
+        },
+        "draw_out_the_venom|normal": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Confused",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "draw_out_the_venom|strong": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Confused",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "hail_storm|normal": {
+          "units.enemy.statuses": [
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Frozen",
+              8.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "hail_storm|strong": {
+          "units.enemy.statuses": [
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Frozen",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "haste|normal": {
+          "units.ally.flags.effect_holds": [
+            [
+              "stat.initiative",
+              "fortify",
+              5.0
+            ],
+            [
+              "stat.movement",
+              "fortify",
+              2.0
+            ]
+          ],
+          "units.ally.statuses": [
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Confused",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "haste|strong": {
+          "units.ally.flags.effect_holds": [
+            [
+              "stat.initiative",
+              "fortify",
+              5.0
+            ],
+            [
+              "stat.movement",
+              "fortify",
+              2.0
+            ]
+          ],
+          "units.ally.statuses": [
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Confused",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ice_age|normal": {
+          "units.enemy.statuses": [
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Frozen",
+              11.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ice_age|strong": {
+          "units.enemy.statuses": [
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Frozen",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ice_bolt|normal": {
+          "units.enemy.statuses": [
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Frozen",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "ice_bolt|strong": {
+          "units.enemy.statuses": [
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Frozen",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "miasma|normal": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              10.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              10.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "miasma|strong": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              107.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "mud|normal": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "mud|strong": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "pervasive_chill|normal": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ],
+            [
+              "stat.dodge",
+              "drain",
+              15.0
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              8.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Dodge_Debuff",
+              8.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "pervasive_chill|strong": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ],
+            [
+              "stat.dodge",
+              "drain",
+              15.0
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              107.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Dodge_Debuff",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "sleet|normal": {
+          "units.enemy.statuses": [
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slippery_Terrain",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "sleet|strong": {
+          "units.enemy.statuses": [
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slippery_Terrain",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "slow|normal": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "slow|strong": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
     }
   }
 }

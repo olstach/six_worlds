@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 77
+const EXPECTED_CHECKS: int = 78
 
 
 func _ready() -> void:
@@ -115,6 +115,7 @@ func _ready() -> void:
 	_check_unbuilt_notes_built_in_3b()
 	_check_summons_that_act_built_in_3b()
 	_check_propagation_built_in_3b()
+	_check_cures_and_damaged_triggers_built_in_3b()
 	_check_a_min_max_magnitude_is_measured()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
@@ -2345,6 +2346,39 @@ func _check_propagation_built_in_3b() -> void:
 	if not clean.has_status("Witchfire"):
 		_fail("Witchfire never spread to an afflicted ally in 40 turns")
 	_cleanup([caster, torch, clean])
+	_done()
+
+
+## Cures and `damaged` triggers (3b): fire damage thaws Frozen, a Glass Globe
+## shatters on its bearer's enemies and is gone, a Crystal Diadem breaks about
+## half the time.
+func _check_cures_and_damaged_triggers_built_in_3b() -> void:
+	var a := _make_unit(Vector2i(3, 3), 0)
+	a.max_hp = 100000
+	a.current_hp = 100000
+	CombatManager._apply_status_effect(a, "Frozen", 3, 0, null)
+	CombatManager.apply_damage(a, 5, "fire")
+	if a.has_status("Frozen"):
+		_fail("fire damage did not thaw Frozen")
+	var foe := _make_unit(Vector2i(4, 3), 1)
+	foe.max_hp = 1000
+	foe.current_hp = 1000
+	CombatManager._apply_status_effect(a, "Glass_Globe", 3, 0, a)
+	CombatManager.apply_damage(a, 5, "crushing")
+	if a.has_status("Glass_Globe") or foe.current_hp >= 1000 or not foe.has_status("Bleeding"):
+		_fail("Glass Globe: still on %s, shards hit %s, bleeding %s"
+			% [a.has_status("Glass_Globe"), foe.current_hp < 1000, foe.has_status("Bleeding")])
+	var broke: int = 0
+	for i in 100:
+		CombatManager._apply_status_effect(a, "Crystal_Diadem", 3, 0, a)
+		CombatManager.apply_damage(a, 1, "crushing")
+		if not a.has_status("Crystal_Diadem"):
+			broke += 1
+		else:
+			CombatManager._remove_status_by_name(a, "Crystal_Diadem")
+	if broke < 25 or broke > 75:
+		_fail("Crystal Diadem broke %d times in 100 hits, wanted about 50" % broke)
+	_cleanup([a, foe])
 	_done()
 
 

@@ -3084,40 +3084,13 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 				unit.show_status_expired(sname)
 			status_effect_expired.emit(unit, sname)
 
-	# Glass_Globe: shatters on any damage, dealing slashing AoE + guaranteed Bleeding to nearby enemies.
-	# Fires even on lethal hits (the globe shatters as the bearer falls).
-	if damage > 0 and unit.has_status("Glass_Globe"):
-		var globe_def = _status_effects.get("Glass_Globe", {})
-		var shatter = globe_def.get("special", {}).get("shatters_on_damage_received", {})
-		var shatter_dmg: int = shatter.get("damage", 20)
-		var shatter_radius: int = shatter.get("radius", 2)
-		# Remove the status first so the shatter itself can't re-trigger
-		for i in range(unit.status_effects.size() - 1, -1, -1):
-			if unit.status_effects[i].get("status", "") == "Glass_Globe":
-				_end_status(unit, unit.status_effects[i], "consumed")
-				if unit.has_method("show_status_expired"):
-					unit.show_status_expired("Glass_Globe")
-				status_effect_expired.emit(unit, "Glass_Globe")
-				break
-		combat_log.emit("%s's Glass Globe shatters! Razor shards fly outward!" % unit.unit_name)
-		for nearby in _get_enemies_in_range(unit, shatter_radius):
-			apply_damage(nearby, shatter_dmg, "slashing")
-			_apply_status_effect(nearby, "Bleeding", 3, 0, null)
-
-	# Crystal_Diadem: 50% chance (configurable) to shatter and be lost on any damage received.
-	if damage > 0 and unit.has_status("Crystal_Diadem"):
-		var diadem_def = _status_effects.get("Crystal_Diadem", {})
-		var lose_chance: int = diadem_def.get("special", {}).get("chance_to_lose_on_damage_received", 50)
-		# Was randi() % 100 < n: the same chance, read from a randf() draw instead.
-		if roll_under(float(lose_chance)):
-			for i in range(unit.status_effects.size() - 1, -1, -1):
-				if unit.status_effects[i].get("status", "") == "Crystal_Diadem":
-					_end_status(unit, unit.status_effects[i], "consumed")
-					if unit.has_method("show_status_expired"):
-						unit.show_status_expired("Crystal_Diadem")
-					status_effect_expired.emit(unit, "Crystal_Diadem")
-					break
-			combat_log.emit("%s's Crystal Diadem shatters!" % unit.unit_name)
+	# The carrier's `damaged` triggers (Glass_Globe shatters, Crystal_Diadem
+	# may break), even on a lethal hit, and the statuses this damage cures
+	# (`cured_by: {damage}`: fire thaws Frozen).
+	if damage > 0:
+		_fire_status_event(unit, "damaged", {"source": source, "damage": damage,
+			"damage_type": damage_type})
+		_cure_statuses(unit, "damage", damage_type)
 
 	if unit.current_hp <= 0 and not unit.is_bleeding_out:
 		_start_bleed_out(unit)
@@ -3665,6 +3638,27 @@ func _trap_hidden(trap: Dictionary, unit: Node) -> bool:
 		if (veil.tiles as Dictionary).has(unit.grid_position):
 			return true
 	return false
+
+
+## End every status on `unit` that `cured_by` says `kind` ("damage" or
+## "status") of `what` cures: fire damage thaws Frozen (a compound type
+## counts by its parts, so solar damage thaws it too), Hasted ends Slowed.
+func _cure_statuses(unit: Node, kind: String, what: String) -> void:
+	if unit == null or not "status_effects" in unit:
+		return
+	var parts: Array = [what]
+	if kind == "damage":
+		parts.append_array(DamageType.components_of(what))
+	for entry in unit.status_effects.duplicate():
+		var status_name: String = str(entry.get("status", ""))
+		for cure in _status_effects.get(status_name, {}).get("cured_by", []):
+			if str(cure.get(kind, "")) in parts and _status_entry_index(unit, entry) != -1:
+				_end_status(unit, entry, "removed")
+				if unit.has_method("show_status_expired"):
+					unit.show_status_expired(status_name)
+				status_effect_expired.emit(unit, status_name)
+				combat_log.emit("%s is no longer %s." % [unit.unit_name, status_name.replace("_", " ")])
+				break
 
 
 func _steps_around_trap(unit: Node) -> bool:
@@ -5660,6 +5654,9 @@ func _on_status_landed(unit: Node, def: Dictionary, status: String, fresh: bool)
 				unit.set_meta("original_team", unit.team)
 			unit.team = binder.team
 			combat_log.emit("%s now fights for %s's side." % [unit.unit_name, binder.unit_name])
+	# A status this one cures (`cured_by: {status}`: Hasted ends Slowed).
+	if fresh:
+		_cure_statuses(unit, "status", status)
 	# Crystal Light: whoever carries `reveals` is pulled out of stealth.
 	if StatusRules.def_has_flag(def, "reveals") and "is_stealthed" in unit and unit.is_stealthed:
 		_leave_stealth(unit)
@@ -5869,6 +5866,17 @@ func _run_status_trigger(unit: Node, entry: Dictionary, index: int, info: Dictio
 	if trigger.has("chance") and not roll_under(float(trigger["chance"])):
 		return out
 	out.fired = true
+	# `radius`: the units round the carrier are the trigger's area.
+	if trigger.has("radius"):
+		ctx.area_units = _get_units_in_range(unit, int(trigger["radius"]))
+	# `consume`: the status is gone first, so nothing it does can fire it again.
+	if bool(trigger.get("consume", false)):
+		var status_name: String = str(entry.get("status", ""))
+		_end_status(unit, entry, "consumed")
+		if unit.has_method("show_status_expired"):
+			unit.show_status_expired(status_name)
+		status_effect_expired.emit(unit, status_name)
+		out.acted = true
 	var rest: Array = []
 	for effect in trigger.get("effects", []):
 		var op: String = str(effect.get("op", ""))

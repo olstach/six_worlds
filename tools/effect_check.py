@@ -130,6 +130,7 @@ INTERCEPT_TRIGGERS = _gd_list(_vocab_src, "INTERCEPT_TRIGGERS")
 REACTION_TRIGGERS = _gd_list(_vocab_src, "REACTION_TRIGGERS")
 REACH_TRIGGERS = _gd_list(_vocab_src, "REACH_TRIGGERS")
 TRIGGER_FIELDS = _gd_list(_vocab_src, "TRIGGER_FIELDS")
+CURED_BY_KINDS = _gd_list(_vocab_src, "CURED_BY_KINDS")
 LIMIT_PER = _gd_list(_vocab_src, "LIMIT_PER")
 SAVE_WHEN = _gd_list(_vocab_src, "SAVE_WHEN")
 SPREAD_TO = _gd_list(_vocab_src, "SPREAD_TO")
@@ -423,6 +424,18 @@ def check_status(d, where):
                 errs.append(f"{where}: spread reach must be a number of tiles, 1 or more")
     if "cleared_by" in d:
         _validate_cleared_by(d["cleared_by"], where, errs)
+    if "cured_by" in d:
+        cures = d["cured_by"]
+        if not isinstance(cures, list) or not cures:
+            errs.append(f"{where}: 'cured_by' must be a non-empty list")
+        else:
+            for cure in cures:
+                if not isinstance(cure, dict) or len(cure) != 1 or next(iter(cure)) not in CURED_BY_KINDS:
+                    errs.append(f"{where}: each cured_by entry is {{\"damage\": type}} or {{\"status\": name}}")
+                elif "damage" in cure:
+                    _validate_damage_type(cure["damage"], where + ".cured_by", errs)
+                elif _status_error(str(cure["status"])):
+                    errs.append(f"{where}: cured_by status '{cure['status']}' is not a status")
     return errs
 
 
@@ -518,6 +531,10 @@ def _validate_trigger(t, label, errs):
         errs.append(f"{label}: unknown trigger '{on}' (approved: {_j(STATUS_TRIGGERS)})")
     if "chance" in t and (not _is_number(t["chance"]) or t["chance"] < 0 or t["chance"] > 100):
         errs.append(f"{label}: trigger chance must be a number from 0 to 100")
+    if "consume" in t and not isinstance(t["consume"], bool):
+        errs.append(f"{label}: trigger consume must be true or false")
+    if "radius" in t and not (_is_number(t["radius"]) and t["radius"] >= 1):
+        errs.append(f"{label}: trigger radius must be a number of tiles, 1 or more")
     if "if" in t:
         if not isinstance(t["if"], list):
             errs.append(f"{label}: 'if' must be a list of conditions")

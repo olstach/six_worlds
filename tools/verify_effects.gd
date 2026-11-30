@@ -2414,6 +2414,11 @@ func _unique_sorted(items: Array) -> Array:
 	return out
 
 
+## Statuses a tag picks since stage 3b on purpose: Lured is a mental status
+## (Clarity lifts it, as its old "Cured by" word said).
+const TAGS_GAINED_3B: Dictionary = {"mental_negative": ["Lured"]}
+
+
 ## Each StatusOps.TAGS selector picks exactly the statuses it picked before
 ## the migration, now reading polarity and categories instead of type.
 func _check_status_tags_select_same() -> void:
@@ -2430,6 +2435,7 @@ func _check_status_tags_select_same() -> void:
 		# so the mapped fixture list is deduplicated too.
 		a = _unique_sorted(a)
 		b = _unique_sorted(b).filter(func(n): return not n in ADDED_AFTER_BASELINE)
+		a = _unique_sorted(a + TAGS_GAINED_3B.get(tag, []))
 		if a != b:
 			var lost: Array = a.filter(func(n): return not n in b)
 			var gained: Array = b.filter(func(n): return not n in a)
