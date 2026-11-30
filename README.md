@@ -101,7 +101,8 @@ stat or an area shape:
   runs effects. Statuses, auras and zones are written in it
   (`while_active`, `periodic`, `triggers`, `stacking`, `upkeep`; see spec
   10.3 and 10.5); spells are too (`cost`, `target`, `area`, `save`,
-  `effects`; spec 10.7); items and the rest are still to move over.
+  `effects`; spec 10.7); so are items, upgrades, traits and mantras (stage
+  4, spec 10.10: `ItemInfo` answers questions about an item).
 
 ---
 

@@ -147,6 +147,16 @@ both are kept current; this section is only a summary.**
   `delivery` (kind instant/bolt/beam/touch, and `propagation`: chain,
   cascade, pierce, bounce, split, linger, return) is 3c; a status or item can
   hold `propagation.<kind>.<number>` with `applies_to`. Spec 10.7-10.9
+- Items, upgrades, traits and mantras are effect containers (stage 4, spec
+  10.10). An item is `targeting` + `effects` (+ inline `status` as
+  `item:<id>`), or worn: `while_equipped`, `flags`, `triggers`, `periodic`,
+  `grants_statuses`, `aura`; `ItemInfo` reads them and
+  `ItemInfo.migrate_old_shape` converts generated/saved items. An upgrade is
+  `effects`/`while_active`/`triggers`/`unlocks`; a trait one `effects` list
+  (sheet sums via `CharacterSystem.sheet_sum`). A mantra perk names its
+  `status` (`Mantra_<Name>`, Deity form `_Deity`; table in
+  `tools/migrate_mantras_4.py`). Vocabulary added for one container is
+  universal
 - The crafting skill is `smithing` in code/data; races use `birth`
   terminology in UI code
 

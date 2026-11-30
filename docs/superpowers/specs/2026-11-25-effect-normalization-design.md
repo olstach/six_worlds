@@ -970,3 +970,67 @@ warms_relationships; spread to adjacent_allies and `needs`; status
   no count does nothing.
 - Imbued arrows resolve the spell's cast-wide effects and propagation, pay
   on_kill and announce `casts`. Weapon attacks' own delivery is stage 5.
+
+
+### 10.10 As built (stage 4: items, upgrades, traits, mantras)
+
+Plan: `docs/superpowers/plans/2026-11-30-effect-normalization-stage4.md`.
+Owner ruling during the stage: an effect a container needs that the
+vocabulary lacked is added so that any container (spell, status, perk, item)
+can use it, never as an item-only field.
+
+- **Items are containers** (`EffectVocab.validate_item`, `ItemInfo`).
+  A consumable is `targeting` + `effects` (a bomb adds `area` and `range`);
+  a lasting effect is the item's inline `status`, registered as `item:<id>`.
+  Oils are such a status lasting so many landed blows (duration kind
+  `attacks`, category `oil`); charms one with `stat.mana_cost_pct` /
+  `stat.spellpower_pct` holds narrowed by `applies_to` {school}, spent by a
+  `casts` trigger (category `charm`). Worn equipment is `while_equipped`,
+  `flags`, `triggers`, `periodic`, `grants_statuses` and `aura` (+`aura_value`):
+  at a fight's first round every unit gets one `worn:<slot>:<item>` status per
+  item that does something (`CombatManager.prepare_unit_for_combat`); worn
+  damage resistances stay on the sheet (`ItemInfo.sheet_resistances`).
+  Generated and saved items in the old shape are converted at registration
+  and load by `ItemInfo.migrate_old_shape`; talisman perks are `worn` blocks
+  in `talisman_tables.json`. Ammo is `triggers` (hit), resolved on the blow
+  that used it (`_fire_ammo_triggers`). `LEGACY_ITEM_FIELDS` are refused.
+- **Upgrades** (`validate_upgrade`): `effects` (sheet modifies, counted in
+  and out of a fight), `while_active` / `triggers` (an `upgrade:<id>` status
+  built at the fight's start) and `unlocks` (`manual_deployment`). Nine of
+  the ten did nothing before.
+- **Traits** (`validate_trait`): one `effects` list of `attribute.`,
+  `skill.`, `resist.` and `pressure.` modifies. The sheet sums the first three
+  for traits and upgrades alike (`CharacterSystem.static_modifies` /
+  `sheet_sum`); `pressure.` moves the emotional baseline when the trait is
+  gained and back when it is lost (traits only).
+- **Mantras** are statuses (`tools/migrate_mantras_4.py` is the table). A
+  chant (`CombatManager.start_chant`) puts `Mantra_<Name>` on the chanter:
+  one stack at once, one more each turn start, up to 5; its self part is
+  `while_active`, its field an aura (`scales_with_stacks`), its per-turn
+  effects `turn_start` triggers (multiplied by the stacks). At 5 stacks a
+  once-a-fight trigger puts on `Mantra_<Name>_Deity`, whose `applied`
+  triggers are the Deity Yoga burst and whose holds, auras and flags the
+  lasting form. Interrupting or stopping the chant ends both (category
+  `mantra`). `_apply_mantra_tick`, `_trigger_deity_yoga` and
+  `mantra_stat_bonuses` are gone.
+- **New universal vocabulary**: duration kind `attacks`; categories `oil`,
+  `charm`, `mantra`; flags `pierces_all_resistance`,
+  `pierces_magic_resistance`, `karma_sight`, `commands_the_dead`,
+  `empowers_next_summon`; stats `spellpower_pct`, `lifesteal_pct`;
+  `applies_to` on `mana_cost_pct` / `spellpower_pct`; holds with `if`;
+  `resist.<Status>` and `resist.debuffs`; conditions
+  `target_hp_pct_at_most/_above`, `stacks_at_least`,
+  `target_summoned_by_caster`; triggers `crit`, `kills`, `applied`; trigger
+  `line_of_sight`; trigger limit `per: combat`; op `raise`; `pct_of` `round`;
+  save `dc_per_stack`; selector `weakest_ally`; summon `max_owned`; aura
+  `scales_with_stacks`, `line_of_sight` and affects `own_summons`; summon
+  templates' tags count as creature tags.
+- **Not built** (each needs vocabulary): a heal worth a share of the damage
+  the same trigger dealt (Blood Drinkers per enemy); damage scaled by the
+  target's stacks of a status as a share of max HP, and splash to its
+  neighbours (Lotus Blaze Deity); a save's margin (Red Lotus Lady's
+  crit-fail Dominated); an aura to the nearest ally only (Four Guardian
+  Kings); and the parts of mantra descriptions the old code never built
+  (Field of Refuge's damage redirect, Lotus Refuge's fear resistance ...).
+  `food_multiplier` and `rest_recovery_multiplier` on traits wait for stage 5
+  (`world.` / `party.` values).

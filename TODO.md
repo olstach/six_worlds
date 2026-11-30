@@ -2701,6 +2701,25 @@ Moving content onto one shared effect language. The design is at
         the strong caster never measures push distance (the normal one
         does); ~~`verify` hard-codes 78 cleansable statuses~~ (3b: any count); a migrator edge
         for `dispellable` false versus absent.
+  - [x] **Stage 4, items, upgrades, traits, mantras (done 2026-11-30).**
+        *Spec 10.10. Consumables, bombs, oils, charms, worn equipment and
+        ammo are effect containers (`ItemInfo`; old generated and saved items
+        convert at load); upgrades are sheet effects, fight triggers and
+        unlocks (nine of ten did nothing before); traits are one `effects`
+        list summed with upgrades; the 26 mantras are stacking statuses with
+        an aura and a Deity Yoga status. Every new piece of vocabulary is
+        universal (Olaf's ruling).*
+    - **Left from stage 4:**
+      - [ ] Mantra parts that need vocabulary (spec 10.10 "Not built"):
+        per-enemy lifesteal, Lotus Blaze's explosion per Burning stack and
+        splash, a save's margin, an aura to the nearest ally.
+      - [ ] Review the design calls made while moving mantras (the stage 4
+        ledger's Task 10-11 rulings): Deity forms last while the chant does,
+        described resistances replace the old armor stand-ins, Roaring One
+        calls 2 Rudras.
+      - [ ] `Chilled` (the freeze proc's status, now defined: -1 movement,
+        -2 initiative, 2 turns) is a design call to review.
+      - [ ] Traits' `food_multiplier` / `rest_recovery_multiplier`: stage 5.
 - [ ] **Perk normalization**: the ~175 hard-coded `has_perk` branches and the
       ~101 `combat_data` active perks, moved onto the same vocabulary. Olaf asks
       for this once effect normalization is finished; not before.
@@ -3062,8 +3081,8 @@ Setting Sun (copper construct), Matriarch of All Longing (yidag).
 - **Weapon element affinity** — every weapon has an `element` field doing
   nothing. Design: high elemental affinity boosts weapons of that element. Wire
   into affinity bonuses or `generate_weapon()` scaling.
-- **Mantra system** — some Deity Yoga effects are simplified stat bonuses rather
-  than true unit spawns. Acceptable?
+- **Mantra system** — mantras are statuses now (stage 4, spec 10.10); the
+  Deity Yoga effects listed there as not built are what remains.
 - **Spell accuracy / spell projectiles** — deliberately left to ferment.
 - **Combat grid size** and how much positioning should matter.
 
