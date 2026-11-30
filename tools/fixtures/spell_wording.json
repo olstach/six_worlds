@@ -68,8 +68,9 @@
 	],
 	"ball_lightning": [
 		"target: a chosen tile",
-		"40 lightning damage (plus spellpower)",
-		"25% chance of Stunned (4 turns)"
+		"summons a Ball Lightning for 4 turns",
+		"40 lightning damage (plus spellpower) to whatever it touches",
+		"25% chance of Stunned (4 turns) to whatever it touches"
 	],
 	"banishing_stake": [
 		"target: one enemy",
@@ -244,7 +245,7 @@
 	],
 	"charm": [
 		"target: one enemy",
-		"save (Focus, normal): on a fail Charmed (the spell's duration)"
+		"save (Focus, normal): on a fail Enthralled (the whole fight)"
 	],
 	"chasm": [
 		"target: enemies in the area",
@@ -342,7 +343,8 @@
 	"crystal_light": [
 		"target: the whole battlefield",
 		"removes Invisible, Blurred, Shadow Cloaked, Smoke Form, Chameleon, Shimmering, Phasing, Mirror Images",
-		"Revealed (1 turn)"
+		"Revealed (1 turn)",
+		"kills it outright if it is a illusion"
 	],
 	"cure": [
 		"target: one ally",
@@ -500,7 +502,9 @@
 	],
 	"false_terrain": [
 		"target: a chosen tile",
-		"area: Circle (radius 4)"
+		"area: Circle (radius 4)",
+		"summons Illusory Wall x4 for the spell's duration",
+		"lays a false terrain zone for the spell's duration"
 	],
 	"fan_the_flames": [
 		"target: one ally",
@@ -582,7 +586,7 @@
 	],
 	"fools_gold": [
 		"target: a chosen tile",
-		"Lured (the spell's duration)"
+		"summons a Fools Gold for the spell's duration"
 	],
 	"forgetfulness": [
 		"target: one enemy",
@@ -996,7 +1000,7 @@
 	],
 	"mirror_image": [
 		"target: one ally",
-		"Mirror Images (the spell's duration)"
+		"summons Mirror Image x2 (+1 per 40 spellpower, at most 5) for the spell's duration"
 	],
 	"mirror_scrying": [
 		"target: yourself"
@@ -1272,9 +1276,9 @@
 	],
 	"searing_orb": [
 		"target: a chosen tile",
-		"area: Circle (radius 2)",
-		"40 fire damage (plus spellpower)",
-		"Burning (4 turns)"
+		"summons a Searing Orb for 4 turns",
+		"40 fire damage (plus spellpower) to whatever it touches",
+		"Burning (4 turns) to whatever it touches"
 	],
 	"second_wind": [
 		"target: one ally",

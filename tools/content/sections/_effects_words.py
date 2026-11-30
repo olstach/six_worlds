@@ -64,6 +64,18 @@ def _recent_rounds() -> int:
 
 
 RECENT_ROUNDS = _recent_rounds()
+
+
+def _max_summon_count() -> int:
+    """EffectVocab.MAX_SUMMON_COUNT, read from the gd file (5 if it cannot be)."""
+    path = _ROOT / "scripts/effects/effect_vocab.gd"
+    if not path.is_file():
+        return 5
+    m = re.search(r"const MAX_SUMMON_COUNT: int = (\d+)", path.read_text(encoding="utf-8"))
+    return int(m.group(1)) if m else 5
+
+
+MAX_SUMMON_COUNT = _max_summon_count()
 AURA_NAMES = _aura_names()
 DAMAGE_NAMES = _damage_names()
 
@@ -537,8 +549,21 @@ def spell_effect(e: dict) -> str:
     elif op == "move":
         text = _move(e)
     elif op == "summon":
-        n, what = int(e.get("count", 1)), str(e.get("as", "")).replace("_", " ")
-        text = f"summons a {what}" if n == 1 else f"summons {what} x{n}"
+        what = str(e.get("as", "")).replace("_", " ")
+        c = e.get("count", 1)
+        if isinstance(c, dict):
+            per = float(c.get("per_spellpower", 0))
+            growth = (f"+1 per {round(1 / per)} spellpower" if 0 < per < 1
+                      else f"+{_num(per)} per spellpower")
+            text = f"summons {what} x{_num(c.get('base', 1))} ({growth}, at most {MAX_SUMMON_COUNT})"
+        else:
+            n = int(c)
+            text = f"summons a {what}" if n == 1 else f"summons {what} x{n}"
+        lasts = e.get("duration")
+        if _is_number(lasts):
+            text += f" for {int(lasts)} turns"
+        elif lasts is not None:
+            text += " for the spell's duration"
         if e.get("from") == "corpses_in_area":
             text = "every body in the area rises as a " + what
     elif op == "zone":
@@ -580,6 +605,8 @@ def spell_effect(e: dict) -> str:
         text = _effect(e)
     if not text:
         return ""
+    if e.get("to") == "touched":
+        text += " to whatever it touches"
     for cond in e.get("if") or []:
         if isinstance(cond, dict) and "target_has_status" in cond:
             text += f" if the target has {str(cond['target_has_status']).replace('_', ' ')}"

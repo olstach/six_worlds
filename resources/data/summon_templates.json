@@ -2094,6 +2094,136 @@
         "illusion",
         "decoy"
       ]
+    },
+    "Mirror_Image": {
+      "base_mana": 0,
+      "base_stamina": 10,
+      "actions": 0,
+      "base_damage": 0,
+      "damage_type": "physical",
+      "base_initiative": 0,
+      "base_movement": 0,
+      "base_dodge": 0,
+      "base_armor": 0,
+      "base_crit": 0,
+      "base_accuracy": 0,
+      "resistances": {},
+      "display_name": "Mirror Image",
+      "base_hp": 1,
+      "fixed_hp": true,
+      "tags": [
+        "illusion",
+        "decoy"
+      ],
+      "statuses": [
+        "Ghostly"
+      ],
+      "auras": [
+        "mirror_lure"
+      ]
+    },
+    "Fools_Gold": {
+      "base_mana": 0,
+      "base_stamina": 10,
+      "actions": 0,
+      "base_damage": 0,
+      "damage_type": "physical",
+      "base_initiative": 0,
+      "base_movement": 0,
+      "base_dodge": 0,
+      "base_armor": 0,
+      "base_crit": 0,
+      "base_accuracy": 0,
+      "resistances": {},
+      "display_name": "Fool's Gold",
+      "base_hp": 10,
+      "fixed_hp": true,
+      "tags": [
+        "illusion",
+        "object"
+      ],
+      "auras": [
+        "gold_lure"
+      ]
+    },
+    "Illusory_Wall": {
+      "base_mana": 0,
+      "base_stamina": 10,
+      "actions": 0,
+      "base_damage": 0,
+      "damage_type": "physical",
+      "base_initiative": 0,
+      "base_movement": 0,
+      "base_dodge": 0,
+      "base_armor": 0,
+      "base_crit": 0,
+      "base_accuracy": 0,
+      "resistances": {},
+      "display_name": "Illusory Wall",
+      "base_hp": 1,
+      "fixed_hp": true,
+      "tags": [
+        "illusion",
+        "obstacle"
+      ]
+    },
+    "Ball_Lightning": {
+      "base_mana": 0,
+      "base_stamina": 10,
+      "actions": 0,
+      "base_damage": 0,
+      "damage_type": "physical",
+      "base_initiative": 12,
+      "base_movement": 0,
+      "base_dodge": 0,
+      "base_armor": 0,
+      "base_crit": 0,
+      "base_accuracy": 0,
+      "resistances": {},
+      "display_name": "Ball Lightning",
+      "base_hp": 1,
+      "fixed_hp": true,
+      "tags": [
+        "construct",
+        "object"
+      ],
+      "statuses": [
+        "Intangible"
+      ],
+      "mover": {
+        "tiles": 3,
+        "hits": "path",
+        "burst_radius": 2
+      }
+    },
+    "Searing_Orb": {
+      "base_mana": 0,
+      "base_stamina": 10,
+      "actions": 0,
+      "base_damage": 0,
+      "damage_type": "physical",
+      "base_initiative": 6,
+      "base_movement": 0,
+      "base_dodge": 0,
+      "base_armor": 0,
+      "base_crit": 0,
+      "base_accuracy": 0,
+      "resistances": {},
+      "display_name": "Searing Orb",
+      "base_hp": 1,
+      "fixed_hp": true,
+      "tags": [
+        "construct",
+        "object"
+      ],
+      "statuses": [
+        "Intangible"
+      ],
+      "mover": {
+        "tiles": 1,
+        "hits": "around",
+        "radius": 2
+      }
     }
   }
 }

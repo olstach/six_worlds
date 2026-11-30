@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 75
+const EXPECTED_CHECKS: int = 76
 
 
 func _ready() -> void:
@@ -113,6 +113,7 @@ func _ready() -> void:
 	_check_targeting_built_in_3b()
 	_check_special_keys_built_in_3b()
 	_check_unbuilt_notes_built_in_3b()
+	_check_summons_that_act_built_in_3b()
 	_check_a_min_max_magnitude_is_measured()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
@@ -2221,6 +2222,84 @@ func _check_unbuilt_notes_built_in_3b() -> void:
 	if not foe.has_status("Dazzled"):
 		_fail("Shimmer did not dazzle an attacker")
 	_cleanup([caster, weak, bones, cold, a, b, doomed, shim, foe] + risen)
+	_done()
+
+
+## Olaf's rulings, built (3b): an Enthralled enemy fights for the caster and
+## goes home when it ends; a Dominated one that lives joins the party; a
+## Mirror Image is Ghostly and lures; Fool's Gold draws enemies; a Ball
+## Lightning rolls, strikes what it passes and bursts when blocked.
+func _check_summons_that_act_built_in_3b() -> void:
+	var caster := _make_unit(Vector2i(3, 3), 0, 12)
+	# Enthralled: to the caster's side and back.
+	var thrall := _make_unit(Vector2i(5, 3), 1)
+	CombatManager._apply_status_effect(thrall, "Enthralled", 3, 0, caster)
+	if thrall.team != caster.team:
+		_fail("Enthralled did not bring its victim to the caster's side")
+	for fx in thrall.status_effects.duplicate():
+		if fx.get("status", "") == "Enthralled":
+			CombatManager._end_status(thrall, fx, "expired")
+	if thrall.team == caster.team:
+		_fail("an Enthralled victim stayed on the caster's side after it ended")
+	# Dominated: a survivor joins the party.
+	var slave := _make_unit(Vector2i(5, 5), 1)
+	CombatManager._apply_status_effect(slave, "Dominated", 999, 0, caster)
+	var party_before: int = CharacterSystem.party.size()
+	CombatManager._recruit_dominated(slave)
+	if CharacterSystem.party.size() != party_before + 1 \
+			and CharacterSystem.party.size() < CharacterSystem.get_max_party_size():
+		_fail("a Dominated survivor did not join the party")
+	if CharacterSystem.party.size() > party_before:
+		CharacterSystem.party.erase(slave.character_data)
+	# Mirror Image: Ghostly negates about half of what is aimed at it.
+	var image := _make_unit(Vector2i(8, 3), 0)
+	CombatManager._apply_status_effect(image, "Ghostly", 999, 0, image)
+	var foe := _make_unit(Vector2i(9, 3), 1)
+	var negated: int = 0
+	for i in 200:
+		if CombatManager._intercept(image, foe, "incoming_attack", false, []).negate:
+			negated += 1
+	if negated < 60 or negated > 140:
+		_fail("Ghostly negated %d of 200 blows, wanted about 100" % negated)
+	# The lure: an image's aura taunts the enemies near it.
+	image.intrinsic_auras.append("mirror_lure")
+	CombatManager._process_auras(image)
+	var taunted := false
+	for fx in foe.status_effects:
+		if fx.get("status", "") == "Taunt" and fx.get("source", null) == image:
+			taunted = true
+	if not taunted:
+		_fail("a Mirror Image did not lure the enemy next to it")
+	# Fool's Gold: enemies near it are Lured toward it.
+	var gold := _make_unit(Vector2i(12, 6), 0)
+	gold.intrinsic_auras.append("gold_lure")
+	var greedy := _make_unit(Vector2i(14, 6), 1)
+	CombatManager._process_auras(gold)
+	if not greedy.has_status("Lured"):
+		_fail("Fool's Gold did not lure an enemy 2 tiles away")
+	# Ball Lightning: summoned, it rolls toward the enemy and strikes it. The
+	# others leave first, or it rolls at whichever enemy is nearest.
+	_cleanup([thrall, slave, image, foe, gold, greedy])
+	var target := _make_unit(Vector2i(3, 9), 1)
+	target.max_hp = 100000
+	target.current_hp = 100000
+	var before: int = CombatManager.all_units.size()
+	_cast_as(caster, "ball_lightning", Vector2i(3, 5))
+	var balls: Array = CombatManager.all_units.slice(before).filter(
+		func(u): return u.has_meta("mover"))
+	if balls.is_empty():
+		_fail("Ball Lightning summoned no ball")
+	else:
+		var ball: Node = balls[0]
+		CombatManager._mover_turn(ball)
+		if target.current_hp >= 100000:
+			_fail("the Ball Lightning rolled at %s and did not strike the enemy at (3, 9)"
+				% [ball.grid_position])
+		if not ball.has_meta("spent"):
+			CombatManager._mover_turn(ball)
+		if not ball.has_meta("spent"):
+			_fail("the Ball Lightning did not burst when it ran into the enemy")
+	_cleanup([caster, target] + balls)
 	_done()
 
 

@@ -251,8 +251,11 @@ const DURATION_WORDS: Array[String] = ["spellpower", "until_save", "permanent", 
 
 ## The `to` field: who an effect hits, relative to its container.
 ## `source` is whoever set a status trigger off (the attacker, the mover).
+## `touched`: whoever a moving summon passed or burst on (Ball Lightning,
+## Searing Orb); CombatManager's mover fills the context's area with them.
 const SELECTORS: Array[String] = [
 	"target", "caster", "allies_in_area", "enemies_in_area", "all_in_area", "party", "source",
+	"touched",
 ]
 
 ## Fields any effect may carry, whatever its op.
@@ -405,10 +408,11 @@ const FLAGS: Array[String] = [
 	"cannot_cast", "cannot_deal_physical", "cannot_die", "cannot_flee",
 	"cannot_make_weapon_attacks", "cannot_move", "cannot_target_enemies",
 	"cannot_target_spells", "cannot_use_ranged",
-	"charm_chance_on_enemy_melee_approach", "controlled_by_caster",
+	"charm_chance_on_enemy_melee_approach",
 	"copies_absorb_attacks", "counts_as_demoralized", "crit_vulnerability",
 	"damage_on_move_attempt", "death_resistance",
-	"disengaged_from_combat", "enters_stealth", "flee_from_source", "focus_save_on_damage",
+	"disengaged_from_combat", "enters_stealth", "flee_from_source",
+	"joins_caster_side", "joins_party_after_combat", "focus_save_on_damage",
 	"forced_movement_toward_target", "grants_extra_action", "grants_flight",
 	"grants_stealth", "hp_cannot_drop_below_1", "hp_shield", "ignores_allegiance",
 	"immune_to_ground_effects", "immune_to_melee_unless_flyer", "immune_to_ranged",
@@ -530,7 +534,10 @@ const OP_FIELDS: Dictionary = {
 		"from", "onto", "into", "per_status", "damage_type", "radius"],
 	"move": ["mode", "tiles", "blocked_damage", "variance", "direction", "per_spellpower"],
 	"kill": ["immune"],
-	"summon": ["as", "count", "owner", "from"],
+	# `duration`: the creature's lifetime in rounds (a number, or "spellpower"
+	# clamped 2..12 as a zone's is); without one it stays. `count` may grow
+	# with the cast: {base, per_spellpower}, at most MAX_SUMMON_COUNT.
+	"summon": ["as", "count", "owner", "from", "duration"],
 	# `sinks`: a heavy cloud keeps to the low ground (Miasma): it leaves the
 	# tiles above the aimed one and pours into the lower tiles round its edge.
 	"zone": ["zone", "aoe", "duration", "gate", "sinks"],
@@ -568,7 +575,10 @@ static var _creature_tags: Array[String] = []
 static var _creature_tags_loaded: bool = false
 
 ## Creature tags that mean something to the rules without appearing in data.
-const BUILT_IN_CREATURE_TAGS: Array[String] = ["boss", "living", "summon"]
+const BUILT_IN_CREATURE_TAGS: Array[String] = ["boss", "living", "summon", "illusion"]
+
+## The most creatures one summon effect may make when its count grows.
+const MAX_SUMMON_COUNT: int = 5
 
 const ENEMY_DATA_DIR: String = "res://resources/data/enemies"
 const RACES_PATH: String = "res://resources/data/races.json"
@@ -934,7 +944,7 @@ const AURA_FIELDS: Array[String] = [
 ## The keys a zone definition may have. The effect lists are on the second
 ## line. `cloud: true` marks a zone that Clear Air blows away.
 const ZONE_FIELDS: Array[String] = [
-	"name", "affects", "trap", "pair", "drift", "cloud",
+	"name", "affects", "trap", "pair", "drift", "cloud", "hides_traps",
 	"while_inside", "on_enter", "turn_start_inside", "turn_end_inside", "on_death_inside",
 	"area", "duration",
 ]
@@ -1162,7 +1172,7 @@ static func validate_zone(def: Dictionary, where: String) -> Array[String]:
 				errs.append("%s: a lasting modify in %s would never be released; put it in while_inside" % [label, trigger])
 	# A gate end does its work by being stepped on (pair: gate), so it may
 	# carry no effects of its own.
-	if lists == 0 and str(def.get("pair", "")) != "gate":
+	if lists == 0 and str(def.get("pair", "")) != "gate" and not bool(def.get("hides_traps", false)):
 		errs.append("%s: a zone with no effects under any trigger does nothing" % where)
 	return errs
 
@@ -1400,8 +1410,12 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 			_require(effect, ["as"], where, errs)
 			if effect.has("as") and not CombatManager.has_summon_template(String(effect["as"])):
 				errs.append("%s: summon template '%s' is not in summon_templates.json" % [where, effect["as"]])
-			if effect.has("count") and not _is_number(effect["count"]):
-				errs.append("%s: summon count must be a number" % where)
+			if effect.has("count") and not (_is_number(effect["count"]) or (typeof(effect["count"]) == TYPE_DICTIONARY
+					and effect["count"].has("base") and _is_number(effect["count"]["base"])
+					and _is_number(effect["count"].get("per_spellpower", 0)))):
+				errs.append("%s: summon count must be a number or {base, per_spellpower}" % where)
+			if effect.has("duration") and not (_is_number(effect["duration"]) or str(effect["duration"]) == "spellpower"):
+				errs.append("%s: summon duration must be a number or \"spellpower\"" % where)
 			if effect.has("owner") and not effect["owner"] in SUMMON_OWNERS:
 				errs.append("%s: summon owner '%s' unknown (%s)" % [where, effect["owner"], ", ".join(SUMMON_OWNERS)])
 			if effect.has("from") and not effect["from"] in SUMMON_FROM:

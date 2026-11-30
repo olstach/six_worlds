@@ -2617,7 +2617,9 @@ const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_S
 	# The spells' `special` keys, built (tools/migrate_special_3b.py):
 	"True_Sight", "Revealed", "Blazing_and_Dripping",
 	# The spells' Unbuilt notes, built:
-	"Dazzled", "blighted_ground", "dagger_barrier"]
+	"Dazzled", "blighted_ground", "dagger_barrier",
+	# Olaf's rulings (Charm, Mirror Image, Fool's Gold, False Terrain, the orbs):
+	"Enthralled", "Ghostly", "Intangible", "gold_lure", "mirror_lure", "false_terrain"]
 
 ## Flags a status gained when a spell's `special` key became one: the key
 ## used to do on the spell what the flag now does on the status.
@@ -2675,6 +2677,9 @@ const BUILT_IN_3B: Dictionary = {
 	"cannot_fly": [],                                    # Grounded's loses_flight
 	"linked_to_ally": [],                                # Karmic_Bond shares by the bond's source
 	"damage_taken_increase": [],                         # Marked_for_Death: x1.25 damage-taken holds
+	"controlled_by_caster": ["joins_caster_side"],       # Dominated fights for its binder
+	"joins_party_permanently": ["joins_party_after_combat"],  # ...and joins if it lives
+	"illusory_copies": [],                               # the Mirror Image spell summons real copies
 }
 
 

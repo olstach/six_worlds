@@ -245,7 +245,7 @@ func _check_images_draw_and_expire() -> void:
 
 	# An image cannot act, and is on the caster's side.
 	for unit in CombatManager.all_units:
-		if unit.has_meta("decoy_turns_left"):
+		if unit.has_meta("summon_turns_left"):
 			if unit.get_max_actions() != 0:
 				_fail("an image can act")
 			if unit.team != trickster.team:
@@ -258,7 +258,7 @@ func _check_images_draw_and_expire() -> void:
 		CombatManager._tick_decoys()
 	var left := 0
 	for unit in CombatManager.all_units:
-		if is_instance_valid(unit) and unit.has_meta("decoy_turns_left"):
+		if is_instance_valid(unit) and unit.has_meta("summon_turns_left"):
 			left += 1
 	if left > 0:
 		_fail("%d images were still standing after %d rounds" % [left, duration])

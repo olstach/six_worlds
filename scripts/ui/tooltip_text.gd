@@ -49,13 +49,14 @@ const FLAG_LABELS: Dictionary = {
 	"cannot_target_spells": "Can aim spells only at touch range",
 	"cannot_use_ranged": "Cannot use ranged attacks",
 	"charm_chance_on_enemy_melee_approach": "May charm enemies that approach in melee",
-	"controlled_by_caster": "Controlled by the caster",
 	"copies_absorb_attacks": "Its copies absorb attacks",
 	"counts_as_demoralized": "Counts as demoralized",
 	"crit_vulnerability": "Vulnerable to critical hits",
 	"damage_on_move_attempt": "Takes damage when it tries to move",
 	"death_resistance": "Resists death",
 	"enters_stealth": "Slips into stealth",
+	"joins_caster_side": "Fights for whoever bound it",
+	"joins_party_after_combat": "Joins the party if it lives through the fight",
 	"disengaged_from_combat": "Is out of the fight",
 	"flee_from_source": "Flees from whoever caused it",
 	"focus_save_on_damage": "Focus save on each hit, or lose actions",
@@ -1435,9 +1436,22 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 		"move":
 			text = _spell_move_text(effect)
 		"summon":
-			var count: int = int(effect.get("count", 1))
 			var what: String = str(effect.get("as", "")).replace("_", " ")
-			text = ("summons a " + what) if count == 1 else "summons %s x%d" % [what, count]
+			var count_spec = effect.get("count", 1)
+			if typeof(count_spec) == TYPE_DICTIONARY:
+				var per: float = float(count_spec.get("per_spellpower", 0))
+				var growth: String = ("+1 per %d spellpower" % roundi(1.0 / per)) if per > 0.0 and per < 1.0 \
+					else "+%s per spellpower" % _num(per)
+				text = "summons %s x%s (%s, at most %d)" % [what,
+					_num(float(count_spec.get("base", 1))), growth, EffectVocab.MAX_SUMMON_COUNT]
+			else:
+				var count: int = int(count_spec)
+				text = ("summons a " + what) if count == 1 else "summons %s x%d" % [what, count]
+			var lasts = effect.get("duration", null)
+			if typeof(lasts) in [TYPE_INT, TYPE_FLOAT]:
+				text += " for %d turns" % int(lasts)
+			elif lasts != null:
+				text += " for the spell's duration"
 			if str(effect.get("from", "")) == "corpses_in_area":
 				text = "every body in the area rises as a " + what
 		"zone":
@@ -1485,6 +1499,8 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 			text = _effect_sentence(effect, {}, "", "")
 	if text == "":
 		return ""
+	if str(effect.get("to", "")) == "touched":
+		text += " to whatever it touches"
 	for condition in effect.get("if", []):
 		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_has_status"):
 			text += " if the target has %s" % str(condition["target_has_status"]).replace("_", " ")

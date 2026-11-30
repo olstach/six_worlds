@@ -809,10 +809,10 @@
 				"kind": "permanent"
 			},
 			"flags": [
-				"controlled_by_caster",
+				"joins_caster_side",
+				"joins_party_after_combat",
 				"breaks_concentration"
-			],
-			"notes": "Unbuilt: joins_party_permanently"
+			]
 		},
 		{
 			"name": "Fan_the_Flames",
@@ -1474,7 +1474,7 @@
 			"flags": [
 				"copies_absorb_attacks"
 			],
-			"notes": "Unbuilt: illusory_copies"
+			"notes": "The Mirror Image spell makes real copies now (Mirror_Image summons, Ghostly and luring); this status is the older, abstract form: each copy turns one blow aside."
 		},
 		{
 			"name": "Magic_Shield",
@@ -4701,6 +4701,74 @@
 				}
 			],
 			"description": "-15 accuracy: the light got in their eyes."
+		},
+		{
+			"name": "Enthralled",
+			"icon": "💫",
+			"polarity": "negative",
+			"categories": [
+				"control",
+				"magical",
+				"cleansable"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "spellpower"
+			},
+			"flags": [
+				"joins_caster_side",
+				"breaks_concentration"
+			],
+			"description": "Fights for whoever enthralled it, until the battle ends."
+		},
+		{
+			"name": "Ghostly",
+			"icon": "👻",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"triggers": [
+				{
+					"on": "incoming_attack",
+					"chance": 50,
+					"effects": [
+						{
+							"op": "negate"
+						}
+					]
+				},
+				{
+					"on": "incoming_spell",
+					"chance": 50,
+					"effects": [
+						{
+							"op": "negate"
+						}
+					]
+				}
+			],
+			"description": "Half of what is aimed at it passes straight through."
+		},
+		{
+			"name": "Intangible",
+			"icon": "⚡",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"flags": [
+				"cannot_be_targeted"
+			],
+			"description": "Nothing can be aimed at it."
 		}
 	]
 }

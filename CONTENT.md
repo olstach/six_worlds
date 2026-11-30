@@ -5726,8 +5726,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Stone Spike** `stone_spike` — Earth + Sorcery · L1 · 15 mana · target: one enemy · 15 piercing damage (plus spellpower)
   - desc: Physical damage to one target
   - theme: stone
-- **Fool's Gold** `fools_gold` — Earth + Sorcery · L1 · 15 mana · target: a chosen tile · Lured (the spell's duration)
-  - desc: Illusion of treasure that lures enemies
+- **Fool's Gold** `fools_gold` — Earth + Sorcery · L1 · 15 mana · target: a chosen tile · summons a Fools Gold for the spell's duration
+  - desc: An illusion of treasure: enemies within 4 tiles are drawn toward it, a step a turn.
   - theme: gold
 - **Herbal Remedy** `herbal_remedy` — Earth + White · L1 · 15 mana · target: one ally · heals 15 HP (plus half of spellpower) · removes Bleeding, Poisoned
   - desc: Heal minor HP, remove bleeding and poison
@@ -5910,7 +5910,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Crystal Diadem** `crystal_diadem` — Earth + Space + Enchantment · L7 · 135 mana · target: one ally · Crystal Diadem (the spell's duration)
   - desc: Crown the target with living crystal. Major Focus and Awareness bonus. 50% chance to shatter and be lost whenever the wearer takes damage.
   - theme: crystal
-- **Crystal Light** `crystal_light` — Earth + Space + Enchantment · L7 · 135 mana · target: the whole battlefield · removes Invisible, Blurred, Shadow Cloaked, Smoke Form, Chameleon, Shimmering, Phasing, Mirror Images · Revealed (1 turn)
+- **Crystal Light** `crystal_light` — Earth + Space + Enchantment · L7 · 135 mana · target: the whole battlefield · removes Invisible, Blurred, Shadow Cloaked, Smoke Form, Chameleon, Shimmering, Phasing, Mirror Images · Revealed (1 turn) · kills it outright if it is a illusion
   - desc:
     > Flood the battlefield with pure crystal light. Instantly removes all stealth, invisibility, blur, smoke-form, and illusion effects from every unit on the field — allies and enemies alike.
   - theme: crystal
@@ -6351,8 +6351,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fan the Flames** `fan_the_flames` — Fire + Enchantment · L3 · 40 mana · target: one ally · Fan the Flames (the spell's duration)
   - desc: Increase burning damage dealt by target's attacks
   - theme: fire
-- **Charm** `charm` — Fire + Enchantment · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Charmed (the spell's duration)
-  - desc: Target treats caster as ally
+- **Charm** `charm` — Fire + Enchantment · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Enthralled (the whole fight)
+  - desc: The target fights on your side until the battle ends.
   - theme: mental
 - **Agnideva** `agnideva` — Fire + Summoning · L3 · 40 mana · target: a chosen tile · summons a Agnideva
   - desc: Summon a fire spirit
@@ -6463,7 +6463,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Solar Guardian** `solar_guardian` — Fire + White + Summoning · L7 · 135 mana · target: a chosen tile · summons a Solar Guardian
   - desc: Summon a solar guardian
   - theme: solar
-- **Searing Orb** `searing_orb` — Fire + Sorcery · L7 · 135 mana · target: a chosen tile · area: Circle (radius 2) · 40 fire damage (plus spellpower) · Burning (4 turns)
+- **Searing Orb** `searing_orb` — Fire + Sorcery · L7 · 135 mana · target: a chosen tile · summons a Searing Orb for 4 turns · 40 fire damage (plus spellpower) to whatever it touches · Burning (4 turns) to whatever it touches
   - desc: Slow projectile, stays 3-4 turns, AoE fire damage + burning each turn
   - theme: fire
 - **Holy Radiance** `holy_radiance` — Fire + White · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 80 solar damage (plus spellpower) · Blinded (the spell's duration)
@@ -6497,7 +6497,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Blind and damage close enemies, fire immunity, water vulnerability
   - theme: solar
 - **Dominate** `dominate` — Fire + Enchantment · L9 · 225 mana · target: one enemy · save (Focus, normal): on a fail Dominated (permanently)
-  - desc: If successful, target permanently joins party
+  - desc: If successful, the target fights on your side, and joins the party for good if it lives through the battle.
   - theme: mental
 - **Agnideva Lord** `agnideva_lord` — Fire + Summoning · L9 · 225 mana · target: a chosen tile · summons a Agnideva Lord
   - desc: Summon a powerful fire spirit lord
@@ -6648,7 +6648,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Flock of Eagles** `flock_of_eagles` — Air + Summoning · L7 · 135 mana · target: a chosen tile · summons a Flock of Eagles
   - desc: Summon a flock of eagles
   - theme: wind
-- **Ball Lightning** `ball_lightning` — Air + Sorcery · L7 · 135 mana · target: a chosen tile · 40 lightning damage (plus spellpower) · 25% chance of Stunned (4 turns)
+- **Ball Lightning** `ball_lightning` — Air + Sorcery · L7 · 135 mana · target: a chosen tile · summons a Ball Lightning for 4 turns · 40 lightning damage (plus spellpower) to whatever it touches · 25% chance of Stunned (4 turns) to whatever it touches
   - desc: Persistent orb dealing lightning damage as it passes, explodes on obstacle or duration end
   - theme: lightning
 - **Chain Lightning** `chain_lightning` — Air + Sorcery · L7 · 135 mana · target: one enemy · 70 lightning damage (plus spellpower) · 25% chance of Stunned (the spell's duration)
@@ -6774,8 +6774,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Invisibility** `invisibility` — Space + Enchantment · L5 · 75 mana · target: one ally · Invisible (the spell's duration)
   - desc: Target becomes invisible, broken by offensive action
   - theme: illusion
-- **Mirror Image** `mirror_image` — Space + Enchantment · L5 · 75 mana · target: one ally · Mirror Images (the spell's duration)
-  - desc: Create illusory copies, attacks may hit copies instead
+- **Mirror Image** `mirror_image` — Space + Enchantment · L5 · 75 mana · target: one ally · summons Mirror Image x2 (+1 per 40 spellpower, at most 5) for the spell's duration
+  - desc:
+    > Copies of the target appear around it: 1 HP each, half of every blow and spell passes through them, and nearby enemies are drawn to attack them. More copies with spellpower.
   - theme: illusion
 - **Eldritch Spawn** `eldritch_spawn` — Space + Summoning · L5 · 75 mana · target: a chosen tile · summons a Eldritch Spawn
   - desc: Summon a mass of tentacles and eyes from the Outer Night
@@ -6827,8 +6828,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Mantric Armor** `mantric_armor` — Space + Enchantment · L7 · 135 mana · target: yourself · Mantric Armor (until destroyed)
   - desc: HP shield based on spellpower, 25% elemental resistance, must be destroyed before caster takes damage
   - theme: space
-- **False Terrain** `false_terrain` — Space + Enchantment · L7 · 135 mana · target: a chosen tile · area: Circle (radius 4)
-  - desc: Make area look different - hide traps, create illusory walls
+- **False Terrain** `false_terrain` — Space + Enchantment · L7 · 135 mana · target: a chosen tile · area: Circle (radius 4) · summons Illusory Wall x4 for the spell's duration · lays a false terrain zone for the spell's duration
+  - desc: The ground lies: illusory walls rise that block the way until struck, and traps your side laid there cannot be spotted.
   - theme: illusion
 - **Troupe of Puppets** `troupe_of_puppets` — Space + Summoning · L7 · 135 mana · target: a chosen tile · summons a Troupe of Puppets
   - desc: Summon a troupe of animated puppets
@@ -7067,7 +7068,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Blinded** `Blinded` — negative · spellpower · −40 accuracy · cannot use ranged attacks · can aim spells only at touch range
   - desc: (empty)
-- **Dominated** `Dominated` — negative · permanent · controlled by the caster · breaks concentration
+- **Dominated** `Dominated` — negative · permanent · fights for whoever bound it · joins the party if it lives through the fight · breaks concentration
   - desc: (empty)
 - **Stunned** `Stunned` — negative · turns 1 · skips next turn · cannot act · breaks concentration · save constitution
   - desc: (empty)
@@ -7119,6 +7120,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Held outside the moment. Not stunned, not held — simply not yet. Nothing shakes this off, because there is no time in which to do so.
 - **Imprisoned** `Imprisoned` — negative · turns 3 · cannot move · cannot act · breaks concentration · save strength
   - desc: Locked in stone. It cannot move or act until it breaks free (Strength) or the stone crumbles.
+- **Enthralled** `Enthralled` — negative · spellpower · fights for whoever bound it · breaks concentration
+  - desc: Fights for whoever enthralled it, until the battle ends.
 
 ## Elemental fire `elemental.fire`
 
@@ -7364,6 +7367,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Sees through stealth and invisibility, and +2 range with ranged weapons.
 - **Blazing_and_Dripping** `Blazing_and_Dripping` — positive · spellpower · fire resistance +75% · ice resistance +75%
   - desc: +75% fire and water (ice) resistance.
+- **Ghostly** `Ghostly` — positive · permanent · when attacked (50% chance): the attack misses · when targeted by a spell (50% chance): the attack misses
+  - desc: Half of what is aimed at it passes straight through.
+- **Intangible** `Intangible` — positive · permanent · cannot be targeted
+  - desc: Nothing can be aimed at it.
 
 ## Stealth `stealth`
 
@@ -10586,6 +10593,11 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fungal Spawn** `Fungal_Spawn` — hp 25 · damage 6 · earth, fungal, undead
 - **Cloud Serpent** `Cloud_Serpent` — hp 30 · damage 8
 - **Decoy** `Decoy` — hp 5 · damage 0 · illusion, decoy
+- **Mirror Image** `Mirror_Image` — hp 1 · damage 0 · illusion, decoy
+- **Fool's Gold** `Fools_Gold` — hp 10 · damage 0 · illusion, object
+- **Illusory Wall** `Illusory_Wall` — hp 1 · damage 0 · illusion, obstacle
+- **Ball Lightning** `Ball_Lightning` — hp 1 · damage 0 · construct, object
+- **Searing Orb** `Searing_Orb` — hp 1 · damage 0 · construct, object
 
 ## Name parts `name_parts`
 

@@ -1027,19 +1027,17 @@
         "mana": 15
       },
       "target": {
-        "type": "ground",
-        "creates": "illusion"
+        "type": "ground"
       },
       "duration": "spellpower",
       "effects": [
         {
-          "op": "status",
-          "action": "apply",
-          "status": "Lured",
+          "op": "summon",
+          "as": "Fools_Gold",
           "duration": "spellpower"
         }
       ],
-      "description": "Illusion of treasure that lures enemies"
+      "description": "An illusion of treasure: enemies within 4 tiles are drawn toward it, a step a turn."
     },
     "chasm": {
       "name": "Chasm",
@@ -4267,12 +4265,12 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Charmed",
-          "duration": "spellpower",
+          "status": "Enthralled",
+          "duration": "combat",
           "on_save": "fail"
         }
       ],
-      "description": "Target treats caster as ally"
+      "description": "The target fights on your side until the battle ends."
     },
     "fireshield": {
       "name": "Fireshield",
@@ -4540,8 +4538,7 @@
           "on_save": "fail"
         }
       ],
-      "description": "If successful, target permanently joins party",
-      "notes": "Unbuilt: a dominated enemy should join the party for good."
+      "description": "If successful, the target fights on your side, and joins the party for good if it lives through the battle."
     },
     "will_o_wisp": {
       "name": "Will-o-wisp",
@@ -5322,26 +5319,27 @@
         "mana": 135
       },
       "target": {
-        "type": "ground",
-        "projectile": true
-      },
-      "area": {
-        "shape": "circle",
-        "size": 2,
-        "origin": "target"
+        "type": "ground"
       },
       "duration": 4,
       "effects": [
         {
+          "op": "summon",
+          "as": "Searing_Orb",
+          "duration": 4
+        },
+        {
           "op": "damage",
           "amount": 40,
-          "type": "fire"
+          "type": "fire",
+          "to": "touched"
         },
         {
           "op": "status",
           "action": "apply",
           "status": "Burning",
-          "duration": 4
+          "duration": 4,
+          "to": "touched"
         }
       ],
       "upgrades": {
@@ -5349,7 +5347,7 @@
         "upgrade_scaling": "+1_radius_per_tier"
       },
       "description": "Slow projectile, stays 3-4 turns, AoE fire damage + burning each turn",
-      "notes": "The area was written as centred on the projectile (aoe.centered_on), which nothing read: the engine anchors it at the target, and so does `area` (3b). Unbuilt: the orb should travel slowly across the field (3c: delivery). Unbuilt: burning what it passes each turn."
+      "notes": "3b: the orb is a moving summon (Searing_Orb): a tile a turn toward the nearest enemy, burning every enemy within 2 tiles of where it stops; the radius is the template's."
     },
     "firestorm": {
       "name": "Firestorm",
@@ -6891,26 +6889,32 @@
         "mana": 135
       },
       "target": {
-        "type": "ground",
-        "projectile": true
+        "type": "ground"
       },
       "duration": 4,
       "effects": [
         {
+          "op": "summon",
+          "as": "Ball_Lightning",
+          "duration": 4
+        },
+        {
           "op": "damage",
           "amount": 40,
-          "type": "lightning"
+          "type": "lightning",
+          "to": "touched"
         },
         {
           "op": "status",
           "action": "apply",
           "status": "Stunned",
           "duration": 4,
-          "chance": 25
+          "chance": 25,
+          "to": "touched"
         }
       ],
       "description": "Persistent orb dealing lightning damage as it passes, explodes on obstacle or duration end",
-      "notes": "Unbuilt: the ball should roll across the field, hurting what it passes and exploding (radius 2) on an obstacle or when it ends (3c: delivery)."
+      "notes": "3b: the ball is a moving summon (Ball_Lightning): 3 tiles a turn toward the nearest enemy, striking every enemy next to its path, bursting on every enemy within 2 tiles when blocked or when its 4 turns end."
     },
     "chain_lightning": {
       "name": "Chain Lightning",
@@ -7847,14 +7851,16 @@
       "duration": "spellpower",
       "effects": [
         {
-          "op": "status",
-          "action": "apply",
-          "status": "Mirror_Images",
+          "op": "summon",
+          "as": "Mirror_Image",
+          "count": {
+            "base": 2,
+            "per_spellpower": 0.025
+          },
           "duration": "spellpower"
         }
       ],
-      "description": "Create illusory copies, attacks may hit copies instead",
-      "notes": "Unbuilt: the copies should be units of their own, a number set by spellpower, each taking a hit."
+      "description": "Copies of the target appear around it: 1 HP each, half of every blow and spell passes through them, and nearby enemies are drawn to attack them. More copies with spellpower."
     },
     "magic_mirror": {
       "name": "Magic Mirror",
@@ -7949,13 +7955,24 @@
         "origin": "target"
       },
       "duration": "spellpower",
-      "effects": [],
+      "effects": [
+        {
+          "op": "summon",
+          "as": "Illusory_Wall",
+          "count": 4,
+          "duration": "spellpower"
+        },
+        {
+          "op": "zone",
+          "zone": "false_terrain",
+          "duration": "spellpower"
+        }
+      ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "description": "Make area look different - hide traps, create illusory walls",
-      "notes": "Unbuilt: it should disguise terrain, hide traps and raise fake walls (needs an illusion layer on the grid)."
+      "description": "The ground lies: illusory walls rise that block the way until struck, and traps your side laid there cannot be spotted."
     },
     "dimensional_anchor": {
       "name": "Dimensional Anchor",
@@ -12231,6 +12248,14 @@
           "action": "apply",
           "status": "Revealed",
           "duration": 1
+        },
+        {
+          "op": "kill",
+          "if": [
+            {
+              "target_is": "illusion"
+            }
+          ]
         }
       ],
       "description": "Flood the battlefield with pure crystal light. Instantly removes all stealth, invisibility, blur, smoke-form, and illusion effects from every unit on the field — allies and enemies alike."

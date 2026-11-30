@@ -525,6 +525,22 @@ func end_combat(victory: bool) -> void:
 	else:
 		last_combat_rewards = {}
 
+	# Dominate: an enemy that lives through the fight on the party's side
+	# joins the party. Everyone else turned (Charm's Enthralled, a party member
+	# an enemy dominated) goes back to its own side first, so the sync below
+	# reads the party as it really is.
+	var recruits: Array = []
+	for unit in all_units:
+		if not unit.has_meta("original_team"):
+			continue
+		if victory and unit.is_alive() and unit.team == Team.PLAYER \
+				and int(unit.get_meta("original_team")) != Team.PLAYER \
+				and StatusRules.has_flag(unit, "joins_party_after_combat"):
+			recruits.append(unit)
+		else:
+			unit.team = int(unit.get_meta("original_team"))
+		unit.remove_meta("original_team")
+
 	# Every effect hold is combat-scoped: drop them all (and restore maxima and
 	# skill bonuses) BEFORE syncing, so nothing borrowed leaks into character_data.
 	for unit in all_units:
@@ -548,6 +564,9 @@ func end_combat(victory: bool) -> void:
 				and not unit.character_data.get("damaged_values", []).is_empty():
 			CharacterSystem.update_derived_stats(unit.character_data)
 
+	for unit in recruits:
+		_recruit_dominated(unit)
+
 	# Apply post-combat emotional pressure to all player characters
 	_apply_post_combat_pressure(victory)
 
@@ -567,6 +586,18 @@ func end_combat(victory: bool) -> void:
 	active_zones.clear()
 	_timed_obstacles.clear()
 	_guarded.clear()
+
+
+## A Dominated enemy that lived through the fight joins the party: its sheet is
+## already a character's (enemies are built on the same one), so it goes in as
+## it stands, statuses gone with the fight. No room, and it walks away.
+func _recruit_dominated(unit: Node) -> void:
+	var character: Dictionary = unit.character_data
+	character.erase("archetype_name")
+	if CharacterSystem.add_companion(character):
+		combat_log.emit("%s kneels: bound for good, it joins the party." % unit.unit_name)
+	else:
+		combat_log.emit("%s is bound, but the party has no room; it walks away." % unit.unit_name)
 
 
 ## Apply emotional pressure to party based on combat outcome.
@@ -1415,6 +1446,12 @@ func _start_current_turn() -> void:
 	# but their statuses and modifiers still count down here, the moment the
 	# turn would have come, or a buff on them would never end.
 	if unit.get_max_actions() == 0:
+		# A moving summon moves and strikes; anything with an aura (a Mirror
+		# Image's lure, Fool's Gold's glitter) projects it on its own turn.
+		if unit.has_meta("mover"):
+			_mover_turn(unit)
+		if is_instance_valid(unit) and not unit.is_dead and not unit.has_meta("spent"):
+			_process_auras(unit)
 		_tick_durations_only(unit)
 		_advance_turn()
 		return
@@ -1501,13 +1538,6 @@ func _start_current_turn() -> void:
 		unit.actions_remaining = maxi(0, unit.actions_remaining - 1)
 		unit.set_meta("swarm_distracted", false)
 		combat_log.emit("%s swats at the swarm — loses 1 action." % unit.unit_name)
-
-	# Dominated (controlled_by_caster): simplified — the puppet stands idle.
-	# Full enemy-control AI is a dedicated feature; for now the unit loses its turn.
-	if StatusRules.has_flag(unit, "controlled_by_caster"):
-		combat_log.emit("%s stands slack, will bound to another." % unit.unit_name)
-		_advance_turn()
-		return
 
 	# Lured (forced_movement_toward_target): compelled to step toward the lure source
 	# before acting. Costs the unit 1 action.
@@ -3601,7 +3631,8 @@ func _zones_check_entry(unit: Node) -> void:
 			# A trap is a thing you can spot. Thievery's `trap_detection_pct`
 			# was written into derived stats and read by nothing, because until
 			# Trap Maker there were no traps to detect.
-			if bool(zone.def.get("trap", false)) and _steps_around_trap(unit):
+			if bool(zone.def.get("trap", false)) and not _trap_hidden(zone, unit) \
+					and _steps_around_trap(unit):
 				combat_log.emit("%s spots the trap and steps around it."
 					% unit.unit_name)
 				continue
@@ -3618,6 +3649,24 @@ func _zones_check_entry(unit: Node) -> void:
 ##
 ## Their own skill, not the party's best: spotting a snare is something you do
 ## with your own eyes, and the table key is unprefixed for that reason.
+## False Terrain: a trap inside a zone with `hides_traps`, laid by the trap's
+## own side, cannot be spotted by anyone else.
+func _trap_hidden(trap: Dictionary, unit: Node) -> bool:
+	var owner = trap.get("source", null)
+	if owner == null or not is_instance_valid(owner) or not "team" in owner:
+		return false
+	for veil in active_zones:
+		if not bool(veil.def.get("hides_traps", false)):
+			continue
+		var veil_owner = veil.get("source", null)
+		if veil_owner == null or not is_instance_valid(veil_owner) or veil_owner.team != owner.team \
+				or veil_owner.team == unit.team:
+			continue
+		if (veil.tiles as Dictionary).has(unit.grid_position):
+			return true
+	return false
+
+
 func _steps_around_trap(unit: Node) -> bool:
 	if not "character_data" in unit:
 		return false
@@ -4727,6 +4776,10 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 		if seen.reflect:
 			combat_log.emit("%s's magic mirror hurls the spell back at %s!" % [target.unit_name, caster.unit_name])
 			return _apply_spell_effects(caster, caster, spell, bonus, ctx)
+		# A `negate` (a Mirror Image's Ghostly): the spell passes through.
+		if seen.negate:
+			combat_log.emit("The spell passes through %s." % target.unit_name)
+			return {"target": target, "effects_applied": [{"type": "negated"}]}
 
 	if ctx == null:
 		ctx = spell_effects_context(caster, spell, bonus)
@@ -4891,6 +4944,10 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 
 	# Calculate scaled stats
 	var scaled_hp = maxi(1, int(template.get("base_hp", 30) * scale) + spellpower_bonus * 2)
+	# `fixed_hp`: an image or an object has the HP it says, however strong the
+	# caster (a Mirror Image dies to the first blow that lands).
+	if bool(template.get("fixed_hp", false)):
+		scaled_hp = maxi(1, int(template.get("base_hp", 1)))
 	var scaled_mana = int(template.get("base_mana", 0) * scale)
 	var scaled_stamina = maxi(10, int(template.get("base_stamina", 40) * scale))
 	var scaled_damage = maxi(1, int(template.get("base_damage", 5) * scale) + int(spellpower_bonus * 0.3))
@@ -5024,6 +5081,16 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 	turn_order.append(summon_unit)
 	unit_deployed.emit(summon_unit, spawn_pos)
 	combat_log.emit("%s summons %s!" % [caster.unit_name, summon_unit.unit_name])
+
+	# What the creature is by nature, for as long as it lasts: a Mirror
+	# Image's Ghostly, a Ball Lightning's Intangible.
+	for status_name in template.get("statuses", []):
+		_apply_status_effect(summon_unit, str(status_name), 999, 0, summon_unit)
+	# A summon that moves on its own (Ball Lightning, Searing Orb): its turn
+	# is _mover_turn, with the power it was cast with.
+	if template.has("mover"):
+		summon_unit.set_meta("mover", (template["mover"] as Dictionary).duplicate())
+		summon_unit.set_meta("summon_power", spellpower_bonus)
 
 	return {"success": true, "type": "summon", "unit": summon_unit, "position": spawn_pos}
 
@@ -5575,6 +5642,19 @@ func _on_status_landed(unit: Node, def: Dictionary, status: String, fresh: bool)
 			and not unit.is_stealthed:
 		unit.is_stealthed = true
 		combat_log.emit("%s is cloaked in shadow." % unit.unit_name)
+	# Charm's Enthralled and Dominate's Dominated: the victim fights for whoever
+	# bound it, on that side of the field, until the status ends (or, for a
+	# Dominated enemy that lives through the fight, for good: end_combat).
+	if fresh and StatusRules.def_has_flag(def, "joins_caster_side"):
+		var binder = null
+		for entry in unit.status_effects:
+			if str(entry.get("status", "")) == status:
+				binder = entry.get("source", null)
+		if binder is Node and is_instance_valid(binder) and "team" in binder and unit.team != binder.team:
+			if not unit.has_meta("original_team"):
+				unit.set_meta("original_team", unit.team)
+			unit.team = binder.team
+			combat_log.emit("%s now fights for %s's side." % [unit.unit_name, binder.unit_name])
 	# Crystal Light: whoever carries `reveals` is pulled out of stealth.
 	if StatusRules.def_has_flag(def, "reveals") and "is_stealthed" in unit and unit.is_stealthed:
 		_leave_stealth(unit)
@@ -6066,6 +6146,13 @@ func _end_status(unit: Node, entry: Dictionary, reason: String) -> void:
 	var idx: int = _status_entry_index(unit, entry)
 	if idx != -1:
 		unit.status_effects.remove_at(idx)
+	# The bond that turned it ends: back to its own side, unless another holds it.
+	if unit.has_meta("original_team") and StatusRules.def_has_flag(
+			_status_effects.get(status_name, {}), "joins_caster_side") \
+			and not StatusRules.has_flag(unit, "joins_caster_side"):
+		unit.team = int(unit.get_meta("original_team"))
+		unit.remove_meta("original_team")
+		combat_log.emit("%s comes back to itself." % unit.unit_name)
 	# When it ended, for a `target_had_recently` condition (Ember).
 	var ended: Dictionary = unit.get_meta("ended_statuses", {}) if unit.has_meta("ended_statuses") else {}
 	ended[status_name] = combat_round
@@ -6697,16 +6784,117 @@ func _resolve_ignore_resistances(user: Node, combat_data: Dictionary) -> Diction
 	return {"success": true, "effects": [{"type": "ignore_resistances"}]}
 
 
-## Count down every false image and dismiss the ones whose time is up.
+## A moving summon's turn (template `mover`: Ball Lightning, Searing Orb).
+##   tiles          how far it travels each turn, a tile at a time, toward the
+##                  nearest enemy of its side
+##   hits           "path": every enemy next to a tile it passes, once a turn;
+##                  "around": every enemy within `radius` of where it stops
+##   radius         for "around" (default 1)
+##   burst_radius   if set, it bursts on every enemy that close when its way is
+##                  blocked or its time runs out, and is spent
+## What it does to them is the spell that made it: its effects sent `to:
+## touched`, with the power it was cast with.
+func _mover_turn(unit: Node) -> void:
+	if unit.has_meta("spent") or combat_grid == null:
+		return
+	var cfg: Dictionary = unit.get_meta("mover")
+	var touched: Array = []
+	for i in maxi(1, int(cfg.get("tiles", 1))):
+		var foe: Node = _nearest_foe_of(unit)
+		if foe == null:
+			break
+		var from: Vector2i = unit.grid_position
+		var next: Vector2i = from + _dir_toward(from, foe.grid_position)
+		if next == from:
+			break
+		if not combat_grid.is_tile_walkable(next) or get_unit_at(next) != null:
+			if cfg.has("burst_radius"):
+				_mover_burst(unit)
+				return
+			break
+		combat_grid.move_unit(unit, next)
+		unit_moved.emit(unit, from, next)
+		if str(cfg.get("hits", "path")) == "path":
+			for other in _foes_within(unit, 1):
+				if not other in touched:
+					touched.append(other)
+	if str(cfg.get("hits", "path")) == "around":
+		touched = _foes_within(unit, int(cfg.get("radius", 1)))
+	if not touched.is_empty():
+		_mover_strike(unit, touched)
+
+
+## A moving summon bursts: its spell on every enemy within `burst_radius`, and
+## it is spent (off the grid now, dismissed at the round's end).
+func _mover_burst(unit: Node) -> void:
+	var cfg: Dictionary = unit.get_meta("mover")
+	combat_log.emit("%s bursts!" % unit.unit_name)
+	var caught: Array = _foes_within(unit, int(cfg.get("burst_radius", 1)))
+	if not caught.is_empty():
+		_mover_strike(unit, caught)
+	unit.set_meta("spent", true)
+	unit.set_meta("summon_turns_left", 1)
+	if combat_grid != null:
+		combat_grid.remove_unit(unit)
+	unit.visible = false
+
+
+## The mover's spell on `units`: its effects sent `to: touched`, cast by
+## whoever summoned it (or the mover itself, if they are gone).
+func _mover_strike(unit: Node, units: Array) -> void:
+	var spell: Dictionary = unit.get_meta("mover_spell", {})
+	var owner: Node = instance_from_id(unit.summoner_id) as Node if unit.summoner_id != 0 else null
+	if owner == null or not is_instance_valid(owner):
+		owner = unit
+	var effects: Array = SpellInfo.effects_of(spell).filter(
+		func(e): return str(e.get("to", "")) == "touched")
+	if effects.is_empty():
+		return
+	var ctx := EffectContext.for_spell(owner, null, str(unit.get_meta("mover_spell_id", "")),
+		spell, units, int(unit.get_meta("summon_power", 0)))
+	ctx.target_pos = unit.grid_position
+	EffectResolver.resolve(effects, ctx)
+
+
+## The nearest living, targetable unit on another side than `unit`'s.
+func _nearest_foe_of(unit: Node) -> Node:
+	var best: Node = null
+	var best_d: int = 9999
+	for other in all_units:
+		if not is_instance_valid(other) or not other.is_alive() or other.team == unit.team:
+			continue
+		var d: int = _grid_distance(unit.grid_position, other.grid_position)
+		if d < best_d:
+			best_d = d
+			best = other
+	return best
+
+
+## Every living unit on another side than `unit`'s within `radius` tiles.
+func _foes_within(unit: Node, radius: int) -> Array:
+	var out: Array = []
+	for other in all_units:
+		if is_instance_valid(other) and other.is_alive() and other.team != unit.team \
+				and _grid_distance(unit.grid_position, other.grid_position) <= radius:
+			out.append(other)
+	return out
+
+
+## Count down every summon with a lifetime (`summon_turns_left`: a false
+## image, a Mirror Image, a Ball Lightning) and dismiss the ones whose time is up.
 func _tick_decoys() -> void:
 	for i in range(all_units.size() - 1, -1, -1):
 		var unit: Node = all_units[i]
-		if not is_instance_valid(unit) or not unit.has_meta("decoy_turns_left"):
+		if not is_instance_valid(unit) or not unit.has_meta("summon_turns_left"):
 			continue
-		var left: int = int(unit.get_meta("decoy_turns_left")) - 1
-		unit.set_meta("decoy_turns_left", left)
+		var left: int = int(unit.get_meta("summon_turns_left")) - 1
+		unit.set_meta("summon_turns_left", left)
 		if left > 0:
 			continue
+		# A Ball Lightning that never hit anything bursts when its time is up.
+		if unit.has_meta("mover") and not unit.has_meta("spent") \
+				and unit.get_meta("mover").has("burst_radius"):
+			_mover_burst(unit)
 		combat_log.emit("%s fades." % unit.unit_name)
 		if combat_grid != null:
 			combat_grid.remove_unit(unit)
@@ -6749,7 +6937,7 @@ func _spawn_decoy(owner: Node, at: Vector2i, hp: int, duration: int) -> Node:
 	combat_grid.place_unit(decoy, at)
 	all_units.append(decoy)
 	turn_order.append(decoy)
-	decoy.set_meta("decoy_turns_left", duration)
+	decoy.set_meta("summon_turns_left", duration)
 	unit_deployed.emit(decoy, at)
 	return decoy
 

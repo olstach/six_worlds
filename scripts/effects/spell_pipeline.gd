@@ -254,7 +254,8 @@ static func target_effects(spell: Dictionary) -> Array:
 static func cast_effects(spell: Dictionary) -> Array:
 	var out: Array = []
 	for effect in spell.get("effects", []):
-		if _is_unplaced_op(effect) and str(effect.get("to", "target")) != "target":
+		# `touched` belongs to a moving summon's strikes, never to the cast.
+		if _is_unplaced_op(effect) and not str(effect.get("to", "target")) in ["target", "touched"]:
 			out.append(effect)
 	return out
 

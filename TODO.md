@@ -2584,13 +2584,8 @@ Moving content onto one shared effect language. The design is at
         branch never ran; smoke now lasts 2..12 turns), Clear Air (clears
         smoke, ground poison and zones marked `cloud`), Rainbow Orb and
         Rainbow Spray (four 25% effects). Still open, each a design call:*
-        - [ ] **Fool's Gold** — Lured walks its carrier toward the status's
-          source, a unit; the lure here is a place (the gold). Needs a
-          lure-to-tile, or a gold "decoy" object for the lure to follow.
-        - [ ] **Ball Lightning** — a persistent orb that moves, damages as it
-          passes and explodes at the end: a moving zone with an expiry blast.
-        - [ ] **False Terrain** — illusory walls and disguised traps: no
-          illusion layer exists for terrain.
+        - [x] ~~Fool's Gold, Ball Lightning, False Terrain~~ *Built with
+          Olaf's rulings (below).*
         - [x] ~~Chasm's leftover obstacle, Liberate's HP threshold.~~ *Built (above).*
       - [x] ~~Doom kills through the unread `special.dies_after_x_turns`.~~
         *3b: Doomed runs out with a `kill` (3 turns); a boss is spared and
@@ -2627,9 +2622,24 @@ Moving content onto one shared effect language. The design is at
         - 3c (delivery and propagation): Chain Lightning and Death Shock
           chain, Ball Lightning and Searing Orb travel, Plague Waters and
           Witch Fire spread.
-        - Design calls: Dominate joins for good, Mirror Image copies as
-          units, False Terrain's illusion layer (with the Fool's Gold and Ball
-          Lightning items above).
+        - [x] ~~Design calls~~ *Built to Olaf's rulings (2026-11-30): Charm
+          (Enthralled) and Dominate turn the victim to the caster's side
+          (flag `joins_caster_side`), back when the status ends; a Dominated
+          enemy alive at a won fight's end joins the party
+          (`joins_party_after_combat`; a party member an enemy dominated
+          comes back after the fight, my ruling). Mirror Image summons 2 + 1
+          per 40 spellpower (at most 5) Mirror_Image copies: 1 HP, no
+          actions, Ghostly (50% of attacks and spells negated), and an aura
+          that Taunts enemies within 3. Fool's Gold is a summon whose aura
+          Lures enemies within 4. False Terrain raises 4 Illusory Walls (1 HP)
+          and a `hides_traps` zone: the caster's side's traps in it cannot
+          be spotted. Ball Lightning and Searing Orb are moving summons
+          (template `mover`: tiles, hits path/around, burst_radius) that
+          strike with their spell's `to: touched` effects; the orb no longer
+          burns at the moment of casting. Summons can carry `statuses`,
+          `fixed_hp` and a lifetime (`duration` on the summon op); units with
+          no actions now project their auras on their turn; a spell meets a
+          status's `negate`; Crystal Light unmakes illusions.*
         - [x] ~~Smaller~~ *Built: Ember (`target_had_recently`, 2 rounds),
           Choking Smoke +30 in smoke (`target_in_terrain`), Turn Undead
           destroys undead at 30 + 2/spellpower HP or less and Liberate kills

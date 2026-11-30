@@ -740,8 +740,12 @@ def _validate_op(op, effect, where, errs):
         _require(effect, ["as"], where, errs)
         if "as" in effect and str(effect["as"]) not in SUMMON_TEMPLATES:
             errs.append(f"{where}: summon template '{effect['as']}' is not in summon_templates.json")
-        if "count" in effect and not _is_number(effect["count"]):
-            errs.append(f"{where}: summon count must be a number")
+        c = effect.get("count")
+        if "count" in effect and not (_is_number(c) or (isinstance(c, dict) and "base" in c
+                                      and _is_number(c["base"]) and _is_number(c.get("per_spellpower", 0)))):
+            errs.append(f"{where}: summon count must be a number or {{base, per_spellpower}}")
+        if "duration" in effect and not (_is_number(effect["duration"]) or effect["duration"] == "spellpower"):
+            errs.append(f"{where}: summon duration must be a number or \"spellpower\"")
         if "owner" in effect and effect["owner"] not in SUMMON_OWNERS:
             errs.append(f"{where}: summon owner '{effect['owner']}' unknown ({_j(SUMMON_OWNERS)})")
         if "from" in effect and effect["from"] not in SUMMON_FROM:
@@ -1351,6 +1355,6 @@ def check_zone(d, where):
                 errs.append(f"{label}: a lasting modify in {trigger} would never be released; "
                             "put it in while_inside")
     # A gate end does its work by being stepped on (pair: gate).
-    if count == 0 and str(d.get("pair", "")) != "gate":
+    if count == 0 and str(d.get("pair", "")) != "gate" and not d.get("hides_traps"):
         errs.append(f"{where}: a zone with no effects under any trigger does nothing")
     return errs

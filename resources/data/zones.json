@@ -395,6 +395,12 @@
         }
       ],
       "_comment": "What Stake the Threshold leaves: a line of staked daggers that cuts and slows any enemy who crosses it."
+    },
+    "false_terrain": {
+      "name": "False Terrain",
+      "affects": "enemies",
+      "hides_traps": true,
+      "_comment": "What False Terrain leaves besides its walls: ground that looks other than it is. A trap laid by the caster's side inside it cannot be spotted."
     }
   }
 }

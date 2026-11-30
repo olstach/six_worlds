@@ -186,6 +186,10 @@ static func recipients(selector: String, ctx: EffectContext) -> Array:
 			for unit in CombatManager.all_units:
 				if unit != null and _alive(unit) and _same_team(unit, ctx.caster):
 					out.append(unit)
+		"touched":
+			for unit in ctx.area_units:
+				if unit != null and is_instance_valid(unit) and _alive(unit):
+					out.append(unit)
 		"source":
 			# A dead source is nobody to answer: no slowing or burning a corpse.
 			if ctx.source != null and is_instance_valid(ctx.source) and _alive(ctx.source):
@@ -730,12 +734,23 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 			"" if made > 0 else "no bodies in the area", float(made))
 		raised_out["detail"] = {"spawned": results}
 		return raised_out
-	for i in maxi(1, int(effect.get("count", 1))):
+	var count: int = clampi(int(magnitude(effect.get("count", 1), ctx, null)), 1,
+		EffectVocab.MAX_SUMMON_COUNT if typeof(effect.get("count", 1)) == TYPE_DICTIONARY else 99)
+	for i in count:
 		var spawned: Dictionary = CombatManager._spawn_summoned_unit(
 			owner, what, at, ctx.power)
 		results.append(spawned)
 		if spawned.get("success", false):
 			made += 1
+			var creature: Node = spawned.get("unit", null)
+			if creature != null:
+				# A lifetime, counted down at each round's end (_tick_decoys).
+				if effect.has("duration"):
+					creature.set_meta("summon_turns_left", CombatManager.zone_turns(effect, ctx.power))
+				# A moving summon strikes with the spell that made it.
+				if creature.has_meta("mover"):
+					creature.set_meta("mover_spell", ctx.spell)
+					creature.set_meta("mover_spell_id", ctx.container_id)
 	var out: Dictionary = _placed_entry("summon", what, made > 0,
 		"" if made > 0 else "no space for summon", float(made))
 	# What _spawn_summoned_unit answered for each, for the cast's report.

@@ -191,7 +191,8 @@
 		"−15 dodge"
 	],
 	"Dominated": [
-		"controlled by the caster",
+		"fights for whoever bound it",
+		"joins the party if it lives through the fight",
 		"breaks concentration"
 	],
 	"Doomed": [
@@ -211,6 +212,10 @@
 	"Entangled": [
 		"−15 dodge",
 		"cannot move"
+	],
+	"Enthralled": [
+		"fights for whoever bound it",
+		"breaks concentration"
 	],
 	"Eternal_Vow": [
 		"returns next turn if it dies"
@@ -276,6 +281,10 @@
 		"physical resistance −50%",
 		"skips next turn",
 		"breaks concentration"
+	],
+	"Ghostly": [
+		"when attacked (50% chance): the attack misses",
+		"when targeted by a spell (50% chance): the attack misses"
 	],
 	"Glass_Globe": [
 		"+5 armor"
@@ -344,6 +353,9 @@
 	],
 	"Inspired": [
 		"+10 accuracy"
+	],
+	"Intangible": [
+		"cannot be targeted"
 	],
 	"Invincible": [
 		"hP cannot drop below 1"

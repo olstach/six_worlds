@@ -9037,6 +9037,447 @@
           "zone_turns.5": 5.0
         }
       }
+    },
+    "rulings_built_3b": {
+      "why": "Olaf's rulings (2026-11-30): Charm's Enthralled and Dominate's Dominated switch the victim to the caster's side (Dominate also joins the party if it lives); Mirror Image summons 1 HP Ghostly copies that lure; Fool's Gold is a summon whose glitter lures; False Terrain raises Illusory Walls and a trap-hiding veil; Ball Lightning and Searing Orb are moving summons that strike what they touch (the orb no longer burns at the moment of casting).",
+      "entries": {
+        "ball_lightning|normal": {
+          "log": [
+            "caster:summon"
+          ],
+          "spawned": [
+            [
+              "Ball Lightning",
+              0.0,
+              1.0,
+              1.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ball_lightning|strong": {
+          "log": [
+            "caster:summon"
+          ],
+          "spawned": [
+            [
+              "Ball Lightning",
+              0.0,
+              1.0,
+              1.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "charm@fail|normal": {
+          "units.enemy.flags.metas": [
+            [
+              "original_team",
+              1.0
+            ]
+          ],
+          "units.enemy.flags.team": 0.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Enthralled",
+              999.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "charm@fail|strong": {
+          "units.enemy.flags.metas": [
+            [
+              "original_team",
+              1.0
+            ]
+          ],
+          "units.enemy.flags.team": 0.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Enthralled",
+              999.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "dominate@fail|normal": {
+          "units.enemy.flags.metas": [
+            [
+              "original_team",
+              1.0
+            ]
+          ],
+          "units.enemy.flags.team": 0.0
+        },
+        "dominate@fail|strong": {
+          "units.enemy.flags.metas": [
+            [
+              "original_team",
+              1.0
+            ]
+          ],
+          "units.enemy.flags.team": 0.0
+        },
+        "false_terrain|normal": {
+          "log": [
+            "caster:effect",
+            "caster:zone"
+          ],
+          "spawned": [
+            [
+              "Illusory Wall",
+              0.0,
+              4.0,
+              1.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ],
+                [
+                  21.0,
+                  14.0
+                ],
+                [
+                  21.0,
+                  16.0
+                ],
+                [
+                  22.0,
+                  14.0
+                ]
+              ]
+            ]
+          ],
+          "zones": [
+            [
+              "false_terrain",
+              41.0,
+              12.0
+            ]
+          ],
+          "zone_turns.0": 2.0,
+          "zone_turns.10": 10.0,
+          "zone_turns.20": 12.0,
+          "zone_turns.5": 5.0
+        },
+        "false_terrain|strong": {
+          "log": [
+            "caster:effect",
+            "caster:zone"
+          ],
+          "spawned": [
+            [
+              "Illusory Wall",
+              0.0,
+              4.0,
+              1.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ],
+                [
+                  21.0,
+                  14.0
+                ],
+                [
+                  21.0,
+                  16.0
+                ],
+                [
+                  22.0,
+                  14.0
+                ]
+              ]
+            ]
+          ],
+          "zones": [
+            [
+              "false_terrain",
+              41.0,
+              12.0
+            ]
+          ],
+          "zone_turns.0": 2.0,
+          "zone_turns.10": 10.0,
+          "zone_turns.20": 12.0,
+          "zone_turns.5": 5.0
+        },
+        "fools_gold|normal": {
+          "log": [
+            "caster:summon"
+          ],
+          "spawned": [
+            [
+              "Fool's Gold",
+              0.0,
+              1.0,
+              10.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "fools_gold|strong": {
+          "log": [
+            "caster:summon"
+          ],
+          "spawned": [
+            [
+              "Fool's Gold",
+              0.0,
+              1.0,
+              15.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "mirror_image|normal": {
+          "log": [
+            "caster:effect"
+          ],
+          "spawned": [
+            [
+              "Mirror Image",
+              0.0,
+              4.0,
+              1.0,
+              [
+                [
+                  19.0,
+                  16.0
+                ],
+                [
+                  19.0,
+                  17.0
+                ],
+                [
+                  20.0,
+                  17.0
+                ],
+                [
+                  21.0,
+                  16.0
+                ]
+              ]
+            ]
+          ],
+          "units.ally.statuses": [
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Confused",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "mirror_image|strong": {
+          "log": [
+            "caster:effect"
+          ],
+          "spawned": [
+            [
+              "Mirror Image",
+              0.0,
+              5.0,
+              1.0,
+              [
+                [
+                  19.0,
+                  16.0
+                ],
+                [
+                  19.0,
+                  17.0
+                ],
+                [
+                  20.0,
+                  17.0
+                ],
+                [
+                  21.0,
+                  16.0
+                ],
+                [
+                  21.0,
+                  17.0
+                ]
+              ]
+            ]
+          ],
+          "units.ally.statuses": [
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Confused",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "searing_orb|normal": {
+          "log": [
+            "caster:summon"
+          ],
+          "rolls": [],
+          "spawned": [
+            [
+              "Searing Orb",
+              0.0,
+              1.0,
+              1.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ],
+          "terrain": [],
+          "units.enemy.hp_delta": 0.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_2.hp_delta": 0.0,
+          "units.enemy_2.statuses": [],
+          "units.enemy_5.hp_delta": 0.0,
+          "units.enemy_5.statuses": []
+        },
+        "searing_orb|strong": {
+          "log": [
+            "caster:summon"
+          ],
+          "rolls": [],
+          "spawned": [
+            [
+              "Searing Orb",
+              0.0,
+              1.0,
+              1.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ],
+          "terrain": [],
+          "units.enemy.hp_delta": 0.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_2.hp_delta": 0.0,
+          "units.enemy_2.statuses": [],
+          "units.enemy_5.hp_delta": 0.0,
+          "units.enemy_5.statuses": []
+        }
+      }
     }
   }
 }
