@@ -1210,20 +1210,14 @@ func _build_item_tooltip(item: Dictionary) -> String:
 		lines.append("Target: Thrown at tile")
 
 	elif item_type == "oil":
-		var effect = item.get("effect", {})
-		var bonus_dmg = effect.get("bonus_damage", 0)
-		var bonus_type = effect.get("bonus_damage_type", "").capitalize()
-		var attacks = effect.get("attacks", 3)
-		lines.append("+%d %s damage per attack" % [bonus_dmg, bonus_type])
-		lines.append("Lasts %d attacks" % attacks)
-		var crit_bonus = effect.get("crit_bonus", 0)
-		if crit_bonus > 0:
-			lines.append("+%d%% crit chance" % crit_bonus)
-		var status = effect.get("status", "")
-		if status != "":
-			lines.append("%d%% chance to apply %s (%d turns)" % [
-				effect.get("status_chance", 0), status, effect.get("status_duration", 0)
-			])
+		var oil: Dictionary = item.get("status", {})
+		lines.append("Coats the weapon for %d landed blows:" % int(oil.get("duration", {}).get("base", 3)))
+		for line in TooltipText.describe_triggers(oil.get("triggers", [])):
+			lines.append(line)
+		for line in TooltipText.describe_effects(oil.get("while_active", [])):
+			lines.append(line)
+		for line in TooltipText.describe_flags(oil.get("flags", [])):
+			lines.append(line)
 		lines.append("")
 		lines.append("Target: Self (coats weapon)")
 
@@ -1349,32 +1343,8 @@ func _on_item_used_in_combat(user: Node, item: Dictionary, result: Dictionary) -
 			_log_message("%s gives %s to %s!" % [user.unit_name, item_name, recipient.unit_name])
 		else:
 			_log_message("%s uses %s!" % [user.unit_name, item_name])
-		for effect in result.get("effects_applied", []):
-			var etype = effect.get("type", "")
-			match etype:
-				"heal":
-					_log_message("  Restored %d HP!" % effect.get("amount", 0))
-				"restore_mana":
-					_log_message("  Restored %d Mana!" % effect.get("amount", 0))
-				"buff":
-					var resistance = effect.get("resistance", "")
-					if resistance != "":
-						_log_message("  Gained +%d %s resistance for %d turns!" % [
-							effect.get("value", 0), resistance.capitalize(),
-							effect.get("duration", 0)
-						])
-					else:
-						_log_message("  Gained +%d %s for %d turns!" % [
-							effect.get("value", 0),
-							effect.get("stat", "").capitalize(),
-							effect.get("duration", 0)
-						])
-				"cleanse":
-					var count = effect.get("removed", 0)
-					if count > 0:
-						_log_message("  Cleansed %d effect(s)!" % count)
-					else:
-						_log_message("  No effects to cleanse.")
+		for line in _item_effect_log(result.get("effects_applied", [])):
+			_log_message(line)
 
 	elif item_type == "scroll":
 		var spell = result.get("spell", {})
@@ -1408,31 +1378,12 @@ func _on_item_used_in_combat(user: Node, item: Dictionary, result: Dictionary) -
 	elif item_type == "bomb":
 		_log_message("%s throws %s!" % [user.unit_name, item_name])
 		for res in result.get("results", []):
-			var target = res.get("target")
-			if target == null:
-				continue
-			for effect_applied in res.get("effects_applied", []):
-				var etype = effect_applied.get("type", "")
-				match etype:
-					"damage":
-						_log_message("  %s takes %d %s damage!" % [
-							target.unit_name,
-							effect_applied.get("amount", 0),
-							effect_applied.get("element", "")
-						])
-					"status":
-						_log_message("  %s is %s!" % [
-							target.unit_name, effect_applied.get("status", "")
-						])
+			for line in _item_effect_log(res.get("effects_applied", [])):
+				_log_message(line)
 
 	elif item_type == "oil":
-		var oil_type = ""
-		var attacks = 0
-		for effect in result.get("effects_applied", []):
-			oil_type = effect.get("bonus_damage_type", "").capitalize()
-			attacks = effect.get("attacks", 0)
 		_log_message("%s applies %s to weapon!" % [user.unit_name, item_name])
-		_log_message("  +%s damage for %d attacks." % [oil_type, attacks])
+		_log_message("  Lasts %d landed blows." % int(result.get("attacks", 0)))
 
 	_update_action_buttons()
 	if selected_unit:
@@ -1442,6 +1393,29 @@ func _on_item_used_in_combat(user: Node, item: Dictionary, result: Dictionary) -
 # ============================================
 # ACTIVE SKILLS
 # ============================================
+
+
+## What an item's effects did, one log line each, from the resolver's
+## entries (CombatManager._resolver_log_entries): heals, damage, restores and
+## statuses that landed.
+func _item_effect_log(entries: Array) -> Array[String]:
+	var out: Array[String] = []
+	for e in entries:
+		if not bool(e.get("applied", false)):
+			continue
+		var who: String = str(e.get("to", ""))
+		var amount: int = int(e.get("amount", 0))
+		match str(e.get("op", "")):
+			"heal":
+				out.append("  %s healed for %d!" % [who, amount])
+			"damage":
+				out.append("  %s takes %d damage!" % [who, amount])
+			"modify":
+				if amount > 0:
+					out.append("  %s restores %d!" % [who, amount])
+			"status":
+				out.append("  %s is affected." % who)
+	return out
 
 func _on_skills_pressed() -> void:
 	if not CombatManager.is_player_turn():
@@ -3459,7 +3433,7 @@ func _do_enemy_turn(unit: CombatUnit) -> void:
 					# Weapon oil, only while no oil is active. "in_range" waits
 					# until the unit is about to attack; "always" coats at once.
 					var oil_when: String = str(item_knobs.get("oil_when", "in_range"))
-					if items_left > 0 and unit.weapon_oil.is_empty() \
+					if items_left > 0 and not CombatManager.has_oil(unit) \
 							and (oil_when == "always" or (oil_when == "in_range" and dist <= attack_range)):
 						acted = _ai_try_use_oil(unit)
 						if acted:

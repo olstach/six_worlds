@@ -1289,8 +1289,14 @@ func _check_a_poisoner_gets_twice_the_coating() -> void:
 
 	CombatManager._apply_oil(plain, oil)
 	CombatManager._apply_oil(poisoner, oil)
-	var plain_attacks: int = int(plain.weapon_oil.get("attacks_remaining", 0))
-	var perk_attacks: int = int(poisoner.weapon_oil.get("attacks_remaining", 0))
+	# An oil is a status counted in landed blows (stage 4): its duration.
+	var blows := func(u: CombatUnit) -> int:
+		for e in u.status_effects:
+			if str(e.get("status", "")) == "item:poison_oil":
+				return int(e.get("duration", 0))
+		return 0
+	var plain_attacks: int = blows.call(plain)
+	var perk_attacks: int = blows.call(poisoner)
 	if plain_attacks <= 0:
 		_fail("applying an oil left no attacks on it at all")
 	elif perk_attacks != plain_attacks * 2:

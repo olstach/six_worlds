@@ -2806,15 +2806,44 @@
       "weight": 1,
       "value": 35,
       "description": "Coats a weapon with alchemical fire. Next 3 attacks deal bonus fire damage.",
-      "effect": {
-        "bonus_damage": 5,
-        "bonus_damage_type": "fire",
-        "attacks": 3,
-        "status": "",
-        "status_chance": 0,
-        "status_duration": 0
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "physical",
+          "oil"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "attacks",
+          "base": 3
+        },
+        "stacking": {
+          "mode": "refresh"
+        },
+        "triggers": [
+          {
+            "on": "hit",
+            "effects": [
+              {
+                "op": "damage",
+                "amount": 5,
+                "type": "fire",
+                "to": "source"
+              }
+            ]
+          }
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:flame_oil",
+          "duration": 3
+        }
+      ]
     },
     "frost_oil": {
       "name": "Frost Oil",
@@ -2823,15 +2852,52 @@
       "weight": 1,
       "value": 35,
       "description": "Coats a weapon with bitter cold. Next 3 attacks deal bonus cold damage and may chill.",
-      "effect": {
-        "bonus_damage": 5,
-        "bonus_damage_type": "ice",
-        "attacks": 3,
-        "status": "Slowed",
-        "status_chance": 30,
-        "status_duration": 2
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "physical",
+          "oil"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "attacks",
+          "base": 3
+        },
+        "stacking": {
+          "mode": "refresh"
+        },
+        "triggers": [
+          {
+            "on": "hit",
+            "effects": [
+              {
+                "op": "damage",
+                "amount": 5,
+                "type": "ice",
+                "to": "source"
+              },
+              {
+                "op": "status",
+                "action": "apply",
+                "status": "Slowed",
+                "duration": 2,
+                "to": "source",
+                "chance": 30
+              }
+            ]
+          }
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:frost_oil",
+          "duration": 3
+        }
+      ]
     },
     "poison_oil": {
       "name": "Poison Oil",
@@ -2840,15 +2906,52 @@
       "weight": 1,
       "value": 50,
       "description": "A venomous coating that lingers on the blade. Next 4 attacks may poison the target.",
-      "effect": {
-        "bonus_damage": 3,
-        "bonus_damage_type": "poison",
-        "attacks": 4,
-        "status": "Poisoned",
-        "status_chance": 50,
-        "status_duration": 3
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "physical",
+          "oil"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "attacks",
+          "base": 4
+        },
+        "stacking": {
+          "mode": "refresh"
+        },
+        "triggers": [
+          {
+            "on": "hit",
+            "effects": [
+              {
+                "op": "damage",
+                "amount": 3,
+                "type": "poison",
+                "to": "source"
+              },
+              {
+                "op": "status",
+                "action": "apply",
+                "status": "Poisoned",
+                "duration": 3,
+                "to": "source",
+                "chance": 50
+              }
+            ]
+          }
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:poison_oil",
+          "duration": 4
+        }
+      ]
     },
     "holy_oil": {
       "name": "Holy Oil",
@@ -2857,15 +2960,44 @@
       "weight": 1,
       "value": 50,
       "description": "Blessed ointment that imbues a weapon with divine wrath.",
-      "effect": {
-        "bonus_damage": 8,
-        "bonus_damage_type": "white",
-        "attacks": 3,
-        "status": "",
-        "status_chance": 0,
-        "status_duration": 0
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "physical",
+          "oil"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "attacks",
+          "base": 3
+        },
+        "stacking": {
+          "mode": "refresh"
+        },
+        "triggers": [
+          {
+            "on": "hit",
+            "effects": [
+              {
+                "op": "damage",
+                "amount": 8,
+                "type": "white",
+                "to": "source"
+              }
+            ]
+          }
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:holy_oil",
+          "duration": 3
+        }
+      ]
     },
     "whetstone_oil": {
       "name": "Whetstone Oil",
@@ -2874,16 +3006,52 @@
       "weight": 1,
       "value": 30,
       "description": "Hones a blade to razor sharpness. Next 3 attacks deal bonus damage with improved criticals.",
-      "effect": {
-        "bonus_damage": 4,
-        "bonus_damage_type": "physical",
-        "attacks": 3,
-        "crit_bonus": 10,
-        "status": "",
-        "status_chance": 0,
-        "status_duration": 0
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "physical",
+          "oil"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "attacks",
+          "base": 3
+        },
+        "stacking": {
+          "mode": "refresh"
+        },
+        "triggers": [
+          {
+            "on": "hit",
+            "effects": [
+              {
+                "op": "damage",
+                "amount": 4,
+                "type": "physical",
+                "to": "source"
+              }
+            ]
+          }
+        ],
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.crit_chance",
+            "mode": "fortify",
+            "amount": 10
+          }
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:whetstone_oil",
+          "duration": 3
+        }
+      ]
     },
     "paralyzing_oil": {
       "name": "Paralyzing Oil",
@@ -2892,15 +3060,52 @@
       "weight": 1,
       "value": 75,
       "description": "A numbing toxin extracted from cave spiders. Attacks may stun the target.",
-      "effect": {
-        "bonus_damage": 2,
-        "bonus_damage_type": "poison",
-        "attacks": 3,
-        "status": "Stunned",
-        "status_chance": 40,
-        "status_duration": 1
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "physical",
+          "oil"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "attacks",
+          "base": 3
+        },
+        "stacking": {
+          "mode": "refresh"
+        },
+        "triggers": [
+          {
+            "on": "hit",
+            "effects": [
+              {
+                "op": "damage",
+                "amount": 2,
+                "type": "poison",
+                "to": "source"
+              },
+              {
+                "op": "status",
+                "action": "apply",
+                "status": "Stunned",
+                "duration": 1,
+                "to": "source",
+                "chance": 40
+              }
+            ]
+          }
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:paralyzing_oil",
+          "duration": 3
+        }
+      ]
     },
     "warding_oil": {
       "name": "Warding Oil",
@@ -2909,16 +3114,47 @@
       "weight": 1,
       "value": 80,
       "description": "A shimmering oil that grants weapons the ability to pierce magical defenses. Next 3 attacks bypass magic resistance.",
-      "effect": {
-        "bonus_damage": 2,
-        "bonus_damage_type": "physical",
-        "attacks": 3,
-        "magic_penetration": 30,
-        "status": "",
-        "status_chance": 0,
-        "status_duration": 0
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "physical",
+          "oil"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "attacks",
+          "base": 3
+        },
+        "stacking": {
+          "mode": "refresh"
+        },
+        "triggers": [
+          {
+            "on": "hit",
+            "effects": [
+              {
+                "op": "damage",
+                "amount": 2,
+                "type": "physical",
+                "to": "source"
+              }
+            ]
+          }
+        ],
+        "flags": [
+          "pierces_magic_resistance"
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:warding_oil",
+          "duration": 3
+        }
+      ]
     },
     "dragons_blood_oil": {
       "name": "Dragon's Blood Oil",
@@ -2927,16 +3163,61 @@
       "weight": 1,
       "value": 200,
       "description": "Rendered from dragonfire glands. Weapons coated in it burst into flame, and each wound fuels the wielder.",
-      "effect": {
-        "bonus_damage": 15,
-        "bonus_damage_type": "fire",
-        "attacks": 4,
-        "lifesteal_pct": 20,
-        "status": "Burning",
-        "status_chance": 60,
-        "status_duration": 2
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "physical",
+          "oil"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "attacks",
+          "base": 4
+        },
+        "stacking": {
+          "mode": "refresh"
+        },
+        "triggers": [
+          {
+            "on": "hit",
+            "effects": [
+              {
+                "op": "damage",
+                "amount": 15,
+                "type": "fire",
+                "to": "source"
+              },
+              {
+                "op": "status",
+                "action": "apply",
+                "status": "Burning",
+                "duration": 2,
+                "to": "source",
+                "chance": 60
+              },
+              {
+                "op": "heal",
+                "to": "caster",
+                "amount": {
+                  "from": "event.damage",
+                  "pct": 20,
+                  "round": "down"
+                }
+              }
+            ]
+          }
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:dragons_blood_oil",
+          "duration": 4
+        }
+      ]
     },
     "void_oil": {
       "name": "Void Oil",
@@ -2945,15 +3226,52 @@
       "weight": 1,
       "value": 220,
       "description": "Distilled from extraplanar essence. Strikes from a voided blade silence spellcasters.",
-      "effect": {
-        "bonus_damage": 12,
-        "bonus_damage_type": "space",
-        "attacks": 4,
-        "status": "Silenced",
-        "status_chance": 50,
-        "status_duration": 2
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "physical",
+          "oil"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "attacks",
+          "base": 4
+        },
+        "stacking": {
+          "mode": "refresh"
+        },
+        "triggers": [
+          {
+            "on": "hit",
+            "effects": [
+              {
+                "op": "damage",
+                "amount": 12,
+                "type": "space",
+                "to": "source"
+              },
+              {
+                "op": "status",
+                "action": "apply",
+                "status": "Silenced",
+                "duration": 2,
+                "to": "source",
+                "chance": 50
+              }
+            ]
+          }
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:void_oil",
+          "duration": 4
+        }
+      ]
     },
     "sovereign_oil": {
       "name": "Sovereign Oil",
@@ -2962,16 +3280,47 @@
       "weight": 1,
       "value": 350,
       "description": "The pinnacle of applied alchemy. Deals fire, frost, and void damage simultaneously, bypassing all resistances.",
-      "effect": {
-        "bonus_damage": 18,
-        "bonus_damage_type": "prismatic",
-        "attacks": 5,
-        "pierce_all_resistance": true,
-        "status": "",
-        "status_chance": 0,
-        "status_duration": 0
+      "slot": "inventory",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "physical",
+          "oil"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "attacks",
+          "base": 5
+        },
+        "stacking": {
+          "mode": "refresh"
+        },
+        "triggers": [
+          {
+            "on": "hit",
+            "effects": [
+              {
+                "op": "damage",
+                "amount": 18,
+                "type": "prismatic",
+                "to": "source"
+              }
+            ]
+          }
+        ],
+        "flags": [
+          "pierces_all_resistance"
+        ]
       },
-      "slot": "inventory"
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:sovereign_oil",
+          "duration": 5
+        }
+      ]
     },
     "stamina_tonic": {
       "name": "Stamina Tonic",

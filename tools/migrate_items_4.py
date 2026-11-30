@@ -9,6 +9,8 @@ default; --write applies.
   consumables   potions, herbs, medicine and bombs: `effect` becomes
                 `targeting` + `effects` (+ `area` and `range` for a bomb, and
                 an inline `status` for an elixir's lasting bonus)
+  oils          an inline status lasting so many landed blows, its `hit`
+                trigger the oil's damage and status
 """
 import json
 import sys
@@ -105,7 +107,54 @@ def step_consumables(items):
     return n
 
 
-STEPS = [("consumables", step_consumables)]
+def oil(iid, item):
+    """An oil: an inline status, lasting so many landed blows, whose `hit`
+    trigger adds its damage (and its status, at its chance) to each."""
+    e = item.pop("effect")
+    on_hit = [{"op": "damage", "amount": e["bonus_damage"], "type": e["bonus_damage_type"],
+               "to": "source"}]
+    if e.get("status"):
+        eff = {"op": "status", "action": "apply", "status": e["status"],
+               "duration": e.get("status_duration", 2), "to": "source"}
+        if e.get("status_chance", 100) < 100:
+            eff["chance"] = e["status_chance"]
+        on_hit.append(eff)
+    # Dragon's Blood: "each wound fuels the wielder" (lifesteal_pct, unread).
+    if e.get("lifesteal_pct"):
+        on_hit.append({"op": "heal", "to": "caster",
+                       "amount": {"from": "event.damage", "pct": e["lifesteal_pct"], "round": "down"}})
+    status = {"polarity": "positive", "categories": ["physical", "oil"], "scope": "combat",
+              "duration": {"kind": "attacks", "base": e.get("attacks", 3)},
+              "stacking": {"mode": "refresh"},
+              "triggers": [{"on": "hit", "effects": on_hit}]}
+    if e.get("crit_bonus"):
+        status["while_active"] = [{"op": "modify", "value": "stat.crit_chance", "mode": "fortify",
+                                   "amount": e["crit_bonus"]}]
+    # Warding: "bypass magic resistance" (magic_penetration, unread);
+    # Sovereign: "bypassing all resistances" (pierce_all_resistance, unread).
+    flags = []
+    if e.get("magic_penetration"):
+        flags.append("pierces_magic_resistance")
+    if e.get("pierce_all_resistance"):
+        flags.append("pierces_all_resistance")
+    if flags:
+        status["flags"] = flags
+    item["targeting"] = "self"
+    item["status"] = status
+    item["effects"] = [{"op": "status", "action": "apply", "status": "item:" + iid,
+                        "duration": e.get("attacks", 3)}]
+
+
+def step_oils(items):
+    n = 0
+    for iid, item in items.items():
+        if isinstance(item, dict) and item.get("type") == "oil" and "effect" in item:
+            oil(iid, item)
+            n += 1
+    return n
+
+
+STEPS = [("consumables", step_consumables), ("oils", step_oils)]
 
 
 def main(write):

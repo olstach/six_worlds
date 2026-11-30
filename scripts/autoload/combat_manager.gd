@@ -1927,40 +1927,6 @@ func _apply_damage_flagging_crit(target: Node, damage: int, dmg_type: String, cr
 		target.next_damage_is_crit = false
 
 
-## Weapon oil on a landed blow: bonus damage of the oil's type, and a chance
-## of its status. Each blow that lands spends one of the oil's charges — so a
-## four-armed swing that lands with every arm uses four.
-## Shared by the primary hit and every extra arm.
-func _apply_weapon_oil(attacker: Node, defender: Node, result: Dictionary) -> void:
-	if not attacker.has_method("consume_oil_charge"):
-		return
-	var oil = attacker.consume_oil_charge()
-	if oil.is_empty():
-		return
-	var oil_dmg = oil.get("bonus_damage", 0)
-	var oil_dmg_type = oil.get("bonus_damage_type", "fire")
-	if oil_dmg > 0:
-		# Resistance is applied once, inside apply_damage().
-		apply_damage(defender, oil_dmg, oil_dmg_type)
-		result["oil_damage"] = oil_dmg
-		result["oil_damage_type"] = oil_dmg_type
-	# Roll for status proc
-	var oil_status = oil.get("status", "")
-	var oil_chance = effective_status_chance(
-		attacker.character_data if "character_data" in attacker else {},
-		oil.get("status_chance", 0))
-	if oil_status != "" and oil_chance > 0:
-		if randf() * 100.0 <= oil_chance:
-			var oil_duration = oil.get("status_duration", 2)
-			# Source: the alchemist who coated the blade, so their
-			# poison_damage_pct reaches the venom they mixed.
-			_apply_on_hit_status(defender, oil_status, oil_duration, 0, attacker)
-			result["oil_status"] = oil_status
-	# Track remaining charges (unit's weapon_oil already decremented)
-	var remaining = attacker.weapon_oil.get("attacks_remaining", 0) if not attacker.weapon_oil.is_empty() else 0
-	result["oil_attacks_left"] = remaining
-
-
 ## Everything a landed weapon blow sets off once its damage is in: passive
 ## on-hit perks, the on_hit / on_crit / on_kill perk triggers, and the
 ## weapon's own procs (Trishula's on-crit status, crit wounds with Hardened's
@@ -2010,7 +1976,7 @@ func _count_weapon_attack(attacker: Node) -> void:
 ## likely to maim), via _resolve_hit_procs' proc_scale.
 ##
 ## The arm lands its blow through the same functions the primary hit uses —
-## _apply_hit_damage, _apply_weapon_oil, _resolve_hit_procs and
+## _apply_hit_damage, _resolve_hit_procs (an oil is a `hit` trigger there) and
 ## _count_weapon_attack — so it cannot drift from it again. What it does NOT
 ## do: cost an action, start a further chain, spend ammo, wear the weapon, or
 ## sweep (Urumi). Those belong to the attack as a whole, not to each blow.
@@ -2052,13 +2018,6 @@ func _execute_arm_chain_attack(attacker: Node, defender: Node, arm_number: int, 
 		_apply_hit_damage(attacker, defender, result)
 		if holds:
 			defender.end_held_damage()
-		# Oil damage is held back the same way, so the arm's popup can fold it
-		# in ("Arm 2: 12 +4 fire") instead of a plain number floating beside it.
-		if holds:
-			defender.begin_held_damage()
-		_apply_weapon_oil(attacker, defender, result)
-		if holds:
-			result["oil_damage_taken"] = defender.end_held_damage()
 		_resolve_hit_procs(attacker, defender, result, chain_chance / 100.0, true)
 	_count_weapon_attack(attacker)
 	return result
@@ -2286,10 +2245,9 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 					else:
 						combat_log.emit("%s stays hidden (Shady Dealings)." % attacker.unit_name)
 
-		# Apply damage (recording the HP it actually cost), then weapon oil —
-		# the same two helpers every extra arm uses.
+		# Apply damage (recording the HP it actually cost). A weapon oil is a
+		# status whose `hit` trigger adds its damage (_process_on_hit_perks).
 		_apply_hit_damage(attacker, defender, result)
-		_apply_weapon_oil(attacker, defender, result)
 
 		# --- An imbued arrow delivers its spell on hit ---
 		#
@@ -2749,10 +2707,8 @@ func _calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String
 	var spread_roll = randf_range(0.85, 1.15)
 	var damage = int(base_damage * spread_roll)
 
-	# Check for crit (include weapon oil crit bonus if active)
+	# Check for crit (a whetstone oil's bonus is a stat.crit_chance hold)
 	var crit_chance = attacker.get_crit_chance()
-	if not attacker.weapon_oil.is_empty():
-		crit_chance += attacker.weapon_oil.get("crit_bonus", 0)
 	# Every Opening Is an Invitation: +10% crit against enemies suffering a status
 	var att_char_eoia = attacker.character_data if "character_data" in attacker else {}
 	if _opening_is_an_invitation(attacker, defender):
@@ -2988,7 +2944,12 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 	# Resolving it here covers every source at once, splits compound types so
 	# each half meets its own resistance, and is where absorption turns a hit
 	# into healing.
-	if damage > 0 and _ignoring_resistance:
+	# A dealer whose oil pierces resistance (Sovereign: all of it; Warding:
+	# magic resistance) is not resisted either.
+	var pierced: bool = source != null and is_instance_valid(source) and "status_effects" in source \
+		and (StatusRules.has_flag(source, "pierces_all_resistance") \
+		or (StatusRules.has_flag(source, "pierces_magic_resistance") and DamageType.is_magic(damage_type)))
+	if damage > 0 and (_ignoring_resistance or pierced):
 		# Too Fast to React: this one spell answers to nothing. The flag is
 		# consumed by cast_spell, not here, because a spell that hits five
 		# targets should ignore resistance on all five.
@@ -8466,8 +8427,12 @@ func _use_bomb(user: Node, item: Dictionary, target_pos: Vector2i) -> Dictionary
 
 ## Apply an oil: coats the user's weapon with bonus effects for N attacks
 func _apply_oil(user: Node, item: Dictionary) -> Dictionary:
-	var effect = item.get("effect", {})
-	var attacks = effect.get("attacks", 3)
+	var item_id: String = str(item.get("id", ""))
+	# The oil's own count of blows: its `effects` apply its status for that many.
+	var attacks: int = 3
+	for e in ItemInfo.effects_of(item):
+		if str(e.get("op", "")) == "status" and str(e.get("action", "")) == "apply":
+			attacks = int(e.get("duration", 3))
 
 	# Alchemy bonus adds extra attacks at level 3+ and 5
 	var alchemy_level: int = unit_skill(user, "alchemy")
@@ -8481,25 +8446,26 @@ func _apply_oil(user: Node, item: Dictionary) -> Dictionary:
 	if PerkSystem.has_perk(user.character_data, "poisoner"):
 		attacks *= 2
 
-	# Overwrite any existing oil (only one active at a time)
-	user.weapon_oil = {
-		"bonus_damage": effect.get("bonus_damage", 0),
-		"bonus_damage_type": effect.get("bonus_damage_type", "fire"),
-		"attacks_remaining": attacks,
-		"status": effect.get("status", ""),
-		"status_chance": effect.get("status_chance", 0),
-		"status_duration": effect.get("status_duration", 0),
-		"crit_bonus": effect.get("crit_bonus", 0)
-	}
+	# One oil at a time: a new coat replaces the old.
+	for entry in user.status_effects.duplicate():
+		var def: Dictionary = _status_effects.get(str(entry.get("status", "")), {})
+		if "oil" in def.get("categories", []):
+			_end_status(user, entry, "removed")
+	ItemInfo.ensure_status(item_id, item)
+	_apply_status_effect(user, "item:" + item_id, attacks, 0, user)
 
-	return {
-		"success": true,
-		"effects_applied": [{
-			"type": "oil",
-			"bonus_damage_type": effect.get("bonus_damage_type", "fire"),
-			"attacks": attacks
-		}]
-	}
+	return {"success": true, "attacks": attacks,
+		"effects_applied": [{"type": "oil", "attacks": attacks}]}
+
+
+## True while `unit`'s weapon carries an oil (a status of category `oil`).
+func has_oil(unit: Node) -> bool:
+	if unit == null or not "status_effects" in unit:
+		return false
+	for entry in unit.status_effects:
+		if "oil" in _status_effects.get(str(entry.get("status", "")), {}).get("categories", []):
+			return true
+	return false
 
 
 # ============================================

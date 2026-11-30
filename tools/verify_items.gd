@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 3
+const EXPECTED_CHECKS: int = 4
 
 var failures: int = 0
 var checks_run: int = 0
@@ -37,6 +37,7 @@ func _ready() -> void:
 
 	_check_an_anonymous_status_counts_attacks()
 	_check_consumables_are_effects()
+	_check_oils_are_statuses()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -121,6 +122,60 @@ func _check_consumables_are_effects() -> void:
 		_fail("the elixirs' lasting bonuses did not land (%s)"
 			% [u.status_effects.map(func(e): return e.status)])
 	SpellMeasure._clear_field(grid)
+	_done()
+
+
+## Task 4: an oil is a status counted in landed blows: Flame Oil adds 5 fire
+## to each of three blows and is gone; a second oil replaces the first;
+## Poisoner doubles the count; Warding and Sovereign oils pierce resistance.
+func _check_oils_are_statuses() -> void:
+	var saved: Dictionary = SpellMeasure._hold_still(0)   # every blow lands
+	var roles: Dictionary = SpellMeasure._build_field(self, grid,
+		{"caster": "normal", "skill": "", "level": 1, "aim": "enemy", "layout": "standard"},
+		SpellMeasure.STANDARD_LAYOUT)
+	var u: CombatUnit = roles["caster"]
+	var foe: CombatUnit = roles["enemy"]
+	var use := func(id: String) -> void:
+		u.actions_remaining = 2
+		CombatManager.turn_order = [u]
+		CombatManager.current_unit_index = 0
+		ItemSystem.add_to_inventory(id, 1, true)
+		CombatManager.use_combat_item(u, id, u.grid_position)
+	use.call("flame_oil")
+	if not u.has_status("item:flame_oil"):
+		_fail("Flame Oil left no item:flame_oil status")
+	for i in 2:
+		ItemMeasure._strike(u, foe)
+	if not u.has_status("item:flame_oil"):
+		_fail("Flame Oil ended before its third landed blow")
+	ItemMeasure._strike(u, foe)
+	if u.has_status("item:flame_oil"):
+		_fail("Flame Oil outlived its three landed blows")
+	use.call("flame_oil")
+	use.call("frost_oil")
+	if u.has_status("item:flame_oil") or not u.has_status("item:frost_oil"):
+		_fail("a second oil did not replace the first")
+	CombatManager._remove_status_by_name(u, "item:frost_oil")
+	u.character_data["perks"] = ["poisoner"]
+	use.call("flame_oil")
+	var left: int = 0
+	for e in u.status_effects:
+		if str(e.get("status", "")) == "item:flame_oil":
+			left = int(e.get("duration", 0))
+	if left != 6:
+		_fail("Poisoner gave Flame Oil %d blows, wanted 6" % left)
+	u.character_data["perks"] = []
+	CombatManager._remove_status_by_name(u, "item:flame_oil")
+	# Sovereign Oil: its wielder's damage ignores resistance.
+	foe.resistances["fire"] = 100
+	use.call("sovereign_oil")
+	var hp: int = foe.current_hp
+	CombatManager.apply_damage(foe, 10, "fire", u)
+	if foe.current_hp >= hp:
+		_fail("Sovereign Oil did not let fire through 100% fire resistance")
+	foe.resistances.erase("fire")
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(saved)
 	_done()
 
 

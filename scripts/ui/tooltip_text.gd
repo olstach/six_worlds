@@ -58,6 +58,8 @@ const FLAG_LABELS: Dictionary = {
 	"joins_caster_side": "Fights for whoever bound it",
 	"knocked_back": "Knocked a tile back from whoever did it",
 	"random_spells": "Casts its spells at random",
+	"pierces_all_resistance": "Its damage ignores every resistance",
+	"pierces_magic_resistance": "Its magic damage ignores magic resistance",
 	"walks_on_water": "Walks on water as on dry ground",
 	"warms_relationships": "The party warms to it after the fight",
 	"joins_party_after_combat": "Joins the party if it lives through the fight",

@@ -7,7 +7,7 @@ extends Node
 ## The extra arms of a multi-arm attack used to land through their own copy of
 ## the main hit's on-hit code, and kept falling behind it: no weapon oil, no
 ## poisoned blood, no weapon procs, no per-turn counters. They now go through
-## the same shared functions (_apply_hit_damage, _apply_weapon_oil,
+## the same shared functions (_apply_hit_damage, the oil's `hit` trigger,
 ## _resolve_hit_procs, _count_weapon_attack). These checks swing real units
 ## through CombatManager.attack_unit and look at what each arm did.
 
@@ -102,13 +102,24 @@ func _swing(attacker: CombatUnit, defender: CombatUnit) -> Dictionary:
 
 
 ## Each arm that lands spends a charge of oil and deals the oil's damage —
-## before, only the primary hit touched the oil.
+## before, only the primary hit touched the oil. An oil is a status counted
+## in landed blows (stage 4), its damage a `hit` trigger: the count and the
+## trigger run in the same place for every blow, primary or arm.
 func _check_arms_spend_weapon_oil() -> void:
 	var attacker := _make_unit(Vector2i(5, 2), 0, true)
 	var defender := _make_unit(Vector2i(6, 2), 1, false)
-	attacker.weapon_oil = {"attacks_remaining": 20, "bonus_damage": 3,
-		"bonus_damage_type": "fire"}
+	CombatManager.register_anonymous_status("item:verify_oil", {
+		"polarity": "positive", "categories": ["physical", "oil"], "scope": "combat",
+		"duration": {"kind": "attacks", "base": 20},
+		"triggers": [{"on": "hit", "effects": [{"op": "damage", "amount": 3, "type": "fire", "to": "source"}]}]})
+	CombatManager._apply_status_effect(attacker, "item:verify_oil", 20, 0, attacker)
+	var fire_hits: Array = [0]
+	var count_fire := func(unit, _amount, damage_type):
+		if unit == defender and str(damage_type) == "fire":
+			fire_hits[0] += 1
+	CombatManager.unit_damaged.connect(count_fire)
 	var result := _swing(attacker, defender)
+	CombatManager.unit_damaged.disconnect(count_fire)
 	var extras: Array = result.get("extra_arm_results", [])
 	if extras.size() != 3:
 		_fail("oil: a four-armed Finesse-40 attacker chained %d arms, expected 3" % extras.size())
@@ -116,10 +127,12 @@ func _check_arms_spend_weapon_oil() -> void:
 	for extra in extras:
 		if extra.get("hit", false):
 			landed += 1
-			if int(extra.get("oil_damage", 0)) != 3:
-				_fail("oil: arm %d landed without the oil's 3 fire damage"
-					% extra.get("arm_number", 0))
-	var left: int = int(attacker.weapon_oil.get("attacks_remaining", 0))
+	if fire_hits[0] != landed:
+		_fail("oil: %d blows landed but the oil's fire struck %d times" % [landed, fire_hits[0]])
+	var left: int = 0
+	for e in attacker.status_effects:
+		if str(e.get("status", "")) == "item:verify_oil":
+			left = int(e.get("duration", 0))
 	if left != 20 - landed:
 		_fail("oil: %d blows landed but the oil has %d of 20 charges left" % [landed, left])
 	_cleanup([attacker, defender])

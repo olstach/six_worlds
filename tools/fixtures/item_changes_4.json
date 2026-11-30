@@ -218,6 +218,207 @@
           "success": true
         }
       }
+    },
+    "oils_are_statuses": {
+      "why": "Task 4: an oil is an inline status lasting so many landed blows, its hit trigger the oil's damage and status. Its status chance now rolls through measure mode (it was a bare randf), so both measured blows proc and the follow-on numbers move; Dragon's Blood's unread lifesteal_pct now heals its wielder (20% of each landed blow); Warding and Sovereign pierce resistance through the universal flags pierces_magic_resistance / pierces_all_resistance.",
+      "entries": {
+        "dragons_blood_oil|normal": {
+          "units.caster.hp_delta": 3.0,
+          "units.enemy.hp_delta": -50.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              2.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "dragons_blood_oil|strong": {
+          "units.caster.hp_delta": 3.0,
+          "units.enemy.hp_delta": -52.0
+        },
+        "frost_oil|normal": {
+          "units.enemy.hp_delta": -30.0,
+          "units.enemy.stats.get_movement": 1.0,
+          "units.enemy.statuses": [
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              2.0
+            ]
+          ]
+        },
+        "frost_oil|strong": {
+          "units.enemy.hp_delta": -32.0,
+          "units.enemy.stats.get_movement": 1.0,
+          "units.enemy.statuses": [
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              2.0
+            ]
+          ]
+        },
+        "paralyzing_oil|normal": {
+          "units.enemy.hp_delta": -24.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Stunned",
+              1.0,
+              0.0,
+              2.0
+            ]
+          ]
+        },
+        "paralyzing_oil|strong": {
+          "units.enemy.hp_delta": -26.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Stunned",
+              1.0,
+              0.0,
+              2.0
+            ]
+          ]
+        },
+        "poison_oil|normal": {
+          "units.enemy.hp_delta": -26.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              3.0,
+              0.0,
+              2.0
+            ]
+          ]
+        },
+        "poison_oil|strong": {
+          "units.enemy.hp_delta": -28.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Poisoned",
+              3.0,
+              0.0,
+              2.0
+            ]
+          ]
+        },
+        "void_oil|normal": {
+          "units.enemy.hp_delta": -44.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Silenced",
+              2.0,
+              0.0,
+              2.0
+            ]
+          ]
+        },
+        "void_oil|strong": {
+          "units.enemy.hp_delta": -46.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Silenced",
+              2.0,
+              0.0,
+              2.0
+            ]
+          ]
+        }
+      }
     }
   }
 }

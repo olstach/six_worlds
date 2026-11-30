@@ -353,6 +353,8 @@ const POLARITIES: Array[String] = ["positive", "negative", "neutral"]
 const STATUS_CATEGORIES: Array[String] = [
 	"magical", "physical", "mental", "disease", "poison", "curse", "blessing",
 	"control", "stance", "transformation", "stealth", "shield", "aura", "wound", "quest",
+	# A weapon coating (stage 4): one at a time, a new one replaces the old.
+	"oil",
 	# How a status leaves. `cleansable` is INFORMATION ONLY: the old design word
 	# for "a cleanse lifts it", kept for stage 3b and read by nothing. What a
 	# cleanse really takes is every negative `magical` status (StatusOps
@@ -425,6 +427,7 @@ const FLAGS: Array[String] = [
 	"immune_to_terrain_hazards", "immune_to_water_terrain",
 	"increase_burning_damage_dealt", "lifesteals_on_hit", "loses_flight",
 	"must_attack_taunter", "next_attack_misses", "next_ranged_guaranteed_hit",
+	"pierces_all_resistance", "pierces_magic_resistance",
 	"prevents_teleportation", "prone_chance_on_movement", "random_movement",
 	"random_spells", "random_target", "ranged_damage_reduction", "remove_all_debuffs",
 	"return_on_death_next_turn", "reveals", "riposte_next_sword_attack", "rooted",

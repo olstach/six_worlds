@@ -154,7 +154,6 @@ var lord_of_death_empowered: bool = false
 
 # Consumable buffs
 var charm_buff: Dictionary = {}  # {school, mana_reduction, spellpower_bonus} - consumed on next matching spell
-var weapon_oil: Dictionary = {}  # {bonus_damage, bonus_damage_type, attacks_remaining, status, status_chance, status_duration, crit_bonus}
 
 # Inventory for AI consumable use (Array of {item_id, quantity})
 var combat_inventory: Array = []
@@ -555,19 +554,6 @@ func consume_charm(spell_schools: Array) -> Dictionary:
 	return {}
 
 
-## Consume one weapon oil charge. Returns the oil data or empty dict.
-func consume_oil_charge() -> Dictionary:
-	if weapon_oil.is_empty():
-		return {}
-	var result = weapon_oil.duplicate()
-	weapon_oil["attacks_remaining"] = weapon_oil.get("attacks_remaining", 0) - 1
-	if weapon_oil["attacks_remaining"] <= 0:
-		weapon_oil = {}
-	return result
-
-
-## Get the unit's movement mode based on active status effects
-## Returns CombatGrid.MovementMode enum value
 func get_movement_mode() -> int:
 	# Effect-driven: any status granting flight (Flying, Storm_Lord, Lightning_Form)
 	# enables it; a loses_flight status (Grounded) overrides and pins the unit down.
