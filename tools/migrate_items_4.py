@@ -11,6 +11,8 @@ default; --write applies.
                 an inline `status` for an elixir's lasting bonus)
   oils          an inline status lasting so many landed blows, its `hit`
                 trigger the oil's damage and status
+  charms        an inline status holding the school's stat.mana_cost_pct and
+                stat.spellpower_pct, spent by a `casts` trigger of that school
 """
 import json
 import sys
@@ -154,7 +156,34 @@ def step_oils(items):
     return n
 
 
-STEPS = [("consumables", step_consumables), ("oils", step_oils)]
+def charm(iid, item):
+    """A charm: an inline status holding its school's discount (and its
+    spellpower %), spent when a spell of that school is cast."""
+    e = item.pop("effect")
+    school = e["school"]
+    held = [{"op": "modify", "value": "stat.mana_cost_pct", "mode": "drain",
+             "amount": round(e.get("mana_reduction", 0) * 100), "applies_to": {"school": school}}]
+    if e.get("spellpower_bonus"):
+        held.append({"op": "modify", "value": "stat.spellpower_pct", "mode": "fortify",
+                     "amount": round(e["spellpower_bonus"] * 100), "applies_to": {"school": school}})
+    item["targeting"] = "self"
+    item["status"] = {"polarity": "positive", "categories": ["magical", "charm"], "scope": "combat",
+                      "duration": {"kind": "permanent"}, "while_active": held,
+                      "triggers": [{"on": "casts", "if": [{"spell_school": school}],
+                                    "consume": True, "effects": []}]}
+    item["effects"] = [{"op": "status", "action": "apply", "status": "item:" + iid}]
+
+
+def step_charms(items):
+    n = 0
+    for iid, item in items.items():
+        if isinstance(item, dict) and item.get("type") == "charm" and "effect" in item:
+            charm(iid, item)
+            n += 1
+    return n
+
+
+STEPS = [("consumables", step_consumables), ("oils", step_oils), ("charms", step_charms)]
 
 
 def main(write):

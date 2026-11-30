@@ -3928,16 +3928,9 @@ func get_castable_spells(unit: Node) -> Array[Dictionary]:
 func _can_cast_spell(unit: Node, spell: Dictionary, skills: Dictionary) -> Dictionary:
 	# Check mana (account for charm reduction if the unit has a matching one)
 	var mana_cost = SpellInfo.mana_cost(spell)
-	if unit.has_method("consume_charm") and not unit.charm_buff.is_empty():
-		var buff_school = unit.charm_buff.get("school", "")
-		var spell_schools = spell.get("schools", [])
-		var subschool = spell.get("subschool", "")
-		for school in spell_schools:
-			if school.to_lower() == buff_school:
-				mana_cost = int(mana_cost * (1.0 - unit.charm_buff.get("mana_reduction", 0.0)))
-				break
-		if subschool.to_lower() == buff_school:
-			mana_cost = int(mana_cost * (1.0 - unit.charm_buff.get("mana_reduction", 0.0)))
+	var cost_pct: int = mana_cost_pct_of(unit, spell)   # a charm's discount, the ground's
+	if cost_pct != 0:
+		mana_cost = maxi(1, int(mana_cost * (1.0 + float(cost_pct) / 100.0)))
 	if unit.current_mana < mana_cost:
 		return {"success": false, "reason": "Not enough mana"}
 
@@ -4049,18 +4042,8 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	# Calculate base mana cost
 	var mana_cost = SpellInfo.mana_cost(spell)
 
-	# Check for charm buff (reduces mana cost and may boost spellpower)
-	var charm_used: Dictionary = {}
-	if caster.has_method("consume_charm"):
-		var spell_schools = spell.get("schools", [])
-		# Also check subschool
-		var subschool = spell.get("subschool", "")
-		if subschool != "":
-			spell_schools = spell_schools + [subschool]
-		charm_used = caster.consume_charm(spell_schools)
-		if not charm_used.is_empty():
-			var reduction = charm_used.get("mana_reduction", 0.0)
-			mana_cost = int(mana_cost * (1.0 - reduction))
+	# A charm's discount is a stat.mana_cost_pct hold for its school, read
+	# with the ground's below (mana_cost_pct_of with the spell).
 
 	# Perk-based mana cost reductions (multiplicative with charm reduction)
 	var caster_char_perks = caster.character_data if "character_data" in caster else {}
@@ -4092,7 +4075,7 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	# Ground that makes casting cheaper. `mana_cost_pct` is continuous — read
 	# where it applies, like every other zone and aura stat — so an Inscribed
 	# Circle discounts whoever is standing in it rather than whoever drew it.
-	var ground_mana_pct: int = mana_cost_pct_of(caster)
+	var ground_mana_pct: int = mana_cost_pct_of(caster, spell)
 	if ground_mana_pct != 0:
 		mana_cost = maxi(1, int(mana_cost * (1.0 + float(ground_mana_pct) / 100.0)))
 
@@ -4126,11 +4109,11 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 		spellpower_bonus = int(spellpower_bonus * 1.50)
 		caster.sorcery_kill_bonus_ready = false
 
-	# Add charm spellpower bonus (percentage of base spellpower)
-	if not charm_used.is_empty():
-		var charm_sp_pct = charm_used.get("spellpower_bonus", 0.0)
-		if charm_sp_pct > 0:
-			spellpower_bonus += int(spellpower_bonus * charm_sp_pct)
+	# A percentage on the spellpower bonus (stat.spellpower_pct): a charm's
+	# for its school, or any status's, narrowed by `applies_to` or not.
+	var sp_pct: float = ValuePaths.apply_to(caster, "stat.spellpower_pct", 0.0, spell)
+	if sp_pct != 0.0:
+		spellpower_bonus += int(spellpower_bonus * sp_pct / 100.0)
 
 	# Terrain affinity: caster standing on matching elemental terrain gets +25% spellpower;
 	# opposed terrain (blessed vs black, cursed vs white) gives -15%.
@@ -7046,7 +7029,7 @@ func _resolve_choose_one(user: Node, combat_data: Dictionary,
 ## Spend a charm from the party's stores to empower the next spell of its
 ## school.
 ##
-## Charms already existed as consumables that set `charm_buff`; what Attune
+## A charm is a status (item:<id>, stage 4) holding its school's discount; what Attune
 ## Charm adds is a RITUAL reading of the same object — the charm is prepared
 ## rather than merely used, so it grants what the perk names on top of the
 ## charm's own mana discount.
@@ -7058,8 +7041,7 @@ func _resolve_consume_charm(user: Node, combat_data: Dictionary) -> Dictionary:
 		var item: Dictionary = ItemSystem.get_item(item_id)
 		if str(item.get("type", "")) != "charm":
 			continue
-		var charm_school: String = str(item.get("effect", {}).get("school", ""))
-		if school != "" and charm_school != school:
+		if school != "" and ItemInfo.charm_school(item) != school:
 			continue
 		found = item_id
 		break
@@ -7067,19 +7049,23 @@ func _resolve_consume_charm(user: Node, combat_data: Dictionary) -> Dictionary:
 		return {"success": false, "reason": "No charm to attune"}
 
 	var charm: Dictionary = ItemSystem.get_item(found)
-	var effect: Dictionary = charm.get("effect", {})
 	ItemSystem.remove_from_inventory(found, 1)
-	user.charm_buff = {
-		"school": str(effect.get("school", "")),
-		"mana_reduction": float(effect.get("mana_reduction", 0.0)),
-		"spellpower_bonus": float(effect.get("spellpower_bonus", 0.0))
-			+ float(combat_data.get("spellpower_bonus", 0.0)),
-		"duration_bonus": int(combat_data.get("duration_bonus", 0)),
-		"accuracy_bonus": float(combat_data.get("accuracy_bonus", 0.0)),
-	}
+	# The charm's own status, and what the ritual adds on top: a spellpower %
+	# for the same school, on an attuned copy of the charm's status.
+	var def: Dictionary = (charm.get("status", {}) as Dictionary).duplicate(true)
+	var extra_pct: float = float(combat_data.get("spellpower_bonus", 0.0)) * 100.0
+	if extra_pct > 0.0:
+		var held: Array = def.get("while_active", [])
+		held.append({"op": "modify", "value": "stat.spellpower_pct", "mode": "fortify",
+			"amount": extra_pct, "applies_to": {"school": ItemInfo.charm_school(charm)}})
+		def["while_active"] = held
+	var attuned: String = "item:%s_attuned" % found
+	register_anonymous_status(attuned, def)
+	_end_statuses_of_category(user, "charm")
+	_apply_status_effect(user, attuned, 999, 0, user)
 	combat_log.emit("%s attunes %s." % [user.unit_name, charm.get("name", found)])
 	return {"success": true, "effects": [{"type": "charm",
-		"school": user.charm_buff.school, "item": found}]}
+		"school": ItemInfo.charm_school(charm), "item": found}]}
 
 
 ## False images that draw attention and cannot act.
@@ -8338,29 +8324,35 @@ func _get_alchemy_bonus(user: Node) -> float:
 	return float(user.character_data.get("derived", {}).get("consumable_power_pct", 0.0))
 
 
-## Apply a charm: stores a buff on the unit that reduces mana cost of the next matching spell
+## Apply a charm: its status (item:<id>) holds a discount on its school's
+## spells (stat.mana_cost_pct) and maybe a spellpower % (stat.spellpower_pct),
+## until a spell of that school is cast (a `casts` trigger with `consume`).
+## One charm at a time: a new one replaces the old.
 func _apply_charm(user: Node, item: Dictionary) -> Dictionary:
-	var effect = item.get("effect", {})
-	var school = effect.get("school", "")
-	var mana_reduction = effect.get("mana_reduction", 0.0)
-	var spellpower_bonus = effect.get("spellpower_bonus", 0.0)
+	var item_id: String = str(item.get("id", ""))
+	_end_statuses_of_category(user, "charm")
+	ItemInfo.ensure_status(item_id, item)
+	_apply_status_effect(user, "item:" + item_id, 999, 0, user)
+	return {"success": true, "effects_applied": [{"type": "charm",
+		"school": ItemInfo.charm_school(item)}]}
 
-	# Overwrite any existing charm (only one active at a time)
-	user.charm_buff = {
-		"school": school,
-		"mana_reduction": mana_reduction,
-		"spellpower_bonus": spellpower_bonus
-	}
 
-	return {
-		"success": true,
-		"effects_applied": [{
-			"type": "charm",
-			"school": school,
-			"mana_reduction": mana_reduction,
-			"spellpower_bonus": spellpower_bonus
-		}]
-	}
+## True while `unit` carries a charm (a status of category `charm`).
+func has_charm(unit: Node) -> bool:
+	if unit == null or not "status_effects" in unit:
+		return false
+	for entry in unit.status_effects:
+		if "charm" in _status_effects.get(str(entry.get("status", "")), {}).get("categories", []):
+			return true
+	return false
+
+
+## End every status of `category` on `unit` (a new oil or charm replaces the old).
+func _end_statuses_of_category(unit: Node, category: String) -> void:
+	for entry in unit.status_effects.duplicate():
+		var def: Dictionary = _status_effects.get(str(entry.get("status", "")), {})
+		if category in def.get("categories", []):
+			_end_status(unit, entry, "removed")
 
 
 ## Use a bomb: deal AoE damage at target position, optionally apply status effects
@@ -8447,10 +8439,7 @@ func _apply_oil(user: Node, item: Dictionary) -> Dictionary:
 		attacks *= 2
 
 	# One oil at a time: a new coat replaces the old.
-	for entry in user.status_effects.duplicate():
-		var def: Dictionary = _status_effects.get(str(entry.get("status", "")), {})
-		if "oil" in def.get("categories", []):
-			_end_status(user, entry, "removed")
+	_end_statuses_of_category(user, "oil")
 	ItemInfo.ensure_status(item_id, item)
 	_apply_status_effect(user, "item:" + item_id, attacks, 0, user)
 
@@ -10845,8 +10834,10 @@ func _unit_is_unarmored(unit: Node, allow_light: bool = false) -> bool:
 ## this unit get right now, from everything around it".
 ## The percentage change to `unit`'s spell costs from stat.mana_cost_pct: an
 ## Inscribed Circle under it, or anything else holding that value.
-func mana_cost_pct_of(unit: Node) -> int:
-	return int(round(ValuePaths.apply_to(unit, "stat.mana_cost_pct", 0.0)))
+## `spell`: the spell being paid for, so a hold narrowed to its school (a
+## charm's) counts.
+func mana_cost_pct_of(unit: Node, spell: Dictionary = {}) -> int:
+	return int(round(ValuePaths.apply_to(unit, "stat.mana_cost_pct", 0.0, spell)))
 
 
 func get_continuous_stat_bonus(unit: Node, stat: String) -> int:

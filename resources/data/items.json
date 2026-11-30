@@ -2127,15 +2127,52 @@
       "weight": 0,
       "value": 30,
       "description": "A blessed prayer bead. Reduces the mana cost of your next White magic spell.",
-      "effect": {
-        "school": "white",
-        "mana_reduction": 0.15,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 15,
+            "applies_to": {
+              "school": "white"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "white"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:white_charm_common"
+        }
+      ]
     },
     "white_charm_middling": {
       "name": "Middling White Charm",
@@ -2144,15 +2181,52 @@
       "weight": 0,
       "value": 60,
       "description": "A consecrated prayer bead fashioned from a sacred tree.",
-      "effect": {
-        "school": "white",
-        "mana_reduction": 0.3,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 30,
+            "applies_to": {
+              "school": "white"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "white"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:white_charm_middling"
+        }
+      ]
     },
     "white_charm_rare": {
       "name": "Rare White Charm",
@@ -2161,15 +2235,61 @@
       "weight": 0,
       "value": 100,
       "description": "A pill of herbs, incense ashes and rare charms, empowered in a long ceremony.",
-      "effect": {
-        "school": "white",
-        "mana_reduction": 0.45,
-        "spellpower_bonus": 0.1
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "fine",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 45,
+            "applies_to": {
+              "school": "white"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 10,
+            "applies_to": {
+              "school": "white"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "white"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:white_charm_rare"
+        }
+      ]
     },
     "white_charm_unique": {
       "name": "Unique White Charm",
@@ -2178,15 +2298,61 @@
       "weight": 0,
       "value": 160,
       "description": "A pearl found among the cremation ashes of a liberated practitioner.",
-      "effect": {
-        "school": "white",
-        "mana_reduction": 0.6,
-        "spellpower_bonus": 0.2
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "masterwork",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 60,
+            "applies_to": {
+              "school": "white"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 20,
+            "applies_to": {
+              "school": "white"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "white"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:white_charm_unique"
+        }
+      ]
     },
     "fire_charm_common": {
       "name": "Common Fire Charm",
@@ -2195,15 +2361,52 @@
       "weight": 0,
       "value": 30,
       "description": "A smoldering ember charm. Reduces the mana cost of your next Fire spell.",
-      "effect": {
-        "school": "fire",
-        "mana_reduction": 0.15,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 15,
+            "applies_to": {
+              "school": "fire"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "fire"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:fire_charm_common"
+        }
+      ]
     },
     "fire_charm_middling": {
       "name": "Middling Fire Charm",
@@ -2212,15 +2415,52 @@
       "weight": 0,
       "value": 60,
       "description": "A small red crystal, glowing softly and warm to the touch.",
-      "effect": {
-        "school": "fire",
-        "mana_reduction": 0.3,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "crystal",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 30,
+            "applies_to": {
+              "school": "fire"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "fire"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:fire_charm_middling"
+        }
+      ]
     },
     "fire_charm_rare": {
       "name": "Rare Fire Charm",
@@ -2229,15 +2469,61 @@
       "weight": 0,
       "value": 100,
       "description": "A supernaturally crimson scale off the tail of a lizard yogini from the Sun.",
-      "effect": {
-        "school": "fire",
-        "mana_reduction": 0.45,
-        "spellpower_bonus": 0.1
-      },
       "slot": "talisman",
       "material": "scale",
       "quality": "fine",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 45,
+            "applies_to": {
+              "school": "fire"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 10,
+            "applies_to": {
+              "school": "fire"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "fire"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:fire_charm_rare"
+        }
+      ]
     },
     "fire_charm_unique": {
       "name": "Unique Fire Charm",
@@ -2246,15 +2532,61 @@
       "weight": 0,
       "value": 160,
       "description": "A phial with a flicker of elemental flame that never goes out.",
-      "effect": {
-        "school": "fire",
-        "mana_reduction": 0.6,
-        "spellpower_bonus": 0.2
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "masterwork",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 60,
+            "applies_to": {
+              "school": "fire"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 20,
+            "applies_to": {
+              "school": "fire"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "fire"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:fire_charm_unique"
+        }
+      ]
     },
     "earth_charm_common": {
       "name": "Common Earth Charm",
@@ -2263,15 +2595,52 @@
       "weight": 0,
       "value": 30,
       "description": "A piece of fossilized wood inscribed with a mantra of Prithivi. Reduces the mana cost of your next Earth spell.",
-      "effect": {
-        "school": "earth",
-        "mana_reduction": 0.15,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "wood",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 15,
+            "applies_to": {
+              "school": "earth"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "earth"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:earth_charm_common"
+        }
+      ]
     },
     "earth_charm_middling": {
       "name": "Middling Earth Charm",
@@ -2280,15 +2649,52 @@
       "weight": 0,
       "value": 60,
       "description": "A dense geode fragment pulsing with earthen power.",
-      "effect": {
-        "school": "earth",
-        "mana_reduction": 0.3,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 30,
+            "applies_to": {
+              "school": "earth"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "earth"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:earth_charm_middling"
+        }
+      ]
     },
     "earth_charm_rare": {
       "name": "Rare Earth Charm",
@@ -2297,15 +2703,61 @@
       "weight": 0,
       "value": 100,
       "description": "A crystal of living stone that amplifies earth magic.",
-      "effect": {
-        "school": "earth",
-        "mana_reduction": 0.45,
-        "spellpower_bonus": 0.1
-      },
       "slot": "talisman",
       "material": "crystal",
       "quality": "fine",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 45,
+            "applies_to": {
+              "school": "earth"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 10,
+            "applies_to": {
+              "school": "earth"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "earth"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:earth_charm_rare"
+        }
+      ]
     },
     "earth_charm_unique": {
       "name": "Unique Earth Charm",
@@ -2314,16 +2766,62 @@
       "weight": 0,
       "value": 160,
       "description": "A golden chip off Sumeru, the World Mountain. Vastly empowers Earth magic.",
-      "effect": {
-        "school": "earth",
-        "mana_reduction": 0.6,
-        "spellpower_bonus": 0.2
-      },
       "slot": "talisman",
       "material": "bone",
       "quality": "masterwork",
       "gilding": "gold",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 60,
+            "applies_to": {
+              "school": "earth"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 20,
+            "applies_to": {
+              "school": "earth"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "earth"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:earth_charm_unique"
+        }
+      ]
     },
     "water_charm_common": {
       "name": "Common Water Charm",
@@ -2332,15 +2830,52 @@
       "weight": 0,
       "value": 30,
       "description": "A phial of dew gathered on the first morning of the year. Reduces the mana cost of your next Water spell.",
-      "effect": {
-        "school": "water",
-        "mana_reduction": 0.15,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 15,
+            "applies_to": {
+              "school": "water"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "water"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:water_charm_common"
+        }
+      ]
     },
     "air_charm_common": {
       "name": "Common Air Charm",
@@ -2349,15 +2884,52 @@
       "weight": 0,
       "value": 30,
       "description": "A feather caught in a perpetual breeze. Reduces the mana cost of your next Air spell.",
-      "effect": {
-        "school": "air",
-        "mana_reduction": 0.15,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 15,
+            "applies_to": {
+              "school": "air"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "air"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:air_charm_common"
+        }
+      ]
     },
     "space_charm_common": {
       "name": "Common Space Charm",
@@ -2366,15 +2938,52 @@
       "weight": 0,
       "value": 30,
       "description": "A small namkha woven of white and sky-blue thread. Reduces the mana cost of your next Space spell.",
-      "effect": {
-        "school": "space",
-        "mana_reduction": 0.15,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 15,
+            "applies_to": {
+              "school": "space"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "space"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:space_charm_common"
+        }
+      ]
     },
     "black_charm_common": {
       "name": "Common Black Charm",
@@ -2383,15 +2992,52 @@
       "weight": 0,
       "value": 30,
       "description": "A bone token etched with dark sigils. Reduces the mana cost of your next Black magic spell.",
-      "effect": {
-        "school": "black",
-        "mana_reduction": 0.15,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bone",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 15,
+            "applies_to": {
+              "school": "black"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "black"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:black_charm_common"
+        }
+      ]
     },
     "sorcery_charm_common": {
       "name": "Common Sorcery Charm",
@@ -2400,15 +3046,52 @@
       "weight": 0,
       "value": 30,
       "description": "A glass lens infused with raw magical force. Reduces the mana cost of your next Sorcery spell.",
-      "effect": {
-        "school": "sorcery",
-        "mana_reduction": 0.15,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 15,
+            "applies_to": {
+              "school": "sorcery"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "sorcery"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:sorcery_charm_common"
+        }
+      ]
     },
     "enchantment_charm_common": {
       "name": "Common Enchantment Charm",
@@ -2417,15 +3100,52 @@
       "weight": 0,
       "value": 30,
       "description": "A little jar of colorful powder. Reduces the mana cost of your next Enchantment spell.",
-      "effect": {
-        "school": "enchantment",
-        "mana_reduction": 0.15,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 15,
+            "applies_to": {
+              "school": "enchantment"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "enchantment"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:enchantment_charm_common"
+        }
+      ]
     },
     "summoning_charm_common": {
       "name": "Common Summoning Charm",
@@ -2434,15 +3154,52 @@
       "weight": 0,
       "value": 30,
       "description": "A clay figurine of a spirit deer. Reduces the mana cost of your next Summoning spell.",
-      "effect": {
-        "school": "summoning",
-        "mana_reduction": 0.15,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 15,
+            "applies_to": {
+              "school": "summoning"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "summoning"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:summoning_charm_common"
+        }
+      ]
     },
     "ice_shard": {
       "name": "Ice Shard",
@@ -13950,15 +14707,52 @@
       "weight": 0,
       "value": 60,
       "description": "A Garuda-feather charm tied with wind-knotted cord. The air around it never quite stills.",
-      "effect": {
-        "school": "air",
-        "mana_reduction": 0.3,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 30,
+            "applies_to": {
+              "school": "air"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "air"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:air_charm_middling"
+        }
+      ]
     },
     "air_charm_rare": {
       "name": "Rare Air Charm",
@@ -13967,15 +14761,61 @@
       "weight": 0,
       "value": 100,
       "description": "A thunderstone from the peak of a holy mountain, smelling faintly of ozone.",
-      "effect": {
-        "school": "air",
-        "mana_reduction": 0.45,
-        "spellpower_bonus": 0.1
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "fine",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 45,
+            "applies_to": {
+              "school": "air"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 10,
+            "applies_to": {
+              "school": "air"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "air"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:air_charm_rare"
+        }
+      ]
     },
     "air_charm_unique": {
       "name": "Unique Air Charm",
@@ -13984,16 +14824,62 @@
       "weight": 0,
       "value": 160,
       "description": "A lightning in a bottle, sealed safely with empowered silver wire.",
-      "effect": {
-        "school": "air",
-        "mana_reduction": 0.6,
-        "spellpower_bonus": 0.2
-      },
       "slot": "talisman",
       "material": "bone",
       "quality": "masterwork",
       "gilding": "silver",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 60,
+            "applies_to": {
+              "school": "air"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 20,
+            "applies_to": {
+              "school": "air"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "air"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:air_charm_unique"
+        }
+      ]
     },
     "black_charm_middling": {
       "name": "Middling Black Charm",
@@ -14002,15 +14888,52 @@
       "weight": 0,
       "value": 60,
       "description": "A tooth from a revenant, threaded on corpse-hair cord. It pulses faintly in dark places.",
-      "effect": {
-        "school": "black",
-        "mana_reduction": 0.3,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 30,
+            "applies_to": {
+              "school": "black"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "black"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:black_charm_middling"
+        }
+      ]
     },
     "black_charm_rare": {
       "name": "Rare Black Charm",
@@ -14019,15 +14942,61 @@
       "weight": 0,
       "value": 100,
       "description": "A shard of a gyalpo sorcerer's magic mirror. Leaches light from nearby flames.",
-      "effect": {
-        "school": "black",
-        "mana_reduction": 0.45,
-        "spellpower_bonus": 0.1
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "fine",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 45,
+            "applies_to": {
+              "school": "black"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 10,
+            "applies_to": {
+              "school": "black"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "black"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:black_charm_rare"
+        }
+      ]
     },
     "black_charm_unique": {
       "name": "Unique Black Charm",
@@ -14036,15 +15005,61 @@
       "weight": 0,
       "value": 160,
       "description": "A talismanic seal stripped from a dead rakshasa warlord. Heavier than it looks.",
-      "effect": {
-        "school": "black",
-        "mana_reduction": 0.6,
-        "spellpower_bonus": 0.2
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "masterwork",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 60,
+            "applies_to": {
+              "school": "black"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 20,
+            "applies_to": {
+              "school": "black"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "black"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:black_charm_unique"
+        }
+      ]
     },
     "water_charm_middling": {
       "name": "Middling Water Charm",
@@ -14053,15 +15068,52 @@
       "weight": 0,
       "value": 60,
       "description": "A chip of glacial ice that never melts.",
-      "effect": {
-        "school": "water",
-        "mana_reduction": 0.3,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 30,
+            "applies_to": {
+              "school": "water"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "water"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:water_charm_middling"
+        }
+      ]
     },
     "water_charm_rare": {
       "name": "Rare Water Charm",
@@ -14070,15 +15122,61 @@
       "weight": 0,
       "value": 100,
       "description": "A pearl formed in cold mountain springs, so clear it is almost translucent.",
-      "effect": {
-        "school": "water",
-        "mana_reduction": 0.45,
-        "spellpower_bonus": 0.1
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "fine",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 45,
+            "applies_to": {
+              "school": "water"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 10,
+            "applies_to": {
+              "school": "water"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "water"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:water_charm_rare"
+        }
+      ]
     },
     "water_charm_unique": {
       "name": "Unique Water Charm",
@@ -14087,15 +15185,61 @@
       "weight": 0,
       "value": 160,
       "description": "A drop of water from the primordial ocean sealed in amber.",
-      "effect": {
-        "school": "water",
-        "mana_reduction": 0.6,
-        "spellpower_bonus": 0.2
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "masterwork",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 60,
+            "applies_to": {
+              "school": "water"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 20,
+            "applies_to": {
+              "school": "water"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "water"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:water_charm_unique"
+        }
+      ]
     },
     "space_charm_middling": {
       "name": "Middling Space Charm",
@@ -14104,15 +15248,52 @@
       "weight": 0,
       "value": 60,
       "description": "A looking glass, through which distance seems slightly different each time one looks.",
-      "effect": {
-        "school": "space",
-        "mana_reduction": 0.3,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 30,
+            "applies_to": {
+              "school": "space"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "space"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:space_charm_middling"
+        }
+      ]
     },
     "space_charm_rare": {
       "name": "Rare Space Charm",
@@ -14121,15 +15302,61 @@
       "weight": 0,
       "value": 100,
       "description": "A piece of strangely light crystal, brought over from a dream. Through it, walls look thinner.",
-      "effect": {
-        "school": "space",
-        "mana_reduction": 0.45,
-        "spellpower_bonus": 0.1
-      },
       "slot": "talisman",
       "material": "crystal",
       "quality": "fine",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 45,
+            "applies_to": {
+              "school": "space"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 10,
+            "applies_to": {
+              "school": "space"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "space"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:space_charm_rare"
+        }
+      ]
     },
     "space_charm_unique": {
       "name": "Unique Space Charm",
@@ -14138,16 +15365,62 @@
       "weight": 0,
       "value": 160,
       "description": "A small bubble of perfect void, encased in a star sapphire.",
-      "effect": {
-        "school": "space",
-        "mana_reduction": 0.6,
-        "spellpower_bonus": 0.2
-      },
       "slot": "talisman",
       "material": "bone",
       "quality": "masterwork",
       "gilding": "star_sapphire",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 60,
+            "applies_to": {
+              "school": "space"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 20,
+            "applies_to": {
+              "school": "space"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "space"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:space_charm_unique"
+        }
+      ]
     },
     "sorcery_charm_middling": {
       "name": "Middling Sorcery Charm",
@@ -14156,15 +15429,52 @@
       "weight": 0,
       "value": 60,
       "description": "A planetary sigil sealed in copper. When you put your ear to it, you can hear the seed syllable in its hum.",
-      "effect": {
-        "school": "sorcery",
-        "mana_reduction": 0.3,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "copper",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 30,
+            "applies_to": {
+              "school": "sorcery"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "sorcery"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:sorcery_charm_middling"
+        }
+      ]
     },
     "sorcery_charm_rare": {
       "name": "Rare Sorcery Charm",
@@ -14173,15 +15483,61 @@
       "weight": 0,
       "value": 100,
       "description": "A compressed spell-knot from a battle sorcerer's kit.",
-      "effect": {
-        "school": "sorcery",
-        "mana_reduction": 0.45,
-        "spellpower_bonus": 0.1
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "fine",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 45,
+            "applies_to": {
+              "school": "sorcery"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 10,
+            "applies_to": {
+              "school": "sorcery"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "sorcery"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:sorcery_charm_rare"
+        }
+      ]
     },
     "sorcery_charm_unique": {
       "name": "Unique Sorcery Charm",
@@ -14190,15 +15546,61 @@
       "weight": 0,
       "value": 160,
       "description": "A mahasiddha's last breath, sealed in lacquer.",
-      "effect": {
-        "school": "sorcery",
-        "mana_reduction": 0.6,
-        "spellpower_bonus": 0.2
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "masterwork",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 60,
+            "applies_to": {
+              "school": "sorcery"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 20,
+            "applies_to": {
+              "school": "sorcery"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "sorcery"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:sorcery_charm_unique"
+        }
+      ]
     },
     "enchantment_charm_middling": {
       "name": "Middling Enchantment Charm",
@@ -14207,16 +15609,53 @@
       "weight": 0,
       "value": 60,
       "description": "A braided talisman of consecrated silk.",
-      "effect": {
-        "school": "enchantment",
-        "mana_reduction": 0.3,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bone",
       "quality": "good",
       "gilding": "silk",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 30,
+            "applies_to": {
+              "school": "enchantment"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "enchantment"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:enchantment_charm_middling"
+        }
+      ]
     },
     "enchantment_charm_rare": {
       "name": "Rare Enchantment Charm",
@@ -14225,15 +15664,61 @@
       "weight": 0,
       "value": 100,
       "description": "A little hibiscus flower, forever fresh and fragrant.",
-      "effect": {
-        "school": "enchantment",
-        "mana_reduction": 0.45,
-        "spellpower_bonus": 0.1
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "fine",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 45,
+            "applies_to": {
+              "school": "enchantment"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 10,
+            "applies_to": {
+              "school": "enchantment"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "enchantment"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:enchantment_charm_rare"
+        }
+      ]
     },
     "enchantment_charm_unique": {
       "name": "Unique Enchantment Charm",
@@ -14242,15 +15727,61 @@
       "weight": 0,
       "value": 160,
       "description": "The string from a gandharva's sitar, woven into an ornamental loop.",
-      "effect": {
-        "school": "enchantment",
-        "mana_reduction": 0.6,
-        "spellpower_bonus": 0.2
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "masterwork",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 60,
+            "applies_to": {
+              "school": "enchantment"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 20,
+            "applies_to": {
+              "school": "enchantment"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "enchantment"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:enchantment_charm_unique"
+        }
+      ]
     },
     "summoning_charm_middling": {
       "name": "Middling Summoning Charm",
@@ -14259,15 +15790,52 @@
       "weight": 0,
       "value": 60,
       "description": "A doll depicting a guardian deity, filled with herbs and paper talismans.",
-      "effect": {
-        "school": "summoning",
-        "mana_reduction": 0.3,
-        "spellpower_bonus": 0
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 30,
+            "applies_to": {
+              "school": "summoning"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "summoning"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:summoning_charm_middling"
+        }
+      ]
     },
     "summoning_charm_rare": {
       "name": "Rare Summoning Charm",
@@ -14276,15 +15844,61 @@
       "weight": 0,
       "value": 100,
       "description": "A binding coin from a great chieftain's burial mound.",
-      "effect": {
-        "school": "summoning",
-        "mana_reduction": 0.45,
-        "spellpower_bonus": 0.1
-      },
       "slot": "talisman",
       "material": "bronze",
       "quality": "fine",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 45,
+            "applies_to": {
+              "school": "summoning"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 10,
+            "applies_to": {
+              "school": "summoning"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "summoning"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:summoning_charm_rare"
+        }
+      ]
     },
     "summoning_charm_unique": {
       "name": "Unique Summoning Charm",
@@ -14293,16 +15907,62 @@
       "weight": 0,
       "value": 160,
       "description": "A small scroll of otherworldly writing on sky-blue silk, bound in a dakini's hair.",
-      "effect": {
-        "school": "summoning",
-        "mana_reduction": 0.6,
-        "spellpower_bonus": 0.2
-      },
       "slot": "talisman",
       "material": "bone",
       "quality": "masterwork",
       "gilding": "silk",
-      "enchantment": "none"
+      "enchantment": "none",
+      "targeting": "self",
+      "status": {
+        "polarity": "positive",
+        "categories": [
+          "magical",
+          "charm"
+        ],
+        "scope": "combat",
+        "duration": {
+          "kind": "permanent"
+        },
+        "while_active": [
+          {
+            "op": "modify",
+            "value": "stat.mana_cost_pct",
+            "mode": "drain",
+            "amount": 60,
+            "applies_to": {
+              "school": "summoning"
+            }
+          },
+          {
+            "op": "modify",
+            "value": "stat.spellpower_pct",
+            "mode": "fortify",
+            "amount": 20,
+            "applies_to": {
+              "school": "summoning"
+            }
+          }
+        ],
+        "triggers": [
+          {
+            "on": "casts",
+            "if": [
+              {
+                "spell_school": "summoning"
+              }
+            ],
+            "consume": true,
+            "effects": []
+          }
+        ]
+      },
+      "effects": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "item:summoning_charm_unique"
+        }
+      ]
     },
     "travel_cape": {
       "name": "Travel Cape",

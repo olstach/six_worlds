@@ -153,7 +153,6 @@ var aura_max_hp: int = 0
 var lord_of_death_empowered: bool = false
 
 # Consumable buffs
-var charm_buff: Dictionary = {}  # {school, mana_reduction, spellpower_bonus} - consumed on next matching spell
 
 # Inventory for AI consumable use (Array of {item_id, quantity})
 var combat_inventory: Array = []
@@ -538,20 +537,6 @@ func get_weapon_damage_type() -> String:
 			return type_default
 
 	return "crushing"
-
-
-## Check if this unit has an active charm matching the given spell schools
-## Returns the buff data and clears it (one-shot). Schools should be lowercase.
-func consume_charm(spell_schools: Array) -> Dictionary:
-	if charm_buff.is_empty():
-		return {}
-	var buff_school = charm_buff.get("school", "")
-	for school in spell_schools:
-		if school.to_lower() == buff_school:
-			var result = charm_buff.duplicate()
-			charm_buff = {}
-			return result
-	return {}
 
 
 func get_movement_mode() -> int:

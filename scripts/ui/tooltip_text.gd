@@ -656,7 +656,20 @@ const STAT_WORDS: Dictionary = {
 	"dodge": "dodge", "damage": "damage", "armor": "armor",
 	"crit_chance": "crit chance", "spellpower": "spellpower",
 	"max_hp": "max HP", "range": "ranged weapon range",
+	"mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower",
 }
+
+
+## " (for White spells)", " (for bolts)": who a modify's `applies_to` narrows it to.
+static func _applies_words(effect: Dictionary) -> String:
+	var at: Dictionary = effect.get("applies_to", {})
+	if at.has("school"):
+		return " (for %s spells)" % str(at["school"]).capitalize()
+	if at.has("tag"):
+		return " (for %s spells)" % str(at["tag"]).replace("_", " ")
+	if at.has("delivery"):
+		return " (for %s spells)" % str(at["delivery"])
+	return ""
 
 
 ## A `modify` as a sentence. A lasting one reads as what it holds ("+10
@@ -709,11 +722,16 @@ static func _modify_sentence(effect: Dictionary, entry: Dictionary, note: String
 			if is_number and mode == "fortify" and amount >= Resistance.DECLARED_IMMUNITY:
 				return "Immune to %s" % what
 			return "%s resistance %s%%%s" % [what.substr(0, 1).to_upper() + what.substr(1), signed_text, note]
+		"propagation":
+			# propagation.chain.count: "+1 chain count (for lightning spells)".
+			return "%s %s %s%s" % [signed_text, name, value.get_slice(".", 2), _applies_words(effect)]
 		"stat":
 			var word: String = str(STAT_WORDS.get(name, name.replace("_", " ")))
 			match mode:
 				"fortify", "drain":
-					return "%s %s%s" % [signed_text, word, note]
+					if word.begins_with("%"):
+						return "%s%s%s%s" % [signed_text, word, note, _applies_words(effect)]
+					return "%s %s%s%s" % [signed_text, word, note, _applies_words(effect)]
 				"multiply":
 					# physical_damage_taken x1.25: "Takes 25% more physical damage".
 					if is_number and name.ends_with("_damage_taken"):

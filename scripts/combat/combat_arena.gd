@@ -1190,14 +1190,10 @@ func _build_item_tooltip(item: Dictionary) -> String:
 				lines.append("Target: Self")
 
 	elif item_type == "charm":
-		var effect = item.get("effect", {})
-		var school = effect.get("school", "").capitalize()
-		var reduction = int(effect.get("mana_reduction", 0) * 100)
-		lines.append("School: %s" % school)
-		lines.append("-%d%% mana cost on next %s spell" % [reduction, school])
-		var sp_bonus = effect.get("spellpower_bonus", 0.0)
-		if sp_bonus > 0:
-			lines.append("+%d%% spellpower" % int(sp_bonus * 100))
+		var charm_status: Dictionary = item.get("status", {})
+		lines.append("School: %s" % ItemInfo.charm_school(item).capitalize())
+		for line in TooltipText.describe_effects(charm_status.get("while_active", [])):
+			lines.append(line)
 		lines.append("")
 		lines.append("Target: Self (lasts until next matching spell)")
 

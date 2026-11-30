@@ -165,10 +165,21 @@ static func release_all_combat(unit: Node) -> void:
 ## apply_scaling() add what AuraSystem.contributions() finds reaching the unit
 ## right now (their read-time modifies), so a unit that walks out of an aura
 ## simply stops finding it.
-static func apply_to(unit: Node, value: String, base: float) -> float:
+## `spell`: the spell being cast, when there is one. A hold narrowed by
+## `applies_to` (a charm's discount on White spells) counts only when it fits
+## that spell; with no spell it does not count at all.
+static func apply_to(unit: Node, value: String, base: float, spell: Dictionary = {}) -> float:
 	if unit == null:
 		return base
-	return apply_scaling(unit, value, base + flat_sum(unit, value))
+	return apply_scaling(unit, value, base + flat_sum(unit, value, spell), spell)
+
+
+## Does a hold count here? Only an `applies_to` hold can fail to: it needs a
+## spell it fits (CombatManager._applies_to_spell).
+static func _hold_counts(hold: Dictionary, spell: Dictionary) -> bool:
+	if not hold.has("applies_to"):
+		return true
+	return not spell.is_empty() and CombatManager._applies_to_spell(hold.applies_to, spell)
 
 
 ## Step 1 alone: the sum of the fortify holds on `value` minus the drains.
@@ -176,14 +187,14 @@ static func apply_to(unit: Node, value: String, base: float) -> float:
 ## get_attack_damage() adds it before the fire-affinity damage_pct, as the
 ## status damage bonuses always were — and then calls apply_scaling().
 ## Includes the auras' and zones' fortify / drain on `value` (AuraSystem.flat_total).
-static func flat_sum(unit: Node, value: String) -> float:
+static func flat_sum(unit: Node, value: String, spell: Dictionary = {}) -> float:
 	if unit == null:
 		return 0.0
 	var sum: float = AuraSystem.flat_total(unit, value)
 	if not "effect_holds" in unit:
 		return sum
 	for hold in unit.effect_holds:
-		if hold.value != value:
+		if hold.value != value or not _hold_counts(hold, spell):
 			continue
 		match str(hold.mode):
 			"fortify": sum += float(hold.amount)
@@ -195,7 +206,7 @@ static func flat_sum(unit: Node, value: String) -> float:
 ## last-added `set` if there is one. Fortify and drain are NOT applied here.
 ## The auras' and zones' multiplies count with the holds' (AuraSystem.factor);
 ## a `set` hold still replaces everything.
-static func apply_scaling(unit: Node, value: String, base: float) -> float:
+static func apply_scaling(unit: Node, value: String, base: float, spell: Dictionary = {}) -> float:
 	if unit == null:
 		return base
 	var factor: float = AuraSystem.factor(unit, value)
@@ -204,7 +215,7 @@ static func apply_scaling(unit: Node, value: String, base: float) -> float:
 	var has_set: bool = false
 	var set_to: float = 0.0
 	for hold in unit.effect_holds:
-		if hold.value != value:
+		if hold.value != value or not _hold_counts(hold, spell):
 			continue
 		match str(hold.mode):
 			"multiply": factor *= float(hold.amount)

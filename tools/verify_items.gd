@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 4
+const EXPECTED_CHECKS: int = 5
 
 var failures: int = 0
 var checks_run: int = 0
@@ -38,6 +38,7 @@ func _ready() -> void:
 	_check_an_anonymous_status_counts_attacks()
 	_check_consumables_are_effects()
 	_check_oils_are_statuses()
+	_check_charms_are_statuses()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -174,6 +175,53 @@ func _check_oils_are_statuses() -> void:
 	if foe.current_hp >= hp:
 		_fail("Sovereign Oil did not let fire through 100% fire resistance")
 	foe.resistances.erase("fire")
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(saved)
+	_done()
+
+
+## Task 5: a charm is a status: a White charm makes a White spell cheaper and
+## leaves a Fire spell's cost alone; the White cast spends it, the Fire one
+## does not.
+func _check_charms_are_statuses() -> void:
+	var saved: Dictionary = SpellMeasure._hold_still(0)
+	# The 60% charm: a 15% one rounds away on a strong caster's 2-mana spell.
+	var charm: Dictionary = ItemSystem.get_item("white_charm_unique")
+	var white: String = ItemMeasure._charm_spell(charm)
+	var fire: String = ItemMeasure._charm_spell(ItemSystem.get_item("fire_charm_common"))
+	var roles: Dictionary = SpellMeasure._build_field(self, grid,
+		{"caster": "strong", "skill": "", "level": 1, "aim": "enemy", "layout": "standard"},
+		SpellMeasure.STANDARD_LAYOUT)
+	var u: CombatUnit = roles["caster"]
+	var foe: CombatUnit = roles["enemy"]
+	var turn := func() -> void:
+		u.actions_remaining = 2
+		CombatManager.turn_order = [u]
+		CombatManager.current_unit_index = 0
+	var cost := func(spell_id: String) -> int:
+		turn.call()
+		var before: int = u.current_mana
+		CombatManager.cast_spell(u, spell_id, foe.grid_position)
+		return before - u.current_mana
+	var plain_white: int = cost.call(white)
+	var plain_fire: int = cost.call(fire)
+	turn.call()
+	ItemSystem.add_to_inventory("white_charm_unique", 1, true)
+	CombatManager.use_combat_item(u, "white_charm_unique", u.grid_position)
+	var charmed_fire: int = cost.call(fire)
+	if charmed_fire != plain_fire:
+		_fail("a White charm changed a Fire spell's cost (%d, was %d)" % [charmed_fire, plain_fire])
+	if not u.has_status("item:white_charm_unique"):
+		_fail("a Fire cast spent the White charm (or the charm left no status)")
+	# The discount itself: a strong caster's skill discount floors both casts
+	# at the same mana, so the cost percentage is read directly.
+	var white_pct: int = CombatManager.mana_cost_pct_of(u, CombatManager.get_spell(white))
+	var fire_pct: int = CombatManager.mana_cost_pct_of(u, CombatManager.get_spell(fire))
+	if white_pct != -60 or fire_pct != 0:
+		_fail("a 60%% White charm gave White %d%% and Fire %d%%, wanted -60 and 0" % [white_pct, fire_pct])
+	cost.call(white)
+	if u.has_status("item:white_charm_unique"):
+		_fail("the White cast did not spend the White charm")
 	SpellMeasure._clear_field(grid)
 	SpellMeasure._let_go(saved)
 	_done()

@@ -79,6 +79,16 @@ static func scaled(effects: Array, mult: float) -> Array:
 	return out
 
 
+## The school a charm serves: the `applies_to` school of its status's holds
+## (lower case), or "" if it narrows to none.
+static func charm_school(item: Dictionary) -> String:
+	for e in item.get("status", {}).get("while_active", []):
+		var school: String = str(e.get("applies_to", {}).get("school", ""))
+		if school != "":
+			return school
+	return ""
+
+
 ## Register the item's inline `status` as "item:<id>" (once is enough; again
 ## replaces it with the same definition). Called before its effects resolve.
 static func ensure_status(item_id: String, item: Dictionary) -> void:

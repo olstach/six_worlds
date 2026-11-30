@@ -152,21 +152,14 @@ func show_item(item: Dictionary, global_pos: Vector2) -> void:
 		stats_container.add_child(ritual_label)
 
 	# Charm / consumable effects
-	var effect = item.get("effect", {})
-	if not effect.is_empty() and item.get("type", "") == "charm":
+	if item.get("type", "") == "charm" and item.has("status"):
 		var eff_row = HBoxContainer.new()
 		stats_container.add_child(eff_row)
 
-		var school_str = effect.get("school", "").capitalize()
-		var mana_red = effect.get("mana_reduction", 0.0)
-		var sp_bonus = effect.get("spellpower_bonus", 0.0)
-
 		var eff_label = Label.new()
 		var parts: Array[String] = []
-		if mana_red > 0:
-			parts.append("-%d%% %s mana cost" % [int(mana_red * 100), school_str])
-		if sp_bonus > 0:
-			parts.append("+%d%% spellpower" % int(sp_bonus * 100))
+		for line in TooltipText.describe_effects(item["status"].get("while_active", [])):
+			parts.append(line)
 		eff_label.text = ", ".join(parts)
 		eff_label.add_theme_font_size_override("font_size", 12)
 		eff_label.add_theme_color_override("font_color", Color(0.4, 0.8, 1.0))

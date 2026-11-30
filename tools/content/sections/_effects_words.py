@@ -93,7 +93,20 @@ TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of it
                  "ally_threatened": "when an ally is threatened", "damaged": "when it takes damage"}
 PERIODIC_WORDS = {"turn_start": "at the start of each turn",
                   "turn_end": "at the end of each turn"}
-STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged weapon range"}
+STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged weapon range",
+              "mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower"}
+
+
+def _applies_words(e: dict) -> str:
+    """' (for White spells)': who a modify's `applies_to` narrows it to."""
+    at = e.get("applies_to") or {}
+    if "school" in at:
+        return f" (for {str(at['school']).capitalize()} spells)"
+    if "tag" in at:
+        return f" (for {str(at['tag']).replace('_', ' ')} spells)"
+    if "delivery" in at:
+        return f" (for {at['delivery']} spells)"
+    return ""
 IMMUNITY = 100       # Resistance.DECLARED_IMMUNITY
 
 
@@ -226,10 +239,15 @@ def _modify(e: dict) -> str:
         if num and mode == "fortify" and amt >= IMMUNITY:
             return f"immune to {what}"
         return f"{what} resistance {signed}%{note}"
+    if ns == "propagation":
+        kind, _, field = name.partition(".")
+        return f"{signed} {kind} {field}{_applies_words(e)}"
     if ns == "stat":
         word = STAT_WORDS.get(name, name.replace("_", " "))
         if mode in ("fortify", "drain"):
-            return f"{signed} {word}{note}"
+            if word.startswith("%"):
+                return f"{signed}{word}{note}{_applies_words(e)}"
+            return f"{signed} {word}{note}{_applies_words(e)}"
         if mode == "multiply":
             # physical_damage_taken x1.25: "takes 25% more physical damage".
             if num and name.endswith("_damage_taken"):

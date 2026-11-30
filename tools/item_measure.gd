@@ -160,8 +160,8 @@ static func measure(host: Node, grid: CombatGrid, key: String, caster_kind: Stri
 
 ## The cheapest single-target enemy spell of a charm's school, by level then id.
 static func _charm_spell(item: Dictionary) -> String:
-	var school: String = str(item.get("effect", {}).get("school",
-		item.get("charm_school", ""))).to_lower()
+	var school: String = ItemInfo.charm_school(item) if item.has("status") \
+		else str(item.get("effect", {}).get("school", "")).to_lower()
 	var best: String = ""
 	var best_level: int = 99
 	var ids: Array = CombatManager.get_all_spell_ids()

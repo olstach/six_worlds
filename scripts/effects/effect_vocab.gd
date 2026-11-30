@@ -126,16 +126,19 @@ const RESOURCES: Array[String] = ["hp", "mana", "stamina", "temp_hp"]
 ##   mana_cost_pct          CombatManager.mana_cost_pct_of: % change to a spell's cost
 ## Stage 3b added:
 ##   range                  CombatUnit.get_attack_range: a ranged weapon's reach
+## Stage 4 added:
+##   spellpower_pct         CombatManager._calculate_spell_bonus: a % on a cast's
+##                          spellpower bonus (a charm's; any status's)
 const STATS: Array[String] = [
 	"initiative", "movement", "accuracy", "dodge",
 	"damage", "armor", "crit_chance", "spellpower",
 	"max_hp", "magic_damage_taken", "physical_damage_taken", "mana_cost_pct",
-	"range",
+	"range", "spellpower_pct",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
 ## total a getter can scale: only fortify and drain mean anything on them.
-const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct"]
+const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
 ## taken by them. Only `multiply` means anything here; a fortify of 0.2 would
@@ -353,8 +356,9 @@ const POLARITIES: Array[String] = ["positive", "negative", "neutral"]
 const STATUS_CATEGORIES: Array[String] = [
 	"magical", "physical", "mental", "disease", "poison", "curse", "blessing",
 	"control", "stance", "transformation", "stealth", "shield", "aura", "wound", "quest",
-	# A weapon coating (stage 4): one at a time, a new one replaces the old.
-	"oil",
+	# A weapon coating and a charm (stage 4): one of each at a time, a new
+	# one replaces the old.
+	"oil", "charm",
 	# How a status leaves. `cleansable` is INFORMATION ONLY: the old design word
 	# for "a cleanse lifts it", kept for stage 3b and read by nothing. What a
 	# cleanse really takes is every negative `magical` status (StatusOps
@@ -1184,8 +1188,10 @@ const PROPAGATION_DEFAULTS: Dictionary = {
 }
 const CASCADE_ON: Array[String] = ["kill"]
 ## What a modify's `applies_to` may filter on: a spell school, a spell tag,
-## or its delivery kind. Only `propagation.` holds read it so far.
+## or its delivery kind. It is read where a spell is in play, so it may narrow
+## only a value read there: a propagation number, or one of APPLIES_TO_STATS.
 const APPLIES_TO_KEYS: Array[String] = ["school", "tag", "delivery"]
+const APPLIES_TO_STATS: Array[String] = ["stat.mana_cost_pct", "stat.spellpower_pct"]
 
 
 static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
@@ -1268,11 +1274,11 @@ const ITEM_FIELDS: Array[String] = [
 ]
 ## The old fields each stage 4 task retires, still read until it does.
 const ITEM_PENDING_FIELDS: Array[String] = [
-	"effect", "passive", "resistances", "grants_status", "on_crit_status",
+	"passive", "resistances", "grants_status", "on_crit_status",
 	"on_crit_duration", "passive_aura", "aura_value",
 ]
 ## Retired: nothing reads them, so an item carrying one fails.
-const LEGACY_ITEM_FIELDS: Array[String] = []
+const LEGACY_ITEM_FIELDS: Array[String] = ["effect"]
 const ITEM_TARGETINGS: Array[String] = ["self", "ally", "enemy", "ground"]
 
 
@@ -1763,8 +1769,10 @@ static func _validate_modify(effect: Dictionary, where: String, errs: Array[Stri
 					% [where, effect["value"], effect["value"]])
 	if effect.has("applies_to"):
 		var at = effect["applies_to"]
-		if not String(effect.get("value", "")).begins_with("propagation."):
-			errs.append("%s: 'applies_to' is only read on a propagation. value so far" % where)
+		var narrowed: String = String(effect.get("value", ""))
+		if not (narrowed.begins_with("propagation.") or narrowed in APPLIES_TO_STATS):
+			errs.append("%s: 'applies_to' is read only on a propagation. value or %s"
+				% [where, ", ".join(APPLIES_TO_STATS)])
 		if typeof(at) != TYPE_DICTIONARY or at.is_empty():
 			errs.append("%s: 'applies_to' must be an object like {\"school\": \"air\"}" % where)
 		else:

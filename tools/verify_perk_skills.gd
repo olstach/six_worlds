@@ -194,16 +194,18 @@ func _check_attuning_spends_a_charm() -> void:
 		_fail("attune_charm failed: %s" % str(result.get("reason", "?")))
 	elif ItemSystem.get_inventory_count("fire_charm_common") >= before:
 		_fail("attuning did not spend the charm")
-	elif ritualist.charm_buff.is_empty():
-		_fail("attuning left no charm buff on the ritualist")
-	elif str(ritualist.charm_buff.get("school", "")) != "fire":
-		_fail("the buff is for '%s', not the charm's own school"
-			% str(ritualist.charm_buff.get("school", "")))
+	elif not ritualist.has_status("item:fire_charm_common_attuned"):
+		_fail("attuning left no attuned charm status on the ritualist")
 
-	# The Ritual reading adds what the perk names, on top of the charm's own
-	# mana discount.
-	if float(ritualist.charm_buff.get("spellpower_bonus", 0.0)) <= 0.0:
+	# A charm is a status (stage 4) whose holds are narrowed to its school:
+	# the discount and the Ritual's added spellpower count for a Fire spell.
+	var fire_spell: Dictionary = {"schools": ["Fire"]}
+	if CombatManager.mana_cost_pct_of(ritualist, fire_spell) >= 0:
+		_fail("the attuned charm gives a Fire spell no discount")
+	if ValuePaths.apply_to(ritualist, "stat.spellpower_pct", 0.0, fire_spell) <= 0.0:
 		_fail("the power option added no spellpower")
+	if CombatManager.mana_cost_pct_of(ritualist, {"schools": ["White"]}) != 0:
+		_fail("the attuned Fire charm discounts a White spell too")
 	_cleanup([ritualist])
 	_done()
 
@@ -225,8 +227,8 @@ func _check_attuning_without_a_charm_fails() -> void:
 	var result: Dictionary = _use(ritualist, "attune_charm", ritualist.grid_position, 0)
 	if bool(result.get("success", false)):
 		_fail("attuning succeeded with no charm in the bag")
-	if not ritualist.charm_buff.is_empty():
-		_fail("a failed attunement still left a buff")
+	if CombatManager.has_charm(ritualist):
+		_fail("a failed attunement still left a charm")
 	_cleanup([ritualist])
 	_done()
 

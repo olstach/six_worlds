@@ -424,7 +424,7 @@ func _check_spell_range_counts_like_the_engine() -> void:
 func _check_bomb_range_counts_like_the_engine() -> void:
 	var thrower := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY, "grenadier")
 	thrower.combat_inventory = [{"item_id": "fire_bomb", "quantity": 2}]
-	var reach: int = int(ItemSystem.get_item("fire_bomb").get("effect", {}).get("range", 4))
+	var reach: int = ItemInfo.range_of(ItemSystem.get_item("fire_bomb"))
 	var diag := _make_unit(Vector2i(5 + reach - 1, 5 + reach - 1), CombatManager.Team.PLAYER)
 	_give_turn(thrower)
 	var knobs: Dictionary = EnemySystem.get_ai(thrower.character_data).get("items", {})

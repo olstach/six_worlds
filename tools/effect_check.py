@@ -875,8 +875,10 @@ def _validate_modify(effect, where, errs):
                             f"from {effect['value']} itself")
     if "applies_to" in effect:
         at = effect["applies_to"]
-        if not str(effect.get("value", "")).startswith("propagation."):
-            errs.append(f"{where}: 'applies_to' is only read on a propagation. value so far")
+        narrowed = str(effect.get("value", ""))
+        if not (narrowed.startswith("propagation.") or narrowed in APPLIES_TO_STATS):
+            errs.append(f"{where}: 'applies_to' is read only on a propagation. value or "
+                        f"{_j(APPLIES_TO_STATS)}")
         if not isinstance(at, dict) or not at:
             errs.append(f"{where}: 'applies_to' must be an object like {{\"school\": \"air\"}}")
         else:
@@ -1211,6 +1213,7 @@ PROPAGATIONS = _gd_list(_vocab_src, "PROPAGATIONS")
 PROPAGATION_FIELDS = _gd_dict_of_lists(_vocab_src, "PROPAGATION_FIELDS")
 PROPAGATION_NUMBERS = _gd_dict_of_lists(_vocab_src, "PROPAGATION_NUMBERS")
 APPLIES_TO_KEYS = _gd_list(_vocab_src, "APPLIES_TO_KEYS")
+APPLIES_TO_STATS = _gd_list(_vocab_src, "APPLIES_TO_STATS")
 CASCADE_ON = _gd_list(_vocab_src, "CASCADE_ON")
 
 
