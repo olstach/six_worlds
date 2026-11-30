@@ -101,6 +101,7 @@
 	],
 	"Chaotic": [
 		"moves randomly",
+		"casts its spells at random",
 		"breaks concentration"
 	],
 	"Charmed": [
@@ -277,7 +278,9 @@
 		"+10 armor",
 		"physical resistance +25%"
 	],
-	"Friendly": [],
+	"Friendly": [
+		"the party warms to it after the fight"
+	],
 	"Frozen": [
 		"physical resistance −50%",
 		"skips next turn",
@@ -513,7 +516,9 @@
 		"−10 armor",
 		"loses 1 action"
 	],
-	"Pushed": [],
+	"Pushed": [
+		"knocked a tile back from whoever did it"
+	],
 	"Radiance": [],
 	"Radiant_Visage": [],
 	"Rage": [
@@ -697,7 +702,8 @@
 		"ice resistance −25%"
 	],
 	"Water_Walking": [
-		"immune to water terrain"
+		"immune to water terrain",
+		"walks on water as on dry ground"
 	],
 	"Weakened": [
 		"−10 accuracy",

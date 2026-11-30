@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 78
+const EXPECTED_CHECKS: int = 79
 
 
 func _ready() -> void:
@@ -116,6 +116,7 @@ func _ready() -> void:
 	_check_summons_that_act_built_in_3b()
 	_check_propagation_built_in_3b()
 	_check_cures_and_damaged_triggers_built_in_3b()
+	_check_status_words_built_in_3b()
 	_check_a_min_max_magnitude_is_measured()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
@@ -2379,6 +2380,32 @@ func _check_cures_and_damaged_triggers_built_in_3b() -> void:
 	if broke < 25 or broke > 75:
 		_fail("Crystal Diadem broke %d times in 100 hits, wanted about 50" % broke)
 	_cleanup([a, foe])
+	_done()
+
+
+## The last unbuilt status words (3b): Pushed knocks its carrier a tile back,
+## Chaotic turns are "chaotic", and Water Walking makes water cost 1.
+func _check_status_words_built_in_3b() -> void:
+	var pusher := _make_unit(Vector2i(3, 3), 0)
+	var pushed := _make_unit(Vector2i(4, 3), 1)
+	CombatManager._apply_status_effect(pushed, "Pushed", 1, 0, pusher)
+	if pushed.grid_position != Vector2i(5, 3):
+		_fail("Pushed left its carrier at %s, wanted (5, 3)" % [pushed.grid_position])
+	CombatManager._apply_status_effect(pushed, "Chaotic", 3, 0, pusher)
+	if CombatManager.get_cc_behavior(pushed) != "chaotic":
+		_fail("a Chaotic unit's turn is '%s', wanted 'chaotic'" % CombatManager.get_cc_behavior(pushed))
+	var grid: CombatGrid = CombatManager.combat_grid
+	var from := Vector2i(8, 8)
+	grid.add_water(from + Vector2i(1, 0))
+	grid.add_water(from + Vector2i(2, 0))
+	var dry: Array[Vector2i] = grid.get_reachable_tiles(from, 2)
+	var wet: Array[Vector2i] = grid.get_reachable_tiles(from, 2, CombatGrid.MovementMode.NORMAL, false, true)
+	if from + Vector2i(2, 0) in dry or not from + Vector2i(2, 0) in wet:
+		_fail("Water Walking: two water tiles reachable on 2 movement without it %s, with it %s (wanted no, yes)"
+			% [from + Vector2i(2, 0) in dry, from + Vector2i(2, 0) in wet])
+	for pos in [from + Vector2i(1, 0), from + Vector2i(2, 0)]:
+		grid.tiles[pos] = CombatGrid.GridTile.new(CombatGrid.TileType.FLOOR)
+	_cleanup([pusher, pushed])
 	_done()
 
 

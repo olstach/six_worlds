@@ -3167,6 +3167,8 @@ func _do_cc_turn(unit: CombatUnit, cc_behavior: String) -> void:
 			_do_feared_turn(unit)
 		"confused":
 			_do_confused_turn(unit)
+		"chaotic":
+			_do_chaotic_turn(unit)
 		"berserk":
 			_do_berserk_turn(unit)
 		"pacified":
@@ -3205,6 +3207,33 @@ func _do_feared_turn(unit: CombatUnit) -> void:
 			_log_message("%s cowers in fear!" % unit.unit_name)
 			break
 
+	if CombatManager.get_current_unit() == unit:
+		CombatManager.end_turn()
+
+
+## Chaotic: confused (it stumbles about and strikes whoever is near), and
+## half the time each action, instead of striking, it casts one of its spells
+## it can pay for at a random target the spell can reach, friend or foe.
+func _do_chaotic_turn(unit: CombatUnit) -> void:
+	var _safety: int = 0
+	while CombatManager.can_act(1) and CombatManager.get_current_unit() == unit:
+		_safety += 1
+		if _safety > 10:
+			break
+		var castable: Array[String] = []
+		for spell_id in unit.character_data.get("known_spells", []):
+			var spell: Dictionary = CombatManager.get_spell(str(spell_id))
+			if not spell.is_empty() and unit.current_mana >= SpellInfo.mana_cost(spell) \
+					and not CombatManager.get_spell_targets(unit, str(spell_id)).is_empty():
+				castable.append(str(spell_id))
+		if castable.is_empty() or randf() < 0.5:
+			_do_confused_turn(unit)
+			return
+		var chosen: String = castable[randi() % castable.size()]
+		var aims: Array[Vector2i] = CombatManager.get_spell_targets(unit, chosen)
+		var aim: Vector2i = aims[randi() % aims.size()]
+		_log_message("%s's spell goes off wild!" % unit.unit_name)
+		CombatManager.cast_spell(unit, chosen, aim)
 	if CombatManager.get_current_unit() == unit:
 		CombatManager.end_turn()
 

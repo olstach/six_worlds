@@ -485,7 +485,9 @@ func is_occupied(grid_pos: Vector2i) -> bool:
 
 ## Get all tiles reachable within movement range
 ## movement_mode: MovementMode enum - affects height traversal and cost
-func get_reachable_tiles(start: Vector2i, movement: int, movement_mode: int = MovementMode.NORMAL, pass_through_units: bool = false) -> Array[Vector2i]:
+## `water_walker`: water tiles cost 1, as dry ground does (Water Walking).
+func get_reachable_tiles(start: Vector2i, movement: int, movement_mode: int = MovementMode.NORMAL,
+		pass_through_units: bool = false, water_walker: bool = false) -> Array[Vector2i]:
 	var reachable: Array[Vector2i] = []
 	var visited: Dictionary = {}
 	var frontier: Array = [[start, 0]]  # [position, cost]
@@ -527,7 +529,10 @@ func get_reachable_tiles(start: Vector2i, movement: int, movement_mode: int = Mo
 					continue
 				# Levitate and flying can pass over obstacles
 
-			var new_cost = cost + tile_data.movement_cost
+			var step_cost: int = tile_data.movement_cost
+			if water_walker and tile_data.type == TileType.WATER:
+				step_cost = mini(step_cost, 1)
+			var new_cost = cost + step_cost
 
 			# Add climbing cost: going UP costs +1 per height level
 			# Going DOWN is free for normal and levitate; flying pays +1 for any height change

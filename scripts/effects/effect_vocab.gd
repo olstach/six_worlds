@@ -412,7 +412,7 @@ const FLAGS: Array[String] = [
 	"copies_absorb_attacks", "counts_as_demoralized", "crit_vulnerability",
 	"damage_on_move_attempt", "death_resistance",
 	"disengaged_from_combat", "enters_stealth", "flee_from_source",
-	"joins_caster_side", "joins_party_after_combat", "focus_save_on_damage",
+	"joins_caster_side", "joins_party_after_combat", "knocked_back", "focus_save_on_damage",
 	"forced_movement_toward_target", "grants_extra_action", "grants_flight",
 	"grants_stealth", "hp_cannot_drop_below_1", "hp_shield", "ignores_allegiance",
 	"immune_to_ground_effects", "immune_to_melee_unless_flyer", "immune_to_ranged",
@@ -420,12 +420,13 @@ const FLAGS: Array[String] = [
 	"increase_burning_damage_dealt", "lifesteals_on_hit", "loses_flight",
 	"must_attack_taunter", "next_attack_misses", "next_ranged_guaranteed_hit",
 	"prevents_teleportation", "prone_chance_on_movement", "random_movement",
-	"random_target", "ranged_damage_reduction", "remove_all_debuffs",
+	"random_spells", "random_target", "ranged_damage_reduction", "remove_all_debuffs",
 	"return_on_death_next_turn", "reveals", "riposte_next_sword_attack", "rooted",
 	"see_through_stealth", "share_healing_75_percent", "skip_next_action", "skip_turn",
 	"spell_damage_reduction",
 	"stealth_bonus", "stun_chance_on_hit",
-	"treats_caster_as_ally", "will_not_attack", "will_not_attack_caster",
+	"treats_caster_as_ally", "walks_on_water", "warms_relationships", "will_not_attack",
+	"will_not_attack_caster",
 ]
 const IMMUNE_FLAG_PREFIX: String = "immune:"
 

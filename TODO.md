@@ -2798,15 +2798,13 @@ Boiling_Blood (fire), Festering, Diseased (-2 Con, -2 Str), Wrathfully_Bound
 Precision and Range_Debuff (`stat.range`); and the saves of Held,
 Paralyzed and Suffocating, and Drowning's tick. What is left:*
 
-| Status | Unbuilt word | What it promised |
-|---|---|---|
-| Dominated | `joins_party_permanently` | the dominated creature stays after combat |
-| Mirror_Images | `illusory_copies` | the copies as units (only the absorb works) |
-| Chaotic | `random_attacks`, `random_spellcasting` | random attacks, random spells (random movement works) |
-| Friendly | `relationship_bonus` | better relations with NPCs |
-| Karmic_Bond | `linked_to_ally` | the link to a chosen ally (the 75% healing share works) |
-| Pushed | `knockback` | the push (the Repositioning ops do forced movement) |
-| Water_Walking | `can_walk_on_water` | walking on water (`immune_to_water_terrain` works) |
+*All built in 3b (2026-11-30): Dominated joins the party if it lives through
+a won fight (`joins_party_after_combat`); Mirror Image summons real copies;
+Chaotic casts at random (`random_spells`; its attacks were already random);
+Friendly warms the party's opinion of its carrier after the fight
+(`warms_relationships`); Karmic_Bond pairs by its source; Pushed knocks a tile
+back from whoever applied it (`knocked_back`); Water_Walking makes water cost
+1 in combat (`walks_on_water`). No status carries an "Unbuilt" note now.*
 
 **Spell keys never built** (found in the stage 3a spell migration,
 `docs/plans/SPELL_MIGRATION_2026-11.md`). Nothing read these, so they are
@@ -2816,8 +2814,8 @@ Build the mechanic in 3b, or cut the promise from the description.
 | Key | Spells | What it promised |
 |---|---|---|
 | ~~`damage_per_turn`~~ | *3b: all but two already ticked through their status; Hands of the Drowned now drowns on a failed save, and Scalding Fog leaves a zone that burns 5 more per turn inside (Scalded stacks)* | damage every turn |
-| `cost_modifier` | keen_edge (1.5), slashing_blade (1.5), blade_barrier (1.5), golden_blade (2.25), razor_storm (1.5), midas_touch (1.33) | a cost multiplier (the mana cost already includes it) |
-| `damage_modifier` | slashing_blade (1.5), blade_barrier (1.5), golden_blade (2.25), razor_storm (1.5) | a damage multiplier (the damage number already includes it) |
+| ~~`cost_modifier`~~ *(3b: stale, already in the numbers; the notes say so)* | keen_edge (1.5), slashing_blade (1.5), blade_barrier (1.5), golden_blade (2.25), razor_storm (1.5), midas_touch (1.33) | a cost multiplier (the mana cost already includes it) |
+| ~~`damage_modifier`~~ *(3b: stale, as above)* | slashing_blade (1.5), blade_barrier (1.5), golden_blade (2.25), razor_storm (1.5) | a damage multiplier (the damage number already includes it) |
 
 **Spell saves nothing reads** — *done in 3b; kept for the record.* (stage 3a: "save unbuilt → 3b"). These 23 spells
 carry a `save`, but no effect has an `on_save`, so their statuses always land:

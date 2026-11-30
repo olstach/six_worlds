@@ -7078,7 +7078,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Wrathfully_Bound** `Wrathfully_Bound` — negative · spellpower · 25 space damage (or the spell's value) at the start of each turn · cannot teleport · cannot flee the fight
   - desc: (empty)
-- **Chaotic** `Chaotic` — negative · spellpower · moves randomly · breaks concentration
+- **Chaotic** `Chaotic` — negative · spellpower · moves randomly · casts its spells at random · breaks concentration
   - desc: (empty)
 - **Paralyzed** `Paralyzed` — negative · spellpower · cannot move · cannot act · breaks concentration · save focus
   - desc: (empty)
@@ -7094,7 +7094,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Lured** `Lured` — negative · turns 2 · is drawn toward its target
   - desc: (empty)
-- **Pushed** `Pushed` — negative · instant
+- **Pushed** `Pushed` — negative · instant · knocked a tile back from whoever did it
   - desc: (empty)
 - **Slowed_After_Escape** `Slowed_After_Escape` — negative · turns 2 · movement halved
   - desc: (empty)
@@ -7263,8 +7263,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Encouraged** `Encouraged` — positive · spellpower · +5 initiative
   - desc: (empty)
-- **Friendly** `Friendly` — positive · spellpower
-  - desc: (empty)
+- **Friendly** `Friendly` — positive · spellpower · the party warms to it after the fight
+  - desc: Easy company: the party thinks better of whoever carries it through a fight.
 - **Mirthful** `Mirthful` — positive · spellpower · +5 initiative · +2 movement · +5 damage
   - desc: (empty)
 - **Praying** `Praying` — positive · spellpower · +10 armor · magic damage resistance +15%
@@ -7325,7 +7325,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Tongues_of_Fire** `Tongues_of_Fire` — positive · spellpower · when struck in melee: 5 fire damage to the attacker (plus the spell's value) · when it hits: 20% of the damage dealt as fire damage (at least 1) to the unit it hit
   - desc: (empty)
-- **Water_Walking** `Water_Walking` — positive · spellpower · immune to water terrain
+- **Water_Walking** `Water_Walking` — positive · spellpower · immune to water terrain · walks on water as on dry ground
   - desc: (empty)
 - **Yaksha_Strength** `Yaksha_Strength` — positive · spellpower · +13 damage
   - desc: (empty)

@@ -567,6 +567,17 @@ func end_combat(victory: bool) -> void:
 	for unit in recruits:
 		_recruit_dominated(unit)
 
+	# Friendly (`warms_relationships`): the party thinks better of whoever
+	# carried it through the fight.
+	if RelationshipSystem:
+		for unit in all_units:
+			if unit.team != Team.PLAYER or not "character_data" in unit \
+					or not StatusRules.has_flag(unit, "warms_relationships"):
+				continue
+			for other in CharacterSystem.get_party():
+				if other != unit.character_data:
+					RelationshipSystem.adjust_opinion(other, unit.character_data, 3.0, "Friendly")
+
 	# Apply post-combat emotional pressure to all player characters
 	_apply_post_combat_pressure(victory)
 
@@ -1754,7 +1765,9 @@ func get_movement_range(unit: Node) -> Array[Vector2i]:
 	var movement = unit.get_movement()
 	var movement_mode = unit.get_movement_mode() if unit.has_method("get_movement_mode") else CombatGrid.MovementMode.NORMAL
 	var pass_through = StatusRules.has_flag(unit, "can_move_through_enemies")
-	return combat_grid.get_reachable_tiles(unit.grid_position, movement, movement_mode, pass_through)
+	# Water Walking: water costs what dry ground does.
+	var on_water: bool = StatusRules.has_flag(unit, "walks_on_water")
+	return combat_grid.get_reachable_tiles(unit.grid_position, movement, movement_mode, pass_through, on_water)
 
 
 ## Move a unit to a target position
@@ -5654,6 +5667,14 @@ func _on_status_landed(unit: Node, def: Dictionary, status: String, fresh: bool)
 				unit.set_meta("original_team", unit.team)
 			unit.team = binder.team
 			combat_log.emit("%s now fights for %s's side." % [unit.unit_name, binder.unit_name])
+	# Pushed (`knocked_back`): a tile back from whoever did it.
+	if fresh and StatusRules.def_has_flag(def, "knocked_back"):
+		var pusher = null
+		for entry in unit.status_effects:
+			if str(entry.get("status", "")) == status:
+				pusher = entry.get("source", null)
+		if pusher is Node and is_instance_valid(pusher) and pusher != unit:
+			_apply_push(pusher, unit, {"mode": "push", "tiles": 1})
 	# A status this one cures (`cured_by: {status}`: Hasted ends Slowed).
 	if fresh:
 		_cure_statuses(unit, "status", status)
@@ -7887,6 +7908,10 @@ func get_cc_behavior(unit: Node) -> String:
 		# Feared — flee from source (highest priority after stun)
 		if StatusRules.def_has_flag(effect_def, "flee_from_source"):
 			return "feared"
+
+		# Chaotic — confused, and its spells go off at random
+		if StatusRules.def_has_flag(effect_def, "random_spells"):
+			return "chaotic"
 
 		# Confused — random movement and targeting
 		if StatusRules.def_has_any_flag(effect_def, ["random_movement", "random_target"]):

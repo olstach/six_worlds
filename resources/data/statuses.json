@@ -1672,9 +1672,9 @@
 			},
 			"flags": [
 				"random_movement",
+				"random_spells",
 				"breaks_concentration"
-			],
-			"notes": "Unbuilt: random_attacks, random_spellcasting"
+			]
 		},
 		{
 			"name": "Paralyzed",
@@ -1752,7 +1752,10 @@
 			"duration": {
 				"kind": "spellpower"
 			},
-			"notes": "Unbuilt: relationship_bonus"
+			"flags": [
+				"warms_relationships"
+			],
+			"description": "Easy company: the party thinks better of whoever carries it through a fight."
 		},
 		{
 			"name": "Soothing_Presence",
@@ -2946,7 +2949,9 @@
 			"duration": {
 				"kind": "instant"
 			},
-			"notes": "Unbuilt: knockback"
+			"flags": [
+				"knocked_back"
+			]
 		},
 		{
 			"name": "Range_Debuff",
@@ -3280,10 +3285,10 @@
 				"kind": "spellpower"
 			},
 			"flags": [
-				"immune_to_water_terrain"
+				"immune_to_water_terrain",
+				"walks_on_water"
 			],
-			"grants_movement_ability": "water_walking",
-			"notes": "Unbuilt: can_walk_on_water"
+			"grants_movement_ability": "water_walking"
 		},
 		{
 			"name": "Yaksha_Strength",

@@ -2688,6 +2688,11 @@ const BUILT_IN_3B: Dictionary = {
 	"controlled_by_caster": ["joins_caster_side"],       # Dominated fights for its binder
 	"joins_party_permanently": ["joins_party_after_combat"],  # ...and joins if it lives
 	"illusory_copies": [],                               # the Mirror Image spell summons real copies
+	"random_attacks": [],                                # Chaotic's confused turn already strikes at random
+	"random_spellcasting": ["random_spells"],            # ...and now casts at random
+	"knockback": ["knocked_back"],                       # Pushed
+	"relationship_bonus": ["warms_relationships"],       # Friendly
+	"can_walk_on_water": ["walks_on_water"],             # Water_Walking: water costs 1
 }
 
 
