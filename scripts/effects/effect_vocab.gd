@@ -32,7 +32,10 @@ extends RefCounted
 ## Stage 3b, from the spells' retired `special` keys:
 ##   terrain  changes the ground of the cast's area: `place` lays a terrain
 ##            effect (Smoke Cloud's smoke), `clear` lifts the named ones and
-##            `clouds: true` also disperses every zone marked `cloud` (Clear Air)
+##            `clouds: true` also disperses every zone marked `cloud` (Clear Air),
+##            `obstacle` leaves one on the aimed tile (Chasm's rift) and
+##            `break_obstacles: N` shatters N obstacles anywhere on the field
+##            (Mudra of Touching the Earth). One of the four per effect.
 ##   corpse   `action: destroy` leaves its recipient no body to raise
 ##            (Balefire, Funeral Pyre, Death Rites)
 const OPS: Array[String] = [
@@ -49,6 +52,9 @@ const TERRAIN_NAMES: Array[String] = [
 ## What a `corpse` op does to the body.
 const CORPSE_ACTIONS: Array[String] = ["destroy"]
 
+## The obstacles a `terrain` op may leave: CombatGrid.ObstacleType, lower case.
+const OBSTACLE_NAMES: Array[String] = ["tree", "rock", "pillar", "barricade", "fallen_tree"]
+
 ## Ops that only make sense BEFORE an attack or spell lands, because they
 ## change what it does: `negate` (it misses outright) and `reflect` (it turns
 ## back on whoever sent it). They are refused anywhere except in a status
@@ -57,7 +63,8 @@ const CORPSE_ACTIONS: Array[String] = ["destroy"]
 const INTERCEPT_OPS: Array[String] = ["negate", "reflect"]
 
 ## Whom an `attack` op swings at. `source` is whoever set the trigger off.
-const ATTACK_TARGETS: Array[String] = ["source"]
+## `target` is the recipient of the effect (Burrow strikes whom it surfaced by).
+const ATTACK_TARGETS: Array[String] = ["source", "target"]
 
 ## Whose side a `summon` fights on: the caster's (default) or the target's.
 ## `target` is for a status whose expiry hatches something out of its carrier
@@ -146,7 +153,9 @@ const RESIST_GROUPS: Array[String] = ["all_elemental", "all", "magic"]
 
 ## Where a `summon` may stand its creature. `corpse`: on the tile of the unit
 ## the effect is aimed at, which must be dead (Grave Soil's raise).
-const SUMMON_FROM: Array[String] = ["corpse"]
+## `corpses_in_area`: one creature on every body in the spell's area, each
+## body used up (Spore Explosion raises Fungal Zombies from the dead it made).
+const SUMMON_FROM: Array[String] = ["corpse", "corpses_in_area"]
 
 ## The fields of a `save`: {stat, tier} builds the DC from the caster's
 ## `dc_stat` (Focus when it is left out); {stat, dc} is a fixed DC. Both add
@@ -268,8 +277,19 @@ const CONDITIONS: Array[String] = CombatStats.PERK_CONDITIONS
 ## `target_has_status` is true when the recipient carries that very status (a
 ## spell's old `requires_status`); `target_side` is "ally" or "enemy", judged
 ## against the caster's team (a spell's old `on_allies` / `on_enemies`).
+## Stage 3b, for the spells' unbuilt promises:
+##   target_hp_at_most / target_hp_above  a magnitude: a number, or {base,
+##       per_spellpower} that grows with the cast (Liberate kills below it,
+##       Turn Undead destroys the weak)
+##   target_had_recently  the status is on the recipient, or ended on it within
+##       the last RECENT_ROUNDS rounds (Ember rekindles a fire just out)
+##   target_in_terrain  the recipient stands in that terrain effect
+##       (TERRAIN_NAMES; Choking Smoke is worse in smoke)
 const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks", "spell_school",
-	"target_has_status", "target_side"]
+	"target_has_status", "target_side", "target_hp_at_most", "target_hp_above",
+	"target_had_recently", "target_in_terrain"]
+## How far back `target_had_recently` looks, in combat rounds.
+const RECENT_ROUNDS: int = 2
 ## What a `target_side` condition may name.
 const TARGET_SIDES: Array[String] = ["ally", "enemy"]
 
@@ -511,13 +531,15 @@ const OP_FIELDS: Dictionary = {
 	"move": ["mode", "tiles", "blocked_damage", "variance", "direction", "per_spellpower"],
 	"kill": ["immune"],
 	"summon": ["as", "count", "owner", "from"],
-	"zone": ["zone", "aoe", "duration", "gate"],
+	# `sinks`: a heavy cloud keeps to the low ground (Miasma): it leaves the
+	# tiles above the aimed one and pours into the lower tiles round its edge.
+	"zone": ["zone", "aoe", "duration", "gate", "sinks"],
 	"resurrect": ["tier", "hp_pct", "scope", "cleanse"],
 	"attack": ["target", "power_pct"],
 	"negate": [],
 	"reflect": [],
 	"pick_one": ["of"],
-	"terrain": ["place", "clear", "clouds"],
+	"terrain": ["place", "clear", "clouds", "obstacle", "break_obstacles"],
 	"corpse": ["action"],
 }
 
@@ -1396,6 +1418,8 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 			_require(effect, ["zone"], where, errs)
 			if effect.has("zone") and not Zone.exists(String(effect["zone"])):
 				errs.append("%s: zone '%s' is not in zones.json" % [where, effect["zone"]])
+			if effect.has("sinks") and typeof(effect["sinks"]) != TYPE_BOOL:
+				errs.append("%s: zone 'sinks' must be true or false" % where)
 		"resurrect":
 			_require(effect, ["tier"], where, errs)
 			if effect.has("tier") and not Resurrection.is_tier(String(effect["tier"])):
@@ -1410,9 +1434,16 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 		"pick_one":
 			_validate_pick_one(effect, where, errs)
 		"terrain":
-			# One of the two: lay a terrain, or lift some (and the clouds).
-			if effect.has("place") == (effect.has("clear") or effect.has("clouds")):
-				errs.append("%s: terrain needs either 'place' or 'clear'/'clouds'" % where)
+			# One of four: lay a terrain, lift some (and the clouds), leave an
+			# obstacle, or break some.
+			var modes: int = int(effect.has("place")) + int(effect.has("clear") or effect.has("clouds")) \
+				+ int(effect.has("obstacle")) + int(effect.has("break_obstacles"))
+			if modes != 1:
+				errs.append("%s: terrain needs one of 'place', 'clear'/'clouds', 'obstacle', 'break_obstacles'" % where)
+			if effect.has("obstacle") and not effect["obstacle"] in OBSTACLE_NAMES:
+				errs.append("%s: obstacle '%s' unknown (%s)" % [where, effect["obstacle"], ", ".join(OBSTACLE_NAMES)])
+			if effect.has("break_obstacles") and not (_is_number(effect["break_obstacles"]) and effect["break_obstacles"] >= 1):
+				errs.append("%s: terrain 'break_obstacles' must be a number of 1 or more" % where)
 			if effect.has("place") and not effect["place"] in TERRAIN_NAMES:
 				errs.append("%s: terrain '%s' unknown (%s)" % [where, effect["place"], ", ".join(TERRAIN_NAMES)])
 			if effect.has("clear"):
@@ -1720,7 +1751,7 @@ static func _condition_error(cond) -> String:
 		return "unknown condition '%s'" % cond
 	if typeof(cond) == TYPE_DICTIONARY and cond.size() == 1:
 		var key: String = String(cond.keys()[0])
-		var arg := String(cond[key])
+		var arg := str(cond[key])
 		match key:
 			"target_has":
 				if StatusOps.is_tag(arg) or _status_error(arg).is_empty():
@@ -1746,6 +1777,20 @@ static func _condition_error(cond) -> String:
 				if arg in TARGET_SIDES:
 					return ""
 				return "target_side '%s' must be one of %s" % [arg, ", ".join(TARGET_SIDES)]
+			"target_hp_at_most", "target_hp_above":
+				var m = cond[key]
+				if _is_number(m) or (typeof(m) == TYPE_DICTIONARY and m.has("base")
+						and _is_number(m["base"]) and _is_number(m.get("per_spellpower", 0))):
+					return ""
+				return "%s needs a number or {base, per_spellpower}" % key
+			"target_had_recently":
+				if _status_error(arg).is_empty():
+					return ""
+				return "target_had_recently '%s' is not a status" % arg
+			"target_in_terrain":
+				if arg in TERRAIN_NAMES:
+					return ""
+				return "target_in_terrain '%s' is not a terrain (%s)" % [arg, ", ".join(TERRAIN_NAMES)]
 		return "unknown condition form '%s' (approved: %s)" % [key, ", ".join(CONDITION_KEYS)]
 	return "a condition is a name or a one-key object, got %s" % [cond]
 

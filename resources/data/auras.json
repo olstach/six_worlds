@@ -102,6 +102,15 @@
           "value": "stat.magic_damage_taken",
           "mode": "multiply",
           "amount": 0.75
+        },
+        {
+          "op": "status",
+          "action": "remove",
+          "select": {
+            "names": [
+              "Burning"
+            ]
+          }
         }
       ]
     },

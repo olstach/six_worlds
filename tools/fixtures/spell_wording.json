@@ -74,7 +74,7 @@
 	"banishing_stake": [
 		"target: one enemy",
 		"50 space damage (x1.5 against incorporeal, devil, demon) (plus spellpower)",
-		"kills it outright"
+		"kills it outright if it is a summon"
 	],
 	"bark_skin": [
 		"target: one ally",
@@ -149,7 +149,8 @@
 		"target: a chosen tile",
 		"area: Circle (radius 3)",
 		"20 black damage (plus spellpower)",
-		"Poisoned (the spell's duration)"
+		"Poisoned (the spell's duration)",
+		"lays a blighted ground zone for the spell's duration"
 	],
 	"blinding_light": [
 		"target: enemies in the area",
@@ -216,7 +217,8 @@
 	],
 	"burrow": [
 		"target: one enemy",
-		"surfaces beside the target"
+		"surfaces beside the target",
+		"makes a free attack against the target"
 	],
 	"camels_blessing": [
 		"target: yourself",
@@ -248,12 +250,14 @@
 		"target: enemies in the area",
 		"area: Circle (radius 1)",
 		"35 crushing damage (plus spellpower)",
-		"pushes the target 1 tile"
+		"pushes the target 1 tile",
+		"leaves a rock where it struck"
 	],
 	"choking_smoke": [
 		"target: enemies in the area",
 		"area: Circle (radius 2)",
 		"30 fire damage (plus spellpower)",
+		"30 fire damage if it stands in smoke (plus spellpower)",
 		"Silenced (the spell's duration)"
 	],
 	"clarity": [
@@ -368,7 +372,8 @@
 	],
 	"death_bolt": [
 		"target: one enemy",
-		"20 black damage (plus spellpower)"
+		"20 black damage (plus spellpower)",
+		"if it kills: the body rises as a Zombie on your side"
 	],
 	"death_rites": [
 		"target: a fallen ally",
@@ -479,7 +484,7 @@
 	],
 	"ember": [
 		"target: one enemy",
-		"Burning (the spell's duration)"
+		"Burning (the spell's duration) if it has, or had in the last 2 turns, Burning"
 	],
 	"encourage": [
 		"target: one ally",
@@ -872,7 +877,8 @@
 	],
 	"liberate": [
 		"target: one enemy",
-		"save (Focus, normal): on a fail kills it outright (immune: boss); on a pass 50% of max HP as space damage (plus spellpower)"
+		"50% of max HP as space damage if it has more than 100 (+5 per spellpower) HP (plus spellpower)",
+		"save (Focus, normal): on a fail kills it outright (immune: boss) if it has 100 (+5 per spellpower) HP or less; on a pass 50% of max HP as space damage if it has 100 (+5 per spellpower) HP or less (plus spellpower)"
 	],
 	"life_drain": [
 		"target: one enemy",
@@ -978,7 +984,7 @@
 		"25 poison damage (plus spellpower)",
 		"Poisoned (the spell's duration)",
 		"Slowed (the spell's duration)",
-		"lays a poison cloud zone for the spell's duration"
+		"lays a poison cloud zone for the spell's duration, sinking to low ground"
 	],
 	"midas_touch": [
 		"target: one enemy",
@@ -1014,7 +1020,8 @@
 	"mudra_of_touching_the_earth": [
 		"target: every unit",
 		"150 crushing damage to enemies (plus spellpower)",
-		"heals 150 HP to allies (plus half of spellpower)"
+		"heals 150 HP to allies (plus half of spellpower)",
+		"breaks 3 obstacles on the field"
 	],
 	"murder_vines": [
 		"target: one enemy",
@@ -1409,13 +1416,15 @@
 		"target: everyone in the area",
 		"area: Circle (radius 4)",
 		"150 crushing damage (plus spellpower)",
-		"Infected (the spell's duration) if it is a living"
+		"Infected (the spell's duration) if it is a living",
+		"every body in the area rises as a Fungal Zombie"
 	],
 	"stake_the_threshold": [
 		"target: a chosen tile",
 		"area: Line (length 3)",
 		"30 space damage (plus spellpower)",
-		"Slowed (the spell's duration)"
+		"Slowed (the spell's duration)",
+		"lays a dagger barrier zone for the spell's duration"
 	],
 	"steal_air": [
 		"target: one enemy",
@@ -1567,6 +1576,7 @@
 	"turn_undead": [
 		"target: undead enemies in the area",
 		"area: Circle (radius 3, caster-centered)",
+		"kills it outright if it has 30 (+2 per spellpower) HP or less",
 		"50 white damage (plus spellpower)",
 		"save (Focus, normal): on a fail Feared (the spell's duration)"
 	],
@@ -1691,7 +1701,7 @@
 	],
 	"wilting_curse": [
 		"target: all living enemies",
-		"save (Constitution, normal): on a fail 150 black damage (plus spellpower)"
+		"save (Constitution, normal): on a fail 150 black damage (x2 against water) (plus spellpower)"
 	],
 	"witch_fire": [
 		"target: one enemy",

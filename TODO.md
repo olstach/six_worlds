@@ -2591,7 +2591,7 @@ Moving content onto one shared effect language. The design is at
           passes and explodes at the end: a moving zone with an expiry blast.
         - [ ] **False Terrain** — illusory walls and disguised traps: no
           illusion layer exists for terrain.
-        - [ ] Chasm's leftover obstacle, Liberate's HP threshold.
+        - [x] ~~Chasm's leftover obstacle, Liberate's HP threshold.~~ *Built (above).*
       - [x] ~~Doom kills through the unread `special.dies_after_x_turns`.~~
         *3b: Doomed runs out with a `kill` (3 turns); a boss is spared and
         takes 50% of its max HP as black damage instead.*
@@ -2630,14 +2630,23 @@ Moving content onto one shared effect language. The design is at
         - Design calls: Dominate joins for good, Mirror Image copies as
           units, False Terrain's illusion layer (with the Fool's Gold and Ball
           Lightning items above).
-        - Smaller: Ember needs "was Burning in the last 2 turns"; Choking
-          Smoke stronger in smoke; Turn Undead destroys weak undead; Death
-          Bolt raises its kill; Burrow's attack on surfacing; Stake the
-          Threshold's dagger barrier (a zone, as Vine Trap); Spore
-          Explosion's corpse rising; Shimmer dazzling attackers; Dampening
-          Aura putting out Burning; Blighted Ground lowering every stat;
-          Mudra breaking obstacles; Miasma sinking; Wilting Curse x2 against
-          water creatures (no creature carries a water tag).
+        - [x] ~~Smaller~~ *Built: Ember (`target_had_recently`, 2 rounds),
+          Choking Smoke +30 in smoke (`target_in_terrain`), Turn Undead
+          destroys undead at 30 + 2/spellpower HP or less and Liberate kills
+          at 100 + 5/spellpower or less (`target_hp_at_most` / `_above`; over
+          the line Liberate deals its 50% either way), Death Bolt
+          (`on_kill.raise`, either side), Burrow (`attack` at the target),
+          Stake the Threshold (zone `dagger_barrier`: 30 space + Slowed 2 on
+          entering), Spore Explosion (`summon from: corpses_in_area`, after
+          the blast), Shimmer (Dazzled, -15 accuracy for a turn, on whoever
+          swings), Dampening Aura removes Burning, Blighted Ground (zone:
+          -3 initiative, -10 accuracy/dodge, -5 damage/armor/spellpower;
+          a zone moves stats, not attributes), Mudra breaks 3 obstacles and
+          Chasm leaves a rock (`terrain` op), Miasma sinks (zone `sinks`),
+          Wilting Curse x2 vs the new `water` creature tag (nagas, makaras,
+          swamp leech). Summons and terrain in a spell that also hits people
+          now resolve after its targets. The cost_modifier /
+          damage_modifier notes were stale: the numbers already carry them.*
       - `damage_per_turn`, `cost_modifier` and `damage_modifier` (removed, noted).
       - ~~`mana_drain`'s second line reads awkwardly~~ (3b: "takes mana from
         the target equal to 50% of the caster's Spellpower"); `_tier_save_gates_status`

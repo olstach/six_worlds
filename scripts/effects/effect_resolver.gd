@@ -73,7 +73,7 @@ static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 			continue
 		# A free attack is made once, by the caster, at whoever set the
 		# trigger off; `if` and `chance` are asked of that unit.
-		if op == "attack":
+		if op == "attack" and str(effect.get("target", "source")) == "source":
 			out.append(_resolve_one(effect, ctx, ctx.source))
 			continue
 		for unit in recipients(str(effect.get("to", "target")), ctx):
@@ -712,6 +712,24 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 		return _placed_entry("summon", what, false, "no owner", 0.0)
 	var made: int = 0
 	var results: Array = []
+	if str(effect.get("from", "")) == "corpses_in_area":
+		var area: Array = [at]
+		if ctx.container_kind == "spell" and ctx.spell.has("area"):
+			area = CombatManager.zone_footprint(ctx.spell, ctx.caster, at)
+		for body in CombatManager.all_units:
+			if not is_instance_valid(body) or _alive(body) or not body.grid_position in area:
+				continue
+			if "corpse_destroyed" in body and body.corpse_destroyed:
+				continue
+			var risen: Dictionary = CombatManager._spawn_summoned_unit(owner, what, body.grid_position, ctx.power)
+			results.append(risen)
+			if risen.get("success", false):
+				made += 1
+				body.corpse_destroyed = true
+		var raised_out: Dictionary = _placed_entry("summon", what, made > 0,
+			"" if made > 0 else "no bodies in the area", float(made))
+		raised_out["detail"] = {"spawned": results}
+		return raised_out
 	for i in maxi(1, int(effect.get("count", 1))):
 		var spawned: Dictionary = CombatManager._spawn_summoned_unit(
 			owner, what, at, ctx.power)
@@ -738,6 +756,8 @@ static func _do_zone(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 	if not effect.has("aoe") and ctx.container_kind == "spell" and ctx.spell.has("area"):
 		shape_from = ctx.spell
 	var tiles: Array = CombatManager.zone_footprint(shape_from, ctx.caster, at)
+	if bool(effect.get("sinks", false)):
+		tiles = CombatManager.sink_to_low_ground(tiles, at)
 	var turns: int = CombatManager.zone_turns(effect, ctx.power)
 	# `gate: true`: two linked ends instead of one area, one on the caster's
 	# tile and one on the aimed tile (a zone with `pair: gate` puts whoever
@@ -765,6 +785,14 @@ static func _do_terrain(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 	var what: String = str(effect.get("place", "clear"))
 	if at == EffectContext.NO_POS:
 		return _no_position("terrain", what)
+	if effect.has("obstacle"):
+		var left: bool = CombatManager.leave_obstacle(at, str(effect["obstacle"]))
+		return _placed_entry("terrain", str(effect["obstacle"]), left,
+			"" if left else "the tile is taken", 1.0 if left else 0.0)
+	if effect.has("break_obstacles"):
+		var broke: int = CombatManager.break_obstacles(int(effect["break_obstacles"]))
+		return _placed_entry("terrain", "break", broke > 0,
+			"" if broke > 0 else "no obstacles to break", float(broke))
 	var tiles: Array = [at]
 	if ctx.container_kind == "spell" and ctx.spell.has("area"):
 		tiles = CombatManager.zone_footprint(ctx.spell, ctx.caster, at)
@@ -893,6 +921,22 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 	var key: String = str(cond.keys()[0])
 	var arg: String = str(cond[key])
 	match key:
+		"target_hp_at_most", "target_hp_above":
+			if not "current_hp" in unit:
+				return false
+			var line: float = magnitude(cond[key], ctx, unit)
+			return float(unit.current_hp) <= line if key == "target_hp_at_most" \
+				else float(unit.current_hp) > line
+		"target_had_recently":
+			if unit.has_method("has_status") and unit.has_status(arg):
+				return true
+			var ended: Dictionary = unit.get_meta("ended_statuses", {}) if unit.has_meta("ended_statuses") else {}
+			return ended.has(arg) and CombatManager.combat_round - int(ended[arg]) <= EffectVocab.RECENT_ROUNDS
+		"target_in_terrain":
+			if CombatManager.combat_grid == null or not "grid_position" in unit:
+				return false
+			var fx: Dictionary = CombatManager.combat_grid.get_terrain_effect(unit.grid_position)
+			return int(fx.get("effect", 0)) == int(CombatGrid.TerrainEffect.get(arg.to_upper(), -1))
 		"target_has":
 			if StatusOps.is_tag(arg):
 				return not StatusOps.select(unit, {"tag": arg},

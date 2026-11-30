@@ -1626,6 +1626,25 @@
 					"mode": "fortify",
 					"amount": 5
 				}
+			],
+			"triggers": [
+				{
+					"on": "incoming_attack",
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Dazzled",
+							"duration": 1,
+							"to": "source",
+							"if": [
+								{
+									"target_lacks": "Dazzled"
+								}
+							]
+						}
+					]
+				}
 			]
 		},
 		{
@@ -4659,6 +4678,29 @@
 				}
 			],
 			"description": "+75% fire and water (ice) resistance."
+		},
+		{
+			"name": "Dazzled",
+			"icon": "✨",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"cleansable"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.accuracy",
+					"mode": "drain",
+					"amount": 15
+				}
+			],
+			"description": "-15 accuracy: the light got in their eyes."
 		}
 	]
 }

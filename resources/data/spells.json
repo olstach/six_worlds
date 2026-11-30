@@ -354,7 +354,7 @@
         }
       ],
       "description": "Weapon buff, +50% physical damage",
-      "notes": "Unbuilt: cost_modifier 1.5 was set, and nothing read it; the mana cost is the number in cost."
+      "notes": "cost_modifier 1.5 is already in the cost."
     },
     "stone_skin": {
       "name": "Stone Skin",
@@ -1073,6 +1073,10 @@
           "op": "move",
           "mode": "push",
           "tiles": 1
+        },
+        {
+          "op": "terrain",
+          "obstacle": "rock"
         }
       ],
       "description": "Damage and push enemies one tile, remains as obstacle",
@@ -1081,7 +1085,7 @@
         "size": 1,
         "origin": "target"
       },
-      "notes": "3b: it hit and 'pushed' the ground tile, where nobody stood; now it strikes enemies within 1 tile and pushes each one tile. Unbuilt: the chasm left behind as an obstacle."
+      "notes": "3b: it hit and 'pushed' the ground tile, where nobody stood; now it strikes enemies within 1 tile and pushes each one tile."
     },
     "slashing_blade": {
       "name": "Slashing Blade",
@@ -1112,7 +1116,7 @@
         }
       ],
       "description": "Blade damage (+50% dmg/cost)",
-      "notes": "Unbuilt: cost_modifier 1.5 was set, and nothing read it; the mana cost is the number in cost. Unbuilt: damage_modifier 1.5 was set, and nothing read it; the damage is the number in effects."
+      "notes": "cost_modifier 1.5 is already in the cost. damage_modifier 1.5 is already in the damage."
     },
     "earthen_cross": {
       "name": "Earthen Cross",
@@ -1231,7 +1235,7 @@
         "upgrade_scaling": "+1_radius_per_tier"
       },
       "description": "Blade damage in area (+50% dmg/cost)",
-      "notes": "Unbuilt: cost_modifier 1.5 was set, and nothing read it; the mana cost is the number in cost. Unbuilt: damage_modifier 1.5 was set, and nothing read it; the damage is the number in effects."
+      "notes": "cost_modifier 1.5 is already in the cost. damage_modifier 1.5 is already in the damage."
     },
     "earthquake": {
       "name": "Earthquake",
@@ -1347,7 +1351,7 @@
           "pct_of_xp_worth": 10
         }
       },
-      "notes": "Unbuilt: cost_modifier 2.25 was set, and nothing read it; the mana cost is the number in cost. Unbuilt: damage_modifier 2.25 was set, and nothing read it; the damage is the number in effects."
+      "notes": "cost_modifier 2.25 is already in the cost. damage_modifier 2.25 is already in the damage."
     },
     "golden_cage": {
       "name": "Golden Cage",
@@ -1502,7 +1506,7 @@
         "upgrade_scaling": "+1_radius_per_tier"
       },
       "description": "Blade storm damage (+50% dmg/cost)",
-      "notes": "Unbuilt: cost_modifier 1.5 was set, and nothing read it; the mana cost is the number in cost. Unbuilt: damage_modifier 1.5 was set, and nothing read it; the damage is the number in effects."
+      "notes": "cost_modifier 1.5 is already in the cost. damage_modifier 1.5 is already in the damage."
     },
     "midas_touch": {
       "name": "Midas Touch",
@@ -1540,7 +1544,7 @@
           "pct_of_xp_worth": 25
         }
       },
-      "notes": "Unbuilt: cost_modifier 1.33 was set, and nothing read it; the mana cost is the number in cost."
+      "notes": "cost_modifier 1.33 is already in the cost."
     },
     "herbal_remedy": {
       "name": "Herbal Remedy",
@@ -1749,13 +1753,16 @@
               "target_side": "ally"
             }
           ]
+        },
+        {
+          "op": "terrain",
+          "break_obstacles": 3
         }
       ],
       "requires": [
         "Sorcery 5"
       ],
-      "description": "Earthquake damages all enemies, heals all allies, destroys random obstacles",
-      "notes": "Unbuilt: it should also break a few obstacles on the field."
+      "description": "Earthquake damages all enemies, heals all allies, destroys random obstacles"
     },
     "oily_skin": {
       "name": "Oily Skin",
@@ -2032,14 +2039,18 @@
           "action": "apply",
           "status": "Poisoned",
           "duration": "spellpower"
+        },
+        {
+          "op": "zone",
+          "zone": "blighted_ground",
+          "duration": "spellpower"
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "description": "Cursed ground debuffs all stats and poisons those standing on it",
-      "notes": "Unbuilt: it should also lower every stat of whoever stands in it."
+      "description": "Cursed ground debuffs all stats and poisons those standing on it"
     },
     "spore_explosion": {
       "name": "Spore Explosion",
@@ -2083,14 +2094,18 @@
               "target_is": "living"
             }
           ]
+        },
+        {
+          "op": "summon",
+          "as": "Fungal_Zombie",
+          "from": "corpses_in_area"
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "description": "AoE - Infect on living creatures, Fungal Zombie on corpses",
-      "notes": "Unbuilt: a corpse in the blast should rise as a Fungal Zombie."
+      "description": "AoE - Infect on living creatures, Fungal Zombie on corpses"
     },
     "slippery_slope": {
       "name": "Slippery Slope",
@@ -2306,8 +2321,7 @@
           "duration": "spellpower"
         }
       ],
-      "description": "Aura reduces fire damage taken by allies, extinguishes burning",
-      "notes": "Unbuilt: the aura should put out Burning on allies inside it."
+      "description": "Aura reduces fire damage taken by allies, extinguishes burning"
     },
     "bone_chill": {
       "name": "Bone Chill",
@@ -3818,15 +3832,15 @@
         {
           "op": "zone",
           "zone": "poison_cloud",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "sinks": true
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "description": "Persistent poison cloud, damage + poisoned + slowed",
-      "notes": "Unbuilt: the heavy cloud should sink to low ground."
+      "description": "Persistent poison cloud, damage + poisoned + slowed"
     },
     "wilting_curse": {
       "name": "Wilting Curse",
@@ -3857,11 +3871,13 @@
           "op": "damage",
           "amount": 150,
           "type": "black",
-          "on_save": "fail"
+          "on_save": "fail",
+          "bonus_vs": {
+            "water": 2.0
+          }
         }
       ],
-      "description": "Major damage on failed Constitution save to all living enemies by evaporating water; 2x damage to water creatures, no damage to fire elementals/undead/constructs",
-      "notes": "Unbuilt: x2 against water creatures, once creatures carry a water tag."
+      "description": "Major damage on failed Constitution save to all living enemies by evaporating water; 2x damage to water creatures, no damage to fire elementals/undead/constructs"
     },
     "plague_waters": {
       "name": "Plague Waters",
@@ -4819,11 +4835,15 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Burning"
+          "status": "Burning",
+          "if": [
+            {
+              "target_had_recently": "Burning"
+            }
+          ]
         }
       ],
-      "description": "Re-ignite enemies who were burning recently (within 2 turns)",
-      "notes": "Unbuilt: it should only work on a target that was Burning in the last 2 turns."
+      "description": "Re-ignite enemies who were burning recently (within 2 turns)"
     },
     "smoke_cloud": {
       "name": "Smoke Cloud",
@@ -5181,6 +5201,16 @@
           "type": "fire"
         },
         {
+          "op": "damage",
+          "amount": 30,
+          "type": "fire",
+          "if": [
+            {
+              "target_in_terrain": "smoke"
+            }
+          ]
+        },
+        {
           "op": "status",
           "action": "apply",
           "status": "Silenced"
@@ -5190,8 +5220,7 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "description": "Damage + silence in smoke areas",
-      "notes": "Unbuilt: it should be stronger on a target standing in smoke."
+      "description": "Damage + silence in smoke areas"
     },
     "flash_step": {
       "name": "Flash Step",
@@ -8423,10 +8452,14 @@
           "action": "apply",
           "status": "Slowed",
           "duration": "spellpower"
+        },
+        {
+          "op": "zone",
+          "zone": "dagger_barrier",
+          "duration": "spellpower"
         }
       ],
-      "description": "Place dagger on ground, enemies crossing take space damage and are slowed",
-      "notes": "Unbuilt: the daggers should stay as a barrier that hurts and slows enemies who cross it (a zone, as Vine Trap)."
+      "description": "Place dagger on ground, enemies crossing take space damage and are slowed"
     },
     "phasing": {
       "name": "Phasing",
@@ -8959,8 +8992,7 @@
           "duration": "spellpower"
         }
       ],
-      "description": "Minor dodge buff, attackers are briefly dazzled (accuracy penalty on next attack)",
-      "notes": "Unbuilt: attackers should be briefly dazzled."
+      "description": "Minor dodge buff, attackers are briefly dazzled (accuracy penalty on next attack)"
     },
     "freedom": {
       "name": "Freedom",
@@ -9308,21 +9340,52 @@
       },
       "effects": [
         {
+          "op": "kill",
+          "on_save": "fail",
+          "if": [
+            {
+              "target_hp_at_most": {
+                "base": 100,
+                "per_spellpower": 5
+              }
+            }
+          ]
+        },
+        {
           "op": "damage",
           "amount": {
             "pct_of": "target.max_hp",
             "value": 50
           },
           "type": "space",
-          "on_save": "pass"
+          "on_save": "pass",
+          "if": [
+            {
+              "target_hp_at_most": {
+                "base": 100,
+                "per_spellpower": 5
+              }
+            }
+          ]
         },
         {
-          "op": "kill",
-          "on_save": "fail"
+          "op": "damage",
+          "amount": {
+            "pct_of": "target.max_hp",
+            "value": 50
+          },
+          "type": "space",
+          "if": [
+            {
+              "target_hp_above": {
+                "base": 100,
+                "per_spellpower": 5
+              }
+            }
+          ]
         }
       ],
-      "description": "Instant death on failed Focus save if below HP threshold (scales with spellpower), 50% max HP damage on passed save",
-      "notes": "Unbuilt: the HP threshold below which the kill works (it scales with spellpower in the description)."
+      "description": "Instant death on failed Focus save if below HP threshold (scales with spellpower), 50% max HP damage on passed save"
     },
     "encourage": {
       "name": "Encourage",
@@ -10007,6 +10070,17 @@
       },
       "effects": [
         {
+          "op": "kill",
+          "if": [
+            {
+              "target_hp_at_most": {
+                "base": 30,
+                "per_spellpower": 2
+              }
+            }
+          ]
+        },
+        {
           "op": "damage",
           "amount": 50,
           "type": "white"
@@ -10023,7 +10097,7 @@
         "upgrade_scaling": "+1_radius_per_tier"
       },
       "description": "Destroy weak undead, cause fear in strong undead (Focus save). Does not affect undead allies.",
-      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster). Undead allies are spared (it targets undead enemies). Unbuilt: weak undead should be destroyed outright."
+      "notes": "3b: anchored at the caster, as it was written (aoe.centered_on / from_caster). Undead allies are spared (it targets undead enemies)."
     },
     "dispel": {
       "name": "Dispel",
@@ -11331,7 +11405,9 @@
         }
       ],
       "description": "Black damage, if it kills the target, raise them as allied zombie",
-      "notes": "Unbuilt: a target it kills should rise as a Zombie on the caster's side."
+      "on_kill": {
+        "raise": "Zombie"
+      }
     },
     "behind_you": {
       "name": "Behind You",
@@ -13403,10 +13479,13 @@
         {
           "op": "move",
           "mode": "adjacent"
+        },
+        {
+          "op": "attack",
+          "target": "target"
         }
       ],
-      "description": "Sink into the earth and surface beside the target, striking as you emerge.",
-      "notes": "Unbuilt: it should make a free melee attack when it surfaces."
+      "description": "Sink into the earth and surface beside the target, striking as you emerge."
     },
     "lava_walking": {
       "name": "Lava Walking",

@@ -5768,7 +5768,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Stone Wall** `stone_wall` — Earth + Summoning · L3 · 40 mana · target: a chosen tile · summons a Stone Wall
   - desc: Summon a stone wall
   - theme: stone
-- **Chasm** `chasm` — Earth + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 1) · 35 crushing damage (plus spellpower) · pushes the target 1 tile
+- **Chasm** `chasm` — Earth + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 1) · 35 crushing damage (plus spellpower) · pushes the target 1 tile · leaves a rock where it struck
   - desc: Damage and push enemies one tile, remains as obstacle
   - theme: stone
 - **Slashing Blade** `slashing_blade` — Earth + Space + Sorcery · L3 · 60 mana · target: one enemy · 53 slashing damage (plus spellpower)
@@ -5806,7 +5806,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Scattered Light** `scattered_light` — Earth + Space + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 4) · 10 space damage (plus spellpower) · save (Awareness, normal): on a fail one of Blinded (1 turn), picked at random
   - desc: Shatter light into the eyes of all nearby enemies. Light space damage; 50% chance to Blind for 1 turn (Awareness save).
   - theme: crystal
-- **Burrow** `burrow` — Earth · L3 · 35 mana · target: one enemy · surfaces beside the target
+- **Burrow** `burrow` — Earth · L3 · 35 mana · target: one enemy · surfaces beside the target · makes a free attack against the target
   - desc: Sink into the earth and surface beside the target, striking as you emerge.
   - theme: earth
 - **A Vision of Plenty** `a_vision_of_plenty` — Earth + White · L3 · 40 mana · target: your whole party
@@ -5901,7 +5901,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fungal Zombie** `fungal_zombie` — Earth + Black · L7 · 135 mana · target: a body on the field · summons a Fungal Zombie
   - desc: Cast on corpse - rises as slow summon with high HP, low damage, poisons
   - theme: plant
-- **Blighted Ground** `blighted_ground` — Earth + Black · L7 · 135 mana · target: a chosen tile · area: Circle (radius 3) · 20 black damage (plus spellpower) · Poisoned (the spell's duration)
+- **Blighted Ground** `blighted_ground` — Earth + Black · L7 · 135 mana · target: a chosen tile · area: Circle (radius 3) · 20 black damage (plus spellpower) · Poisoned (the spell's duration) · lays a blighted ground zone for the spell's duration
   - desc: Cursed ground debuffs all stats and poisons those standing on it
   - theme: undead
 - **Crystal Guardian** `crystal_guardian` — Earth + Space + Summoning · L7 · 135 mana · target: a chosen tile · summons a Crystal Guardian
@@ -5935,10 +5935,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Midas Touch** `midas_touch` — Earth + Sorcery · L9 · 300 mana · target: one enemy · save (Constitution, hard): on a fail kills it outright (immune: boss)
   - desc: The target turns to soft gold from the inside. A hard Constitution save resists it entirely; failing it is death, and what is left is worth taking.
   - theme: gold
-- **Mudra of Touching the Earth** `mudra_of_touching_the_earth` — Earth + White · L9 · 225 mana · target: every unit · 150 crushing damage to enemies (plus spellpower) · heals 150 HP to allies (plus half of spellpower)
+- **Mudra of Touching the Earth** `mudra_of_touching_the_earth` — Earth + White · L9 · 225 mana · target: every unit · 150 crushing damage to enemies (plus spellpower) · heals 150 HP to allies (plus half of spellpower) · breaks 3 obstacles on the field
   - desc: Earthquake damages all enemies, heals all allies, destroys random obstacles
   - theme: stone
-- **Spore Explosion** `spore_explosion` — Earth + Black · L9 · 225 mana · target: everyone in the area · area: Circle (radius 4) · 150 crushing damage (plus spellpower) · Infected (the spell's duration) if it is a living
+- **Spore Explosion** `spore_explosion` — Earth + Black · L9 · 225 mana · target: everyone in the area · area: Circle (radius 4) · 150 crushing damage (plus spellpower) · Infected (the spell's duration) if it is a living · every body in the area rises as a Fungal Zombie
   - desc: AoE - Infect on living creatures, Fungal Zombie on corpses
   - theme: plant
 
@@ -6093,7 +6093,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Hands of the Drowned** `hands_of_the_drowned` — Water + Black · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 25 black damage (plus spellpower) · save (Strength, normal): on a fail Held (until it saves), Drowning (3 turns); on a pass Slowed After Escape (2 turns)
   - desc: Hold enemies in AoE, water damage per turn, Strength save to escape, slowed after escape
   - theme: water
-- **Miasma** `miasma` — Water + Black · L7 · 135 mana · target: a chosen tile · area: Circle (radius 3) · 25 poison damage (plus spellpower) · Poisoned (the spell's duration) · Slowed (the spell's duration) · lays a poison cloud zone for the spell's duration
+- **Miasma** `miasma` — Water + Black · L7 · 135 mana · target: a chosen tile · area: Circle (radius 3) · 25 poison damage (plus spellpower) · Poisoned (the spell's duration) · Slowed (the spell's duration) · lays a poison cloud zone for the spell's duration, sinking to low ground
   - desc: Persistent poison cloud, damage + poisoned + slowed
   - theme: poison
 - **Vajra Mandala** `vajra_mandala` — Water + Space · L7 · 135 mana · target: a chosen tile · area: Circle (radius 2) · 35 crushing damage (plus spellpower) · lays a vajra mandala zone for the spell's duration
@@ -6143,7 +6143,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Amrita** `amrita` — Water + White · L9 · 225 mana · target: one ally · heals 60 HP (plus half of spellpower) · Death Immunity (3 turns)
   - desc: Heal comparable to Greater Heal, death immunity for a few turns
   - theme: water
-- **Wilting Curse** `wilting_curse` — Water + Black · L9 · 225 mana · target: all living enemies · save (Constitution, normal): on a fail 150 black damage (plus spellpower)
+- **Wilting Curse** `wilting_curse` — Water + Black · L9 · 225 mana · target: all living enemies · save (Constitution, normal): on a fail 150 black damage (x2 against water) (plus spellpower)
   - desc:
     > Major damage on failed Constitution save to all living enemies by evaporating water; 2x damage to water creatures, no damage to fire elementals/undead/constructs
   - theme: water
@@ -6199,7 +6199,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Kinnara** `kinnara` — White + Summoning · L3 · 40 mana · target: a chosen tile · summons a Kinnara
   - desc: Summon a kinnara - man-bird hybrid, fast, defensive, support
   - theme: support
-- **Turn Undead** `turn_undead` — White + Sorcery · L3 · 40 mana · target: undead enemies in the area · area: Circle (radius 3, caster-centered) · 50 white damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
+- **Turn Undead** `turn_undead` — White + Sorcery · L3 · 40 mana · target: undead enemies in the area · area: Circle (radius 3, caster-centered) · kills it outright if it has 30 (+2 per spellpower) HP or less · 50 white damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
   - desc: Destroy weak undead, cause fear in strong undead (Focus save). Does not affect undead allies.
   - theme: damage
 - **Dispel** `dispel` — White + Sorcery · L3 · 40 mana · target: any one unit · removes all magical effects
@@ -6324,7 +6324,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Firebolt** `firebolt` — Fire + Sorcery · L1 · 15 mana · target: one enemy · 15 fire damage (plus spellpower) · Burning (the spell's duration)
   - desc: Fire damage + burning
   - theme: fire
-- **Ember** `ember` — Fire + Sorcery · L1 · 15 mana · target: one enemy · Burning (the spell's duration)
+- **Ember** `ember` — Fire + Sorcery · L1 · 15 mana · target: one enemy · Burning (the spell's duration) if it has, or had in the last 2 turns, Burning
   - desc: Re-ignite enemies who were burning recently (within 2 turns)
   - theme: fire
 - **Smoke Cloud** `smoke_cloud` — Fire + Earth + Sorcery · L1 · 15 mana · target: a chosen tile within 4 tiles · area: Circle (radius 2) · fills the area with smoke for the spell's duration
@@ -6417,7 +6417,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Ignite** `ignite` — Fire + Sorcery · L5 · 75 mana · target: enemies in the area · area: All visible tiles · Burning (the spell's duration)
   - desc: Set enemies in FoV on fire
   - theme: fire
-- **Choking Smoke** `choking_smoke` — Fire + Earth + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 2) · 30 fire damage (plus spellpower) · Silenced (the spell's duration)
+- **Choking Smoke** `choking_smoke` — Fire + Earth + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 2) · 30 fire damage (plus spellpower) · 30 fire damage if it stands in smoke (plus spellpower) · Silenced (the spell's duration)
   - desc: Damage + silence in smoke areas
   - theme: smoke
 - **Flash Step** `flash_step` — Fire + Sorcery · L5 · 75 mana · target: a chosen tile within 5 tiles · area: Circle (radius 1, caster-centered) · 25 fire damage (plus spellpower) · teleports the caster up to 5 tiles
@@ -6783,7 +6783,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Mass of Masks** `mass_of_masks` — Space + Summoning · L5 · 75 mana · target: a chosen tile · summons a Mass of Masks
   - desc: Summon several trickster masks
   - theme: illusion
-- **Stake the Threshold** `stake_the_threshold` — Space + Sorcery · L5 · 75 mana · target: a chosen tile · area: Line (length 3) · 30 space damage (plus spellpower) · Slowed (the spell's duration)
+- **Stake the Threshold** `stake_the_threshold` — Space + Sorcery · L5 · 75 mana · target: a chosen tile · area: Line (length 3) · 30 space damage (plus spellpower) · Slowed (the spell's duration) · lays a dagger barrier zone for the spell's duration
   - desc: Place dagger on ground, enemies crossing take space damage and are slowed
   - theme: dagger
 - **Phasing** `phasing` — Space + Sorcery · L5 · 75 mana · target: one ally · Phasing (the spell's duration)
@@ -6798,7 +6798,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Phantasm** `phantasm` — Space + Sorcery · L5 · 75 mana · target: one enemy · 40 space damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
   - desc: Illusion of enemy's fear, space damage + fear
   - theme: illusion
-- **Banishing Stake** `banishing_stake` — Space + Sorcery · L5 · 75 mana · target: one enemy · 50 space damage (x1.5 against incorporeal, devil, demon) (plus spellpower) · kills it outright
+- **Banishing Stake** `banishing_stake` — Space + Sorcery · L5 · 75 mana · target: one enemy · 50 space damage (x1.5 against incorporeal, devil, demon) (plus spellpower) · kills it outright if it is a summon
   - desc: Extra damage to demons/spirits, instantly destroys summons
   - theme: dagger
 - **Intervention** `intervention` — Space + Sorcery · L5 · 75 mana · target: your whole party
@@ -6900,7 +6900,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Invulnerability** `invulnerability` — Space + White · L9 · 225 mana · target: one ally · Invulnerable (3 turns)
   - desc: Complete immunity to damage for short duration
   - theme: space
-- **Liberate** `liberate` — Space + Black · L9 · 225 mana · target: one enemy · save (Focus, normal): on a fail kills it outright (immune: boss); on a pass 50% of max HP as space damage (plus spellpower)
+- **Liberate** `liberate` — Space + Black · L9 · 225 mana · target: one enemy · 50% of max HP as space damage if it has more than 100 (+5 per spellpower) HP (plus spellpower) · save (Focus, normal): on a fail kills it outright (immune: boss) if it has 100 (+5 per spellpower) HP or less; on a pass 50% of max HP as space damage if it has 100 (+5 per spellpower) HP or less (plus spellpower)
   - desc: Instant death on failed Focus save if below HP threshold (scales with spellpower), 50% max HP damage on passed save
   - theme: space
 
@@ -6947,7 +6947,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Vampire Bats** `vampire_bats` — Black + Summoning · L3 · 40 mana · target: a chosen tile · summons a Vampire Bats
   - desc: Summon a swarm of vampire bats
   - theme: vampiric
-- **Death Bolt** `death_bolt` — Black + Sorcery · L3 · 40 mana · target: one enemy · 20 black damage (plus spellpower)
+- **Death Bolt** `death_bolt` — Black + Sorcery · L3 · 40 mana · target: one enemy · 20 black damage (plus spellpower) · if it kills: the body rises as a Zombie on your side
   - desc: Black damage, if it kills the target, raise them as allied zombie
   - theme: undead
 - **Behind You** `behind_you` — Black + Sorcery · L3 · 40 mana · target: one enemy · teleports behind the target
@@ -7211,6 +7211,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: The air moves with the party rather than against it. Ground goes by faster.
 - **Rahulas_Cloak** `Rahulas_Cloak` — positive · spellpower
   - desc: Nothing on the road notices the party pass. Rāhu swallows the sun and is not observed doing it.
+- **Dazzled** `Dazzled` — negative · turns 1 · −15 accuracy
+  - desc: -15 accuracy: the light got in their eyes.
 
 ## Positive `positive`
 
@@ -7252,7 +7254,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Phasing** `Phasing` — positive · spellpower · physical resistance +50%
   - desc: (empty)
-- **Shimmering** `Shimmering` — positive · spellpower · +5 dodge
+- **Shimmering** `Shimmering` — positive · spellpower · +5 dodge · when attacked: Dazzled (1 turn) on the attacker, unless already Dazzled
   - desc: (empty)
 - **Encouraged** `Encouraged` — positive · spellpower · +5 initiative
   - desc: (empty)
@@ -10194,7 +10196,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 #### Archetypes `archetypes`
 
 - **Rolang Drowned** `hg_rolang_drowned` — devil · frontline/skirmisher · undead, biological
-- **Swamp Leech** `hg_swamp_leech` — shade · support · biological
+- **Swamp Leech** `hg_swamp_leech` — shade · support · biological, water
   - design: Attaches to a target and drains HP/stamina per turn until removed. Needs attach behavior in combat AI.
 
 ### Charnel grounds `charnel_grounds`
@@ -10288,15 +10290,15 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 #### Archetypes `archetypes`
 
-- **Naga Warrior** `animal_naga_warrior` — devil · frontline · biological, animal
-- **Naga Sorcerer** `animal_naga_sorcerer` — devil · caster · biological, animal
+- **Naga Warrior** `animal_naga_warrior` — devil · frontline · biological, animal, water
+- **Naga Sorcerer** `animal_naga_sorcerer` — devil · caster · biological, animal, water
 - **Karka Guardian** `animal_karka_guardian` — devil · frontline · biological, animal
 - **Karka Crusher** `animal_karka_crusher` — shade · frontline · biological, animal
 - **Matsya Hunter** `animal_matsya_hunter` — shade · skirmisher · biological, animal
 - **Matsya Shoal** `animal_matsya_shoal` — imp · frontline · biological, animal
   - design: Weak individually; pack bonus applies when 3+ present in encounter
-- **Makara Titan** `animal_makara_titan` — devil · frontline · biological, animal
-- **Makara Currentmaster** `animal_makara_current` — devil · caster/support · biological, animal
+- **Makara Titan** `animal_makara_titan` — devil · frontline · biological, animal, water
+- **Makara Currentmaster** `animal_makara_current` — devil · caster/support · biological, animal, water
 
 #### Encounters `encounters`
 

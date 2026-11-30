@@ -463,6 +463,10 @@ static func _flags(u: CombatUnit, roles: Dictionary) -> Dictionary:
 	out["effect_holds"] = holds
 	var metas: Array = []
 	for m in u.get_meta_list():
+		# When each status ended (target_had_recently's memory, 3b): every
+		# cleanse writes it, and what it remembers the statuses already show.
+		if str(m) == "ended_statuses":
+			continue
 		metas.append([str(m), _safe(u.get_meta(m), roles)])
 	metas.sort()
 	out["metas"] = metas

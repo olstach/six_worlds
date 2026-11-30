@@ -842,11 +842,19 @@ for _sid, _sp in load("resources/data/spells.json")["spells"].items():
         for _m in check_spell(_sp, f"spell '{_sid}'"):
             err("spell-shape", _m)
 
-# A spell's on_kill is an object ({"gold": {...}}).
+# A spell's on_kill is an object: {"gold": {...}} and/or {"raise": template}.
+_summon_templates_3b = json.load(open(os.path.join(ROOT, "resources/data/summon_templates.json"),
+                                      encoding="utf-8"))["templates"]
 for _sid, _sp in _spells.items():
     _ok = _sp.get("on_kill")
     if _ok is not None and not isinstance(_ok, dict):
         err("data->code", f"spell '{_sid}' has a non-object `on_kill`")
+    elif _ok is not None:
+        for _k in _ok:
+            if _k not in ("gold", "raise"):
+                err("data->code", f"spell '{_sid}' on_kill has '{_k}', which _grant_kill_reward does not pay")
+        if "raise" in _ok and str(_ok["raise"]) not in _summon_templates_3b:
+            err("data->code", f"spell '{_sid}' on_kill raises '{_ok['raise']}', not in summon_templates.json")
 
 
 # ── Translocation ───────────────────────────────────────────────────────────

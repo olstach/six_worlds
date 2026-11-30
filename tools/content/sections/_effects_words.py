@@ -52,6 +52,18 @@ def _aura_names() -> dict:
 
 
 FLAG_LABELS = _flag_labels()
+
+
+def _recent_rounds() -> int:
+    """EffectVocab.RECENT_ROUNDS, read from the gd file (2 if it cannot be)."""
+    path = _ROOT / "scripts/effects/effect_vocab.gd"
+    if not path.is_file():
+        return 2
+    m = re.search(r"const RECENT_ROUNDS: int = (\d+)", path.read_text(encoding="utf-8"))
+    return int(m.group(1)) if m else 2
+
+
+RECENT_ROUNDS = _recent_rounds()
 AURA_NAMES = _aura_names()
 DAMAGE_NAMES = _damage_names()
 
@@ -285,6 +297,8 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
     elif op == "status":
         text = _status_op(e, who)
     elif op == "attack":
+        if e.get("target") == "target":
+            who = "the target"
         text = "makes a free attack against " + (who or "the other unit")
         if "power_pct" in e:
             text += f" at {int(e['power_pct'])}% power"
@@ -333,7 +347,27 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
             text += f" if it is a {str(cond['target_is']).replace('_', ' ')}"
         if isinstance(cond, dict) and "target_side" in cond:
             text += f" to {'allies' if cond['target_side'] == 'ally' else 'enemies'}"
+        if isinstance(cond, dict):
+            text += _hp_line_words(cond)
+            if "target_had_recently" in cond:
+                text += (f" if it has, or had in the last {RECENT_ROUNDS} turns, "
+                         f"{str(cond['target_had_recently']).replace('_', ' ')}")
+            if "target_in_terrain" in cond:
+                text += f" if it stands in {cond['target_in_terrain']}"
     return text
+
+
+def _hp_line_words(cond: dict) -> str:
+    """' if it has 30 HP or less (+2 per spellpower)' for an HP-line condition."""
+    for key in ("target_hp_at_most", "target_hp_above"):
+        if key not in cond:
+            continue
+        line = cond[key]
+        words = _num(line) if _is_number(line) else \
+            f"{_num(line.get('base', 0))} (+{_num(line.get('per_spellpower', 0))} per spellpower)"
+        return (f" if it has {words} HP or less" if key == "target_hp_at_most"
+                else f" if it has more than {words} HP")
+    return ""
 
 
 # ── Spells ──────────────────────────────────────────────────────────────────
@@ -505,6 +539,8 @@ def spell_effect(e: dict) -> str:
     elif op == "summon":
         n, what = int(e.get("count", 1)), str(e.get("as", "")).replace("_", " ")
         text = f"summons a {what}" if n == 1 else f"summons {what} x{n}"
+        if e.get("from") == "corpses_in_area":
+            text = "every body in the area rises as a " + what
     elif op == "zone":
         text = f"lays a {str(e.get('zone', '')).replace('_', ' ')} zone"
         length = e.get("duration")
@@ -512,6 +548,8 @@ def spell_effect(e: dict) -> str:
             text += f" for {int(length)} turn{'' if int(length) == 1 else 's'}"
         elif length is not None:
             text += " for the spell's duration"
+        if e.get("sinks"):
+            text += ", sinking to low ground"
     elif op == "kill":
         text = "kills it outright"
         if e.get("on_save") == "fail":
@@ -526,7 +564,11 @@ def spell_effect(e: dict) -> str:
         what = str(amount['pct_of']).split('.')[1].replace('_', ' ')
         text = f"{verb} {int(amount.get('value', 0))}% of the target's {what}"
     elif op == "terrain":
-        if "place" in e:
+        if "obstacle" in e:
+            text = f"leaves a {str(e['obstacle']).replace('_', ' ')} where it struck"
+        elif "break_obstacles" in e:
+            text = f"breaks {int(e['break_obstacles'])} obstacles on the field"
+        elif "place" in e:
             text = f"fills the area with {e['place']} for the spell's duration"
         else:
             text = "clears " + " and ".join(e.get("clear", [])) + " from the area"
@@ -541,6 +583,11 @@ def spell_effect(e: dict) -> str:
     for cond in e.get("if") or []:
         if isinstance(cond, dict) and "target_has_status" in cond:
             text += f" if the target has {str(cond['target_has_status']).replace('_', ' ')}"
+        # A kill is worded here, not by _effect, so its HP line too.
+        if isinstance(cond, dict) and op == "kill":
+            text += _hp_line_words(cond)
+            if "target_is" in cond:
+                text += f" if it is a {str(cond['target_is']).replace('_', ' ')}"
         # A removal is worded here, not by _effect, so its side too.
         if isinstance(cond, dict) and "target_side" in cond \
                 and op == "status" and e.get("action") != "apply":
@@ -579,6 +626,9 @@ def spell_body(sp: dict) -> list:
             branches.append("on a pass " + ", ".join(passed))
         out.append(f"Save ({str(save.get('stat', '?')).capitalize()}, {save.get('tier', 'normal')}): "
                    + "; ".join(branches))
+    on_kill = sp.get("on_kill") or {}
+    if "raise" in on_kill:
+        out.append(f"If it kills: the body rises as a {str(on_kill['raise']).replace('_', ' ')} on your side")
     return out
 
 

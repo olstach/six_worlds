@@ -184,7 +184,8 @@
       },
       "threat_multiplier": 0.4,
       "tags": [
-        "biological"
+        "biological",
+        "water"
       ],
       "realm": "hungry_ghost"
     },

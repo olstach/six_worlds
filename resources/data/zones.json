@@ -334,6 +334,67 @@
       "affects": "all",
       "pair": "gate",
       "_comment": "Each end of a Vajra Gate: whoever steps on one end comes out of the other, friend or foe. Nothing else happens on the way through."
+    },
+    "blighted_ground": {
+      "name": "Blighted Ground",
+      "affects": "all",
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.initiative",
+          "mode": "drain",
+          "amount": 3
+        },
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "drain",
+          "amount": 10
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "drain",
+          "amount": 10
+        },
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "drain",
+          "amount": 5
+        },
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "drain",
+          "amount": 5
+        },
+        {
+          "op": "modify",
+          "value": "stat.spellpower",
+          "mode": "drain",
+          "amount": 5
+        }
+      ],
+      "_comment": "What Blighted Ground leaves: cursed earth that weakens whoever stands in it: -3 initiative, -10 accuracy and dodge, -5 damage, armor and spellpower."
+    },
+    "dagger_barrier": {
+      "name": "Dagger Barrier",
+      "affects": "enemies",
+      "on_enter": [
+        {
+          "op": "damage",
+          "amount": 30,
+          "type": "space"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Slowed",
+          "duration": 2
+        }
+      ],
+      "_comment": "What Stake the Threshold leaves: a line of staked daggers that cuts and slows any enemy who crosses it."
     }
   }
 }

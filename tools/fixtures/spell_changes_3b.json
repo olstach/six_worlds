@@ -8740,6 +8740,303 @@
           ]
         }
       }
+    },
+    "unbuilt_built_3b": {
+      "why": "The spells' Unbuilt notes built: Liberate's HP threshold (kill below 100 + 5 per spellpower on a failed save, 50% max HP otherwise), Burrow strikes as it surfaces, Chasm leaves a rock, Mudra breaks 3 obstacles, Spore Explosion raises Fungal Zombies from the bodies in its area, Blighted Ground and Stake the Threshold leave zones.",
+      "entries": {
+        "blighted_ground|normal": {
+          "log": [
+            "enemy:damage",
+            "enemy:status",
+            "enemy_2:damage",
+            "enemy_2:status",
+            "enemy_3:damage",
+            "enemy_3:status",
+            "enemy_4:damage",
+            "enemy_4:status",
+            "enemy_5:damage",
+            "enemy_5:status",
+            "caster:zone"
+          ],
+          "zones": [
+            [
+              "blighted_ground",
+              25.0,
+              12.0
+            ]
+          ],
+          "zone_turns.0": 2.0,
+          "zone_turns.10": 10.0,
+          "zone_turns.20": 12.0,
+          "zone_turns.5": 5.0
+        },
+        "blighted_ground|strong": {
+          "log": [
+            "enemy:damage",
+            "enemy:status",
+            "enemy_2:damage",
+            "enemy_2:status",
+            "enemy_3:damage",
+            "enemy_3:status",
+            "enemy_4:damage",
+            "enemy_4:status",
+            "enemy_5:damage",
+            "enemy_5:status",
+            "caster:zone"
+          ],
+          "zones": [
+            [
+              "blighted_ground",
+              25.0,
+              12.0
+            ]
+          ],
+          "zone_turns.0": 2.0,
+          "zone_turns.10": 10.0,
+          "zone_turns.20": 12.0,
+          "zone_turns.5": 5.0
+        },
+        "burrow|normal": {
+          "log": [
+            "enemy:reposition",
+            "enemy:effect"
+          ],
+          "units.caster.flags.facing": [
+            1.0,
+            1.0
+          ],
+          "units.enemy.hp_delta": -8.0
+        },
+        "burrow|strong": {
+          "log": [
+            "enemy:reposition",
+            "enemy:effect"
+          ],
+          "units.caster.flags.facing": [
+            1.0,
+            1.0
+          ],
+          "units.enemy.hp_delta": -8.0
+        },
+        "chasm|normal": {
+          "log": [
+            "caster:effect"
+          ],
+          "terrain": [
+            [
+              20.0,
+              14.0,
+              0.0,
+              true,
+              0.0,
+              0.0,
+              0.0,
+              2.0,
+              40.0
+            ]
+          ]
+        },
+        "chasm|strong": {
+          "log": [
+            "caster:effect"
+          ],
+          "terrain": [
+            [
+              20.0,
+              14.0,
+              0.0,
+              true,
+              0.0,
+              0.0,
+              0.0,
+              2.0,
+              40.0
+            ]
+          ]
+        },
+        "liberate@fail|normal": {
+          "killed": [],
+          "log": [
+            "enemy:damage"
+          ],
+          "rolls": [
+            [
+              "variance",
+              0.15
+            ]
+          ],
+          "units.enemy.hp_delta": -500153.0
+        },
+        "liberate@fail|strong": {
+          "killed": [],
+          "log": [
+            "enemy:damage"
+          ],
+          "rolls": [
+            [
+              "variance",
+              0.15
+            ]
+          ],
+          "units.enemy.hp_delta": -501505.0
+        },
+        "liberate@pass|normal": {
+          "log": [
+            "enemy:damage"
+          ],
+          "rolls": [
+            [
+              "variance",
+              0.15
+            ]
+          ]
+        },
+        "liberate@pass|strong": {
+          "log": [
+            "enemy:damage"
+          ],
+          "rolls": [
+            [
+              "variance",
+              0.15
+            ]
+          ]
+        },
+        "mudra_of_touching_the_earth|normal": {
+          "log": [
+            "caster:heal",
+            "enemy:damage",
+            "enemy_2:damage",
+            "enemy_3:damage",
+            "enemy_4:damage",
+            "enemy_5:damage",
+            "ally:heal",
+            "corpse:heal",
+            "caster:effect"
+          ]
+        },
+        "mudra_of_touching_the_earth|strong": {
+          "log": [
+            "caster:heal",
+            "enemy:damage",
+            "enemy_2:damage",
+            "enemy_3:damage",
+            "enemy_4:damage",
+            "enemy_5:damage",
+            "ally:heal",
+            "corpse:heal",
+            "caster:effect"
+          ]
+        },
+        "spore_explosion|normal": {
+          "log": [
+            "caster:damage",
+            "caster:status",
+            "enemy:damage",
+            "enemy:status",
+            "enemy_2:damage",
+            "enemy_2:status",
+            "enemy_3:damage",
+            "enemy_3:status",
+            "enemy_4:damage",
+            "enemy_4:status",
+            "enemy_5:damage",
+            "enemy_5:status",
+            "ally:damage",
+            "ally:status",
+            "caster:effect"
+          ],
+          "spawned": [
+            [
+              "Fungal Zombie",
+              0.0,
+              1.0,
+              343.0,
+              [
+                [
+                  18.0,
+                  14.0
+                ]
+              ]
+            ]
+          ],
+          "units.corpse.flags.corpse_destroyed": true
+        },
+        "spore_explosion|strong": {
+          "log": [
+            "caster:damage",
+            "caster:status",
+            "enemy:damage",
+            "enemy:status",
+            "enemy_2:damage",
+            "enemy_2:status",
+            "enemy_3:damage",
+            "enemy_3:status",
+            "enemy_4:damage",
+            "enemy_4:status",
+            "enemy_5:damage",
+            "enemy_5:status",
+            "ally:damage",
+            "ally:status",
+            "caster:effect"
+          ],
+          "spawned": [
+            [
+              "Fungal Zombie",
+              0.0,
+              1.0,
+              4717.0,
+              [
+                [
+                  18.0,
+                  14.0
+                ]
+              ]
+            ]
+          ],
+          "units.corpse.flags.corpse_destroyed": true
+        },
+        "stake_the_threshold|normal": {
+          "log": [
+            "enemy_2:damage",
+            "enemy_2:status",
+            "enemy_3:damage",
+            "enemy_3:status",
+            "caster:zone"
+          ],
+          "zones": [
+            [
+              "dagger_barrier",
+              3.0,
+              12.0
+            ]
+          ],
+          "zone_turns.0": 2.0,
+          "zone_turns.10": 10.0,
+          "zone_turns.20": 12.0,
+          "zone_turns.5": 5.0
+        },
+        "stake_the_threshold|strong": {
+          "log": [
+            "enemy_2:damage",
+            "enemy_2:status",
+            "enemy_3:damage",
+            "enemy_3:status",
+            "caster:zone"
+          ],
+          "zones": [
+            [
+              "dagger_barrier",
+              3.0,
+              12.0
+            ]
+          ],
+          "zone_turns.0": 2.0,
+          "zone_turns.10": 10.0,
+          "zone_turns.20": 12.0,
+          "zone_turns.5": 5.0
+        }
+      }
     }
   }
 }

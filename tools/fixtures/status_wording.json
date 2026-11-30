@@ -143,6 +143,9 @@
 		"−5 initiative",
 		"−10 accuracy"
 	],
+	"Dazzled": [
+		"−15 accuracy"
+	],
 	"Death_Immunity": [
 		"cannot die",
 		"hP cannot drop below 1"
@@ -566,7 +569,8 @@
 		"+10 armor"
 	],
 	"Shimmering": [
-		"+5 dodge"
+		"+5 dodge",
+		"when attacked: Dazzled (1 turn) on the attacker, unless already Dazzled"
 	],
 	"Shining_Mirage": [],
 	"Silenced": [

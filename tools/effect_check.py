@@ -81,6 +81,7 @@ _vocab_src = _read("scripts/effects/effect_vocab.gd")
 OPS_PY = _gd_list(_vocab_src, "OPS")
 TERRAIN_NAMES = _gd_list(_vocab_src, "TERRAIN_NAMES")
 CORPSE_ACTIONS = _gd_list(_vocab_src, "CORPSE_ACTIONS")
+OBSTACLE_NAMES = _gd_list(_vocab_src, "OBSTACLE_NAMES")
 MODES_PY = _gd_list(_vocab_src, "MODES")
 MODES_BY_NAMESPACE = _gd_dict_of_lists(_vocab_src, "MODES_BY_NAMESPACE")
 NAMESPACES = _gd_list(_vocab_src, "NAMESPACES")
@@ -756,6 +757,8 @@ def _validate_op(op, effect, where, errs):
         _require(effect, ["zone"], where, errs)
         if "zone" in effect and str(effect["zone"]) not in ZONES:
             errs.append(f"{where}: zone '{effect['zone']}' is not in zones.json")
+        if "sinks" in effect and not isinstance(effect["sinks"], bool):
+            errs.append(f"{where}: zone 'sinks' must be true or false")
     elif op == "resurrect":
         _require(effect, ["tier"], where, errs)
         if "tier" in effect and str(effect["tier"]) not in RESURRECT_TIERS:
@@ -770,9 +773,16 @@ def _validate_op(op, effect, where, errs):
     elif op == "pick_one":
         _validate_pick_one(effect, where, errs)
     elif op == "terrain":
-        # One of the two: lay a terrain, or lift some (and the clouds).
-        if ("place" in effect) == ("clear" in effect or "clouds" in effect):
-            errs.append(f"{where}: terrain needs either 'place' or 'clear'/'clouds'")
+        # One of four: lay a terrain, lift some (and the clouds), leave an
+        # obstacle, or break some.
+        modes = int("place" in effect) + int("clear" in effect or "clouds" in effect) \
+            + int("obstacle" in effect) + int("break_obstacles" in effect)
+        if modes != 1:
+            errs.append(f"{where}: terrain needs one of 'place', 'clear'/'clouds', 'obstacle', 'break_obstacles'")
+        if "obstacle" in effect and effect["obstacle"] not in OBSTACLE_NAMES:
+            errs.append(f"{where}: obstacle '{effect['obstacle']}' unknown ({_j(OBSTACLE_NAMES)})")
+        if "break_obstacles" in effect and not (_is_number(effect["break_obstacles"]) and effect["break_obstacles"] >= 1):
+            errs.append(f"{where}: terrain 'break_obstacles' must be a number of 1 or more")
         if "place" in effect and effect["place"] not in TERRAIN_NAMES:
             errs.append(f"{where}: terrain '{effect['place']}' unknown ({_j(TERRAIN_NAMES)})")
         if "clear" in effect:
@@ -1091,6 +1101,20 @@ def _condition_error(cond):
             if arg in TARGET_SIDES:
                 return ""
             return f"target_side '{arg}' must be one of {_j(TARGET_SIDES)}"
+        if key in ("target_hp_at_most", "target_hp_above"):
+            m = cond[key]
+            if _is_number(m) or (isinstance(m, dict) and "base" in m and _is_number(m["base"])
+                                 and _is_number(m.get("per_spellpower", 0))):
+                return ""
+            return f"{key} needs a number or {{base, per_spellpower}}"
+        if key == "target_had_recently":
+            if not _status_error(arg):
+                return ""
+            return f"target_had_recently '{arg}' is not a status"
+        if key == "target_in_terrain":
+            if arg in TERRAIN_NAMES:
+                return ""
+            return f"target_in_terrain '{arg}' is not a terrain ({_j(TERRAIN_NAMES)})"
         return f"unknown condition form '{key}' (approved: {_j(CONDITION_KEYS)})"
     return f"a condition is a name or a one-key object, got {cond}"
 

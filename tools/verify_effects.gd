@@ -2615,7 +2615,9 @@ const FLAG_FOR_WORD: Dictionary = {
 const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_Shelled",
 	"Imprisoned", "vine_trap", "vajra_gate",
 	# The spells' `special` keys, built (tools/migrate_special_3b.py):
-	"True_Sight", "Revealed", "Blazing_and_Dripping"]
+	"True_Sight", "Revealed", "Blazing_and_Dripping",
+	# The spells' Unbuilt notes, built:
+	"Dazzled", "blighted_ground", "dagger_barrier"]
 
 ## Flags a status gained when a spell's `special` key became one: the key
 ## used to do on the spell what the flag now does on the status.

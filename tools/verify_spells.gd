@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 74
+const EXPECTED_CHECKS: int = 75
 
 
 func _ready() -> void:
@@ -112,6 +112,7 @@ func _ready() -> void:
 	_check_a_failed_scroll_cast_keeps_the_scroll()
 	_check_targeting_built_in_3b()
 	_check_special_keys_built_in_3b()
+	_check_unbuilt_notes_built_in_3b()
 	_check_a_min_max_magnitude_is_measured()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
@@ -2146,6 +2147,80 @@ func _check_special_keys_built_in_3b() -> void:
 	if int(CombatManager.combat_grid.get_terrain_effect(at).get("effect", 0)) == CombatGrid.TerrainEffect.SMOKE:
 		_fail("Clear Air left the smoke where it was")
 	_cleanup([caster, summoned, born, ally])
+	_done()
+
+
+## The spells' "Unbuilt" notes that no baseline trace shows, built in 3b:
+## Liberate kills below its HP line, Turn Undead destroys a weak undead, Ember
+## needs a fire that was there, Choking Smoke is worse in smoke, Death Bolt
+## raises what it kills, and Shimmer dazzles whoever swings at its carrier.
+func _check_unbuilt_notes_built_in_3b() -> void:
+	var caster := _make_unit(Vector2i(3, 3), 0, 12)
+	# Liberate: a failed save on a target under the line kills it.
+	var weak := _make_unit(Vector2i(5, 3), 1)
+	weak.max_hp = 50
+	weak.current_hp = 50
+	var lib_ctx := EffectContext.for_spell(caster, weak, "liberate",
+		CombatManager.get_spell("liberate"), [], 12)
+	lib_ctx.save_result[weak.get_instance_id()] = {"success": false}
+	EffectResolver.resolve(CombatManager.get_spell("liberate").effects, lib_ctx)
+	if weak.is_alive():
+		_fail("Liberate did not kill a 50 HP target that failed its save")
+	# Turn Undead destroys an undead under its line outright.
+	var bones := _make_unit(Vector2i(4, 4), 1)
+	bones.character_data["tags"] = ["undead"]
+	bones.max_hp = 20
+	bones.current_hp = 20
+	var tu_ctx := EffectContext.for_spell(caster, bones, "turn_undead",
+		CombatManager.get_spell("turn_undead"), [], 12)
+	EffectResolver.resolve([CombatManager.get_spell("turn_undead").effects[0]], tu_ctx)
+	if bones.is_alive():
+		_fail("Turn Undead did not destroy a 20 HP undead")
+	# Ember: nothing on a target that never burned; a fire just out rekindles.
+	var cold := _make_unit(Vector2i(5, 4), 1)
+	_cast_as(caster, "ember", cold.grid_position)
+	if cold.has_status("Burning"):
+		_fail("Ember lit a target that was never burning")
+	CombatManager._apply_status_effect(cold, "Burning", 1, 0, caster)
+	for fx in cold.status_effects.duplicate():
+		if fx.get("status", "") == "Burning":
+			CombatManager._end_status(cold, fx, "expired")
+	_cast_as(caster, "ember", cold.grid_position)
+	if not cold.has_status("Burning"):
+		_fail("Ember did not rekindle a fire that just went out")
+	# Choking Smoke: more damage on a target in smoke.
+	var a := _make_unit(Vector2i(8, 2), 1)
+	var b := _make_unit(Vector2i(8, 7), 1)
+	for u in [a, b]:
+		u.max_hp = 100000
+		u.current_hp = 100000
+	CombatManager.combat_grid.add_terrain_effect(b.grid_position, CombatGrid.TerrainEffect.SMOKE, 3)
+	var spell: Dictionary = CombatManager.get_spell("choking_smoke")
+	for u in [a, b]:
+		var ctx := EffectContext.for_spell(caster, u, "choking_smoke", spell, [], 0)
+		EffectResolver.resolve(spell.effects.filter(func(e): return e.op == "damage"), ctx)
+	if 100000 - b.current_hp <= 100000 - a.current_hp:
+		_fail("Choking Smoke hurt a target in smoke no more than one outside it (%d vs %d)"
+			% [100000 - b.current_hp, 100000 - a.current_hp])
+	# Death Bolt raises its kill on the caster's side.
+	var doomed := _make_unit(Vector2i(4, 6), 1)
+	doomed.max_hp = 1
+	doomed.current_hp = 1
+	var before: int = CombatManager.all_units.size()
+	_cast_as(caster, "death_bolt", doomed.grid_position)
+	var risen: Array = CombatManager.all_units.slice(before).filter(
+		func(u): return u.is_alive() and u.team == caster.team)
+	if doomed.is_alive() or risen.is_empty():
+		_fail("Death Bolt killed nothing or raised nothing (alive %s, risen %d)"
+			% [doomed.is_alive(), risen.size()])
+	# Shimmer: whoever swings at the carrier is dazzled.
+	var shim := _make_unit(Vector2i(10, 4), 0)
+	var foe := _make_unit(Vector2i(11, 4), 1)
+	CombatManager._apply_status_effect(shim, "Shimmering", 3, 0, caster)
+	CombatManager._intercept(shim, foe, "incoming_attack", false, [])
+	if not foe.has_status("Dazzled"):
+		_fail("Shimmer did not dazzle an attacker")
+	_cleanup([caster, weak, bones, cold, a, b, doomed, shim, foe] + risen)
 	_done()
 
 

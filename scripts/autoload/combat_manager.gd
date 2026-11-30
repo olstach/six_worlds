@@ -3404,6 +3404,59 @@ func clear_terrain(tiles: Array, names: Array, clouds: bool) -> Dictionary:
 	return {"tiles": cleared, "zones": dispersed}
 
 
+## Leave an obstacle (EffectVocab.OBSTACLE_NAMES) on `at`, if nothing stands
+## or lies there: Chasm's rift. True if it was left.
+func leave_obstacle(at: Vector2i, obstacle_name: String) -> bool:
+	if combat_grid == null or not combat_grid.is_valid_position(at) or combat_grid.is_occupied(at):
+		return false
+	if not combat_grid.get_obstacle_at(at).is_empty():
+		return false
+	var kind: int = int(CombatGrid.ObstacleType.get(obstacle_name.to_upper(), CombatGrid.ObstacleType.NONE))
+	if kind == CombatGrid.ObstacleType.NONE:
+		return false
+	combat_grid.set_tile_obstacle(at, kind)
+	return true
+
+
+## Shatter up to `count` obstacles, picked at random from the whole field
+## (Mudra of Touching the Earth). Returns how many broke.
+func break_obstacles(count: int) -> int:
+	if combat_grid == null:
+		return 0
+	var standing: Array[Vector2i] = []
+	for pos in combat_grid.tiles:
+		if not combat_grid.get_obstacle_at(pos).is_empty():
+			standing.append(pos)
+	var broke: int = 0
+	while broke < count and not standing.is_empty():
+		var i: int = pick_index(standing.size())
+		combat_grid.remove_obstacle(standing[i])
+		standing.remove_at(i)
+		broke += 1
+	if broke > 0:
+		combat_log.emit("The earth shakes %d obstacle%s apart." % [broke, "" if broke == 1 else "s"])
+	return broke
+
+
+## A heavy cloud's footprint (zone `sinks`, Miasma): the tiles of `tiles` no
+## higher than `at`, plus every tile next to those that lies lower than `at`.
+func sink_to_low_ground(tiles: Array, at: Vector2i) -> Array:
+	if combat_grid == null:
+		return tiles
+	var top: int = combat_grid.get_tile_height(at)
+	var out: Array = []
+	for pos in tiles:
+		if combat_grid.get_tile_height(pos) <= top and not pos in out:
+			out.append(pos)
+	for pos in out.duplicate():
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var next: Vector2i = pos + d
+			if combat_grid.is_valid_position(next) and not next in out \
+					and combat_grid.get_tile_height(next) < top:
+				out.append(next)
+	return out
+
+
 ## How many rounds a zone lasts: `duration` (a number, or "spellpower" for the
 ## cast's spellpower bonus), default 3, clamped to 2..12.
 func zone_turns(container: Dictionary, spellpower_bonus: int) -> int:
@@ -4281,6 +4334,17 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		cast_ctx.target = aimed
 		results.append({"target": null, "cast_wide": true, "effects_applied":
 			_resolver_log_entries(EffectResolver.resolve(wide, cast_ctx))})
+
+	# Summons and ground changes in a spell that also hits people resolve
+	# after its targets: Spore Explosion's blast makes the corpses its spores
+	# raise, Chasm's rift opens where the enemies stood, Mudra breaks the
+	# obstacles once its quake has hit. (A spell made only of these returned
+	# above, before any target.)
+	var after: Array = placed.filter(func(e): return str(e.get("op", "")) in ["summon", "terrain"])
+	if not after.is_empty():
+		cast_ctx.target = aimed
+		results.append({"target": null, "placed": true, "effects_applied":
+			_resolver_log_entries(EffectResolver.resolve(after, cast_ctx))})
 
 	_pay_kill_rewards(caster, spell, standing, results)
 
@@ -6002,6 +6066,10 @@ func _end_status(unit: Node, entry: Dictionary, reason: String) -> void:
 	var idx: int = _status_entry_index(unit, entry)
 	if idx != -1:
 		unit.status_effects.remove_at(idx)
+	# When it ended, for a `target_had_recently` condition (Ember).
+	var ended: Dictionary = unit.get_meta("ended_statuses", {}) if unit.has_meta("ended_statuses") else {}
+	ended[status_name] = combat_round
+	unit.set_meta("ended_statuses", ended)
 	# An entry from before ids existed placed no holds.
 	if id != "":
 		ValuePaths.release(unit, id)
@@ -9274,7 +9342,20 @@ func _resolver_log_entries(entries: Array[Dictionary]) -> Array:
 ## you for a kill cannot quietly out-earn the fight it happened in.
 func _grant_kill_reward(killer: Node, victim: Node, on_kill: Dictionary,
 		result: Dictionary) -> void:
-	if on_kill.is_empty() or not "team" in killer or killer.team != Team.PLAYER:
+	if on_kill.is_empty():
+		return
+	# `raise`: the body gets up on the killer's side (Death Bolt), whoever
+	# cast it. The corpse is used up.
+	if on_kill.has("raise") and not ("corpse_destroyed" in victim and victim.corpse_destroyed):
+		var raised: Dictionary = _spawn_summoned_unit(killer, str(on_kill["raise"]),
+			victim.grid_position, 0)
+		if raised.get("success", false):
+			if "corpse_destroyed" in victim:
+				victim.corpse_destroyed = true
+			combat_log.emit("%s rises again, for %s." % [victim.unit_name, killer.unit_name])
+			result.effects_applied.append({"type": "raise", "as": str(on_kill["raise"])})
+	# Gold is the party's purse: only a party killer fills it.
+	if not "team" in killer or killer.team != Team.PLAYER:
 		return
 	var gold_spec: Dictionary = on_kill.get("gold", {})
 	if gold_spec.is_empty():

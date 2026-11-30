@@ -412,6 +412,8 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 		"status":
 			text = _status_sentence(effect, who)
 		"attack":
+			if str(effect.get("target", "")) == "target":
+				who = "the target"
 			text = "makes a free attack against " + (who if who != "" else "the other unit")
 			if effect.has("power_pct"):
 				text += " at %d%% power" % int(effect["power_pct"])
@@ -475,7 +477,27 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 			text += " if it is a %s" % str(condition["target_is"]).replace("_", " ")
 		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_side"):
 			text += " to %s" % ("allies" if str(condition["target_side"]) == "ally" else "enemies")
+		if typeof(condition) == TYPE_DICTIONARY:
+			text += _hp_line_words(condition)
+			if condition.has("target_had_recently"):
+				text += " if it has, or had in the last %d turns, %s" % [EffectVocab.RECENT_ROUNDS,
+					str(condition["target_had_recently"]).replace("_", " ")]
+			if condition.has("target_in_terrain"):
+				text += " if it stands in %s" % str(condition["target_in_terrain"])
 	return text
+
+
+## " if it has 30 HP or less (+2 per spellpower)" for an HP-line condition.
+static func _hp_line_words(condition: Dictionary) -> String:
+	for key in ["target_hp_at_most", "target_hp_above"]:
+		if not condition.has(key):
+			continue
+		var line = condition[key]
+		var words: String = _num(float(line)) if typeof(line) in [TYPE_INT, TYPE_FLOAT] \
+			else "%s (+%s per spellpower)" % [_num(float(line.get("base", 0))),
+				_num(float(line.get("per_spellpower", 0)))]
+		return (" if it has %s HP or less" if key == "target_hp_at_most" else " if it has more than %s HP") % words
+	return ""
 
 
 ## "Stunned (1 turn)", "30% chance of Stunned (1 turn) on the attacker, unless
@@ -1325,6 +1347,9 @@ static func spell_body(spell: Dictionary, caster = null) -> PackedStringArray:
 		if not pass_parts.is_empty():
 			branches.append("on a pass " + ", ".join(pass_parts))
 		out.append(line + "; ".join(branches))
+	var on_kill: Dictionary = spell.get("on_kill", {})
+	if on_kill.has("raise"):
+		out.append("If it kills: the body rises as a %s on your side" % str(on_kill["raise"]).replace("_", " "))
 	return out
 
 
@@ -1413,6 +1438,8 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 			var count: int = int(effect.get("count", 1))
 			var what: String = str(effect.get("as", "")).replace("_", " ")
 			text = ("summons a " + what) if count == 1 else "summons %s x%d" % [what, count]
+			if str(effect.get("from", "")) == "corpses_in_area":
+				text = "every body in the area rises as a " + what
 		"zone":
 			text = "lays a %s zone" % str(effect.get("zone", "")).replace("_", " ")
 			var length = effect.get("duration", null)
@@ -1420,6 +1447,8 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 				text += " for %d turn%s" % [int(length), "" if int(length) == 1 else "s"]
 			elif length != null:
 				text += " for the spell's duration"
+			if bool(effect.get("sinks", false)):
+				text += ", sinking to low ground"
 		"kill":
 			text = "kills it outright"
 			if str(effect.get("on_save", "")) == "fail":
@@ -1440,7 +1469,11 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 			else:
 				text = _effect_sentence(effect, {}, "", "")
 		"terrain":
-			if effect.has("place"):
+			if effect.has("obstacle"):
+				text = "leaves a %s where it struck" % str(effect["obstacle"]).replace("_", " ")
+			elif effect.has("break_obstacles"):
+				text = "breaks %d obstacles on the field" % int(effect["break_obstacles"])
+			elif effect.has("place"):
 				text = "fills the area with %s for the spell's duration" % str(effect["place"])
 			else:
 				text = "clears %s from the area" % " and ".join(PackedStringArray(effect.get("clear", [])))
@@ -1455,6 +1488,11 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 	for condition in effect.get("if", []):
 		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_has_status"):
 			text += " if the target has %s" % str(condition["target_has_status"]).replace("_", " ")
+		# A kill is worded here, not by _effect_sentence, so its HP line too.
+		if typeof(condition) == TYPE_DICTIONARY and op == "kill":
+			text += _hp_line_words(condition)
+			if condition.has("target_is"):
+				text += " if it is a %s" % str(condition["target_is"]).replace("_", " ")
 		# A removal is worded here, not by _effect_sentence, so its side too.
 		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_side") \
 				and op == "status" and str(effect.get("action", "")) != "apply":

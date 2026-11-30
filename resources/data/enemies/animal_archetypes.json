@@ -40,7 +40,8 @@
       "threat_multiplier": 1.1,
       "tags": [
         "biological",
-        "animal"
+        "animal",
+        "water"
       ],
       "realm": "animal"
     },
@@ -83,7 +84,8 @@
       "threat_multiplier": 1.2,
       "tags": [
         "biological",
-        "animal"
+        "animal",
+        "water"
       ],
       "realm": "animal"
     },
@@ -296,7 +298,8 @@
       "threat_multiplier": 1.4,
       "tags": [
         "biological",
-        "animal"
+        "animal",
+        "water"
       ],
       "realm": "animal"
     },
@@ -339,7 +342,8 @@
       "threat_multiplier": 1.1,
       "tags": [
         "biological",
-        "animal"
+        "animal",
+        "water"
       ],
       "realm": "animal"
     },
@@ -959,7 +963,11 @@
         "animal"
       ],
       "realm": "animal",
-      "ai": {"targeting": {"prefer": "weakest"}}
+      "ai": {
+        "targeting": {
+          "prefer": "weakest"
+        }
+      }
     },
     "animal_varaha_charger": {
       "_comment": "Tusk charge; maces perk concussive_force gives knockback on crits",
