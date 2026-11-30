@@ -50,7 +50,7 @@ const _MAX_TERMS: Array[String] = ["hp", "mana", "stamina"]
 ## replaces the first rather than stacking, so re-applying a buff refreshes it.
 ## A bad value path or a mode the namespace does not allow is a loud error.
 static func add_hold(unit: Node, value: String, mode: String, amount: float,
-		source_id: String, applies_to: Dictionary = {}) -> void:
+		source_id: String, applies_to: Dictionary = {}, conditions: Array = []) -> void:
 	if not EffectVocab.is_value_path(value):
 		push_error("ValuePaths.add_hold: unknown value path '%s'" % value)
 		return
@@ -83,6 +83,10 @@ static func add_hold(unit: Node, value: String, mode: String, amount: float,
 		# for lightning spells only: CombatManager.propagation_of reads it).
 		if not applies_to.is_empty():
 			hold["applies_to"] = applies_to.duplicate()
+		# `if`: the hold counts only while its conditions hold of its holder,
+		# asked where the value is read (Lucky Escape's dodge below 25% HP).
+		if not conditions.is_empty():
+			hold["if"] = conditions.duplicate(true)
 		unit.effect_holds.append(hold)
 	_after_change(unit, members)
 
@@ -176,7 +180,14 @@ static func apply_to(unit: Node, value: String, base: float, spell: Dictionary =
 
 ## Does a hold count here? Only an `applies_to` hold can fail to: it needs a
 ## spell it fits (CombatManager._applies_to_spell).
-static func _hold_counts(hold: Dictionary, spell: Dictionary) -> bool:
+static func _hold_counts(hold: Dictionary, spell: Dictionary, unit: Node = null) -> bool:
+	if hold.has("if") and unit != null:
+		var ctx := EffectContext.new()
+		ctx.caster = unit
+		ctx.target = unit
+		for cond in hold["if"]:
+			if not EffectResolver._condition_met(cond, ctx, unit):
+				return false
 	if not hold.has("applies_to"):
 		return true
 	return not spell.is_empty() and CombatManager._applies_to_spell(hold.applies_to, spell)
@@ -194,7 +205,7 @@ static func flat_sum(unit: Node, value: String, spell: Dictionary = {}) -> float
 	if not "effect_holds" in unit:
 		return sum
 	for hold in unit.effect_holds:
-		if hold.value != value or not _hold_counts(hold, spell):
+		if hold.value != value or not _hold_counts(hold, spell, unit):
 			continue
 		match str(hold.mode):
 			"fortify": sum += float(hold.amount)
@@ -215,7 +226,7 @@ static func apply_scaling(unit: Node, value: String, base: float, spell: Diction
 	var has_set: bool = false
 	var set_to: float = 0.0
 	for hold in unit.effect_holds:
-		if hold.value != value or not _hold_counts(hold, spell):
+		if hold.value != value or not _hold_counts(hold, spell, unit):
 			continue
 		match str(hold.mode):
 			"multiply": factor *= float(hold.amount)

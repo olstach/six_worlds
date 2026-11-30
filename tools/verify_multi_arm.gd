@@ -143,19 +143,32 @@ func _check_arms_spend_weapon_oil() -> void:
 func _check_arms_fire_weapon_on_crit_procs() -> void:
 	var attacker := _make_unit(Vector2i(5, 4), 0, true)
 	var defender := _make_unit(Vector2i(6, 4), 1, false)
-	attacker.character_data["equipped_weapon"] = {"name": "Test Trident", "type": "spear",
-		"damage_type": "piercing", "stats": {"damage": 5, "crit_chance": 200},
-		"on_crit_status": "Stunned"}
+	# A worn weapon whose `crit` trigger deals 1 true damage (stage 4: the
+	# Trishula's on-crit status is such a trigger), so every crit is counted.
+	var trident: String = ItemSystem.register_runtime_item({"name": "Test Trident", "type": "spear",
+		"slot": "weapon_main", "damage_type": "piercing", "stats": {"damage": 5, "crit_chance": 200},
+		"triggers": [{"on": "crit", "effects": [{"op": "damage", "amount": 1, "type": "true", "to": "source"}]}]})
+	ItemSystem._set_equipped_item(attacker.character_data, "weapon_main", trident)
+	CombatManager.prepare_unit_for_combat(attacker)
+	var crit_hits: Array = [0]
+	var count := func(unit, _amount, damage_type):
+		if unit == defender and str(damage_type) == "true":
+			crit_hits[0] += 1
+	CombatManager.unit_damaged.connect(count)
 	var result := _swing(attacker, defender)
-	var saw: int = 0
+	CombatManager.unit_damaged.disconnect(count)
+	var crits: int = 1 if result.get("crit", false) else 0
+	var arm_crits: int = 0
 	for extra in result.get("extra_arm_results", []):
 		if extra.get("crit", false):
-			if extra.get("on_crit_status", "") != "Stunned":
-				_fail("on-crit proc: arm %d critted without the weapon's on-crit status"
-					% extra.get("arm_number", 0))
-			saw += 1
-	if saw == 0:
+			crits += 1
+			arm_crits += 1
+	if arm_crits == 0:
 		_fail("on-crit proc: no extra arm critted at 200% crit chance")
+	elif crit_hits[0] != crits:
+		_fail("on-crit proc: %d blows critted but the weapon's crit trigger fired %d times"
+			% [crits, crit_hits[0]])
+	ItemSystem.remove_runtime_item(trident)
 	_cleanup([attacker, defender])
 	_done()
 

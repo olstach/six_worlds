@@ -211,19 +211,14 @@ func _create_leave_button() -> void:
 
 	choices_container.add_child(button)
 
-## Returns true if any party member has the karma_sight talisman perk equipped.
+## True if any party member wears something with the `karma_sight` flag (a
+## talisman's Karma Sight perk). It read an item `perks` list generation never
+## wrote, so it never showed; the worn flag is read now (stage 4).
 func _party_has_karma_sight() -> bool:
-	var party = CharacterSystem.get_party()
-	for char_data in party:
-		for slot in ["trinket1", "trinket2"]:
-			var item_id = ItemSystem.get_equipped_item(char_data, slot)
-			if item_id == "":
-				continue
-			var item = ItemSystem.get_item(item_id)
-			if "karma_sight" in item.get("perks", []):
-				return true
+	for member in CharacterSystem.get_party():
+		if ItemInfo.worn_has_flag(member, "karma_sight"):
+			return true
 	return false
-
 
 func create_choice_button(choice: Dictionary, availability: Dictionary) -> void:
 	var button = Button.new()

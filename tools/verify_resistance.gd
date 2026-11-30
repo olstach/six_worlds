@@ -473,9 +473,11 @@ func _check_bombs_auras_and_brands_name_their_source() -> void:
 	_clear_statuses(victim)
 
 	# 3. The poison talisman brand: 15% a hit, so swing until it lands.
-	ItemSystem._runtime_items["_probe_venom_charm"] = {
-		"name": "Probe Charm", "passive": {"perk": "poison_brand_greater"}}
-	thrower.character_data["equipment"]["trinket1"] = "_probe_venom_charm"
+	# A generated talisman's perk, migrated into a `hit` trigger (stage 4).
+	var venom_charm: String = ItemSystem.register_runtime_item({"name": "Probe Charm",
+		"type": "talisman", "slot": "trinket1", "passive": {"perk": "poison_brand_greater"}})
+	thrower.character_data["equipment"]["trinket1"] = venom_charm
+	CombatManager.prepare_unit_for_combat(thrower)
 	for _i in 300:
 		CombatManager._process_on_hit_perks(thrower, victim, {"hit": true, "damage": 20})
 		if victim.has_status("Poisoned"):
@@ -485,7 +487,7 @@ func _check_bombs_auras_and_brands_name_their_source() -> void:
 	elif _source_of(victim, "Poisoned") != thrower:
 		_fail("a poison brand's Poisoned does not name the attacker as its source")
 	thrower.character_data["equipment"]["trinket1"] = ""
-	ItemSystem._runtime_items.erase("_probe_venom_charm")
+	ItemSystem.remove_runtime_item(venom_charm)
 	_cleanup([thrower, victim])
 	_done()
 

@@ -7218,6 +7218,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Nothing on the road notices the party pass. Rāhu swallows the sun and is not observed doing it.
 - **Dazzled** `Dazzled` — negative · turns 1 · −15 accuracy
   - desc: -15 accuracy: the light got in their eyes.
+- **Chilled** `Chilled` — negative · turns 2 · −1 movement · −2 initiative
+  - desc: Cold in the joints: -1 movement, -2 initiative. Fire thaws it.
 
 ## Positive `positive`
 

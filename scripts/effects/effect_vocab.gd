@@ -40,7 +40,7 @@ extends RefCounted
 ##            (Balefire, Funeral Pyre, Death Rites)
 const OPS: Array[String] = [
 	"damage", "heal", "modify", "status", "move", "kill", "summon", "zone", "resurrect",
-	"attack", "negate", "reflect", "pick_one", "terrain", "corpse",
+	"attack", "negate", "reflect", "pick_one", "terrain", "corpse", "raise",
 ]
 
 ## The terrain effects a `terrain` op may name: CombatGrid.TerrainEffect, in
@@ -129,16 +129,18 @@ const RESOURCES: Array[String] = ["hp", "mana", "stamina", "temp_hp"]
 ## Stage 4 added:
 ##   spellpower_pct         CombatManager._calculate_spell_bonus: a % on a cast's
 ##                          spellpower bonus (a charm's; any status's)
+##   lifesteal_pct          CombatManager._process_on_hit_perks: the % of a
+##                          landed weapon blow's damage returned as HP
 const STATS: Array[String] = [
 	"initiative", "movement", "accuracy", "dodge",
 	"damage", "armor", "crit_chance", "spellpower",
 	"max_hp", "magic_damage_taken", "physical_damage_taken", "mana_cost_pct",
-	"range", "spellpower_pct",
+	"range", "spellpower_pct", "lifesteal_pct",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
 ## total a getter can scale: only fortify and drain mean anything on them.
-const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct"]
+const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "lifesteal_pct"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
 ## taken by them. Only `multiply` means anything here; a fortify of 0.2 would
@@ -153,6 +155,10 @@ const MULTIPLY_ONLY_STATS: Array[String] = ["magic_damage_taken", "physical_dama
 ## `resist.physical` also reaches the three physical subtypes; that is
 ## DamageType.scope_covers(), not a group here.
 const RESIST_GROUPS: Array[String] = ["all_elemental", "all", "magic"]
+## Resistances to STATUSES rather than damage (stage 4): `resist.<Status>` is
+## the % chance that very status is shrugged off, and `resist.debuffs` the %
+## chance any negative status is (CombatManager._resists_status).
+const STATUS_RESIST_GROUPS: Array[String] = ["debuffs"]
 ## `resist.<affliction>` (Resistance.AFFLICTIONS: bleed, poison, disease) is a
 ## resistance to CATCHING it, read by Resistance.resists_affliction. Poison is
 ## also a damage type, so resist.poison reduces poison damage as well.
@@ -293,11 +299,13 @@ const CONDITIONS: Array[String] = CombatStats.PERK_CONDITIONS
 ##       Turn Undead destroys the weak)
 ##   target_had_recently  the status is on the recipient, or ended on it within
 ##       the last RECENT_ROUNDS rounds (Ember rekindles a fire just out)
+##   target_hp_pct_at_most / _above  the recipient's HP as a % of its max (a
+##       number): Lucky Escape's dodge below 25%, a second wind
 ##   target_in_terrain  the recipient stands in that terrain effect
 ##       (TERRAIN_NAMES; Choking Smoke is worse in smoke)
 const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks", "spell_school",
 	"target_has_status", "target_side", "target_hp_at_most", "target_hp_above",
-	"target_had_recently", "target_in_terrain"]
+	"target_had_recently", "target_in_terrain", "target_hp_pct_at_most", "target_hp_pct_above"]
 ## How far back `target_had_recently` looks, in combat rounds.
 const RECENT_ROUNDS: int = 2
 ## What a `target_side` condition may name.
@@ -424,7 +432,7 @@ const FLAGS: Array[String] = [
 	"copies_absorb_attacks", "counts_as_demoralized", "crit_vulnerability",
 	"damage_on_move_attempt", "death_resistance",
 	"disengaged_from_combat", "enters_stealth", "flee_from_source",
-	"joins_caster_side", "joins_party_after_combat", "knocked_back", "focus_save_on_damage",
+	"joins_caster_side", "joins_party_after_combat", "karma_sight", "knocked_back", "focus_save_on_damage",
 	"forced_movement_toward_target", "grants_extra_action", "grants_flight",
 	"grants_stealth", "hp_cannot_drop_below_1", "hp_shield", "ignores_allegiance",
 	"immune_to_ground_effects", "immune_to_melee_unless_flyer", "immune_to_ranged",
@@ -456,6 +464,9 @@ const IMMUNE_FLAG_PREFIX: String = "immune:"
 ##   ally_threatened     an enemy moved next to an ally within the carrier's reach
 ##   damaged             the carrier took damage of any kind (after it landed);
 ##                       `source` is whoever dealt it, if anyone
+##   crit                the carrier's weapon blow was a critical hit; `source`
+##                       is the unit it hit
+##   kills               the carrier brought a unit down; `source` is the slain
 ##   casts               the carrier cast a spell (after it resolved); the spell's
 ##                       schools are what a `spell_school` condition reads. A
 ##                       `casts` has no other unit, so `source` names nobody.
@@ -466,7 +477,7 @@ const IMMUNE_FLAG_PREFIX: String = "immune:"
 const STATUS_TRIGGERS: Array[String] = [
 	"expire", "turn_start", "turn_end", "struck", "hit",
 	"attacked_in_melee", "incoming_attack", "incoming_spell",
-	"enemy_enters_reach", "ally_threatened", "casts", "damaged",
+	"enemy_enters_reach", "ally_threatened", "casts", "damaged", "crit", "kills",
 ]
 
 ## What `upkeep` may charge, and how often. A status with an upkeep costs its
@@ -578,6 +589,9 @@ const OP_FIELDS: Dictionary = {
 	"pick_one": ["of"],
 	"terrain": ["place", "clear", "clouds", "obstacle", "break_obstacles"],
 	"corpse": ["action"],
+	# `raise`: the recipient's body gets up on the caster's side as a copy of
+	# itself at `hp_pct` of its max HP (Hungry Ghost Binding's slain enemies).
+	"raise": ["hp_pct"],
 }
 
 ## Who a status operation takes statuses `from` and puts them `onto`
@@ -1257,7 +1271,7 @@ const ITEM_BASE_FIELDS: Array[String] = [
 	"throw_base_damage", "throw_save_dc", "spell_id", "spell_bonus",
 	"prosthetic_region", "prosthetic_mitigation", "damage", "accuracy", "skill",
 	"gilding", "random_generate", "fragile", "pass_through", "retrievable",
-	"special_attack", "sweep_accuracy_penalty", "armor_pierce", "notes",
+	"special_attack", "sweep_accuracy_penalty", "armor_pierce", "notes", "aura_value",
 ]
 ## What an item DOES, in the effect language:
 ##   targeting   who a consumable is used on (ITEM_TARGETINGS)
@@ -1270,15 +1284,13 @@ const ITEM_BASE_FIELDS: Array[String] = [
 ##   grants_statuses   named statuses worn equipment puts on its wearer
 const ITEM_FIELDS: Array[String] = [
 	"targeting", "effects", "area", "range", "status", "while_equipped", "flags",
-	"triggers", "aura", "grants_statuses",
+	"triggers", "periodic", "aura", "grants_statuses",
 ]
 ## The old fields each stage 4 task retires, still read until it does.
-const ITEM_PENDING_FIELDS: Array[String] = [
-	"passive", "resistances", "grants_status", "on_crit_status",
-	"on_crit_duration", "passive_aura", "aura_value",
-]
+const ITEM_PENDING_FIELDS: Array[String] = []
 ## Retired: nothing reads them, so an item carrying one fails.
-const LEGACY_ITEM_FIELDS: Array[String] = ["effect"]
+const LEGACY_ITEM_FIELDS: Array[String] = ["effect", "passive", "resistances", "grants_status",
+	"on_crit_status", "on_crit_duration", "passive_aura"]
 const ITEM_TARGETINGS: Array[String] = ["self", "ally", "enemy", "ground"]
 
 
@@ -1312,7 +1324,7 @@ static func validate_item(item: Dictionary, where: String) -> Array[String]:
 			inline["name"] = "item_status"
 			errs.append_array(validate_status(inline, where + ".status"))
 	var worn: Dictionary = {"name": "worn"}
-	for k in ["flags", "triggers", "aura"]:
+	for k in ["flags", "triggers", "periodic", "aura"]:
 		if item.has(k):
 			worn[k] = item[k]
 	if item.has("while_equipped"):
@@ -1735,6 +1747,9 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 							errs.append("%s: terrain '%s' unknown (%s)" % [where, t, ", ".join(TERRAIN_NAMES)])
 			if effect.has("clouds") and typeof(effect["clouds"]) != TYPE_BOOL:
 				errs.append("%s: terrain 'clouds' must be true or false" % where)
+		"raise":
+			if effect.has("hp_pct") and not (_is_number(effect["hp_pct"]) and effect["hp_pct"] > 0):
+				errs.append("%s: raise hp_pct must be a number above 0" % where)
 		"corpse":
 			_require(effect, ["action"], where, errs)
 			if effect.has("action") and not effect["action"] in CORPSE_ACTIONS:
@@ -1900,7 +1915,9 @@ static func _validate_magnitude(effect: Dictionary, field: String, allow_full: b
 	elif keys == ["max", "min"]:
 		if not (_is_number(m["min"]) and _is_number(m["max"])) or m["min"] > m["max"]:
 			errs.append("%s: %s {min, max} must be numbers with min <= max" % [where, field])
-	elif keys == ["pct_of", "value"]:
+	elif keys == ["pct_of", "value"] or keys == ["pct_of", "round", "value"]:
+		if m.has("round") and not m["round"] in ROUNDINGS:
+			errs.append("%s: %s pct_of round '%s' unknown (%s)" % [where, field, m["round"], ", ".join(ROUNDINGS)])
 		var msg := _pct_of_error(String(m["pct_of"]))
 		if not msg.is_empty():
 			errs.append("%s: %s" % [where, msg])
@@ -2018,8 +2035,10 @@ static func _value_path_error(path: String) -> String:
 			if not name in ELEMENTS:
 				return "unknown element '%s' in '%s' (approved: %s)" % [name, path, ", ".join(ELEMENTS)]
 		"resist":
-			if not (name in RESIST_GROUPS or DamageType.exists(name) or name in Resistance.AFFLICTIONS):
-				return "unknown resist '%s' in '%s' (a damage type, an affliction, or %s)" % [name, path, ", ".join(RESIST_GROUPS)]
+			# resist.<Status name> (stage 4): the % chance a status is shrugged off.
+			if not (name in RESIST_GROUPS or DamageType.exists(name) or name in Resistance.AFFLICTIONS
+					or name in STATUS_RESIST_GROUPS or _status_error(name).is_empty()):
+				return "unknown resist '%s' in '%s' (a damage type, an affliction, a status, or %s)" % [name, path, ", ".join(RESIST_GROUPS)]
 	return ""
 
 
@@ -2101,6 +2120,10 @@ static func _condition_error(cond) -> String:
 						and _is_number(m["base"]) and _is_number(m.get("per_spellpower", 0))):
 					return ""
 				return "%s needs a number or {base, per_spellpower}" % key
+			"target_hp_pct_at_most", "target_hp_pct_above":
+				if _is_number(cond[key]) and cond[key] >= 0:
+					return ""
+				return "%s needs a percentage" % key
 			"target_had_recently":
 				if _status_error(arg).is_empty():
 					return ""

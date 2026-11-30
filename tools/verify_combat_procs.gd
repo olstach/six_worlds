@@ -146,16 +146,16 @@ func _check_status_chance_reaches_every_roll_site() -> void:
 		return
 	var src := f.get_as_text()
 	f.close()
-	# Spell `status` effects and bombs roll their chance in the shared effect
-	# resolver (stage 3a, stage 4), so it is counted too.
-	src += FileAccess.get_file_as_string("res://scripts/effects/effect_resolver.gd")
-	# One definition plus oils, the resolver (spells and bombs) and weapon procs.
+	# Spell `status` effects, bombs, oils and weapon procs all roll their chance
+	# in the shared effect resolver now (stages 3a and 4), so it must be there.
+	var resolver := FileAccess.get_file_as_string("res://scripts/effects/effect_resolver.gd")
+	src += resolver
 	var sites: int = src.count("effective_status_chance(") - 1
-	if sites < 3:
+	if not resolver.contains("effective_status_chance("):
+		_fail("the effect resolver's `chance` does not go through effective_status_chance")
+	if sites < 1:
 		_fail("effective_status_chance is called from %d place(s), expected at least "
-			% sites + "3 (oils, the resolver for spells and bombs, weapon procs)")
-	if not src.contains("wielder_data, float(passive[key])"):
-		_fail("weapon status procs do not go through effective_status_chance")
+			% sites + "1 (the resolver: spells, bombs, oils and weapon procs)")
 	_done()
 
 
@@ -614,13 +614,19 @@ func _check_iron_cortex() -> void:
 ## no on-hit function still applies a status to `defender` unguarded.
 func _check_on_hit_procs_spare_the_fallen() -> void:
 	var attacker := _team_unit(0)
-	attacker.character_data["equipped_weapon"] = {"type": "mace", "name": "Probe mace",
-		"on_crit_status": "Stunned", "passive": {"bleed_chance": 100}}
+	# A worn weapon in the shape generation writes (stage 4 migrates it): its
+	# on-crit Stunned is a `crit` trigger, its 100% bleed a `hit` trigger.
+	var mace: String = ItemSystem.register_runtime_item({"type": "mace", "name": "Probe mace",
+		"slot": "weapon_main", "stats": {"damage": 5},
+		"on_crit_status": "Stunned", "passive": {"bleed_chance": 100}})
+	ItemSystem._set_equipped_item(attacker.character_data, "weapon_main", mace)
+	CombatManager.prepare_unit_for_combat(attacker)
 	var crit_hit := {"success": true, "hit": true, "crit": true, "damage": 5}
 
 	var fallen := _team_unit(1)
 	fallen.is_bleeding_out = true
 	CombatManager._process_weapon_on_hit_procs(attacker, fallen, crit_hit.duplicate())
+	CombatManager._process_status_weapon_enchants(attacker, fallen, crit_hit.duplicate())
 	if not fallen.status_effects.is_empty():
 		_fail("on-hit procs landed on a bleeding-out defender: %s" % [fallen.status_effects])
 
@@ -628,6 +634,7 @@ func _check_on_hit_procs_spare_the_fallen() -> void:
 	# check above is not passing because nothing fires at all.
 	var standing := _team_unit(1)
 	CombatManager._process_weapon_on_hit_procs(attacker, standing, crit_hit.duplicate())
+	CombatManager._process_status_weapon_enchants(attacker, standing, crit_hit.duplicate())
 	if not standing.has_status("Stunned") or not standing.has_status("Bleeding"):
 		_fail("weapon on-hit procs did not land on a living defender (%s)"
 			% [standing.status_effects])
@@ -645,6 +652,7 @@ func _check_on_hit_procs_spare_the_fallen() -> void:
 			_fail("%s) applies a status to the defender without the is_alive() guard "
 				% fn.trim_suffix("(") + "— use _apply_on_hit_status()")
 
+	ItemSystem.remove_runtime_item(mace)
 	for unit in [attacker, fallen, standing]:
 		unit.queue_free()
 	_done()

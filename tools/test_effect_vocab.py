@@ -424,6 +424,27 @@ class EffectVocabTests(unittest.TestCase):
         self.assertNotEqual(check_item(dict(ring, flags=["glowing"]), "i"), [])
         self.assertNotEqual(check_item(dict(ring, sparkle=1), "i"), [])
 
+    def test_worn_vocabulary_stage4(self):
+        # Stage 4 Task 6: what worn equipment needed, every piece universal.
+        ok = [{"op": "modify", "value": "resist.Bleeding", "mode": "fortify", "amount": 50},
+              {"op": "modify", "value": "resist.debuffs", "mode": "fortify", "amount": 15},
+              {"op": "modify", "value": "stat.lifesteal_pct", "mode": "fortify", "amount": 15},
+              {"op": "modify", "value": "stat.dodge", "mode": "fortify", "amount": 15,
+               "if": [{"target_hp_pct_at_most": 25}]},
+              {"op": "heal", "amount": {"pct_of": "target.max_hp", "value": 7, "round": "up"}},
+              {"op": "raise", "hp_pct": 50}]
+        for e in ok:
+            self.assertEqual(check_effect(e, "t"), [], e)
+        bad = [{"op": "modify", "value": "resist.Glowing", "mode": "fortify", "amount": 5},
+               {"op": "heal", "amount": {"pct_of": "target.max_hp", "value": 7, "round": "sideways"}},
+               {"op": "raise", "hp_pct": 0}]
+        for e in bad:
+            self.assertNotEqual(check_effect(e, "t"), [], e)
+        st = {"name": "S", "polarity": "positive", "scope": "combat", "duration": {"kind": "permanent"},
+              "triggers": [{"on": "kills", "effects": [{"op": "raise", "to": "source"}]},
+                           {"on": "crit", "effects": [{"op": "damage", "amount": 1, "type": "true", "to": "source"}]}]}
+        self.assertEqual(check_status(st, "s"), [])
+
     def test_delivery_and_propagation_3c(self):
         # Stage 3c: delivery kinds, every propagation, and their value paths.
         bolt = dict(SPELL_OK, target={"type": "single", "eligible": "enemy"},

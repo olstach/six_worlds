@@ -17,7 +17,7 @@ const SpellMeasure = preload("res://tools/spell_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/item_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/item_changes_4.json"
 
-const EXPECTED_CHECKS: int = 5
+const EXPECTED_CHECKS: int = 6
 
 var failures: int = 0
 var checks_run: int = 0
@@ -39,6 +39,7 @@ func _ready() -> void:
 	_check_consumables_are_effects()
 	_check_oils_are_statuses()
 	_check_charms_are_statuses()
+	_check_worn_equipment_is_a_container()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	_check_items_match_baseline()
@@ -222,6 +223,82 @@ func _check_charms_are_statuses() -> void:
 	cost.call(white)
 	if u.has_status("item:white_charm_unique"):
 		_fail("the White cast did not spend the White charm")
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(saved)
+	_done()
+
+
+## Task 6: worn equipment is a container. An old-shape generated item (a
+## save's) is migrated on registration; a Magic-Mirror talisman grants Magic
+## Mirror to party members and enemies alike; two of the same ring both
+## count; gear changed between fights leaves nothing stale; a bleed-immune
+## talisman refuses Bleeding; a venomous blade poisons.
+func _check_worn_equipment_is_a_container() -> void:
+	var saved: Dictionary = SpellMeasure._hold_still(0)
+	# Review Focus 1: an old save's generated weapon, in the old shape.
+	var old_blade: String = ItemSystem.register_runtime_item({"name": "Old blade", "type": "sword",
+		"slot": "weapon_main", "stats": {"damage": 10}, "passive": {"poison_chance": 100}})
+	var migrated: Dictionary = ItemSystem.get_item(old_blade)
+	if migrated.has("passive") or migrated.get("triggers", []).is_empty():
+		_fail("an old-shape generated weapon was not migrated (%s)" % [migrated.keys()])
+	var roles: Dictionary = SpellMeasure._build_field(self, grid,
+		{"caster": "normal", "skill": "", "level": 1, "aim": "enemy", "layout": "standard"},
+		SpellMeasure.STANDARD_LAYOUT)
+	var u: CombatUnit = roles["caster"]
+	var foe: CombatUnit = roles["enemy"]
+	ItemMeasure._wear(u, old_blade, migrated)
+	CombatManager._remove_status_by_name(foe, "Poisoned")
+	ItemMeasure._strike(u, foe)
+	if not foe.has_status("Poisoned"):
+		_fail("a venomous blade did not poison")
+	# Review Focus 4: an enemy wearing a Magic-Mirror talisman.
+	var mirror_id: String = ""
+	for id in ItemSystem.get_all_item_ids():
+		if "Magic_Mirror" in ItemSystem.get_item(id).get("grants_statuses", []):
+			mirror_id = id
+			break
+	if mirror_id == "":
+		_fail("no item grants Magic_Mirror through grants_statuses")
+	else:
+		ItemMeasure._wear(foe, mirror_id, ItemSystem.get_item(mirror_id))
+		if not foe.has_status("Magic_Mirror"):
+			_fail("an enemy wearing %s did not get Magic_Mirror" % mirror_id)
+	# Review Focus 3: the same ring in both ring slots counts twice.
+	var ring: String = ItemSystem.register_runtime_item({"name": "Ember ring", "type": "ring",
+		"slot": "ring1", "stats": {}, "while_equipped": [
+			{"op": "modify", "value": "stat.dodge", "mode": "fortify", "amount": 7}]})
+	var dodge_before: int = u.get_dodge()
+	ItemSystem._set_equipped_item(u.character_data, "ring1", ring)
+	ItemSystem._set_equipped_item(u.character_data, "ring2", ring)
+	CombatManager.prepare_unit_for_combat(u)
+	if u.get_dodge() - dodge_before != 14:
+		_fail("two of the same ring gave %d dodge, wanted 14" % (u.get_dodge() - dodge_before))
+	# Review Focus 2: take a ring off between fights; its hold goes.
+	ItemSystem._set_equipped_item(u.character_data, "ring2", "")
+	CombatManager.prepare_unit_for_combat(u)
+	if u.get_dodge() - dodge_before != 7:
+		_fail("a ring taken off still counted (dodge +%d, wanted 7)" % (u.get_dodge() - dodge_before))
+	# A bleed-immune talisman.
+	var amulet: String = ItemSystem.register_runtime_item({"name": "Old talisman", "type": "talisman",
+		"slot": "trinket2", "stats": {}, "passive": {"perk": "bleed_immune"}})
+	ItemMeasure._wear(u, amulet, ItemSystem.get_item(amulet))
+	CombatManager._apply_status_effect(u, "Bleeding", 3, 0, foe)
+	if u.has_status("Bleeding"):
+		_fail("a bleed-immune talisman did not refuse Bleeding")
+	# A regeneration talisman's perk is its worn status's `periodic`: 7% of
+	# max HP, rounded up, at the start of the wearer's turn.
+	var regen: String = ItemSystem.register_runtime_item({"name": "Old regen talisman",
+		"type": "talisman", "slot": "trinket1", "stats": {}, "passive": {"perk": "regen_greater"}})
+	ItemMeasure._wear(u, regen, ItemSystem.get_item(regen))
+	CombatManager._remove_status_by_name(u, "Poisoned")   # the field's preload ticks too
+	u.current_hp = u.max_hp - 100000
+	var hp: int = u.current_hp
+	CombatManager._tick_status_effects_at(u, "turn_start")
+	if u.current_hp - hp != ceili(u.max_hp * 0.07):
+		_fail("a Greater Regeneration talisman healed %d at turn start, wanted %d"
+			% [u.current_hp - hp, ceili(u.max_hp * 0.07)])
+	for id in [old_blade, ring, amulet, regen]:
+		ItemSystem.remove_runtime_item(id)
 	SpellMeasure._clear_field(grid)
 	SpellMeasure._let_go(saved)
 	_done()

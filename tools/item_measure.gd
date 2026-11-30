@@ -31,8 +31,9 @@ const CASTERS: Array[String] = ["normal", "strong"]
 ## Item types used from the inventory.
 const USE_TYPES: Array[String] = ["potion", "herb", "medicine", "bomb", "oil", "charm"]
 ## Fields that make a piece of equipment DO something (not just stats).
-const WEAR_FIELDS: Array[String] = ["passive", "resistances", "grants_status",
-	"on_crit_status", "passive_aura"]
+## (Stage 4 Task 6 moved them onto the effect fields; the same items carry them.)
+const WEAR_FIELDS: Array[String] = ["while_equipped", "flags", "triggers", "periodic",
+	"grants_statuses", "aura"]
 
 ## The proc keys generation stores in a weapon's `passive`, and the
 ## resistance-ish keys of an armor trait.
@@ -56,6 +57,8 @@ const RESISTS: Array[String] = ["physical", "fire", "ice", "lightning", "poison"
 static func item_keys() -> Array[String]:
 	var out: Array[String] = []
 	for id in ItemSystem.get_all_item_ids():
+		if ItemSystem.is_runtime_item(id):
+			continue   # a test's or a save's generated item, not the database
 		var item: Dictionary = ItemSystem.get_item(id)
 		if str(item.get("type", "")) in USE_TYPES:
 			out.append(id)

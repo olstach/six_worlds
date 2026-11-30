@@ -13,6 +13,10 @@ default; --write applies.
                 trigger the oil's damage and status
   charms        an inline status holding the school's stat.mana_cost_pct and
                 stat.spellpower_pct, spent by a `casts` trigger of that school
+  worn          passive, resistances, grants_status, on_crit_status and
+                passive_aura become while_equipped, flags, triggers,
+                grants_statuses and aura (ItemInfo.migrate_old_shape does the
+                same for generated and saved items)
 """
 import json
 import sys
@@ -183,7 +187,50 @@ def step_charms(items):
     return n
 
 
-STEPS = [("consumables", step_consumables), ("oils", step_oils), ("charms", step_charms)]
+def worn(item):
+    """What an authored item does while worn, as effects: the same mapping as
+    ItemInfo.migrate_old_shape (which converts generated and saved items)."""
+    held = item.get("while_equipped", [])
+    flags = item.get("flags", [])
+    triggers = item.get("triggers", [])
+    for key, v in item.pop("passive", {}).items():
+        if key == "status_immunity":
+            flags += ["immune:" + s for s in v]
+        elif key.endswith("_resistance"):
+            name = key[:-len("_resistance")]
+            held.append({"op": "modify", "value": "resist." + ("debuffs" if name == "debuff" else name),
+                         "mode": "fortify", "amount": v})
+        else:
+            raise SystemExit(f"{item['name']}: passive key {key!r} has no mapping here")
+    for name, v in item.pop("resistances", {}).items():
+        held.append({"op": "modify", "value": "resist." + name, "mode": "fortify", "amount": v})
+    if item.get("grants_status"):
+        item["grants_statuses"] = [item.pop("grants_status")]
+    if item.get("on_crit_status"):
+        triggers.append({"on": "crit", "effects": [{"op": "status", "action": "apply",
+                         "status": item.pop("on_crit_status"),
+                         "duration": item.pop("on_crit_duration", 1), "to": "source"}]})
+    if item.get("passive_aura"):
+        item["aura"] = item.pop("passive_aura")
+    for k in ("grants_status", "on_crit_status", "on_crit_duration", "passive_aura"):
+        item.pop(k, None)
+    for k, v in (("while_equipped", held), ("flags", flags), ("triggers", triggers)):
+        if v:
+            item[k] = v
+
+
+def step_worn(items):
+    n = 0
+    for item in items.values():
+        if isinstance(item, dict) and any(k in item for k in
+                ("passive", "resistances", "grants_status", "on_crit_status", "passive_aura")):
+            worn(item)
+            n += 1
+    return n
+
+
+STEPS = [("consumables", step_consumables), ("oils", step_oils), ("charms", step_charms),
+         ("worn", step_worn)]
 
 
 def main(write):

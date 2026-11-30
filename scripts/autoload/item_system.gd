@@ -715,12 +715,11 @@ func _add_item_stats(item_id: String, bonuses: Dictionary) -> void:
 		else:
 			bonuses[stat_key] = stats[stat_key]
 
-	# Collect resistance bonuses from passive effects (e.g. "fire_resistance": 15)
-	var passive = item.get("passive", {})
-	for key in passive:
-		if key.ends_with("_resistance") and key != "perk":
-			var element = key.replace("_resistance", "")
-			bonuses["resistances"][element] = bonuses["resistances"].get(element, 0) + passive[key]
+	# Damage resistances the item holds while worn (its `while_equipped`
+	# resist fortifies; a status resistance is held in the fight instead).
+	var worn_resists: Dictionary = ItemInfo.sheet_resistances(item)
+	for element in worn_resists:
+		bonuses["resistances"][element] = bonuses["resistances"].get(element, 0) + worn_resists[element]
 
 	# And from what the item is MADE of. A material may declare `resistances`
 	# in equipment_tables.json — Silk's {"ranged": 10}, a silk layer catching
@@ -947,7 +946,9 @@ func _auto_equip_starter_items(player: Dictionary, items: Array, secondary_weapo
 func register_runtime_item(item_data: Dictionary) -> String:
 	var gen_id = "gen_%04d" % _next_runtime_id
 	_next_runtime_id += 1
-	_runtime_items[gen_id] = item_data.duplicate(true)
+	# Generation still writes a weapon trait's procs and a talisman's perk in
+	# the old `passive` shape; this is where they become effects (stage 4).
+	_runtime_items[gen_id] = ItemInfo.migrate_old_shape(item_data.duplicate(true))
 	return gen_id
 
 
@@ -1949,6 +1950,9 @@ func load_save_data(data: Dictionary) -> void:
 
 	# Restore runtime-generated items
 	_runtime_items = data.get("runtime_items", {}).duplicate(true)
+	# A save from before stage 4 holds generated items in the old shape.
+	for id in _runtime_items:
+		_runtime_items[id] = ItemInfo.migrate_old_shape(_runtime_items[id])
 	_next_runtime_id = data.get("next_runtime_id", 1)
 
 	inventory_changed.emit()

@@ -823,6 +823,9 @@ def _validate_op(op, effect, where, errs):
                         errs.append(f"{where}: terrain '{t}' unknown ({_j(TERRAIN_NAMES)})")
         if "clouds" in effect and not isinstance(effect["clouds"], bool):
             errs.append(f"{where}: terrain 'clouds' must be true or false")
+    elif op == "raise":
+        if "hp_pct" in effect and not (_is_number(effect["hp_pct"]) and effect["hp_pct"] > 0):
+            errs.append(f"{where}: raise hp_pct must be a number above 0")
     elif op == "corpse":
         _require(effect, ["action"], where, errs)
         if "action" in effect and effect["action"] not in CORPSE_ACTIONS:
@@ -980,7 +983,9 @@ def _validate_magnitude(effect, field, allow_full, where, errs):
     elif keys == ["max", "min"]:
         if not (_is_number(m["min"]) and _is_number(m["max"])) or m["min"] > m["max"]:
             errs.append(f"{where}: {field} {{min, max}} must be numbers with min <= max")
-    elif keys == ["pct_of", "value"]:
+    elif keys in (["pct_of", "value"], ["pct_of", "round", "value"]):
+        if "round" in m and m["round"] not in ROUNDINGS:
+            errs.append(f"{where}: {field} pct_of round '{m['round']}' unknown ({_j(ROUNDINGS)})")
         msg = _pct_of_error(str(m["pct_of"]))
         if msg:
             errs.append(f"{where}: {msg}")
@@ -1093,9 +1098,11 @@ def _value_path_error(path):
         if name not in ELEMENTS:
             return f"unknown element '{name}' in '{path}' (approved: {_j(ELEMENTS)})"
     elif ns == "resist":
-        if not (name in RESIST_GROUPS or name in DAMAGE_TYPES or name in AFFLICTIONS):
+        # resist.<Status name> (stage 4): the % chance a status is shrugged off.
+        if not (name in RESIST_GROUPS or name in DAMAGE_TYPES or name in AFFLICTIONS
+                or name in STATUS_RESIST_GROUPS or not _status_error(name)):
             return (f"unknown resist '{name}' in '{path}' (a damage type, an affliction, "
-                    f"or {_j(RESIST_GROUPS)})")
+                    f"a status, or {_j(RESIST_GROUPS)})")
     return ""
 
 
@@ -1160,6 +1167,10 @@ def _condition_error(cond):
                                  and _is_number(m.get("per_spellpower", 0))):
                 return ""
             return f"{key} needs a number or {{base, per_spellpower}}"
+        if key in ("target_hp_pct_at_most", "target_hp_pct_above"):
+            if _is_number(cond[key]) and cond[key] >= 0:
+                return ""
+            return f"{key} needs a percentage"
         if key == "target_had_recently":
             if not _status_error(arg):
                 return ""
@@ -1214,6 +1225,7 @@ PROPAGATION_FIELDS = _gd_dict_of_lists(_vocab_src, "PROPAGATION_FIELDS")
 PROPAGATION_NUMBERS = _gd_dict_of_lists(_vocab_src, "PROPAGATION_NUMBERS")
 APPLIES_TO_KEYS = _gd_list(_vocab_src, "APPLIES_TO_KEYS")
 APPLIES_TO_STATS = _gd_list(_vocab_src, "APPLIES_TO_STATS")
+STATUS_RESIST_GROUPS = _gd_list(_vocab_src, "STATUS_RESIST_GROUPS")
 CASCADE_ON = _gd_list(_vocab_src, "CASCADE_ON")
 
 
@@ -1291,7 +1303,7 @@ def check_item(item, where):
         else:
             errs.extend(check_status(dict(item["status"], name="item_status"), where + ".status"))
     worn = {"name": "worn"}
-    for k in ("flags", "triggers", "aura"):
+    for k in ("flags", "triggers", "periodic", "aura"):
         if k in item:
             worn[k] = item[k]
     if "while_equipped" in item:

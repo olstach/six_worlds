@@ -1174,14 +1174,26 @@
         "damage": 7,
         "accuracy": 8
       },
-      "on_crit_status": "Pinned",
-      "on_crit_duration": 1,
       "abilities": [],
       "durability": 85,
       "max_durability": 85,
       "material": "iron",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "triggers": [
+        {
+          "on": "crit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Pinned",
+              "duration": 1,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "steel_trishula": {
       "name": "Steel Trishula",
@@ -1202,14 +1214,26 @@
         "damage": 11,
         "accuracy": 10
       },
-      "on_crit_status": "Pinned",
-      "on_crit_duration": 1,
       "abilities": [],
       "durability": 110,
       "max_durability": 110,
       "material": "steel",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "crit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Pinned",
+              "duration": 1,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "wooden_shield": {
       "name": "Wooden Shield",
@@ -3254,12 +3278,17 @@
       "requirements": {},
       "stats": {},
       "abilities": [],
-      "passive": {
-        "fire_resistance": 15
-      },
       "material": "bone",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "while_equipped": [
+        {
+          "op": "modify",
+          "value": "resist.fire",
+          "mode": "fortify",
+          "amount": 15
+        }
+      ]
     },
     "good_iron_weapon": {
       "name": "Good Iron Weapon",
@@ -7613,11 +7642,11 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "passive_aura": "initiative_debuff",
       "aura_value": -2,
       "material": "copper",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "aura": "initiative_debuff"
     },
     "blessed_copper_khatvanga": {
       "name": "Blessed Copper Khatvanga",
@@ -7649,11 +7678,11 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "passive_aura": "initiative_debuff",
       "aura_value": -3,
       "material": "copper",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "empowered_copper_khatvanga": {
       "name": "Empowered Copper Khatvanga",
@@ -7686,11 +7715,11 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "passive_aura": "initiative_debuff",
       "aura_value": -4,
       "material": "copper",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "perfected_copper_khatvanga": {
       "name": "Perfected Copper Khatvanga",
@@ -7723,11 +7752,11 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "passive_aura": "initiative_debuff",
       "aura_value": -6,
       "material": "copper",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "aura": "initiative_debuff"
     },
     "legendary_copper_khatvanga": {
       "name": "Legendary Copper Khatvanga",
@@ -7760,11 +7789,11 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "passive_aura": "initiative_debuff",
       "aura_value": -8,
       "material": "copper",
       "quality": "masterwork",
-      "enchantment": "empowered"
+      "enchantment": "empowered",
+      "aura": "initiative_debuff"
     },
     "plain_silver_khatvanga": {
       "name": "Plain Silver Khatvanga",
@@ -7796,11 +7825,11 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "passive_aura": "initiative_debuff",
       "aura_value": -2,
       "material": "silver",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "aura": "initiative_debuff"
     },
     "blessed_silver_khatvanga": {
       "name": "Blessed Silver Khatvanga",
@@ -7832,11 +7861,11 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "passive_aura": "initiative_debuff",
       "aura_value": -3,
       "material": "silver",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "empowered_silver_khatvanga": {
       "name": "Empowered Silver Khatvanga",
@@ -7869,11 +7898,11 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "passive_aura": "initiative_debuff",
       "aura_value": -4,
       "material": "silver",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "perfected_silver_khatvanga": {
       "name": "Perfected Silver Khatvanga",
@@ -7906,11 +7935,11 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "passive_aura": "initiative_debuff",
       "aura_value": -6,
       "material": "silver",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "aura": "initiative_debuff"
     },
     "legendary_silver_khatvanga": {
       "name": "Legendary Silver Khatvanga",
@@ -7943,11 +7972,11 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "passive_aura": "initiative_debuff",
       "aura_value": -8,
       "material": "silver",
       "quality": "masterwork",
-      "enchantment": "empowered"
+      "enchantment": "empowered",
+      "aura": "initiative_debuff"
     },
     "plain_gold_khatvanga": {
       "name": "Plain Gold Khatvanga",
@@ -7979,11 +8008,11 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "passive_aura": "initiative_debuff",
       "aura_value": -2,
       "material": "gold",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "aura": "initiative_debuff"
     },
     "blessed_gold_khatvanga": {
       "name": "Blessed Gold Khatvanga",
@@ -8015,11 +8044,11 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "passive_aura": "initiative_debuff",
       "aura_value": -3,
       "material": "gold",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "empowered_gold_khatvanga": {
       "name": "Empowered Gold Khatvanga",
@@ -8052,11 +8081,11 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "passive_aura": "initiative_debuff",
       "aura_value": -4,
       "material": "gold",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "perfected_gold_khatvanga": {
       "name": "Perfected Gold Khatvanga",
@@ -8089,11 +8118,11 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "passive_aura": "initiative_debuff",
       "aura_value": -6,
       "material": "gold",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "aura": "initiative_debuff"
     },
     "legendary_gold_khatvanga": {
       "name": "Legendary Gold Khatvanga",
@@ -8126,11 +8155,11 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "passive_aura": "initiative_debuff",
       "aura_value": -8,
       "material": "gold",
       "quality": "masterwork",
-      "enchantment": "empowered"
+      "enchantment": "empowered",
+      "aura": "initiative_debuff"
     },
     "plain_iron_khatvanga": {
       "name": "Plain Iron Khatvanga",
@@ -8162,11 +8191,11 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "passive_aura": "initiative_debuff",
       "aura_value": -2,
       "material": "iron",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "aura": "initiative_debuff"
     },
     "blessed_iron_khatvanga": {
       "name": "Blessed Iron Khatvanga",
@@ -8198,11 +8227,11 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "passive_aura": "initiative_debuff",
       "aura_value": -3,
       "material": "iron",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "empowered_iron_khatvanga": {
       "name": "Empowered Iron Khatvanga",
@@ -8235,11 +8264,11 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "passive_aura": "initiative_debuff",
       "aura_value": -4,
       "material": "iron",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "perfected_iron_khatvanga": {
       "name": "Perfected Iron Khatvanga",
@@ -8272,11 +8301,11 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "passive_aura": "initiative_debuff",
       "aura_value": -6,
       "material": "iron",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "aura": "initiative_debuff"
     },
     "legendary_iron_khatvanga": {
       "name": "Legendary Iron Khatvanga",
@@ -8309,11 +8338,11 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "passive_aura": "initiative_debuff",
       "aura_value": -8,
       "material": "iron",
       "quality": "masterwork",
-      "enchantment": "empowered"
+      "enchantment": "empowered",
+      "aura": "initiative_debuff"
     },
     "plain_bronze_khatvanga": {
       "name": "Plain Bronze Khatvanga",
@@ -8345,11 +8374,11 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "passive_aura": "initiative_debuff",
       "aura_value": -2,
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "aura": "initiative_debuff"
     },
     "blessed_bronze_khatvanga": {
       "name": "Blessed Bronze Khatvanga",
@@ -8381,11 +8410,11 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "passive_aura": "initiative_debuff",
       "aura_value": -3,
       "material": "bronze",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "empowered_bronze_khatvanga": {
       "name": "Empowered Bronze Khatvanga",
@@ -8418,11 +8447,11 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "passive_aura": "initiative_debuff",
       "aura_value": -4,
       "material": "bronze",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "perfected_sky_iron_khatvanga": {
       "name": "Perfected Sky-iron Khatvanga",
@@ -8455,11 +8484,11 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "passive_aura": "initiative_debuff",
       "aura_value": -6,
       "material": "sky_iron",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "aura": "initiative_debuff"
     },
     "legendary_sky_iron_khatvanga": {
       "name": "Legendary Sky-iron Khatvanga",
@@ -8492,11 +8521,11 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "passive_aura": "initiative_debuff",
       "aura_value": -8,
       "material": "sky_iron",
       "quality": "masterwork",
-      "enchantment": "empowered"
+      "enchantment": "empowered",
+      "aura": "initiative_debuff"
     },
     "plain_conch_khatvanga": {
       "name": "Plain Conch Khatvanga",
@@ -8528,11 +8557,11 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "passive_aura": "initiative_debuff",
       "aura_value": -2,
       "material": "conch",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "aura": "initiative_debuff"
     },
     "blessed_conch_khatvanga": {
       "name": "Blessed Conch Khatvanga",
@@ -8564,11 +8593,11 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "passive_aura": "initiative_debuff",
       "aura_value": -3,
       "material": "conch",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "empowered_conch_khatvanga": {
       "name": "Empowered Conch Khatvanga",
@@ -8601,11 +8630,11 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "passive_aura": "initiative_debuff",
       "aura_value": -4,
       "material": "conch",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "perfected_conch_khatvanga": {
       "name": "Perfected Conch Khatvanga",
@@ -8638,11 +8667,11 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "passive_aura": "initiative_debuff",
       "aura_value": -6,
       "material": "conch",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "aura": "initiative_debuff"
     },
     "legendary_conch_khatvanga": {
       "name": "Legendary Conch Khatvanga",
@@ -8675,11 +8704,11 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "passive_aura": "initiative_debuff",
       "aura_value": -8,
       "material": "conch",
       "quality": "masterwork",
-      "enchantment": "empowered"
+      "enchantment": "empowered",
+      "aura": "initiative_debuff"
     },
     "plain_bone_khatvanga": {
       "name": "Plain Bone Khatvanga",
@@ -8711,11 +8740,11 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "passive_aura": "initiative_debuff",
       "aura_value": -2,
       "material": "bone",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "aura": "initiative_debuff"
     },
     "blessed_bone_khatvanga": {
       "name": "Blessed Bone Khatvanga",
@@ -8747,11 +8776,11 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "passive_aura": "initiative_debuff",
       "aura_value": -3,
       "material": "bone",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "empowered_bone_khatvanga": {
       "name": "Empowered Bone Khatvanga",
@@ -8784,11 +8813,11 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "passive_aura": "initiative_debuff",
       "aura_value": -4,
       "material": "bone",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "aura": "initiative_debuff"
     },
     "perfected_bone_khatvanga": {
       "name": "Perfected Bone Khatvanga",
@@ -8821,11 +8850,11 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "passive_aura": "initiative_debuff",
       "aura_value": -6,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "aura": "initiative_debuff"
     },
     "legendary_bone_khatvanga": {
       "name": "Legendary Bone Khatvanga",
@@ -8858,11 +8887,11 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "passive_aura": "initiative_debuff",
       "aura_value": -8,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "empowered"
+      "enchantment": "empowered",
+      "aura": "initiative_debuff"
     },
     "plain_copper_damaru": {
       "name": "Plain Copper Damaru",
@@ -14253,7 +14282,7 @@
       "material": "cotton",
       "quality": "fine",
       "enchantment": "blessed",
-      "passive_aura": "healing_regeneration"
+      "aura": "healing_regeneration"
     },
     "empowered_healers_crown": {
       "name": "Empowered Healer's Crown",
@@ -14316,7 +14345,7 @@
       "material": "cotton",
       "quality": "masterwork",
       "enchantment": "empowered",
-      "passive_aura": "healing_regeneration"
+      "aura": "healing_regeneration"
     },
     "perfected_healers_crown": {
       "name": "Perfected Healer's Crown",
@@ -14379,7 +14408,7 @@
       "material": "cotton",
       "quality": "masterwork",
       "enchantment": "perfected",
-      "passive_aura": "healing_regeneration"
+      "aura": "healing_regeneration"
     },
     "legendary_healers_crown": {
       "name": "Legendary Healer's Crown",
@@ -14639,10 +14668,10 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "passive_aura": "longlife_hp",
       "material": "cloth",
       "quality": "fine",
-      "enchantment": "empowered"
+      "enchantment": "empowered",
+      "aura": "longlife_hp"
     },
     "perfected_longlife_cap": {
       "name": "Perfected Long-life Cap",
@@ -14667,10 +14696,10 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "passive_aura": "longlife_hp",
       "material": "cloth",
       "quality": "masterwork",
-      "enchantment": "perfected"
+      "enchantment": "perfected",
+      "aura": "longlife_hp"
     },
     "legendary_longlife_cap": {
       "name": "Legendary Long-life Cap",
@@ -14695,10 +14724,10 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "passive_aura": "longlife_hp",
       "material": "cloth",
       "quality": "masterwork",
-      "enchantment": "perfected"
+      "enchantment": "perfected",
+      "aura": "longlife_hp"
     },
     "air_charm_middling": {
       "name": "Middling Air Charm",
@@ -16113,15 +16142,20 @@
       "stats": {
         "initiative": 1
       },
-      "resistances": {
-        "lightning": 5
-      },
       "abilities": [],
       "durability": 30,
       "max_durability": 30,
       "material": "cloth",
       "quality": "common",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "while_equipped": [
+        {
+          "op": "modify",
+          "value": "resist.lightning",
+          "mode": "fortify",
+          "amount": 5
+        }
+      ]
     },
     "smoked_lenses": {
       "name": "Smoked Glass Lenses",
@@ -16138,14 +16172,12 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "passive": {
-        "status_immunity": [
-          "Blinded"
-        ]
-      },
       "material": "copper",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "flags": [
+        "immune:Blinded"
+      ]
     },
     "steel_khanda": {
       "name": "Steel Khanda",
@@ -19126,9 +19158,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "fine",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "perfected_bronze_melong": {
       "name": "Perfected Bronze Melong",
@@ -19150,9 +19184,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "legendary_bronze_melong": {
       "name": "Legendary Bronze Melong",
@@ -19174,9 +19210,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "plain_copper_melong": {
       "name": "Plain Copper Melong",
@@ -19244,9 +19282,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "fine",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "perfected_copper_melong": {
       "name": "Perfected Copper Melong",
@@ -19268,9 +19308,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "legendary_copper_melong": {
       "name": "Legendary Copper Melong",
@@ -19292,9 +19334,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "plain_silver_melong": {
       "name": "Plain Silver Melong",
@@ -19362,9 +19406,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "fine",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "perfected_silver_melong": {
       "name": "Perfected Silver Melong",
@@ -19386,9 +19432,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "legendary_silver_melong": {
       "name": "Legendary Silver Melong",
@@ -19410,9 +19458,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "plain_gold_melong": {
       "name": "Plain Gold Melong",
@@ -19480,9 +19530,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "fine",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "perfected_gold_melong": {
       "name": "Perfected Gold Melong",
@@ -19504,9 +19556,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "legendary_gold_melong": {
       "name": "Legendary Gold Melong",
@@ -19528,9 +19582,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "plain_iron_melong": {
       "name": "Plain Iron Melong",
@@ -19598,9 +19654,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "fine",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "perfected_iron_melong": {
       "name": "Perfected Iron Melong",
@@ -19622,9 +19680,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "legendary_iron_melong": {
       "name": "Legendary Iron Melong",
@@ -19646,9 +19706,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "plain_sky_iron_melong": {
       "name": "Plain Sky Iron Melong",
@@ -19716,9 +19778,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "fine",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "perfected_sky_iron_melong": {
       "name": "Perfected Sky Iron Melong",
@@ -19740,9 +19804,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "legendary_sky_iron_melong": {
       "name": "Legendary Sky Iron Melong",
@@ -19764,9 +19830,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "plain_conch_melong": {
       "name": "Plain Conch Melong",
@@ -19834,9 +19902,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "fine",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "perfected_conch_melong": {
       "name": "Perfected Conch Melong",
@@ -19858,9 +19928,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "legendary_conch_melong": {
       "name": "Legendary Conch Melong",
@@ -19882,9 +19954,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "plain_bone_melong": {
       "name": "Plain Bone Melong",
@@ -19952,9 +20026,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "fine",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "perfected_bone_melong": {
       "name": "Perfected Bone Melong",
@@ -19976,9 +20052,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "legendary_bone_melong": {
       "name": "Legendary Bone Melong",
@@ -20000,9 +20078,11 @@
       },
       "skill_bonuses": {},
       "abilities": [],
-      "grants_status": "Magic_Mirror",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "grants_statuses": [
+        "Magic_Mirror"
+      ]
     },
     "plain_black_mantra_robe": {
       "name": "Plain Black Mantra's Robe",

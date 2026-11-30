@@ -324,271 +324,957 @@
 			"id": "bleed_resist",
 			"name": "Bleed Resistance",
 			"cost": 2,
-			"description": "50% chance to resist Bleeding"
+			"description": "50% chance to resist Bleeding",
+			"worn": {
+				"while_equipped": [
+					{
+						"op": "modify",
+						"value": "resist.Bleeding",
+						"mode": "fortify",
+						"amount": 50
+					}
+				]
+			}
 		},
 		{
 			"id": "bleed_immune",
 			"name": "Bleed Immunity",
 			"cost": 3,
-			"description": "Immune to Bleeding status"
+			"description": "Immune to Bleeding status",
+			"worn": {
+				"flags": [
+					"immune:Bleeding"
+				]
+			}
 		},
 		{
 			"id": "poison_resist",
 			"name": "Poison Resistance",
 			"cost": 2,
-			"description": "50% chance to resist Poisoned"
+			"description": "50% chance to resist Poisoned",
+			"worn": {
+				"while_equipped": [
+					{
+						"op": "modify",
+						"value": "resist.Poisoned",
+						"mode": "fortify",
+						"amount": 50
+					}
+				]
+			}
 		},
 		{
 			"id": "poison_immune",
 			"name": "Poison Immunity",
 			"cost": 4,
-			"description": "Immune to Poisoned status"
+			"description": "Immune to Poisoned status",
+			"worn": {
+				"flags": [
+					"immune:Poisoned"
+				]
+			}
 		},
 		{
 			"id": "fear_resist",
 			"name": "Fear Resistance",
 			"cost": 2,
-			"description": "50% chance to resist Feared"
+			"description": "50% chance to resist Feared",
+			"worn": {
+				"while_equipped": [
+					{
+						"op": "modify",
+						"value": "resist.Feared",
+						"mode": "fortify",
+						"amount": 50
+					}
+				]
+			}
 		},
 		{
 			"id": "fear_immune",
 			"name": "Fear Immunity",
 			"cost": 3,
-			"description": "Immune to Feared status"
+			"description": "Immune to Feared status",
+			"worn": {
+				"flags": [
+					"immune:Feared"
+				]
+			}
 		},
 		{
 			"id": "charm_resist",
 			"name": "Charm Resistance",
 			"cost": 2,
-			"description": "50% chance to resist Charmed"
+			"description": "50% chance to resist Charmed",
+			"worn": {
+				"while_equipped": [
+					{
+						"op": "modify",
+						"value": "resist.Charmed",
+						"mode": "fortify",
+						"amount": 50
+					}
+				]
+			}
 		},
 		{
 			"id": "charm_immune",
 			"name": "Charm Immunity",
 			"cost": 3,
-			"description": "Immune to Charmed status"
+			"description": "Immune to Charmed status",
+			"worn": {
+				"flags": [
+					"immune:Charmed"
+				]
+			}
 		},
 		{
 			"id": "stun_resist",
 			"name": "Stun Resistance",
 			"cost": 3,
-			"description": "50% chance to resist Stun"
+			"description": "50% chance to resist Stun",
+			"worn": {
+				"while_equipped": [
+					{
+						"op": "modify",
+						"value": "resist.Stunned",
+						"mode": "fortify",
+						"amount": 50
+					}
+				]
+			}
 		},
 		{
 			"id": "stun_immune",
 			"name": "Stun Immunity",
 			"cost": 6,
-			"description": "Immune to Stun"
+			"description": "Immune to Stun",
+			"worn": {
+				"flags": [
+					"immune:Stunned"
+				]
+			}
 		},
 		{
 			"id": "mental_immune",
 			"name": "Mind Fortress",
 			"cost": 7,
-			"description": "Immune to all mental effects (Fear, Charm, Confusion, Berserk)"
+			"description": "Immune to all mental effects (Fear, Charm, Confusion, Berserk)",
+			"worn": {
+				"flags": [
+					"immune:Feared",
+					"immune:Charmed",
+					"immune:Confused",
+					"immune:Berserk"
+				]
+			}
 		},
 		{
 			"id": "regen_minor",
 			"name": "Minor Regeneration",
 			"cost": 4,
-			"description": "Regenerate 2% of max HP per turn, rounded up"
+			"description": "Regenerate 2% of max HP per turn, rounded up",
+			"worn": {
+				"periodic": {
+					"when": "turn_start",
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 2,
+								"round": "up"
+							}
+						}
+					]
+				}
+			}
 		},
 		{
 			"id": "regen_moderate",
 			"name": "Moderate Regeneration",
 			"cost": 7,
-			"description": "Regenerate 4% of max HP per turn, rounded up"
+			"description": "Regenerate 4% of max HP per turn, rounded up",
+			"worn": {
+				"periodic": {
+					"when": "turn_start",
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 4,
+								"round": "up"
+							}
+						}
+					]
+				}
+			}
 		},
 		{
 			"id": "regen_greater",
 			"name": "Greater Regeneration",
 			"cost": 10,
-			"description": "Regenerate 7% of max HP per turn, rounded up"
+			"description": "Regenerate 7% of max HP per turn, rounded up",
+			"worn": {
+				"periodic": {
+					"when": "turn_start",
+					"effects": [
+						{
+							"op": "heal",
+							"amount": {
+								"pct_of": "target.max_hp",
+								"value": 7,
+								"round": "up"
+							}
+						}
+					]
+				}
+			}
 		},
 		{
 			"id": "mana_trickle",
 			"name": "Mana Trickle",
 			"cost": 4,
-			"description": "Regenerate 2% of max mana per turn, rounded up"
+			"description": "Regenerate 2% of max mana per turn, rounded up",
+			"worn": {
+				"periodic": {
+					"when": "turn_start",
+					"effects": [
+						{
+							"op": "modify",
+							"value": "resource.mana",
+							"mode": "restore",
+							"amount": {
+								"pct_of": "target.max_mana",
+								"value": 2,
+								"round": "up"
+							}
+						}
+					]
+				}
+			}
 		},
 		{
 			"id": "mana_stream",
 			"name": "Mana Stream",
 			"cost": 7,
-			"description": "Regenerate 4% of max mana per turn, rounded up"
+			"description": "Regenerate 4% of max mana per turn, rounded up",
+			"worn": {
+				"periodic": {
+					"when": "turn_start",
+					"effects": [
+						{
+							"op": "modify",
+							"value": "resource.mana",
+							"mode": "restore",
+							"amount": {
+								"pct_of": "target.max_mana",
+								"value": 4,
+								"round": "up"
+							}
+						}
+					]
+				}
+			}
 		},
 		{
 			"id": "mana_cascade",
 			"name": "Mana Cascade",
 			"cost": 10,
-			"description": "Regenerate 7% of max mana per turn, rounded up"
+			"description": "Regenerate 7% of max mana per turn, rounded up",
+			"worn": {
+				"periodic": {
+					"when": "turn_start",
+					"effects": [
+						{
+							"op": "modify",
+							"value": "resource.mana",
+							"mode": "restore",
+							"amount": {
+								"pct_of": "target.max_mana",
+								"value": 7,
+								"round": "up"
+							}
+						}
+					]
+				}
+			}
 		},
 		{
 			"id": "thorns",
 			"name": "Thorns",
 			"cost": 5,
-			"description": "Reflect 3 damage to melee attackers"
+			"description": "Reflect 3 damage to melee attackers",
+			"worn": {
+				"triggers": [
+					{
+						"on": "struck",
+						"reach": 1,
+						"effects": [
+							{
+								"op": "damage",
+								"amount": 3,
+								"type": "physical",
+								"to": "source"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "lucky_escape",
 			"name": "Lucky Escape",
 			"cost": 4,
-			"description": "+15% dodge when below 25% HP"
+			"description": "+15% dodge when below 25% HP",
+			"worn": {
+				"while_equipped": [
+					{
+						"op": "modify",
+						"value": "stat.dodge",
+						"mode": "fortify",
+						"amount": 15,
+						"if": [
+							{
+								"target_hp_pct_at_most": 25
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "karma_sight",
 			"name": "Karma Sight",
 			"cost": 3,
-			"description": "Reveals karma changes in events"
+			"description": "Reveals karma changes in events",
+			"worn": {
+				"flags": [
+					"karma_sight"
+				]
+			}
 		},
 		{
 			"id": "risen_dead",
 			"name": "Hungry Ghost Binding",
 			"cost": 6,
-			"description": "15% chance that enemies slain by this character rise as allied undead for the remainder of combat"
+			"description": "15% chance that enemies slain by this character rise as allied undead for the remainder of combat",
+			"worn": {
+				"triggers": [
+					{
+						"on": "kills",
+						"chance": 15,
+						"effects": [
+							{
+								"op": "raise",
+								"hp_pct": 50,
+								"to": "source"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "magic_mirror",
 			"name": "Magic Mirror",
 			"cost": 5,
-			"description": "10% chance to reflect hostile incoming spells back at the caster"
+			"description": "10% chance to reflect hostile incoming spells back at the caster",
+			"worn": {
+				"triggers": [
+					{
+						"on": "incoming_spell",
+						"chance": 10,
+						"effects": [
+							{
+								"op": "reflect"
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "blur",
 			"name": "Blur",
 			"cost": 4,
-			"description": "+10% dodge chance"
+			"description": "+10% dodge chance",
+			"worn": {
+				"while_equipped": [
+					{
+						"op": "modify",
+						"value": "stat.dodge",
+						"mode": "fortify",
+						"amount": 10
+					}
+				]
+			}
 		},
 		{
 			"id": "lifesteal",
 			"name": "Lifesteal",
 			"cost": 5,
-			"description": "Heal for 15% of damage dealt by attacks"
+			"description": "Heal for 15% of damage dealt by attacks",
+			"worn": {
+				"while_equipped": [
+					{
+						"op": "modify",
+						"value": "stat.lifesteal_pct",
+						"mode": "fortify",
+						"amount": 15
+					}
+				]
+			}
 		},
 		{
 			"id": "fire_brand_minor",
 			"name": "Minor Ember Brand",
 			"cost": 2,
-			"description": "Attacks deal +5% base damage as bonus fire damage, rounded up"
+			"description": "Attacks deal +5% base damage as bonus fire damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "fire",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 5,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "fire_brand",
 			"name": "Ember Brand",
 			"cost": 4,
-			"description": "Attacks deal +10% base damage as bonus fire damage, rounded up"
+			"description": "Attacks deal +10% base damage as bonus fire damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "fire",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 10,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "fire_brand_greater",
 			"name": "Greater Ember Brand",
 			"cost": 6,
-			"description": "Attacks deal +15% base damage as bonus fire damage, rounded up"
+			"description": "Attacks deal +15% base damage as bonus fire damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "fire",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 15,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "water_brand_minor",
 			"name": "Minor Frost Brand",
 			"cost": 2,
-			"description": "Attacks deal +5% base damage as bonus ice damage, rounded up"
+			"description": "Attacks deal +5% base damage as bonus ice damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "ice",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 5,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "water_brand",
 			"name": "Frost Brand",
 			"cost": 4,
-			"description": "Attacks deal +10% base damage as bonus ice damage, rounded up"
+			"description": "Attacks deal +10% base damage as bonus ice damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "ice",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 10,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "water_brand_greater",
 			"name": "Greater Frost Brand",
 			"cost": 6,
-			"description": "Attacks deal +15% base damage as bonus ice damage, rounded up"
+			"description": "Attacks deal +15% base damage as bonus ice damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "ice",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 15,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "earth_brand_minor",
 			"name": "Minor Stone Brand",
 			"cost": 2,
-			"description": "Attacks deal +5% base damage as bonus crushing damage, rounded up"
+			"description": "Attacks deal +5% base damage as bonus crushing damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "crushing",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 5,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "earth_brand",
 			"name": "Stone Brand",
 			"cost": 4,
-			"description": "Attacks deal +10% base damage as bonus crushing damage, rounded up"
+			"description": "Attacks deal +10% base damage as bonus crushing damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "crushing",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 10,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "earth_brand_greater",
 			"name": "Greater Stone Brand",
 			"cost": 6,
-			"description": "Attacks deal +15% base damage as bonus crushing damage, rounded up"
+			"description": "Attacks deal +15% base damage as bonus crushing damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "crushing",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 15,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "air_brand_minor",
 			"name": "Minor Storm Brand",
 			"cost": 2,
-			"description": "Attacks deal +5% base damage as bonus lightning damage, rounded up"
+			"description": "Attacks deal +5% base damage as bonus lightning damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "lightning",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 5,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "air_brand",
 			"name": "Storm Brand",
 			"cost": 4,
-			"description": "Attacks deal +10% base damage as bonus lightning damage, rounded up"
+			"description": "Attacks deal +10% base damage as bonus lightning damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "lightning",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 10,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "air_brand_greater",
 			"name": "Greater Storm Brand",
 			"cost": 6,
-			"description": "Attacks deal +15% base damage as bonus lightning damage, rounded up"
+			"description": "Attacks deal +15% base damage as bonus lightning damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "lightning",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 15,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "space_brand_minor",
 			"name": "Minor Void Brand",
 			"cost": 2,
-			"description": "Attacks deal +5% base damage as bonus space damage, rounded up"
+			"description": "Attacks deal +5% base damage as bonus space damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "space",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 5,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "space_brand",
 			"name": "Void Brand",
 			"cost": 4,
-			"description": "Attacks deal +10% base damage as bonus space damage, rounded up"
+			"description": "Attacks deal +10% base damage as bonus space damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "space",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 10,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "space_brand_greater",
 			"name": "Greater Void Brand",
 			"cost": 6,
-			"description": "Attacks deal +15% base damage as bonus space damage, rounded up"
+			"description": "Attacks deal +15% base damage as bonus space damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "space",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 15,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "phys_brand_minor",
 			"name": "Minor Iron Brand",
 			"cost": 2,
-			"description": "Attacks deal +5% base damage as bonus physical damage, rounded up"
+			"description": "Attacks deal +5% base damage as bonus physical damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "physical",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 5,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "phys_brand",
 			"name": "Iron Brand",
 			"cost": 4,
-			"description": "Attacks deal +10% base damage as bonus physical damage, rounded up"
+			"description": "Attacks deal +10% base damage as bonus physical damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "physical",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 10,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "phys_brand_greater",
 			"name": "Greater Iron Brand",
 			"cost": 6,
-			"description": "Attacks deal +15% base damage as bonus physical damage, rounded up"
+			"description": "Attacks deal +15% base damage as bonus physical damage, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "physical",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 15,
+									"round": "up"
+								}
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "poison_brand_minor",
 			"name": "Minor Venom Brand",
 			"cost": 2,
-			"description": "Attacks deal +5% base damage as poison and 5% chance to inflict Poisoned, rounded up"
+			"description": "Attacks deal +5% base damage as poison and 5% chance to inflict Poisoned, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "poison",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 5,
+									"round": "up"
+								}
+							},
+							{
+								"op": "status",
+								"action": "apply",
+								"status": "Poisoned",
+								"duration": 3,
+								"to": "source",
+								"chance": 5
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "poison_brand",
 			"name": "Venom Brand",
 			"cost": 4,
-			"description": "Attacks deal +10% base damage as poison and 10% chance to inflict Poisoned, rounded up"
+			"description": "Attacks deal +10% base damage as poison and 10% chance to inflict Poisoned, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "poison",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 10,
+									"round": "up"
+								}
+							},
+							{
+								"op": "status",
+								"action": "apply",
+								"status": "Poisoned",
+								"duration": 3,
+								"to": "source",
+								"chance": 10
+							}
+						]
+					}
+				]
+			}
 		},
 		{
 			"id": "poison_brand_greater",
 			"name": "Greater Venom Brand",
 			"cost": 6,
-			"description": "Attacks deal +15% base damage as poison and 15% chance to inflict Poisoned, rounded up"
+			"description": "Attacks deal +15% base damage as poison and 15% chance to inflict Poisoned, rounded up",
+			"worn": {
+				"triggers": [
+					{
+						"on": "hit",
+						"effects": [
+							{
+								"op": "damage",
+								"type": "poison",
+								"to": "source",
+								"amount": {
+									"from": "event.damage",
+									"pct": 15,
+									"round": "up"
+								}
+							},
+							{
+								"op": "status",
+								"action": "apply",
+								"status": "Poisoned",
+								"duration": 3,
+								"to": "source",
+								"chance": 15
+							}
+						]
+					}
+				]
+			}
 		}
 	],
 	"name_parts": {
@@ -805,5 +1491,6 @@
 		"poison_resistance": "water",
 		"physical_resistance": "earth"
 	},
-	"value_per_budget_point": 12
+	"value_per_budget_point": 12,
+	"_comment_worn": "Each perk's `worn`: what a talisman carrying it does when worn, in the effect language (while_equipped, flags, triggers, periodic), read by ItemInfo.migrate_old_shape when a talisman is generated or loaded."
 }

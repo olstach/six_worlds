@@ -2627,7 +2627,9 @@ const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_S
 	# Olaf's rulings (Charm, Mirror Image, Fool's Gold, False Terrain, the orbs):
 	"Enthralled", "Ghostly", "Intangible", "gold_lure", "mirror_lure", "false_terrain",
 	# Spread (Plague Waters, Witch Fire):
-	"Plague", "Witchfire"]
+	"Plague", "Witchfire",
+	# Stage 4: the freeze proc's status, applied by name for months and never defined.
+	"Chilled"]
 
 ## Flags a status gained when a spell's `special` key became one: the key
 ## used to do on the spell what the flag now does on the status.

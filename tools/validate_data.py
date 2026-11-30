@@ -738,11 +738,16 @@ for _s in load("resources/data/statuses.json")["statuses"]:
                          if not str(f).startswith("immune:"))
     if _s.get("name"):
         _status_names.add(str(_s["name"]))
+# A talisman perk's worn flags (talisman_tables.json perks -> worn) too.
+for _pk in load("resources/data/talisman_tables.json").get("perks", []):
+    _status_flags.update(str(f) for f in (_pk.get("worn") or {}).get("flags", [])
+                         if not str(f).startswith("immune:"))
 # An item's inline status and its worn flags carry flags too (stage 4).
 for _it in load("resources/data/items.json")["items"].values():
     if isinstance(_it, dict):
-        _status_flags.update(str(f) for f in (_it.get("status") or {}).get("flags", []))
-        _status_flags.update(str(f) for f in _it.get("flags", []))
+        _status_flags.update(str(f) for f in (_it.get("status") or {}).get("flags", [])
+                             if not str(f).startswith("immune:"))
+        _status_flags.update(str(f) for f in _it.get("flags", []) if not str(f).startswith("immune:"))
 
 # A flag is read where the code asks StatusRules for it: has_flag(unit, "x"),
 # has_any_flag(unit, ["x", "y"]), def_has_flag(def, "x"), entry_with_flag(...).
@@ -750,7 +755,7 @@ for _it in load("resources/data/items.json")["items"].values():
 # itself) and tooltip_text.gd (labels) do not count: a flag only a tooltip
 # mentions is a promise nothing keeps. FLAGS and the data must also agree.
 _flag_call = re.compile(
-    r"\b(?:has_flag|has_any_flag|def_has_flag|def_has_any_flag|"
+    r"\b(?:has_flag|has_any_flag|def_has_flag|def_has_any_flag|worn_has_flag|"
     r"entry_with_flag|entries_with_flag)\(([^\n]*)")
 _flag_readers = set()
 for _p in glob.glob(os.path.join(ROOT, "scripts/**/*.gd"), recursive=True):
@@ -1271,7 +1276,7 @@ for _iid, _it in _items_file["items"].items():
 
 # Every source that names an aura must name one that exists.
 for _iid, _it in load("resources/data/items.json")["items"].items():
-    _a = _it.get("passive_aura", "")
+    _a = _it.get("aura", "")
     if _a and _a not in _aura_ids:
         err("data->code", f"item '{_iid}' declares unknown aura '{_a}'")
 def _declared_auras(defn):
@@ -1298,8 +1303,8 @@ for _section in ("skill_perks", "cross_perks"):
 # content that exists only in the definitions file.
 _named = set()
 for _it in load("resources/data/items.json")["items"].values():
-    if _it.get("passive_aura"):
-        _named.add(_it["passive_aura"])
+    if _it.get("aura"):
+        _named.add(_it["aura"])
 for _st in load("resources/data/statuses.json")["statuses"]:
     _named.update(_declared_auras(_st))
 for _section in ("skill_perks", "cross_perks"):

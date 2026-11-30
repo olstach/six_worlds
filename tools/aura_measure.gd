@@ -225,7 +225,7 @@ static func measure_all(host: Node, grid: CombatGrid) -> Dictionary:
 	for id in aura_ids():
 		auras[id] = measure_aura(host, grid, id)
 	for item_id in ITEM_ROWS:
-		var aura_id: String = str(ItemSystem.get_item(item_id).get("passive_aura", ""))
+		var aura_id: String = str(ItemSystem.get_item(item_id).get("aura", ""))
 		auras["%s@%s" % [aura_id, item_id]] = measure_aura(host, grid, aura_id, item_id)
 	var zones: Dictionary = {}
 	for id in zone_ids():

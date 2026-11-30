@@ -110,6 +110,10 @@
 		"breaks concentration",
 		"ends if the one who caused it hurts it"
 	],
+	"Chilled": [
+		"−1 movement",
+		"−2 initiative"
+	],
 	"Cleansed": [
 		"removes every debuff when applied",
 		"immune to negative"

@@ -76,6 +76,13 @@ static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 		if op == "attack" and str(effect.get("target", "source")) == "source":
 			out.append(_resolve_one(effect, ctx, ctx.source))
 			continue
+		# A body to raise is dead, which every selector filters out: `raise`
+		# takes its unit straight from the context (the slain, in a `kills`
+		# trigger; the aimed body, in a spell).
+		if op == "raise":
+			var body: Node = ctx.source if str(effect.get("to", "target")) == "source" else ctx.target
+			out.append(_resolve_one(effect, ctx, body))
+			continue
 		for unit in recipients(str(effect.get("to", "target")), ctx):
 			out.append(_resolve_one(effect, ctx, unit))
 	return out
@@ -108,8 +115,14 @@ static func magnitude(spec: Variant, ctx: EffectContext, recipient: Node) -> flo
 				# Through CombatManager so measure mode can pin and record it
 				return CombatManager.roll_range(spec["min"], spec["max"])
 			if spec.has("pct_of"):
-				return _read_source(str(spec["pct_of"]), ctx, recipient) \
+				var share: float = _read_source(str(spec["pct_of"]), ctx, recipient) \
 					* float(spec.get("value", 0)) / 100.0
+				match str(spec.get("round", "")):
+					"up":
+						share = ceilf(share)
+					"down":
+						share = floorf(share)
+				return share
 			if spec.has("from"):
 				return borrow(spec, ctx, recipient)
 	push_error("EffectResolver.magnitude: cannot read magnitude %s" % [spec])
@@ -230,10 +243,15 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 		push_error("EffectResolver: %s has `if`/`save` but no target unit" % op)
 		return _entry(op, null, false, "no target unit for if/save", 0.0)
 
-	# 2. `if`: every condition must hold.
-	for cond in effect.get("if", []):
-		if not _condition_met(cond, ctx, unit):
-			return _entry(op, unit, false, "condition %s not met" % [cond], 0.0)
+	# 2. `if`: every condition must hold. A hold (a lasting fortify, drain,
+	# set or multiply) keeps its conditions instead and is counted only while
+	# they hold, where the value is read (ValuePaths._hold_counts).
+	var is_hold: bool = op == "modify" and str(effect.get("mode", "")) in EffectVocab.HOLD_MODES \
+		and not str(effect.get("value", "")).get_slice(".", 0) in EffectVocab.INSTANT_NAMESPACES
+	if not is_hold:
+		for cond in effect.get("if", []):
+			if not _condition_met(cond, ctx, unit):
+				return _entry(op, unit, false, "condition %s not met" % [cond], 0.0)
 
 	# 3. `chance`, adjusted by the caster's status-chance bonus as every other
 	# chance-to-apply roll is.
@@ -290,6 +308,8 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			return _do_terrain(effect, ctx)
 		"corpse":
 			return _do_corpse(effect, unit)
+		"raise":
+			return _do_raise(effect, ctx, unit)
 	push_error("EffectResolver: op '%s' is not built yet" % op)
 	return _entry(op, unit, false, "op '%s' not built yet" % op, 0.0)
 
@@ -506,7 +526,8 @@ static func _do_modify(effect: Dictionary, ctx: EffectContext, unit: Node, m: fl
 		push_error("EffectResolver: '%s' %s needs ctx.hold_source (who releases the hold?)"
 			% [mode, value])
 		return _entry("modify", unit, false, "no hold_source for %s" % mode, 0.0)
-	ValuePaths.add_hold(unit, value, mode, m, ctx.hold_source, effect.get("applies_to", {}))
+	ValuePaths.add_hold(unit, value, mode, m, ctx.hold_source, effect.get("applies_to", {}),
+		effect.get("if", []))
 	return _entry("modify", unit, true, "", m)
 
 
@@ -835,6 +856,15 @@ static func _do_terrain(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 ## (CombatManager's resurrection and every raise read `corpse_destroyed`). Set
 ## on a living target as well, it takes effect when that target falls: a
 ## Balefire victim leaves no corpse.
+## `raise`: the dead recipient gets up on the caster's side, a copy of itself
+## at `hp_pct` (default 50) of its max HP (CombatManager.raise_body).
+static func _do_raise(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dictionary:
+	if unit == null or ctx.caster == null or _alive(unit):
+		return _entry("raise", unit, false, "no body to raise", 0.0)
+	var risen: Node = CombatManager.raise_body(ctx.caster, unit, float(effect.get("hp_pct", 50)))
+	return _entry("raise", unit, risen != null, "" if risen != null else "no room", 1.0 if risen != null else 0.0)
+
+
 static func _do_corpse(effect: Dictionary, unit: Node) -> Dictionary:
 	if unit == null or not "corpse_destroyed" in unit:
 		return _entry("corpse", unit, false, "no body", 0.0)
@@ -942,6 +972,11 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 			var line: float = magnitude(cond[key], ctx, unit)
 			return float(unit.current_hp) <= line if key == "target_hp_at_most" \
 				else float(unit.current_hp) > line
+		"target_hp_pct_at_most", "target_hp_pct_above":
+			if not "current_hp" in unit or not "max_hp" in unit or int(unit.max_hp) <= 0:
+				return false
+			var pct: float = 100.0 * float(unit.current_hp) / float(unit.max_hp)
+			return pct <= float(cond[key]) if key == "target_hp_pct_at_most" else pct > float(cond[key])
 		"target_had_recently":
 			if unit.has_method("has_status") and unit.has_status(arg):
 				return true

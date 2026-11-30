@@ -4904,6 +4904,40 @@
 					"damage": "ice"
 				}
 			]
+		},
+		{
+			"name": "Chilled",
+			"icon": "🥶",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"cleansable"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.movement",
+					"mode": "drain",
+					"amount": 1
+				},
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "drain",
+					"amount": 2
+				}
+			],
+			"cured_by": [
+				{
+					"damage": "fire"
+				}
+			],
+			"description": "Cold in the joints: -1 movement, -2 initiative. Fire thaws it."
 		}
 	]
 }

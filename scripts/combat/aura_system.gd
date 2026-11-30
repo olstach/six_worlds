@@ -22,7 +22,7 @@ class_name AuraSystem
 ## So: ONE declaration format in resources/data/auras.json, and four sources
 ## that all name an aura the same way —
 ##
-##   equipment  item.passive_aura = "longlife_hp"      (+ optional aura_value)
+##   equipment  item.aura = "longlife_hp"              (+ optional aura_value)
 ##   statuses   status.aura       = "soothing_presence"
 ##   perks      perk.aura         = "avatar_of_the_storm"
 ##   spells     spell.aura        = "..."  — applied through its carrier status,
@@ -118,7 +118,7 @@ static func emitted_by(unit: Node) -> Array[Dictionary]:
 	if not char_data.is_empty():
 		for item_id in _equipped_item_ids(char_data):
 			var item: Dictionary = ItemSystem.get_item(item_id)
-			var aura_id: String = item.get("passive_aura", "")
+			var aura_id: String = item.get("aura", "")
 			if aura_id == "":
 				continue
 			# `aura_value` lets one graded line scale a single aura across its

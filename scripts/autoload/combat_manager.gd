@@ -489,6 +489,34 @@ func start_combat(grid: Node, player_units: Array, enemy_units: Array) -> void:
 	_begin_first_round()
 
 
+## What `unit` wears, as statuses for the fight (stage 4): one anonymous
+## status per equipped slot whose item does something there ("worn:<slot>:
+## <item>", ItemInfo.worn_def), and the named statuses its gear grants
+## (`grants_statuses`). Run at the first round for everyone, party and enemies
+## alike; run again, it first takes off what an earlier call put on, so gear
+## changed between calls leaves nothing stale.
+func prepare_unit_for_combat(unit: Node) -> void:
+	if unit == null or not "status_effects" in unit or not "character_data" in unit:
+		return
+	var granted: Array = unit.get_meta("worn_granted", []) if unit.has_meta("worn_granted") else []
+	for entry in unit.status_effects.duplicate():
+		var name: String = str(entry.get("status", ""))
+		if name.begins_with("worn:") or (name in granted and entry.get("source", null) == unit):
+			_end_status(unit, entry, "removed")
+	granted = []
+	for pair in ItemInfo.equipped(unit.character_data):
+		var item: Dictionary = ItemSystem.get_item(str(pair[1]))
+		var def: Dictionary = ItemInfo.worn_def(item)
+		if not def.is_empty():
+			var id: String = "worn:%s:%s" % [pair[0], pair[1]]
+			register_anonymous_status(id, def)
+			_apply_status_effect(unit, id, 999, 0, unit)
+		for named in item.get("grants_statuses", []):
+			_apply_status_effect(unit, str(named), 999, 0, unit)
+			granted.append(str(named))
+	unit.set_meta("worn_granted", granted)
+
+
 ## The moment a fight actually begins, shared by both ways into one —
 ## start_combat() and, after deployment, _finalize_combat_start().
 ##
@@ -498,6 +526,10 @@ func start_combat(grid: Node, player_units: Array, enemy_units: Array) -> void:
 ## by round 2 the buff had ticked away. Initiative only matters at the moment
 ## the order is sorted, so a round-1 initiative buff has to exist by then.
 func _begin_first_round() -> void:
+	# What everyone wears does its work for the fight (worn containers).
+	for unit in all_units:
+		prepare_unit_for_combat(unit)
+
 	# Apply combat-start perk effects (auras, first-round buffs)
 	_apply_combat_start_perks()
 
@@ -2310,12 +2342,6 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 					defender.show_status_expired(charm_name)
 				status_effect_expired.emit(defender, charm_name)
 
-		# --- Talisman: Thorns — reflect 3 damage to melee attackers ---
-		var is_melee_attack = _grid_distance(attacker.grid_position, defender.grid_position) <= 1
-		if is_melee_attack and _unit_has_talisman_perk(defender, "thorns"):
-			apply_damage(attacker, 3, "physical")
-			result["thorns_damage"] = 3
-
 		# --- Attacker lifesteal statuses ---
 		if StatusRules.has_flag(attacker, "lifesteals_on_hit"):
 			var steal_pct = 0.5
@@ -3152,6 +3178,44 @@ func _consume_mirror_image(unit: Node) -> void:
 
 
 ## Permanently kill a unit
+## Raise the dead `body` on `raiser`'s side: a copy of it at `hp_pct` of its max
+## HP, on the nearest free tile within 2 (the `raise` op; Hungry Ghost
+## Binding). Returns the risen unit, or null if there was no room.
+func raise_body(raiser: Node, body: Node, hp_pct: float) -> Node:
+	if combat_grid == null or body == null or not "character_data" in body:
+		return null
+	if "corpse_destroyed" in body and body.corpse_destroyed:
+		return null
+	var risen_def: Dictionary = body.character_data.duplicate(true)
+	risen_def["name"] = "Risen " + body.unit_name
+	var risen_derived = risen_def.get("derived", {}).duplicate()
+	risen_derived["max_hp"] = maxi(1, int(risen_derived.get("max_hp", 20) * hp_pct / 100.0))
+	risen_derived["current_hp"] = risen_derived["max_hp"]
+	risen_def["derived"] = risen_derived
+	var spawn_pos = Vector2i(-1, -1)
+	for dx in range(-2, 3):
+		for dy in range(-2, 3):
+			var candidate = body.grid_position + Vector2i(dx, dy)
+			if combat_grid.is_valid_position(candidate) and not combat_grid.is_occupied(candidate):
+				spawn_pos = candidate
+				break
+		if spawn_pos != Vector2i(-1, -1):
+			break
+	if spawn_pos == Vector2i(-1, -1):
+		return null
+	var risen = CombatUnit.new()
+	risen.init_as_enemy(risen_def)
+	risen.team = raiser.team
+	combat_grid.place_unit(risen, spawn_pos)
+	all_units.append(risen)
+	turn_order.append(risen)
+	unit_deployed.emit(risen, spawn_pos)
+	if "corpse_destroyed" in body:
+		body.corpse_destroyed = true
+	combat_log.emit("%s rises again, for %s's side." % [body.unit_name, raiser.unit_name])
+	return risen
+
+
 func _kill_unit(unit: Node) -> void:
 	# Eternal_Vow: instead of dying, the unit is pulled back by their vow at 20% HP.
 	# The vow is consumed. (Simplification of "returns next turn" — the return is immediate.)
@@ -3210,41 +3274,9 @@ func _kill_unit(unit: Node) -> void:
 				killer.active_mantras[m_id] += 1
 			combat_log.emit("%s: Dharma Warrior — kill advances mantra!" % killer.unit_name)
 
-	# Risen Dead talisman perk: 15% chance the slain enemy rises as an allied undead
-	if killer != null and not killer.is_dead and _unit_has_talisman_perk(killer, "risen_dead"):
-		# Was randf() < 0.15; the same except on an exact float tie.
-		if roll_under(15.0) and combat_grid != null:
-			# Build a simplified undead enemy def from the dead unit's data
-			var risen_def: Dictionary = unit.character_data.duplicate(true)
-			risen_def["name"] = "Risen " + unit.unit_name
-			var risen_derived = risen_def.get("derived", {}).duplicate()
-			risen_derived["max_hp"] = maxi(1, risen_derived.get("max_hp", 20) / 2)
-			risen_derived["current_hp"] = risen_derived["max_hp"]
-			risen_def["derived"] = risen_derived
-
-			# Create a new CombatUnit for the risen undead, on the killer's team
-			var risen = CombatUnit.new()
-			risen.init_as_enemy(risen_def)
-			risen.team = killer.team
-
-			# Find a nearby unoccupied tile to place it
-			var spawn_pos = Vector2i(-1, -1)
-			var dead_pos = unit.grid_position
-			for dx in range(-2, 3):
-				for dy in range(-2, 3):
-					var candidate = dead_pos + Vector2i(dx, dy)
-					if combat_grid.is_valid_position(candidate) and not combat_grid.is_occupied(candidate):
-						spawn_pos = candidate
-						break
-				if spawn_pos != Vector2i(-1, -1):
-					break
-
-			if spawn_pos != Vector2i(-1, -1):
-				combat_grid.place_unit(risen, spawn_pos)
-				all_units.append(risen)
-				# Insert into turn order right after current unit so it acts next round
-				turn_order.append(risen)
-				unit_deployed.emit(risen, spawn_pos)
+	# The killer's `kills` triggers (Hungry Ghost Binding raises the slain).
+	if killer != null and not killer.is_dead:
+		_fire_status_event(killer, "kills", {"source": unit})
 
 	# Necromancer (Black 3 + Summoning 3): kill → spend 10 Mana to raise undead at 50% stats, max 2 per combat
 	if killer != null and not killer.is_dead and killer.necromancer_raises < 2:
@@ -4372,20 +4404,6 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 
 	var is_offensive: bool = SpellInfo.is_offensive(spell)
 	for target in targets:
-		# Talisman: Magic Mirror — 10% chance to reflect hostile spells back at caster
-		if is_offensive and target != caster and _unit_has_talisman_perk(target, "magic_mirror"):
-			# Was randf() < 0.10; the same except on an exact float tie.
-			if roll_under(10.0):
-				# Reflect! The spell lands on its caster instead, with the
-				# cast's own context (its power and the tile it was aimed at).
-				var reflect_result = _apply_spell_effects(caster, caster, spell,
-					spellpower_bonus, cast_ctx)
-				reflect_result["reflected"] = true
-				results.append(reflect_result)
-				if target.has_method("show_combat_text"):
-					target.show_combat_text("Reflected!", Color(0.6, 0.3, 1.0))
-				continue
-
 		# The cast's one context, aimed at this target for now.
 		var effect_result = _apply_spell_effects(caster, target, spell, spellpower_bonus, cast_ctx)
 		results.append(effect_result)
@@ -5436,58 +5454,25 @@ func _equipment_grants_immunity(unit: Node, status: String) -> bool:
 				if inner is String and inner != "":
 					worn.append(inner)
 	for item_id in worn:
-		var item: Dictionary = ItemSystem.get_item(item_id)
-		for named in item.get("passive", {}).get("status_immunity", []):
-			if str(named) == status:
-				return true
+		# The worn item's `immune:<Status>` flag (stage 4; it was
+		# passive.status_immunity).
+		if (IMMUNE_PREFIX + status) in ItemSystem.get_item(item_id).get("flags", []):
+			return true
 	return false
 
 
-func _check_talisman_status_immunity(unit: Node, status: String) -> bool:
-	var perks = _get_talisman_perks(unit)
-	if perks.is_empty():
-		return false
-
-	var status_lower = status.to_lower()
-
-	# Full immunity perks
-	var immunity_map = {
-		"bleed_immune": ["bleeding"],
-		"poison_immune": ["poisoned"],
-		"fear_immune": ["feared"],
-		"charm_immune": ["charmed"],
-		"stun_immune": ["stunned"],
-		"mental_immune": ["feared", "charmed", "confused", "berserk"],
-	}
-
-	for perk_id in perks:
-		if perk_id in immunity_map:
-			if status_lower in immunity_map[perk_id]:
-				return true
-
-	# 50% resistance perks
-	var resist_map = {
-		"bleed_resist": ["bleeding"],
-		"poison_resist": ["poisoned"],
-		"fear_resist": ["feared"],
-		"charm_resist": ["charmed"],
-		"stun_resist": ["stunned"],
-	}
-
-	for perk_id in perks:
-		if perk_id in resist_map:
-			if status_lower in resist_map[perk_id]:
-				# Was randf() < 0.5; the same except on an exact float tie.
-				if roll_under(50.0):
-					return true
-
-	return false
+const IMMUNE_PREFIX: String = EffectVocab.IMMUNE_FLAG_PREFIX
 
 
-## Apply a status effect.
-## How a second application behaves is the status's `stacking.mode`: refresh
-## (the longer duration wins), stack (one entry counts up) or independent (a
-## new entry beside the old one, e.g. Burning).
+## A chance to shrug off `status` (stage 4): `resist.<Status>`, plus
+## `resist.debuffs` for a negative one, held by anything (a talisman's perk,
+## a status, a spell). True if this time it is shrugged off.
+func _resists_status(unit: Node, status: String) -> bool:
+	var chance: float = ValuePaths.apply_to(unit, "resist." + status, 0.0)
+	if str(_status_effects.get(status, {}).get("polarity", "")) == "negative":
+		chance += ValuePaths.apply_to(unit, "resist.debuffs", 0.0)
+	return chance > 0.0 and roll_under(chance)
+
 func _apply_status_effect(unit: Node, status: String, duration: int, value: int = 0, source: Node = null,
 		maintainer: String = "") -> bool:
 	if not "status_effects" in unit:
@@ -5496,7 +5481,7 @@ func _apply_status_effect(unit: Node, status: String, duration: int, value: int 
 	var def = _status_effects.get(status, {})
 
 	# --- Talisman perk immunity/resistance checks ---
-	if _check_talisman_status_immunity(unit, status):
+	if _resists_status(unit, status):
 		if unit.has_method("show_resisted_text"):
 			unit.show_resisted_text()
 		return false
@@ -5509,7 +5494,7 @@ func _apply_status_effect(unit: Node, status: String, duration: int, value: int 
 
 	# --- Equipment that simply says no ---
 	#
-	# An item may declare `passive.status_immunity`, and the item names the
+	# An item may declare an `immune:<Status>` flag, and the item names the
 	# status rather than the code naming the item: Smoked Glass Lenses said in
 	# a `todo` key for months that they should stop you being Blinded, and no
 	# code read it.
@@ -10629,26 +10614,6 @@ func _unit_has_perk(unit: Node, perk_id: String) -> bool:
 	return PerkSystem.has_perk(char_data, perk_id)
 
 
-## Get all talisman perk IDs for a unit (from trinket1 and trinket2 slots)
-func _get_talisman_perks(unit: Node) -> Array[String]:
-	var perks: Array[String] = []
-	var char_data = unit.character_data if "character_data" in unit else {}
-	var equipment = char_data.get("equipment", {})
-	for slot in ["trinket1", "trinket2"]:
-		var item_id = equipment.get(slot, "")
-		if item_id == "":
-			continue
-		var item = ItemSystem.get_item(item_id)
-		var perk_id = item.get("passive", {}).get("perk", "")
-		if perk_id != "":
-			perks.append(perk_id)
-	return perks
-
-
-## Check if a unit has a specific talisman perk
-func _unit_has_talisman_perk(unit: Node, perk_id: String) -> bool:
-	return perk_id in _get_talisman_perks(unit)
-
 
 ## Check if a character perk grants immunity or resistance to a status effect.
 ## Returns true if the status should be blocked.
@@ -11006,15 +10971,6 @@ func get_continuous_stat_bonus(unit: Node, stat: String) -> int:
 					if "summoned" in ally_char.get("tags", []):
 						total += 5
 						break
-			# Talisman: Blur — +10% dodge chance
-			if _unit_has_talisman_perk(unit, "blur"):
-				total += 10
-			# Talisman: Lucky Escape — +15% dodge below 25% HP
-			if _unit_has_talisman_perk(unit, "lucky_escape"):
-				if "current_hp" in unit and "max_hp" in unit:
-					if unit.current_hp < unit.max_hp * 0.25:
-						total += 15
-
 	return total
 
 
@@ -11185,12 +11141,9 @@ func _process_weapon_on_hit_procs(attacker: Node, defender: Node, result: Dictio
 		return
 	var weapon = attacker.get_equipped_weapon()
 
-	# Trishula on_crit_status: apply a status when this attack was a crit
+	# A crit: the attacker's `crit` triggers (a worn Trishula's Pinned).
 	if result.get("crit", false):
-		var on_crit_status = weapon.get("on_crit_status", "")
-		if on_crit_status != "":
-			_apply_on_hit_status(defender, on_crit_status, 1)
-			result["on_crit_status"] = on_crit_status
+		_fire_status_event(attacker, "crit", {"source": defender, "damage": int(result.get("damage", 0))})
 		# 20% chance a crit inflicts a persistent wound on player characters.
 		# Hardened gives a 50% chance to negate it — see _crit_wound_negated.
 		# Ranged weapons (skill_tag: "ranged") draw from the ranged wound pool.
@@ -11272,69 +11225,8 @@ func _process_weapon_on_hit_procs(attacker: Node, defender: Node, result: Dictio
 				passed += 1
 			check_pos += step
 
-	var passive = weapon.get("passive", {})
-	if passive.is_empty():
-		return
-
-	# Status procs — roll each chance independently
-	var status_procs = {
-		"poison_chance":  "Poisoned",
-		"bleed_chance":   "Bleeding",
-		"stun_chance":    "Stunned",
-		"burn_chance":    "Burning",
-		"freeze_chance":  "Chilled",
-		"silence_chance": "Silenced",
-	}
-	var wielder_data: Dictionary = attacker.character_data if "character_data" in attacker else {}
-	for key in status_procs:
-		# The wielder's Ritual makes the proc land more often.
-		if key in passive and randf() * 100.0 <= effective_status_chance(
-				wielder_data, float(passive[key])):
-			# The attacker is the source, so a burn or a venom applied by a
-			# weapon scales with the skill of whoever swung it — the same way
-			# one applied by a spell already did.
-			_apply_on_hit_status(defender, status_procs[key], 3, 0, attacker)
-
-	# Dispel: remove one random buff from the defender
-	# status_effects is an Array of {status, duration} dicts — NOT a Dictionary
-	if "dispel_chance" in passive and randf() * 100.0 <= passive["dispel_chance"]:
-		if "status_effects" in defender:
-			var buff_indices: Array = []
-			for i in range(defender.status_effects.size()):
-				var effect = defender.status_effects[i]
-				var sdef = get_status_definition(effect.get("status", ""))
-				if sdef.get("polarity", "negative") == "positive":
-					buff_indices.append(i)
-			if buff_indices.size() > 0:
-				_end_status(defender, defender.status_effects[buff_indices[randi() % buff_indices.size()]],
-					"dispelled")
-
-	# Lifesteal
-	if "lifesteal" in passive:
-		var steal = int(result.get("damage", 0) * passive["lifesteal"] / 100.0)
-		if steal > 0:
-			attacker.heal(steal)
-			unit_healed.emit(attacker, steal)
-			result["weapon_lifesteal"] = steal
-
-	# Manasteal
-	if "manasteal" in passive:
-		var steal_mana = int(result.get("damage", 0) * passive["manasteal"] / 100.0)
-		if steal_mana > 0 and "current_mana" in defender:
-			var actual = mini(steal_mana, defender.current_mana)
-			defender.current_mana = defender.current_mana - actual
-			attacker.restore_mana(actual)
-			result["weapon_manasteal"] = actual
-
-	# Elemental damage bonus attacks
-	if "elemental_damage" in passive:
-		for element in passive["elemental_damage"]:
-			var dmg = passive["elemental_damage"][element]
-			if dmg > 0:
-				apply_damage(defender, dmg, element)
-				if not "elemental_procs" in result:
-					result["elemental_procs"] = {}
-				result["elemental_procs"][element] = dmg
+	# A weapon's procs, steals and elemental bonus are the worn weapon's
+	# `hit` triggers now (stage 4: ItemInfo.migrate_old_shape).
 
 
 ## Process special effects from ammo: fire arrow AoE or status proc arrows.
@@ -11644,54 +11536,17 @@ func _process_on_hit_perks(attacker: Node, defender: Node, result: Dictionary) -
 			var chosen = debuffs[randi() % debuffs.size()]
 			_apply_on_hit_status(defender, chosen, 2)
 
-	# --- Talisman perk on-hit effects ---
-	var talisman_perks = _get_talisman_perks(attacker)
-	if not talisman_perks.is_empty():
-		var base_damage = result.get("damage", 0)
-
-		# Elemental brands: +X% of base damage as bonus elemental damage.
-		# The second entry is a damage TYPE, not a school — Frost, Stone and
-		# Storm brands dealt `water`, `earth` and `air` until 2026-10-15, which
-		# nothing resists, so the brand's name is the guide: ice, crushing,
-		# lightning. validate_data.py checks these literals.
-		var brand_map = {
-			"fire_brand_minor": ["fire", 0.05], "fire_brand": ["fire", 0.10], "fire_brand_greater": ["fire", 0.15],
-			"water_brand_minor": ["ice", 0.05], "water_brand": ["ice", 0.10], "water_brand_greater": ["ice", 0.15],
-			"earth_brand_minor": ["crushing", 0.05], "earth_brand": ["crushing", 0.10], "earth_brand_greater": ["crushing", 0.15],
-			"air_brand_minor": ["lightning", 0.05], "air_brand": ["lightning", 0.10], "air_brand_greater": ["lightning", 0.15],
-			"space_brand_minor": ["space", 0.05], "space_brand": ["space", 0.10], "space_brand_greater": ["space", 0.15],
-			"phys_brand_minor": ["physical", 0.05], "phys_brand": ["physical", 0.10], "phys_brand_greater": ["physical", 0.15],
-			"poison_brand_minor": ["poison", 0.05], "poison_brand": ["poison", 0.10], "poison_brand_greater": ["poison", 0.15],
-		}
-
-		for perk_id in talisman_perks:
-			if perk_id in brand_map:
-				var element = brand_map[perk_id][0]
-				var pct = brand_map[perk_id][1]
-				var bonus_dmg = ceili(base_damage * pct)
-				if bonus_dmg > 0:
-					apply_damage(defender, bonus_dmg, element)
-					result["brand_damage"] = result.get("brand_damage", 0) + bonus_dmg
-					result["brand_element"] = element
-
-				# Poison brands also have a chance to inflict Poisoned
-				if element == "poison":
-					var poison_chance = pct  # 5/10/15%
-					if randf() < poison_chance:
-						# The attacker is the source, so their Alchemy's
-						# poison_damage_pct scales this venom like any other.
-						_apply_on_hit_status(defender, "Poisoned", 3, 0, attacker)
-
-		# Lifesteal: heal 15% of attack damage dealt (Blood Pact boosts all lifesteal by 25%)
-		if "lifesteal" in talisman_perks:
-			var steal_pct = 0.15
-			if _unit_has_perk(attacker, "blood_pact"):
-				steal_pct *= 1.25
-			var steal = int(base_damage * steal_pct)
-			if steal > 0:
-				attacker.heal(steal)
-				unit_healed.emit(attacker, steal)
-				result["talisman_lifesteal"] = steal
+	# --- Lifesteal (stat.lifesteal_pct): a talisman's, a weapon trait's, any
+	# status's. Blood Pact boosts all lifesteal by 25%.
+	var steal_pct: float = ValuePaths.apply_to(attacker, "stat.lifesteal_pct", 0.0)
+	if steal_pct > 0.0:
+		if _unit_has_perk(attacker, "blood_pact"):
+			steal_pct *= 1.25
+		var steal = int(result.get("damage", 0) * steal_pct / 100.0)
+		if steal > 0:
+			attacker.heal(steal)
+			unit_healed.emit(attacker, steal)
+			result["talisman_lifesteal"] = steal
 
 	# --- Status-based weapon enchant on-hit effects ---
 	# Handles any "adds_X_damage_to_attacks" effect (fire, air, etc.)
@@ -11814,59 +11669,8 @@ func _process_turn_start_perks(unit: Node) -> void:
 	# Soothing Presence aura (perk-granted, not status-granted)
 	# Handled via status effect system — the status applies the aura
 
-	# --- Talisman perk turn-start effects ---
-	var talisman_perks = _get_talisman_perks(unit)
+	# A talisman's regeneration is its worn status's `periodic` (stage 4).
 
-	# HP regeneration: regen_minor (+2%), regen_moderate (+4%), regen_greater (+7%)
-	var regen_pct = 0.0
-	if "regen_greater" in talisman_perks:
-		regen_pct = maxf(regen_pct, 0.07)
-	if "regen_moderate" in talisman_perks:
-		regen_pct = maxf(regen_pct, 0.04)
-	if "regen_minor" in talisman_perks:
-		regen_pct = maxf(regen_pct, 0.02)
-	# If unit has two trinkets with regen, use the better one (already maxf'd)
-	# but also add the lesser one at half value for stacking
-	if talisman_perks.count("regen_greater") + talisman_perks.count("regen_moderate") + talisman_perks.count("regen_minor") > 1:
-		var second_pct = 0.0
-		for tp in talisman_perks:
-			var val = 0.0
-			match tp:
-				"regen_greater": val = 0.07
-				"regen_moderate": val = 0.04
-				"regen_minor": val = 0.02
-			if val > 0.0 and val < regen_pct:
-				second_pct = maxf(second_pct, val * 0.5)
-		regen_pct += second_pct
-
-	if regen_pct > 0.0 and unit.current_hp < unit.max_hp:
-		var heal_amount = ceili(unit.max_hp * regen_pct)
-		unit.heal(heal_amount)
-		unit_healed.emit(unit, heal_amount)
-
-	# Mana regeneration: mana_trickle (+2%), mana_stream (+4%), mana_cascade (+7%)
-	var mana_pct = 0.0
-	if "mana_cascade" in talisman_perks:
-		mana_pct = maxf(mana_pct, 0.07)
-	if "mana_stream" in talisman_perks:
-		mana_pct = maxf(mana_pct, 0.04)
-	if "mana_trickle" in talisman_perks:
-		mana_pct = maxf(mana_pct, 0.02)
-	if talisman_perks.count("mana_cascade") + talisman_perks.count("mana_stream") + talisman_perks.count("mana_trickle") > 1:
-		var second_pct = 0.0
-		for tp in talisman_perks:
-			var val = 0.0
-			match tp:
-				"mana_cascade": val = 0.07
-				"mana_stream": val = 0.04
-				"mana_trickle": val = 0.02
-			if val > 0.0 and val < mana_pct:
-				second_pct = maxf(second_pct, val * 0.5)
-		mana_pct += second_pct
-
-	if mana_pct > 0.0 and unit.current_mana < unit.max_mana:
-		var mana_amount = ceili(unit.max_mana * mana_pct)
-		unit.restore_mana(mana_amount)
 
 # ============================================
 # FORCED MOVEMENT

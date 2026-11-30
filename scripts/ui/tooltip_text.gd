@@ -55,6 +55,7 @@ const FLAG_LABELS: Dictionary = {
 	"damage_on_move_attempt": "Takes damage when it tries to move",
 	"death_resistance": "Resists death",
 	"enters_stealth": "Slips into stealth",
+	"karma_sight": "Sees how choices weigh on karma",
 	"joins_caster_side": "Fights for whoever bound it",
 	"knocked_back": "Knocked a tile back from whoever did it",
 	"random_spells": "Casts its spells at random",
