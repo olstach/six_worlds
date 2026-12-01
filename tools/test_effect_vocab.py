@@ -768,6 +768,28 @@ class Stage5Blows(unittest.TestCase):
         self.assertTrue(check_effect(dict(e, applies_to={"attack": True, "school": "fire"}), "x"))
 
 
+class Stage5Grants(unittest.TestCase):
+    def test_every_what(self):
+        ok = [{"what": "xp", "amount": 5}, {"what": "gold", "amount": "moderate"},
+              {"what": "gold", "amount": 10, "spend": True}, {"what": "item", "id": "health_potion"},
+              {"what": "spell", "school": "white_magic"}, {"what": "supply", "kind": "food", "pct": 20, "spend": True},
+              {"what": "flag", "name": "x", "value": True}, {"what": "karma", "realm": "hell", "amount": 2},
+              {"what": "trait", "id": "devout", "remove": True}, {"what": "wound", "id": "deep_cut"},
+              {"what": "sever"}, {"what": "skill", "id": "ritual", "amount": 1, "cap": 8},
+              {"what": "attribute", "id": "random", "amount": -1}, {"what": "resurrect", "hp_pct": 50},
+              {"what": "quest", "quest": {"id": "q"}}]
+        for g in ok:
+            self.assertEqual(check_effect(dict(g, op="grant"), "x"), [], g)
+
+    def test_refusals(self):
+        bad = [{"what": "loot"}, {"what": "xp"}, {"what": "xp", "amount": "lots"},
+               {"what": "gold", "amount": "heaps"}, {"what": "supply", "kind": "gems", "amount": 1},
+               {"what": "karma", "realm": "nowhere", "amount": 1}, {"what": "trait", "id": "x", "cap": 2},
+               {"what": "quest", "quest": "q"}]
+        for g in bad:
+            self.assertTrue(check_effect(dict(g, op="grant"), "x"), g)
+
+
 SPELL_OK = {"name": "Bolt", "schools": ["Air", "Sorcery"], "level": 3, "theme": "storm",
             "tags": [], "description": "x",
             "cost": {"mana": 40},

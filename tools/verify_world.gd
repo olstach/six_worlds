@@ -9,7 +9,7 @@ extends Node
 const SpellMeasure = preload("res://tools/spell_measure.gd")
 const StatusMeasure = preload("res://tools/status_measure.gd")
 
-const EXPECTED_CHECKS: int = 8
+const EXPECTED_CHECKS: int = 10
 
 var failures: int = 0
 var checks_run: int = 0
@@ -30,6 +30,8 @@ func _ready() -> void:
 	_check_map_buff_is_a_status()
 	_check_shrine_effects()
 	_check_world_values()
+	_check_outcome_effects()
+	_check_quest_and_shrine_effects()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -255,5 +257,79 @@ func _check_world_values() -> void:
 	MapManager.refresh_movement_abilities(party, CombatManager.get_all_status_definitions())
 	if not MapManager.party_concealed:
 		_fail("Rahula's Cloak on one member did not conceal the party")
+	_restore_party()
+	_done()
+
+
+## The outcome of choice `ci` of event `eid`, as loaded.
+func _outcome(eid: String, ci: int) -> Dictionary:
+	var ev: Dictionary = EventManager.event_database.get(eid, {})
+	return (ev.get("choices", [])[ci] as Dictionary).get("outcome", {}).duplicate(true) \
+		if ev.get("choices", []).size() > ci else {}
+
+
+## Task 6: three real events, migrated, do what their old `rewards` did:
+## XP and a trait (naga_palace), XP, 60 gold and a flag (the warden's
+## strongroom), "moderate" gold (100), an item and a light hp_loss (10% of
+## one member's max HP, never below 1) in the sunken ship; karma too.
+func _check_outcome_effects() -> void:
+	var party: Array = _party(2)
+	for eid in ["naga_palace", "hell_warden_strongroom", "animal_ocean_sunken_ship"]:
+		var ci: int = 3 if eid == "animal_ocean_sunken_ship" else 1
+		var o: Dictionary = _outcome(eid, ci)
+		if o.has("rewards") or o.has("karma") or o.has("cost") or not o.has("effects"):
+			_fail("%s choice %d is not an effects outcome: %s" % [eid, ci, o.keys()])
+	var xp0: int = int(party[0].get("xp", 0))
+	EventManager.apply_outcome(_outcome("naga_palace", 1))
+	if not "beauty_struck" in party[0].get("traits", []):
+		_fail("naga_palace did not give the leader beauty_struck")
+	if int(party[0].get("xp", 0)) <= xp0:
+		_fail("naga_palace gave no XP")
+	var gold0: int = GameState.gold
+	GameState.flags.erase("cold_warden_seal_found")
+	EventManager.apply_outcome(_outcome("hell_warden_strongroom", 1))
+	if GameState.gold - gold0 != 60:
+		_fail("the strongroom paid %d gold, wanted 60" % (GameState.gold - gold0))
+	if GameState.flags.get("cold_warden_seal_found", false) != true:
+		_fail("the strongroom did not set cold_warden_seal_found")
+	gold0 = GameState.gold
+	var hp: Array = [int(party[0]["derived"]["current_hp"]), int(party[1]["derived"]["current_hp"])]
+	var inv0: int = ItemSystem.inventory.size() if "inventory" in ItemSystem else 0
+	EventManager.apply_outcome(_outcome("animal_ocean_sunken_ship", 3))
+	if GameState.gold - gold0 != 100:
+		_fail("the sunken ship paid %d gold, wanted 100 (moderate)" % (GameState.gold - gold0))
+	var lost: int = (hp[0] - int(party[0]["derived"]["current_hp"])) + (hp[1] - int(party[1]["derived"]["current_hp"]))
+	var tenth: int = maxi(1, int(party[0]["derived"]["max_hp"] * 0.10))
+	if lost != tenth:
+		_fail("the sunken ship's light hp_loss took %d in all, wanted %d from one member" % [lost, tenth])
+	if "inventory" in ItemSystem and ItemSystem.inventory.size() <= inv0:
+		_fail("the sunken ship gave no item")
+	# The result panel words what happened from the same effects.
+	var lines: PackedStringArray = TooltipText.describe_effects(_outcome("hell_warden_strongroom", 1).get("effects", []))
+	if not "60 gold" in " ".join(lines):
+		_fail("the strongroom's result lines do not say 60 gold: %s" % [lines])
+	_restore_party()
+	_done()
+
+
+## Task 6: a quest's reward and a shrine's are effects too.
+func _check_quest_and_shrine_effects() -> void:
+	var party: Array = _party(1)
+	var quest: Dictionary = {}
+	for q in GameState._quest_pool.values():
+		if str(q.get("id", "")) == "ember_debt":
+			quest = q
+	if quest.is_empty() or quest.has("reward") or not quest.has("effects"):
+		_fail("quest ember_debt is not an effects quest: %s" % [quest.keys()])
+	var gold0: int = GameState.gold
+	EffectResolver.resolve_world(quest.get("effects", []), party[0], {"id": "quest:ember_debt"})
+	if GameState.gold - gold0 != 80:
+		_fail("ember_debt paid %d gold, wanted 80" % (GameState.gold - gold0))
+	party[0]["derived"]["current_hp"] = 10
+	MapManager._apply_reward({"effects": [{"op": "modify", "value": "resource.hp", "mode": "restore",
+		"amount": {"pct_of": "target.max_hp", "value": 25}, "to": "party"}]})
+	var want: int = mini(int(party[0]["derived"]["max_hp"]), 10 + int(party[0]["derived"]["max_hp"] * 0.25))
+	if int(party[0]["derived"]["current_hp"]) != want:
+		_fail("an effects shrine healed to %d, wanted %d" % [party[0]["derived"]["current_hp"], want])
 	_restore_party()
 	_done()

@@ -3499,18 +3499,11 @@ func _journal_show_detail(quest_id: String) -> void:
 		txt += "\n"
 
 	# Reward
-	var reward: Dictionary = quest.get("reward", {})
-	if not reward.is_empty():
+	var reward_lines: PackedStringArray = TooltipText.outcome_lines(quest.get("effects", []))
+	if not reward_lines.is_empty():
 		txt += "[b]Reward:[/b]\n"
-		if reward.get("xp", 0) > 0:
-			txt += "  [color=#a0c8ff]+%d XP[/color]\n" % int(reward.get("xp", 0))
-		if reward.get("gold", 0) > 0:
-			txt += "  [color=#f0d060]+%d gold[/color]\n" % int(reward.get("gold", 0))
-		var karma: Dictionary = reward.get("karma", {})
-		for realm in karma:
-			var amt: int = int(karma[realm])
-			var ksign := "+" if amt > 0 else ""
-			txt += "  [color=#c890e0]☸ %s: %s%d[/color]\n" % [realm.capitalize(), ksign, amt]
+		for line in reward_lines:
+			txt += "  [color=#a0c8ff]%s[/color]\n" % line
 
 	_journal_detail.text = txt
 

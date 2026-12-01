@@ -304,23 +304,15 @@ func display_outcome(outcome: Dictionary) -> void:
 	if "text" in outcome:
 		result_text += outcome.text + "\n\n"
 	
-	# Show rewards
-	if "rewards" in outcome:
-		result_text += "[b]Rewards:[/b]\n"
-		if "xp" in outcome.rewards:
-			result_text += "• +" + str(int(outcome.rewards.xp)) + " XP\n"
-		if "items" in outcome.rewards:
-			for item in outcome.rewards.items:
-				result_text += "• " + item.replace("_", " ").capitalize() + "\n"
+	# What happened (stage 5: the outcome's effects, worded as the tooltips
+	# word them; karma only for a party with karma sight, flags never).
+	var lines: PackedStringArray = TooltipText.outcome_lines(outcome.get("effects", []),
+		_party_has_karma_sight())
+	if not lines.is_empty():
+		result_text += "[b]Outcome:[/b]\n"
+		for line in lines:
+			result_text += "• " + line + "\n"
 		result_text += "\n"
-	
-	# Show karma changes only if a party member has karma_sight talisman perk
-	if "karma" in outcome and _party_has_karma_sight():
-		result_text += "[b]☸ Karma shifts:[/b]\n"
-		for realm in outcome.karma:
-			var amount = outcome.karma[realm]
-			var sign = "+" if amount > 0 else ""
-			result_text += "• " + realm.capitalize() + ": " + sign + str(amount) + "\n"
 	
 	# Handle special outcome types
 	match outcome.get("type", "text"):

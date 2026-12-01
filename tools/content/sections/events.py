@@ -8,6 +8,7 @@ reward_line, req_line, CHOICE_LABEL) -- copied, not imported, so this module
 stands on its own.
 """
 from ..model import Entry, Field, Group
+from ._effects_words import _effect
 
 TITLE = "Events"
 EVENTS_DIR = "resources/data/events/"
@@ -30,24 +31,13 @@ BRANCHES = [("outcome", "result"),
             ("outcome_failure", "failure")]
 
 
-def reward_line(rewards):
-    """One-line mechanical summary of what a choice pays."""
-    if not isinstance(rewards, dict) or not rewards:
+def reward_line(effects):
+    """One-line mechanical summary of what an outcome does (its `effects`,
+    worded as the tooltip words them; stage 5)."""
+    if not isinstance(effects, list) or not effects:
         return ""
-    bits = []
-    for k in ("xp", "gold", "items", "supplies", "restore", "hp_loss",
-              "learn_spell", "skill_up", "buffs", "flags", "wound",
-              "add_trait", "remove_trait", "add_traits", "remove_traits",
-              "pressure", "gamble", "attribute_loss", "gold_returned"):
-        if k in rewards:
-            v = rewards[k]
-            if k == "pressure":
-                v = ", ".join(f"{p.get('element')}{p.get('amount'):+g}"
-                              for p in (v if isinstance(v, list) else [v])
-                              if isinstance(p, dict)
-                              and isinstance(p.get("amount"), (int, float)))
-            bits.append(f"{k}: {v}")
-    return " · ".join(bits)
+    bits = [_effect(e) for e in effects if isinstance(e, dict)]
+    return " · ".join(b for b in bits if b)
 
 
 def req_line(reqs):
@@ -90,7 +80,7 @@ def _choice_context(c: dict) -> str:
         parts.append("requires " + req)
     for branch, label in BRANCHES:
         o = c.get(branch)
-        rl = reward_line(o.get("rewards")) if isinstance(o, dict) else ""
+        rl = reward_line(o.get("effects")) if isinstance(o, dict) else ""
         if rl:
             parts.append(f"{label}: {rl}")
     return _one_line(" · ".join(parts))

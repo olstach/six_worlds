@@ -71,6 +71,11 @@ static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 		if op in POSITION_OPS:
 			out.append(_resolve_one(effect, ctx, ctx.target))
 			continue
+		# A grant that is the party's (XP, gold, an item, a flag ...) is given
+		# once, whoever `to` names; a member's (a trait, a wound) to each.
+		if op == "grant" and str(effect.get("what", "")) in EffectVocab.GRANT_ONCE:
+			out.append(_resolve_one(effect, ctx, ctx.target if ctx.target != null else ctx.caster))
+			continue
 		# A free attack is made once, by the caster, at whoever set the
 		# trigger off; `if` and `chance` are asked of that unit.
 		if op == "attack" and str(effect.get("target", "source")) == "source":
@@ -479,6 +484,8 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			return _do_corpse(effect, unit)
 		"raise":
 			return _do_raise(effect, ctx, unit)
+		"grant":
+			return Grants.apply(effect, ctx, unit)
 	push_error("EffectResolver: op '%s' is not built yet" % op)
 	return _entry(op, unit, false, "op '%s' not built yet" % op, 0.0)
 

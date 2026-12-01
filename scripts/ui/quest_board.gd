@@ -131,12 +131,7 @@ func _create_quest_row(quest: Dictionary) -> PanelContainer:
 	vbox.add_child(desc_lbl)
 
 	# Reward summary
-	var reward: Dictionary = quest.get("reward", {})
-	var reward_parts: Array[String] = []
-	if reward.get("xp", 0) > 0:
-		reward_parts.append("+%d XP" % int(reward.get("xp", 0)))
-	if reward.get("gold", 0) > 0:
-		reward_parts.append("+%d gold" % int(reward.get("gold", 0)))
+	var reward_parts: PackedStringArray = TooltipText.outcome_lines(quest.get("effects", []))
 	if not reward_parts.is_empty():
 		var reward_lbl := Label.new()
 		reward_lbl.text = "Reward: " + "  ".join(reward_parts)

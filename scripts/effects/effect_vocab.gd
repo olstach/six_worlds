@@ -40,8 +40,41 @@ extends RefCounted
 ##            (Balefire, Funeral Pyre, Death Rites)
 const OPS: Array[String] = [
 	"damage", "heal", "modify", "status", "move", "kill", "summon", "zone", "resurrect",
-	"attack", "negate", "reflect", "pick_one", "terrain", "corpse", "raise",
+	"attack", "negate", "reflect", "pick_one", "terrain", "corpse", "raise", "grant",
 ]
+
+## `grant` (stage 5): something given to (or, with `spend`, taken from) the
+## party or a member that is not a number on a sheet — what an event, a
+## quest or a shrine hands out (Grants does each). `what` -> its own fields:
+const GRANT_FIELDS: Dictionary = {
+	"xp": ["amount"],                     # to the party, shared as any XP
+	"gold": ["amount", "spend"],          # a number or a GRANT_TOKENS word
+	"item": ["id"],                       # an item id or a random token
+	"spell": ["school", "id"],            # that spell, or a random one of the school
+	"supply": ["kind", "amount", "spend", "pct"],   # pct: of the stores
+	"flag": ["name", "value"],            # a world flag
+	"karma": ["realm", "amount"],
+	"trait": ["id", "remove"],            # on each recipient
+	"wound": ["id", "body_location"],     # on each recipient
+	"sever": ["part"],                    # a body part, on each recipient
+	"skill": ["id", "amount", "cap"],     # the bought level, to `cap` at most
+	"attribute": ["id", "amount"],        # the bought value ("random": any one)
+	"resurrect": ["hp_pct"],              # the party's most recent loss
+	"quest": ["quest"],                   # a quest definition, registered
+}
+## The grants given once, however many recipients `to` names (they are the
+## party's, not a member's).
+const GRANT_ONCE: Array[String] = ["xp", "gold", "item", "spell", "supply", "flag", "karma",
+	"resurrect", "quest"]
+## The fields each `what` cannot do without.
+const GRANT_REQUIRED: Dictionary = {
+	"xp": ["amount"], "gold": ["amount"], "item": ["id"], "supply": ["kind"],
+	"flag": ["name"], "karma": ["realm", "amount"], "trait": ["id"], "wound": ["id"],
+	"skill": ["id"], "attribute": ["id", "amount"], "quest": ["quest"],
+}
+## The words an amount of gold or supply may be (Grants resolves them).
+const GRANT_TOKENS: Array[String] = ["small", "small_moderate", "moderate", "large", "some"]
+const SUPPLY_KINDS: Array[String] = ["food", "herbs", "reagents", "scrap"]
 
 ## The terrain effects a `terrain` op may name: CombatGrid.TerrainEffect, in
 ## lower case. A literal, so the Python mirror can read it.
@@ -719,6 +752,8 @@ const OP_FIELDS: Dictionary = {
 	# `raise`: the recipient's body gets up on the caster's side as a copy of
 	# itself at `hp_pct` of its max HP (Hungry Ghost Binding's slain enemies).
 	"raise": ["hp_pct"],
+	"grant": ["what", "amount", "spend", "id", "school", "kind", "pct", "name", "value",
+		"realm", "remove", "body_location", "part", "cap", "hp_pct", "quest"],
 }
 
 ## Who a status operation takes statuses `from` and puts them `onto`
@@ -1937,6 +1972,8 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 					for tag in effect["immune"]:
 						if not tag in creature_tags():
 							errs.append("%s: kill immune names unknown creature tag '%s'" % [where, tag])
+		"grant":
+			_validate_grant(effect, where, errs)
 		"summon":
 			_require(effect, ["as"], where, errs)
 			if effect.has("as") and not CombatManager.has_summon_template(String(effect["as"])):
@@ -2146,6 +2183,33 @@ static func _validate_pick_one(effect: Dictionary, where: String, errs: Array[St
 			errs.append("%s: a pick_one member cannot be a '%s'" % [label, op])
 			continue
 		errs.append_array(validate(m, label))
+
+
+## A `grant`: its `what`, only that what's fields, the ones it needs, and
+## an amount that is a number (or, for gold and supply, a GRANT_TOKENS word).
+static func _validate_grant(effect: Dictionary, where: String, errs: Array[String]) -> void:
+	var what: String = str(effect.get("what", ""))
+	if not GRANT_FIELDS.has(what):
+		errs.append("%s: grant what '%s' unknown (%s)" % [where, what, ", ".join(PackedStringArray(GRANT_FIELDS.keys()))])
+		return
+	for k in effect:
+		if k in OP_FIELDS["grant"] and k != "what" and not k in GRANT_FIELDS[what]:
+			errs.append("%s: a grant of %s has no '%s'" % [where, what, k])
+	for k in GRANT_REQUIRED.get(what, []):
+		if not effect.has(k):
+			errs.append("%s: a grant of %s needs '%s'" % [where, what, k])
+	if effect.has("amount"):
+		var a = effect["amount"]
+		var tokens_ok: bool = what in ["gold", "supply"] and typeof(a) == TYPE_STRING and a in GRANT_TOKENS
+		if not (_is_number(a) or tokens_ok):
+			errs.append("%s: grant amount must be a number%s" % [where,
+				" or one of " + ", ".join(GRANT_TOKENS) if what in ["gold", "supply"] else ""])
+	if what == "supply" and effect.has("kind") and not effect["kind"] in SUPPLY_KINDS:
+		errs.append("%s: supply kind '%s' unknown (%s)" % [where, effect["kind"], ", ".join(SUPPLY_KINDS)])
+	if what == "karma" and effect.has("realm") and not str(effect["realm"]) in GameState.WORLDS:
+		errs.append("%s: karma realm '%s' unknown" % [where, effect["realm"]])
+	if what == "quest" and typeof(effect.get("quest", null)) != TYPE_DICTIONARY:
+		errs.append("%s: a quest grant's 'quest' is the quest definition (an object)" % where)
 
 
 ## A magnitude is a number, "full" (heal only), {base, per_spellpower},

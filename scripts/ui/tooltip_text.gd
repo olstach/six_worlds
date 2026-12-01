@@ -499,6 +499,8 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 			text = "lays a %s zone" % str(effect.get("zone", "")).replace("_", " ")
 		"resurrect":
 			text = "raises the fallen"
+		"grant":
+			text = grant_words(effect)
 		"pick_one":
 			var members: Array[String] = []
 			for member in effect.get("of", []):
@@ -586,6 +588,76 @@ static func _save_words(effect: Dictionary) -> String:
 		"crit_fail":
 			return " if it fails a %s (%s) by %d or more" % [what, dc, EffectVocab.CRIT_FAIL_MARGIN]
 	return " unless it passes a %s (%s)" % [what, dc]
+
+
+## A `grant` in words (stage 5): "+15 XP", "+60 gold", "costs 3 herbs", "a
+## random item", "gains the trait Beauty Struck" ... A flag reads "" (world
+## state, never shown); karma reads "karma: Hell +2" (outcome_lines hides it
+## unless the party has karma sight).
+static func grant_words(effect: Dictionary) -> String:
+	var amount = effect.get("amount", 0)
+	var spend: bool = bool(effect.get("spend", false))
+	var shown: String = _amount_words(amount) if typeof(amount) != TYPE_STRING else "(%s)" % str(amount)
+	var id: String = str(effect.get("id", "")).replace("_", " ")
+	match str(effect.get("what", "")):
+		"xp":
+			return "+%s XP" % shown
+		"gold":
+			return ("costs %s gold" if spend else "+%s gold") % shown
+		"item":
+			match str(effect.get("id", "")):
+				"item_random", "item_random_scaled":
+					return "a random item"
+				"spell_random", "spell_random_white", "spell_random_black":
+					return "a random spell"
+			return "an item: %s" % id.capitalize()
+		"spell":
+			var school: String = str(effect.get("school", "")).replace("_magic", "").replace("_", " ")
+			return "a random spell" + (" of %s" % school.capitalize() if school != "" else "")
+		"supply":
+			var kind: String = str(effect.get("kind", "food"))
+			if effect.has("pct"):
+				return "costs %s%% of the %s" % [_num(float(effect["pct"])), kind]
+			return ("costs %s %s" if spend else "+%s %s") % [shown, kind]
+		"flag":
+			return ""
+		"karma":
+			var k: int = int(effect.get("amount", 0))
+			return "karma: %s %s%d" % [str(effect.get("realm", "")).replace("_", " ").capitalize(),
+				"+" if k >= 0 else MINUS, absi(k)]
+		"trait":
+			return ("loses the trait %s" if bool(effect.get("remove", false)) else "gains the trait %s") % id.capitalize()
+		"wound":
+			return "a wound: %s" % id.capitalize()
+		"sever":
+			var part: String = str(effect.get("part", "")).replace("_", " ")
+			return "loses " + ("the " + part if part != "" else "a limb")
+		"skill":
+			var cap: String = " (to %d at most)" % int(effect["cap"]) if effect.has("cap") else ""
+			return "%+d %s%s" % [int(effect.get("amount", 1)), id.capitalize(), cap]
+		"attribute":
+			var what_attr: String = "a random attribute" if str(effect.get("id", "")) == "random" else id.capitalize()
+			return ("%+d %s" % [int(amount), what_attr]).replace("-", MINUS)
+		"resurrect":
+			return "the fallen returns"
+		"quest":
+			return "a new quest: %s" % str(effect.get("quest", {}).get("name", "?"))
+	return ""
+
+
+## What an outcome does, a line each, for the player (an event's result, a
+## quest's reward): a flag says nothing, karma only when `karma_sight`.
+static func outcome_lines(effects: Array, karma_sight: bool = false) -> PackedStringArray:
+	var out := PackedStringArray()
+	for e in effects:
+		if typeof(e) != TYPE_DICTIONARY:
+			continue
+		if str(e.get("op", "")) == "grant" and str(e.get("what", "")) == "karma" and not karma_sight:
+			continue
+		var line: String = _effect_sentence(e, {}, "", "")
+		if line != "":
+			out.append(_ucfirst(line))
+	return out
 
 
 ## True when a magnitude is the number 0.

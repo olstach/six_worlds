@@ -77,22 +77,8 @@ KARMA_REALMS = {"hell", "hungry_ghost", "animal", "human", "asura", "god"}
 
 _event_src = open(os.path.join(ROOT, "scripts/autoload/event_manager.gd"), encoding="utf-8").read()
 
-# Derived from the source rather than hardcoded, so the list cannot drift out of
-# date as handlers are added: every `if "x" in rewards` plus the trait loop's
-# `for key in [...]` list.
-HANDLED_REWARD_KEYS = set(re.findall(r'"([a-z_]+)" in rewards', _event_src))
-for _list in re.findall(r"for key in \[([^\]]+)\]", _event_src):
-    HANDLED_REWARD_KEYS |= set(re.findall(r'"([a-z_]+)"', _list))
-for _list in re.findall(r"for gold_key in \[([^\]]+)\]", _event_src):
-    HANDLED_REWARD_KEYS |= set(re.findall(r'"([a-z_]+)"', _list))
 
-# The tokens _resolve_gold_reward() recognises; anything else resolves to 0.
-_m_gold = re.search(r"func _resolve_gold_reward.*?\n(?:func |\Z)", _event_src, re.S)
-GOLD_REWARD_TOKENS = set(re.findall(r'"([a-z_]+)":\s*return', _m_gold.group(0))) if _m_gold else set()
 
-# hp_loss tiers, parsed from the match arms so the two cannot drift apart.
-_m_hp = re.search(r'if "hp_loss" in rewards:.*?var party', _event_src, re.S)
-HP_LOSS_TIERS = set(re.findall(r'"(\w+)"(?=[,:])', _m_hp.group(0))) - {"amount", "target"} if _m_hp else set()
 
 # Event triggers the overworld actually rolls for. An event with any other
 # trigger is unreachable — nothing queries for it.
@@ -121,11 +107,17 @@ def item_ok(iid):
 
 # ── events ───────────────────────────────────────────────────────────────────
 OUTCOME_KEYS = {
-    "type", "text", "rewards", "karma", "cost", "enemy_group", "difficulty",
-    "shop_id", "shop_modifier", "companion_id", "companion_pool", "free",
-    "follow_up_event", "on_victory", "set_flags", "register_quest",
-    "defeat_boss", "roll_result", "enabled_by",
+    "type", "text", "effects", "cost", "enemy_group", "difficulty",
+    "shop_id", "companion_id", "companion_pool", "free",
+    "follow_up_event", "on_victory", "defeat_boss", "roll_result", "enabled_by",
 }
+
+
+def check_effects(effects, where):
+    """effect_check.check_effects, imported when first needed (the module
+    is imported further down, after the data it reads is loaded)."""
+    from effect_check import check_effects as _ce
+    return _ce(effects, where)
 
 
 def check_outcome(outcome, ctx, depth=0):
@@ -139,7 +131,7 @@ def check_outcome(outcome, ctx, depth=0):
         if key not in OUTCOME_KEYS:
             err("event->outcome_key",
                 f"{ctx}: outcome key '{key}' is not read by event_manager "
-                f"(HP damage belongs in rewards.hp_loss; fights use enemy_group)")
+                f"(what it does belongs in effects; fights use enemy_group)")
 
     otype = outcome.get("type", "text")
 
@@ -167,67 +159,31 @@ def check_outcome(outcome, ctx, depth=0):
     if isinstance(on_victory, dict) and on_victory:
         check_outcome(on_victory, ctx + " on_victory", depth + 1)
 
-    for realm in outcome.get("karma", {}):
-        if realm not in KARMA_REALMS:
-            err("event->karma", f"{ctx}: karma realm '{realm}' invalid")
+    # Stage 5: what an outcome does is an effect list (rewards, karma, flags,
+    # quests ... are `grant`s); validated as effects, then the ids its grants
+    # name are checked against the data they point at.
+    for msg in check_effects(outcome.get("effects", []), ctx):
+        err("event->effects", msg)
+    check_grant_ids(outcome.get("effects", []), ctx)
 
-    rewards = outcome.get("rewards", {})
-    if not isinstance(rewards, dict):
-        return
 
-    for iid in rewards.get("items", []):
-        if not item_ok(iid):
-            err("event->item", f"{ctx}: reward item '{iid}' unknown")
-
-    wound = rewards.get("wound", {})
-    if isinstance(wound, dict) and wound.get("id") and wound["id"] not in WOUND_TYPES:
-        err("event->wound", f"{ctx}: wound id '{wound['id']}' unknown")
-
-    skill_up = rewards.get("skill_up", {})
-    if isinstance(skill_up, dict) and skill_up.get("skill") and skill_up["skill"] not in skills:
-        err("event->skill", f"{ctx}: skill_up '{skill_up['skill']}' unknown")
-
-    for key in ("add_trait", "remove_trait", "add_traits", "remove_traits"):
-        value = rewards.get(key)
-        if value is None:
+def check_grant_ids(effects, ctx):
+    """The ids a list's grants name (items, wounds, skills, traits, quests)."""
+    for e in effects if isinstance(effects, list) else []:
+        if not isinstance(e, dict) or e.get("op") != "grant":
             continue
-        for entry in (value if isinstance(value, list) else [value]):
-            tid = entry if isinstance(entry, str) else entry.get("id", "")
-            if tid and tid not in traits:
-                err("event->trait", f"{ctx}: {key} '{tid}' unknown")
-
-    pressure = rewards.get("pressure")
-    if pressure:
-        for entry in (pressure if isinstance(pressure, list) else [pressure]):
-            if entry.get("element", "") not in ELEMENTS:
-                err("event->pressure", f"{ctx}: pressure element '{entry.get('element', '')}' invalid")
-
-    # A reward key no handler reads is a silent no-op: the event promises the
-    # player something and delivers nothing. `gold_reward` sat unread in six
-    # hell outcomes this way, including the arena you fight in for money.
-    for key in rewards:
-        if key not in HANDLED_REWARD_KEYS:
-            err("event->reward_key",
-                f"{ctx}: reward key '{key}' has no handler in event_manager.apply_outcome()")
-
-    # hp_loss tiers the handler does not recognise fall through to a 20% default,
-    # which is silently not what the author asked for.
-    hp_loss = rewards.get("hp_loss")
-    if isinstance(hp_loss, dict):
-        amount = str(hp_loss.get("amount", ""))
-        if amount and amount not in HP_LOSS_TIERS:
-            err("event->hp_loss",
-                f"{ctx}: hp_loss amount '{amount}' unknown "
-                f"(known: {', '.join(sorted(HP_LOSS_TIERS))})")
-
-    # Token-valued gold must be a token _resolve_gold_reward() recognises,
-    # otherwise it resolves to 0.
-    for key in ("gold", "gold_reward"):
-        value = rewards.get(key)
-        if isinstance(value, str) and value not in GOLD_REWARD_TOKENS:
-            err("event->gold_token",
-                f"{ctx}: gold token '{value}' unknown — pays nothing "
-                f"(known: {', '.join(sorted(GOLD_REWARD_TOKENS))})")
+        what, gid = e.get("what"), e.get("id")
+        if what == "item" and not item_ok(gid):
+            err("event->item", f"{ctx}: grant item '{gid}' unknown")
+        elif what == "wound" and gid not in WOUND_TYPES:
+            err("event->wound", f"{ctx}: wound id '{gid}' unknown")
+        elif what == "skill" and gid not in skills:
+            err("event->skill", f"{ctx}: skill '{gid}' unknown")
+        elif what == "trait" and gid not in traits:
+            err("event->trait", f"{ctx}: trait '{gid}' unknown")
+        elif what == "quest" and isinstance(e.get("quest"), dict):
+            for qmsg in check_effects(e["quest"].get("effects", []), ctx + " quest"):
+                err("event->effects", qmsg)
 
 
 _em_src = open(os.path.join(ROOT, "scripts/autoload/event_manager.gd"), encoding="utf-8").read()
@@ -478,14 +434,15 @@ for eid, (event, src) in events.items():
             outcome = choice.get(key)
             if not isinstance(outcome, dict):
                 continue
-            sources = [outcome.get("set_flags"), outcome.get("rewards", {}).get("flags")]
+            # Stage 5: a flag is set by a `grant flag` effect.
+            lists = [outcome.get("effects", [])]
             victory = outcome.get("on_victory")
             if isinstance(victory, dict):
-                sources.append(victory.get("set_flags"))
-                sources.append(victory.get("rewards", {}).get("flags"))
-            for block in sources:
-                for flag in (block or {}):
-                    flag_setters.setdefault(flag, []).append(f"{eid}:{choice.get('id', '?')}")
+                lists.append(victory.get("effects", []))
+            for fx in lists:
+                for e in fx:
+                    if isinstance(e, dict) and e.get("op") == "grant" and e.get("what") == "flag":
+                        flag_setters.setdefault(e.get("name"), []).append(f"{eid}:{choice.get('id', '?')}")
 
 quests = load("resources/data/quests.json")["quests"]
 for qid, quest in quests.items():

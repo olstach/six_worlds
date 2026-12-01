@@ -95,6 +95,13 @@ SELECTORS = _gd_list(_vocab_src, "SELECTORS")
 SHARED_FIELDS = _gd_list(_vocab_src, "SHARED_FIELDS")
 ON_SAVE = _gd_list(_vocab_src, "ON_SAVE")
 WORLD_VALUES = _gd_list(_vocab_src, "WORLD_VALUES")
+GRANT_FIELDS = _gd_dict_of_lists(_vocab_src, "GRANT_FIELDS")
+GRANT_REQUIRED = _gd_dict_of_lists(_vocab_src, "GRANT_REQUIRED")
+GRANT_TOKENS = _gd_list(_vocab_src, "GRANT_TOKENS")
+SUPPLY_KINDS = _gd_list(_vocab_src, "SUPPLY_KINDS")
+_gs_src = _read("scripts/autoload/game_state.gd")
+_m_worlds = re.search(r"var WORLDS: Dictionary = \{(.*?)\n\}", _gs_src, re.S)
+WORLD_IDS = re.findall(r'^\t"(\w+)": \{', _m_worlds.group(1), re.M) if _m_worlds else []
 SCALE_PER = _gd_list(_vocab_src, "SCALE_PER")
 SCALE_STATUS_STACK_PREFIX = _gd_string(_vocab_src, "SCALE_STATUS_STACK_PREFIX")
 CONDITION_KEYS = _gd_list(_vocab_src, "CONDITION_KEYS")
@@ -776,6 +783,8 @@ def _validate_op(op, effect, where, errs):
                 for tag in effect["immune"]:
                     if tag not in CREATURE_TAGS:
                         errs.append(f"{where}: kill immune names unknown creature tag '{tag}'")
+    elif op == "grant":
+        _validate_grant(effect, where, errs)
     elif op == "summon":
         _require(effect, ["as"], where, errs)
         if "as" in effect and str(effect["as"]) not in SUMMON_TEMPLATES:
@@ -981,6 +990,32 @@ def _validate_status(effect, where, errs):
             errs.append(f"{where}: convert radius must be a number")
         if "damage_type" in effect:
             _validate_damage_type(effect["damage_type"], where, errs)
+
+
+def _validate_grant(effect, where, errs):
+    """EffectVocab._validate_grant."""
+    what = str(effect.get("what", ""))
+    if what not in GRANT_FIELDS:
+        errs.append(f"{where}: grant what '{what}' unknown ({_j(list(GRANT_FIELDS))})")
+        return
+    for k in effect:
+        if k in OP_FIELDS["grant"] and k != "what" and k not in GRANT_FIELDS[what]:
+            errs.append(f"{where}: a grant of {what} has no '{k}'")
+    for k in GRANT_REQUIRED.get(what, []):
+        if k not in effect:
+            errs.append(f"{where}: a grant of {what} needs '{k}'")
+    if "amount" in effect:
+        a = effect["amount"]
+        tokens_ok = what in ("gold", "supply") and isinstance(a, str) and a in GRANT_TOKENS
+        if not (_is_number(a) or tokens_ok):
+            errs.append(f"{where}: grant amount must be a number"
+                        + (" or one of " + _j(GRANT_TOKENS) if what in ("gold", "supply") else ""))
+    if what == "supply" and "kind" in effect and effect["kind"] not in SUPPLY_KINDS:
+        errs.append(f"{where}: supply kind '{effect['kind']}' unknown ({_j(SUPPLY_KINDS)})")
+    if what == "karma" and "realm" in effect and str(effect["realm"]) not in WORLD_IDS:
+        errs.append(f"{where}: karma realm '{effect['realm']}' unknown")
+    if what == "quest" and not isinstance(effect.get("quest"), dict):
+        errs.append(f"{where}: a quest grant's 'quest' is the quest definition (an object)")
 
 
 def _validate_magnitude(effect, field, allow_full, where, errs):

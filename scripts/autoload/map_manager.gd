@@ -1416,140 +1416,97 @@ func _handle_pickup_object(obj: Dictionary) -> void:
 	pickup_collected.emit(obj, resolved_rewards)
 
 
-## Apply a single reward from a pickup object
+## Apply a single reward from a pickup object (a shrine, a cache, a simple).
+## A reward is an `effects` list, or the compact form map configs and saved
+## maps hold, {type, value}, which reward_effects() turns into one (stage 5):
+## either way it resolves off the battlefield on the party, through the one
+## effect path events and quests use.
 func _apply_reward(reward: Dictionary) -> void:
-	var reward_type = reward.get("type", "")
+	var fx: Array = reward.get("effects", []) if reward.has("effects") else reward_effects(reward)
+	if fx.is_empty() or CharacterSystem.get_party().is_empty():
+		return
+	EffectResolver.resolve_world(fx, CharacterSystem.get_player(), {"id": "shrine"})
+
+
+## The effects a compact reward {type, value} stands for. A random pick
+## (an item from a list or a tier, a spell) is made here and written back
+## into the reward as `chosen` / `chosen_spell` for the toast.
+func reward_effects(reward: Dictionary) -> Array:
 	var value = reward.get("value", 0)
-
-	match reward_type:
+	var party_pct := func(pool: String, pct) -> Dictionary:
+		return {"op": "modify", "value": "resource." + pool, "mode": "restore",
+			"amount": {"pct_of": "target.max_" + pool, "value": int(pct)}, "to": "party"}
+	match str(reward.get("type", "")):
 		"gold":
-			GameState.add_gold(int(value))
-
+			return [{"op": "grant", "what": "gold", "amount": int(value)}]
 		"xp":
-			# Distribute XP to whole party via CompanionSystem (applies party multiplier and updates companion free_xp)
-			CompanionSystem.apply_party_xp(int(value))
-
+			return [{"op": "grant", "what": "xp", "amount": int(value)}]
 		"item":
-			# Add item to party inventory (resolve template items first)
-			var item_id_str := str(value)
-			if ItemSystem.is_template_item(item_id_str):
-				var gen_id := ItemSystem.resolve_random_generate(item_id_str)
-				if gen_id != "":
-					item_id_str = gen_id
-			ItemSystem.add_to_inventory(item_id_str)
-
+			return [{"op": "grant", "what": "item", "id": str(value)}]
 		"heal":
-			# Heal all party members by percentage
-			for character in CharacterSystem.get_party():
-				var derived = character.get("derived", {})
-				var max_hp = derived.get("max_hp", 100)
-				var heal_amount = int(max_hp * int(value) / 100.0)
-				derived["current_hp"] = min(derived.get("current_hp", max_hp) + heal_amount, max_hp)
-
+			return [party_pct.call("hp", value)]
 		"mana":
-			# Restore mana to all party members by percentage
-			for character in CharacterSystem.get_party():
-				var derived = character.get("derived", {})
-				var max_mana = derived.get("max_mana", 100)
-				var restore = int(max_mana * int(value) / 100.0)
-				derived["current_mana"] = min(derived.get("current_mana", max_mana) + restore, max_mana)
-
+			return [party_pct.call("mana", value)]
 		"buff":
-			# A boon on every member (stage 5: a Map_Boon status).
-			# value = {"stat": "strength", "amount": 2, "combats_remaining": 1}
 			if value is Dictionary and str(value.get("stat", "")) != "":
-				CharacterSystem.give_party_boon(str(value["stat"]), int(value.get("amount", 0)),
-					int(value.get("combats_remaining", 1)), "shrine")
-
+				return [CharacterSystem.boon_effect(str(value["stat"]), int(value.get("amount", 0)),
+					int(value.get("combats_remaining", 1)))]
 		"damage":
-			# Cursed simple: flat HP damage to all party members (minimum 1 HP left)
-			for char in CharacterSystem.get_party():
-				var derived = char.get("derived", {})
-				derived["current_hp"] = max(derived.get("current_hp", 1) - int(value), 1)
-
+			# A cursed simple: flat damage to every member, never below 1 HP.
+			return [{"op": "damage", "amount": int(value), "type": "true", "plain": true, "to": "party"}]
 		"item_random":
-			# Pick a random item from the provided array of item IDs
 			if value is Array and value.size() > 0:
-				var chosen: String = str(value[randi() % value.size()])
-				# Resolve template items (e.g. good_iron_weapon) into real generated items
-				if ItemSystem.is_template_item(chosen):
-					var gen_id = ItemSystem.resolve_random_generate(chosen)
-					if gen_id != "":
-						chosen = gen_id
-				reward["chosen"] = chosen  # store for toast display
-				ItemSystem.add_to_inventory(chosen)
-
+				reward["chosen"] = str(value[randi() % value.size()])
+				return [{"op": "grant", "what": "item", "id": reward["chosen"]}]
 		"item_random_scaled":
-			# Pick a random item appropriate to the party's power level.
-			# value = {"tiers": {"weak": [...], "medium": [...], "strong": [...]}}
-			# Party power ≤ 30 → weak, ≤ 65 → medium, > 65 → strong.
 			if value is Dictionary:
-				var party_power: float = 0.0
-				var party = CharacterSystem.get_party()
-				if party.size() > 0:
-					var total: float = 0.0
-					for member in party:
-						var attrs = member.get("attributes", {})
-						for attr_val in attrs.values():
-							total += maxi(0, int(attr_val) - 10)
-						var skills = member.get("skills", {})
-						for skill_lvl in skills.values():
-							total += int(skill_lvl) * 8
-					party_power = total / float(party.size())
-
-				var tiers: Dictionary = value.get("tiers", {})
-				var pool: Array
-				if party_power <= 30:
-					pool = tiers.get("weak", [])
-				elif party_power <= 65:
-					pool = tiers.get("medium", [])
-				else:
-					pool = tiers.get("strong", [])
-				# Fall back to any non-empty tier if preferred tier is empty
-				if pool.is_empty():
-					pool = tiers.get("medium", tiers.get("weak", tiers.get("strong", [])))
-				if pool.size() > 0:
-					var chosen: String = str(pool[randi() % pool.size()])
-					# Resolve template items (e.g. good_iron_weapon) into real generated items
-					if ItemSystem.is_template_item(chosen):
-						var gen_id = ItemSystem.resolve_random_generate(chosen)
-						if gen_id != "":
-							chosen = gen_id
+				var chosen: String = _scaled_pick(value.get("tiers", {}))
+				if chosen != "":
 					reward["chosen"] = chosen
-					ItemSystem.add_to_inventory(chosen)
-
+					return [{"op": "grant", "what": "item", "id": chosen}]
 		"cleanse":
-			# Lift the negative statuses the party carries on the map.
-			for char in CharacterSystem.get_party():
-				CombatManager._remove_selected_statuses(SheetUnit.of(char), {"tag": "all_negative"})
-
+			return [{"op": "status", "action": "remove", "select": {"tag": "all_negative"}, "to": "party"}]
 		"spell":
-			# Spell simple: teach a random spell of the given school+tier to all party members who
-			# don't already know it. value = {"school": "Fire", "tier": 1}
-			# Tier maps to spell level: 1→1, 2→3, 3→5, 4→7, 5→9
+			# value = {"school": "Fire", "tier": 1}; tier -> level 1, 3, 5, 7, 9.
 			if value is Dictionary:
-				var school: String = value.get("school", "")
-				var tier: int = clamp(int(value.get("tier", 1)), 1, 5)
-				var tier_to_level: Array = [0, 1, 3, 5, 7, 9]
-				var spell_level: int = tier_to_level[tier]
-				var spell_id: String = CharacterSystem.pick_random_spell_for_party(school, spell_level)
+				var tier: int = clampi(int(value.get("tier", 1)), 1, 5)
+				var spell_id: String = CharacterSystem.pick_random_spell_for_party(
+					str(value.get("school", "")), [0, 1, 3, 5, 7, 9][tier])
 				if spell_id != "":
-					reward["chosen_spell"] = spell_id  # store for toast display
-					for character in CharacterSystem.get_party():
-						if not CharacterSystem.knows_spell(character, spell_id):
-							CharacterSystem.learn_spell(character, spell_id)
-
-		"food":
-			# Add directly to food supply
-			GameState.add_supply("food", int(value))
-
+					reward["chosen_spell"] = spell_id
+					return [{"op": "grant", "what": "spell", "id": spell_id}]
+		"food", "herbs", "scrap":
+			return [{"op": "grant", "what": "supply", "kind": str(reward["type"]), "amount": int(value)}]
+		"supply":
+			if value is Dictionary:
+				return [{"op": "grant", "what": "supply", "kind": str(value.get("type", "food")),
+					"amount": int(value.get("amount", 0))}]
 		"karma":
-			# Hidden karma adjustment
-			if value is Dictionary and KarmaSystem:
-				var realm = value.get("realm", "")
-				var amount = value.get("amount", 0)
-				KarmaSystem.add_karma(realm, amount)
-				# No print - karma is hidden from player!
+			if value is Dictionary:
+				return [{"op": "grant", "what": "karma", "realm": str(value.get("realm", "")),
+					"amount": int(value.get("amount", 0))}]
+	return []
+
+
+## An item from the tier of a scaled reward that fits the party's power
+## (attributes over 10 and 8 per skill level, per member): weak <= 30,
+## medium <= 65, strong beyond; any non-empty tier when that one is empty.
+func _scaled_pick(tiers: Dictionary) -> String:
+	var party: Array = CharacterSystem.get_party()
+	var power: float = 0.0
+	if not party.is_empty():
+		var total: float = 0.0
+		for member in party:
+			for attr_val in member.get("attributes", {}).values():
+				total += maxi(0, int(attr_val) - 10)
+			for skill_lvl in member.get("skills", {}).values():
+				total += int(skill_lvl) * 8
+		power = total / float(party.size())
+	var pool: Array = tiers.get("weak", []) if power <= 30 \
+		else (tiers.get("medium", []) if power <= 65 else tiers.get("strong", []))
+	if pool.is_empty():
+		pool = tiers.get("medium", tiers.get("weak", tiers.get("strong", [])))
+	return str(pool[randi() % pool.size()]) if not pool.is_empty() else ""
 
 
 # ============================================

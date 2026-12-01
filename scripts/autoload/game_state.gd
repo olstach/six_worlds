@@ -135,7 +135,7 @@ var active_quests: Array[Dictionary] = []
 var completed_quest_ids: Array[String] = []
 
 # In-memory quest definitions loaded from quests.json at startup.
-# Format: { "quest_id": { id, name, description, realm, steps, reward } }
+# Format: { "quest_id": { id, name, description, realm, steps, effects } }
 var _quest_pool: Dictionary = {}
 
 # Session-only log of overworld messages (toasts, quest events, discoveries).
@@ -684,18 +684,17 @@ func complete_quest(quest_id: String) -> void:
 		if active_quests[i].get("id", "") == quest_id:
 			active_quests.remove_at(i)
 			break
-	var reward: Dictionary = quest_def.get("reward", {})
+	# The reward is the quest's `effects` (stage 5), resolved off the battlefield.
+	var reward: Array = quest_def.get("effects", [])
 	var quest_name: String = quest_def.get("name", quest_id)
-	if not reward.is_empty():
-		_apply_quest_reward(reward)
+	if not reward.is_empty() and not CharacterSystem.get_party().is_empty():
+		EffectResolver.resolve_world(reward, CharacterSystem.get_player(), {"id": "quest:" + quest_id})
 	# Log the completion
 	var log_msg := "✓ Quest complete: %s" % quest_name
-	if reward.get("xp", 0) > 0:
-		log_msg += "  +%d XP" % int(reward.xp)
-	if reward.get("gold", 0) > 0:
-		log_msg += "  +%d gold" % int(reward.gold)
+	for line in TooltipText.outcome_lines(reward):
+		log_msg += "  " + line
 	append_overworld_log(log_msg)
-	quest_completed.emit(quest_id, quest_name, reward)
+	quest_completed.emit(quest_id, quest_name, {"effects": reward})
 
 
 ## Check all active quests; complete any that are fully done.
@@ -708,21 +707,6 @@ func check_quest_completion() -> void:
 			ids_to_complete.append(qid)
 	for qid in ids_to_complete:
 		complete_quest(qid)
-
-
-## Apply xp/gold/karma rewards from a quest reward dict.
-func _apply_quest_reward(reward: Dictionary) -> void:
-	var xp: int = int(reward.get("xp", 0))
-	var gold_reward: int = int(reward.get("gold", 0))
-	if xp > 0:
-		# apply_party_xp handles XP multipliers for party size (same as event rewards)
-		CompanionSystem.apply_party_xp(xp)
-	if gold_reward > 0:
-		add_gold(gold_reward)
-	# Karma: KarmaSystem.add_karma(realm, amount, description)
-	var karma: Dictionary = reward.get("karma", {})
-	for realm in karma:
-		KarmaSystem.add_karma(realm, int(karma[realm]))
 
 
 ## Append a message to the session overworld log.

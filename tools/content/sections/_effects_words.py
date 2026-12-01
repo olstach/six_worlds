@@ -401,6 +401,8 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
         text = f"lays a {str(e.get('zone', '')).replace('_', ' ')} zone"
     elif op == "resurrect":
         text = "raises the fallen"
+    elif op == "grant":
+        text = grant_words(e)
     elif op == "pick_one":
         members = [_effect(m, on) for m in e.get("of", []) if isinstance(m, dict)]
         text = "one of " + ", ".join(members) + ", picked at random"
@@ -485,6 +487,57 @@ def _save_words(e: dict) -> str:
     if on == "crit_fail":
         return f" if it fails a {what} ({dc}) by {CRIT_FAIL_MARGIN} or more"
     return f" unless it passes a {what} ({dc})"
+
+
+def grant_words(e: dict) -> str:
+    """TooltipText.grant_words (CONTENT.md shows flags and karma too, for Olaf)."""
+    amount = e.get("amount", 0)
+    spend = bool(e.get("spend"))
+    shown = f"({amount})" if isinstance(amount, str) else _amount(amount)
+    iid = str(e.get("id", "")).replace("_", " ")
+    what = str(e.get("what", ""))
+    if what == "xp":
+        return f"+{shown} XP"
+    if what == "gold":
+        return f"costs {shown} gold" if spend else f"+{shown} gold"
+    if what == "item":
+        if e.get("id") in ("item_random", "item_random_scaled"):
+            return "a random item"
+        if str(e.get("id", "")).startswith("spell_random"):
+            return "a random spell"
+        return f"an item: {iid.capitalize()}"
+    if what == "spell":
+        school = str(e.get("school", "")).replace("_magic", "").replace("_", " ")
+        return "a random spell" + (f" of {school.capitalize()}" if school else "")
+    if what == "supply":
+        kind = str(e.get("kind", "food"))
+        if "pct" in e:
+            return f"costs {_num(e['pct'])}% of the {kind}"
+        return f"costs {shown} {kind}" if spend else f"+{shown} {kind}"
+    if what == "flag":
+        return f"sets the flag {e.get('name', '')}"
+    if what == "karma":
+        k = int(e.get("amount", 0))
+        return f"karma: {str(e.get('realm', '')).replace('_', ' ').capitalize()} {'+' if k >= 0 else MINUS}{abs(k)}"
+    if what == "trait":
+        return (f"loses the trait {iid.capitalize()}" if e.get("remove")
+                else f"gains the trait {iid.capitalize()}")
+    if what == "wound":
+        return f"a wound: {iid.capitalize()}"
+    if what == "sever":
+        part = str(e.get("part", "")).replace("_", " ")
+        return "loses " + (f"the {part}" if part else "a limb")
+    if what == "skill":
+        cap = f" (to {int(e['cap'])} at most)" if "cap" in e else ""
+        return f"{int(e.get('amount', 1)):+d} {iid.capitalize()}{cap}"
+    if what == "attribute":
+        who = "a random attribute" if e.get("id") == "random" else iid.capitalize()
+        return f"{int(amount):+d} {who}".replace("-", MINUS)
+    if what == "resurrect":
+        return "the fallen returns"
+    if what == "quest":
+        return f"a new quest: {(e.get('quest') or {}).get('name', '?')}"
+    return ""
 
 
 def _is_zero(a) -> bool:

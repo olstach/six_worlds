@@ -1,6 +1,7 @@
 """Quests, grouped by realm. Name, description and each step's text are
 writing; the reward is shown as context."""
 from ..model import Entry, Field, Group
+from ._effects_words import _effect
 
 TITLE = "Quests"
 FILE = "resources/data/quests.json"
@@ -9,14 +10,11 @@ FILE = "resources/data/quests.json"
 def _context(q: dict) -> str:
     """One terse line: step count and the reward."""
     parts = [f"{len(q.get('steps') or [])} steps"]
-    r = q.get("reward")
-    if isinstance(r, dict):
-        for k, v in r.items():
-            if k == "karma" and isinstance(v, dict):
-                v = ", ".join(f"{a}{b:+g}" if isinstance(b, (int, float)) else f"{a} {b}"
-                              for a, b in v.items())
-            if v not in (0, "", None, {}, []):
-                parts.append(f"{k}: {v}")
+    for e in q.get("effects") or []:
+        if isinstance(e, dict):
+            words = _effect(e)
+            if words:
+                parts.append(words)
     return " · ".join(parts).replace("\n", " ").replace("`", "'")
 
 

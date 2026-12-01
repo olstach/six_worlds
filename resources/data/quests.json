@@ -21,14 +21,25 @@
           }
         }
       ],
-      "reward": {
-        "xp": 250,
-        "gold": 0,
-        "karma": {
-          "hell": -10,
-          "human": 5
+      "effects": [
+        {
+          "op": "grant",
+          "what": "xp",
+          "amount": 250
+        },
+        {
+          "op": "grant",
+          "what": "karma",
+          "realm": "hell",
+          "amount": -10
+        },
+        {
+          "op": "grant",
+          "what": "karma",
+          "realm": "human",
+          "amount": 5
         }
-      }
+      ]
     },
     "ember_debt": {
       "id": "ember_debt",
@@ -51,13 +62,24 @@
           }
         }
       ],
-      "reward": {
-        "xp": 200,
-        "gold": 80,
-        "karma": {
-          "hell": 5
+      "effects": [
+        {
+          "op": "grant",
+          "what": "xp",
+          "amount": 200
+        },
+        {
+          "op": "grant",
+          "what": "gold",
+          "amount": 80
+        },
+        {
+          "op": "grant",
+          "what": "karma",
+          "realm": "hell",
+          "amount": 5
         }
-      }
+      ]
     },
     "lost_mantra": {
       "id": "lost_mantra",
@@ -80,13 +102,25 @@
           }
         }
       ],
-      "reward": {
-        "xp": 180,
-        "karma": {
-          "human": 8,
-          "god": 3
+      "effects": [
+        {
+          "op": "grant",
+          "what": "xp",
+          "amount": 180
+        },
+        {
+          "op": "grant",
+          "what": "karma",
+          "realm": "human",
+          "amount": 8
+        },
+        {
+          "op": "grant",
+          "what": "karma",
+          "realm": "god",
+          "amount": 3
         }
-      }
+      ]
     }
   }
 }
