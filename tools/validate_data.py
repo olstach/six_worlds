@@ -834,6 +834,15 @@ for _uid, _up in load("resources/data/upgrades.json")["upgrades"].items():
         for _m in check_upgrade(_up, f"upgrade '{_uid}'"):
             err("upgrade-shape", _m)
 
+# Perks P1: a perk is an effect container (EffectVocab.validate_perk).
+from effect_check import check_perk  # noqa: E402
+_perks_file = load("resources/data/perks.json")
+for _section in ("skill_perks", "cross_perks"):
+    for _pid, _p in _perks_file.get(_section, {}).items():
+        if not _pid.startswith("_") and isinstance(_p, dict):
+            for _m in check_perk(_p, f"perk '{_pid}'"):
+                err("perk-shape", _m)
+
 # Stage 4: every item in the item vocabulary (EffectVocab.validate_item).
 from effect_check import check_item  # noqa: E402
 for _iid, _it in load("resources/data/items.json")["items"].items():

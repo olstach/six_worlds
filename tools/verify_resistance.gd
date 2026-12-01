@@ -1112,6 +1112,8 @@ func _check_an_aura_can_grant_resistance() -> void:
 	var far := _make_unit(Vector2i(24, 24), 0)
 	var foe := _make_unit(Vector2i(12, 10), 1)
 	medic.character_data["perks"] = ["immune_system"]
+	# A perk's aura rides on its perk:<id> status, put on at a fight's start.
+	CombatManager.prepare_unit_for_combat(medic)
 
 	if Resistance.total(near, "poison") <= 0.0:
 		_fail("an ally beside the medic has %.0f%% poison resistance — the "
@@ -1130,7 +1132,9 @@ func _check_an_aura_can_grant_resistance() -> void:
 			_fail("the aura granted %.0f%% %s resistance, which it never names"
 				% [Resistance.total(near, unnamed), unnamed])
 	# And it is continuous: it goes when the medic does, with nothing to reset.
+	# (A perk is fixed for a fight; its aura is on its perk:<id> status.)
 	medic.character_data["perks"] = []
+	CombatManager._remove_status_by_name(medic, "perk:immune_system")
 	if Resistance.total(near, "poison") != 0.0:
 		_fail("poison resistance survived the medic losing the perk — a "
 			+ "continuous payload must not be stored")

@@ -484,6 +484,28 @@ class EffectVocabTests(unittest.TestCase):
                     {"unlocks": ["flying"]}, {"perk": "x"}]:
             self.assertNotEqual(check_upgrade(bad, "u"), [], bad)
 
+    def test_perk_container_p1(self):
+        # Perks P1 Task 2: a perk is an effect container (sheet effects, a
+        # fight side as perk:<id>, unlocks), as an upgrade is.
+        from effect_check import check_perk
+        ok = {"name": "P", "skill": "swords", "required_level": 1, "requires_perks": [],
+              "description": "d", "flavor": "f", "is_mantra": False,
+              "effects": [{"op": "modify", "value": "attribute.finesse", "mode": "fortify", "amount": 2}],
+              "while_active": [{"op": "modify", "value": "stat.dodge", "mode": "fortify",
+                                "amount": 5, "if": ["wielding_sword"]}],
+              "triggers": [{"on": "hit", "limit": {"per": "combat", "count": 1},
+                            "effects": [{"op": "status", "action": "apply", "status": "Slowed",
+                                         "duration": 2, "to": "source"}]}],
+              "flags": ["see_through_smoke"], "aura": "immune_system",
+              "unlocks": ["manual_deployment"]}
+        self.assertEqual(check_perk(ok, "p"), [])
+        for bad in [{"bogus": 1},
+                    {"while_active": [{"op": "heal", "amount": 5}]},
+                    {"effects": [{"op": "heal", "amount": 5}]},
+                    {"flags": ["no_such_flag"]},
+                    {"unlocks": ["flying"]}]:
+            self.assertNotEqual(check_perk(bad, "p"), [], bad)
+
     def test_worn_vocabulary_stage4(self):
         # Stage 4 Task 6: what worn equipment needed, every piece universal.
         ok = [{"op": "modify", "value": "resist.Bleeding", "mode": "fortify", "amount": 50},

@@ -3344,7 +3344,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Ongoing effect (3-tile radius): Each turn, allies gain stacking +1 Movement and +3% crit chance (stacks up to 5 times). Deity Yoga — Lord of Hosts: Each turn, summon 1-3 Rudras (low HP, high Speed and damage, Air/Sorcery-tagged). They act immediately.
   - flavor: (empty)
-- **Avatar of the Storm** `avatar_of_the_storm`
+- **Avatar of the Storm** `avatar_of_the_storm` — aura: Avatar of the Storm
   - desc: Aura. All allies' attacks deal +5% bonus Air damage and gain a 10% chance to Stun for 1 turn.
   - flavor: The sky fights beside you.
 - **Avatar of the Wind** `avatar_of_the_wind`
@@ -4723,7 +4723,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Combat Surgeon** `combat_surgeon` — after triage
   - desc: Field Medic becomes a free action once per turn (additional uses still cost an action).
   - flavor: (empty)
-- **Immune System** `immune_system`
+- **Immune System** `immune_system` — aura: Immune System
   - desc: Allies within 2 tiles have a 15% passive chance each turn to shrug off poison, bleed, or disease effects.
   - flavor: (empty)
 - **Pressure Points** `pressure_points` — after anatomy_knowledge

@@ -3268,6 +3268,8 @@ func _check_aura_breakdown_label() -> void:
 	var medic := _make_unit(Vector2i(5, 5))
 	var near := _make_unit(Vector2i(6, 5))
 	medic.character_data["perks"] = ["immune_system"]
+	# A perk's aura rides on its perk:<id> status, put on at a fight's start.
+	CombatManager.prepare_unit_for_combat(medic)
 	var want: String = "aura:%d:immune_system" % medic.get_instance_id()
 	var found: bool = false
 	for part in Resistance.breakdown(near, "poison"):
@@ -3286,6 +3288,8 @@ func _check_aura_affliction_resistance() -> void:
 	var near := _make_unit(Vector2i(6, 5))
 	var far := _make_unit(Vector2i(30, 20))
 	medic.character_data["perks"] = ["immune_system"]
+	# A perk's aura rides on its perk:<id> status, put on at a fight's start.
+	CombatManager.prepare_unit_for_combat(medic)
 	seed(811)
 	var near_hits: int = 0
 	var far_hits: int = 0

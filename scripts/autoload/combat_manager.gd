@@ -518,23 +518,38 @@ func prepare_unit_for_combat(unit: Node) -> void:
 	unit.set_meta("worn_granted", granted)
 	apply_innate(unit)
 	carry_statuses_in(unit)
-	# An upgrade's fight side (its while_active and triggers), as upgrade:<id>.
+	# The fight side of what the sheet owns, one status each: an upgrade's
+	# (upgrade:<id>) and a perk's (perk:<id>), for any unit, party or enemy.
+	var owned: Array = []
 	for upgrade_id in CharacterSystem.upgrade_ids(unit.character_data):
-		var up: Dictionary = CharacterSystem.get_upgrade(upgrade_id)
-		var fight: Dictionary = {}
-		for k in ["while_active", "triggers"]:
-			if up.has(k):
-				fight[k] = up[k]
-		if fight.is_empty():
-			continue
-		fight["polarity"] = "positive"
-		fight["categories"] = ["physical"]
-		fight["scope"] = "combat"
-		fight["duration"] = {"kind": "permanent"}
-		var status_id: String = "upgrade:" + upgrade_id
-		register_anonymous_status(status_id, fight)
-		if not unit.has_status(status_id):
+		owned.append(["upgrade", upgrade_id, CharacterSystem.get_upgrade(upgrade_id)])
+	for perk_id in PerkSystem.get_owned_perk_ids(unit.character_data):
+		owned.append(["perk", perk_id, PerkSystem.get_perk_data(perk_id)])
+	for o in owned:
+		var status_id: String = sheet_container_status(o[0], o[1], o[2])
+		# Kept when already on: a re-run must not reset its once-a-fight limits.
+		if status_id != "" and not unit.has_status(status_id):
 			_apply_status_effect(unit, status_id, 999, 0, unit)
+
+
+## The fight status of an upgrade or a perk (`kind` "upgrade" / "perk"): its
+## while_active, triggers, flags and aura as the anonymous status
+## "<kind>:<id>", registered and returned; "" when it has no fight side.
+## Permanent, positive, and `innate`: no dispel, cleanse or steal takes it.
+func sheet_container_status(kind: String, id: String, def: Dictionary) -> String:
+	var fight: Dictionary = {}
+	for k in EffectVocab.PERK_FIGHT_FIELDS:
+		if def.has(k):
+			fight[k] = def[k]
+	if fight.is_empty():
+		return ""
+	fight["polarity"] = "positive"
+	fight["categories"] = ["innate"]
+	fight["scope"] = "combat"
+	fight["duration"] = {"kind": "permanent"}
+	var status_id: String = "%s:%s" % [kind, id]
+	register_anonymous_status(status_id, fight)
+	return status_id if _status_effects.has(status_id) else ""
 
 
 ## A weapon attack strikes with the main hand: the off-hand weapon's worn
@@ -3438,7 +3453,8 @@ func raise_body(raiser: Node, body: Node, hp_pct: float) -> Node:
 	risen.team = raiser.team
 	combat_grid.place_unit(risen, spawn_pos)
 	all_units.append(risen)
-	apply_innate(risen)
+	# What its sheet owns does its work, as for everyone at a fight's start.
+	prepare_unit_for_combat(risen)
 	turn_order.append(risen)
 	unit_deployed.emit(risen, spawn_pos)
 	if "corpse_destroyed" in body:
@@ -3543,7 +3559,8 @@ func _kill_unit(unit: Node) -> void:
 			if nc_pos != Vector2i(-1, -1):
 				combat_grid.place_unit(nc_unit, nc_pos)
 				all_units.append(nc_unit)
-				apply_innate(nc_unit)
+				# What its sheet owns does its work, as for everyone at a fight's start.
+				prepare_unit_for_combat(nc_unit)
 				turn_order.append(nc_unit)
 				unit_deployed.emit(nc_unit, nc_pos)
 				combat_log.emit("%s raises %s! (%d/2 this combat)" % [killer.unit_name, nc_unit.unit_name, killer.necromancer_raises])
@@ -5357,7 +5374,8 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 
 	# What the creature is by nature, for as long as it lasts: a Mirror
 	# Image's Ghostly, a Smoking Mirror's spawning (its template's `innate`).
-	apply_innate(summon_unit)
+	# What its sheet owns does its work, as for everyone at a fight's start.
+	prepare_unit_for_combat(summon_unit)
 	# A summon that moves on its own (Ball Lightning, Searing Orb): its turn
 	# is _mover_turn, with the power it was cast with.
 	if template.has("mover"):

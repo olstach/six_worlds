@@ -182,6 +182,28 @@ class RulesRoundTrip(unittest.TestCase):
         for sid, sp in real_rows.items():
             self.assertEqual(spell_parts(sp), fixture[sid], sid)
 
+    def test_python_perk_wording_matches_the_game(self):
+        """A perk's data line (perks.perk_parts) and its tooltip lines
+        (TooltipText.perk_lines) are two ports of one wording;
+        tools/fixtures/perk_wording.json is the game's side (perks whose data
+        does something), regenerated with
+          godot --headless --path . tools/verify_tooltips.tscn -- --write-wording
+        """
+        from content.sections import perks
+        fixture = json.loads((ROOT / "tools/fixtures/perk_wording.json")
+                             .read_text(encoding="utf-8"))
+        data = jsonio.DataSet.load(ROOT).get(perks.FILE)
+        rows = {}
+        for section in ("skill_perks", "cross_perks"):
+            for pid, p in data[section].items():
+                if not pid.startswith("_") and isinstance(p, dict):
+                    rows[pid] = perks.perk_parts(p)
+        probe = fixture.pop("_probe")
+        self.assertEqual(perks.perk_parts(probe["def"]), probe["lines"])
+        self.assertEqual(sorted(fixture), sorted(k for k, v in rows.items() if v))
+        for pid, lines in fixture.items():
+            self.assertEqual(rows[pid], lines, pid)
+
     def test_a_line_that_starts_with_a_status_name_keeps_its_capitals(self):
         """Lower-casing the first letter must not reach inside a status name
         ("soul Burning"), only a plain word ("Cannot move")."""

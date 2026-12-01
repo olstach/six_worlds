@@ -25,7 +25,7 @@ class_name AuraSystem
 ##
 ##   equipment  item.aura = "longlife_hp"              (+ optional aura_value)
 ##   statuses   status.aura       = "soothing_presence"
-##   perks      perk.aura         = "avatar_of_the_storm"
+##   perks      perk.aura         = "avatar_of_the_storm"  (via its perk:<id> status)
 ##   spells     spell.aura        = "..."  — applied through its carrier status,
 ##                                  which is what gives a spell aura a duration
 ##
@@ -152,14 +152,8 @@ static func emitted_by(unit: Node) -> Array[Dictionary]:
 				if not inst.is_empty():
 					out.append(inst)
 
-	# 3. PERKS — standing auras a character carries permanently.
-	if not char_data.is_empty():
-		for perk_id in PerkSystem.get_owned_perk_ids(char_data):
-			var pdef: Dictionary = PerkSystem.get_perk_data(perk_id)
-			for aura_id in _aura_ids_of(pdef):
-				var inst := _instance(aura_id, "perk", perk_id, pdef.get("aura_value", null))
-				if not inst.is_empty():
-					out.append(inst)
+	# 3. PERKS — a perk's `aura` rides on its perk:<id> status (perk
+	#    normalization P1), so section 2 finds it.
 
 	# 4. INTRINSIC — a flag set by the code that created the unit, for auras
 	#    that belong to the creature rather than to anything it carries.

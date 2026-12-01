@@ -1546,6 +1546,50 @@ static func validate_upgrade(up: Dictionary, where: String) -> Array[String]:
 	return errs
 
 
+## A perk (perks.json `skill_perks` / `cross_perks`, perk normalization P1)
+## is an effect container, as an upgrade is:
+##   effects       sheet modifies (validate_sheet_modifies), summed everywhere
+##   while_active, triggers, flags, aura   its fight side, the `perk:<id>`
+##                 status CombatManager.prepare_unit_for_combat puts on every
+##                 unit owning it, party and enemies alike
+##   unlocks       what it opens up (UNLOCKS)
+## The rest is what the perk screen reads (requirements, text).
+const PERK_FIELDS: Array[String] = ["name", "description", "flavor", "is_mantra", "skill",
+	"required_level", "requires_perks", "category", "requirements", "special_requirement",
+	"required_attributes", "also_requires", "or_skill_requirements", "status",
+	"effects", "while_active", "triggers", "flags", "aura", "unlocks", "notes"]
+## Shapes still being moved: `combat_data` becomes a technique (P2);
+## `non_combat` and `grants_movement_ability` become `unlocks` (P1 Task 3).
+const LEGACY_PERK_FIELDS: Array[String] = ["combat_data", "non_combat", "grants_movement_ability"]
+
+
+## What a perk's fight status holds: the perk's own fight fields.
+const PERK_FIGHT_FIELDS: Array[String] = ["while_active", "triggers", "flags", "aura"]
+
+
+static func validate_perk(perk: Dictionary, where: String) -> Array[String]:
+	var errs: Array[String] = []
+	for key in perk:
+		if not key in PERK_FIELDS and not key in LEGACY_PERK_FIELDS:
+			errs.append("%s: unknown perk field '%s'" % [where, key])
+	if perk.has("effects"):
+		# The old typed list ({type: stat_bonus ...}) until Task 3 migrates it.
+		var typed: bool = typeof(perk["effects"]) == TYPE_ARRAY \
+			and (perk["effects"] as Array).any(func(e): return typeof(e) == TYPE_DICTIONARY and e.has("type"))
+		if not typed:
+			validate_sheet_modifies(perk["effects"], where, errs)
+	var fight: Dictionary = {"name": "perk"}
+	for k in PERK_FIGHT_FIELDS:
+		if perk.has(k):
+			fight[k] = perk[k]
+	if fight.size() > 1:
+		errs.append_array(validate_status(fight, where))
+	for u in perk.get("unlocks", []):
+		if not u in UNLOCKS:
+			errs.append("%s: unknown unlock '%s' (%s)" % [where, u, ", ".join(UNLOCKS)])
+	return errs
+
+
 ## A trait (traits.json): its `effects` are sheet modifies, `pressure.`
 ## allowed. The old keys are LEGACY_TRAIT_FIELDS.
 const LEGACY_TRAIT_FIELDS: Array[String] = ["stat_modifiers", "skill_modifiers",
@@ -2437,7 +2481,7 @@ static func _status_error(status_name: String) -> String:
 ## An anonymous status: defined inline by its owner and registered under one
 ## of these prefixes (CombatManager.register_anonymous_status), never in
 ## statuses.json.
-const ANONYMOUS_STATUS_PREFIXES: Array[String] = ["item:", "worn:", "upgrade:", "ammo:"]
+const ANONYMOUS_STATUS_PREFIXES: Array[String] = ["item:", "worn:", "upgrade:", "ammo:", "perk:"]
 
 
 static func is_anonymous_status(status_name: String) -> bool:

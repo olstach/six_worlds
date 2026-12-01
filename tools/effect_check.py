@@ -1483,6 +1483,34 @@ def check_upgrade(up, where):
     return errs
 
 
+PERK_FIELDS = _gd_list(_vocab_src, "PERK_FIELDS")
+LEGACY_PERK_FIELDS = _gd_list(_vocab_src, "LEGACY_PERK_FIELDS")
+PERK_FIGHT_FIELDS = _gd_list(_vocab_src, "PERK_FIGHT_FIELDS")
+
+
+def check_perk(perk, where):
+    """Mirror of EffectVocab.validate_perk."""
+    errs = []
+    for k in perk:
+        if k not in PERK_FIELDS and k not in LEGACY_PERK_FIELDS:
+            errs.append(f"{where}: unknown perk field '{k}'")
+    if "effects" in perk:
+        eff = perk["effects"]
+        typed = isinstance(eff, list) and any(isinstance(e, dict) and "type" in e for e in eff)
+        if not typed:
+            check_sheet_modifies(eff, where, errs)
+    fight = {"name": "perk"}
+    for k in PERK_FIGHT_FIELDS:
+        if k in perk:
+            fight[k] = perk[k]
+    if len(fight) > 1:
+        errs.extend(check_status(fight, where))
+    for u in perk.get("unlocks", []):
+        if u not in UNLOCKS:
+            errs.append(f"{where}: unknown unlock '{u}' ({_j(UNLOCKS)})")
+    return errs
+
+
 LEGACY_TRAIT_FIELDS = _gd_list(_vocab_src, "LEGACY_TRAIT_FIELDS")
 
 

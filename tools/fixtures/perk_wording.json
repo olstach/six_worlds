@@ -1,0 +1,80 @@
+{
+	"_probe": {
+		"def": {
+			"aura": "immune_system",
+			"effects": [
+				{
+					"amount": 2,
+					"mode": "fortify",
+					"op": "modify",
+					"value": "attribute.finesse"
+				},
+				{
+					"amount": 1.1,
+					"mode": "multiply",
+					"op": "modify",
+					"value": "stat.max_hp"
+				}
+			],
+			"flags": [
+				"see_through_smoke",
+				"immune:Feared"
+			],
+			"triggers": [
+				{
+					"chance": 25,
+					"effects": [
+						{
+							"action": "apply",
+							"duration": 2,
+							"op": "status",
+							"status": "Slowed",
+							"to": "source"
+						}
+					],
+					"limit": {
+						"count": 1,
+						"per": "combat"
+					},
+					"on": "hit"
+				},
+				{
+					"effects": [
+						{
+							"amount": 5,
+							"op": "heal"
+						}
+					],
+					"on": "kills"
+				}
+			],
+			"while_active": [
+				{
+					"amount": 5,
+					"if": [
+						"wielding_sword"
+					],
+					"mode": "fortify",
+					"op": "modify",
+					"value": "stat.dodge"
+				}
+			]
+		},
+		"lines": [
+			"+2 Finesse",
+			"max HP x1.1",
+			"+5 dodge",
+			"when it hits (25% chance, once a fight): Slowed (2 turns) on the unit it hit",
+			"kills: heals 5 HP",
+			"sees through smoke",
+			"immune to Feared",
+			"aura: Immune System"
+		]
+	},
+	"avatar_of_the_storm": [
+		"aura: Avatar of the Storm"
+	],
+	"immune_system": [
+		"aura: Immune System"
+	]
+}

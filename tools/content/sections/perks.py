@@ -3,6 +3,8 @@ category. Name, description and flavor are writing; the requirements and the
 mantra flag are context. base_bonuses is plain numbers, so it is skipped."""
 from ..model import Entry, Field, Group
 from ._common import clean
+from ._effects_words import AURA_NAMES, _effect, _lc
+from .statuses import describe_flags, describe_triggers
 
 TITLE = "Perks"
 FILE = "resources/data/perks.json"
@@ -13,6 +15,25 @@ def _attrs(d) -> str:
     if isinstance(d, dict):
         return ", ".join(f"{k} {v}" for k, v in d.items())
     return str(d)
+
+
+def perk_parts(p: dict) -> list:
+    """What a perk's data does, one lower-case phrase each, in the order the
+    tooltip words them (TooltipText.perk_lines): sheet modifies, fight holds,
+    triggers, flags, aura. tools/fixtures/perk_wording.json is the GDScript
+    side of exactly this list, and a test compares them."""
+    eff = p.get("effects") or []
+    if any(isinstance(e, dict) and "type" in e for e in eff):
+        eff = []   # the old typed list, until P1 Task 3 migrates it
+    parts = [_effect(e) for e in eff]
+    parts += [_effect(e) for e in p.get("while_active") or []]
+    parts += describe_triggers(p.get("triggers"))
+    parts += describe_flags(p.get("flags"))
+    parts = [_lc(x) for x in parts if x]
+    auras = p.get("aura") or []
+    for aura_id in ([auras] if isinstance(auras, str) else auras):
+        parts.append("aura: " + AURA_NAMES.get(aura_id, str(aura_id).replace("_", " ")))
+    return parts
 
 
 def _context(p: dict, cross: bool) -> str:
@@ -29,6 +50,7 @@ def _context(p: dict, cross: bool) -> str:
         parts.append("needs " + _attrs(p["required_attributes"]))
     if p.get("is_mantra"):
         parts.append("mantra")
+    parts += perk_parts(p)
     return clean(" · ".join(parts))
 
 

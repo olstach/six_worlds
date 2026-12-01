@@ -11,10 +11,11 @@ extends Node
 
 const PerkMeasure = preload("res://tools/perk_measure.gd")
 const SpellMeasure = preload("res://tools/spell_measure.gd")
+const StatusMeasure = preload("res://tools/status_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/perk_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/perk_changes_p1.json"
 
-const EXPECTED_CHECKS: int = 1
+const EXPECTED_CHECKS: int = 2
 
 var failures: int = 0
 var checks_run: int = 0
@@ -31,6 +32,8 @@ func _ready() -> void:
 		await _write_baseline()
 		get_tree().quit(0)
 		return
+
+	_check_perk_container()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	await _check_perks_match_baseline()
@@ -54,6 +57,91 @@ func _done() -> void:
 func _fail(message: String) -> void:
 	printerr("  FAIL: ", message)
 	failures += 1
+
+
+## A test perk, registered for the checks only.
+const PROBE_PERK: String = "probe_container_perk"
+const PROBE_DEF: Dictionary = {
+	"name": "Probe Container", "skill": "swords", "required_level": 1,
+	"requires_perks": [], "description": "A test perk.", "flavor": "", "is_mantra": false,
+	"effects": [{"op": "modify", "value": "attribute.finesse", "mode": "fortify", "amount": 2}],
+	"while_active": [{"op": "modify", "value": "stat.dodge", "mode": "fortify", "amount": 5,
+		"if": ["wielding_sword"]}],
+	"triggers": [{"on": "hit", "limit": {"per": "combat", "count": 1},
+		"effects": [{"op": "status", "action": "apply", "status": "Slowed", "duration": 2,
+			"to": "source"}]}],
+	"flags": ["see_through_smoke"]}
+
+
+func _unit(team: int, at: Vector2i, perks: Array, sword: bool) -> CombatUnit:
+	var sheet: Dictionary = CharacterSystem.create_blank_character()
+	sheet["name"] = "Probe %d" % team
+	sheet["perks"] = perks
+	sheet["skills"]["swords"] = 1
+	if sword:
+		ItemSystem._set_equipped_item(sheet, "weapon_main", "iron_sword")
+	CharacterSystem.update_derived_stats(sheet)
+	var unit := CombatUnit.new()
+	add_child(unit)
+	unit.init_from_character(sheet, team)
+	StatusMeasure._place(unit, grid, at)
+	CombatManager.prepare_unit_for_combat(unit)
+	return unit
+
+
+## A perk is an effect container (P1 Task 2): its `effects` sum into the sheet,
+## its fight side is the `perk:<id>` status, for a party unit and an enemy alike.
+func _check_perk_container() -> void:
+	PerkSystem._skill_perks[PROBE_PERK] = PROBE_DEF.duplicate(true)
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var status_id: String = "perk:" + PROBE_PERK
+	var plain_fin: int = int(CharacterSystem.create_blank_character()["attributes"]["finesse"])
+	for team in [CombatManager.Team.PLAYER, CombatManager.Team.ENEMY]:
+		var who: String = "party" if team == CombatManager.Team.PLAYER else "enemy"
+		var with_sword: CombatUnit = _unit(team, Vector2i(5, 5), [PROBE_PERK], true)
+		var bare: CombatUnit = _unit(team, Vector2i(5, 8), [PROBE_PERK], false)
+		var other: int = CombatManager.Team.ENEMY if team == CombatManager.Team.PLAYER else CombatManager.Team.PLAYER
+		var foe: CombatUnit = _unit(other, Vector2i(6, 5), [], false)
+		var fin: int = int(CharacterSystem.sheet_sum(with_sword.character_data, "attribute").get("finesse", 0))
+		if fin != 2:
+			_fail("%s: the perk's +2 Finesse is not in the sheet sum (got %d)" % [who, fin])
+		if not with_sword.has_status(status_id):
+			_fail("%s: no %s status after prepare_unit_for_combat" % [who, status_id])
+		var dodge_gap: float = with_sword.get_dodge() - bare.get_dodge()
+		var plain_sword: CombatUnit = _unit(team, Vector2i(5, 11), [], true)
+		var plain_bare: CombatUnit = _unit(team, Vector2i(8, 11), [], false)
+		var base_gap: float = plain_sword.get_dodge() - plain_bare.get_dodge()
+		if absf((dodge_gap - base_gap) - 5.0) > 0.01:
+			_fail("%s: the +5 dodge only with a sword: sword-vs-bare gap %s, without the perk %s"
+				% [who, dodge_gap, base_gap])
+		if not StatusRules.has_flag(with_sword, "see_through_smoke"):
+			_fail("%s: the perk's flag is not on the unit" % who)
+		# The hit trigger, once a fight (its limit).
+		with_sword.actions_remaining = 2
+		CombatManager.attack_unit(with_sword, foe, true)
+		if not foe.has_status("Slowed"):
+			_fail("%s: the perk's hit trigger did not slow the foe" % who)
+		CombatManager._remove_status_by_name(foe, "Slowed")
+		CombatManager.prepare_unit_for_combat(with_sword)
+		var entries: int = with_sword.status_effects.filter(
+			func(e): return str(e.get("status", "")) == status_id).size()
+		if entries != 1:
+			_fail("%s: prepare run twice left %d %s entries" % [who, entries, status_id])
+		with_sword.actions_remaining = 2
+		CombatManager.attack_unit(with_sword, foe, true)
+		if foe.has_status("Slowed"):
+			_fail("%s: a second prepare reset the trigger's once-a-fight limit" % who)
+		# Nothing takes it off.
+		CombatManager._remove_selected_statuses(with_sword, {"tag": "magical"})
+		CombatManager._cleanse_status_effects(with_sword, 99)
+		if not with_sword.has_status(status_id):
+			_fail("%s: a dispel or cleanse took %s" % [who, status_id])
+		SpellMeasure._clear_field(grid)
+	if int(CharacterSystem.create_blank_character()["attributes"]["finesse"]) != plain_fin:
+		_fail("the blank sheet changed")
+	SpellMeasure._let_go(held)
+	PerkSystem._skill_perks.erase(PROBE_PERK)
+	_done()
 
 
 func _write_baseline() -> void:

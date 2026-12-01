@@ -1684,11 +1684,14 @@ func has_unlock(character: Dictionary, what: String) -> bool:
 	for id in upgrade_ids(character):
 		if what in get_upgrade(id).get("unlocks", []):
 			return true
+	for id in PerkSystem.get_owned_perk_ids(character):
+		if what in PerkSystem.get_perk_data(id).get("unlocks", []):
+			return true
 	return false
 
 
-## The lasting modifies the sheet sums for `character`: its traits' and its
-## upgrades' `effects` (validated by EffectVocab.validate_sheet_modifies).
+## The lasting modifies the sheet sums for `character`: its traits', its
+## upgrades' and its perks' `effects` (validated by EffectVocab.validate_sheet_modifies).
 ## (A trait's `pressure.` modifies are not summed: they move the emotional
 ## baseline once, when the trait is gained, and back when it is lost.)
 func static_modifies(character: Dictionary) -> Array:
@@ -1698,7 +1701,19 @@ func static_modifies(character: Dictionary) -> Array:
 			out.append_array(TraitSystem.get_trait(trait_id).get("effects", []))
 	for id in upgrade_ids(character):
 		out.append_array(get_upgrade(id).get("effects", []))
+	# A perk's `effects` are sheet modifies too (perk normalization P1).
+	for id in PerkSystem.get_owned_perk_ids(character):
+		out.append_array(perk_sheet_effects(PerkSystem.get_perk_data(id)))
 	return out
+
+
+## A perk's sheet modifies: its `effects`, unless they are still the old typed
+## list ({type: ...}, which PerkSystem's own readers handle until P1 Task 3).
+static func perk_sheet_effects(perk: Dictionary) -> Array:
+	var list: Array = perk.get("effects", [])
+	if list.any(func(e): return e is Dictionary and e.has("type")):
+		return []
+	return list
 
 
 ## {name: amount} of every `<namespace>.` modify the sheet sums for

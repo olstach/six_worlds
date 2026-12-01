@@ -310,6 +310,25 @@ static func describe_effects(effects: Array, entry: Dictionary = {}, on: String 
 	return out
 
 
+## What a perk's data does (perk normalization P1), one lower-case line each:
+## its sheet modifies, its fight holds, triggers, flags and aura. Shown under
+## the perk's hand-written description; tools/content/sections/perks.py words
+## the same lines for CONTENT.md (tools/fixtures/perk_wording.json, a test).
+static func perk_lines(perk: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for group in [describe_effects(CharacterSystem.perk_sheet_effects(perk)),
+			describe_effects(perk.get("while_active", [])),
+			describe_triggers(perk.get("triggers", [])),
+			describe_flags(perk.get("flags", []))]:
+		for line in group:
+			out.append(lowercase_first(line))
+	var auras = perk.get("aura", [])
+	for aura_id in ([auras] if auras is String else auras):
+		out.append("aura: " + str(AuraSystem.get_definition(str(aura_id)).get("name",
+			str(aura_id).replace("_", " "))))
+	return out
+
+
 ## One line per flag, from FLAG_LABELS. `immune:<word>` reads "Immune to
 ## <word>". A flag with no entry reads as its id with underscores replaced
 ## (verify_tooltips fails on any such flag, so this is only a net).

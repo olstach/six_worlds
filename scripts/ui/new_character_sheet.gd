@@ -215,7 +215,10 @@ func update_perks_list() -> void:
 
 		var label = Label.new()
 		label.text = perk_name
-		label.tooltip_text = perk_desc
+		# The hand-written description, then what the perk's data does.
+		var data_lines: PackedStringArray = TooltipText.perk_lines(perk_data)
+		label.tooltip_text = perk_desc if data_lines.is_empty() \
+			else perk_desc + "\n\n" + "\n".join(Array(data_lines).map(func(l): return "• " + l))
 		# Mouse filter must be Stop so the tooltip triggers on hover
 		label.mouse_filter = Control.MOUSE_FILTER_STOP
 		perks_list.add_child(label)

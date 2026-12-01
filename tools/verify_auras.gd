@@ -320,6 +320,8 @@ func _check_perk_source() -> void:
 
 	var before: int = ally.get_accuracy()
 	hero.character_data["perks"] = [{"id": "avatar_of_the_storm"}]
+	# A perk's aura rides on its perk:<id> status, put on at a fight's start.
+	CombatManager.prepare_unit_for_combat(hero)
 	var after: int = ally.get_accuracy()
 	if after <= before:
 		_fail("a perk-declared aura gave an ally no accuracy: %d before, %d after"
