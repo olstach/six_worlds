@@ -2475,9 +2475,10 @@ Moving content onto one shared effect language. The design is at
       - Legacy status keys. *3b: `damage_increase_pct` is gone —
         Marked_for_Death holds x1.25 physical and magic damage taken, as its
         data and description said (a flag had made it x1.5).* Still there,
-        and working through their own code: the three map keys
-        (`grants_movement_ability`, `grants_travel_speed_pct`,
-        `grants_concealment`, read by MapManager; stage 5, the world).
+        and working through their own code: `grants_movement_ability`, read
+        by MapManager. *(Stage 5: `grants_travel_speed_pct` is a
+        world.travel_speed_pct hold, `grants_concealment` the flag
+        conceals_party.)*
         ~~`special` on Glass_Globe and Crystal_Diadem~~ *3b: a `damaged`
         trigger (any damage) with `consume` and `radius`; no status has a
         `special` now.*
@@ -2730,7 +2731,27 @@ Moving content onto one shared effect language. The design is at
         calls 2 Rudras.
       - [ ] `Chilled` (the freeze proc's status, now defined: -1 movement,
         -2 initiative, 2 turns) is a design call to review.
-      - [ ] Traits' `food_multiplier` / `rest_recovery_multiplier`: stage 5.
+      - [x] ~~Traits' `food_multiplier` / `rest_recovery_multiplier`: stage 5.~~
+        *Built: `world.food_use` / `world.rest_recovery`.*
+  - [x] **Stage 5, creatures, terrain, blows, the world (done 2026-12-01).**
+        *Spec 10.11. Creatures' features are innate statuses (any side);
+        terrain hazards and weapon-blow propagation are effects; a character
+        off the battlefield is a SheetUnit, its statuses cross into fights;
+        map buffs are boon statuses; events, quests and world spells are
+        effect lists (`grant`, `travel`, `reveal`, `affect_mob`). Rulings in
+        `.superpowers/backups/stage5-ledger.md`.*
+    - **Left from stage 5:**
+      - [ ] Review stage 5's design calls (the ledger): boons are real
+        attribute holds (+2 Strength is +2 Strength), shrine `spellpower_fire`
+        is +5% fire spellpower a point, map heals count healing bonuses, the
+        26 world-scope statuses all carry out of a fight, a poison step on the
+        map stops at 1 HP, the bone arena's bet can now win.
+      - [ ] Two parallel forms kept on purpose: the compact shrine reward
+        `{type, value}` (saved maps hold it) and a choice's `cost` (the price
+        the UI checks); both become effects where they are applied.
+      - [ ] The Axes perk's hard-coded cleave can become a
+        `propagation.cleave` hold `applies_to: {weapon_type: axe}` in perk
+        normalization.
 - [ ] **Perk normalization**: the ~175 hard-coded `has_perk` branches and the
       ~101 `combat_data` active perks, moved onto the same vocabulary. Olaf asks
       for this once effect normalization is finished; not before.

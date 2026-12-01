@@ -102,7 +102,11 @@ stat or an area shape:
   (`while_active`, `periodic`, `triggers`, `stacking`, `upkeep`; see spec
   10.3 and 10.5); spells are too (`cost`, `target`, `area`, `save`,
   `effects`; spec 10.7); so are items, upgrades, traits and mantras (stage
-  4, spec 10.10: `ItemInfo` answers questions about an item).
+  4, spec 10.10: `ItemInfo` answers questions about an item), and since
+  stage 5 creatures' innate features, terrain hazards, event and quest
+  outcomes, shrines and world spells (spec 10.11: `SheetUnit` and
+  `EffectResolver.resolve_world` act off the battlefield, `Grants` and
+  `WorldOps` hold the world's ops).
 
 ---
 

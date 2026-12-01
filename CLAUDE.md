@@ -157,6 +157,15 @@ both are kept current; this section is only a summary.**
   `status` (`Mantra_<Name>`, Deity form `_Deity`; table in
   `tools/migrate_mantras_4.py`). Vocabulary added for one container is
   universal
+- Stage 5 (spec 10.11): a creature's features are `innate` statuses (any
+  sheet, any side); terrain hazards are effect lists in `terrain.json`. Off
+  the battlefield a character is a `SheetUnit` (statuses in `statuses`, holds
+  in `holds`; nothing dies there) and `EffectResolver.resolve_world` runs
+  effects on the party: event/quest outcomes and shrines are `effects` (op
+  `grant` for XP, gold, items, flags, karma, traits ...), a spell's map side
+  is `world_effects`, map buffs are `Map_Boon_*` statuses
+  (`CharacterSystem.give_party_boon`), `world.` values via
+  `CharacterSystem.world_value`
 - The crafting skill is `smithing` in code/data; races use `birth`
   terminology in UI code
 

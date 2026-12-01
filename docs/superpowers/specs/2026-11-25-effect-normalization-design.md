@@ -1048,5 +1048,54 @@ can use it, never as an item-only field.
   Deity form's per-turn part is a `deity_tick` (on `applied` and
   `turn_start`). The four Guardian Kings are four templates, one element
   each; the Jeweled Mountain grows `crystal_formation` summons.
-  `food_multiplier` and `rest_recovery_multiplier` on traits wait for stage 5
-  (`world.` / `party.` values).
+  `food_multiplier` and `rest_recovery_multiplier` on traits: built in
+  stage 5 (`world.` values, 10.11).
+
+### 10.11 As built (stage 5: creatures, the battlefield, the world)
+
+Plan: `docs/superpowers/plans/2026-11-30-effect-normalization-stage5.md`.
+Olaf's rule for the stage: enemies, summons and the party run on the same
+rules, and every normalization covers enemies' data and code too.
+
+- **Innate statuses.** A creature's unique features are statuses its sheet
+  names in `innate` (archetypes, summon templates, any sheet), category
+  `innate` (never dispelled or moved, never also `magical`), put on by
+  `CombatManager.apply_innate` at the fight's start or on summoning. Built
+  what nothing read: the Smoking Mirror's spawning (condition
+  `every_n_turns`), immovability (`immune:Pushed`, now read by forced
+  movement), on-hit Slowed/Blinded, the healing presences, the Glass Mine,
+  seeing through smoke (flag `see_through_smoke`). Pack hunting is an aura on
+  its carrier reading the read-time borrow `kin_count`. `special`, `on_hit`,
+  `on_turn_start_heal_allies`, `ai_behavior: pack_bonus` and template
+  `statuses` are refused (`tools/migrate_creatures_5.py`).
+- **Terrain hazards** are effect lists in `terrain.json` `hazards`
+  (`turn_start_inside`; the borrow `tile.value`), resolved as container
+  `terrain`; `CombatGrid.hazard()` joins them to name/colour/default.
+- **Weapon blows propagate.** A `propagation.*` hold whose `applies_to`
+  names `attack: true` or a `weapon_type` reaches weapon attacks (chain,
+  pierce, bounce, split and the new `cleave`, which spells carry too); a hold
+  for spells never reaches a blow.
+- **Off the battlefield.** `SheetUnit` wraps a character dictionary so the
+  resolver acts on it (pools in `derived`, statuses in `statuses`, holds in
+  `holds`; nothing dies there: HP stops at 1). `EffectResolver.resolve_world`
+  runs a list on the party (selectors `leader`, `random_member`, `chooser`;
+  `aim`, `world`). A status whose scope is not `combat` crosses into a fight
+  and back (`carry_statuses_in` / `_out`); duration kind `combats` counts
+  fights. The map tick runs each status's own `periodic`.
+- **Map buffs** are `Map_Boon_<Stat>` statuses (scope world, `combats`, the
+  amount as the entry's value) given by `CharacterSystem.give_party_boon`;
+  `active_map_buffs` is gone. `world.` values (`food_use`, `rest_recovery`,
+  `travel_speed_pct`) are read by `CharacterSystem.world_value`; flag
+  `conceals_party`; `stat.xp_gain_pct` / `loot_chance_pct`.
+- **Events and quests.** An outcome is an `effects` list; the op `grant`
+  (`Grants`) gives XP, gold, items, spells, supplies, flags, karma, traits,
+  wounds, a severed part, a bought skill or attribute, the fallen's return, a
+  quest (`tools/migrate_events_5.py`). A choice's `cost` stays on the choice
+  and is paid by spending grants. Shrine rewards keep their compact
+  `{type, value}` form (saved maps hold it) and become effects at activation
+  (`MapManager.reward_effects`).
+- **World spells.** A spell's map side is its `world_effects` (ops `travel`,
+  `reveal`, `affect_mob`, `grant supply up_to`; `WorldOps`), its map aim
+  `target.map`; its party effects on the map resolve through resolve_world.
+- **Left:** perks (perk normalization, next); races' creation-time
+  modifiers; AI behaviours; the compact shrine form; a choice's `cost`.
