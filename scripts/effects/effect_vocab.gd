@@ -1282,8 +1282,14 @@ const DELIVERY_KINDS: Array[String] = ["instant", "bolt", "beam", "touch"]
 ##            a zone for `turns` rounds
 ##   return   true: it comes back to the caster, striking every unit on the
 ##            way back
+## `cleave` (stage 5): up to `count` more units beside the one first struck,
+## on its side, at `power` (a spell's splash of steel, an axe's sweep).
 const PROPAGATIONS: Array[String] = ["chain", "cascade", "pierce", "bounce", "split",
-	"linger", "return"]
+	"linger", "return", "cleave"]
+## The kinds a weapon blow can carry (an `applies_to` naming `attack` or a
+## `weapon_type`): the others need a spell (a cascade re-casts it, a linger
+## leaves its zone, a return flies back).
+const ATTACK_PROPAGATIONS: Array[String] = ["chain", "pierce", "bounce", "split", "cleave"]
 const PROPAGATION_FIELDS: Dictionary = {
 	"chain": ["count", "range", "falloff"],
 	"cascade": ["on", "max", "range"],
@@ -1291,6 +1297,7 @@ const PROPAGATION_FIELDS: Dictionary = {
 	"bounce": ["count", "range"],
 	"split": ["count", "spread", "power"],
 	"linger": ["zone", "turns"],
+	"cleave": ["count", "power"],
 }
 ## The numbers a `propagation.<kind>.<field>` value path may name, so a status
 ## or item can change them (a modify with `applies_to`: "+1 chain to
@@ -1302,6 +1309,7 @@ const PROPAGATION_NUMBERS: Dictionary = {
 	"bounce": ["count", "range"],
 	"split": ["count", "spread", "power"],
 	"linger": ["turns"],
+	"cleave": ["count", "power"],
 }
 ## What a propagation starts from when a hold grants one the spell lacks.
 const PROPAGATION_DEFAULTS: Dictionary = {
@@ -1310,12 +1318,16 @@ const PROPAGATION_DEFAULTS: Dictionary = {
 	"pierce": {"count": 0},
 	"bounce": {"count": 0, "range": 3},
 	"split": {"count": 0, "spread": 1, "power": 0.5},
+	"cleave": {"count": 0, "power": 0.5},
 }
 const CASCADE_ON: Array[String] = ["kill"]
 ## What a modify's `applies_to` may filter on: a spell school, a spell tag,
 ## or its delivery kind. It is read where a spell is in play, so it may narrow
 ## only a value read there: a propagation number, or one of APPLIES_TO_STATS.
-const APPLIES_TO_KEYS: Array[String] = ["school", "tag", "delivery"]
+## `attack` (true) and `weapon_type` (stage 5) narrow a propagation number to
+## weapon blows instead (every blow, or with that weapon type); a hold with
+## neither reaches spells only.
+const APPLIES_TO_KEYS: Array[String] = ["school", "tag", "delivery", "attack", "weapon_type"]
 const APPLIES_TO_STATS: Array[String] = ["stat.mana_cost_pct", "stat.spellpower_pct"]
 
 
@@ -2004,6 +2016,11 @@ static func _validate_modify(effect: Dictionary, where: String, errs: Array[Stri
 					errs.append("%s: applies_to has unknown key '%s' (approved: %s)" % [where, k, ", ".join(APPLIES_TO_KEYS)])
 			if at.has("delivery") and not at["delivery"] in DELIVERY_KINDS:
 				errs.append("%s: applies_to delivery '%s' unknown (%s)" % [where, at["delivery"], ", ".join(DELIVERY_KINDS)])
+			var for_blows: bool = at.has("attack") or at.has("weapon_type")
+			if for_blows and (at.has("school") or at.has("tag") or at.has("delivery")):
+				errs.append("%s: applies_to names a blow (attack, weapon_type) or a spell (school, tag, delivery), not both" % where)
+			if for_blows and not narrowed.get_slice(".", 1) in ATTACK_PROPAGATIONS:
+				errs.append("%s: a weapon blow carries only %s" % [where, ", ".join(ATTACK_PROPAGATIONS)])
 	_validate_magnitude(effect, "amount", false, where, errs)
 
 

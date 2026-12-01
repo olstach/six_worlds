@@ -112,6 +112,10 @@ def _applies_words(e: dict) -> str:
         return f" (for {str(at['tag']).replace('_', ' ')} spells)"
     if "delivery" in at:
         return f" (for {at['delivery']} spells)"
+    if "weapon_type" in at:
+        return f" (for {str(at['weapon_type']).replace('_', ' ')} blows)"
+    if at.get("attack"):
+        return " (for weapon blows)"
     return ""
 IMMUNITY = 100       # Resistance.DECLARED_IMMUNITY
 

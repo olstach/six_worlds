@@ -9695,8 +9695,11 @@ func propagation_of(caster: Node, spell: Dictionary, ctx: EffectContext = null) 
 	return out
 
 
-## Does a hold's `applies_to` fit `spell`? Empty fits every spell.
+## Does a hold's `applies_to` fit `spell`? Empty fits every spell; one that
+## names a weapon blow (attack, weapon_type) fits none.
 func _applies_to_spell(applies_to: Dictionary, spell: Dictionary) -> bool:
+	if applies_to.has("attack") or applies_to.has("weapon_type"):
+		return false
 	if applies_to.has("school"):
 		var wanted: String = str(applies_to["school"]).to_lower()
 		var schools: Array = spell.get("schools", []).map(func(x): return str(x).to_lower())
@@ -9707,6 +9710,98 @@ func _applies_to_spell(applies_to: Dictionary, spell: Dictionary) -> bool:
 	if applies_to.has("delivery") and SpellInfo.delivery_kind(spell) != str(applies_to["delivery"]):
 		return false
 	return true
+
+
+## Does a hold's `applies_to` fit a weapon blow with `weapon_type`? Only one
+## that names blows: `attack: true` (any), or that `weapon_type`.
+func _applies_to_attack(applies_to: Dictionary, weapon_type: String) -> bool:
+	if applies_to.has("weapon_type"):
+		return str(applies_to["weapon_type"]) == weapon_type
+	return bool(applies_to.get("attack", false))
+
+
+## The propagation a weapon blow carries (stage 5): every
+## `propagation.<kind>.<number>` hold on `attacker` narrowed to blows, from
+## EffectVocab.PROPAGATION_DEFAULTS. Only the ATTACK_PROPAGATIONS kinds.
+func attack_propagation_of(attacker: Node, weapon_type: String) -> Dictionary:
+	var out: Dictionary = {}
+	if attacker == null or not "effect_holds" in attacker:
+		return out
+	for hold in attacker.effect_holds:
+		var value: String = str(hold.get("value", ""))
+		if not value.begins_with("propagation.") \
+				or not _applies_to_attack(hold.get("applies_to", {}), weapon_type):
+			continue
+		var kind: String = value.get_slice(".", 1)
+		if not kind in EffectVocab.ATTACK_PROPAGATIONS:
+			continue
+		if not out.has(kind):
+			out[kind] = (EffectVocab.PROPAGATION_DEFAULTS.get(kind, {}) as Dictionary).duplicate()
+		var sign: float = -1.0 if str(hold.get("mode", "")) == "drain" else 1.0
+		var field: String = value.get_slice(".", 2)
+		out[kind][field] = float(out[kind].get(field, 0)) + sign * float(hold.get("amount", 0))
+	for kind in out.keys():
+		if float(out[kind].get("count", 0)) <= 0.0:
+			out.erase(kind)
+	return out
+
+
+## A blow that landed on `defender` carries on (stage 5): its propagation
+## strikes more units with the blow's own damage (after `falloff` / `power`),
+## dealt by the attacker through apply_damage, so resistances answer it. The
+## strikes are not blows themselves: nothing they hit propagates again.
+func _propagate_blow(attacker: Node, defender: Node, result: Dictionary) -> void:
+	var weapon: Dictionary = attacker.get_equipped_weapon() if attacker.has_method("get_equipped_weapon") else {}
+	var prop: Dictionary = attack_propagation_of(attacker, str(weapon.get("type", "unarmed")))
+	var damage: int = int(result.get("damage", 0))
+	if prop.is_empty() or damage <= 0:
+		return
+	var dtype: String = str(result.get("damage_type", "physical"))
+	var hit: Array = [attacker, defender]
+	var strike := func(unit: Node, mult: float, why: String) -> void:
+		hit.append(unit)
+		combat_log.emit(why)
+		apply_damage(unit, maxi(1, int(damage * mult)), dtype, attacker)
+	if prop.has("chain"):
+		var mult: float = 1.0
+		var last: Node = defender
+		for i in int(prop["chain"].get("count", 0)):
+			var next: Node = _next_in_line(attacker, last, int(prop["chain"].get("range", 3)), hit)
+			if next == null:
+				break
+			mult *= 1.0 - float(prop["chain"].get("falloff", 0.0))
+			strike.call(next, mult, "The blow leaps from %s to %s!" % [last.unit_name, next.unit_name])
+			last = next
+	if prop.has("pierce"):
+		# On along the line from the attacker through the one struck.
+		var step := Vector2i(signi(defender.grid_position.x - attacker.grid_position.x),
+			signi(defender.grid_position.y - attacker.grid_position.y))
+		var pos: Vector2i = defender.grid_position
+		var left: int = int(prop["pierce"].get("count", 0))
+		while left > 0 and step != Vector2i.ZERO and combat_grid != null:
+			pos += step
+			if not combat_grid.is_valid_position(pos) or _stops_a_bolt(pos):
+				break
+			var unit: Node = get_unit_at(pos)
+			if unit != null and unit.is_alive() and not unit in hit:
+				strike.call(unit, 1.0, "The blow passes through into %s!" % unit.unit_name)
+				left -= 1
+	for kind in ["bounce", "split", "cleave"]:
+		if not prop.has(kind):
+			continue
+		var reach: int = int(prop[kind].get("range", 3)) if kind == "bounce" \
+			else (int(prop[kind].get("spread", 1)) if kind == "split" else 1)
+		var mult: float = 1.0 if kind == "bounce" else float(prop[kind].get("power", 0.5))
+		var left: int = int(prop[kind].get("count", 0))
+		for unit in all_units:
+			if left <= 0:
+				break
+			if not is_instance_valid(unit) or not unit.is_alive() or unit in hit \
+					or ("team" in unit and unit.team == attacker.team) \
+					or _grid_distance(defender.grid_position, unit.grid_position) > reach:
+				continue
+			strike.call(unit, mult, "The blow sweeps on into %s!" % unit.unit_name)
+			left -= 1
 
 
 ## A bolt's flight from `caster` toward `aim`, out to `reach` tiles: its path
@@ -9852,6 +9947,17 @@ func _propagate(caster: Node, spell: Dictionary, bonus: int, ctx: EffectContext,
 			strike.call(next, 1.0, "%s falls, and the spell strikes on at %s!" % [victim.unit_name, next.unit_name])
 			victim = next
 			left -= 1
+	if prop.has("cleave") and first != null:
+		var left_c: int = int(prop["cleave"].get("count", 0))
+		for unit in all_units:
+			if left_c <= 0:
+				break
+			if not is_instance_valid(unit) or not unit.is_alive() or unit in hit \
+					or not ("team" in unit and "team" in first and unit.team == first.team) \
+					or _grid_distance(first.grid_position, unit.grid_position) > 1:
+				continue
+			strike.call(unit, float(prop["cleave"].get("power", 0.5)), "It sweeps on into %s!" % unit.unit_name)
+			left_c -= 1
 	if bool(prop.get("return", false)) and combat_grid != null:
 		var back: Array[Vector2i] = combat_grid._get_line_tiles(impact, caster.grid_position)
 		var returned: Array = []
@@ -11737,6 +11843,8 @@ func _process_on_hit_perks(attacker: Node, defender: Node, result: Dictionary) -
 	# --- Status-based weapon enchant on-hit effects ---
 	# Handles any "adds_X_damage_to_attacks" effect (fire, air, etc.)
 	_process_status_weapon_enchants(attacker, defender, result)
+	# --- The blow carries on: chain, pierce, cleave ... (stage 5) ---
+	_propagate_blow(attacker, defender, result)
 
 
 ## Process passive perks that trigger when a unit dodges an attack.

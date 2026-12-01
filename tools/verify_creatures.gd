@@ -9,7 +9,7 @@ extends Node
 const SpellMeasure = preload("res://tools/spell_measure.gd")
 const StatusMeasure = preload("res://tools/status_measure.gd")
 
-const EXPECTED_CHECKS: int = 8
+const EXPECTED_CHECKS: int = 9
 
 var failures: int = 0
 var checks_run: int = 0
@@ -30,6 +30,7 @@ func _ready() -> void:
 	_check_innate_not_dispellable()
 	_check_heal_allies_template()
 	_check_terrain_hazards()
+	_check_attack_propagation()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -320,5 +321,62 @@ func _check_terrain_hazards() -> void:
 	# The hazards are data now: terrain.json holds an effect list for each.
 	if CombatGrid.hazard_effects(T.FIRE).is_empty():
 		_fail("terrain.json has no effect list for fire")
+	SpellMeasure._let_go(held)
+	_done()
+
+
+## A hit with the attacker's blow until one lands (measure mode decides).
+func _land_blow(attacker: CombatUnit, defender: CombatUnit) -> Dictionary:
+	for i in 8:
+		attacker.actions_remaining = 2
+		var r: Dictionary = CombatManager.attack_unit(attacker, defender, true)
+		if r.get("hit", false):
+			return r
+	return {}
+
+
+## Task 3: a propagation hold narrowed to attacks reaches weapon blows: a
+## chain jumps on, a pierce passes through (only with the weapon it names), a
+## cleave hits beside the target; a spell's hold does not reach a blow.
+func _check_attack_propagation() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var cases: Array = [
+		# [value, amount, applies_to, unit that should be hit (role), label]
+		["propagation.chain.count", 1, {"attack": true}, "any", "a chain"],
+		["propagation.pierce.count", 1, {"weapon_type": "@mine"}, "behind", "a pierce"],
+		["propagation.cleave.count", 2, {"attack": true}, "beside", "a cleave"],
+	]
+	for c in cases:
+		for narrowed in [true, false]:
+			var att: CombatUnit = _owner(Vector2i(10, 10))
+			var foe: CombatUnit = _enemy("domain_mudling", Vector2i(11, 10))
+			var units: Dictionary = {
+				"far": _enemy("domain_mudling", Vector2i(13, 11)),
+				"behind": _enemy("domain_mudling", Vector2i(12, 10)),
+				"beside": _enemy("domain_mudling", Vector2i(11, 11)),
+			}
+			if foe == null:
+				break
+			var at: Dictionary = (c[2] as Dictionary).duplicate()
+			if at.get("weapon_type", "") == "@mine":
+				at["weapon_type"] = str(att.get_equipped_weapon().get("type", "unarmed")) if narrowed else "spear_of_nobody"
+			elif not narrowed:
+				at = {"school": "fire"}
+			ValuePaths.add_hold(att, c[0], "fortify", float(c[1]), "test:prop", at)
+			var watched: Array = units.values() if c[3] == "any" else [units[c[3]]]
+			var hp: int = 0
+			for w in watched:
+				hp += w.current_hp
+			var landed: bool = not _land_blow(att, foe).is_empty()
+			var now: int = 0
+			for w in watched:
+				now += w.current_hp
+			if not landed:
+				_fail("no blow landed, so the %s check proves nothing" % c[4])
+			elif narrowed and now >= hp:
+				_fail("%s held for attacks did not reach the %s unit" % [c[4], c[3]])
+			elif not narrowed and now < hp:
+				_fail("%s held for something else reached a weapon blow" % c[4])
+			SpellMeasure._clear_field(grid)
 	SpellMeasure._let_go(held)
 	_done()

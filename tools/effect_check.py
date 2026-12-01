@@ -904,6 +904,12 @@ def _validate_modify(effect, where, errs):
                     errs.append(f"{where}: applies_to has unknown key '{k}' (approved: {_j(APPLIES_TO_KEYS)})")
             if "delivery" in at and at["delivery"] not in DELIVERY_KINDS:
                 errs.append(f"{where}: applies_to delivery '{at['delivery']}' unknown ({_j(DELIVERY_KINDS)})")
+            for_blows = "attack" in at or "weapon_type" in at
+            if for_blows and ("school" in at or "tag" in at or "delivery" in at):
+                errs.append(f"{where}: applies_to names a blow (attack, weapon_type) or a spell "
+                            "(school, tag, delivery), not both")
+            if for_blows and narrowed.split(".")[1:2] and narrowed.split(".")[1] not in ATTACK_PROPAGATIONS:
+                errs.append(f"{where}: a weapon blow carries only {_j(ATTACK_PROPAGATIONS)}")
     _validate_magnitude(effect, "amount", False, where, errs)
 
 
@@ -1258,6 +1264,7 @@ def _check_inside_effect(e, label, errs):
 DELIVERY_FIELDS = _gd_list(_vocab_src, "DELIVERY_FIELDS")
 DELIVERY_KINDS = _gd_list(_vocab_src, "DELIVERY_KINDS")
 PROPAGATIONS = _gd_list(_vocab_src, "PROPAGATIONS")
+ATTACK_PROPAGATIONS = _gd_list(_vocab_src, "ATTACK_PROPAGATIONS")
 PROPAGATION_FIELDS = _gd_dict_of_lists(_vocab_src, "PROPAGATION_FIELDS")
 PROPAGATION_NUMBERS = _gd_dict_of_lists(_vocab_src, "PROPAGATION_NUMBERS")
 APPLIES_TO_KEYS = _gd_list(_vocab_src, "APPLIES_TO_KEYS")

@@ -771,6 +771,10 @@ static func _applies_words(effect: Dictionary) -> String:
 		return " (for %s spells)" % str(at["tag"]).replace("_", " ")
 	if at.has("delivery"):
 		return " (for %s spells)" % str(at["delivery"])
+	if at.has("weapon_type"):
+		return " (for %s blows)" % str(at["weapon_type"]).replace("_", " ")
+	if bool(at.get("attack", false)):
+		return " (for weapon blows)"
 	return ""
 
 

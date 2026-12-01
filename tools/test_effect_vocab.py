@@ -759,6 +759,15 @@ class Stage5Creatures(unittest.TestCase):
         self.assertEqual(check_aura(a, "x"), [])
 
 
+class Stage5Blows(unittest.TestCase):
+    def test_blow_propagation(self):
+        e = {"op": "modify", "value": "propagation.cleave.count", "mode": "fortify", "amount": 1,
+             "applies_to": {"weapon_type": "axe"}}
+        self.assertEqual(check_effect(e, "x"), [])
+        self.assertTrue(check_effect(dict(e, value="propagation.cascade.max"), "x"))
+        self.assertTrue(check_effect(dict(e, applies_to={"attack": True, "school": "fire"}), "x"))
+
+
 SPELL_OK = {"name": "Bolt", "schools": ["Air", "Sorcery"], "level": 3, "theme": "storm",
             "tags": [], "description": "x",
             "cost": {"mana": 40},
