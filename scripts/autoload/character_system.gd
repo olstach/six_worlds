@@ -1543,54 +1543,6 @@ func update_derived_stats(character: Dictionary) -> void:
 		for stat_key in perk_converted:
 			derived[stat_key] = derived.get(stat_key, 0) + perk_converted[stat_key]
 
-	# Apply active map buffs from simples/shrines.
-	# Attribute-type buffs translate to their most direct derived-stat effects
-	# (we don't modify attributes themselves to avoid HP/mana tracking confusion).
-	# A map buff is the party's (it came from the party's shrine or camp), so,
-	# like the party-wide payouts above, only the player's side gets it.
-	# Interim until stage 5, see the guard above.
-	if GameState and in_party:
-		for buf in GameState.active_map_buffs:
-			var stat: String = buf.get("stat", "")
-			var amount = buf.get("amount", 0)
-			match stat:
-				"strength":
-					derived["damage"] = derived.get("damage", 0) + amount
-					derived["max_stamina"] = derived.get("max_stamina", 50) + amount
-				"constitution":
-					derived["max_stamina"] = derived.get("max_stamina", 50) + amount * 2
-				"finesse":
-					derived["dodge"] = derived.get("dodge", 0) + amount
-					derived["initiative"] = derived.get("initiative", 0) + amount
-				"focus":
-					derived["spellpower"] = derived.get("spellpower", 0) + amount
-				"awareness":
-					derived["initiative"] = derived.get("initiative", 0) + amount
-					derived["crit_chance"] = derived.get("crit_chance", 0.0) + amount * 0.5
-				"charm":
-					pass  # future: social/event roll bonuses
-				"luck":
-					derived["crit_chance"] = derived.get("crit_chance", 0.0) + amount
-					derived["luck"] = derived.get("luck", 10) + amount
-				"spellpower":
-					derived["spellpower"] = derived.get("spellpower", 0) + amount
-				"dodge":
-					derived["dodge"] = derived.get("dodge", 0) + amount
-				"spellpower_fire":
-					derived["spellpower_fire"] = derived.get("spellpower_fire", 0) + amount
-				"initiative":
-					derived["initiative"] = derived.get("initiative", 0) + amount
-				"loot_chance_pct":
-					derived["loot_chance_pct"] = derived.get("loot_chance_pct", 0) + amount
-				"xp_gain_pct":
-					derived["xp_gain_pct"] = derived.get("xp_gain_pct", 0) + amount
-				"accuracy":
-					derived["accuracy"] = derived.get("accuracy", 0) + amount
-			# Handle *_resistance map buffs generically (match doesn't support wildcards)
-			if stat.ends_with("_resistance"):
-				var element = stat.replace("_resistance", "")
-				derived["resistances"][element] = derived["resistances"].get(element, 0) + amount
-
 	# The sheet's own lasting modifies (stage 4): an upgrade's or a trait's
 	# `effects` on a derived stat (attributes, skills and resistances were
 	# summed above, through sheet_sum). Fortify and drain first, then multiplies,
@@ -1642,6 +1594,63 @@ func update_derived_stats(character: Dictionary) -> void:
 		elif derived.has("current_" + pool):
 			cur = int(derived["current_" + pool])
 		derived["current_" + pool] = clampi(cur, 0, max_now) if pool != "hp" else mini(cur, max_now)
+
+# ── Off the battlefield (stage 5) ───────────────────────────────────────────
+
+## The unit that carries `character`'s statuses and holds right now: its
+## combat unit in a fight, else its SheetUnit (the sheet off the battlefield).
+func holder_of(character: Dictionary) -> Node:
+	var unit: Node = ValuePaths.unit_of(character)
+	return unit if unit != null else SheetUnit.of(character)
+
+
+## A `world.<name>` value for `character` (EffectVocab.WORLD_VALUES): `base`,
+## plus its sheet's own modifies (a trait's `effects`) and whatever its
+## statuses hold. A multiplier (food_use, rest_recovery) has base 1.
+func world_value(character: Dictionary, name: String, base: float) -> float:
+	var path: String = "world." + name
+	var flat: float = 0.0
+	var mult: float = 1.0
+	for m in static_modifies(character):
+		if str(m.get("value", "")) != path:
+			continue
+		match str(m.get("mode", "")):
+			"fortify": flat += float(m.get("amount", 0))
+			"drain": flat -= float(m.get("amount", 0))
+			"multiply": mult *= float(m.get("amount", 1))
+	return ValuePaths.apply_to(holder_of(character), path, base + flat) * mult
+
+
+## A map buff's stat -> the boon status that holds it (tools/migrate_world_5.py).
+const BOON_STATUS: Dictionary = {
+	"strength": "Map_Boon_Strength", "constitution": "Map_Boon_Constitution",
+	"finesse": "Map_Boon_Finesse", "focus": "Map_Boon_Focus", "awareness": "Map_Boon_Awareness",
+	"charm": "Map_Boon_Charm", "luck": "Map_Boon_Luck", "spellpower": "Map_Boon_Spellpower",
+	"initiative": "Map_Boon_Initiative", "armor": "Map_Boon_Armor", "dodge": "Map_Boon_Dodge",
+	"accuracy": "Map_Boon_Accuracy", "damage": "Map_Boon_Damage",
+	"fire_resistance": "Map_Boon_Fire_Resistance", "xp_gain_pct": "Map_Boon_Xp_Gain",
+	"loot_chance_pct": "Map_Boon_Loot_Chance", "spellpower_fire": "Map_Boon_Fire_Spellpower",
+}
+
+
+## The effect that gives a boon: +`amount` `stat` for `combats` fights (-1:
+## for good), on whoever `to` names (the whole party by default).
+func boon_effect(stat: String, amount: int, combats: int, to: String = "party") -> Dictionary:
+	var status: String = str(BOON_STATUS.get(stat, ""))
+	if status == "":
+		push_error("CharacterSystem: no boon status for map buff stat '%s'" % stat)
+		return {}
+	return {"op": "status", "action": "apply", "status": status,
+		"duration": 999 if combats < 0 else combats, "value": amount, "to": to}
+
+
+## Give the whole party a boon (a camp activity, a rest, a shrine).
+func give_party_boon(stat: String, amount: int, combats: int, source_id: String = "boon") -> void:
+	var fx: Dictionary = boon_effect(stat, amount, combats)
+	if fx.is_empty() or party.is_empty():
+		return
+	EffectResolver.resolve_world([fx], party[0], {"id": source_id})
+
 
 # ── Upgrades and the sheet's own modifies (stage 4) ─────────────────────────
 

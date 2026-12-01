@@ -10477,6 +10477,53 @@
           "units.enemy_2.hp_delta": -1866.0
         }
       }
+    },
+    "world_values_stage5": {
+      "why": "Stage 5: a status's travel speed is a world.travel_speed_pct hold (it was a grants_travel_speed_pct field read off the definition), so Following Wind now holds it on whoever carries it.",
+      "entries": {
+        "following_wind|normal": {
+          "units.ally.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ],
+            [
+              "world.travel_speed_pct",
+              "fortify",
+              40.0
+            ]
+          ],
+          "units.caster.flags.effect_holds": [
+            [
+              "world.travel_speed_pct",
+              "fortify",
+              40.0
+            ]
+          ]
+        },
+        "following_wind|strong": {
+          "units.ally.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ],
+            [
+              "world.travel_speed_pct",
+              "fortify",
+              40.0
+            ]
+          ],
+          "units.caster.flags.effect_holds": [
+            [
+              "world.travel_speed_pct",
+              "fortify",
+              40.0
+            ]
+          ]
+        }
+      }
     }
   }
 }

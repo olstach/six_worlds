@@ -94,6 +94,7 @@ RESIST_GROUPS = _gd_list(_vocab_src, "RESIST_GROUPS")
 SELECTORS = _gd_list(_vocab_src, "SELECTORS")
 SHARED_FIELDS = _gd_list(_vocab_src, "SHARED_FIELDS")
 ON_SAVE = _gd_list(_vocab_src, "ON_SAVE")
+WORLD_VALUES = _gd_list(_vocab_src, "WORLD_VALUES")
 SCALE_PER = _gd_list(_vocab_src, "SCALE_PER")
 SCALE_STATUS_STACK_PREFIX = _gd_string(_vocab_src, "SCALE_STATUS_STACK_PREFIX")
 CONDITION_KEYS = _gd_list(_vocab_src, "CONDITION_KEYS")
@@ -1105,6 +1106,9 @@ def _value_path_error(path):
     elif ns == "stat":
         if name not in STATS:
             return f"unknown stat '{name}' in '{path}' (approved: {_j(STATS)})"
+    elif ns == "world":
+        if name not in WORLD_VALUES:
+            return f"unknown world value '{name}' in '{path}' (approved: {_j(WORLD_VALUES)})"
     elif ns == "skill":
         if not SKILL_IDS:
             return f"skills.json is not loaded, so '{path}' cannot be checked"
@@ -1402,6 +1406,12 @@ def check_sheet_modifies(lst, where, errs, allow_pressure=False):
                 errs.append(f"{at}: {msg}")
             if mode not in ("fortify", "drain"):
                 errs.append(f"{at}: mode '{mode}' on a sheet {ns} (fortify, drain)")
+        elif ns == "world":
+            msg = _value_path_error(value)
+            if msg:
+                errs.append(f"{at}: {msg}")
+            if mode not in MODES_BY_NAMESPACE["world"]:
+                errs.append(f"{at}: mode '{mode}' on a world value ({_j(MODES_BY_NAMESPACE['world'])})")
         else:
             errs.append(f"{at}: '{value}' is not something a sheet sums")
 

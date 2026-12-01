@@ -950,7 +950,8 @@ func luck_jackpot_chance(best_luck: int, party: Array) -> float:
 	var chance: float = clampf(0.03 + (best_luck - 10) * 0.005, 0.03, 0.10)
 	var best_boost: float = 0.0
 	for member in party:
-		var boost: float = float(member.get("derived", {}).get("loot_chance_pct", 0.0))
+		var boost: float = ValuePaths.apply_to(CharacterSystem.holder_of(member), "stat.loot_chance_pct",
+			float(member.get("derived", {}).get("loot_chance_pct", 0.0)))   # + a boon's (stage 5)
 		if boost > best_boost:
 			best_boost = boost
 	return chance * (1.0 + best_boost / 100.0)

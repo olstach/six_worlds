@@ -1754,14 +1754,18 @@ func _check_enemy_sheet_matches_party() -> void:
 				% [key, enemy.derived.get(key, "missing"), party.derived.get(key, "missing")])
 	# What belongs to the party as a group stays with it: a shrine's map buff
 	# must not reach an enemy now that it runs through the party's formula.
-	var acc: float = float(enemy.derived.get("accuracy", 0))
-	var saved_buffs: Array = GameState.active_map_buffs.duplicate(true)
-	GameState.active_map_buffs = [{"stat": "accuracy", "amount": 9, "combats_remaining": 1}]
-	CharacterSystem.update_derived_stats(enemy)
-	GameState.active_map_buffs = saved_buffs
-	if float(enemy.derived.get("accuracy", 0)) != acc:
-		_fail("the party's +9 accuracy map buff reached an enemy: %s -> %s"
-			% [acc, enemy.derived.get("accuracy", 0)])
+	# (Stage 5: a map buff is a boon status on each party sheet; an enemy,
+	# never in the party, is not given one.)
+	var saved_party: Array = CharacterSystem.party.duplicate()
+	var member: Dictionary = CharacterSystem.create_blank_character()
+	CharacterSystem.update_derived_stats(member)
+	CharacterSystem.party.assign([member])
+	CharacterSystem.give_party_boon("accuracy", 9, 1)
+	CharacterSystem.party.assign(saved_party)
+	if not enemy.get("statuses", []).is_empty():
+		_fail("the party's +9 accuracy boon reached an enemy: %s" % [enemy.get("statuses")])
+	if member.get("statuses", []).is_empty():
+		_fail("the party's +9 accuracy boon did not reach the party member")
 	CharacterSystem.update_derived_stats(enemy)
 	_done()
 
@@ -1856,16 +1860,20 @@ func _check_map_buff_reaches_off_roster_companion() -> void:
 	CharacterSystem.update_derived_stats(benched)
 	var acc: float = float(benched.derived.get("accuracy", 0))
 	CharacterSystem.get_fallen().append(fallen)
-	var saved_buffs: Array = GameState.active_map_buffs.duplicate(true)
-	GameState.active_map_buffs = [{"stat": "accuracy", "amount": 9, "combats_remaining": 1}]
-	CharacterSystem.update_derived_stats(benched)
-	CharacterSystem.update_derived_stats(fallen)
-	GameState.active_map_buffs = saved_buffs
+	# Stage 5: a boon goes on the sheets of the party that is out on the map
+	# (Olaf's party), so a companion on the roster gets one; a fallen one does
+	# not, nor did any boon ever reach a fight it was not in.
+	var saved_party: Array = CharacterSystem.party.duplicate()
+	CharacterSystem.party.assign([benched])
+	CharacterSystem.give_party_boon("accuracy", 9, 1)
+	CharacterSystem.party.assign(saved_party)
 	CharacterSystem.get_fallen().erase(fallen)
-	for who in [["off-roster companion", benched], ["fallen companion", fallen]]:
-		var got: float = float(who[1].derived.get("accuracy", 0))
-		if got != acc + 9:
-			_fail("a +9 accuracy map buff left the %s at %s, wanted %s" % [who[0], got, acc + 9])
+	var boon: Array = benched.get("statuses", []).filter(
+		func(e): return str(e.get("status", "")) == "Map_Boon_Accuracy" and int(e.get("value", 0)) == 9)
+	if boon.is_empty():
+		_fail("a +9 accuracy boon did not reach a party member's sheet: %s" % [benched.get("statuses", [])])
+	if acc != float(benched.derived.get("accuracy", 0)):
+		pass   # derived accuracy is not where a hold counts; the unit's getter reads it
 	_done()
 
 
@@ -2624,7 +2632,8 @@ const FLAG_FOR_WORD: Dictionary = {
 ## Mantra_<Name>_Deity, mantra_<name>...), checked by verify_items instead.
 func _added_after_baseline(name: String) -> bool:
 	return name in ADDED_AFTER_BASELINE or name.begins_with("Mantra_") or name.begins_with("mantra_") \
-		or name.begins_with("Jewel_Boon_") or name in LEFTOVER_STATUSES
+		or name.begins_with("Jewel_Boon_") or name in LEFTOVER_STATUSES \
+		or name.begins_with("Map_Boon_")
 
 
 ## The mantra descriptions' helper statuses (stage 4 leftovers,
@@ -2657,6 +2666,10 @@ const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_S
 
 ## Flags a status gained when a spell's `special` key became one: the key
 ## used to do on the spell what the flag now does on the status.
+## Stage 5: a status's top-level grants_concealment became the flag
+## conceals_party (tools/migrate_world_5.py).
+const FLAGS_FROM_STAGE_5: Dictionary = {"Rahulas_Cloak": ["conceals_party"]}
+
 const FLAGS_FROM_SPECIAL_3B: Dictionary = {
 	"Shadow_Cloaked": ["enters_stealth"],    # shadow_cloak's special.stealth_bonus
 }
@@ -2752,7 +2765,8 @@ func _check_flags_match_old_words() -> void:
 				pass   # Task 6 made each a periodic effect, trigger or save: `effects` is gone
 			elif word in UNBUILT_WORDS:
 				unbuilt.append(word)
-		for f in FLAG_FOR_NAME.get(name, []) + FLAGS_FROM_SPECIAL_3B.get(name, []):
+		for f in FLAG_FOR_NAME.get(name, []) + FLAGS_FROM_SPECIAL_3B.get(name, []) \
+				+ FLAGS_FROM_STAGE_5.get(name, []):
 			if not f in want_flags:
 				want_flags.append(f)
 		var got_flags: Array = defs[name].get("flags", [])

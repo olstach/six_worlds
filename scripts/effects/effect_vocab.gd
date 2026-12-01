@@ -96,6 +96,7 @@ const MODES_BY_NAMESPACE: Dictionary = {
 	# A spell's propagation numbers, held by a status or item (stage 3c):
 	# `propagation.<kind>.<field>`, filtered by the modify's `applies_to`.
 	"propagation": ["fortify", "drain"],
+	"world": ["fortify", "drain", "multiply"],
 }
 
 ## The categories of skills.json a group path `skills.<category>` may name.
@@ -104,7 +105,16 @@ const SKILL_GROUP_CATEGORIES: Array[String] = ["magic", "combat", "general"]
 ## The first word of a value path ("attribute.strength"). `propagation`,
 ## `spell`, `party` and `world` are added in later stages.
 const NAMESPACES: Array[String] = ["attribute", "skill", "resource", "stat", "resist",
-	"skills", "attributes", "affinity", "pressure", "propagation"]
+	"skills", "attributes", "affinity", "pressure", "propagation", "world"]
+
+## The `world.` values (stage 5): numbers about life off the battlefield,
+## held like stats (a trait's `effects`, a status's holds) and read through
+## CharacterSystem.world_value.
+##   food_use          a multiplier (base 1) on what a member eats
+##   rest_recovery     a multiplier (base 1) on what a rest restores to them
+##   travel_speed_pct  % faster travel; the party moves at its best member's
+const WORLD_VALUES: Array[String] = ["food_use", "rest_recovery", "travel_speed_pct"]
+const WORLD_MULTIPLIERS: Array[String] = ["food_use", "rest_recovery"]
 
 ## Namespaces a number is never READ from (a pct_of or a borrow): a group is
 ## many values, and pressure is only ever pushed.
@@ -148,12 +158,15 @@ const STATS: Array[String] = [
 	#   teleport_block       % chance a placed move (teleport, swap ...) of
 	#                        the unit fails
 	"roll_bonus", "healing_taken", "damage_redirect_pct", "teleport_block",
+	# Stage 5 (map boons): what a member's share of XP and the Luck jackpot
+	# are raised by, in % (they were derived numbers a map buff wrote into).
+	"xp_gain_pct", "loot_chance_pct",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
 ## total a getter can scale: only fortify and drain mean anything on them.
 const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "lifesteal_pct",
-	"damage_redirect_pct", "teleport_block"]
+	"damage_redirect_pct", "teleport_block", "xp_gain_pct", "loot_chance_pct"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
 ## taken by them. Only `multiply` means anything here; a fortify of 0.2 would
@@ -513,8 +526,10 @@ const FLAGS: Array[String] = [
 	#   debuffs_uncleansable    the carrier's negative statuses cannot be
 	#                           cleansed or removed
 	#   buffs_suppressed        the carrier's positive statuses hold nothing
-	# Stage 5: smoke does not block the carrier's sight (a Smoke Imp's).
-	"see_through_smoke",
+	# Stage 5: smoke does not block the carrier's sight (a Smoke Imp's); the
+	# party on the map is hidden from creatures while one member carries
+	# conceals_party (Rahula's Cloak).
+	"see_through_smoke", "conceals_party",
 	"no_critical_fail", "statuses_unresistable", "buffs_undispellable",
 	"debuffs_uncleansable", "buffs_suppressed",
 	"attack_breaks_invisibility", "attack_damage_buff_when_ally_dies",
@@ -648,7 +663,6 @@ const CURED_BY_KINDS: Array[String] = ["damage", "status"]
 ## into a {"from": "status.value"} on the aura's own effects.
 const LEGACY_STATUS_FIELDS: Array[String] = [
 	"affliction", "special", "default_duration_range",
-	"grants_travel_speed_pct", "grants_concealment",
 	"grants_movement_ability", "_comment", "_note",
 ]
 
@@ -1436,6 +1450,13 @@ static func validate_sheet_modifies(list, where: String, errs: Array[String],
 				errs.append("%s: %s" % [at, msg])
 			if not mode in ["fortify", "drain"]:
 				errs.append("%s: mode '%s' on a sheet %s (fortify, drain)" % [at, mode, ns])
+		elif ns == "world":
+			# Stage 5: a member's world numbers (CharacterSystem.world_value).
+			var wmsg := _value_path_error(value)
+			if not wmsg.is_empty():
+				errs.append("%s: %s" % [at, wmsg])
+			if not mode in MODES_BY_NAMESPACE["world"]:
+				errs.append("%s: mode '%s' on a world value (%s)" % [at, mode, ", ".join(MODES_BY_NAMESPACE["world"])])
 		else:
 			errs.append("%s: '%s' is not something a sheet sums" % [at, value])
 
@@ -1462,7 +1483,9 @@ static func validate_upgrade(up: Dictionary, where: String) -> Array[String]:
 ## A trait (traits.json): its `effects` are sheet modifies, `pressure.`
 ## allowed. The old keys are LEGACY_TRAIT_FIELDS.
 const LEGACY_TRAIT_FIELDS: Array[String] = ["stat_modifiers", "skill_modifiers",
-	"resistances", "pressure_modifiers"]
+	"resistances", "pressure_modifiers",
+	# Stage 5: world.food_use / world.rest_recovery modifies in `effects`.
+	"food_multiplier", "rest_recovery_multiplier"]
 
 
 static func validate_trait(t: Dictionary, where: String) -> Array[String]:
@@ -2255,6 +2278,9 @@ static func _value_path_error(path: String) -> String:
 		"stat":
 			if not name in STATS:
 				return "unknown stat '%s' in '%s' (approved: %s)" % [name, path, ", ".join(STATS)]
+		"world":
+			if not name in WORLD_VALUES:
+				return "unknown world value '%s' in '%s' (approved: %s)" % [name, path, ", ".join(WORLD_VALUES)]
 		"skill":
 			var skills := PerkSystem.get_all_skill_ids()
 			if skills.is_empty():

@@ -9,7 +9,7 @@ extends Node
 const SpellMeasure = preload("res://tools/spell_measure.gd")
 const StatusMeasure = preload("res://tools/status_measure.gd")
 
-const EXPECTED_CHECKS: int = 5
+const EXPECTED_CHECKS: int = 8
 
 var failures: int = 0
 var checks_run: int = 0
@@ -27,6 +27,9 @@ func _ready() -> void:
 	_check_world_dot_ticks()
 	_check_persistent_crosses_a_fight()
 	_check_old_save_statuses_migrate()
+	_check_map_buff_is_a_status()
+	_check_shrine_effects()
+	_check_world_values()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -157,4 +160,100 @@ func _check_old_save_statuses_migrate() -> void:
 	if got.size() != 1 or int(got[0].get("value", 0)) != 5 or int(got[0].get("duration", 0)) != 4 \
 			or str(got[0].get("id", "")) == "":
 		_fail("an old map status migrated as %s" % [got])
+	_done()
+
+
+## A party of `n` fresh sheets, in CharacterSystem.party (the caller's party
+## is put back by _restore_party).
+var _saved_party: Array = []
+
+
+func _party(n: int) -> Array:
+	if _saved_party.is_empty():
+		_saved_party = CharacterSystem.party.duplicate()
+	CharacterSystem.party.clear()
+	for i in n:
+		CharacterSystem.party.append(_sheet("Member%d" % i))
+	return CharacterSystem.party
+
+
+func _restore_party() -> void:
+	CharacterSystem.party.assign(_saved_party)
+	_saved_party = []
+
+
+func _boon_value(c: Dictionary, status: String) -> int:
+	for e in c.get("statuses", []):
+		if str(e.get("status", "")) == status:
+			return int(e.get("value", 0))
+	return -1
+
+
+## Task 5: a camp's weapon work is a 1-fight +4 accuracy boon on every member,
+## on the unit in the fight and gone after it.
+func _check_map_buff_is_a_status() -> void:
+	var party: Array = _party(2)
+	GameState.add_supply("scrap", 4)
+	CampSystem._exec_weapon_work(party)
+	for c in party:
+		if _boon_value(c, "Map_Boon_Accuracy") != 4:
+			_fail("%s has no +4 Map_Boon_Accuracy after weapon work (%s)" % [c["name"], c.get("statuses", [])])
+	var c0: Dictionary = party[0]
+	var unit := CombatUnit.new()
+	add_child(unit)
+	unit.init_from_character(c0, CombatManager.Team.PLAYER)
+	StatusMeasure._place(unit, grid, Vector2i(5, 5))
+	var acc_before: int = unit.get_accuracy()
+	CombatManager.prepare_unit_for_combat(unit)
+	if unit.get_accuracy() != acc_before + 4:
+		_fail("the boon gave %+d accuracy in the fight, wanted +4" % (unit.get_accuracy() - acc_before))
+	CombatManager.carry_statuses_out(unit)
+	SpellMeasure._clear_field(grid)
+	if _boon_value(c0, "Map_Boon_Accuracy") != -1:
+		_fail("a 1-fight boon outlived its fight")
+	_restore_party()
+	_done()
+
+
+## Task 5: a heal shrine heals 25% of max HP; a buff shrine is a boon.
+func _check_shrine_effects() -> void:
+	var party: Array = _party(2)
+	for c in party:
+		c["derived"]["current_hp"] = 10
+	MapManager._apply_reward({"type": "heal", "value": 25})
+	for c in party:
+		var want: int = mini(int(c["derived"]["max_hp"]), 10 + int(c["derived"]["max_hp"] * 25 / 100.0))
+		if int(c["derived"]["current_hp"]) != want:
+			_fail("a heal shrine left %s at %d HP, wanted %d" % [c["name"], c["derived"]["current_hp"], want])
+	var aw: int = CharacterSystem.get_effective_attribute(party[1], "awareness")
+	MapManager._apply_reward({"type": "buff", "value": {"stat": "awareness", "amount": 2, "combats_remaining": 1}})
+	if _boon_value(party[1], "Map_Boon_Awareness") != 2 \
+			or CharacterSystem.get_effective_attribute(party[1], "awareness") != aw + 2:
+		_fail("a buff shrine did not give +2 Awareness as a boon")
+	_restore_party()
+	_done()
+
+
+## Task 5: the traits' world numbers and a status's travel speed are `world.`
+## values; the party travels at its best member's speed.
+func _check_world_values() -> void:
+	var party: Array = _party(2)
+	TraitSystem.add_trait(party[0], "insatiable")
+	if not is_equal_approx(CharacterSystem.world_value(party[0], "food_use", 1.0), 1.5) \
+			or not is_equal_approx(CharacterSystem.world_value(party[0], "rest_recovery", 1.0), 0.5):
+		_fail("an insatiable member eats x%.2f and rests x%.2f, wanted x1.5 and x0.5" % [
+			CharacterSystem.world_value(party[0], "food_use", 1.0),
+			CharacterSystem.world_value(party[0], "rest_recovery", 1.0)])
+	if not is_equal_approx(CharacterSystem.world_value(party[1], "food_use", 1.0), 1.0):
+		_fail("a member without the trait eats x%.2f" % CharacterSystem.world_value(party[1], "food_use", 1.0))
+	for c in party:
+		CombatManager._apply_status_effect(SheetUnit.of(c), "Following_Wind", 5, 0, null)
+	MapManager.refresh_movement_abilities(party, CombatManager.get_all_status_definitions())
+	if not is_equal_approx(MapManager.travel_speed_bonus_pct, 40.0):
+		_fail("two members under Following Wind travel +%.0f%%, wanted +40%%" % MapManager.travel_speed_bonus_pct)
+	CombatManager._apply_status_effect(SheetUnit.of(party[1]), "Rahulas_Cloak", 5, 0, null)
+	MapManager.refresh_movement_abilities(party, CombatManager.get_all_status_definitions())
+	if not MapManager.party_concealed:
+		_fail("Rahula's Cloak on one member did not conceal the party")
+	_restore_party()
 	_done()

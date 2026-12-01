@@ -310,8 +310,8 @@ func _check_an_insatiable_eats_more() -> void:
 	var ordinary: Dictionary = CharacterSystem.create_blank_character()
 	var hungry: Dictionary = CharacterSystem.create_blank_character()
 	hungry["traits"] = ["insatiable"]
-	var plain_mult: float = TraitSystem.food_multiplier(ordinary)
-	var hungry_mult: float = TraitSystem.food_multiplier(hungry)
+	var plain_mult: float = CharacterSystem.world_value(ordinary, "food_use", 1.0)
+	var hungry_mult: float = CharacterSystem.world_value(hungry, "food_use", 1.0)
 	if not is_equal_approx(plain_mult, 1.0):
 		_fail("an ordinary character eats %.2f shares" % plain_mult)
 	if hungry_mult <= plain_mult:
@@ -324,8 +324,8 @@ func _check_an_insatiable_sleeps_worse() -> void:
 	var ordinary: Dictionary = CharacterSystem.create_blank_character()
 	var hungry: Dictionary = CharacterSystem.create_blank_character()
 	hungry["traits"] = ["insatiable"]
-	var plain_rest: float = TraitSystem.rest_recovery_multiplier(ordinary)
-	var hungry_rest: float = TraitSystem.rest_recovery_multiplier(hungry)
+	var plain_rest: float = CharacterSystem.world_value(ordinary, "rest_recovery", 1.0)
+	var hungry_rest: float = CharacterSystem.world_value(hungry, "rest_recovery", 1.0)
 	if not is_equal_approx(plain_rest, 1.0):
 		_fail("an ordinary character recovers %.2f of a rest" % plain_rest)
 	if hungry_rest >= plain_rest:
@@ -503,7 +503,8 @@ func _check_a_sermon_stacks_twice_and_no_more() -> void:
 	CharacterSystem.update_derived_stats(speaker)
 	GameState.set_flag("sermon_stacks", 0)
 	GameState.set_flag("sermon_skill_bonus", 0)
-	GameState.active_map_buffs.clear()
+	var saved_party: Array = CharacterSystem.party.duplicate()
+	CharacterSystem.party.assign([speaker])
 
 	var first: Dictionary = CampSystem.execute_activity("inspiring_sermon", speaker, [speaker])
 	var second: Dictionary = CampSystem.execute_activity("inspiring_sermon", speaker, [speaker])
@@ -512,8 +513,10 @@ func _check_a_sermon_stacks_twice_and_no_more() -> void:
 		_fail("the first two sermons did not both take")
 	if bool(third.get("ok", false)):
 		_fail("a third sermon took, and the perk says twice")
-	if GameState.active_map_buffs.is_empty():
-		_fail("the sermon left no buff for the next fight")
+	var boons: Array = speaker.get("statuses", []).filter(
+		func(e): return str(e.get("status", "")) == "Map_Boon_Damage")
+	if boons.size() != 2:
+		_fail("two sermons left %d damage boons for the next fight, wanted 2" % boons.size())
 	# And the skill bonus is spent by the next check rather than lingering.
 	var bonus_before: int = int(GameState.flags.get("sermon_skill_bonus", 0))
 	if bonus_before <= 0:
@@ -521,7 +524,7 @@ func _check_a_sermon_stacks_twice_and_no_more() -> void:
 	EventManager.get_roll_bonus({"skill": "persuasion", "difficulty": "medium"})
 	if int(GameState.flags.get("sermon_skill_bonus", 0)) != 0:
 		_fail("the sermon's skill bonus was not spent by the next check")
-	GameState.active_map_buffs.clear()
+	CharacterSystem.party.assign(saved_party)
 	_done()
 
 

@@ -1715,6 +1715,18 @@
         "value": "pressure.water",
         "mode": "fortify",
         "amount": 5
+      },
+      {
+        "op": "modify",
+        "value": "world.food_use",
+        "mode": "multiply",
+        "amount": 1.5
+      },
+      {
+        "op": "modify",
+        "value": "world.rest_recovery",
+        "mode": "multiply",
+        "amount": 0.5
       }
     ],
     "event_tags": [
@@ -1722,9 +1734,7 @@
       "hungry_ghost_curse"
     ],
     "purgeable_by": [],
-    "purge_difficulty": 0,
-    "food_multiplier": 1.5,
-    "rest_recovery_multiplier": 0.5
+    "purge_difficulty": 0
   },
   "better_starting_weapon": {
     "name": "Armory Rights",

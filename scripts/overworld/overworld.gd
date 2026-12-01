@@ -120,17 +120,14 @@ func _ready() -> void:
 		# Show the event result panel
 		_set_event_visible(true)
 		event_display.display_outcome(outcome)
-		_expire_combat_buffs()
 	elif not GameState.last_defeated_mob_id.is_empty():
 		# Normal mob combat return — victory, remove defeated mob
 		MapManager.remove_mob(GameState.last_defeated_mob_id)
 		GameState.last_defeated_mob_id = ""
 		MapManager.resume_movement()
-		_expire_combat_buffs()
 	elif GameState.returning_from_combat:
 		# Returning from combat without victory (fled or defeated) — just resume movement
 		MapManager.resume_movement()
-		_expire_combat_buffs()
 
 	# Clear the combat return flag
 	GameState.returning_from_combat = false
@@ -780,16 +777,6 @@ func _fade_in_from_black() -> void:
 	tween.tween_callback(overlay.queue_free)
 
 
-## Decrement combat-duration map buffs and re-derive party stats.
-## Called after every combat resolves (win, loss, or flee).
-func _expire_combat_buffs() -> void:
-	if GameState.active_map_buffs.is_empty():
-		return
-	GameState.decrement_combat_buffs()
-	for char in CharacterSystem.get_party():
-		CharacterSystem.update_derived_stats(char)
-
-
 # ============================================
 # PORTAL HANDLING
 # ============================================
@@ -1038,7 +1025,7 @@ func _open_rest_panel() -> void:
 	# meal and rest" in a `todo` key and nothing read it.
 	var mouths: float = 0.0
 	for char in party:
-		mouths += TraitSystem.food_multiplier(char) if TraitSystem else 1.0
+		mouths += CharacterSystem.world_value(char, "food_use", 1.0)   # a glutton eats more (world.food_use)
 
 	# Per-tier costs
 	var food_costs:  Array[int] = [
@@ -1415,7 +1402,7 @@ func _do_rest(tier: int, food_cost: int, herbs_cost: int, scrap_cost: int, selec
 		var max_stamina: int = int(derived.get("max_stamina",  50))
 		# An Insatiable body takes half the good out of a night's sleep.
 		var own_pct: float = restore_pct \
-			* (TraitSystem.rest_recovery_multiplier(char) if TraitSystem else 1.0)
+			* clampf(CharacterSystem.world_value(char, "rest_recovery", 1.0), 0.1, 2.0)
 		var new_hp: int = int(derived.get("current_hp", max_hp)) + floori(max_hp * own_pct)
 		if new_hp > max_hp:
 			derived["temp_hp"]    = new_hp - max_hp
@@ -1439,11 +1426,9 @@ func _do_rest(tier: int, food_cost: int, herbs_cost: int, scrap_cost: int, selec
 				has_well_rested = true
 				break
 		if has_well_rested:
-			GameState.active_map_buffs.append({"stat": "awareness",    "amount": 3, "combats_remaining": 1, "source": "Well-Rested"})
-			GameState.active_map_buffs.append({"stat": "constitution", "amount": 2, "combats_remaining": 1, "source": "Well-Rested"})
-			GameState.active_map_buffs.append({"stat": "initiative",   "amount": 5, "combats_remaining": 1, "source": "Well-Rested"})
-			for char in party:
-				CharacterSystem.update_derived_stats(char)
+			CharacterSystem.give_party_boon("awareness", 3, 1, "perk:well_rested")
+			CharacterSystem.give_party_boon("constitution", 2, 1, "perk:well_rested")
+			CharacterSystem.give_party_boon("initiative", 5, 1, "perk:well_rested")
 			_show_toast("The party is well rested. Combat buffs active until next battle.")
 
 	# === Durability restore (tier 2+) ===

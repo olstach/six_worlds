@@ -7212,9 +7212,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Ground that gives way holds you up. Bog and deep snow are the same problem.
 - **Camels_Blessing** `Camels_Blessing` — positive · spellpower
   - desc: Loose burning ground carries you as a road would.
-- **Following_Wind** `Following_Wind` — positive · spellpower
+- **Following_Wind** `Following_Wind` — positive · spellpower · +40% travel speed on the map
   - desc: The air moves with the party rather than against it. Ground goes by faster.
-- **Rahulas_Cloak** `Rahulas_Cloak` — positive · spellpower
+- **Rahulas_Cloak** `Rahulas_Cloak` — positive · spellpower · hides the party from creatures on the map
   - desc: Nothing on the road notices the party pass. Rāhu swallows the sun and is not observed doing it.
 - **Dazzled** `Dazzled` — negative · turns 1 · −15 accuracy
   - desc: -15 accuracy: the light got in their eyes.
@@ -7412,6 +7412,40 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Physical_Immune** `Physical_Immune` — positive · spellpower · immune to physical
   - desc: (empty)
 - **Water_Immune** `Water_Immune` — positive · spellpower · immune to ice
+  - desc: (empty)
+- **Map_Boon_Strength** `Map_Boon_Strength` — positive · combats 1 · +2 Strength (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Constitution** `Map_Boon_Constitution` — positive · combats 1 · +2 Constitution (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Finesse** `Map_Boon_Finesse` — positive · combats 1 · +2 Finesse (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Focus** `Map_Boon_Focus` — positive · combats 1 · +2 Focus (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Awareness** `Map_Boon_Awareness` — positive · combats 1 · +2 Awareness (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Charm** `Map_Boon_Charm` — positive · combats 1 · +2 Charm (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Luck** `Map_Boon_Luck` — positive · combats 1 · +2 Luck (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Spellpower** `Map_Boon_Spellpower` — positive · combats 1 · +2 spellpower (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Initiative** `Map_Boon_Initiative` — positive · combats 1 · +2 initiative (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Armor** `Map_Boon_Armor` — positive · combats 1 · +2 armor (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Dodge** `Map_Boon_Dodge` — positive · combats 1 · +2 dodge (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Accuracy** `Map_Boon_Accuracy` — positive · combats 1 · +2 accuracy (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Damage** `Map_Boon_Damage` — positive · combats 1 · +2 damage (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Fire_Resistance** `Map_Boon_Fire_Resistance` — positive · combats 1 · fire resistance +2% (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Xp_Gain** `Map_Boon_Xp_Gain` — positive · combats 1 · +2 xp gain pct (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Loot_Chance** `Map_Boon_Loot_Chance` — positive · combats 1 · +2 loot chance pct (or the spell's value)
+  - desc: (empty)
+- **Map_Boon_Fire_Spellpower** `Map_Boon_Fire_Spellpower` — positive · combats 1 · +2% spellpower (or the spell's value) (for Fire spells)
   - desc: (empty)
 
 ## Shield `shield`

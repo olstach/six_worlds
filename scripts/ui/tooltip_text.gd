@@ -57,6 +57,7 @@ const FLAG_LABELS: Dictionary = {
 	"enters_stealth": "Slips into stealth",
 	"karma_sight": "Sees how choices weigh on karma",
 	"see_through_smoke": "Sees through smoke",
+	"conceals_party": "Hides the party from creatures on the map",
 	"no_critical_fail": "A natural 1 is not an automatic failure on its saves",
 	"statuses_unresistable": "The statuses it applies cannot be resisted",
 	"buffs_undispellable": "Its buffs cannot be dispelled or removed",
@@ -762,6 +763,11 @@ const STAT_WORDS: Dictionary = {
 }
 
 
+## Readable names for the `world.` values (EffectVocab.WORLD_VALUES).
+const WORLD_WORDS: Dictionary = {"food_use": "food eaten", "rest_recovery": "rest recovered",
+	"travel_speed_pct": "% travel speed on the map"}
+
+
 ## " (for White spells)", " (for bolts)": who a modify's `applies_to` narrows it to.
 static func _applies_words(effect: Dictionary) -> String:
 	var at: Dictionary = effect.get("applies_to", {})
@@ -856,6 +862,14 @@ static func _modify_sentence(effect: Dictionary, entry: Dictionary, note: String
 			if mode == "raise_to":
 				var group: String = value.substr(ns.length() + 1).replace(".", " ").replace("_", " ")
 				return "%s %s at least %s" % [group.capitalize(), ns, shown]
+		"world":
+			# Stage 5: life off the battlefield (world.food_use ...).
+			var wword: String = str(WORLD_WORDS.get(name, name.replace("_", " ")))
+			if mode == "multiply":
+				return "%s x%s" % [_ucfirst(wword), shown]
+			if wword.begins_with("%"):
+				return "%s%s" % [signed_text, wword]
+			return "%s %s" % [signed_text, wword]
 		"attribute", "skill":
 			var label: String = name.replace("_", " ").capitalize()
 			if mode == "raise_to":

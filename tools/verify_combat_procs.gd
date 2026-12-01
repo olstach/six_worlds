@@ -310,10 +310,12 @@ func _check_loot_chance_reaches_the_jackpot() -> void:
 func _check_effective_luck_reaches_the_loot() -> void:
 	var c: Dictionary = _char({})
 	c["attributes"]["luck"] = 10
-	var saved_buffs: Array = GameState.active_map_buffs.duplicate(true)
-	GameState.active_map_buffs = [{"stat": "luck", "amount": 6, "combats_remaining": 1}]
+	# Stage 5: the shrine's Luck is a boon status (a real +6 Luck hold).
+	var saved_party: Array = CharacterSystem.party.duplicate()
+	CharacterSystem.party.assign([c])
+	CharacterSystem.give_party_boon("luck", 6, 1)
+	CharacterSystem.party.assign(saved_party)
 	CharacterSystem.update_derived_stats(c)
-	GameState.active_map_buffs = saved_buffs
 	if int(c["derived"].get("luck", 0)) != 16:
 		_fail("a +6 Luck shrine left derived luck at %s, expected 16"
 			% str(c["derived"].get("luck", "missing")))

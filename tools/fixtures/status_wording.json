@@ -302,7 +302,9 @@
 	"Focus_Up": [
 		"+3 Focus"
 	],
-	"Following_Wind": [],
+	"Following_Wind": [
+		"+40% travel speed on the map"
+	],
 	"Force_Miss": [
 		"its next attack misses"
 	],
@@ -689,6 +691,57 @@
 		"magic damage resistance +25%",
 		"damage is taken from a shield first"
 	],
+	"Map_Boon_Accuracy": [
+		"+2 accuracy (or the spell's value)"
+	],
+	"Map_Boon_Armor": [
+		"+2 armor (or the spell's value)"
+	],
+	"Map_Boon_Awareness": [
+		"+2 Awareness (or the spell's value)"
+	],
+	"Map_Boon_Charm": [
+		"+2 Charm (or the spell's value)"
+	],
+	"Map_Boon_Constitution": [
+		"+2 Constitution (or the spell's value)"
+	],
+	"Map_Boon_Damage": [
+		"+2 damage (or the spell's value)"
+	],
+	"Map_Boon_Dodge": [
+		"+2 dodge (or the spell's value)"
+	],
+	"Map_Boon_Finesse": [
+		"+2 Finesse (or the spell's value)"
+	],
+	"Map_Boon_Fire_Resistance": [
+		"fire resistance +2% (or the spell's value)"
+	],
+	"Map_Boon_Fire_Spellpower": [
+		"+2% spellpower (or the spell's value) (for Fire spells)"
+	],
+	"Map_Boon_Focus": [
+		"+2 Focus (or the spell's value)"
+	],
+	"Map_Boon_Initiative": [
+		"+2 initiative (or the spell's value)"
+	],
+	"Map_Boon_Loot_Chance": [
+		"+2 loot chance pct (or the spell's value)"
+	],
+	"Map_Boon_Luck": [
+		"+2 Luck (or the spell's value)"
+	],
+	"Map_Boon_Spellpower": [
+		"+2 spellpower (or the spell's value)"
+	],
+	"Map_Boon_Strength": [
+		"+2 Strength (or the spell's value)"
+	],
+	"Map_Boon_Xp_Gain": [
+		"+2 xp gain pct (or the spell's value)"
+	],
 	"Marked_for_Death": [
 		"takes 25% more physical damage",
 		"takes 25% more magic damage",
@@ -798,7 +851,9 @@
 		"+5 damage",
 		"−10 armor"
 	],
-	"Rahulas_Cloak": [],
+	"Rahulas_Cloak": [
+		"hides the party from creatures on the map"
+	],
 	"Rainbow_Cloak": [
 		"+15 dodge",
 		"magic damage resistance +15%"

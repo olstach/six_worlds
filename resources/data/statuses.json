@@ -4368,8 +4368,15 @@
 			"duration": {
 				"kind": "spellpower"
 			},
-			"grants_travel_speed_pct": 40.0,
-			"description": "The air moves with the party rather than against it. Ground goes by faster."
+			"description": "The air moves with the party rather than against it. Ground goes by faster.",
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "world.travel_speed_pct",
+					"mode": "fortify",
+					"amount": 40.0
+				}
+			]
 		},
 		{
 			"name": "Rahulas_Cloak",
@@ -4383,8 +4390,10 @@
 			"duration": {
 				"kind": "spellpower"
 			},
-			"grants_concealment": true,
-			"description": "Nothing on the road notices the party pass. Rāhu swallows the sun and is not observed doing it."
+			"description": "Nothing on the road notices the party pass. Rāhu swallows the sun and is not observed doing it.",
+			"flags": [
+				"conceals_party"
+			]
 		},
 		{
 			"name": "Counterstance",
@@ -8657,6 +8666,469 @@
 							"to": "caster"
 						}
 					]
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Strength",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "attribute.strength",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Constitution",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "attribute.constitution",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Finesse",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "attribute.finesse",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Focus",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "attribute.focus",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Awareness",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "attribute.awareness",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Charm",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "attribute.charm",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Luck",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "attribute.luck",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Spellpower",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.spellpower",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Initiative",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Armor",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Dodge",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Accuracy",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.accuracy",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Damage",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.damage",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Fire_Resistance",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "resist.fire",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Xp_Gain",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.xp_gain_pct",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Loot_Chance",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.loot_chance_pct",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2
+					}
+				}
+			]
+		},
+		{
+			"name": "Map_Boon_Fire_Spellpower",
+			"icon": "🌿",
+			"polarity": "positive",
+			"categories": [
+				"blessing"
+			],
+			"scope": "world",
+			"duration": {
+				"kind": "combats",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "independent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.spellpower_pct",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"default": 2,
+						"pct": 500
+					},
+					"applies_to": {
+						"school": "fire"
+					}
 				}
 			]
 		}

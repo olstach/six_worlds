@@ -852,13 +852,14 @@ func refresh_movement_abilities(party: Array, status_defs: Dictionary) -> void:
 		for entry in character.get("statuses", []):
 			var def: Dictionary = status_defs.get(entry.get("status", ""), {})
 			_collect_movement_ability(def, granted)
-			# Best member, not sum — two people carrying the same wind do not
-			# make it blow twice as hard, which is the rule the party skill
-			# payouts already use.
-			travel_speed_bonus_pct = maxf(travel_speed_bonus_pct,
-				float(def.get("grants_travel_speed_pct", 0.0)))
-			if bool(def.get("grants_concealment", false)):
-				party_concealed = true
+		# Best member, not sum — two people carrying the same wind do not
+		# make it blow twice as hard, which is the rule the party skill
+		# payouts already use. (Stage 5: a world.travel_speed_pct value, held
+		# by a status, a trait, anything; conceals_party a flag.)
+		travel_speed_bonus_pct = maxf(travel_speed_bonus_pct,
+			CharacterSystem.world_value(character, "travel_speed_pct", 0.0))
+		if StatusRules.has_flag(CharacterSystem.holder_of(character), "conceals_party"):
+			party_concealed = true
 		# And from training, permanently. Sure Step is a Logistics perk rather
 		# than a spell because a quartermaster who cannot cross broken ground
 		# is not much of one — and because a general sure-footing SPELL would
@@ -1454,19 +1455,11 @@ func _apply_reward(reward: Dictionary) -> void:
 				derived["current_mana"] = min(derived.get("current_mana", max_mana) + restore, max_mana)
 
 		"buff":
-			# Temporary stat buff stored in GameState.active_map_buffs.
+			# A boon on every member (stage 5: a Map_Boon status).
 			# value = {"stat": "strength", "amount": 2, "combats_remaining": 1}
-			if value is Dictionary:
-				var stat: String = value.get("stat", "")
-				var amount = value.get("amount", 0)
-				var combats: int = value.get("combats_remaining", 1)
-				if GameState and stat != "":
-					GameState.active_map_buffs.append({
-						"stat": stat, "amount": amount, "combats_remaining": combats
-					})
-					# Re-derive stats for all party so buff is reflected immediately
-					for char in CharacterSystem.get_party():
-						CharacterSystem.update_derived_stats(char)
+			if value is Dictionary and str(value.get("stat", "")) != "":
+				CharacterSystem.give_party_boon(str(value["stat"]), int(value.get("amount", 0)),
+					int(value.get("combats_remaining", 1)), "shrine")
 
 		"damage":
 			# Cursed simple: flat HP damage to all party members (minimum 1 HP left)

@@ -688,12 +688,7 @@ func apply_outcome(outcome: Dictionary) -> void:
 				var amount = buff.get("amount", 0)
 				var combats: int = int(buff.get("combats_remaining", 1))
 				if stat != "":
-					GameState.active_map_buffs.append({
-						"stat": stat, "amount": amount, "combats_remaining": combats
-					})
-					# Re-derive stats so buff is reflected immediately
-					for char in CharacterSystem.get_party():
-						CharacterSystem.update_derived_stats(char)
+					CharacterSystem.give_party_boon(stat, int(amount), combats, "event")
 					print("EventManager: Applied buff +%d %s for %d combat(s)" % [amount, stat, combats])
 
 		# HP/Mana/Stamina restore — e.g. {"hp_percent": 50, "mana_percent": 50, "stamina_percent": 100}

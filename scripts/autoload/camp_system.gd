@@ -652,10 +652,8 @@ func _exec_deep_repair(party: Array) -> Dictionary:
 func _exec_weapon_work(party: Array) -> Dictionary:
 	if not GameState.consume_supply("scrap", 2):
 		return {"message": "Not enough scrap for weapon work.", "ok": false}
-	# One buff appended once — active_map_buffs applies globally to all characters.
-	GameState.active_map_buffs.append({"stat": "accuracy", "amount": 4, "combats_remaining": 1})
-	for char in party:
-		CharacterSystem.update_derived_stats(char)
+	# A boon on every member (a Map_Boon status, stage 5).
+	CharacterSystem.give_party_boon("accuracy", 4, 1, "camp:weapon_work")
 	return {"message": "Weapons honed. Party gains +4 accuracy next combat.", "ok": true}
 
 
@@ -669,11 +667,8 @@ func _exec_campfire_story(performer: Dictionary, party: Array, enhanced: bool = 
 
 
 func _exec_encouraging_words(party: Array) -> Dictionary:
-	# One buff entry each — active_map_buffs applies globally to all characters.
-	GameState.active_map_buffs.append({"stat": "initiative", "amount": 2, "combats_remaining": 1})
-	GameState.active_map_buffs.append({"stat": "finesse",    "amount": 2, "combats_remaining": 1})
-	for char in party:
-		CharacterSystem.update_derived_stats(char)
+	CharacterSystem.give_party_boon("initiative", 2, 1, "camp:encouraging_words")
+	CharacterSystem.give_party_boon("finesse", 2, 1, "camp:encouraging_words")
 	return {"message": "The party rallies. +2 Initiative and Finesse next combat.", "ok": true}
 
 
@@ -738,8 +733,8 @@ func _exec_scout() -> Dictionary:
 
 
 func _exec_sharpen(performer: Dictionary) -> Dictionary:
-	GameState.active_map_buffs.append({"stat": "accuracy", "amount": 4, "combats_remaining": 1})
-	CharacterSystem.update_derived_stats(performer)
+	# (A map buff always reached the whole party; the boon does the same.)
+	CharacterSystem.give_party_boon("accuracy", 4, 1, "camp:sharpen")
 	return {
 		"message": "%s sharpens their weapons. +4 accuracy next combat." % performer.get("name", "Performer"),
 		"ok": true,
@@ -826,9 +821,7 @@ func _exec_guile_work() -> Dictionary:
 
 
 func _exec_drill(party: Array) -> Dictionary:
-	GameState.active_map_buffs.append({"stat": "initiative", "amount": 3, "combats_remaining": 1})
-	for char in party:
-		CharacterSystem.update_derived_stats(char)
+	CharacterSystem.give_party_boon("initiative", 3, 1, "camp:drill")
 	return {"message": "The party runs drills until the fire burns low. +3 Initiative next combat.", "ok": true}
 
 
@@ -1076,8 +1069,7 @@ func _exec_inspiring_sermon(performer: Dictionary, party: Array) -> Dictionary:
 		return {"message": "They have heard enough speeches for one night.", "ok": false}
 	GameState.set_flag("sermon_stacks", stacks + 1)
 
-	GameState.active_map_buffs.append({"stat": "damage", "amount": 5,
-		"combats_remaining": 1, "source": "Inspiring Sermon"})
+	CharacterSystem.give_party_boon("damage", 5, 1, "camp:inspiring_sermon")
 	GameState.set_flag("sermon_skill_bonus",
 		int(GameState.flags.get("sermon_skill_bonus", 0)) + 10)
 	for character in party:

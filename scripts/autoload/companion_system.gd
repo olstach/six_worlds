@@ -501,7 +501,8 @@ func apply_party_xp(base_amount: int) -> void:
 	var final_amount := maxi(1, int(float(base_amount) / float(party.size())))
 	for member in party:
 		# Per-character xp_gain_pct modifier (e.g. negative from low learning skill)
-		var xp_pct: float = member.get("derived", {}).get("xp_gain_pct", 0.0)
+		var xp_pct: float = ValuePaths.apply_to(CharacterSystem.holder_of(member), "stat.xp_gain_pct",
+			float(member.get("derived", {}).get("xp_gain_pct", 0.0)))   # + a boon's (stage 5)
 		# The best scholar in the party teaches the rest.
 		if PartyBonuses:
 			xp_pct += PartyBonuses.best("party_xp_gain_pct")

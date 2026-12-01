@@ -96,6 +96,8 @@ TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of it
                  "enemy_damaged": "when an enemy takes damage"}
 PERIODIC_WORDS = {"turn_start": "at the start of each turn",
                   "turn_end": "at the end of each turn"}
+WORLD_WORDS = {"food_use": "food eaten", "rest_recovery": "rest recovered",
+               "travel_speed_pct": "% travel speed on the map"}
 STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged weapon range",
               "mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower",
               "roll_bonus": "to every save", "healing_taken": "healing received",
@@ -274,6 +276,11 @@ def _modify(e: dict) -> str:
             return f"{word} halved" if num and amt == 0.5 else f"{word} x{shown}"
         if mode == "set":
             return f"{word} set to {shown}"
+    if ns == "world":
+        word = WORLD_WORDS.get(name, name.replace("_", " "))
+        if mode == "multiply":
+            return f"{word} x{shown}"
+        return f"{signed}{word}" if word.startswith("%") else f"{signed} {word}"
     if ns in ("skills", "attributes") and mode == "raise_to":
         group = name.replace(".", " ").replace("_", " ")
         return f"{group.capitalize()} {ns} at least {shown}"
