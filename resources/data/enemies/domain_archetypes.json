@@ -78,14 +78,6 @@
         "fire": 100,
         "ice": -50
       },
-      "special": {
-        "immovable": true,
-        "spawns_on_turn": {
-          "archetype": "domain_smoke_imp",
-          "count": 2,
-          "every_n_turns": 2
-        }
-      },
       "threat_multiplier": 2.0,
       "tags": [
         "construct",
@@ -93,7 +85,11 @@
         "domain_smoke",
         "boss"
       ],
-      "realm": "any"
+      "realm": "any",
+      "innate": [
+        "Immovable",
+        "Smoke_Imp_Spawner"
+      ]
     },
     "domain_mudling": {
       "name": "Mudling",
@@ -129,18 +125,16 @@
       "resistances": {
         "physical": 40
       },
-      "on_hit": {
-        "Slowed": {
-          "chance": 50
-        }
-      },
       "threat_multiplier": 0.8,
       "tags": [
         "construct",
         "mud",
         "domain_mud"
       ],
-      "realm": "any"
+      "realm": "any",
+      "innate": [
+        "Mudling_Grip"
+      ]
     }
   }
 }

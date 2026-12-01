@@ -55,6 +55,9 @@ def describe_triggers(triggers) -> list:
         for cond in t.get("if", []) or []:
             if isinstance(cond, dict) and "stacks_at_least" in cond:
                 bits.append(f"at {int(cond['stacks_at_least'])} stacks")
+            if isinstance(cond, dict) and "every_n_turns" in cond:
+                n = int(cond["every_n_turns"])
+                bits.append("every turn" if n == 1 else f"every {n} turns")
         lim = t.get("limit") or {}
         if lim:
             n = int(lim.get("count", 1))

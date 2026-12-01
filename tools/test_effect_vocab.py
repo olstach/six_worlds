@@ -743,6 +743,22 @@ class LeftoverVocabulary(unittest.TestCase):
         self.assertEqual(check_aura(a, "x"), [])
 
 
+class Stage5Creatures(unittest.TestCase):
+    def test_innate_is_never_magical(self):
+        st = dict(STATUS_MINIMAL, categories=["innate"])
+        self.assertEqual(check_status(st, "x"), [])
+        self.assertTrue(check_status(dict(st, categories=["innate", "magical"]), "x"))
+
+    def test_every_n_turns_and_kin_count(self):
+        e = {"op": "heal", "amount": 5, "if": [{"every_n_turns": 2}]}
+        self.assertEqual(check_effect(e, "x"), [])
+        self.assertTrue(check_effect(dict(e, **{"if": [{"every_n_turns": 0}]}), "x"))
+        a = {"name": "Pack", "radius": 0, "affects": "self", "while_inside": [
+            {"op": "modify", "value": "stat.dodge", "mode": "fortify",
+             "amount": {"from": "kin_count", "pct": 300, "add": -3, "min": 0, "cap": 12}}]}
+        self.assertEqual(check_aura(a, "x"), [])
+
+
 SPELL_OK = {"name": "Bolt", "schools": ["Air", "Sorcery"], "level": 3, "theme": "storm",
             "tags": [], "description": "x",
             "cost": {"mana": 40},

@@ -56,6 +56,7 @@ const FLAG_LABELS: Dictionary = {
 	"death_resistance": "Resists death",
 	"enters_stealth": "Slips into stealth",
 	"karma_sight": "Sees how choices weigh on karma",
+	"see_through_smoke": "Sees through smoke",
 	"no_critical_fail": "A natural 1 is not an automatic failure on its saves",
 	"statuses_unresistable": "The statuses it applies cannot be resisted",
 	"buffs_undispellable": "Its buffs cannot be dispelled or removed",
@@ -386,6 +387,9 @@ static func _trigger_brackets(trigger: Dictionary) -> String:
 	for cond in trigger.get("if", []):
 		if typeof(cond) == TYPE_DICTIONARY and cond.has("stacks_at_least"):
 			bits.append("at %d stacks" % int(cond["stacks_at_least"]))
+		if typeof(cond) == TYPE_DICTIONARY and cond.has("every_n_turns"):
+			var n: int = int(cond["every_n_turns"])
+			bits.append("every turn" if n == 1 else "every %d turns" % n)
 	var limit: Dictionary = trigger.get("limit", {})
 	if not limit.is_empty():
 		var count: int = int(limit.get("count", 1))
@@ -488,8 +492,8 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 				text += ", acting at once"
 		"kill":
 			# A kill outside a spell's save still spares its `immune` tags.
-			text = "kills it outright (immune: %s)" % ", ".join(
-				PackedStringArray(effect.get("immune", ["boss"])))
+			text = "it is destroyed" if str(effect.get("to", "")) == "caster" \
+				else "kills it outright (immune: %s)" % ", ".join(PackedStringArray(effect.get("immune", ["boss"])))
 		"zone":
 			text = "lays a %s zone" % str(effect.get("zone", "")).replace("_", " ")
 		"resurrect":

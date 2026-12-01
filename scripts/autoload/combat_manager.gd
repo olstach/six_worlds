@@ -516,6 +516,7 @@ func prepare_unit_for_combat(unit: Node) -> void:
 			_apply_status_effect(unit, str(named), 999, 0, unit)
 			granted.append(str(named))
 	unit.set_meta("worn_granted", granted)
+	apply_innate(unit)
 	# An upgrade's fight side (its while_active and triggers), as upgrade:<id>.
 	for upgrade_id in CharacterSystem.upgrade_ids(unit.character_data):
 		var up: Dictionary = CharacterSystem.get_upgrade(upgrade_id)
@@ -547,6 +548,17 @@ static func is_idle_hand(entry: Dictionary) -> bool:
 func weapons_changed(unit: Node) -> void:
 	if combat_active:
 		prepare_unit_for_combat(unit)
+
+
+## What `unit` is by nature (stage 5): the statuses its sheet's `innate`
+## list names (an archetype's, a summon template's, anyone's), each on for
+## good with the unit as its source. A re-run puts nothing on twice.
+func apply_innate(unit: Node) -> void:
+	if unit == null or not "character_data" in unit or not "status_effects" in unit:
+		return
+	for name in unit.character_data.get("innate", []):
+		if not unit.has_status(str(name)):
+			_apply_status_effect(unit, str(name), 999, 0, unit)
 
 
 ## The moment a fight actually begins, shared by both ways into one —
@@ -2141,7 +2153,8 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 
 	# Check line of sight for ranged attacks
 	if is_ranged and combat_grid:
-		if not combat_grid.has_line_of_sight(attacker.grid_position, defender.grid_position):
+		if not combat_grid.has_line_of_sight(attacker.grid_position, defender.grid_position,
+				StatusRules.has_flag(attacker, "see_through_smoke")):
 			return {"success": false, "reason": "No line of sight"}
 
 	# Flying defenders are out of reach of grounded melee attackers
@@ -3324,6 +3337,7 @@ func raise_body(raiser: Node, body: Node, hp_pct: float) -> Node:
 	risen.team = raiser.team
 	combat_grid.place_unit(risen, spawn_pos)
 	all_units.append(risen)
+	apply_innate(risen)
 	turn_order.append(risen)
 	unit_deployed.emit(risen, spawn_pos)
 	if "corpse_destroyed" in body:
@@ -3428,6 +3442,7 @@ func _kill_unit(unit: Node) -> void:
 			if nc_pos != Vector2i(-1, -1):
 				combat_grid.place_unit(nc_unit, nc_pos)
 				all_units.append(nc_unit)
+				apply_innate(nc_unit)
 				turn_order.append(nc_unit)
 				unit_deployed.emit(nc_unit, nc_pos)
 				combat_log.emit("%s raises %s! (%d/2 this combat)" % [killer.unit_name, nc_unit.unit_name, killer.necromancer_raises])
@@ -5114,10 +5129,8 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 	var scaled_accuracy = template.get("base_accuracy", 0)
 
 	# Build character_data dict matching what init_as_enemy() and CombatUnit getters expect
-	# What the creature's attack deals. `special.attack_damage_type` names it
-	# explicitly (the Domain Crystal's laser); otherwise the template's own type.
-	var attack_dtype: String = str(template.get("special", {}).get("attack_damage_type",
-			template.get("damage_type", "physical")))
+	# What the creature's attack deals: the template's own type.
+	var attack_dtype: String = str(template.get("damage_type", "physical"))
 
 	var summon_data: Dictionary = {
 		"name": template.get("display_name", summon_id.replace("_", " ")),
@@ -5130,6 +5143,7 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 		"known_spells": [],
 		"perks": [],
 		"tags": template.get("tags", []),
+		"innate": template.get("innate", []).duplicate(),
 		"derived": {
 			"max_hp": scaled_hp,
 			"current_hp": scaled_hp,
@@ -5241,9 +5255,8 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 	combat_log.emit("%s summons %s!" % [caster.unit_name, summon_unit.unit_name])
 
 	# What the creature is by nature, for as long as it lasts: a Mirror
-	# Image's Ghostly, a Ball Lightning's Intangible.
-	for status_name in template.get("statuses", []):
-		_apply_status_effect(summon_unit, str(status_name), 999, 0, summon_unit)
+	# Image's Ghostly, a Smoking Mirror's spawning (its template's `innate`).
+	apply_innate(summon_unit)
 	# A summon that moves on its own (Ball Lightning, Searing Orb): its turn
 	# is _mover_turn, with the power it was cast with.
 	if template.has("mover"):
@@ -11894,7 +11907,9 @@ func _displace_unit(unit: Node, direction: Vector2i, tiles: int,
 
 	# Juggernaut and friends. _check_perk_status_immunity already owns the
 	# question "can this unit be moved against its will", via the Pushed status.
-	if _check_perk_status_immunity(unit, "Pushed"):
+	# `immune:Pushed` on any status says the same (an Immovable creature, a
+	# chant's Earth_Held).
+	if _check_perk_status_immunity(unit, "Pushed") or StatusRules.immune_to(unit, "Pushed", {}):
 		result.immune = true
 		result.lost = distance
 		combat_log.emit("%s cannot be moved." % unit.unit_name)

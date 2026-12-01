@@ -7633,6 +7633,27 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Binding_Bane_Damage** `Binding_Bane_Damage` — negative · permanent · −5 damage
   - desc: (empty)
 
+## Innate `innate`
+
+- **Immovable** `Immovable` — positive · permanent · immune to Pushed
+  - desc: (empty)
+- **Smoke_Imp_Spawner** `Smoke_Imp_Spawner` — positive · permanent · at the start of its turn (every 2 turns): 2 Smoke Imp emerge
+  - desc: (empty)
+- **Mudling_Grip** `Mudling_Grip` — positive · permanent · when it hits: 50% chance of Slowed (2 turns) on the unit it hit
+  - desc: (empty)
+- **Smoke_Imp_Blinding** `Smoke_Imp_Blinding` — positive · permanent · when it hits: 30% chance of Blinded (1 turn) on the unit it hit
+  - desc: (empty)
+- **Smoke_Sight** `Smoke_Sight` — positive · permanent · sees through smoke
+  - desc: (empty)
+- **Pack_Hunter** `Pack_Hunter` — positive · permanent · aura: Pack Hunter
+  - desc: (empty)
+- **Healing_Presence** `Healing_Presence` — positive · permanent · aura: Healing Presence
+  - desc: (empty)
+- **Greater_Healing_Presence** `Greater_Healing_Presence` — positive · permanent · aura: Greater Healing Presence
+  - desc: (empty)
+- **Hidden_Mine** `Hidden_Mine` — positive · permanent · when an enemy comes within reach (within 1 tile, around it, within 2 tiles, once a fight): 25 slashing damage, Bleeding (3 turns), it is destroyed · hidden from sight · cannot be targeted
+  - desc: (empty)
+
 # Traits
 
 ## Physical `physical`

@@ -343,6 +343,7 @@
 		"−15 dodge",
 		"cannot move"
 	],
+	"Greater_Healing_Presence": [],
 	"Grounded": [
 		"cannot fly"
 	],
@@ -360,6 +361,7 @@
 		"+5 initiative",
 		"+2 movement"
 	],
+	"Healing_Presence": [],
 	"Heavenly_Counterflow": [
 		"when attacked in melee (once a turn): the attack misses, makes a free attack against the attacker at 130% power, moves itself 2 tiles (scatter)"
 	],
@@ -368,10 +370,18 @@
 		"cannot act",
 		"breaks concentration"
 	],
+	"Hidden_Mine": [
+		"when an enemy comes within reach (within 1 tile, around it, within 2 tiles, once a fight): 25 slashing damage, Bleeding (3 turns), it is destroyed",
+		"hidden from sight",
+		"cannot be targeted"
+	],
 	"Immobilized": [
 		"cannot move",
 		"cannot act",
 		"breaks concentration"
+	],
+	"Immovable": [
+		"immune to Pushed"
 	],
 	"Imprisoned": [
 		"cannot move",
@@ -710,6 +720,9 @@
 	"Movement_Debuff": [
 		"movement halved"
 	],
+	"Mudling_Grip": [
+		"when it hits: 50% chance of Slowed (2 turns) on the unit it hit"
+	],
 	"None_Shall_Pass": [
 		"when an enemy comes within reach (within 2 tiles, up to 3 times a turn): makes a free attack against the enemy that came close, Slowed (1 turn) on the enemy that came close"
 	],
@@ -717,6 +730,7 @@
 		"is out of the fight",
 		"will not attack"
 	],
+	"Pack_Hunter": [],
 	"Pain_Mirror": [
 		"when struck: reflects 50% of the damage taken as physical damage to the attacker"
 	],
@@ -872,6 +886,15 @@
 		"+25 dodge",
 		"ice resistance −25%",
 		"can move through enemies"
+	],
+	"Smoke_Imp_Blinding": [
+		"when it hits: 30% chance of Blinded (1 turn) on the unit it hit"
+	],
+	"Smoke_Imp_Spawner": [
+		"at the start of its turn (every 2 turns): 2 Smoke Imp emerge"
+	],
+	"Smoke_Sight": [
+		"sees through smoke"
 	],
 	"Soaked": [
 		"lightning resistance −25%"

@@ -384,7 +384,8 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
         if e.get("acts_now"):
             text += ", acting at once"
     elif op == "kill":
-        text = f"kills it outright (immune: {', '.join(e.get('immune', ['boss']))})"
+        text = ("it is destroyed" if e.get("to") == "caster"
+                else f"kills it outright (immune: {', '.join(e.get('immune', ['boss']))})")
     elif op == "zone":
         text = f"lays a {str(e.get('zone', '')).replace('_', ' ')} zone"
     elif op == "resurrect":

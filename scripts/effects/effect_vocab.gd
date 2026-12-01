@@ -344,13 +344,16 @@ const CONDITIONS: Array[String] = CombatStats.PERK_CONDITIONS
 ##       the caster (Blood Drinkers heals those within 2 of the chanter)
 ##   target_attacked_recently  (leftovers, true/false) the recipient made an
 ##       attack this round or the last (the Golden Wheel judges attackers)
+##   every_n_turns  (stage 5) the status whose trigger this is has seen a
+##       whole number of N-turn spans: true at its Nth, 2Nth ... turn start
+##       (a Smoking Mirror calls imps every 2nd turn)
 ##   target_in_terrain  the recipient stands in that terrain effect
 ##       (TERRAIN_NAMES; Choking Smoke is worse in smoke)
 const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks", "spell_school",
 	"target_has_status", "target_side", "target_hp_at_most", "target_hp_above",
 	"target_had_recently", "target_in_terrain", "target_hp_pct_at_most", "target_hp_pct_above",
 	"stacks_at_least", "target_summoned_by_caster", "caster_has_status", "target_within",
-	"target_attacked_recently"]
+	"target_attacked_recently", "every_n_turns"]
 ## How far back `target_had_recently` looks, in combat rounds.
 const RECENT_ROUNDS: int = 2
 ## What a `target_side` condition may name.
@@ -378,6 +381,10 @@ const SPELL_SCHOOLS: Array[String] = [
 ##   trigger.damage_dealt  (leftovers) the damage the effects before this one
 ##                   in the same list dealt, all recipients together (Blood
 ##                   Drinkers heals with what it drew)
+##   kin_count       (stage 5) the recipient's living allies of the same kind
+##                   (the same archetype, or summon template), itself left
+##                   out: a pack hunts better in numbers. Readable by a
+##                   while_inside modify, so an aura's number follows the pack.
 ##   allies.hp_lost_pct  (leftovers) the share of their max HP the caster's
 ##                   side has lost, averaged over its living units (the Curse
 ##                   Devourer repays it)
@@ -393,7 +400,7 @@ const SPELL_SCHOOLS: Array[String] = [
 ##   min      the smallest the result may be
 ##   cap      the largest (Mana Flare takes half a target's mana, at most 40)
 const BORROW_SOURCES: Array[String] = ["status.value", "status.stacks", "event.damage",
-	"trigger.damage_dealt", "allies.hp_lost_pct"]
+	"trigger.damage_dealt", "allies.hp_lost_pct", "kin_count"]
 const BORROW_UNIT_PREFIXES: Array[String] = ["caster", "target", "source"]
 const BORROW_FIELDS: Array[String] = ["from", "pct", "default", "add", "round", "min", "cap"]
 const ROUNDINGS: Array[String] = ["down", "up"]
@@ -422,6 +429,9 @@ const STATUS_CATEGORIES: Array[String] = [
 	# A chanted mantra and its Deity Yoga form (stage 4): ended together when
 	# the chant is interrupted or stopped.
 	"mantra",
+	# What a creature is by nature (stage 5, a sheet's `innate` list): never
+	# dispelled, cleansed, stolen or moved, so never also `magical`.
+	"innate",
 	# How a status leaves. `cleansable` is INFORMATION ONLY: the old design word
 	# for "a cleanse lifts it", kept for stage 3b and read by nothing. What a
 	# cleanse really takes is every negative `magical` status (StatusOps
@@ -491,6 +501,8 @@ const FLAGS: Array[String] = [
 	#   debuffs_uncleansable    the carrier's negative statuses cannot be
 	#                           cleansed or removed
 	#   buffs_suppressed        the carrier's positive statuses hold nothing
+	# Stage 5: smoke does not block the carrier's sight (a Smoke Imp's).
+	"see_through_smoke",
 	"no_critical_fail", "statuses_unresistable", "buffs_undispellable",
 	"debuffs_uncleansable", "buffs_suppressed",
 	"attack_breaks_invisibility", "attack_damage_buff_when_ally_dies",
@@ -765,6 +777,9 @@ static func validate_status(def: Dictionary, where: String) -> Array[String]:
 
 	if def.has("polarity") and not def["polarity"] in POLARITIES:
 		errs.append("%s: polarity '%s' unknown (%s)" % [where, def["polarity"], ", ".join(POLARITIES)])
+	if typeof(def.get("categories", [])) == TYPE_ARRAY and "innate" in def.get("categories", []) \
+			and "magical" in def.get("categories", []):
+		errs.append("%s: an innate status is a creature's nature, not magic: not both 'innate' and 'magical'" % where)
 	if def.has("scope") and not def["scope"] in SCOPES:
 		errs.append("%s: scope '%s' unknown (%s)" % [where, def["scope"], ", ".join(SCOPES)])
 
@@ -1118,7 +1133,7 @@ const PER_TURN_OPS: Array[String] = ["status", "heal", "damage"]
 const ZONE_SELECTORS: Array[String] = ["allies_in_area", "enemies_in_area", "all_in_area"]
 
 ## The borrowed values a read-time modify may use.
-const READ_TIME_BORROWS: Array[String] = ["status.value", "status.stacks"]
+const READ_TIME_BORROWS: Array[String] = ["status.value", "status.stacks", "kin_count"]
 
 
 ## Validate one spells.json entry in the migrated shape (spec 4.3). Empty
@@ -2334,6 +2349,10 @@ static func _condition_error(cond) -> String:
 				if _is_number(cond[key]) and cond[key] >= 0:
 					return ""
 				return "target_within needs a number of tiles, 0 or more"
+			"every_n_turns":
+				if _is_number(cond[key]) and cond[key] >= 1:
+					return ""
+				return "every_n_turns needs a number of turns, 1 or more"
 			"target_had_recently":
 				if _status_error(arg).is_empty():
 					return ""

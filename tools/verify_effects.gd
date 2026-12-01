@@ -2635,7 +2635,11 @@ const LEFTOVER_STATUSES: Array[String] = ["Binding_Bane_Dodge", "Binding_Bane_Ar
 	"Still_Water", "Jewel_Sealed", "Word_Bound", "Earth_Held", "Crystal_Barrier",
 	# ... and the auras of the creatures the chants call.
 	"crystal_resonance", "guardian_spirit_ward", "guardian_king_north", "guardian_king_south",
-	"guardian_king_east", "guardian_king_west"]
+	"guardian_king_east", "guardian_king_west",
+	# Stage 5: creatures' innate statuses and their auras (tools/migrate_creatures_5.py).
+	"Immovable", "Smoke_Imp_Spawner", "Mudling_Grip", "Smoke_Imp_Blinding", "Smoke_Sight",
+	"Pack_Hunter", "Healing_Presence", "Greater_Healing_Presence", "Hidden_Mine",
+	"pack_hunter", "healing_presence", "greater_healing_presence"]
 
 
 const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_Shelled",

@@ -1493,6 +1493,29 @@ else:
                     if _pl.get("type") == "buff" and _pl.get("stat") not in _live_stats:
                         err("perk->rule", f"perk '{_pid}': trigger buffs '{_pl.get('stat')}', never read back")
 
+# ── Creatures' innate statuses (stage 5) ────────────────────────────────────
+# A creature's unique features are statuses its sheet names in `innate`
+# (CombatManager.apply_innate). The old formats are refused: nothing reads them.
+_status_names_5 = {s.get("name") for s in load("resources/data/statuses.json")["statuses"]}
+_creature_sources_5 = [("summon template", load("resources/data/summon_templates.json")["templates"])]
+for _af in sorted(os.listdir(os.path.join(ROOT, "resources/data/enemies"))):
+    if _af.endswith("_archetypes.json"):
+        _ad = load("resources/data/enemies/" + _af)
+        _creature_sources_5.append(("archetype", _ad.get("archetypes", _ad)))
+for _kind5, _table5 in _creature_sources_5:
+    for _cid5, _c5 in _table5.items():
+        if not isinstance(_c5, dict):
+            continue
+        for _name5 in _c5.get("innate", []):
+            if _name5 not in _status_names_5:
+                err("data->data", f"{_kind5} '{_cid5}': innate '{_name5}' is not a status")
+        for _old5 in ("special", "on_hit", "on_turn_start_heal_allies", "statuses"):
+            if _old5 in _c5:
+                err("data->code", f"{_kind5} '{_cid5}': '{_old5}' is read by nothing since stage 5 "
+                    "(a feature is an innate status)")
+        if _c5.get("ai_behavior") == "pack_bonus":
+            err("data->code", f"{_kind5} '{_cid5}': ai_behavior pack_bonus is the Pack_Hunter innate status now")
+
 # ── report ───────────────────────────────────────────────────────────────────
 print(f"TOTAL ISSUES: {len(errors)}")
 for category, count in Counter(c for c, _ in errors).most_common():

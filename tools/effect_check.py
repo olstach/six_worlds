@@ -322,6 +322,9 @@ def check_status(d, where):
             errs.append(f"{where}: unknown status field '{key}'")
     if "polarity" in d and d["polarity"] not in POLARITIES:
         errs.append(f"{where}: polarity '{d['polarity']}' unknown ({_j(POLARITIES)})")
+    if isinstance(d.get("categories", []), list) and "innate" in d.get("categories", []) \
+            and "magical" in d.get("categories", []):
+        errs.append(f"{where}: an innate status is a creature's nature, not magic: not both 'innate' and 'magical'")
     if "scope" in d and d["scope"] not in SCOPES:
         errs.append(f"{where}: scope '{d['scope']}' unknown ({_j(SCOPES)})")
     if "categories" in d:
@@ -1201,6 +1204,10 @@ def _condition_error(cond):
             if _is_number(cond[key]) and not isinstance(cond[key], bool) and cond[key] >= 0:
                 return ""
             return "target_within needs a number of tiles, 0 or more"
+        if key == "every_n_turns":
+            if _is_number(cond[key]) and cond[key] >= 1:
+                return ""
+            return "every_n_turns needs a number of turns, 1 or more"
         if key == "target_had_recently":
             if not _status_error(arg):
                 return ""

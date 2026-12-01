@@ -201,6 +201,8 @@ static func _borrowed_raw(source: String, ctx: EffectContext, recipient: Node) -
 			return ctx.damage_dealt
 		"allies.hp_lost_pct":
 			return allies_hp_lost_pct(ctx.caster)
+		"kin_count":
+			return float(kin_count(recipient))
 	var prefix: String = source.get_slice(".", 0)
 	var path: String = source.substr(prefix.length() + 1)
 	match prefix:
@@ -228,6 +230,31 @@ static func allies_hp_lost_pct(unit: Node) -> float:
 		total += 100.0 * float(other.max_hp - other.current_hp) / float(other.max_hp)
 		n += 1
 	return total / float(n) if n > 0 else 0.0
+
+
+## How many living allies of `unit` are of its kind (the same archetype_id,
+## or the same summon template), `unit` left out. 0 for a unit of no kind.
+static func kin_count(unit: Node) -> int:
+	var kind: String = kind_of(unit)
+	if kind == "":
+		return 0
+	var n: int = 0
+	for other in CombatManager.all_units:
+		if other != unit and other != null and is_instance_valid(other) and _alive(other) \
+				and _same_team(other, unit) and kind_of(other) == kind:
+			n += 1
+	return n
+
+
+## A unit's kind: "archetype:<id>" or "summon:<template>", or "".
+static func kind_of(unit: Node) -> String:
+	if unit == null or not is_instance_valid(unit):
+		return ""
+	if "character_data" in unit and str(unit.character_data.get("archetype_id", "")) != "":
+		return "archetype:" + str(unit.character_data["archetype_id"])
+	if unit.has_meta("summon_template"):
+		return "summon:" + str(unit.get_meta("summon_template"))
+	return ""
 
 
 ## The units a `to` selector names. Area selectors read ctx.area_units and
@@ -1147,6 +1174,9 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 				return false
 			return CombatManager.spell_distance(ctx.caster.grid_position, unit.grid_position) \
 				<= int(cond[key])
+		"every_n_turns":
+			# turns_active is 0 at a status's first turn start.
+			return (int(ctx.status_entry.get("turns_active", 0)) + 1) % maxi(1, int(cond[key])) == 0
 		"target_attacked_recently":
 			# CombatManager stamps the round of a unit's last attack on it.
 			var last: int = int(unit.get_meta("last_attack_round", -99)) if unit.has_meta("last_attack_round") else -99

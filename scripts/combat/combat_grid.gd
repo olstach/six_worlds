@@ -1020,7 +1020,8 @@ func create_poison_area(center: Vector2i, radius: int, duration: int = 3) -> voi
 
 ## Check if there's clear line of sight between two positions
 ## Walls block LoS, pits don't (can shoot over them)
-func has_line_of_sight(from_pos: Vector2i, to_pos: Vector2i) -> bool:
+## `through_smoke`: smoke does not block it (a unit with see_through_smoke).
+func has_line_of_sight(from_pos: Vector2i, to_pos: Vector2i, through_smoke: bool = false) -> bool:
 	if from_pos == to_pos:
 		return true
 
@@ -1030,7 +1031,7 @@ func has_line_of_sight(from_pos: Vector2i, to_pos: Vector2i) -> bool:
 	# Check each tile (excluding start and end)
 	for i in range(1, tiles_in_line.size() - 1):
 		var pos = tiles_in_line[i]
-		if _blocks_line_of_sight(pos):
+		if _blocks_line_of_sight(pos, through_smoke):
 			return false
 
 	return true
@@ -1069,7 +1070,7 @@ func _get_line_tiles(from_pos: Vector2i, to_pos: Vector2i) -> Array[Vector2i]:
 
 
 ## Check if a tile blocks line of sight
-func _blocks_line_of_sight(grid_pos: Vector2i) -> bool:
+func _blocks_line_of_sight(grid_pos: Vector2i, through_smoke: bool = false) -> bool:
 	if not is_valid_position(grid_pos):
 		return true  # Off-grid blocks LoS
 
@@ -1078,7 +1079,7 @@ func _blocks_line_of_sight(grid_pos: Vector2i) -> bool:
 		return true
 
 	# Walls block LoS, pits and water don't; smoke also blocks LoS
-	return tile.type == TileType.WALL or tile.effect == TerrainEffect.SMOKE
+	return tile.type == TileType.WALL or (tile.effect == TerrainEffect.SMOKE and not through_smoke)
 
 
 ## Get valid ranged attack targets (within range AND has line of sight)

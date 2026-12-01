@@ -257,7 +257,9 @@
         "animal"
       ],
       "realm": "animal",
-      "ai_behavior": "pack_bonus"
+      "innate": [
+        "Pack_Hunter"
+      ]
     },
     "animal_makara_titan": {
       "name": "Makara Titan",
@@ -1219,7 +1221,9 @@
         "animal"
       ],
       "realm": "animal",
-      "ai_behavior": "pack_bonus"
+      "innate": [
+        "Pack_Hunter"
+      ]
     },
     "animal_mriga_herd": {
       "_comment": "Individually harmless. A stampede is not a fight, it is weather.",
@@ -1259,7 +1263,9 @@
         "animal"
       ],
       "realm": "animal",
-      "ai_behavior": "pack_bonus"
+      "innate": [
+        "Pack_Hunter"
+      ]
     },
     "animal_gana_runner": {
       "_comment": "Pack hunter; grows sharper and harder to hit as more of the pack closes in.",
@@ -1300,7 +1306,9 @@
         "animal"
       ],
       "realm": "animal",
-      "ai_behavior": "pack_bonus"
+      "innate": [
+        "Pack_Hunter"
+      ]
     },
     "animal_gana_runt": {
       "_comment": "Last of the litter and last to the kill. Harries the edges and runs from anything that turns.",
@@ -1341,7 +1349,9 @@
         "animal"
       ],
       "realm": "animal",
-      "ai_behavior": "pack_bonus"
+      "innate": [
+        "Pack_Hunter"
+      ]
     },
     "animal_gana_stalker": {
       "_comment": "Works the flanks while the pack holds the front. Goes for the straggler, never the strongest.",
@@ -1383,7 +1393,9 @@
         "animal"
       ],
       "realm": "animal",
-      "ai_behavior": "pack_bonus"
+      "innate": [
+        "Pack_Hunter"
+      ]
     },
     "animal_gana_hunter": {
       "_comment": "A full-grown wolf that has done this many times. Closes only when the throat is already open.",
@@ -1425,7 +1437,9 @@
         "animal"
       ],
       "realm": "animal",
-      "ai_behavior": "pack_bonus"
+      "innate": [
+        "Pack_Hunter"
+      ]
     },
     "animal_gana_alpha": {
       "_comment": "Not the fastest and not the strongest. The one the pack has already tested every alternative to.",
@@ -1467,7 +1481,9 @@
         "animal"
       ],
       "realm": "animal",
-      "ai_behavior": "pack_bonus"
+      "innate": [
+        "Pack_Hunter"
+      ]
     },
     "animal_gana_elder": {
       "ai_template": "enchanter",

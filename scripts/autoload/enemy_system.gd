@@ -1179,11 +1179,15 @@ func _build_enemy(archetype_id: String, xp_budget: int, realm: String = "hell",
 		enemy["duel_stop_hp_pct"] = archetype["duel_stop_hp_pct"]
 
 	# Optional AI behavior mode — read by combat_arena during the enemy turn.
-	# Supported: erratic_movement, pack_bonus, burrow_emerge. (Who to attack
+	# Supported: erratic_movement, burrow_emerge. (Who to attack
 	# is the AI template's targeting.prefer — the old "priority_target" is
 	# targeting.prefer "weakest" now.)
 	if archetype.has("ai_behavior"):
 		enemy["ai_behavior"] = archetype["ai_behavior"]
+	# What it is by nature (stage 5): statuses CombatManager.apply_innate
+	# puts on at the fight's start, as anyone's `innate` list.
+	if archetype.has("innate"):
+		enemy["innate"] = (archetype["innate"] as Array).duplicate()
 
 	# AI template knobs (ai_templates.json + the archetype's "ai" overrides),
 	# resolved once here so the combat AI reads a single dictionary.

@@ -8433,6 +8433,232 @@
 					"amount": 20
 				}
 			]
+		},
+		{
+			"name": "Immovable",
+			"icon": "🗿",
+			"polarity": "positive",
+			"categories": [
+				"innate"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"immune:Pushed"
+			]
+		},
+		{
+			"name": "Smoke_Imp_Spawner",
+			"icon": "🪞",
+			"polarity": "positive",
+			"categories": [
+				"innate"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"on": "turn_start",
+					"if": [
+						{
+							"every_n_turns": 2
+						}
+					],
+					"effects": [
+						{
+							"op": "summon",
+							"as": "Smoke_Imp",
+							"count": 2,
+							"to": "caster"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Mudling_Grip",
+			"icon": "🟤",
+			"polarity": "positive",
+			"categories": [
+				"innate"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"on": "hit",
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Slowed",
+							"duration": 2,
+							"chance": 50,
+							"to": "source"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Smoke_Imp_Blinding",
+			"icon": "🌫",
+			"polarity": "positive",
+			"categories": [
+				"innate"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"on": "hit",
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Blinded",
+							"duration": 1,
+							"chance": 30,
+							"to": "source"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Smoke_Sight",
+			"icon": "👁",
+			"polarity": "positive",
+			"categories": [
+				"innate"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"see_through_smoke"
+			]
+		},
+		{
+			"name": "Pack_Hunter",
+			"icon": "🐺",
+			"polarity": "positive",
+			"categories": [
+				"innate"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "pack_hunter"
+		},
+		{
+			"name": "Healing_Presence",
+			"icon": "✨",
+			"polarity": "positive",
+			"categories": [
+				"innate"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "healing_presence"
+		},
+		{
+			"name": "Greater_Healing_Presence",
+			"icon": "✨",
+			"polarity": "positive",
+			"categories": [
+				"innate"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"aura": "greater_healing_presence"
+		},
+		{
+			"name": "Hidden_Mine",
+			"icon": "💠",
+			"polarity": "positive",
+			"categories": [
+				"innate"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"grants_stealth",
+				"cannot_be_targeted"
+			],
+			"triggers": [
+				{
+					"on": "enemy_enters_reach",
+					"reach": 1,
+					"radius": 2,
+					"limit": {
+						"per": "combat",
+						"count": 1
+					},
+					"effects": [
+						{
+							"op": "damage",
+							"amount": 25,
+							"type": "slashing",
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Bleeding",
+							"duration": 3,
+							"to": "enemies_in_area"
+						},
+						{
+							"op": "kill",
+							"to": "caster"
+						}
+					]
+				}
+			]
 		}
 	]
 }

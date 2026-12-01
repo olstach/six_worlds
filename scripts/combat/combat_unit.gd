@@ -602,7 +602,7 @@ func get_accuracy() -> int:
 	# hold — a summon's bare equipped_weapon — adds its own here.
 	var weapon_acc = 0 if _weapon_on_sheet() else get_equipped_weapon().get("stats", {}).get("accuracy", 0)
 	var ammo_acc = get_selected_ammo().get("accuracy_bonus", 0) if is_ranged_weapon() else 0
-	var total: int = derived.get("accuracy", 0) + weapon_acc + ammo_acc + CombatManager.get_continuous_stat_bonus(self, "accuracy") + _get_stat_modifier_bonus("accuracy") + get_pack_bonus() + _get_conditional_perk_bonus("accuracy")
+	var total: int = derived.get("accuracy", 0) + weapon_acc + ammo_acc + CombatManager.get_continuous_stat_bonus(self, "accuracy") + _get_stat_modifier_bonus("accuracy") + _get_conditional_perk_bonus("accuracy")
 	return int(round(ValuePaths.apply_to(self, "stat.accuracy", total)))
 
 
@@ -632,28 +632,8 @@ func get_selected_ammo() -> Dictionary:
 ## Get dodge value (includes status effect bonuses)
 func get_dodge() -> int:
 	var derived = character_data.get("derived", {})
-	var total: int = derived.get("dodge", 10) + CombatManager.get_continuous_stat_bonus(self, "dodge") + _get_stat_modifier_bonus("dodge") + get_pack_bonus() + _get_conditional_perk_bonus("dodge")
+	var total: int = derived.get("dodge", 10) + CombatManager.get_continuous_stat_bonus(self, "dodge") + _get_stat_modifier_bonus("dodge") + _get_conditional_perk_bonus("dodge")
 	return int(round(ValuePaths.apply_to(self, "stat.dodge", total)))
-
-
-## ai_behavior "pack_bonus": units of the same archetype hunt better in numbers.
-## +3 accuracy/dodge per living packmate beyond the second, capped at +12.
-## Returns 0 for any unit without the pack_bonus behavior.
-func get_pack_bonus() -> int:
-	if character_data.get("ai_behavior", "") != "pack_bonus":
-		return 0
-	var my_archetype: String = character_data.get("archetype_id", "")
-	if my_archetype == "":
-		return 0
-	var packmates := 0
-	for other in CombatManager.all_units:
-		if other == self or not is_instance_valid(other) or not other.is_alive():
-			continue
-		if other.character_data.get("archetype_id", "") == my_archetype:
-			packmates += 1
-	if packmates < 2:
-		return 0
-	return mini(12, (packmates - 1) * 3)
 
 
 ## Get attack damage
