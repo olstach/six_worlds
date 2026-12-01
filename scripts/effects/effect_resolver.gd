@@ -73,7 +73,8 @@ static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 			continue
 		# A grant that is the party's (XP, gold, an item, a flag ...) is given
 		# once, whoever `to` names; a member's (a trait, a wound) to each.
-		if op == "grant" and str(effect.get("what", "")) in EffectVocab.GRANT_ONCE:
+		if op in ["travel", "reveal", "affect_mob"] \
+				or (op == "grant" and str(effect.get("what", "")) in EffectVocab.GRANT_ONCE):
 			out.append(_resolve_one(effect, ctx, ctx.target if ctx.target != null else ctx.caster))
 			continue
 		# A free attack is made once, by the caster, at whoever set the
@@ -133,6 +134,8 @@ static func _splash(effect: Dictionary, ctx: EffectContext, centre: Node) -> Arr
 ##   id           what this is, for the log and holds ("event:<id>")
 ##   chooser      the sheet that enabled the choice (selector `chooser`)
 ##   target       the sheet a `target` effect lands on (default: the caster)
+##   aim          the map tile a spell was aimed at (travel, affect_mob)
+##   world        the world a caster chose (a Planar Gate)
 ## Nothing dies off the battlefield (SheetUnit.take_damage stops at 1 HP).
 static func resolve_world(effects: Array, caster: Dictionary, extra: Dictionary = {}) -> Array[Dictionary]:
 	var ctx := EffectContext.new()
@@ -143,7 +146,9 @@ static func resolve_world(effects: Array, caster: Dictionary, extra: Dictionary 
 	ctx.caster = SheetUnit.of(caster) if not caster.is_empty() else null
 	var on: Dictionary = extra.get("target", caster)
 	ctx.target = SheetUnit.of(on) if not on.is_empty() else ctx.caster
-	ctx.event = {"chooser": extra.get("chooser", {})}
+	ctx.event = {"chooser": extra.get("chooser", {}), "world": str(extra.get("world", ""))}
+	if extra.get("aim", null) is Vector2i:
+		ctx.target_pos = extra["aim"]
 	for member in CharacterSystem.get_party():
 		ctx.area_units.append(SheetUnit.of(member))
 	return resolve(effects, ctx)
@@ -486,6 +491,12 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			return _do_raise(effect, ctx, unit)
 		"grant":
 			return Grants.apply(effect, ctx, unit)
+		"travel":
+			return WorldOps.travel(effect, ctx)
+		"reveal":
+			return WorldOps.reveal(effect, ctx)
+		"affect_mob":
+			return WorldOps.affect_mob(effect, ctx)
 	push_error("EffectResolver: op '%s' is not built yet" % op)
 	return _entry(op, unit, false, "op '%s' not built yet" % op, 0.0)
 

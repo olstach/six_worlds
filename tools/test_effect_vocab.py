@@ -392,7 +392,10 @@ class EffectVocabTests(unittest.TestCase):
     def test_spell_tolerates_world_fields_refuses_legacy(self):
         # Stage 3a Task 4: the old blocks are migrated and nothing reads them,
         # so a spell still carrying one fails; the overworld fields stay.
-        self.assertEqual(check_spell(dict(SPELL_OK, translocate={"x": 1}), "s"), [])
+        # Stage 5: the overworld fields moved into world_effects; one left is refused.
+        self.assertTrue(check_spell(dict(SPELL_OK, translocate={"x": 1}), "s"))
+        self.assertEqual(check_spell(dict(SPELL_OK, world_effects=[{"op": "reveal", "what": "mobs", "radius": 4}],
+                                          target=dict(SPELL_OK["target"], map={"aim": "mob", "range": 6})), "s"), [])
         for legacy in ({"mana_cost": 40}, {"damage": 10}, {"aoe": {"type": "circle"}},
                        {"statuses_caused": ["Burning"]}, {"on_failed_save": {}},
                        {"special": {"stun_chance": True}}):   # 3b: special is gone

@@ -858,46 +858,38 @@ for _sid, _sp in _spells.items():
 
 # ── Translocation ───────────────────────────────────────────────────────────
 _mm_src3 = open(os.path.join(ROOT, "scripts/autoload/map_manager.gd"), encoding="utf-8").read()
-_HOWS = {"tile", "refuge", "excursion", "gate", "sanctuary"}
-for _sid, _sp in _spells.items():
-    _tr = _sp.get("translocate")
-    if _tr is None:
-        continue
-    if not isinstance(_tr, dict):
-        err("data->code", f"spell '{_sid}' has a non-object `translocate`")
-        continue
-    if _tr.get("how") not in _HOWS:
-        err("data->code", f"spell '{_sid}' translocates by '{_tr.get('how')}', "
-            "which _apply_translocation does not resolve")
-    if "out_of_combat" not in _sp.get("tags", []):
-        err("data->code", f"spell '{_sid}' translocates but is not tagged "
-            "out_of_combat, so it can never reach the map")
-    # A tile destination has to be pointed at, or it has no destination.
-    if _tr.get("how") == "tile" and _sp.get("map_target") != "tile":
-        err("data->code", f"spell '{_sid}' translocates to a tile but declares "
-            "no `map_target: tile`, so nothing would ever aim it")
-
-
-# ── Mob effects ─────────────────────────────────────────────────────────────
+# Stage 5: a spell's map side is its `world_effects` (travel, reveal,
+# affect_mob, grant); the vocabulary checks them, and these check what only
+# the data and MapManager can say.
 _mm_src2 = open(os.path.join(ROOT, "scripts/autoload/map_manager.gd"), encoding="utf-8").read()
 _m = re.search(r"const MOB_EFFECTS[^=]*=\s*\[(.*?)\]", _mm_src2, re.S)
 _mob_effects = set(re.findall(r'"(\w+)"', _m.group(1))) if _m else set()
-if not _mob_effects:
-    err("data->code", "could not read MapManager.MOB_EFFECTS — unchecked")
-
+_m = re.search(r"const REVEAL_GROUPS[^=]*=\s*\{(.*?)\n\}", _mm_src2, re.S)
+_groups = set(re.findall(r'"(\w+)":\s*\[', _m.group(1))) if _m else set()
+if not _mob_effects or not _groups:
+    err("data->code", "could not read MapManager.MOB_EFFECTS / REVEAL_GROUPS — map ops unchecked")
 for _sid, _sp in _spells.items():
-    _me = _sp.get("mob_effect")
-    if _me is None:
-        continue
-    if not isinstance(_me, dict):
-        err("data->code", f"spell '{_sid}' has a non-object `mob_effect`")
-        continue
-    if _me.get("what") not in _mob_effects:
-        err("data->code", f"spell '{_sid}' uses mob effect '{_me.get('what')}', "
-            "which is not in MapManager.MOB_EFFECTS — nothing would happen")
-    if "out_of_combat" not in _sp.get("tags", []):
-        err("data->code", f"spell '{_sid}' declares a mob_effect but is not "
-            "tagged out_of_combat, so it can never reach the map")
+    for _i, _we in enumerate(_sp.get("world_effects", []) or []):
+        if not isinstance(_we, dict):
+            continue
+        _op = _we.get("op")
+        if _op in ("travel", "reveal", "affect_mob") and "out_of_combat" not in _sp.get("tags", []):
+            err("data->code", f"spell '{_sid}' has a map op ({_op}) but is not tagged "
+                "out_of_combat, so it can never reach the map")
+        if _op == "travel" and _we.get("how") == "tile" \
+                and (_sp.get("target", {}).get("map") or {}).get("aim") != "tile":
+            err("data->code", f"spell '{_sid}' travels to a tile but its target has no "
+                "map aim 'tile', so nothing would ever aim it")
+        if _op == "affect_mob" and _mob_effects and _we.get("what") not in _mob_effects:
+            err("data->code", f"spell '{_sid}' uses mob effect '{_we.get('what')}', "
+                "which is not in MapManager.MOB_EFFECTS — nothing would happen")
+        if _op == "reveal":
+            if _we.get("what") not in (_groups | {"terrain", "mobs", "all"}):
+                err("data->code", f"spell '{_sid}' reveals '{_we.get('what')}', which "
+                    "MapManager.reveal() does not recognise")
+            if not _we.get("radius") and not _we.get("nearest"):
+                err("data->code", f"spell '{_sid}' has a reveal with neither a radius "
+                    "nor a `nearest` count, so it reaches nowhere")
 
 
 # ── The terrain vocabulary ──────────────────────────────────────────────────
@@ -947,31 +939,6 @@ if set(_seen_ids) != _expected:
 
 
 # ── Divination reveals ──────────────────────────────────────────────────────
-_mm_reveal = open(os.path.join(ROOT, "scripts/autoload/map_manager.gd"), encoding="utf-8").read()
-_m = re.search(r"const REVEAL_GROUPS[^=]*=\s*\{(.*?)\n\}", _mm_reveal, re.S)
-_groups = set(re.findall(r'"(\w+)":\s*\[', _m.group(1))) if _m else set()
-_reveal_what = _groups | {"terrain", "mobs", "all"}
-if not _groups:
-    err("data->code", "could not read MapManager.REVEAL_GROUPS — reveals unchecked")
-
-for _sid, _sp in _spells.items():
-    _rv = _sp.get("reveal")
-    if _rv is None:
-        continue
-    if not isinstance(_rv, dict):
-        err("data->code", f"spell '{_sid}' has a non-object `reveal`")
-        continue
-    if _rv.get("what") not in _reveal_what:
-        err("data->code", f"spell '{_sid}' reveals '{_rv.get('what')}', which "
-            "MapManager.reveal() does not recognise — it would show nothing")
-    if not _rv.get("radius") and not _rv.get("nearest"):
-        err("data->code", f"spell '{_sid}' has a reveal with neither a radius "
-            "nor a `nearest` count, so it reaches nowhere")
-    if "out_of_combat" not in _sp.get("tags", []):
-        err("data->code", f"spell '{_sid}' declares a reveal but is not tagged "
-            "out_of_combat, so it can never be cast where the map is")
-
-
 # ── Movement abilities ──────────────────────────────────────────────────────
 #
 # An ability name terrain never asks about grants nothing. TERRAIN_ABILITIES

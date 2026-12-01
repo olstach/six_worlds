@@ -501,6 +501,14 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 			text = "raises the fallen"
 		"grant":
 			text = grant_words(effect)
+		"travel":
+			text = str({"tile": "the party steps to a tile on the map", "refuge": "the party is pulled to the nearest refuge",
+				"excursion": "the party slips into another plane for a while", "gate": "a gate opens onto another plane, for good",
+				"sanctuary": "the party steps back to where it last healed"}.get(str(effect.get("how", "")), "the party travels"))
+		"reveal":
+			text = "reveals %s on the map" % str(effect.get("what", "")).replace("_", " ")
+		"affect_mob":
+			text = "a creature on the map: %s" % str(effect.get("what", ""))
 		"pick_one":
 			var members: Array[String] = []
 			for member in effect.get("of", []):

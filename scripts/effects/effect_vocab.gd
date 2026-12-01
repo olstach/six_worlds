@@ -41,7 +41,23 @@ extends RefCounted
 const OPS: Array[String] = [
 	"damage", "heal", "modify", "status", "move", "kill", "summon", "zone", "resurrect",
 	"attack", "negate", "reflect", "pick_one", "terrain", "corpse", "raise", "grant",
+	# Stage 5, the map (WorldOps): the party goes somewhere, sees something,
+	# or a creature out on the map is put to sleep, pushed away, banished.
+	"travel", "reveal", "affect_mob",
 ]
+
+## `travel` how: a tile on this map (aimed, within `range`), the nearest
+## refuge, another plane for `steps` (excursion) or for good (gate, toward
+## `world` when the caster chose one), the last place the party healed.
+const TRAVEL_HOW: Array[String] = ["tile", "refuge", "excursion", "gate", "sanctuary"]
+## `reveal` what (MapManager.reveal): the ground, creatures, places worth
+## walking to, the nearest shelter, or all of it; `radius` (-1: the map),
+## `nearest` (how many of the nearest).
+const REVEAL_WHAT: Array[String] = ["terrain", "mobs", "places", "shelter", "all"]
+## `affect_mob` what (MapManager.MOB_EFFECTS) on the creature at the aimed tile.
+const AFFECT_MOB_WHAT: Array[String] = ["sleep", "befriend", "displace", "banish"]
+## A spell's map aim (`target.map.aim`): a tile, a creature, a world.
+const MAP_AIMS: Array[String] = ["tile", "mob", "world"]
 
 ## `grant` (stage 5): something given to (or, with `spend`, taken from) the
 ## party or a member that is not a number on a sheet — what an event, a
@@ -51,7 +67,9 @@ const GRANT_FIELDS: Dictionary = {
 	"gold": ["amount", "spend"],          # a number or a GRANT_TOKENS word
 	"item": ["id"],                       # an item id or a random token
 	"spell": ["school", "id"],            # that spell, or a random one of the school
-	"supply": ["kind", "amount", "spend", "pct"],   # pct: of the stores
+	# pct: of the stores; up_to: tops the stores up to that (x the party's
+	# size with per_member) and no further.
+	"supply": ["kind", "amount", "spend", "pct", "up_to", "per_member"],
 	"flag": ["name", "value"],            # a world flag
 	"karma": ["realm", "amount"],
 	"trait": ["id", "remove"],            # on each recipient
@@ -249,12 +267,9 @@ const SPELL_FIELDS: Array[String] = [
 	"name", "schools", "subschool", "level", "theme", "tags", "description", "notes",
 	"cost", "target", "area", "save", "duration", "effects", "on_kill", "domain", "delivery",
 	"requires", "upgrades",
-]
-
-## Overworld casts, read by main_menu as today. They move in stage 5.
-const WORLD_SPELL_FIELDS: Array[String] = [
-	"translocate", "map_target", "map_target_range", "reveal", "mob_effect",
-	"world_target", "provision",
+	# Stage 5: what the spell does when cast on the map (WorldOps, grants,
+	# and the party ops), resolved by EffectResolver.resolve_world.
+	"world_effects",
 ]
 
 ## The old spell blocks, all converted to `cost`, `target`, `area`, `save` and
@@ -280,6 +295,8 @@ const TARGET_FIELDS: Array[String] = [
 	"type", "eligible", "range", "projectile", "creates", "requires_two_points",
 	"requires_los", "origin", "min_count", "max_count", "count_scales_with",
 	"upgrade_scaling", "note",
+	# Stage 5: what the spell aims at on the map, {aim, range} (MAP_AIMS).
+	"map",
 ]
 
 ## How a spell picks its target, as written in today's spells.json.
@@ -752,7 +769,10 @@ const OP_FIELDS: Dictionary = {
 	# `raise`: the recipient's body gets up on the caster's side as a copy of
 	# itself at `hp_pct` of its max HP (Hungry Ghost Binding's slain enemies).
 	"raise": ["hp_pct"],
-	"grant": ["what", "amount", "spend", "id", "school", "kind", "pct", "name", "value",
+	"travel": ["how", "range", "steps"],
+	"reveal": ["what", "radius", "nearest"],
+	"affect_mob": ["what", "radius", "steps", "distance", "variance"],
+	"grant": ["what", "amount", "spend", "id", "school", "kind", "pct", "up_to", "per_member", "name", "value",
 		"realm", "remove", "body_location", "part", "cap", "hp_pct", "quest"],
 }
 
@@ -1198,7 +1218,7 @@ const READ_TIME_BORROWS: Array[String] = ["status.value", "status.stacks", "kin_
 
 
 ## Validate one spells.json entry in the migrated shape (spec 4.3). Empty
-## means valid. The overworld fields in WORLD_SPELL_FIELDS are tolerated; an
+## means valid. A spell's map side is its `world_effects` (stage 5); an
 ## old block (LEGACY_SPELL_FIELDS) fails, since nothing reads it any more, and
 ## so does any other unknown key.
 ## A spell may carry a `save` that none of its effects read (23 do today).
@@ -1210,7 +1230,7 @@ static func validate_spell(spell: Dictionary, where: String) -> Array[String]:
 		if key in LEGACY_SPELL_FIELDS:
 			errs.append("%s: '%s' is an old spell block that nothing reads any more "
 				% [where, key] + "(tools/migrate_spells.py turns it into effects)")
-		elif not key in SPELL_FIELDS and not key in WORLD_SPELL_FIELDS:
+		elif not key in SPELL_FIELDS:
 			errs.append("%s: unknown spell field '%s' (approved: %s)"
 				% [where, key, ", ".join(SPELL_FIELDS)])
 
@@ -1244,6 +1264,13 @@ static func validate_spell(spell: Dictionary, where: String) -> Array[String]:
 	var has_save: bool = spell.has("save")
 	if has_save:
 		_validate_spell_save(spell["save"], where + ".save", errs)
+
+	if spell.has("world_effects"):
+		if typeof(spell["world_effects"]) != TYPE_ARRAY:
+			errs.append("%s: 'world_effects' must be a list" % where)
+		else:
+			for i in spell["world_effects"].size():
+				errs.append_array(validate(spell["world_effects"][i], "%s.world_effects[%d]" % [where, i]))
 
 	if spell.has("effects"):
 		var effects = spell["effects"]
@@ -1285,6 +1312,10 @@ static func _validate_target(t, where: String, errs: Array[String]) -> void:
 		var r = t["range"]
 		if not (_is_number(r) and r >= 0) and not (typeof(r) == TYPE_STRING and r in TARGET_RANGE_WORDS):
 			errs.append("%s: range must be a number of tiles or one of %s" % [where, ", ".join(TARGET_RANGE_WORDS)])
+	if t.has("map"):
+		var m = t["map"]
+		if typeof(m) != TYPE_DICTIONARY or not str(m.get("aim", "")) in MAP_AIMS:
+			errs.append("%s: map must be {aim: %s, range?}" % [where, "|".join(MAP_AIMS)])
 
 
 ## An `area` block (a spell's, or a zone's): shape, size, origin, width.
@@ -1974,6 +2005,15 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 							errs.append("%s: kill immune names unknown creature tag '%s'" % [where, tag])
 		"grant":
 			_validate_grant(effect, where, errs)
+		"travel":
+			if not str(effect.get("how", "")) in TRAVEL_HOW:
+				errs.append("%s: travel how '%s' unknown (%s)" % [where, effect.get("how", ""), ", ".join(TRAVEL_HOW)])
+		"reveal":
+			if not str(effect.get("what", "")) in REVEAL_WHAT:
+				errs.append("%s: reveal what '%s' unknown (%s)" % [where, effect.get("what", ""), ", ".join(REVEAL_WHAT)])
+		"affect_mob":
+			if not str(effect.get("what", "")) in AFFECT_MOB_WHAT:
+				errs.append("%s: affect_mob what '%s' unknown (%s)" % [where, effect.get("what", ""), ", ".join(AFFECT_MOB_WHAT)])
 		"summon":
 			_require(effect, ["as"], where, errs)
 			if effect.has("as") and not CombatManager.has_summon_template(String(effect["as"])):

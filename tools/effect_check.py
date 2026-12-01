@@ -158,7 +158,10 @@ SAVE_FIELDS = _gd_list(_vocab_src, "SAVE_FIELDS")
 AURA_FIELDS = _gd_list(_vocab_src, "AURA_FIELDS")
 ZONE_FIELDS = _gd_list(_vocab_src, "ZONE_FIELDS")
 SPELL_FIELDS = _gd_list(_vocab_src, "SPELL_FIELDS")
-WORLD_SPELL_FIELDS = _gd_list(_vocab_src, "WORLD_SPELL_FIELDS")
+TRAVEL_HOW = _gd_list(_vocab_src, "TRAVEL_HOW")
+REVEAL_WHAT = _gd_list(_vocab_src, "REVEAL_WHAT")
+AFFECT_MOB_WHAT = _gd_list(_vocab_src, "AFFECT_MOB_WHAT")
+MAP_AIMS = _gd_list(_vocab_src, "MAP_AIMS")
 LEGACY_SPELL_FIELDS = _gd_list(_vocab_src, "LEGACY_SPELL_FIELDS")
 COST_FIELDS = _gd_list(_vocab_src, "COST_FIELDS")
 TARGET_FIELDS = _gd_list(_vocab_src, "TARGET_FIELDS")
@@ -785,6 +788,15 @@ def _validate_op(op, effect, where, errs):
                         errs.append(f"{where}: kill immune names unknown creature tag '{tag}'")
     elif op == "grant":
         _validate_grant(effect, where, errs)
+    elif op == "travel":
+        if str(effect.get("how", "")) not in TRAVEL_HOW:
+            errs.append(f"{where}: travel how '{effect.get('how', '')}' unknown ({_j(TRAVEL_HOW)})")
+    elif op == "reveal":
+        if str(effect.get("what", "")) not in REVEAL_WHAT:
+            errs.append(f"{where}: reveal what '{effect.get('what', '')}' unknown ({_j(REVEAL_WHAT)})")
+    elif op == "affect_mob":
+        if str(effect.get("what", "")) not in AFFECT_MOB_WHAT:
+            errs.append(f"{where}: affect_mob what '{effect.get('what', '')}' unknown ({_j(AFFECT_MOB_WHAT)})")
     elif op == "summon":
         _require(effect, ["as"], where, errs)
         if "as" in effect and str(effect["as"]) not in SUMMON_TEMPLATES:
@@ -1496,7 +1508,7 @@ def check_spell(spell, where):
         if k in LEGACY_SPELL_FIELDS:
             errs.append(f"{where}: '{k}' is an old spell block that nothing reads any more "
                         "(tools/migrate_spells.py turns it into effects)")
-        elif k not in SPELL_FIELDS and k not in WORLD_SPELL_FIELDS:
+        elif k not in SPELL_FIELDS:
             errs.append(f"{where}: unknown spell field '{k}' (approved: {_j(SPELL_FIELDS)})")
 
     if "cost" in spell:
@@ -1530,6 +1542,12 @@ def check_spell(spell, where):
     if has_save:
         _check_spell_save(spell["save"], where + ".save", errs)
 
+    if "world_effects" in spell:
+        if not isinstance(spell["world_effects"], list):
+            errs.append(f"{where}: 'world_effects' must be a list")
+        else:
+            for i, e in enumerate(spell["world_effects"]):
+                errs.extend(check_effect(e, f"{where}.world_effects[{i}]"))
     if "effects" in spell:
         effects = spell["effects"]
         if not isinstance(effects, list):
@@ -1564,6 +1582,10 @@ def _check_target(t, where, errs):
         errs.append(f"{where}: unknown target type '{t['type']}' (approved: {_j(TARGET_TYPES)})")
     if "eligible" in t and t["eligible"] not in TARGET_ELIGIBLE:
         errs.append(f"{where}: unknown eligible '{t['eligible']}' (approved: {_j(TARGET_ELIGIBLE)})")
+    if "map" in t:
+        m = t["map"]
+        if not isinstance(m, dict) or str(m.get("aim", "")) not in MAP_AIMS:
+            errs.append(f"{where}: map must be {{aim: {'|'.join(MAP_AIMS)}, range?}}")
     if "range" in t:
         r = t["range"]
         if not (_is_number(r) and r >= 0) and not (isinstance(r, str) and r in TARGET_RANGE_WORDS):

@@ -3335,10 +3335,11 @@ func _check_spell_validation() -> void:
 	# Stage 3a Task 4 changed this expectation on purpose: the old blocks were
 	# tolerated until every spell was migrated; now nothing reads them, so a
 	# spell carrying one is refused. The overworld fields are still fine.
+	# Stage 5: the overworld fields moved into world_effects; one left is refused.
 	var world: Dictionary = ok.duplicate(true)
 	world["translocate"] = {}
-	if not EffectVocab.validate_spell(world, "s").is_empty():
-		_fail("world spell fields are refused")
+	if EffectVocab.validate_spell(world, "s").is_empty():
+		_fail("an old world spell field (translocate) is accepted")
 	var legacy: Dictionary = ok.duplicate(true)
 	legacy["mana_cost"] = 40
 	if EffectVocab.validate_spell(legacy, "s").is_empty():

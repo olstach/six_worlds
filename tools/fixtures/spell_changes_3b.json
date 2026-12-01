@@ -10524,6 +10524,59 @@
           ]
         }
       }
+    },
+    "map_heals_count_healing_pct_stage5": {
+      "why": "Stage 5: a spell's heal on the map resolves through the effect language (EffectResolver.resolve_world), so it counts the healed's own healing bonus (healing_pct: water affinity, perks) as a heal in a fight does; the old map code added the bare number.",
+      "entries": {
+        "overworld:amrita|normal": {
+          "units.caster.hp_delta": 65.0
+        },
+        "overworld:amrita|strong": {
+          "units.caster.hp_delta": 72.0
+        },
+        "overworld:blessed_waters|normal": {
+          "units.caster.hp_delta": 36.0
+        },
+        "overworld:blessed_waters|strong": {
+          "units.caster.hp_delta": 42.0
+        },
+        "overworld:blessing_of_prithvi|strong": {
+          "units.caster.hp_delta": 36.0
+        },
+        "overworld:cure|strong": {
+          "units.caster.hp_delta": 24.0
+        },
+        "overworld:fragrant_sauna|strong": {
+          "units.caster.hp_delta": 24.0
+        },
+        "overworld:gentle_breeze|strong": {
+          "units.caster.hp_delta": 18.0
+        },
+        "overworld:greater_heal|strong": {
+          "units.caster.hp_delta": 96.0
+        },
+        "overworld:healers_touch|strong": {
+          "units.caster.hp_delta": 60.0
+        },
+        "overworld:herbal_remedy|strong": {
+          "units.caster.hp_delta": 18.0
+        },
+        "overworld:lesser_heal|strong": {
+          "units.caster.hp_delta": 36.0
+        },
+        "overworld:rain_of_revival|normal": {
+          "units.caster.hp_delta": 64.0
+        },
+        "overworld:rain_of_revival|strong": {
+          "units.caster.hp_delta": 72.0
+        },
+        "overworld:regeneration|strong": {
+          "units.caster.hp_delta": 18.0
+        },
+        "overworld:sacred_ground|strong": {
+          "units.caster.hp_delta": 72.0
+        }
+      }
     }
   }
 }

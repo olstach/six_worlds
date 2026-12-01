@@ -1469,7 +1469,7 @@ func _create_spell_card(spell_id: String, spell_data: Dictionary) -> PanelContai
 					overworld_spell_world_choice.emit(str(spell_data.get("name", spell_id)))
 				else:
 					overworld_spell_targeting.emit(prompt,
-						int(spell_data.get("map_target_range", -1)),
+						int(spell_data.get("target", {}).get("map", {}).get("range", -1)),
 						str(spell_data.get("name", spell_id)))
 				hide()
 				return
@@ -1509,6 +1509,31 @@ func _create_spell_card(spell_id: String, spell_data: Dictionary) -> PanelContai
 ## `modify resource.stamina restore` effect, written as {"pct_of":
 ## "target.max_stamina", "value": P} (Gentle Breeze 100, Healer's Touch 20).
 ## A plain number is points, read against a max of 100 here. 0 if none.
+## What a spell does to the party when cast on the map, as effects aimed at
+## one target (`to: target`): its unconditional heal when that is a plain
+## number or "full", its stamina restore, the statuses it grants (at their own
+## base duration, never on someone who has one) and its status removals.
+## A heal that grows with spellpower is a fight's heal: on the map it never
+## landed and still does not.
+func map_party_effects(spell_data: Dictionary) -> Array:
+	var out: Array = []
+	var heal = SpellInfo.heal_of(spell_data)
+	if (typeof(heal) in [TYPE_INT, TYPE_FLOAT] and float(heal) > 0.0) or str(heal) == "full":
+		out.append({"op": "heal", "amount": heal, "to": "target"})
+	var stamina: float = _stamina_restore_pct(spell_data)
+	if stamina > 0.0:
+		out.append({"op": "modify", "value": "resource.stamina", "mode": "restore",
+			"amount": {"pct_of": "target.max_stamina", "value": stamina}, "to": "target"})
+	for granted in SpellInfo.statuses_applied(spell_data, true):
+		var gdef: Dictionary = CombatManager.get_status_definition(granted)
+		out.append({"op": "status", "action": "apply", "status": granted,
+			"duration": int(gdef.get("duration", {}).get("base", 3)), "to": "target",
+			"if": [{"target_lacks": granted}]})
+	for selector in SpellInfo.removals(spell_data):
+		out.append({"op": "status", "action": "remove", "select": selector, "to": "target"})
+	return out
+
+
 func _stamina_restore_pct(spell_data: Dictionary) -> float:
 	for e in SpellInfo.effects_of(spell_data):
 		if str(e.get("op", "")) != "modify" or str(e.get("value", "")) != "resource.stamina" \
@@ -1519,96 +1544,6 @@ func _stamina_restore_pct(spell_data: Dictionary) -> float:
 			return float(amount.get("value", 0))
 		return float(amount)
 	return 0.0
-
-
-## Move the party somewhere: a tile, a town, or another plane.
-##
-##   {"how": "tile",   "range": 15}    where you point, on this map
-##   {"how": "refuge"}                 the nearest town, wherever that is
-##   {"how": "excursion", "steps": 30} another plane, briefly
-##   {"how": "gate"}                   another plane, for good
-##   {"how": "sanctuary"}              the last place the party healed (Cloud Gate)
-func _apply_translocation(spell_data: Dictionary, aim: Vector2i,
-		caster: Dictionary = {}) -> String:
-	var spec: Dictionary = spell_data["translocate"]
-	match str(spec.get("how", "")):
-		"sanctuary":
-			# Mana was already deducted by the Cast button: refund it if the
-			# gate has nowhere to open.
-			var loc: Dictionary = GameState.last_healing_location
-			var refund: Callable = func():
-				var d: Dictionary = caster.get("derived", {})
-				d["current_mana"] = d.get("current_mana", 0) + SpellInfo.mana_cost(spell_data)
-			if loc.is_empty():
-				refund.call()
-				return "The clouds find no remembered sanctuary — visit a town or teahouse first"
-			if loc.get("map_id", "") != MapManager.current_map_id:
-				refund.call()
-				return "The gate cannot reach across realms"
-			MapManager.teleport_party(Vector2i(int(loc.get("x", 0)), int(loc.get("y", 0))))
-			return "The party steps through the clouds to %s" % loc.get("name", "sanctuary")
-
-		"tile":
-			if aim.x < 0 or not MapManager.is_passable(aim):
-				return "Nowhere to step to"
-			MapManager.teleport_party(aim)
-			return "The party steps across"
-
-		"refuge":
-			var haven: Dictionary = MapManager.nearest_object_of(
-				MapManager.get_party_position(), MapManager.REVEAL_GROUPS["shelter"])
-			if haven.is_empty():
-				return "There is no refuge in this realm to reach for"
-			MapManager.teleport_party(haven.get("position", MapManager.get_party_position()))
-			return "The party is pulled to %s" % haven.get("name", "safety")
-
-		"excursion", "gate":
-			return _shift_plane(spec, str(spec.get("how", "")) == "gate")
-	return "Nothing happens"
-
-
-## Planar Shift and Planar Gate. Both cross worlds; only the Gate keeps one.
-func _shift_plane(spec: Dictionary, permanent: bool) -> String:
-	# Which world is not chosen by the caster — there is no picker, and for
-	# the Shift that reads right anyway: you do not choose where you flee to.
-	# The Gate opens onto the next plane the party has NOT unlocked, which is
-	# what makes it the only way to reach one.
-	var candidates: Array[String] = []
-	for world in GameState.WORLDS:
-		if world == GameState.current_world:
-			continue
-		if permanent and world in GameState.unlocked_worlds:
-			continue
-		candidates.append(world)
-	if candidates.is_empty():
-		# Every plane already reached; the Gate simply goes somewhere else.
-		for world in GameState.WORLDS:
-			if world != GameState.current_world:
-				candidates.append(world)
-	if candidates.is_empty():
-		return "There is nowhere else to go"
-
-	# A chosen world wins outright: the Gate is the spell that decides where it
-	# goes, and picking on the caster's behalf would miss the whole point.
-	var destination: String = str(spec.get("world", ""))
-	if destination == "" or destination == GameState.current_world:
-		destination = candidates[0] if permanent else candidates[randi() % candidates.size()]
-	var here: String = MapManager.current_map_id
-	var at: Vector2i = MapManager.get_party_position()
-
-	if permanent:
-		GameState.unlock_world(destination)
-		GameState.travel_to_world(destination)
-		GameState.planar_return = {}
-	elif not GameState.begin_planar_excursion(
-			destination, int(spec.get("steps", 30)), here, at):
-		return "The ways will not open from here"
-
-	MapManager.stash_current_map()
-	MapManager.load_map("%s_01" % destination)
-	var world_name: String = GameState.WORLDS[destination].get("name", destination)
-	return ("A gate opens onto %s, and holds" % world_name) if permanent 		else ("The party slips into %s — %d steps before the pull home"
-			% [world_name, int(spec.get("steps", 30))])
 
 
 ## Finish a cast that was waiting on a target, and spend the mana now.
@@ -1639,9 +1574,7 @@ func resolve_pending_map_cast(tile: Vector2i) -> String:
 ## be tested — the button itself cannot be pressed from a headless verifier,
 ## and a branch nothing can reach is a branch nothing can check.
 func spell_prompt_kind(spell_data: Dictionary) -> String:
-	if bool(spell_data.get("world_target", false)):
-		return "world"
-	return str(spell_data.get("map_target", ""))
+	return str(spell_data.get("target", {}).get("map", {}).get("aim", ""))
 
 
 ## Finish a cast that was waiting on a choice of world.
@@ -1660,11 +1593,8 @@ func resolve_pending_world_cast(world_id: String) -> String:
 	derived["current_mana"] = max(0, int(derived.get("current_mana", 0)) - cost)
 	AudioManager.play("spell_cast")
 
-	# The chosen destination rides along so _shift_plane need not guess.
-	var aimed: Dictionary = spell_data.duplicate(true)
-	aimed["translocate"] = (spell_data.get("translocate", {}) as Dictionary).duplicate()
-	aimed["translocate"]["world"] = world_id
-	return _apply_overworld_spell(spell_id, aimed, caster)
+	# The chosen destination rides along so the travel op need not guess.
+	return _apply_overworld_spell(spell_id, spell_data, caster, Vector2i(-1, -1), world_id)
 
 
 ## Abandon a cast that was waiting on a target. Nothing was spent.
@@ -1676,6 +1606,27 @@ func pending_map_cast_name() -> String:
 	if _pending_map_cast.is_empty():
 		return ""
 	return str(_pending_map_cast.spell_data.get("name", ""))
+
+
+## The toast for a spell's world effects, from their log: each op's own
+## words, or the supply it conjured. Refunds the mana when an op asked to.
+func _world_effects_toast(spell_data: Dictionary, caster: Dictionary, log: Array) -> String:
+	var said: Array[String] = []
+	var got: Array[String] = []
+	for entry in log:
+		var detail: Dictionary = entry.get("detail", {})
+		if bool(detail.get("refund", false)):
+			var d: Dictionary = caster.get("derived", {})
+			d["current_mana"] = int(d.get("current_mana", 0)) + SpellInfo.mana_cost(spell_data)
+		if detail.has("say"):
+			said.append(str(detail["say"]))
+		elif str(detail.get("what", "")) == "supply" and bool(entry.get("applied", false)):
+			got.append("%d %s" % [int(entry.get("amount", 0)), str(detail.get("kind", ""))])
+	if not got.is_empty():
+		said.append("The ground provides: " + ", ".join(got))
+	elif said.is_empty():
+		said.append("The party already has all it needs for the night")
+	return " | ".join(said)
 
 
 ## Bring back up to `limit` of the party's dead, at the spell's own hp fraction.
@@ -1706,7 +1657,7 @@ func _raise_the_fallen(spell_data: Dictionary, limit: int) -> String:
 
 
 func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
-		caster: Dictionary, aim: Vector2i = Vector2i(-1, -1)) -> String:
+		caster: Dictionary, aim: Vector2i = Vector2i(-1, -1), world: String = "") -> String:
 	## Apply a spell's effects outside of combat and return a result string for the toast.
 	var party := CharacterSystem.get_party()
 	var target_info: Dictionary = spell_data.get("target", {})
@@ -1722,59 +1673,13 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 		var scope: int = 99 if resurrection.get("scope", "single") == "all_allies" else 1
 		return _raise_the_fallen(spell_data, scope)
 
-	# Conjured supply. Deliberately cannot bank: it tops the party up to one
-	# night's worth and no further, so it removes the risk of starving without
-	# removing the cost of eating.
-	if spell_data.has("provision") and GameState:
-		var spec: Dictionary = spell_data["provision"]
-		var party_size: int = maxi(1, CharacterSystem.get_party().size())
-		var want_food: int = int(spec.get("food_per_member", 6)) * party_size
-		var want_herbs: int = int(spec.get("herbs", 4))
-		var gave_food: int = maxi(0, want_food - GameState.food)
-		var gave_herbs: int = maxi(0, want_herbs - GameState.herbs)
-		if gave_food <= 0 and gave_herbs <= 0:
-			return "The party already has all it needs for the night"
-		GameState.add_supply("food", gave_food)
-		GameState.add_supply("herbs", gave_herbs)
-		var got: Array[String] = []
-		if gave_food > 0:
-			got.append("%d food" % gave_food)
-		if gave_herbs > 0:
-			got.append("%d herbs" % gave_herbs)
-		return "The ground provides: " + ", ".join(got)
-
-	# Going somewhere. Four spells, one block, distinguished by reach.
-	if spell_data.has("translocate") and MapManager:
-		return _apply_translocation(spell_data, aim, caster)
-
-	# A spell aimed at something out on the map, rather than at the party.
-	if spell_data.has("mob_effect") and MapManager:
-		var hit: Dictionary = MapManager.affect_mob_at(aim, spell_data["mob_effect"])
-		if not hit.get("ok", false):
-			return "The spell finds nothing to work on — %s" % hit.get("reason", "")
-		match spell_data["mob_effect"].get("what", ""):
-			"sleep":     return "%s sleeps" % hit.name
-			"befriend":  return "%s no longer means you harm" % hit.name
-			"displace":  return "%s is swept aside" % hit.name
-			"banish":    return "%s is gone from the road" % hit.name
-		return "%s is affected" % hit.name
-
-	# A divination shows the party something rather than doing anything to
-	# them, so it resolves before targeting and never touches a party member.
-	if spell_data.has("reveal") and MapManager:
-		var found: Dictionary = MapManager.reveal(
-			MapManager.get_party_position(), spell_data["reveal"])
-		var seen: Array[String] = []
-		if found.get("nearest_name", "") != "":
-			seen.append("%s lies to the %s"
-				% [found.nearest_name, found.nearest_dir])
-		if int(found.get("mobs", 0)) > 0:
-			seen.append("%d creature(s) sensed" % found.mobs)
-		if int(found.get("objects", 0)) > 0:
-			seen.append("%d place(s) revealed" % found.objects)
-		if int(found.get("tiles", 0)) > 0:
-			seen.append("%d tiles mapped" % found.tiles)
-		return " | ".join(seen) if not seen.is_empty() else "Nothing new to see"
+	# What the spell does on the map (stage 5): its `world_effects` — travel,
+	# reveal, affect a creature, conjure supply — resolved off the battlefield.
+	# The ops say what happened; a gate with nowhere to open gives the mana back.
+	if spell_data.has("world_effects"):
+		return _world_effects_toast(spell_data, caster,
+			EffectResolver.resolve_world(spell_data["world_effects"], caster,
+				{"id": "spell:" + spell_id, "aim": aim, "world": world}))
 
 	# Determine who gets hit
 	var targets: Array[Dictionary] = []
@@ -1799,66 +1704,34 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 	if targets.is_empty():
 		return "No valid targets"
 
-	var heal_value        = SpellInfo.heal_of(spell_data)
-	var removals: Array[Dictionary] = SpellInfo.removals(spell_data)
-	var stamina_pct: float      = _stamina_restore_pct(spell_data)
-	var results: Array[String]  = []
-
+	# The spell's own effects that mean something on the map (stage 5), as
+	# one list resolved on each target off the battlefield: its heal (a plain
+	# number or "full", as before), its stamina restore, the statuses it
+	# grants (each at its own base duration, not doubled up) and its removals.
+	var fx: Array = map_party_effects(spell_data)
+	var results: Array[String] = []
 	for target in targets:
-		var target_name: String  = target.get("name", "?")
-		var derived: Dictionary  = target.get("derived", {})
-		var max_hp: int          = derived.get("max_hp", 100)
-		var cur_hp: int          = derived.get("current_hp", max_hp)
-
-		# Healing
-		if heal_value != null:
-			var heal_amt := 0
-			if heal_value is String and heal_value == "full":
-				heal_amt = max_hp - cur_hp
-			elif heal_value is float and heal_value > 0.0:
-				heal_amt = int(heal_value)
-			if heal_amt > 0:
-				var actual := mini(heal_amt, max_hp - cur_hp)
-				derived["current_hp"] = min(max_hp, cur_hp + actual)
-				if actual > 0:
-					results.append("%s +%d HP" % [target_name, actual])
-
-		# Stamina restore: the spell's `modify resource.stamina restore`
-		# effect, as a share of the target's max (_stamina_restore_pct).
-		var stamina_restored := 0
-		var max_st: int = derived.get("max_stamina", 50)
-		var cur_st: int = derived.get("current_stamina", max_st)
-		if stamina_pct > 0.0:
-			stamina_restored = mini(max_st - cur_st, int(max_st * stamina_pct / 100.0))
-		if stamina_restored > 0:
-			derived["current_stamina"] = cur_st + stamina_restored
-			results.append("%s +%d stamina" % [target_name, stamina_restored])
-
-		# Statuses the spell GRANTS. Seven spells on the overworld list carry
-		# `statuses_caused` and not one of them landed: the map could remove a
-		# status it had no way to acquire from a spell.
+		var target_name: String = target.get("name", "?")
 		var sheet: SheetUnit = SheetUnit.of(target)
-		for granted in SpellInfo.statuses_applied(spell_data, true):
-			if sheet.has_status(granted):
-				continue
-			var gdef: Dictionary = CombatManager.get_status_definition(granted)
-			if CombatManager._apply_status_effect(sheet, granted,
-					int(gdef.get("duration", {}).get("base", 3)), 0, null):
-				results.append("%s gains %s" % [target_name, granted.replace("_", " ")])
-
-		# Status removal, through the same selector combat uses: each of the
-		# spell's `status remove` effects (SpellInfo.removals), a cleanse by
-		# name or tag and a dispel alike. Steal, transfer and convert need two
-		# combatants, so the map does not do them.
-		var defs: Dictionary = CombatManager.get_all_status_definitions()
-		for selector in removals:
-			if sheet.status_effects.is_empty():
-				break
-			var doomed: Array = StatusOps.select_from(sheet.status_effects, selector, defs)
-			for entry in doomed:
-				CombatManager._end_status(sheet, entry, "cleansed")
-			if not doomed.is_empty():
-				results.append("%s cleansed of %d effect(s)" % [target_name, doomed.size()])
+		var hp0: int = sheet.current_hp
+		var st0: int = sheet.current_stamina
+		var had: Array = sheet.status_effects.map(func(e): return str(e.get("status", "")))
+		var n0: int = sheet.status_effects.size()
+		var log: Array = EffectResolver.resolve_world(fx, target, {"id": "spell:" + spell_id})
+		if sheet.current_hp > hp0:
+			results.append("%s +%d HP" % [target_name, sheet.current_hp - hp0])
+		if sheet.current_stamina > st0:
+			results.append("%s +%d stamina" % [target_name, sheet.current_stamina - st0])
+		var cleansed: int = 0
+		for entry in log:
+			var detail: Dictionary = entry.get("detail", {})
+			if str(entry.get("op", "")) == "status" and bool(entry.get("applied", false)):
+				if str(detail.get("action", "")) == "apply" and not str(detail.get("status", "")) in had:
+					results.append("%s gains %s" % [target_name, str(detail.get("status", "")).replace("_", " ")])
+				elif str(detail.get("action", "")) == "remove":
+					cleansed += int(detail.get("count", 0))
+		if cleansed > 0:
+			results.append("%s cleansed of %d effect(s)" % [target_name, cleansed])
 
 	# A spell may have just granted the party a way across water or over a
 	# mountain, and the map has to be told before the next step.

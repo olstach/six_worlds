@@ -60,6 +60,11 @@ static func apply(effect: Dictionary, ctx: EffectContext, unit: Node) -> Diction
 			var amount: int
 			if effect.has("pct"):
 				amount = maxi(1, int(GameState.get_supply(kind) * float(effect["pct"]) / 100.0))
+			elif effect.has("up_to"):
+				# Tops the stores up, never banks (A Vision of Plenty).
+				var want: int = int(effect["up_to"]) * (maxi(1, CharacterSystem.get_party().size())
+					if bool(effect.get("per_member", false)) else 1)
+				amount = maxi(0, want - GameState.get_supply(kind))
 			else:
 				amount = supply_amount(kind, effect.get("amount", 0))
 			if amount <= 0:
@@ -68,7 +73,9 @@ static func apply(effect: Dictionary, ctx: EffectContext, unit: Node) -> Diction
 				GameState.consume_supply(kind, amount)
 			else:
 				GameState.add_supply(kind, amount)
-			return _done(what, unit, float(amount))
+			var given: Dictionary = _done(what, unit, float(amount))
+			given["detail"]["kind"] = kind
+			return given
 		"flag":
 			GameState.set_flag(str(effect.get("name", "")), effect.get("value", true))
 			return _done(what, unit, 1.0)

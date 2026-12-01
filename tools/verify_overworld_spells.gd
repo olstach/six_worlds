@@ -13,7 +13,7 @@ extends Node
 
 var failures: int = 0
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 39
+const EXPECTED_CHECKS: int = 40
 
 var _menu: Node
 var _saved_party: Array = []
@@ -44,6 +44,7 @@ func _ready() -> void:
 	_check_stamina_restore_variants()
 	_check_resurrection_reaches_the_fallen()
 	_check_statuses_expire()
+	_check_no_world_spell_fields()
 
 	_check_water_walking_opens_water()
 	_check_a_party_of_swimmers_needs_all_of_them()
@@ -943,20 +944,17 @@ func _check_the_gate_goes_where_it_is_told() -> void:
 	_party(1)
 	_stage_map()
 	var spell: Dictionary = CombatManager.get_spell("portal").duplicate(true)
-	spell["translocate"] = (spell["translocate"] as Dictionary).duplicate()
 
 	# An ALREADY-UNLOCKED world, which the automatic pick would never choose —
 	# it prefers unreached ones. Only an explicit choice lands here.
-	spell["translocate"]["world"] = "animal"
-	_menu._apply_overworld_spell("portal", spell, CharacterSystem.party[0])
+	_menu._apply_overworld_spell("portal", spell, CharacterSystem.party[0], Vector2i(-1, -1), "animal")
 	if GameState.current_world != "animal":
 		_fail("the Gate was told 'animal' and opened onto '%s'"
 			% GameState.current_world)
 
 	# And somewhere never reached.
 	GameState.current_world = "hell"
-	spell["translocate"]["world"] = "god"
-	_menu._apply_overworld_spell("portal", spell, CharacterSystem.party[0])
+	_menu._apply_overworld_spell("portal", spell, CharacterSystem.party[0], Vector2i(-1, -1), "god")
 	if GameState.current_world != "god":
 		_fail("the Gate was told 'god' and opened onto '%s'"
 			% GameState.current_world)
@@ -1202,4 +1200,22 @@ func _check_a_party_of_swimmers_needs_all_of_them() -> void:
 	MapManager.tiles.erase(tile)
 	MapManager.tiles.erase(peak)
 	MapManager.clear_movement_abilities()
+	_done()
+
+
+## Stage 5 Task 7: a spell's map side is its `world_effects` and its map aim
+## `target.map`; the old overworld fields are gone from every spell.
+func _check_no_world_spell_fields() -> void:
+	var old: Array[String] = ["translocate", "map_target", "map_target_range", "reveal",
+		"mob_effect", "world_target", "provision"]
+	var with_world: int = 0
+	for id in CombatManager.get_all_spell_ids():
+		var spell: Dictionary = CombatManager.get_spell(id)
+		for k in old:
+			if spell.has(k):
+				_fail("spell %s still carries '%s'" % [id, k])
+		if spell.has("world_effects"):
+			with_world += 1
+	if with_world != 13:
+		_fail("%d spells have world_effects, wanted the 13 map spells" % with_world)
 	_done()

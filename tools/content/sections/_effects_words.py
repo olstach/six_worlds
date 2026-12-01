@@ -403,6 +403,15 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
         text = "raises the fallen"
     elif op == "grant":
         text = grant_words(e)
+    elif op == "travel":
+        text = {"tile": "the party steps to a tile on the map", "refuge": "the party is pulled to the nearest refuge",
+                "excursion": "the party slips into another plane for a while",
+                "gate": "a gate opens onto another plane, for good",
+                "sanctuary": "the party steps back to where it last healed"}.get(str(e.get("how", "")), "the party travels")
+    elif op == "reveal":
+        text = f"reveals {str(e.get('what', '')).replace('_', ' ')} on the map"
+    elif op == "affect_mob":
+        text = f"a creature on the map: {e.get('what', '')}"
     elif op == "pick_one":
         members = [_effect(m, on) for m in e.get("of", []) if isinstance(m, dict)]
         text = "one of " + ", ".join(members) + ", picked at random"
