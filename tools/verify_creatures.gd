@@ -9,7 +9,7 @@ extends Node
 const SpellMeasure = preload("res://tools/spell_measure.gd")
 const StatusMeasure = preload("res://tools/status_measure.gd")
 
-const EXPECTED_CHECKS: int = 7
+const EXPECTED_CHECKS: int = 8
 
 var failures: int = 0
 var checks_run: int = 0
@@ -29,6 +29,7 @@ func _ready() -> void:
 	_check_mine()
 	_check_innate_not_dispellable()
 	_check_heal_allies_template()
+	_check_terrain_hazards()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -254,4 +255,70 @@ func _check_heal_allies_template() -> void:
 		if owner.current_hp != 8:
 			_fail("a Guiding Light healed its owner to %d HP, wanted 8" % owner.current_hp)
 	SpellMeasure._clear_field(grid)
+	_done()
+
+
+## Task 2: each ground effect does exactly what its old table said, at the
+## tile's own value (here each hazard's default): damage, status, chance
+## (measure mode lands it), and who is spared.
+func _check_terrain_hazards() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var T = CombatGrid.TerrainEffect
+	# effect -> [value, hp change, statuses wanted]
+	var want: Dictionary = {
+		T.FIRE: [5, -5, ["Burning"]], T.POISON: [3, -3, ["Poisoned"]], T.ACID: [4, -4, []],
+		T.CURSED: [2, -2, ["Cursed"]], T.BLESSED: [3, 3, []], T.ICE: [0, 0, ["Slowed"]],
+		T.WET: [0, 0, ["Slowed", "Soaked"]], T.STORMY: [3, -3, ["Stunned"]], T.VOID: [5, -5, []],
+		T.SMOKE: [0, 0, []],
+	}
+	var at := Vector2i(12, 12)
+	for effect in want:
+		var u: CombatUnit = _owner(at)
+		u.current_hp = 50
+		grid.add_terrain_effect(at, effect, 3, int(want[effect][0]))
+		CombatManager._process_terrain_effects(u)
+		var name: String = str(CombatGrid.TERRAIN_HAZARDS[effect]["name"])
+		if u.current_hp - 50 != int(want[effect][1]):
+			_fail("%s changed HP by %d, wanted %d" % [name, u.current_hp - 50, want[effect][1]])
+		for st in want[effect][2]:
+			if not u.has_status(st):
+				_fail("%s did not give %s" % [name, st])
+		# A second turn there gives no second copy of its status.
+		CombatManager._process_terrain_effects(u)
+		for st in want[effect][2]:
+			var copies: int = 0
+			for e in u.status_effects:
+				if str(e.get("status", "")) == st:
+					copies += int(e.get("stacks", 1))
+			if copies > 1:
+				_fail("%s stacked %s on a second turn" % [name, st])
+		SpellMeasure._clear_field(grid)
+	# A flyer is spared everything; a levitator only harm; Frozen keeps ice's Slowed off.
+	var flyer: CombatUnit = _owner(at)
+	CombatManager._apply_status_effect(flyer, "Flying", 9, 0, flyer)
+	flyer.current_hp = 50
+	grid.add_terrain_effect(at, T.FIRE, 3, 5)
+	CombatManager._process_terrain_effects(flyer)
+	if flyer.current_hp != 50 or flyer.has_status("Burning"):
+		_fail("fire reached a flyer")
+	SpellMeasure._clear_field(grid)
+	var floater: CombatUnit = _owner(at)
+	CombatManager._apply_status_effect(floater, "Levitating", 9, 0, floater)
+	floater.current_hp = 50
+	grid.add_terrain_effect(at, T.BLESSED, 3, 3)
+	CombatManager._process_terrain_effects(floater)
+	if floater.current_hp != 53:
+		_fail("blessed ground did not heal a levitator (HP %d)" % floater.current_hp)
+	SpellMeasure._clear_field(grid)
+	var frozen: CombatUnit = _owner(at)
+	CombatManager._apply_status_effect(frozen, "Frozen", 2, 0, null)
+	grid.add_terrain_effect(at, T.ICE, 3, 0)
+	CombatManager._process_terrain_effects(frozen)
+	if frozen.has_status("Slowed"):
+		_fail("ice slowed a Frozen unit")
+	SpellMeasure._clear_field(grid)
+	# The hazards are data now: terrain.json holds an effect list for each.
+	if CombatGrid.hazard_effects(T.FIRE).is_empty():
+		_fail("terrain.json has no effect list for fire")
+	SpellMeasure._let_go(held)
 	_done()

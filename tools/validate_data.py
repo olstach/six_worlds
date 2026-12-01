@@ -1516,6 +1516,15 @@ for _kind5, _table5 in _creature_sources_5:
         if _c5.get("ai_behavior") == "pack_bonus":
             err("data->code", f"{_kind5} '{_cid5}': ai_behavior pack_bonus is the Pack_Hunter innate status now")
 
+# ── Terrain hazards (stage 5): each an effect list ───────────────────────────
+_hazard_keys_5 = {"turn_start_inside", "water", "benign", "blocks_sight"}
+for _hk5, _hd5 in load("resources/data/terrain.json").get("hazards", {}).items():
+    for _k5 in _hd5:
+        if _k5 not in _hazard_keys_5:
+            err("data->code", f"terrain hazard '{_hk5}': unknown field '{_k5}'")
+    for _m5 in check_effects(_hd5.get("turn_start_inside", []), f"terrain hazard '{_hk5}'"):
+        err("data->rule", _m5)
+
 # ── report ───────────────────────────────────────────────────────────────────
 print(f"TOTAL ISSUES: {len(errors)}")
 for category, count in Counter(c for c, _ in errors).most_common():

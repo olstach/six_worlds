@@ -94,44 +94,52 @@ enum TerrainEffect { NONE, FIRE, ICE, POISON, ACID, BLESSED, CURSED, WET, STORMY
 ## Keys (all optional):
 ##   name           — display name (tooltips, log)
 ##   color          — overlay diamond colour
-##   default_value  — damage/heal per turn when the caller passes none
-##   damage_type    — deals the tile's effect_value as this damage type
-##   heals          — true: heals the tile's effect_value instead
-##   status         — status applied (only if the unit does not have it yet)
-##   status_turns   — how long that status lasts
-##   status_chance  — 0.0-1.0, chance per turn (default 1.0 = always)
-##   status_blocked_by — other statuses that also stop it being applied
-##   water          — true: Water Walking ("immune_to_water_terrain") ignores it
-##   blocks_sight   — true: no effect on units, but blocks line of sight
-## Blessed ground is the one benign effect: levitators and ground-immune
-## statuses still receive its healing. Flyers ignore every effect.
+##   default_value  — the tile's number when the caller passes none
+## What each one DOES is data (stage 5): resources/data/terrain.json
+## `hazards.<name>`, an effect list run at the start of the turn of a unit
+## standing in it, plus `water`, `benign` and `blocks_sight`. hazard() joins
+## the two.
 const TERRAIN_HAZARDS: Dictionary = {
-	TerrainEffect.FIRE: {"name": "Fire", "color": Color(1.0, 0.4, 0.1, 0.5), "default_value": 5,
-		"damage_type": "fire", "status": "Burning", "status_turns": 2},
+	TerrainEffect.FIRE: {"name": "Fire", "color": Color(1.0, 0.4, 0.1, 0.5), "default_value": 5},
 	# Poison ground deals POISON, so poison resistance answers it and armour
-	# does not. There is no `acid` damage type: acid is poison too, because the
-	# acid bomb and flask already deal poison and the puddle is the same stuff.
-	TerrainEffect.POISON: {"name": "Poison", "color": Color(0.4, 0.8, 0.2, 0.5), "default_value": 3,
-		"damage_type": "poison", "status": "Poisoned", "status_turns": 3},
-	TerrainEffect.ACID: {"name": "Acid", "color": Color(0.7, 0.9, 0.1, 0.5), "default_value": 4,
-		"damage_type": "poison"},
-	TerrainEffect.CURSED: {"name": "Cursed Ground", "color": Color(0.3, 0.1, 0.3, 0.5), "default_value": 2,
-		"damage_type": "black", "status": "Cursed", "status_turns": 2, "status_chance": 0.3},
-	TerrainEffect.BLESSED: {"name": "Blessed Ground", "color": Color(1.0, 0.95, 0.6, 0.4), "default_value": 3,
-		"heals": true},
-	TerrainEffect.ICE: {"name": "Ice", "color": Color(0.4, 0.7, 1.0, 0.5), "default_value": 0,
-		"status": "Slowed", "status_turns": 1, "status_blocked_by": ["Frozen"], "water": true},
-	# Wet ground slows you AND leaves you Soaked: +25% lightning damage taken
-	# (statuses.json says why lightning and not ice).
-	TerrainEffect.WET: {"name": "Wet Ground", "color": Color(0.2, 0.4, 0.85, 0.55), "default_value": 0,
-		"status": "Slowed", "status_turns": 1, "also_status": "Soaked", "water": true},
-	TerrainEffect.STORMY: {"name": "Storm", "color": Color(0.55, 0.45, 0.75, 0.6), "default_value": 3,
-		"damage_type": "lightning", "status": "Stunned", "status_turns": 1, "status_chance": 0.2},
-	TerrainEffect.VOID: {"name": "Void Rift", "color": Color(0.12, 0.04, 0.22, 0.72), "default_value": 5,
-		"damage_type": "space"},
-	TerrainEffect.SMOKE: {"name": "Smoke", "color": Color(0.55, 0.55, 0.55, 0.65), "default_value": 0,
-		"blocks_sight": true},
+	# does not. There is no `acid` damage type: acid is poison too.
+	TerrainEffect.POISON: {"name": "Poison", "color": Color(0.4, 0.8, 0.2, 0.5), "default_value": 3},
+	TerrainEffect.ACID: {"name": "Acid", "color": Color(0.7, 0.9, 0.1, 0.5), "default_value": 4},
+	TerrainEffect.CURSED: {"name": "Cursed Ground", "color": Color(0.3, 0.1, 0.3, 0.5), "default_value": 2},
+	TerrainEffect.BLESSED: {"name": "Blessed Ground", "color": Color(1.0, 0.95, 0.6, 0.4), "default_value": 3},
+	TerrainEffect.ICE: {"name": "Ice", "color": Color(0.4, 0.7, 1.0, 0.5), "default_value": 0},
+	# Wet ground slows you AND leaves you Soaked: +25% lightning damage taken.
+	TerrainEffect.WET: {"name": "Wet Ground", "color": Color(0.2, 0.4, 0.85, 0.55), "default_value": 0},
+	TerrainEffect.STORMY: {"name": "Storm", "color": Color(0.55, 0.45, 0.75, 0.6), "default_value": 3},
+	TerrainEffect.VOID: {"name": "Void Rift", "color": Color(0.12, 0.04, 0.22, 0.72), "default_value": 5},
+	TerrainEffect.SMOKE: {"name": "Smoke", "color": Color(0.55, 0.55, 0.55, 0.65), "default_value": 0},
 }
+
+static var _hazard_data: Dictionary = {}
+
+
+## One ground effect, whole: its TERRAIN_HAZARDS entry (name, colour, default
+## value) and its terrain.json `hazards` entry (turn_start_inside, water,
+## benign, blocks_sight). {} for an effect with neither.
+static func hazard(effect: int) -> Dictionary:
+	if not TERRAIN_HAZARDS.has(effect):
+		return {}
+	if _hazard_data.is_empty():
+		var f := FileAccess.open("res://resources/data/terrain.json", FileAccess.READ)
+		if f != null:
+			var parsed = JSON.parse_string(f.get_as_text())
+			if parsed is Dictionary:
+				_hazard_data = parsed.get("hazards", {})
+	var key: String = str(TerrainEffect.keys()[TerrainEffect.values().find(effect)]).to_lower()
+	var out: Dictionary = TERRAIN_HAZARDS[effect].duplicate()
+	out.merge(_hazard_data.get(key, {}), true)
+	return out
+
+
+## The effect list a ground effect runs on whoever starts a turn in it.
+static func hazard_effects(effect: int) -> Array:
+	return hazard(effect).get("turn_start_inside", [])
+
 
 # Obstacle types (objects sitting on tiles that provide cover)
 enum ObstacleType { NONE, TREE, ROCK, PILLAR, BARRICADE, FALLEN_TREE }

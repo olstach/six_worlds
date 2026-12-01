@@ -385,6 +385,8 @@ const SPELL_SCHOOLS: Array[String] = [
 ##                   (the same archetype, or summon template), itself left
 ##                   out: a pack hunts better in numbers. Readable by a
 ##                   while_inside modify, so an aura's number follows the pack.
+##   tile.value      (stage 5) the number of the battle tile whose ground
+##                   effect this is (terrain.json hazards)
 ##   allies.hp_lost_pct  (leftovers) the share of their max HP the caster's
 ##                   side has lost, averaged over its living units (the Curse
 ##                   Devourer repays it)
@@ -400,7 +402,7 @@ const SPELL_SCHOOLS: Array[String] = [
 ##   min      the smallest the result may be
 ##   cap      the largest (Mana Flare takes half a target's mana, at most 40)
 const BORROW_SOURCES: Array[String] = ["status.value", "status.stacks", "event.damage",
-	"trigger.damage_dealt", "allies.hp_lost_pct", "kin_count"]
+	"trigger.damage_dealt", "allies.hp_lost_pct", "kin_count", "tile.value"]
 const BORROW_UNIT_PREFIXES: Array[String] = ["caster", "target", "source"]
 const BORROW_FIELDS: Array[String] = ["from", "pct", "default", "add", "round", "min", "cap"]
 const ROUNDINGS: Array[String] = ["down", "up"]

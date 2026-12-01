@@ -1085,34 +1085,23 @@ static func turn_order_unit(unit: Node) -> String:
 ## Examples: "5 fire damage and Burning at turn start",
 ##           "2 black damage at turn start, 30% chance of Cursed".
 static func terrain_hazard_text(effect: int, value: int) -> String:
-	var hazard: Dictionary = CombatGrid.TERRAIN_HAZARDS.get(effect, {})
+	var hazard: Dictionary = CombatGrid.hazard(effect)
 	if hazard.is_empty():
 		return ""
 	if bool(hazard.get("blocks_sight", false)):
 		return "Blocks line of sight"
-	if bool(hazard.get("heals", false)):
-		return "Heals %d at turn start" % value
-
-	var damage_type: String = str(hazard.get("damage_type", ""))
-	var status_name: String = str(hazard.get("status", "")).replace("_", " ")
-	var chance: float = float(hazard.get("status_chance", 1.0))
-	var text: String = ""
-	if damage_type != "":
-		text = "%d %s damage" % [value, DamageType.display_name(damage_type).to_lower()]
-		if status_name != "" and chance >= 1.0:
-			text += " and " + status_name
-		text += " at turn start"
-		if status_name != "" and chance < 1.0:
-			text += ", %d%% chance of %s" % [roundi(chance * 100.0), status_name]
-	elif status_name != "":
-		# No damage — just the status (ice, wet ground).
-		if chance < 1.0:
-			text = "%d%% chance of %s at turn start" % [roundi(chance * 100.0), status_name]
-		else:
-			text = "%s at turn start" % status_name
-	var also: String = str(hazard.get("also_status", ""))
-	if also != "":
-		text = text.replace(" at turn start", " and %s at turn start" % also)
+	# The tile's own number in place of the borrow, so it reads "7 fire damage".
+	var effects: Array = []
+	for e in hazard.get("turn_start_inside", []):
+		var shown: Dictionary = e.duplicate()
+		if typeof(shown.get("amount", null)) == TYPE_DICTIONARY \
+				and str(shown["amount"].get("from", "")) == "tile.value":
+			shown["amount"] = value
+		effects.append(shown)
+	var parts: PackedStringArray = describe_effects(effects)
+	if parts.is_empty():
+		return ""
+	var text: String = "At turn start: " + ", ".join(parts)
 	if bool(hazard.get("water", false)):
 		text += "; Water Walking ignores it"
 	return text
@@ -1214,8 +1203,8 @@ static func tile(grid: CombatGrid, pos: Vector2i, zones: Array = []) -> String:
 			lines.append("  %s spells cast from here: +25%% spellpower" % school)
 		# Who is spared — the same immunity rules _process_terrain_effects()
 		# checks: flyers ignore everything, levitators only the harmful ones.
-		var hazard: Dictionary = CombatGrid.TERRAIN_HAZARDS.get(t.effect, {})
-		if bool(hazard.get("heals", false)):
+		var hazard: Dictionary = CombatGrid.hazard(t.effect)
+		if bool(hazard.get("benign", false)):
 			lines.append("  Flyers are untouched")
 		elif not bool(hazard.get("blocks_sight", false)):
 			lines.append("  Flyers and levitators are untouched")

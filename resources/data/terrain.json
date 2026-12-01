@@ -304,5 +304,181 @@
   },
   "_comment_affinity": "`summon_affinity` is what a Summoning spell draws on when the battle is fought on this ground. It was a second table keyed on bare terrain integers in combat_manager.gd, which is how snow, desert and sand came to have none while ice did.",
   "_comment_forage": "What a ground yields to somebody searching it, in supplies per forage. Logistics scales it and the `forage` perk doubles it — the perk promised 'food in forests, herbs in meadows, minerals in mountains' and the camp action it was supposed to improve never looked at the ground at all. Supply names are GameState's: food, herbs, scrap, reagents.",
-  "_comment_relief": "`relief` is how high this ground may rise, in height levels. It is a CEILING rather than a fixed value: the generator raises mounds across the field and each tile takes the lower of the mound and its own ground's relief, so a hill can spill onto the grass beside it and stops dead at the water's edge. Height pays 5 accuracy and 2 melee damage a level, so three is already a commanding position."
+  "_comment_relief": "`relief` is how high this ground may rise, in height levels. It is a CEILING rather than a fixed value: the generator raises mounds across the field and each tile takes the lower of the mound and its own ground's relief, so a hill can spill onto the grass beside it and stops dead at the water's edge. Height pays 5 accuracy and 2 melee damage a level, so three is already a commanding position.",
+  "_comment_hazards": "What each ground EFFECT on a battle tile does to a unit standing in it at the start of its turn (stage 5: CombatGrid.TERRAIN_HAZARDS keeps only name, colour and default value). `turn_start_inside` is an effect list; {\"from\": \"tile.value\"} is the tile's own number (the hazard's default when it gives none). A status lands only on a unit without it. `water`: Water Walking ignores it. `benign`: levitators and ground-immune statuses still receive it. `blocks_sight`: no effect on units. Flyers ignore every hazard.",
+  "hazards": {
+    "fire": {
+      "turn_start_inside": [
+        {
+          "op": "damage",
+          "amount": {
+            "from": "tile.value"
+          },
+          "type": "fire"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Burning",
+          "duration": 2,
+          "if": [
+            {
+              "target_lacks": "Burning"
+            }
+          ]
+        }
+      ]
+    },
+    "poison": {
+      "turn_start_inside": [
+        {
+          "op": "damage",
+          "amount": {
+            "from": "tile.value"
+          },
+          "type": "poison"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Poisoned",
+          "duration": 3,
+          "if": [
+            {
+              "target_lacks": "Poisoned"
+            }
+          ]
+        }
+      ]
+    },
+    "acid": {
+      "turn_start_inside": [
+        {
+          "op": "damage",
+          "amount": {
+            "from": "tile.value"
+          },
+          "type": "poison"
+        }
+      ]
+    },
+    "cursed": {
+      "turn_start_inside": [
+        {
+          "op": "damage",
+          "amount": {
+            "from": "tile.value"
+          },
+          "type": "black"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Cursed",
+          "duration": 2,
+          "if": [
+            {
+              "target_lacks": "Cursed"
+            }
+          ],
+          "chance": 30
+        }
+      ]
+    },
+    "blessed": {
+      "benign": true,
+      "turn_start_inside": [
+        {
+          "op": "heal",
+          "amount": {
+            "from": "tile.value"
+          }
+        }
+      ]
+    },
+    "ice": {
+      "water": true,
+      "turn_start_inside": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Slowed",
+          "duration": 1,
+          "if": [
+            {
+              "target_lacks": "Slowed"
+            },
+            {
+              "target_lacks": "Frozen"
+            }
+          ]
+        }
+      ]
+    },
+    "wet": {
+      "water": true,
+      "turn_start_inside": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Slowed",
+          "duration": 1,
+          "if": [
+            {
+              "target_lacks": "Slowed"
+            }
+          ]
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Soaked",
+          "duration": 1,
+          "if": [
+            {
+              "target_lacks": "Soaked"
+            }
+          ]
+        }
+      ]
+    },
+    "stormy": {
+      "turn_start_inside": [
+        {
+          "op": "damage",
+          "amount": {
+            "from": "tile.value"
+          },
+          "type": "lightning"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Stunned",
+          "duration": 1,
+          "if": [
+            {
+              "target_lacks": "Stunned"
+            }
+          ],
+          "chance": 20
+        }
+      ]
+    },
+    "void": {
+      "turn_start_inside": [
+        {
+          "op": "damage",
+          "amount": {
+            "from": "tile.value"
+          },
+          "type": "space"
+        }
+      ]
+    },
+    "smoke": {
+      "blocks_sight": true,
+      "turn_start_inside": []
+    }
+  }
 }

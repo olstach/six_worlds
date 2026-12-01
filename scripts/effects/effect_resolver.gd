@@ -203,6 +203,8 @@ static func _borrowed_raw(source: String, ctx: EffectContext, recipient: Node) -
 			return allies_hp_lost_pct(ctx.caster)
 		"kin_count":
 			return float(kin_count(recipient))
+		"tile.value":
+			return float(ctx.event.get("tile_value", 0))
 	var prefix: String = source.get_slice(".", 0)
 	var path: String = source.substr(prefix.length() + 1)
 	match prefix:
@@ -506,7 +508,7 @@ const MAINTAINING_KINDS: Array[String] = ["aura", "zone"]
 ## periodic ticks and its triggers, such as the reflection of a blow that did
 ## no damage), an aura or a zone. A spell's damage always reaches apply_damage,
 ## even 0, as it did in stage 1.
-const NO_ZERO_DAMAGE_KINDS: Array[String] = ["status", "aura", "zone"]
+const NO_ZERO_DAMAGE_KINDS: Array[String] = ["status", "aura", "zone", "terrain"]
 
 
 ## Typed damage through CombatManager.apply_damage (resistance, absorption and

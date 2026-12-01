@@ -258,22 +258,24 @@ func _check_move_mode_shows_cover_and_hazard_together() -> void:
 ## standing on fire and on cursed ground.
 func _check_hazard_text_and_rule_share_one_table() -> void:
 	for effect in CombatGrid.TERRAIN_HAZARDS:
-		var hazard: Dictionary = CombatGrid.TERRAIN_HAZARDS[effect]
 		var text: String = TooltipText.terrain_hazard_text(effect, 7)
 		if text == "":
 			_fail("terrain effect %d has a hazard entry but no tooltip text" % effect)
 			continue
-		var status_name: String = str(hazard.get("status", "")).replace("_", " ")
-		if status_name != "" and not status_name in text:
-			_fail("'%s' does not name the %s it applies" % [text, status_name])
-		var dtype: String = str(hazard.get("damage_type", ""))
-		if dtype != "" and not ("7 %s damage" % DamageType.display_name(dtype).to_lower()) in text:
-			_fail("'%s' does not give its 7 %s damage" % [text, dtype])
-		if float(hazard.get("status_chance", 1.0)) < 1.0 and not "% chance" in text:
-			_fail("'%s' does not give its status chance" % text)
+		for e in CombatGrid.hazard_effects(effect):
+			if str(e.get("op", "")) == "status":
+				var status_name: String = str(e.get("status", "")).replace("_", " ")
+				if not status_name in text:
+					_fail("'%s' does not name the %s it applies" % [text, status_name])
+				if e.has("chance") and not "% chance" in text:
+					_fail("'%s' does not give its status chance" % text)
+			elif str(e.get("op", "")) == "damage":
+				var dtype: String = str(e.get("type", ""))
+				if not ("7 %s damage" % DamageType.display_name(dtype).to_lower()) in text:
+					_fail("'%s' does not give its 7 %s damage" % [text, dtype])
 	_sample("Cursed ground, value 2", TooltipText.terrain_hazard_text(CombatGrid.TerrainEffect.CURSED, 2))
 	if TooltipText.terrain_hazard_text(CombatGrid.TerrainEffect.CURSED, 2) \
-			!= "2 black damage at turn start, 30% chance of Cursed":
+			!= "At turn start: 2 black damage, 30% chance of Cursed (2 turns), unless already Cursed":
 		_fail("cursed ground reads '%s'" % TooltipText.terrain_hazard_text(CombatGrid.TerrainEffect.CURSED, 2))
 
 	# The rule: a unit on fire ground takes the tile's damage and Burning.

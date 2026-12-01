@@ -7959,12 +7959,12 @@ func _process_terrain_effects(unit: Node) -> void:
 	var value = terrain.value
 	var effect_name = combat_grid.get_effect_name(effect)
 
-	# What this effect does comes from CombatGrid.TERRAIN_HAZARDS — the same
-	# table the tile hover tooltip reads, so the two can never disagree.
-	var hazard: Dictionary = CombatGrid.TERRAIN_HAZARDS.get(effect, {})
+	# What this effect does: CombatGrid.hazard(), its terrain.json effect list
+	# (stage 5) — the same entry the tile hover tooltip reads.
+	var hazard: Dictionary = CombatGrid.hazard(effect)
 	if hazard.is_empty():
 		return
-	var benign: bool = bool(hazard.get("heals", false))
+	var benign: bool = bool(hazard.get("benign", false))
 
 	# Levitating units are immune to damaging ground effects (still get blessed)
 	if movement_mode == CombatGrid.MovementMode.LEVITATE and not benign:
@@ -7979,38 +7979,23 @@ func _process_terrain_effects(unit: Node) -> void:
 	if StatusRules.has_flag(unit, "immune_to_water_terrain") and bool(hazard.get("water", false)):
 		return
 
-	# Healing ground
-	if benign:
-		unit.heal(value)
-		unit_healed.emit(unit, value)
-		terrain_heal.emit(unit, value, effect_name)
-		return
-
-	# Damage, if the effect deals any
-	var damage_type: String = str(hazard.get("damage_type", ""))
-	if damage_type != "":
-		apply_damage(unit, value, damage_type)
-
-	# The matching status (Burning on fire, Slowed on ice...) — only when the
-	# unit does not already have it, and only on a successful roll for the
-	# chance-based ones (cursed ground, storms).
-	var status_name: String = str(hazard.get("status", ""))
-	if status_name != "" and randf() < float(hazard.get("status_chance", 1.0)):
-		var blocked: bool = unit.has_status(status_name)
-		for other in hazard.get("status_blocked_by", []):
-			if unit.has_status(str(other)):
-				blocked = true
-		if not blocked:
-			_apply_status_effect(unit, status_name, int(hazard.get("status_turns", 1)))
-
-	# A second status some ground adds as well — wet ground leaves you Soaked
-	# (vulnerable to lightning) on top of slowing you.
-	var also: String = str(hazard.get("also_status", ""))
-	if also != "" and not unit.has_status(also):
-		_apply_status_effect(unit, also, int(hazard.get("status_turns", 1)))
-
-	if damage_type != "":
-		terrain_damage.emit(unit, value, effect_name)
+	# The ground's own effects, dealt by no one; {"from": "tile.value"} is
+	# this tile's number.
+	var ctx := EffectContext.new()
+	ctx.container_kind = "terrain"
+	ctx.container_id = effect_name
+	ctx.target = unit
+	ctx.anonymous_damage = true
+	ctx.event = {"tile_value": value}
+	for entry in EffectResolver.resolve(hazard.get("turn_start_inside", []), ctx):
+		if not bool(entry.get("applied", false)):
+			continue
+		match str(entry.get("op", "")):
+			"heal":
+				unit_healed.emit(unit, value)
+				terrain_heal.emit(unit, value, effect_name)
+			"damage":
+				terrain_damage.emit(unit, value, effect_name)
 
 
 ## Create ground effects on tiles from AoE damage (fire leaves fire, ice leaves ice, etc.)
