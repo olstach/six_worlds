@@ -1,0 +1,1162 @@
+{
+	"empty": [
+		"absolute_presence",
+		"against_all_expectations",
+		"aim_at_the_vitals",
+		"aimed_shot",
+		"akimbo",
+		"all_the_world_a_stage",
+		"alpha_and_omega",
+		"ambush_predator",
+		"anatomy_knowledge",
+		"apex_predator",
+		"applied_toxicology",
+		"appraiser",
+		"appraisers_eye",
+		"apprentice_smith",
+		"arcane_archer",
+		"armor_of_faith",
+		"armor_specialist",
+		"armored_skin",
+		"ashes_remember_heat",
+		"ask_the_right_question",
+		"attune_charm",
+		"aura_of_peace",
+		"avatar_of_the_wind",
+		"axe_and_board",
+		"backstab",
+		"bark_orders",
+		"battle_analyst",
+		"battle_doctrine",
+		"bedrock",
+		"black_ice",
+		"black_market_contacts",
+		"blazing_mind",
+		"blend_in",
+		"blink_reflex",
+		"blood_in_the_wind",
+		"blood_pact",
+		"body_blow",
+		"bomb_maker",
+		"bone_breaker",
+		"booster_shot",
+		"borrowed_force",
+		"borrowed_opening",
+		"brace_for_impact",
+		"brawlers_grapple",
+		"break_through",
+		"breaking_point",
+		"breath_control",
+		"breath_easy",
+		"bulk_discount",
+		"burn_away_impurity",
+		"burn_the_breath",
+		"burning_blood",
+		"calculated_intensity",
+		"call_the_shot",
+		"carry_the_world",
+		"cascading_effect",
+		"cat_burglar",
+		"cats_landing",
+		"chain_of_command",
+		"chain_reaction",
+		"choking_heat",
+		"chorus_of_birds",
+		"circle_of_embers",
+		"clean_cast",
+		"clean_line",
+		"clear_light",
+		"cleave",
+		"cloud_step",
+		"combat_surgeon",
+		"comic_relief",
+		"comic_timing",
+		"command_presence",
+		"command_the_narrative",
+		"compelling_proposal",
+		"conduit_of_rudra",
+		"conduit_of_vayu",
+		"continuous_recitation",
+		"coordinated_assault",
+		"coordinated_strikes",
+		"cosmic_banana_peel",
+		"counterstrike",
+		"crack_the_line",
+		"critical_combustion",
+		"crossdisciplinary_insight",
+		"crowd_influence",
+		"crowded_mind",
+		"crumbling_avalanche",
+		"crushing_depths",
+		"crushing_gravity",
+		"curseblade",
+		"cutting_remark",
+		"cyclone_mastery",
+		"dabbler",
+		"damage_control",
+		"dance_of_the_river",
+		"deceptive_reach",
+		"deep_freeze",
+		"deep_roots",
+		"deflection",
+		"derealization",
+		"dharma_warrior",
+		"diagnosis",
+		"diamond_nail_mantra",
+		"disarming_humor",
+		"disrupting_palm",
+		"diversified_portfolio",
+		"dont_lose_the_momentum",
+		"dooming_presence",
+		"drowning_pressure",
+		"dual_aspect",
+		"dual_discipline",
+		"earthquake",
+		"efficient_enchanting",
+		"efficient_packing",
+		"efficient_salvage",
+		"elemental_infusion",
+		"elementalist",
+		"emergency_flask",
+		"empowered_creatures",
+		"empty_hand_full_world",
+		"every_opening_is_an_invitation",
+		"everyone_is_somewhere_else_now",
+		"everything_is_carried_loosely",
+		"experimental_batch",
+		"extended_binding",
+		"extended_march",
+		"fear_is_the_mindkiller",
+		"feed_the_fire",
+		"fence",
+		"field_commander",
+		"field_kitchen",
+		"field_medic",
+		"field_repair",
+		"field_surgeon",
+		"field_workshop",
+		"final_cut",
+		"find_the_beat",
+		"find_the_gap",
+		"fire_sees_through_smoke",
+		"first_impression",
+		"first_to_strike",
+		"flame_adept",
+		"flowing_evasion",
+		"flowing_tide",
+		"focused_diagram",
+		"fog_of_war",
+		"follow_through",
+		"fools_courage",
+		"forage",
+		"forced_translation",
+		"formation_discipline",
+		"fortified",
+		"fortify_position",
+		"fortune_favors",
+		"found_the_rhythm",
+		"fractured_perception",
+		"friendly_aura",
+		"frost_warden",
+		"fullbody_strike",
+		"gadgeteer",
+		"generous_spirit",
+		"gentle_removal",
+		"gentleman_thief",
+		"golden_tongue",
+		"golden_wheel_mantra",
+		"gone_before_the_body_falls",
+		"good_with_a_crowd",
+		"grand_working",
+		"gravity_well",
+		"ground_slam",
+		"guardian_instinct",
+		"guided_practice",
+		"gust_step",
+		"halftruth",
+		"hands_already_moving",
+		"hands_like_iron",
+		"hard_knuckles",
+		"hard_to_tire",
+		"hardened",
+		"headhunter",
+		"healer_general",
+		"healing_waters",
+		"heavenly_counterflow",
+		"heavy_armor_training",
+		"heckle",
+		"heckle_the_will",
+		"hired_help",
+		"hit_back_harder",
+		"hold_the_line",
+		"holy_smite",
+		"horde_master",
+		"host_of_the_faithful",
+		"host_of_the_winds",
+		"hot_blooded",
+		"hungry_flames",
+		"hunters_eye",
+		"hurry_betrays_distraction",
+		"immovable_light_mantra",
+		"impaling_strike",
+		"improvised_barricade",
+		"improvised_masterpiece",
+		"inner_focus",
+		"inscribed_circle",
+		"inspiring_sermon",
+		"intimidating_force",
+		"intimidating_stance",
+		"investment",
+		"iron_cortex",
+		"iron_shirt_training",
+		"it_was_a_joke",
+		"journeymans_touch",
+		"karmic_insight",
+		"kill_zone",
+		"know_the_market",
+		"know_the_pattern",
+		"know_the_symptoms",
+		"know_your_enemy",
+		"lady_of_the_turquoise_mirror_mantra",
+		"last_man_standing",
+		"lasting_bond",
+		"lay_of_the_land",
+		"layered_enchantments",
+		"layered_meaning",
+		"legendary_artisan",
+		"legion_tactics",
+		"lessons_learned",
+		"lift_the_chorus",
+		"light_on_your_feet",
+		"light_touch",
+		"lingering_touch",
+		"lingering_warmth",
+		"living_fortress",
+		"living_library",
+		"long_memory",
+		"look_at_me",
+		"lotus_refuge_mantra",
+		"lucid_rest",
+		"lunge",
+		"luxury_goods",
+		"magnetism",
+		"mantra_of_interdependent_arising",
+		"mantra_of_multiplying",
+		"mantra_of_the_binding_word",
+		"mantra_of_the_blood_drinkers",
+		"mantra_of_the_earth_store_bodhisattva",
+		"mantra_of_the_four_guardian_kings",
+		"mantra_of_the_great_black_one",
+		"mantra_of_the_green_saviouress",
+		"mantra_of_the_horse_lord",
+		"mantra_of_the_jeweled_mountain",
+		"mantra_of_the_jeweled_pagoda",
+		"mantra_of_the_lionheaded_curse_devourer",
+		"mantra_of_the_lord_of_death",
+		"mantra_of_the_lotus_blaze",
+		"mantra_of_the_lotus_pinnacle",
+		"mantra_of_the_medicine_buddha",
+		"mantra_of_the_red_lotus_lady",
+		"mantra_of_the_roaring_one",
+		"mantra_of_the_unshakeable_one",
+		"mantra_of_the_white_saviouress",
+		"mantra_of_the_wishfulfilling_jewel",
+		"master_brewer",
+		"master_craftsman",
+		"master_enchanter",
+		"master_locksmith",
+		"master_of_shadows",
+		"master_of_the_supply_line",
+		"master_orator",
+		"masterwork",
+		"masterwork_enhancement",
+		"measured_distance",
+		"measured_strike",
+		"merchant_prince",
+		"metamagic",
+		"miraculous_recovery",
+		"misdirection",
+		"momentum_shift",
+		"mountain_falls",
+		"mystic_healer",
+		"natural_remedies",
+		"necromancer",
+		"netineti",
+		"never_was_anyone",
+		"nihil_novi",
+		"nimble_fingers",
+		"no_escape",
+		"no_follow_up_needed",
+		"no_followup_needed",
+		"no_one_left_behind",
+		"no_safe_angle",
+		"no_warning",
+		"nobody_wants_to_be_the_straight_man",
+		"none_shall_pass",
+		"nothing_burns_alone",
+		"nothing_is_beyond_mending",
+		"nothing_is_locked",
+		"nothing_is_withheld",
+		"nothing_left_standing",
+		"nothing_surprises_me_twice",
+		"nothing_wasted",
+		"now_im_there",
+		"now_you_see_it",
+		"now_you_see_me",
+		"observe_carefully",
+		"offhand_jab",
+		"one_breath_one_kill",
+		"one_inch",
+		"one_line_one_breath",
+		"one_mind_one_fist",
+		"one_perfect_sentence",
+		"open_the_gate",
+		"opportunist",
+		"opportunist_daggers",
+		"opportunistic_grab",
+		"overhead_chop",
+		"overwhelming_blow",
+		"pacify_the_confused",
+		"pack_tactics",
+		"patron_of_the_arts",
+		"perfect_balance",
+		"perfect_correspondence",
+		"perfect_execution",
+		"perfect_pressure",
+		"perfect_volley",
+		"permafrost",
+		"persistent_coating",
+		"petrify",
+		"phalanx_fighter",
+		"philosophers_approach",
+		"pinning_shot",
+		"pinning_thrust",
+		"play_to_the_crowd",
+		"point_control",
+		"poisoner",
+		"potent_mixture",
+		"predictive_model",
+		"preferred_customer",
+		"prepared_caster",
+		"prepared_ground",
+		"prepared_implements",
+		"press_the_advantage",
+		"pressure_before_impact",
+		"pressure_points",
+		"preventive_care",
+		"punchline",
+		"purifying_stream",
+		"push_the_words",
+		"quartermaster",
+		"quick_brew",
+		"quick_escape",
+		"raise_wall",
+		"rally_the_banner",
+		"reactive_shielding",
+		"read_the_flow",
+		"read_the_line",
+		"read_the_room",
+		"red_harvest",
+		"reinforce",
+		"relentless_advance",
+		"remember_this",
+		"residual_power",
+		"resilient_summons",
+		"riposte",
+		"riptide",
+		"roles_assigned",
+		"root_and_summit",
+		"roots_of_the_world",
+		"rousing_display",
+		"saboteur",
+		"sacred_authority",
+		"safe_campsite",
+		"salvage",
+		"sapping_touch",
+		"say_it_like_you_mean_it",
+		"say_it_louder",
+		"say_something_stupid",
+		"scattering_gust",
+		"scout_ahead",
+		"second_wind",
+		"see_stars",
+		"sentinel",
+		"set_for_charge",
+		"shadow_strike",
+		"shady_dealings",
+		"shared_heat",
+		"shared_hunger",
+		"shared_shelter",
+		"shared_step",
+		"shared_strength",
+		"shared_vitality",
+		"sharpened_aim",
+		"shield_bash",
+		"shield_mastery",
+		"shield_wall",
+		"short_words_sharp_meaning",
+		"shoulder_to_shoulder",
+		"skirmisher",
+		"skull_crack",
+		"slapstick_interruption",
+		"slippery",
+		"smoke_and_mirrors",
+		"snap_decision",
+		"socket",
+		"soft_step",
+		"soothing_presence",
+		"soul_feast",
+		"spell_like_a_knife",
+		"spellblade",
+		"splash_zone",
+		"split_attention",
+		"spreading_flame",
+		"spreading_heat",
+		"spreading_warmth",
+		"spring_of_life",
+		"spring_step",
+		"stage_fright",
+		"stalwart_guardian",
+		"stand_in_the_gap",
+		"steadfast_spirit",
+		"steady_aim",
+		"steady_hands",
+		"steal_the_scene",
+		"step_between_moments",
+		"sticky_fingers",
+		"still_standing",
+		"still_the_troubled_water",
+		"stone_covenant",
+		"storm_summoner",
+		"strategic_withdrawal",
+		"strength_in_numbers",
+		"stubborn_body",
+		"sudden_silence",
+		"summoners_bond",
+		"summoners_command",
+		"sundering_blow",
+		"supply_and_demand",
+		"supply_cache",
+		"supply_chain",
+		"sure_step",
+		"surgical",
+		"sustained_performance",
+		"sweeping_strike",
+		"swift_zephyr",
+		"symbolic_weight",
+		"sympathetic_bond",
+		"tactical_adaptation",
+		"tactical_assessment",
+		"tactical_synergy",
+		"taunt",
+		"terms_of_engagement",
+		"terrain_mastery",
+		"that_was_supposed_to_miss",
+		"the_binding_holds",
+		"the_blade_decides",
+		"the_company_you_keep",
+		"the_crowd_carries_you",
+		"the_door_stands_open",
+		"the_fire_that_does_not_consume",
+		"the_form_completes_itself",
+		"the_gap_in_the_guard",
+		"the_golden_word",
+		"the_ground_of_being",
+		"the_immovable_object",
+		"the_invisible_hand",
+		"the_last_laugh",
+		"the_laughter_turns",
+		"the_line_holds",
+		"the_lineage_continues",
+		"the_mountain_answers",
+		"the_perfected_solution",
+		"the_performance_of_a_lifetime",
+		"the_physician_of_the_dead",
+		"the_rite_completes_itself",
+		"the_river_has_no_shape",
+		"the_road_provides",
+		"the_room_agrees",
+		"the_second_arrow",
+		"the_sky_leans_in",
+		"the_sun_does_not_ask",
+		"the_universe_loves_a_good_joke",
+		"the_voice_carries_the_mind",
+		"the_water_finds_the_crack",
+		"the_whole_arc",
+		"the_word_and_the_silence",
+		"the_word_that_turns",
+		"theoretical_breakthrough",
+		"they_think_it_was_their_idea",
+		"this_is_the_moment",
+		"this_place_is_fixed",
+		"thousand_cuts",
+		"thunder_breaker",
+		"tidal_patience",
+		"tidal_surge",
+		"tide_adept",
+		"too_fast_to_count",
+		"too_fast_to_react",
+		"touch_the_flame",
+		"tough_flesh",
+		"tower_shield",
+		"trade_empire",
+		"transmuters_eye",
+		"trap_maker",
+		"trap_sense",
+		"tremor",
+		"triage",
+		"tumble",
+		"turn_the_tables",
+		"two_hands_no_regret",
+		"unavoidable_truth",
+		"unbroken",
+		"uncatchable",
+		"undead_hunter",
+		"universal_refuge",
+		"universal_solvent",
+		"unmovable_object",
+		"unraveling",
+		"vanishing_act",
+		"voice_of_compassion",
+		"void_adept",
+		"void_necromancy",
+		"volatile_compounds",
+		"volley",
+		"walk_the_pattern",
+		"walking_meditation",
+		"wall_of_points",
+		"war_chant",
+		"warm_smile",
+		"water_finds_the_gap",
+		"water_over_stone",
+		"waters_memory",
+		"weakening_gaze",
+		"weapon_master",
+		"weapon_specialist",
+		"wear_it_well",
+		"web_of_words",
+		"well_rested",
+		"welltempered",
+		"what_cannot_be_carried",
+		"what_the_mind_clings_to",
+		"where_the_web_thins",
+		"where_there_is_smoke",
+		"where_you_thought_i_was",
+		"whirling_advance",
+		"wide_arc",
+		"widened_grace",
+		"widened_space",
+		"witch_doctor",
+		"wound_specialist",
+		"zazouken"
+	],
+	"entries": {
+		"aegis_of_tranquility": {
+			"sheet.resistances": {
+				"fire": 20.0,
+				"ice": 20.0,
+				"lightning": 20.0,
+				"space": 20.0
+			}
+		},
+		"all_in": {
+			"strike_hurt.damage": 133,
+			"strike_hurt.enemy.hp": -133
+		},
+		"amplified_misfortune": {
+			"cast.black_magic.damage.ally.statuses": [
+				[
+					"Silenced",
+					2,
+					0,
+					1
+				]
+			],
+			"cast.black_magic.status.ally.statuses": [
+				[
+					"Silenced",
+					2,
+					0,
+					2
+				]
+			]
+		},
+		"avatar_of_the_storm": {
+			"get.get_accuracy": 5,
+			"kill.attacker.accuracy": 5,
+			"strike.attacker.accuracy": 5,
+			"strike.enemy.hp": -2,
+			"strike_ambush.attacker.accuracy": 5,
+			"strike_ambush.enemy.hp": -2,
+			"strike_behind.attacker.accuracy": 5,
+			"strike_behind.enemy.hp": -2,
+			"strike_crit.attacker.accuracy": 5,
+			"strike_crit.enemy.hp": -2,
+			"strike_hurt.attacker.accuracy": 5,
+			"strike_hurt.enemy.hp": -2,
+			"strike_low.attacker.accuracy": 5,
+			"strike_low.enemy.hp": -2,
+			"strike_many.crits": 5,
+			"strike_stealth.attacker.accuracy": 5,
+			"strike_stealth.enemy.hp": -2,
+			"strike_twice.first.attacker.accuracy": 5,
+			"strike_twice.first.enemy.hp": -2,
+			"strike_twice.second.attacker.accuracy": 5,
+			"strike_twice.second.crit": false,
+			"strike_twice.second.damage": 0,
+			"strike_twice.second.enemy.hp": 0,
+			"strike_twice.second.hit": false
+		},
+		"bare_chest": {
+			"statuses.landed": [
+				"Charmed",
+				"Stunned",
+				"Poisoned",
+				"Slowed",
+				"Bleeding"
+			]
+		},
+		"between_the_ribs": {
+			"kill.damage": 8,
+			"strike.damage": 8,
+			"strike.enemy.hp": -8,
+			"strike_ambush.damage": 12,
+			"strike_ambush.enemy.hp": -12,
+			"strike_behind.damage": 8,
+			"strike_behind.enemy.hp": -8,
+			"strike_crit.damage": 57,
+			"strike_crit.enemy.hp": -57,
+			"strike_hurt.damage": 8,
+			"strike_hurt.enemy.hp": -8,
+			"strike_low.damage": 8,
+			"strike_low.enemy.hp": -8,
+			"strike_stealth.damage": 12,
+			"strike_stealth.enemy.hp": -12,
+			"strike_twice.first.damage": 8,
+			"strike_twice.first.enemy.hp": -8,
+			"strike_twice.second.damage": 7,
+			"strike_twice.second.enemy.hp": -7
+		},
+		"calm_mind": {
+			"sheet.mental_resistance_pct": 17.6
+		},
+		"centered_stance": {
+			"get.get_initiative": 22,
+			"statuses.landed": [
+				"Stunned",
+				"Poisoned",
+				"Slowed",
+				"Bleeding"
+			]
+		},
+		"chain_spark": {
+			"cast.air_magic.damage.ally.hp": -1,
+			"cast.air_magic.status.ally.hp": -1
+		},
+		"chains_of_suffering": {
+			"cast.black_magic.status.enemy.hp": -127
+		},
+		"cheap_shot": {
+			"strike_many.crits": 5
+		},
+		"close_and_personal": {
+			"strike_crit.damage": 44,
+			"strike_crit.enemy.hp": -44,
+			"strike_many.crits": 5,
+			"strike_twice.second.damage": 36,
+			"strike_twice.second.enemy.hp": -36
+		},
+		"commitment": {
+			"get.get_attack_damage": 109,
+			"kill.damage": 88,
+			"strike.damage": 88,
+			"strike.enemy.hp": -88,
+			"strike_ambush.damage": 132,
+			"strike_ambush.enemy.hp": -132,
+			"strike_behind.damage": 88,
+			"strike_behind.enemy.hp": -88,
+			"strike_crit.damage": 193,
+			"strike_crit.enemy.hp": -193,
+			"strike_hurt.damage": 88,
+			"strike_hurt.enemy.hp": -88,
+			"strike_low.damage": 88,
+			"strike_low.enemy.hp": -88,
+			"strike_stealth.damage": 132,
+			"strike_stealth.enemy.hp": -132,
+			"strike_twice.first.damage": 88,
+			"strike_twice.first.enemy.hp": -88,
+			"strike_twice.second.damage": 84,
+			"strike_twice.second.enemy.hp": -84
+		},
+		"concussive_force": {
+			"strike_twice.second.crit": false,
+			"strike_twice.second.damage": 0,
+			"strike_twice.second.enemy.hp": 0,
+			"strike_twice.second.hit": false
+		},
+		"creeping_cold": {
+			"cast.water_magic.damage.target.get_movement": 1,
+			"cast.water_magic.status.target.get_movement": 2
+		},
+		"crystalline_edge": {
+			"cast.earth_magic.damage.target.get_armor": 43,
+			"cast.earth_magic.status.target.get_armor": 37
+		},
+		"diamond_body": {
+			"statuses.landed": []
+		},
+		"disciplined_formation": {
+			"get.get_armor": 55,
+			"get.get_attack_damage": 94,
+			"kill.damage": 68,
+			"strike.damage": 68,
+			"strike.enemy.hp": -68,
+			"strike_ambush.damage": 102,
+			"strike_ambush.enemy.hp": -102,
+			"strike_behind.damage": 68,
+			"strike_behind.enemy.hp": -68,
+			"strike_crit.damage": 162,
+			"strike_crit.enemy.hp": -162,
+			"strike_hurt.damage": 68,
+			"strike_hurt.enemy.hp": -68,
+			"strike_low.damage": 68,
+			"strike_low.enemy.hp": -68,
+			"strike_many.crits": 7,
+			"strike_stealth.damage": 102,
+			"strike_stealth.enemy.hp": -102,
+			"strike_twice.first.damage": 68,
+			"strike_twice.first.enemy.hp": -68,
+			"strike_twice.second.damage": 64,
+			"strike_twice.second.enemy.hp": -64,
+			"struck.defender.armor": 55,
+			"struck_crit.defender.armor": 55,
+			"struck_ranged.defender.armor": 55
+		},
+		"empty_center": {
+			"statuses.landed": [
+				"Poisoned",
+				"Slowed",
+				"Bleeding"
+			]
+		},
+		"exposed_target": {
+			"strike_ambush.defender.dodge": 9,
+			"strike_crit.defender.dodge": 9,
+			"strike_stealth.defender.dodge": 9
+		},
+		"flame_fist": {
+			"strike_ambush.enemy.statuses": [
+				[
+					"Burning",
+					3,
+					0,
+					1
+				]
+			],
+			"strike_crit.enemy.statuses": [
+				[
+					"Burning",
+					3,
+					0,
+					1
+				]
+			],
+			"strike_stealth.enemy.statuses": [
+				[
+					"Burning",
+					3,
+					0,
+					1
+				]
+			],
+			"strike_twice.second.enemy.statuses": [
+				[
+					"Burning",
+					3,
+					0,
+					1
+				]
+			]
+		},
+		"flowing_footwork": {
+			"get.get_dodge": 20,
+			"get.get_movement": 4,
+			"struck.defender.dodge": 20,
+			"struck_crit.defender.dodge": 20,
+			"struck_ranged.defender.dodge": 20
+		},
+		"grounded": {
+			"get.get_armor": 57,
+			"struck.defender.armor": 57,
+			"struck_crit.defender.armor": 57,
+			"struck_ranged.defender.armor": 57
+		},
+		"heavy_swing": {
+			"kill.defender.armor": 48,
+			"strike.defender.armor": 48,
+			"strike_ambush.defender.armor": 48,
+			"strike_behind.defender.armor": 48,
+			"strike_crit.defender.armor": 48,
+			"strike_hurt.defender.armor": 48,
+			"strike_low.defender.armor": 48,
+			"strike_stealth.defender.armor": 48,
+			"strike_twice.first.defender.armor": 48,
+			"strike_twice.second.defender.armor": 46
+		},
+		"immune_system": {
+			"statuses.landed": [
+				"Feared",
+				"Charmed",
+				"Stunned",
+				"Slowed"
+			]
+		},
+		"improved_parry": {
+			"get.get_armor": 70,
+			"struck.defender.armor": 70,
+			"struck_crit.defender.armor": 70,
+			"struck_ranged.defender.armor": 70
+		},
+		"iron_shirt_technique": {
+			"get.get_armor": 82,
+			"struck.defender.armor": 82,
+			"struck_crit.defender.armor": 82,
+			"struck_ranged.defender.armor": 82
+		},
+		"juggernaut": {
+			"statuses.landed": [
+				"Feared",
+				"Charmed",
+				"Stunned",
+				"Poisoned",
+				"Bleeding"
+			]
+		},
+		"keep_hitting": {
+			"strike_twice.second.damage": 32,
+			"strike_twice.second.enemy.hp": -32
+		},
+		"kindled": {
+			"cast.fire_magic.damage.enemy.statuses": [
+				[
+					"Burning",
+					4,
+					0,
+					1
+				]
+			],
+			"cast.fire_magic.status.enemy.statuses": [
+				[
+					"Burning",
+					4,
+					0,
+					1
+				],
+				[
+					"Burning",
+					4,
+					0,
+					1
+				]
+			]
+		},
+		"knife_storm": {
+			"strike_twice.second.crit": true,
+			"strike_twice.second.damage": 122,
+			"strike_twice.second.enemy.hp": -218
+		},
+		"laughing_at_the_abyss": {
+			"statuses.landed": [
+				"Charmed",
+				"Stunned",
+				"Poisoned",
+				"Slowed",
+				"Bleeding"
+			]
+		},
+		"measured_radiance": {
+			"cast.white_magic.damage.enemy.statuses": [
+				[
+					"Blinded",
+					1,
+					0,
+					1
+				]
+			],
+			"cast.white_magic.damage.target.get_accuracy": -40
+		},
+		"mental_aftershock": {
+			"cast.space_magic.damage.target.get_initiative": 17,
+			"cast.space_magic.status.target.get_initiative": 14
+		},
+		"momentum": {
+			"strike_twice.second.damage": 4,
+			"strike_twice.second.enemy.hp": -4
+		},
+		"no_time_to_breathe": {
+			"kill.defender.dodge": 5,
+			"strike.defender.dodge": 5,
+			"strike_ambush.defender.dodge": 5,
+			"strike_behind.defender.dodge": 5,
+			"strike_crit.defender.dodge": 5,
+			"strike_hurt.defender.dodge": 5,
+			"strike_low.defender.dodge": 5,
+			"strike_many.crits": 6,
+			"strike_stealth.defender.dodge": 5,
+			"strike_twice.first.defender.dodge": 5,
+			"strike_twice.second.defender.dodge": 0
+		},
+		"one_breath_one_arrow": {
+			"strike_crit.damage": 22,
+			"strike_crit.enemy.hp": -22
+		},
+		"pain_is_just_information": {
+			"statuses.landed": [
+				"Feared",
+				"Charmed",
+				"Poisoned",
+				"Slowed",
+				"Bleeding"
+			]
+		},
+		"parry": {
+			"get.get_armor": 56,
+			"struck.defender.armor": 56,
+			"struck_crit.defender.armor": 56,
+			"struck_ranged.defender.armor": 56
+		},
+		"patient_aim": {
+			"get.get_accuracy": 33,
+			"kill.attacker.accuracy": 33,
+			"strike.attacker.accuracy": 33,
+			"strike_ambush.attacker.accuracy": 33,
+			"strike_behind.attacker.accuracy": 33,
+			"strike_crit.attacker.accuracy": 33,
+			"strike_hurt.attacker.accuracy": 33,
+			"strike_low.attacker.accuracy": 33,
+			"strike_stealth.attacker.accuracy": 33,
+			"strike_twice.first.attacker.accuracy": 33,
+			"strike_twice.second.attacker.accuracy": 33
+		},
+		"play_dirty": {
+			"strike_many.crits": 7,
+			"strike_twice.second.crit": false,
+			"strike_twice.second.damage": 0,
+			"strike_twice.second.enemy.hp": 0,
+			"strike_twice.second.hit": false
+		},
+		"put_your_weight_into_it": {
+			"strike_twice.second.crit": false,
+			"strike_twice.second.damage": 0,
+			"strike_twice.second.enemy.hp": 0,
+			"strike_twice.second.hit": false
+		},
+		"rattle_the_cage": {
+			"strike_ambush.enemy.statuses": [
+				[
+					"Stunned",
+					1,
+					0,
+					1
+				]
+			],
+			"strike_crit.enemy.statuses": [
+				[
+					"Stunned",
+					1,
+					0,
+					1
+				]
+			],
+			"strike_stealth.enemy.statuses": [
+				[
+					"Stunned",
+					1,
+					0,
+					1
+				]
+			],
+			"strike_twice.second.enemy.statuses": [
+				[
+					"Stunned",
+					1,
+					0,
+					1
+				]
+			]
+		},
+		"relentless": {
+			"strike_ambush.enemy.hp": -319,
+			"strike_crit.enemy.hp": -379,
+			"strike_stealth.enemy.hp": -319
+		},
+		"shieldbreaker": {
+			"kill.defender.armor": 45,
+			"strike.defender.armor": 45,
+			"strike_ambush.defender.armor": 45,
+			"strike_behind.defender.armor": 45,
+			"strike_crit.defender.armor": 45,
+			"strike_hurt.defender.armor": 45,
+			"strike_low.defender.armor": 45,
+			"strike_stealth.defender.armor": 45,
+			"strike_twice.first.defender.armor": 45,
+			"strike_twice.second.damage": 58,
+			"strike_twice.second.defender.armor": 41,
+			"strike_twice.second.enemy.hp": -58
+		},
+		"short_range_violence": {
+			"get.get_crit_chance": 21.0,
+			"strike_many.crits": 4
+		},
+		"static_edge": {
+			"strike.enemy.hp": -2,
+			"strike_ambush.enemy.hp": -2,
+			"strike_behind.enemy.hp": -2,
+			"strike_crit.enemy.hp": -2,
+			"strike_hurt.enemy.hp": -2,
+			"strike_low.enemy.hp": -2,
+			"strike_stealth.enemy.hp": -2,
+			"strike_twice.first.enemy.hp": -2,
+			"strike_twice.second.enemy.hp": -2
+		},
+		"stone_adept": {
+			"get.get_armor": 55,
+			"struck.defender.armor": 55,
+			"struck_crit.defender.armor": 55,
+			"struck_ranged.defender.armor": 55
+		},
+		"stone_body": {
+			"sheet.resistances": {
+				"bleed": 25.0,
+				"poison": 25.0
+			},
+			"statuses.landed": [
+				"Feared",
+				"Charmed",
+				"Stunned",
+				"Slowed"
+			]
+		},
+		"sudden_end": {
+			"strike_ambush.damage": 297,
+			"strike_ambush.enemy.hp": -297,
+			"strike_stealth.damage": 297,
+			"strike_stealth.enemy.hp": -297
+		},
+		"thunderous_impact": {
+			"strike_ambush.defender.armor": 40,
+			"strike_ambush.enemy.statuses": [
+				[
+					"Knocked_Down",
+					1,
+					0,
+					1
+				],
+				[
+					"Dazed",
+					2,
+					0,
+					1
+				]
+			],
+			"strike_crit.defender.armor": 40,
+			"strike_crit.enemy.statuses": [
+				[
+					"Knocked_Down",
+					1,
+					0,
+					1
+				],
+				[
+					"Dazed",
+					2,
+					0,
+					1
+				]
+			],
+			"strike_stealth.defender.armor": 40,
+			"strike_stealth.enemy.statuses": [
+				[
+					"Knocked_Down",
+					1,
+					0,
+					1
+				],
+				[
+					"Dazed",
+					2,
+					0,
+					1
+				]
+			],
+			"strike_twice.second.defender.armor": 40,
+			"strike_twice.second.enemy.statuses": [
+				[
+					"Knocked_Down",
+					1,
+					0,
+					1
+				],
+				[
+					"Dazed",
+					2,
+					0,
+					1
+				]
+			]
+		},
+		"touch_of_gloom": {
+			"cast.black_magic.damage.target.get_initiative": 17,
+			"cast.black_magic.damage.target.get_movement": 2,
+			"cast.black_magic.status.target.get_initiative": 14,
+			"cast.black_magic.status.target.get_movement": 1
+		},
+		"unbroken_circle": {
+			"statuses.landed": [
+				"Stunned",
+				"Poisoned",
+				"Slowed",
+				"Bleeding"
+			]
+		},
+		"weight_of_the_mountain": {
+			"cast.earth_magic.damage.target.get_movement": 2,
+			"cast.earth_magic.status.target.get_movement": 1
+		},
+		"where_i_meant_to_be": {
+			"strike_ambush.attacker.accuracy": 10,
+			"strike_ambush.caster.statuses": [
+				[
+					"Inspired",
+					1,
+					0,
+					1
+				],
+				[
+					"Dodge_Buff",
+					1,
+					0,
+					1
+				]
+			],
+			"strike_stealth.attacker.accuracy": 10,
+			"strike_stealth.caster.statuses": [
+				[
+					"Inspired",
+					1,
+					0,
+					1
+				],
+				[
+					"Dodge_Buff",
+					1,
+					0,
+					1
+				]
+			]
+		},
+		"wind_adept": {
+			"get.get_movement": 4
+		}
+	}
+}
