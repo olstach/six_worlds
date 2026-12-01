@@ -9131,6 +9131,29 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "Seized_Opening",
+			"icon": "↗",
+			"polarity": "positive",
+			"categories": [
+				"physical",
+				"stance"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "attacks",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.crit_chance",
+					"mode": "fortify",
+					"amount": 20
+				}
+			],
+			"description": "An opening seen in a missed blow: the next strike that lands is likelier to crit."
 		}
 	]
 }

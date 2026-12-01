@@ -1519,8 +1519,9 @@ func _get_active_skills(unit: CombatUnit) -> Array[Dictionary]:
 		# Active perks start with "Active" in their description
 		if desc.begins_with("Active"):
 			# Overworld and out-of-combat abilities (Forage, Investment, …) read
-			# as "Active" but have no business in the combat panel.
-			if data.get("non_combat", false):
+			# as "Active" but have nothing to do in a fight: only a perk with
+			# combat_data is used here (P2 makes these techniques).
+			if data.get("combat_data", {}).is_empty() and not data.get("is_mantra", false):
 				continue
 			var cd: Dictionary = data.get("combat_data", {})
 			var skill_info: Dictionary = {

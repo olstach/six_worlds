@@ -4,7 +4,7 @@
 			"aura": "immune_system",
 			"effects": [
 				{
-					"amount": 2,
+					"amount": 2.0,
 					"mode": "fortify",
 					"op": "modify",
 					"value": "attribute.finesse"
@@ -22,18 +22,18 @@
 			],
 			"triggers": [
 				{
-					"chance": 25,
+					"chance": 25.0,
 					"effects": [
 						{
 							"action": "apply",
-							"duration": 2,
+							"duration": 2.0,
 							"op": "status",
 							"status": "Slowed",
 							"to": "source"
 						}
 					],
 					"limit": {
-						"count": 1,
+						"count": 1.0,
 						"per": "combat"
 					},
 					"on": "hit"
@@ -41,7 +41,7 @@
 				{
 					"effects": [
 						{
-							"amount": 5,
+							"amount": 5.0,
 							"op": "heal"
 						}
 					],
@@ -50,7 +50,7 @@
 			],
 			"while_active": [
 				{
-					"amount": 5,
+					"amount": 5.0,
 					"if": [
 						"wielding_sword"
 					],
@@ -71,10 +71,35 @@
 			"aura: Immune System"
 		]
 	},
+	"aegis_of_tranquility": [
+		"fire resistance +20%",
+		"ice resistance +20%",
+		"lightning resistance +20%",
+		"space resistance +20%"
+	],
+	"armored_skin": [
+		"fire resistance +10%",
+		"ice resistance +10%",
+		"lightning resistance +10%",
+		"space resistance +10%"
+	],
 	"avatar_of_the_storm": [
 		"aura: Avatar of the Storm"
 	],
+	"borrowed_opening": [
+		"when a melee blow misses it: Seized Opening (1 turn)"
+	],
+	"calm_mind": [
+		"+15 mental resistance pct"
+	],
 	"immune_system": [
 		"aura: Immune System"
+	],
+	"patient_aim": [
+		"+8 accuracy"
+	],
+	"stone_body": [
+		"bleed resistance +25%",
+		"poison resistance +25%"
 	]
 }

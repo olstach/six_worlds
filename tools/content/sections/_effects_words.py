@@ -84,7 +84,7 @@ SOURCE_WORDS = {"struck": "the attacker", "attacked_in_melee": "the attacker",
                 "incoming_attack": "the attacker", "incoming_spell": "the caster",
                 "hit": "the unit it hit", "enemy_enters_reach": "the enemy that came close",
                 "ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
-                "enemy_damaged": "the enemy hurt"}
+                "enemy_damaged": "the enemy hurt", "dodged": "the attacker"}
 TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of its turn",
                  "turn_end": "at the end of its turn", "struck": "when struck",
                  "applied": "when it comes on",
@@ -93,7 +93,8 @@ TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of it
                  "incoming_spell": "when targeted by a spell",
                  "enemy_enters_reach": "when an enemy comes within reach",
                  "ally_threatened": "when an ally is threatened", "damaged": "when it takes damage",
-                 "enemy_damaged": "when an enemy takes damage"}
+                 "enemy_damaged": "when an enemy takes damage",
+                 "dodged": "when a melee blow misses it"}
 PERIODIC_WORDS = {"turn_start": "at the start of each turn",
                   "turn_end": "at the end of each turn"}
 WORLD_WORDS = {"food_use": "food eaten", "rest_recovery": "rest recovered",

@@ -301,7 +301,7 @@ func _check_an_enemy_inherits_its_birth_resistances() -> void:
 		# armour it wears and its perks grant, the same as a party member.
 		var from_traits: Dictionary = TraitSystem.get_resistances(enemy)
 		var from_gear: Dictionary = ItemSystem.calculate_equipment_stats(enemy).get("resistances", {})
-		var from_perks: Dictionary = PerkSystem.get_passive_resistances(enemy)
+		var from_perks: Dictionary = {}
 		for key in expected:
 			expected[key] = int(expected[key]) + int(from_traits.get(key, 0)) \
 				+ int(from_gear.get(key, 0)) + int(from_perks.get(key, 0))
@@ -345,10 +345,11 @@ func _check_an_enemy_inherits_its_birth_traits_resistances() -> void:
 		# (Incorporeal's 50 at least).
 		var from_traits: int = int(TraitSystem.get_resistances(enemy).get("physical", 0))
 		var physical: int = int(enemy.get("derived", {}).get("resistances", {}).get("physical", 0))
-		# Armour and perks add theirs on the one sheet too (2026-11-26).
+		# Armour adds its own on the one sheet too (2026-11-26); perks are sheet
+		# modifies now (perks P1), counted in the trait/sheet sum.
 		var from_gear_and_perks: int = \
 			int(ItemSystem.calculate_equipment_stats(enemy).get("resistances", {}).get("physical", 0)) \
-			+ int(PerkSystem.get_passive_resistances(enemy).get("physical", 0))
+			+ int({}.get("physical", 0))
 		if from_traits < 50:
 			_fail("enemy trait resistance: Incorporeal no longer grants physical 50 "
 				+ "— update this check")

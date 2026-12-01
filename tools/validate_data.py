@@ -974,7 +974,9 @@ _perks_for_abilities = load("resources/data/perks.json")
 for _section in ("skill_perks", "cross_perks"):
     for _pid, _pk in _perks_for_abilities.get(_section, {}).items():
         if isinstance(_pk, dict):
-            _check_abilities("perk", _pid, _pk.get("grants_movement_ability"))
+            # (Perks P1: "movement:<ability>" unlocks, as upgrades may too.)
+            _check_abilities("perk", _pid, [u[len("movement:"):] for u in _pk.get("unlocks", [])
+                                            if str(u).startswith("movement:")])
 
 
 # ── Expiry summons ──────────────────────────────────────────────────────────
@@ -1294,10 +1296,8 @@ for _section in ("skill_perks", "cross_perks"):
             _shapes.add(str(_aoe.get("type", "circle")))
 check_vocabulary("aoe shape", _shapes)
 
-# Effect types dispatched by use_active_skill, and passive effect types read by
-# PerkSystem.
+# Effect types dispatched by use_active_skill (P2 makes them techniques).
 _effect_types = set()
-_passive_types = set()
 for _section in ("skill_perks", "cross_perks"):
     for _pk in perks_data.get(_section, {}).values():
         if not isinstance(_pk, dict):
@@ -1305,43 +1305,11 @@ for _section in ("skill_perks", "cross_perks"):
         _cd = _pk.get("combat_data", {})
         if _cd.get("effect"):
             _effect_types.add(str(_cd["effect"]))
-        for _fx in _pk.get("effects", []):
-            if isinstance(_fx, dict) and _fx.get("type"):
-                _passive_types.add(str(_fx["type"]))
 check_vocabulary("active skill effect", _effect_types)
-check_vocabulary("passive effect type", _passive_types)
 
-# Passive perk triggers and conditions, against the lists in combat_stats.gd.
-# A bare literal search would pass "take_damage" because the word appears in
-# combat_manager.gd whether or not anything fires it, so these are checked
-# against the vocabulary itself — which the engine refuses to step outside of
-# (_fire_perk_triggers rejects an unlisted trigger, _perk_condition_met an
-# unanswered condition) and verify_passive_perks exercises entry by entry.
 _cs_src = open(os.path.join(ROOT, "scripts/combat/combat_stats.gd"), encoding="utf-8").read()
-_perk_triggers = _gd_list(_cs_src, "PERK_TRIGGERS")
-_perk_conditions = _gd_list(_cs_src, "PERK_CONDITIONS")
-_ground_keys = {k for k, v in load("resources/data/terrain.json")["terrain"].items()
-                if isinstance(v, dict)}
-if not _perk_triggers or not _perk_conditions:
-    err("data->code", "could not read PERK_TRIGGERS / PERK_CONDITIONS from combat_stats.gd")
-for _section in ("skill_perks", "cross_perks"):
-    for _pid, _pk in perks_data.get(_section, {}).items():
-        if not isinstance(_pk, dict):
-            continue
-        for _fx in _pk.get("effects", []):
-            if not isinstance(_fx, dict):
-                continue
-            if _fx.get("type") == "on_trigger" and _fx.get("trigger") not in _perk_triggers:
-                err("data->code", f"perk '{_pid}' listens for trigger '{_fx.get('trigger')}', "
-                    "which nothing fires (CombatStats.PERK_TRIGGERS)")
-            for _c in _fx.get("conditions", []):
-                _c = str(_c)
-                if _c in _perk_conditions:
-                    continue
-                if _c.startswith("on_terrain_") and _c[len("on_terrain_"):] in _ground_keys:
-                    continue
-                err("data->code", f"perk '{_pid}' has condition '{_c}', which "
-                    "CombatUnit._perk_condition_met() does not answer")
+# (Perks P1: a perk's conditions are `if` words in its effect lists, checked by
+# check_perk like any container's; the typed `conditions` lists are gone.)
 
 # ── Perk effect rules (moved here from wire_*_perks.py, 2026-10-16) ─────────
 # Those two scripts authored perks.json once and checked what they wrote; their
@@ -1355,20 +1323,9 @@ _save_tiers = set(re.findall(r'"([^"]+)"', _m_tiers.group(1))) if _m_tiers else 
 _targeting = _gd_list(_cs_src, "TARGETING")
 _live_stats = _gd_list(_cs_src, "MODIFIABLE") | _gd_list(_cs_src, "DATA_KEYWORDS")
 _derived_stats = _gd_list(_cs_src, "DERIVED")
-_pk_src = open(os.path.join(ROOT, "scripts/autoload/perk_system.gd"), encoding="utf-8").read()
-_sheet_conditions = _gd_list(_pk_src, "SHEET_CONDITIONS")
-_cm_src_fx = open(os.path.join(ROOT, "scripts/autoload/combat_manager.gd"), encoding="utf-8").read()
-_m_apply = re.search(r"func _apply_trigger_effect\(.*?(?=\nfunc )", _cm_src_fx, re.S)
-_payload_targets, _payload_types = set(), set()
-if _m_apply:
-    _body = _m_apply.group(0)
-    _split = _body.find('match payload.get("type"')
-    _payload_targets = {"self"} | set(re.findall(r'^\t\t"([a-z_]+)":', _body[:_split], re.M))
-    _payload_types = set(re.findall(r'^\t\t"([a-z_]+)":', _body[_split:], re.M))
 _resist_types = {k for k, v in load("resources/data/damage_types.json").get("damage_types", {}).items()
                  if isinstance(v, dict)} | set(load("resources/data/damage_types.json").get("other_resistances", {}))
-if not (_save_attrs and _save_tiers and _targeting and _live_stats and _derived_stats
-        and _sheet_conditions and _payload_targets and _payload_types):
+if not (_save_attrs and _save_tiers and _targeting and _live_stats and _derived_stats):
     err("data->code", "could not read a perk-rule vocabulary from code — perk rules unchecked")
 else:
     for _section in ("skill_perks", "cross_perks"):
@@ -1398,33 +1355,8 @@ else:
                 for _e in _cd.get("statuses", []):
                     if isinstance(_e, dict) and _e.get("status") not in _status_names:
                         err("perk->rule", f"perk '{_pid}': unknown status '{_e.get('status')}'")
-            # Passive: effects arrays.
-            for _fx in _pk.get("effects", []):
-                if not isinstance(_fx, dict):
-                    continue
-                _kind = _fx.get("type", "")
-                if _kind == "stat_bonus" and _fx.get("stat") not in _derived_stats:
-                    err("perk->rule", f"perk '{_pid}': '{_fx.get('stat')}' is not a derived stat")
-                if _kind == "stat_conversion":
-                    for _k in ("source_stat", "target_stat"):
-                        if _fx.get(_k) not in _derived_stats:
-                            err("perk->rule", f"perk '{_pid}': {_k} '{_fx.get(_k)}' is not a derived stat")
-                if _kind == "resistance":
-                    if _fx.get("damage_type") not in _resist_types:
-                        err("perk->rule", f"perk '{_pid}': resistance to unknown type '{_fx.get('damage_type')}'")
-                    for _c in _fx.get("conditions", []):
-                        if _c not in _sheet_conditions:
-                            err("perk->rule", f"perk '{_pid}': resistance gated on '{_c}', which "
-                                "PerkSystem cannot judge off the character sheet")
-                if _kind == "on_trigger":
-                    _pl = _fx.get("effect", {})
-                    if _pl.get("target", "self") not in _payload_targets:
-                        err("perk->rule", f"perk '{_pid}': payload target '{_pl.get('target')}' is not "
-                            "one _apply_trigger_effect() resolves")
-                    if _pl.get("type") not in _payload_types:
-                        err("perk->rule", f"perk '{_pid}': payload type '{_pl.get('type')}' has no handler")
-                    if _pl.get("type") == "buff" and _pl.get("stat") not in _live_stats:
-                        err("perk->rule", f"perk '{_pid}': trigger buffs '{_pl.get('stat')}', never read back")
+            # Passive: a perk's effects, holds and triggers are checked by
+            # check_perk (effect_check), as every effect container is.
 
 # ── Creatures' innate statuses (stage 5) ────────────────────────────────────
 # A creature's unique features are statuses its sheet names in `innate`

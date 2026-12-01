@@ -607,7 +607,6 @@ func _begin_first_round() -> void:
 ## _finalize_combat_start().
 func _apply_combat_start_perks() -> void:
 	for unit in all_units:
-		_fire_perk_triggers(unit, "combat_start", {})
 		var char_data = unit.character_data if "character_data" in unit else {}
 		# Rousing Display (Performance 1): allies within 3 tiles gain +2 Initiative for round 1.
 		# Duration 1 is right: _begin_first_round() sorts round 1 after this,
@@ -1783,9 +1782,6 @@ func _start_current_turn() -> void:
 
 	# Process passive perk turn-start effects
 	_process_turn_start_perks(unit)
-	# ...and the data-driven ones, after the per-turn counters above have reset
-	# so a turn_start payload sees the turn it is starting.
-	_fire_perk_triggers(unit, "turn_start", {})
 
 	turn_started.emit(unit)
 
@@ -2126,11 +2122,6 @@ func _apply_damage_flagging_crit(target: Node, damage: int, dmg_type: String, cr
 func _resolve_hit_procs(attacker: Node, defender: Node, result: Dictionary,
 		proc_scale: float = 1.0, extra_arm: bool = false) -> void:
 	_process_on_hit_perks(attacker, defender, result)
-	_fire_perk_triggers(attacker, "on_hit", {"target": defender})
-	if result.get("crit", false):
-		_fire_perk_triggers(attacker, "on_crit", {"target": defender})
-	if not defender.is_alive():
-		_fire_perk_triggers(attacker, "on_kill", {"target": defender})
 	_process_weapon_on_hit_procs(attacker, defender, result, proc_scale, extra_arm)
 
 
@@ -2548,8 +2539,6 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 		# that is a parry as well as a dodge, and fires both. Riposte has
 		# always read "dodge or parry" as one moment; this keeps the two
 		# apart for perks that want only the second.
-		if not negated and _is_parry(defender, attacker, is_ranged):
-			_fire_perk_triggers(defender, "parry_success", {"attacker": attacker})
 		# Reset consecutive hit streaks on miss
 		attacker.momentum_stacks = 0
 		attacker.unarmed_hit_stacks = 0
@@ -3262,9 +3251,6 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 
 	unit.take_damage(damage)
 	unit_damaged.emit(unit, damage, damage_type)
-	# Data-driven passives that answer being hurt, and allies being hurt.
-	if damage > 0:
-		_fire_damage_triggers(unit, damage, damage_type, source)
 	# Hit Back Harder (Might 3): taking damage sets a ready flag for +20% bonus on next melee attack
 	if damage > 0 and unit.is_alive() and "hit_back_ready" in unit:
 		var char_data = unit.character_data if "character_data" in unit else {}
@@ -11385,87 +11371,13 @@ func get_continuous_stat_bonus(unit: Node, stat: String) -> int:
 	return total
 
 
-## Process on-hit procs from weapon passive dict.
-## ── Data-driven passive triggers ─────────────────────────────────────────────
-## Sits alongside _process_on_hit_perks() and friends, which stay as the home
-## for the 164 perks wired by id. This is for perks that describe themselves in
-## an `effects` array instead. A perk uses one mechanism or the other — never
-## both, or it fires twice — verify_passive_perks (_check_no_double_wiring)
-## fails on any perk that is both.
-func _fire_perk_triggers(unit: Node, trigger: String, context: Dictionary = {}) -> void:
-	if unit == null or not "character_data" in unit or not PerkSystem:
-		return
-	# Re-entrancy guard. A payload can cause the very thing that fires a
-	# trigger: a take_damage perk that hurt its attacker would fire the
-	# attacker's take_damage, whose answer fires ours, and round it goes. So
-	# while one trigger's payload is resolving, no other trigger fires — the
-	# answer to an answer is silence, never a loop.
-	if _resolving_perk_trigger:
-		return
-	if not CombatStats.is_perk_trigger(trigger):
-		push_error("CombatManager: _fire_perk_triggers called with '%s', which is not in CombatStats.PERK_TRIGGERS"
-			% trigger)
-		return
-	# The other unit in this moment, for conditions like target_bleeding: the
-	# one hit, or the attacker that missed, or failing both nobody.
-	var other: Node = context.get("target", context.get("attacker", null))
-	for entry in PerkSystem.get_combat_passives(unit.character_data):
-		var effect: Dictionary = entry.effect
-		if effect.get("type", "") != "on_trigger":
-			continue
-		if effect.get("trigger", "") != trigger:
-			continue
-		if unit.has_method("_all_perk_conditions_met") \
-				and not unit._all_perk_conditions_met(effect.get("conditions", []), other):
-			continue
-		var chance: float = float(effect.get("chance", 100))
-		# Was randf() * 100 > chance; the same except on an exact float tie.
-		if chance < 100.0 and not roll_under(chance):
-			continue
-		_resolving_perk_trigger = true
-		_apply_trigger_effect(unit, entry.perk_id, effect.get("effect", {}), context)
-		_resolving_perk_trigger = false
-
-
-## True while a perk trigger's payload is being resolved. See _fire_perk_triggers.
-var _resolving_perk_trigger: bool = false
-
-
-## take_damage for the hurt unit, ally_damaged for each living teammate.
-## Called from apply_damage() once damage has actually landed.
-func _fire_damage_triggers(unit: Node, damage: int, damage_type: String, source: Node) -> void:
-	var context := {"damage": damage, "damage_type": damage_type}
-	if source != null and is_instance_valid(source) and source != unit:
-		context["attacker"] = source
-	# A unit that just went down does not react to it.
-	if unit.is_alive():
-		_fire_perk_triggers(unit, "take_damage", context)
-	var ally_context := context.duplicate()
-	ally_context["ally"] = unit
-	for ally in get_team_units(unit.team if "team" in unit else 0):
-		if ally == unit or not ally.is_alive():
-			continue
-		_fire_perk_triggers(ally, "ally_damaged", ally_context)
-
-
-## A miss counts as a parry when it was a melee blow and the defender had a
-## melee weapon in hand to turn it with.
-## dodge_success is "a melee attack missed you" (Borrowed Opening's text says
-## so): an arrow that misses fires nothing.
+## A melee blow aimed at `defender` missed: its statuses' `dodged` triggers
+## answer, with the attacker as `source` (Borrowed Opening). An arrow that
+## misses is not one.
 func _fire_dodge_success(defender: Node, attacker: Node, attack_was_ranged: bool) -> void:
 	if attack_was_ranged:
 		return
-	_fire_perk_triggers(defender, "dodge_success", {"attacker": attacker})
-
-
-func _is_parry(defender: Node, attacker: Node, attack_was_ranged: bool) -> bool:
-	if attack_was_ranged or attacker == null or not defender.has_method("get_equipped_weapon"):
-		return false
-	if defender.get_equipped_weapon().is_empty():
-		return false   # bare hands block nothing
-	if defender.has_method("is_ranged_weapon") and defender.is_ranged_weapon():
-		return false   # nor does a bow
-	return true
+	_fire_status_event(defender, "dodged", {"source": attacker})
 
 
 ## True when `unit` carries any status whose definition is negative (polarity) —
@@ -11477,50 +11389,6 @@ func unit_has_debuff(unit: Node) -> bool:
 		if _status_effects.get(effect.get("status", ""), {}).get("polarity", "") == "negative":
 			return true
 	return false
-
-
-## Resolve one fired trigger's payload.
-func _apply_trigger_effect(unit: Node, perk_id: String, payload: Dictionary,
-		context: Dictionary) -> void:
-	# Who the payload lands on: "self" (default), "attacker", "victim" (the
-	# one this unit hit), or "ally" (the teammate an ally_damaged is about).
-	# A payload aimed at someone the moment does not have is dropped rather
-	# than redirected onto self — "burn the attacker" must not burn you.
-	var target: Node = unit
-	match payload.get("target", "self"):
-		"attacker":
-			target = context.get("attacker", null)
-		"victim":
-			target = context.get("target", null)
-		"ally":
-			target = context.get("ally", null)
-	if target == null or not is_instance_valid(target) or not target.is_alive():
-		return
-
-	match payload.get("type", ""):
-		"buff":
-			# `until_next_attack`: lasts until the target's next attack (see
-			# _apply_next_attack_modifier) instead of a number of turns.
-			if payload.get("until_next_attack", false):
-				_apply_next_attack_modifier(target, payload.get("stat", ""),
-					int(payload.get("value", 0)))
-			else:
-				_apply_stat_modifier(target, payload.get("stat", ""),
-					int(payload.get("value", 0)), int(payload.get("duration", 1)))
-		"status":
-			_apply_status_effect(target, payload.get("status", ""),
-				int(payload.get("duration", 1)), 0, unit)
-		"heal":
-			if target.has_method("heal"):
-				target.heal(int(payload.get("value", 0)))
-		"restore_stamina":
-			if target.has_method("restore_stamina"):
-				target.restore_stamina(int(payload.get("value", 0)))
-		_:
-			push_error("CombatManager: perk '%s' has an on_trigger payload of unknown type '%s'"
-				% [perk_id, payload.get("type", "")])
-			return
-	combat_log.emit("%s: %s" % [unit.unit_name, PerkSystem.get_perk_data(perk_id).get("name", perk_id)])
 
 
 ## Apply a status as part of a hit — a perk proc, a weapon proc, an oil, an

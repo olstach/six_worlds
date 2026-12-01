@@ -444,14 +444,14 @@ func is_targetable() -> bool:
 func get_initiative() -> int:
 	var derived = character_data.get("derived", {})
 	var weapon_init = get_equipped_weapon().get("stats", {}).get("initiative", 0)
-	var total: int = derived.get("initiative", 10) + weapon_init + CombatManager.get_continuous_stat_bonus(self, "initiative") + _get_stat_modifier_bonus("initiative") + _get_conditional_perk_bonus("initiative")
+	var total: int = derived.get("initiative", 10) + weapon_init + CombatManager.get_continuous_stat_bonus(self, "initiative") + _get_stat_modifier_bonus("initiative")
 	return int(round(ValuePaths.apply_to(self, "stat.initiative", total)))
 
 
 ## Get movement range (includes status effect and perk bonuses)
 func get_movement() -> int:
 	var derived = character_data.get("derived", {})
-	var total: int = derived.get("movement", 3) + CombatManager.get_continuous_stat_bonus(self, "movement") + _walking_meditation_bonus() + _get_stat_modifier_bonus("movement") + _get_conditional_perk_bonus("movement")
+	var total: int = derived.get("movement", 3) + CombatManager.get_continuous_stat_bonus(self, "movement") + _walking_meditation_bonus() + _get_stat_modifier_bonus("movement")
 	return maxi(0, int(round(ValuePaths.apply_to(self, "stat.movement", total))))
 
 
@@ -602,7 +602,7 @@ func get_accuracy() -> int:
 	# hold — a summon's bare equipped_weapon — adds its own here.
 	var weapon_acc = 0 if _weapon_on_sheet() else get_equipped_weapon().get("stats", {}).get("accuracy", 0)
 	var ammo_acc = get_selected_ammo().get("accuracy_bonus", 0) if is_ranged_weapon() else 0
-	var total: int = derived.get("accuracy", 0) + weapon_acc + ammo_acc + CombatManager.get_continuous_stat_bonus(self, "accuracy") + _get_stat_modifier_bonus("accuracy") + _get_conditional_perk_bonus("accuracy")
+	var total: int = derived.get("accuracy", 0) + weapon_acc + ammo_acc + CombatManager.get_continuous_stat_bonus(self, "accuracy") + _get_stat_modifier_bonus("accuracy")
 	return int(round(ValuePaths.apply_to(self, "stat.accuracy", total)))
 
 
@@ -632,7 +632,7 @@ func get_selected_ammo() -> Dictionary:
 ## Get dodge value (includes status effect bonuses)
 func get_dodge() -> int:
 	var derived = character_data.get("derived", {})
-	var total: int = derived.get("dodge", 10) + CombatManager.get_continuous_stat_bonus(self, "dodge") + _get_stat_modifier_bonus("dodge") + _get_conditional_perk_bonus("dodge")
+	var total: int = derived.get("dodge", 10) + CombatManager.get_continuous_stat_bonus(self, "dodge") + _get_stat_modifier_bonus("dodge")
 	return int(round(ValuePaths.apply_to(self, "stat.dodge", total)))
 
 
@@ -684,7 +684,6 @@ func get_attack_damage() -> int:
 	# Add mantra stat bonuses (e.g. Jeweled Pagoda per-turn summon damage)
 
 	# Add conditional passive perk bonuses ("while wielding a sword", ...)
-	base_damage += _get_conditional_perk_bonus("damage")
 
 	# Add ammo damage bonus for ranged weapons
 	if is_ranged_weapon():
@@ -735,7 +734,7 @@ func _get_weapon_skill_name(weapon_type: String) -> String:
 ## Get armor value (includes status effect and perk bonuses)
 func get_armor() -> int:
 	var derived = character_data.get("derived", {})
-	var total: int = derived.get("armor", 0) + CombatManager.get_continuous_stat_bonus(self, "armor") + _get_stat_modifier_bonus("armor") + _get_conditional_perk_bonus("armor") + unbroken_armor_bonus
+	var total: int = derived.get("armor", 0) + CombatManager.get_continuous_stat_bonus(self, "armor") + _get_stat_modifier_bonus("armor") + unbroken_armor_bonus
 	return int(round(ValuePaths.apply_to(self, "stat.armor", total)))
 
 
@@ -788,33 +787,6 @@ func _on_unbroken_turn_ended(_unit: Node) -> void:
 ## that list) and give it a case in _perk_condition_met(). An unrecognised
 ## condition returns false and pushes an error rather than passing silently —
 ## a passive that quietly applies always is worse than one that never does.
-
-
-## Total conditional passive bonus to one derived stat, for the getters below.
-func _get_conditional_perk_bonus(stat: String) -> int:
-	if character_data.is_empty() or not PerkSystem:
-		return 0
-	var total := 0
-	for entry in PerkSystem.get_combat_passives(character_data):
-		var effect: Dictionary = entry.effect
-		match effect.get("type", ""):
-			"stat_bonus":
-				if effect.get("stat", "") != stat:
-					continue
-				if _all_perk_conditions_met(effect.get("conditions", [])):
-					total += int(effect.get("value", 0))
-			"stat_conversion":
-				if effect.get("target_stat", "") != stat:
-					continue
-				if not _all_perk_conditions_met(effect.get("conditions", [])):
-					continue
-				# Read the source off derived, not off its getter: a getter
-				# would re-enter this function and two conversions pointing at
-				# each other would never terminate.
-				var source: int = character_data.get("derived", {}).get(
-					effect.get("source_stat", ""), 0)
-				total += int(source * effect.get("pct", 0) / 100.0)
-	return total
 
 
 ## `target` is the other unit in the moment being judged — the one being hit,
@@ -931,7 +903,7 @@ func get_crit_chance() -> float:
 	var weapon_crit = float(equipped.get("stats", {}).get("crit_chance", 0))
 	# Natural weapons can carry a crit_bonus field (e.g. mantis blades +10%)
 	var natural_crit = float(equipped.get("crit_bonus", 0))
-	var total: float = float(derived.get("crit_chance", 5)) + weapon_crit + natural_crit + float(CombatManager.get_continuous_stat_bonus(self, "crit_chance")) + float(_get_stat_modifier_bonus("crit_chance")) + float(_get_conditional_perk_bonus("crit_chance"))
+	var total: float = float(derived.get("crit_chance", 5)) + weapon_crit + natural_crit + float(CombatManager.get_continuous_stat_bonus(self, "crit_chance")) + float(_get_stat_modifier_bonus("crit_chance"))
 	return ValuePaths.apply_to(self, "stat.crit_chance", total)
 
 
@@ -1014,7 +986,7 @@ func tick_mantras() -> void:
 func get_spellpower() -> int:
 	var derived = character_data.get("derived", {})
 	var weapon_sp = get_equipped_weapon().get("stats", {}).get("spellpower", 0)
-	var total: int = derived.get("spellpower", 0) + weapon_sp + CombatManager.get_continuous_stat_bonus(self, "spellpower") + _get_stat_modifier_bonus("spellpower") + chod_spellpower_bonus + _get_conditional_perk_bonus("spellpower")
+	var total: int = derived.get("spellpower", 0) + weapon_sp + CombatManager.get_continuous_stat_bonus(self, "spellpower") + _get_stat_modifier_bonus("spellpower") + chod_spellpower_bonus
 	return int(round(ValuePaths.apply_to(self, "stat.spellpower", total)))
 
 

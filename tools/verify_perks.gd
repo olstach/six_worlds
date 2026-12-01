@@ -15,7 +15,7 @@ const StatusMeasure = preload("res://tools/status_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/perk_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/perk_changes_p1.json"
 
-const EXPECTED_CHECKS: int = 2
+const EXPECTED_CHECKS: int = 3
 
 var failures: int = 0
 var checks_run: int = 0
@@ -34,6 +34,7 @@ func _ready() -> void:
 		return
 
 	_check_perk_container()
+	_check_no_typed_perks()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	await _check_perks_match_baseline()
@@ -141,6 +142,65 @@ func _check_perk_container() -> void:
 		_fail("the blank sheet changed")
 	SpellMeasure._let_go(held)
 	PerkSystem._skill_perks.erase(PROBE_PERK)
+	_done()
+
+
+## P1 Task 3: no perk keeps the old typed format ({type: ...} effects) or the
+## odd keys; Sure Step's ground and the camp perks are `unlocks`.
+func _check_no_typed_perks() -> void:
+	for db in [PerkSystem._skill_perks, PerkSystem._cross_perks]:
+		for id in db:
+			var perk: Dictionary = db[id]
+			for e in perk.get("effects", []):
+				if e is Dictionary and e.has("type"):
+					_fail("%s keeps a typed effect %s" % [id, e])
+			for k in ["non_combat", "grants_movement_ability"]:
+				if perk.has(k):
+					_fail("%s keeps '%s'" % [id, k])
+	var walker: Dictionary = CharacterSystem.create_blank_character()
+	walker["perks"] = ["sure_step"]
+	for what in ["movement:surefoot_forest", "movement:surefoot_hills", "movement:surefoot_ruins"]:
+		if not what in CharacterSystem.unlocks_of(walker):
+			_fail("Sure Step does not unlock %s" % what)
+	MapManager.refresh_movement_abilities([walker], CombatManager.get_all_status_definitions())
+	if not MapManager.movement_abilities.has("surefoot_forest"):
+		_fail("Sure Step's owner does not open forest ground")
+	MapManager.clear_movement_abilities()
+	var preacher: Dictionary = CharacterSystem.create_blank_character()
+	preacher["perks"] = ["scout_ahead"]
+	if not CharacterSystem.has_unlock(preacher, "camp:scout_ahead"):
+		_fail("Scout Ahead does not unlock camp:scout_ahead")
+	# The typed perks, as data: Calm Mind on the sheet, Armored Skin only in
+	# heavy armour, Borrowed Opening's crit after a melee miss.
+	var calm: Dictionary = CharacterSystem.create_blank_character()
+	CharacterSystem.update_derived_stats(calm)
+	var plain_mr: float = float(calm["derived"].get("mental_resistance_pct", 0))
+	calm["perks"] = ["calm_mind"]
+	CharacterSystem.update_derived_stats(calm)
+	if float(calm["derived"].get("mental_resistance_pct", 0)) - plain_mr != 15.0:
+		_fail("Calm Mind's +15 mental resistance is not on the sheet")
+	var skin: Dictionary = CharacterSystem.create_blank_character()
+	skin["perks"] = ["armored_skin"]
+	CharacterSystem.update_derived_stats(skin)
+	if int(skin["derived"].get("resistances", {}).get("fire", 0)) != 0:
+		_fail("Armored Skin resists fire out of armour")
+	skin["equipment"]["chest"] = "chainmail"
+	CharacterSystem.update_derived_stats(skin)
+	if int(skin["derived"].get("resistances", {}).get("fire", 0)) != 10:
+		_fail("Armored Skin gives %s fire resistance in chainmail, wanted 10"
+			% skin["derived"].get("resistances", {}).get("fire", 0))
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var monk: CombatUnit = _unit(CombatManager.Team.PLAYER, Vector2i(5, 5), ["borrowed_opening"], false)
+	var foe: CombatUnit = _unit(CombatManager.Team.ENEMY, Vector2i(6, 5), [], false)
+	var crit: float = monk.get_crit_chance()
+	CombatManager._fire_dodge_success(monk, foe, true)
+	if monk.get_crit_chance() != crit:
+		_fail("Borrowed Opening answered a ranged miss")
+	CombatManager._fire_dodge_success(monk, foe, false)
+	if monk.get_crit_chance() - crit != 20.0:
+		_fail("Borrowed Opening gave %+.0f crit after a melee miss, wanted +20" % (monk.get_crit_chance() - crit))
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(held)
 	_done()
 
 

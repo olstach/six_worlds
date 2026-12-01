@@ -1424,6 +1424,13 @@ def check_item(item, where):
 
 UPGRADE_FIELDS = _gd_list(_vocab_src, "UPGRADE_FIELDS")
 UNLOCKS = _gd_list(_vocab_src, "UNLOCKS")
+UNLOCK_PREFIXES = _gd_list(_vocab_src, "UNLOCK_PREFIXES")
+SHEET_CONDITIONS = _gd_list(_vocab_src, "SHEET_CONDITIONS")
+
+
+def is_unlock(what):
+    """Mirror of EffectVocab.is_unlock."""
+    return what in UNLOCKS or any(what.startswith(p) and len(what) > len(p) for p in UNLOCK_PREFIXES)
 SHEET_STATS = _gd_list(_cs_src, "DERIVED")
 
 
@@ -1440,6 +1447,14 @@ def check_sheet_modifies(lst, where, errs, allow_pressure=False):
         value = str(e.get("value", ""))
         ns, _, name = value.partition(".")
         mode = str(e.get("mode", ""))
+        if "if" in e:
+            if not isinstance(e["if"], list):
+                errs.append(f"{at}: a sheet modify's 'if' is a list")
+            else:
+                for c in e["if"]:
+                    if str(c) not in SHEET_CONDITIONS:
+                        errs.append(f"{at}: '{c}' is not a sheet condition ({_j(SHEET_CONDITIONS)}); "
+                                    "a live condition belongs in while_active")
         if not _is_number(e.get("amount")):
             errs.append(f"{at}: a sheet modify's amount is a number")
         if ns == "stat":
@@ -1478,7 +1493,7 @@ def check_upgrade(up, where):
     if len(fight) > 1:
         errs.extend(check_status(fight, where))
     for u in up.get("unlocks", []):
-        if u not in UNLOCKS:
+        if not is_unlock(str(u)):
             errs.append(f"{where}: unknown unlock '{u}' ({_j(UNLOCKS)})")
     return errs
 
@@ -1495,10 +1510,7 @@ def check_perk(perk, where):
         if k not in PERK_FIELDS and k not in LEGACY_PERK_FIELDS:
             errs.append(f"{where}: unknown perk field '{k}'")
     if "effects" in perk:
-        eff = perk["effects"]
-        typed = isinstance(eff, list) and any(isinstance(e, dict) and "type" in e for e in eff)
-        if not typed:
-            check_sheet_modifies(eff, where, errs)
+        check_sheet_modifies(perk["effects"], where, errs)
     fight = {"name": "perk"}
     for k in PERK_FIGHT_FIELDS:
         if k in perk:
@@ -1506,7 +1518,7 @@ def check_perk(perk, where):
     if len(fight) > 1:
         errs.extend(check_status(fight, where))
     for u in perk.get("unlocks", []):
-        if u not in UNLOCKS:
+        if not is_unlock(str(u)):
             errs.append(f"{where}: unknown unlock '{u}' ({_j(UNLOCKS)})")
     return errs
 

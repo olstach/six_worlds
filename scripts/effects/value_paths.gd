@@ -191,7 +191,13 @@ static func _hold_counts(hold: Dictionary, spell: Dictionary, unit: Node = null)
 		ctx.caster = unit
 		ctx.target = unit
 		for cond in hold["if"]:
-			if not EffectResolver._condition_met(cond, ctx, unit):
+			# A plain condition word about "the target" (target_bleeding,
+			# from_behind) means the target of the attack in progress, which
+			# the unit's own check finds (perk_attack_target), not the carrier.
+			if typeof(cond) == TYPE_STRING and unit.has_method("_perk_condition_met"):
+				if not unit._perk_condition_met(str(cond)):
+					return false
+			elif not EffectResolver._condition_met(cond, ctx, unit):
 				return false
 	if not hold.has("applies_to"):
 		return true

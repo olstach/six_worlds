@@ -135,6 +135,7 @@ const TRIGGER_WORDS: Dictionary = {
 	"ally_threatened": "When an ally is threatened",
 	"damaged": "When it takes damage",
 	"enemy_damaged": "When an enemy takes damage",
+	"dodged": "When a melee blow misses it",
 }
 
 ## Who `to: "source"` is, by what set the trigger off.
@@ -143,7 +144,7 @@ const SOURCE_WORDS: Dictionary = {
 	"incoming_attack": "the attacker", "incoming_spell": "the caster",
 	"hit": "the unit it hit", "enemy_enters_reach": "the enemy that came close",
 	"ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
-	"enemy_damaged": "the enemy hurt",
+	"enemy_damaged": "the enemy hurt", "dodged": "the attacker",
 }
 
 ## What a `periodic` effect's `when` reads as.

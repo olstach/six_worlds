@@ -904,6 +904,9 @@
 		"breaks on any offensive action"
 	],
 	"Scalded": [],
+	"Seized_Opening": [
+		"+20 crit chance"
+	],
 	"Set_For_Charge": [
 		"when an enemy comes within reach (within 2 tiles, once a turn): makes a free attack against the enemy that came close at 200% power"
 	],

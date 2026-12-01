@@ -1361,13 +1361,6 @@ func update_derived_stats(character: Dictionary) -> void:
 	var equip_resists = equip_bonus.get("resistances", {})
 	for r in equip_resists:
 		new_resists[r] = new_resists.get(r, 0) + equip_resists[r]
-	# Passive perk resistances land here for the same reason traits do: this is
-	# the one place a character's standing resistances are assembled, and
-	# CombatUnit reads derived.resistances.
-	if PerkSystem:
-		var perk_resists: Dictionary = PerkSystem.get_passive_resistances(character)
-		for r in perk_resists:
-			new_resists[r] = new_resists.get(r, 0) + perk_resists[r]
 	derived["resistances"] = new_resists
 
 	# Zero every stat that is accumulated in place below, because this function
@@ -1532,17 +1525,6 @@ func update_derived_stats(character: Dictionary) -> void:
 	if movement_pct != 0.0:
 		derived["movement"] = int(derived.get("movement", 0) * (1.0 + movement_pct / 100.0))
 
-	# Passive perk effects. Flat bonuses first, then conversions, because a
-	# conversion reads a finished stat — Parry turning 20% of Attack into Armor
-	# has to see the Attack that skills and equipment already contributed.
-	if PerkSystem:
-		var perk_flat: Dictionary = PerkSystem.get_passive_stat_bonuses(character)
-		for stat_key in perk_flat:
-			derived[stat_key] = derived.get(stat_key, 0) + perk_flat[stat_key]
-		var perk_converted: Dictionary = PerkSystem.get_passive_stat_conversions(character, derived)
-		for stat_key in perk_converted:
-			derived[stat_key] = derived.get(stat_key, 0) + perk_converted[stat_key]
-
 	# The sheet's own lasting modifies (stage 4): an upgrade's or a trait's
 	# `effects` on a derived stat (attributes, skills and resistances were
 	# summed above, through sheet_sum). Fortify and drain first, then multiplies,
@@ -1681,13 +1663,22 @@ func upgrade_ids(character: Dictionary) -> Array[String]:
 
 ## Does anything `character` owns unlock `what` (EffectVocab.UNLOCKS)?
 func has_unlock(character: Dictionary, what: String) -> bool:
+	return what in unlocks_of(character)
+
+
+## Everything `character`'s upgrades and perks unlock (EffectVocab.is_unlock).
+func unlocks_of(character: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var sources: Array = []
 	for id in upgrade_ids(character):
-		if what in get_upgrade(id).get("unlocks", []):
-			return true
+		sources.append(get_upgrade(id))
 	for id in PerkSystem.get_owned_perk_ids(character):
-		if what in PerkSystem.get_perk_data(id).get("unlocks", []):
-			return true
-	return false
+		sources.append(PerkSystem.get_perk_data(id))
+	for src in sources:
+		for u in src.get("unlocks", []):
+			if not str(u) in out:
+				out.append(str(u))
+	return out
 
 
 ## The lasting modifies the sheet sums for `character`: its traits', its
@@ -1704,16 +1695,30 @@ func static_modifies(character: Dictionary) -> Array:
 	# A perk's `effects` are sheet modifies too (perk normalization P1).
 	for id in PerkSystem.get_owned_perk_ids(character):
 		out.append_array(perk_sheet_effects(PerkSystem.get_perk_data(id)))
-	return out
+	# A modify with a sheet `if` counts only while it holds (what is worn).
+	return out.filter(func(m): return _sheet_conditions_met(character, m.get("if", [])))
 
 
-## A perk's sheet modifies: its `effects`, unless they are still the old typed
-## list ({type: ...}, which PerkSystem's own readers handle until P1 Task 3).
+## A perk's sheet modifies: its `effects`.
 static func perk_sheet_effects(perk: Dictionary) -> Array:
-	var list: Array = perk.get("effects", [])
-	if list.any(func(e): return e is Dictionary and e.has("type")):
-		return []
-	return list
+	return perk.get("effects", [])
+
+
+## Is every condition of a sheet modify's `if` true of `character`? Only
+## EffectVocab.SHEET_CONDITIONS may be there (the validators refuse others).
+static func _sheet_conditions_met(character: Dictionary, conditions: Array) -> bool:
+	for c in conditions:
+		if not sheet_condition_met(character, str(c)):
+			return false
+	return true
+
+
+static func sheet_condition_met(character: Dictionary, condition: String) -> bool:
+	match condition:
+		"wearing_heavy_armor":
+			return ItemSystem.wears_heavy_armor(character.get("equipment", {}))
+	push_error("CharacterSystem: '%s' is not a sheet condition (EffectVocab.SHEET_CONDITIONS)" % condition)
+	return false
 
 
 ## {name: amount} of every `<namespace>.` modify the sheet sums for

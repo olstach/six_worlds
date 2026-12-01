@@ -1837,7 +1837,7 @@ func _check_enemy_kit_variants() -> void:
 		var birth_res: Dictionary = CharacterSystem.get_birth_data(str(enemy.get("birth", ""))).get("resistances", {})
 		var trait_res: Dictionary = TraitSystem.get_resistances(enemy)
 		var gear_res: Dictionary = ItemSystem.calculate_equipment_stats(enemy).get("resistances", {})
-		var perk_res: Dictionary = PerkSystem.get_passive_resistances(enemy)
+		var perk_res: Dictionary = {}
 		var arch_res: Dictionary = archetype.get("resistances", {})
 		for key in arch_res:
 			var others: int = int(birth_res.get(key, 0)) + int(trait_res.get(key, 0)) \
@@ -2633,7 +2633,11 @@ const FLAG_FOR_WORD: Dictionary = {
 func _added_after_baseline(name: String) -> bool:
 	return name in ADDED_AFTER_BASELINE or name.begins_with("Mantra_") or name.begins_with("mantra_") \
 		or name.begins_with("Jewel_Boon_") or name in LEFTOVER_STATUSES \
-		or name.begins_with("Map_Boon_")
+		or name.begins_with("Map_Boon_") or name in PERK_STATUSES
+
+
+## Statuses the perk normalization added (tools/migrate_perks_p1.py).
+const PERK_STATUSES: Array[String] = ["Seized_Opening"]
 
 
 ## The mantra descriptions' helper statuses (stage 4 leftovers,

@@ -1416,9 +1416,10 @@
       "is_mantra": false,
       "effects": [
         {
-          "type": "stat_bonus",
-          "stat": "mental_resistance_pct",
-          "value": 15
+          "op": "modify",
+          "value": "stat.mental_resistance_pct",
+          "mode": "fortify",
+          "amount": 15
         }
       ]
     },
@@ -1454,24 +1455,28 @@
       "is_mantra": false,
       "effects": [
         {
-          "type": "resistance",
-          "damage_type": "fire",
-          "value": 20
+          "op": "modify",
+          "value": "resist.fire",
+          "mode": "fortify",
+          "amount": 20
         },
         {
-          "type": "resistance",
-          "damage_type": "ice",
-          "value": 20
+          "op": "modify",
+          "value": "resist.ice",
+          "mode": "fortify",
+          "amount": 20
         },
         {
-          "type": "resistance",
-          "damage_type": "lightning",
-          "value": 20
+          "op": "modify",
+          "value": "resist.lightning",
+          "mode": "fortify",
+          "amount": 20
         },
         {
-          "type": "resistance",
-          "damage_type": "space",
-          "value": 20
+          "op": "modify",
+          "value": "resist.space",
+          "mode": "fortify",
+          "amount": 20
         }
       ]
     },
@@ -1584,12 +1589,13 @@
       "description": "Passive. If you didn't move last turn, ranged attacks gain +8% accuracy.",
       "flavor": "Still ground is the first lesson.",
       "is_mantra": false,
-      "effects": [
+      "while_active": [
         {
-          "type": "stat_bonus",
-          "stat": "accuracy",
-          "value": 8,
-          "conditions": [
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 8,
+          "if": [
             "did_not_move",
             "wielding_ranged"
           ]
@@ -2295,7 +2301,9 @@
       "description": "Active (out of combat). Teach a known spell to another character who meets the basic school requirements.",
       "flavor": "",
       "is_mantra": false,
-      "non_combat": true
+      "unlocks": [
+        "camp:guided_practice"
+      ]
     },
     "crossdisciplinary_insight": {
       "name": "Cross-Disciplinary Insight",
@@ -2908,19 +2916,21 @@
       "description": "Passive. When an enemy's melee attack misses you, your next unarmed attack gains +20% crit chance.",
       "flavor": "You learn the shape of the miss.",
       "is_mantra": false,
-      "effects": [
+      "triggers": [
         {
-          "type": "on_trigger",
-          "trigger": "dodge_success",
-          "conditions": [
-            "unarmed"
-          ],
-          "effect": {
-            "type": "buff",
-            "stat": "crit_chance",
-            "value": 20,
-            "until_next_attack": true
-          }
+          "on": "dodged",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Seized_Opening",
+              "duration": 1,
+              "to": "caster",
+              "if": [
+                "unarmed"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -5424,34 +5434,38 @@
       "is_mantra": false,
       "effects": [
         {
-          "type": "resistance",
-          "damage_type": "fire",
-          "value": 10,
-          "conditions": [
+          "op": "modify",
+          "value": "resist.fire",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
             "wearing_heavy_armor"
           ]
         },
         {
-          "type": "resistance",
-          "damage_type": "ice",
-          "value": 10,
-          "conditions": [
+          "op": "modify",
+          "value": "resist.ice",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
             "wearing_heavy_armor"
           ]
         },
         {
-          "type": "resistance",
-          "damage_type": "lightning",
-          "value": 10,
-          "conditions": [
+          "op": "modify",
+          "value": "resist.lightning",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
             "wearing_heavy_armor"
           ]
         },
         {
-          "type": "resistance",
-          "damage_type": "space",
-          "value": 10,
-          "conditions": [
+          "op": "modify",
+          "value": "resist.space",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
             "wearing_heavy_armor"
           ]
         }
@@ -5614,14 +5628,16 @@
       "is_mantra": false,
       "effects": [
         {
-          "type": "resistance",
-          "damage_type": "bleed",
-          "value": 25
+          "op": "modify",
+          "value": "resist.bleed",
+          "mode": "fortify",
+          "amount": 25
         },
         {
-          "type": "resistance",
-          "damage_type": "poison",
-          "value": 25
+          "op": "modify",
+          "value": "resist.poison",
+          "mode": "fortify",
+          "amount": 25
         }
       ]
     },
@@ -6078,8 +6094,7 @@
       "requires_perks": [],
       "description": "Active (overworld). Search the current area for supplies. Yield depends on terrain: food in forests, herbs in meadows, minerals in mountains.",
       "flavor": "",
-      "is_mantra": false,
-      "non_combat": true
+      "is_mantra": false
     },
     "extended_march": {
       "name": "Extended March",
@@ -6116,7 +6131,9 @@
       "description": "Active (overworld). Reveal nearby points of interest and dangers within a moderate radius.",
       "flavor": "",
       "is_mantra": false,
-      "non_combat": true
+      "unlocks": [
+        "camp:scout_ahead"
+      ]
     },
     "lay_of_the_land": {
       "name": "Lay of the Land",
@@ -6289,7 +6306,9 @@
       "description": "Active (overworld). Invest gold in a settlement. Returns 150% of the invested amount after several in-game days.",
       "flavor": "",
       "is_mantra": false,
-      "non_combat": true
+      "unlocks": [
+        "shop:investment"
+      ]
     },
     "diversified_portfolio": {
       "name": "Diversified Portfolio",
@@ -6340,8 +6359,7 @@
       "requires_perks": [],
       "description": "Active (overworld). Check available trade goods between known settlements. Buying low and selling high grants triple the normal gold difference.",
       "flavor": "",
-      "is_mantra": false,
-      "non_combat": true
+      "is_mantra": false
     },
     "merchant_prince": {
       "name": "Merchant Prince",
@@ -6407,7 +6425,9 @@
       "description": "Active (out of combat). Upgrade an existing piece of equipment, granting +10% to its primary stat permanently.",
       "flavor": "",
       "is_mantra": false,
-      "non_combat": true
+      "unlocks": [
+        "camp:reinforce"
+      ]
     },
     "socket": {
       "name": "Socket",
@@ -6998,11 +7018,10 @@
       "description": "Broken ground no longer slows the party: forest, hills and ruins are crossed at open-road pace.",
       "flavor": "Knowing where to put your feet is most of knowing where you are going.",
       "is_mantra": false,
-      "non_combat": true,
-      "grants_movement_ability": [
-        "surefoot_forest",
-        "surefoot_hills",
-        "surefoot_ruins"
+      "unlocks": [
+        "movement:surefoot_forest",
+        "movement:surefoot_hills",
+        "movement:surefoot_ruins"
       ]
     }
   },
@@ -7450,7 +7469,9 @@
       "description": "Active (1 action, non-combat). Give a speech that grants all party members +10% to their next skill check and +5% damage for the next encounter. Stacks up to 2 times between rests.",
       "flavor": "",
       "is_mantra": false,
-      "non_combat": true
+      "unlocks": [
+        "camp:inspiring_sermon"
+      ]
     },
     "know_your_enemy": {
       "name": "Know Your Enemy",

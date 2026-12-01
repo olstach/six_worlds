@@ -18,16 +18,13 @@ func _ready() -> void:
 	_check_resistances()
 	_check_heavy_armor_training()
 	_check_armored_skin()
-	_check_stat_conversion()
-	_check_conditional_bonus()
-	_check_trigger()
 	_check_no_double_wiring()
 	_check_effect_stats_are_derived()
 
-	# The conditions and triggers added 2026-10-15. No shipped perk uses them
-	# yet, so each is driven by a synthetic perk — the path has to be proven
-	# before data starts relying on it, same as stat_conversion above.
+	# Checks on a real field: conditions, the perks still wired by id, and
+	# a probe perk where no shipped perk uses a condition yet.
 	_setup_field()
+	_check_conditional_bonus()
 	_check_vocabulary_is_closed()
 	_check_armour_conditions()
 	_check_first_attack_conditions()
@@ -36,12 +33,7 @@ func _ready() -> void:
 	_check_conditional_crit_reaches_the_getter()
 	_check_living_fortress()
 	_check_shield_wall()
-	_check_trigger_conditions()
-	_check_combat_start_and_turn_start()
-	_check_take_damage_and_ally_damaged()
 	_check_unbroken_stops_at_a_quarter()
-	_check_parry_success()
-	_check_reentrancy_guard()
 	_check_stat_modifiers_tick_once()
 	_check_rousing_display_sorts_round_one()
 	_check_downed_and_actionless_units_tick()
@@ -173,74 +165,24 @@ func _check_armored_skin() -> void:
 				% [element, resists.get(element, 0)])
 
 
-## No perk is wired for conversion yet — Parry and Improved Parry, the obvious
-## candidates, are both hardcoded. Check the engine arithmetic directly so the
-## path is proven before data starts using it.
-func _check_stat_conversion() -> void:
-	var derived := {"accuracy": 80, "armor": 10}
-	var converted: Dictionary = PerkSystem.get_passive_stat_conversions({}, derived)
-	if not converted.is_empty():
-		_fail("a character with no perks produced conversions: %s" % converted)
-
-	# Feed the resolver a synthetic effect the way a perk would.
-	var synthetic := {"perks": [{"id": "__test__", "name": "test"}]}
-	PerkSystem._skill_perks["__test__"] = {
-		"name": "test",
-		"effects": [{"type": "stat_conversion", "source_stat": "accuracy",
-			"target_stat": "armor", "pct": 20}],
-	}
-	converted = PerkSystem.get_passive_stat_conversions(synthetic, derived)
-	PerkSystem._skill_perks.erase("__test__")
-	if converted.get("armor", 0) != 16:
-		_fail("stat_conversion: 20%% of 80 accuracy gave %s armor, expected 16"
-			% converted.get("armor", 0))
-
-
-## patient_aim only pays out when the conditions hold.
+## patient_aim only pays out when the conditions hold: a fight hold with an
+## `if`, never baked into the sheet.
 func _check_conditional_bonus() -> void:
 	var character := _blank()
+	var plain_acc: int = int(character.derived.get("accuracy", 0))
 	_grant(character, "patient_aim")
-
-	# The bonus is conditional, so it must NOT be baked into the sheet.
-	var flat: Dictionary = PerkSystem.get_passive_stat_bonuses(character)
-	if flat.has("accuracy"):
-		_fail("patient_aim: a conditional bonus leaked into the unconditional totals")
-
-	var unit := CombatUnit.new()
-	unit.character_data = character
-	unit.moved_this_turn = false
-	# No ranged weapon equipped, so wielding_ranged fails and the bonus is off.
-	if unit._get_conditional_perk_bonus("accuracy") != 0:
+	if int(character.derived.get("accuracy", 0)) != plain_acc:
+		_fail("patient_aim: a conditional bonus leaked into the sheet")
+	var archer := _make_unit(Vector2i(1, 6), 0, ["patient_aim"])
+	var plain := _make_unit(Vector2i(1, 7), 0)
+	CombatManager.prepare_unit_for_combat(archer)
+	# A sword in hand (the probe default), so wielding_ranged fails: no bonus.
+	if archer.get_accuracy() != plain.get_accuracy():
 		_fail("patient_aim: paid out with no ranged weapon equipped")
-	unit.free()
-
-
-## borrowed_opening fires on a successful dodge.
-func _check_trigger() -> void:
-	var character := _blank()
-	_grant(character, "borrowed_opening")
-	var unit := CombatUnit.new()
-	unit.character_data = character
-	unit.unit_name = "Probe"
-	unit.stat_modifiers = []
-
-	CombatManager._fire_perk_triggers(unit, "dodge_success", {})
-	var gained := unit._get_stat_modifier_bonus("crit_chance")
-
-	# A trigger that does not match must do nothing.
-	unit.stat_modifiers = []
-	CombatManager._fire_perk_triggers(unit, "on_kill", {})
-	var spurious := unit._get_stat_modifier_bonus("crit_chance")
-	unit.free()
-
-	if gained != 20:
-		_fail("borrowed_opening: dodge_success gave %d crit, expected 20" % gained)
-	if spurious != 0:
-		_fail("borrowed_opening: fired on on_kill, which it does not listen for")
 
 
 ## The rule the whole engine rests on: a perk implemented by hand in scripts/
-## must not also carry an effects array, or it resolves twice.
+## must not also carry data that does something, or it resolves twice.
 func _check_no_double_wiring() -> void:
 	var blob := ""
 	for path in _all_script_paths("res://scripts"):
@@ -251,40 +193,32 @@ func _check_no_double_wiring() -> void:
 
 	for perk_id in PerkSystem.get_all_perk_ids():
 		var data: Dictionary = PerkSystem.get_perk_data(perk_id)
-		if data.get("effects", []).is_empty():
+		var wired: bool = false
+		# (An aura is its own thing: Avatar of the Storm's aura and its
+		# hand-wired crit branch do different work.)
+		for k in ["effects", "while_active", "triggers", "flags"]:
+			if data.has(k) and not (data[k] is Array and data[k].is_empty()):
+				wired = true
+		if not wired:
 			continue
 		if blob.contains('"%s"' % perk_id):
-			_fail(("%s carries an effects array AND is referenced by id in "
+			_fail(("%s carries effect data AND is referenced by id in "
 				+ "scripts/ — it would fire twice") % perk_id)
 
 
-## Every stat any effects array names must be one the engine can deliver.
+## Every perk is a valid effect container (EffectVocab.validate_perk): what
+## its data names, the engine can deliver.
 func _check_effect_stats_are_derived() -> void:
 	var wired := 0
 	for perk_id in PerkSystem.get_all_perk_ids():
 		var data: Dictionary = PerkSystem.get_perk_data(perk_id)
-		var effects: Array = data.get("effects", [])
-		if effects.is_empty():
-			continue
-		wired += 1
-		for effect in effects:
-			match effect.get("type", ""):
-				"stat_bonus":
-					if not CombatStats.is_derived(effect.get("stat", "")):
-						_fail("%s: stat_bonus on '%s', not a derived stat"
-							% [perk_id, effect.get("stat", "")])
-				"stat_conversion":
-					for key in ["source_stat", "target_stat"]:
-						if not CombatStats.is_derived(effect.get(key, "")):
-							_fail("%s: %s '%s' is not a derived stat"
-								% [perk_id, key, effect.get(key, "")])
-				"on_trigger":
-					var payload: Dictionary = effect.get("effect", {})
-					if payload.get("type", "") == "buff" \
-							and not CombatStats.is_modifiable(payload.get("stat", "")):
-						_fail("%s: trigger buffs '%s', which is never read back"
-							% [perk_id, payload.get("stat", "")])
-	print("Passive perks carrying an effects array: %d" % wired)
+		for err in EffectVocab.validate_perk(data, perk_id):
+			_fail(err)
+		for k in ["effects", "while_active", "triggers", "flags", "aura"]:
+			if data.has(k):
+				wired += 1
+				break
+	print("Perks carrying effect data: %d" % wired)
 
 
 func _all_script_paths(dir_path: String) -> Array[String]:
@@ -333,9 +267,12 @@ func _teardown_field() -> void:
 	CombatManager.turn_order.clear()
 
 
-## Register a perk that exists only for this run, carrying `effects`.
-func _probe_perk(perk_id: String, effects: Array) -> String:
-	PerkSystem._skill_perks[perk_id] = {"name": perk_id, "effects": effects}
+## Register a perk that exists only for this run, carrying `fields`
+## (effects, while_active, triggers ...).
+func _probe_perk(perk_id: String, fields: Dictionary) -> String:
+	var def: Dictionary = {"name": perk_id}
+	def.merge(fields)
+	PerkSystem._skill_perks[perk_id] = def
 	_probe_ids.append(perk_id)
 	return perk_id
 
@@ -366,8 +303,7 @@ func _mod(unit: CombatUnit, stat: String) -> int:
 	return unit._get_stat_modifier_bonus(stat)
 
 
-## Every listed condition must have a case in _perk_condition_met, and every
-## listed trigger a call site. Read from source, because a missing case only
+## Every listed condition must have a case in _perk_condition_met. Read from source, because a missing case only
 ## shows up as a push_error at the moment a perk asks — which is exactly the
 ## silent kind of failure this engine exists to prevent.
 func _check_vocabulary_is_closed() -> void:
@@ -379,19 +315,6 @@ func _check_vocabulary_is_closed() -> void:
 		if not body.contains('"%s"' % condition):
 			_fail("condition '%s' is in CombatStats.PERK_CONDITIONS but " % condition
 				+ "_perk_condition_met has no case for it")
-
-	var cm_src := FileAccess.get_file_as_string("res://scripts/autoload/combat_manager.gd")
-	var call_re := RegEx.new()
-	call_re.compile('_fire_perk_triggers\\([^,]+,\\s*"([a-z_]+)"')
-	var fired: Array[String] = []
-	for m in call_re.search_all(cm_src):
-		fired.append(m.get_string(1))
-	for trigger in CombatStats.PERK_TRIGGERS:
-		if not trigger in fired:
-			_fail("trigger '%s' is in CombatStats.PERK_TRIGGERS but nothing fires it" % trigger)
-	for trigger in fired:
-		if not trigger in CombatStats.PERK_TRIGGERS:
-			_fail("combat_manager fires '%s', which is not in CombatStats.PERK_TRIGGERS" % trigger)
 
 	if not CombatStats.is_perk_condition("on_terrain_forest"):
 		_fail("on_terrain_forest is not accepted as a condition")
@@ -540,15 +463,15 @@ func _check_terrain_condition() -> void:
 		_fail("on_terrain_forest true on plains")
 
 
-## A conditional crit_chance bonus used to be stored and never read: of the
-## MODIFIABLE stats, only accuracy, dodge, damage and armour summed conditional
-## perk bonuses. And the attack calculation must aim the perk at its defender
-## and put the aim back afterwards.
+## A hold whose `if` asks about the TARGET (target_bleeding) reads the
+## defender of the attack in progress; the attack calculation aims it and puts
+## the aim back afterwards.
 func _check_conditional_crit_reaches_the_getter() -> void:
-	var perk := _probe_perk("__probe_vitals__", [
-		{"type": "stat_bonus", "stat": "crit_chance", "value": 10,
-		 "conditions": ["target_bleeding"]}])
+	var perk := _probe_perk("__probe_vitals__", {"while_active": [
+		{"op": "modify", "value": "stat.crit_chance", "mode": "fortify", "amount": 10,
+		 "if": ["target_bleeding"]}]})
 	var attacker := _make_unit(Vector2i(2, 8), 0, [perk])
+	CombatManager.prepare_unit_for_combat(attacker)
 	var victim := _make_unit(Vector2i(3, 8), 1)
 	var base: float = attacker.get_crit_chance()
 	victim.status_effects = [{"status": "Bleeding", "duration": 3}]
@@ -569,9 +492,8 @@ func _check_conditional_crit_reaches_the_getter() -> void:
 ## an attacker who always crits, the defender in chainmail is never critted;
 ## the same defender out of armour is.
 func _check_living_fortress() -> void:
-	var sure_crit := _probe_perk("__probe_sure_crit__", [
-		{"type": "stat_bonus", "stat": "crit_chance", "value": 500}])
-	var attacker := _make_unit(Vector2i(8, 1), 0, [sure_crit])
+	var attacker := _make_unit(Vector2i(8, 1), 0)
+	ValuePaths.add_hold(attacker, "stat.crit_chance", "fortify", 500.0, "probe:sure_crit")
 	var fortress := _make_unit(Vector2i(9, 1), 1, ["living_fortress"])
 	var crits_in_mail := 0
 	var crits_bare := 0
@@ -621,96 +543,6 @@ func _check_shield_wall() -> void:
 			% [wall.get_armor(), ally.get_armor()])
 
 
-## An on_trigger effect with conditions fires only when they hold.
-func _check_trigger_conditions() -> void:
-	var perk := _probe_perk("__probe_bleed_hit__", [
-		{"type": "on_trigger", "trigger": "on_hit", "conditions": ["target_bleeding"],
-		 "effect": {"type": "buff", "stat": "damage", "value": 5, "duration": 2}}])
-	var unit := _make_unit(Vector2i(1, 10), 0, [perk])
-	var victim := _make_unit(Vector2i(2, 10), 1)
-	CombatManager._fire_perk_triggers(unit, "on_hit", {"target": victim})
-	if _mod(unit, "damage") != 0:
-		_fail("an on_hit gated on target_bleeding fired against a clean target")
-	victim.status_effects = [{"status": "Bleeding", "duration": 3}]
-	CombatManager._fire_perk_triggers(unit, "on_hit", {"target": victim})
-	if _mod(unit, "damage") != 5:
-		_fail("an on_hit gated on target_bleeding did not fire against a bleeding target")
-	victim.status_effects = []
-
-
-func _check_combat_start_and_turn_start() -> void:
-	var perk := _probe_perk("__probe_openers__", [
-		{"type": "on_trigger", "trigger": "combat_start",
-		 "effect": {"type": "buff", "stat": "initiative", "value": 4, "duration": 2}},
-		{"type": "on_trigger", "trigger": "turn_start",
-		 "effect": {"type": "buff", "stat": "movement", "value": 1, "duration": 1}}])
-	var unit := _make_unit(Vector2i(10, 1), 0, [perk])
-
-	var saved: Array[Node] = CombatManager.all_units.duplicate()
-	CombatManager.all_units.assign([unit])
-	CombatManager._apply_combat_start_perks()
-	CombatManager.all_units.assign(saved)
-	if _mod(unit, "initiative") != 4:
-		_fail("combat_start: initiative modifier %d, expected 4" % _mod(unit, "initiative"))
-
-	CombatManager.turn_order = [unit]
-	CombatManager.current_unit_index = 0
-	CombatManager._start_current_turn()
-	if _mod(unit, "movement") != 1:
-		_fail(("turn_start: movement modifier %d after the unit's turn began, expected 1 "
-			+ "(a turn_start buff must survive its own turn's ticks)") % _mod(unit, "movement"))
-	# And the combat_start buff, authored at the duration the comment in
-	# CombatStats.PERK_TRIGGERS says, is still there for the first turn.
-	if _mod(unit, "initiative") != 4:
-		_fail("combat_start: a duration-2 buff did not survive the first turn start")
-
-
-## take_damage on the hurt unit (with the attacker reachable as a payload
-## target), ally_damaged on its living teammates and nobody else.
-func _check_take_damage_and_ally_damaged() -> void:
-	var hurt_perk := _probe_perk("__probe_hurt__", [
-		{"type": "on_trigger", "trigger": "take_damage",
-		 "effect": {"type": "buff", "stat": "damage", "value": 7, "duration": 2}},
-		{"type": "on_trigger", "trigger": "take_damage",
-		 "effect": {"type": "buff", "stat": "accuracy", "value": -3, "duration": 2,
-			"target": "attacker"}}])
-	var ally_perk := _probe_perk("__probe_ally__", [
-		{"type": "on_trigger", "trigger": "ally_damaged",
-		 "effect": {"type": "buff", "stat": "armor", "value": 6, "duration": 2,
-			"target": "ally"}},
-		{"type": "on_trigger", "trigger": "ally_damaged",
-		 "effect": {"type": "buff", "stat": "dodge", "value": 4, "duration": 2}}])
-	var victim := _make_unit(Vector2i(5, 1), 0, [hurt_perk])
-	var friend := _make_unit(Vector2i(5, 2), 0, [ally_perk])
-	var enemy := _make_unit(Vector2i(6, 1), 1)
-	var enemy_friend := _make_unit(Vector2i(7, 1), 1, [ally_perk])
-
-	CombatManager.apply_damage(victim, 20, "slashing", enemy)
-
-	if _mod(victim, "damage") != 7:
-		_fail("take_damage: the hurt unit's own buff is %d, expected 7" % _mod(victim, "damage"))
-	if _mod(enemy, "accuracy") != -3:
-		_fail("take_damage: the attacker-targeted payload gave %d accuracy, expected -3"
-			% _mod(enemy, "accuracy"))
-	if _mod(friend, "dodge") != 4:
-		_fail("ally_damaged: the teammate's own buff is %d, expected 4" % _mod(friend, "dodge"))
-	if _mod(victim, "armor") != 6:
-		_fail("ally_damaged: the ally-targeted payload gave the hurt unit %d armour, expected 6"
-			% _mod(victim, "armor"))
-	if _mod(enemy_friend, "dodge") != 0:
-		_fail("ally_damaged fired for a unit on the other team")
-
-	# Damage with no named source: take_damage still fires, and the attacker-
-	# targeted payload has nobody to land on, so it is dropped — not turned on
-	# the unit itself.
-	victim.stat_modifiers = []
-	CombatManager.apply_damage(victim, 20, "slashing")
-	if _mod(victim, "damage") != 7:
-		_fail("take_damage did not fire for sourceless damage")
-	if _mod(victim, "accuracy") != 0:
-		_fail("an attacker-targeted payload with no attacker landed on the unit itself")
-
-
 ## Unbroken (Armor 10): the first time each combat the unit would drop below
 ## 25% HP it stops at 25%, and its Armor doubles until the turn ends. Once.
 func _check_unbroken_stops_at_a_quarter() -> void:
@@ -751,55 +583,6 @@ func _check_unbroken_stops_at_a_quarter() -> void:
 	CombatManager.apply_damage(plain, 900, "true")
 	if plain.current_hp != 100:
 		_fail("a unit without Unbroken stopped at %d HP, expected 100" % plain.current_hp)
-
-
-## parry_success: a melee miss against someone holding a melee weapon. Not a
-## miss against bare hands, which is a dodge and only a dodge.
-func _check_parry_success() -> void:
-	var perk := _probe_perk("__probe_parry__", [
-		{"type": "on_trigger", "trigger": "parry_success",
-		 "effect": {"type": "buff", "stat": "crit_chance", "value": 9, "duration": 2}}])
-	var defender := _make_unit(Vector2i(8, 4), 0, [perk])
-	var attacker := _make_unit(Vector2i(9, 4), 1)
-
-	for probe in [["sword", 9], ["bare hands", 0]]:
-		defender.stat_modifiers = []
-		if probe[0] == "sword":
-			defender.character_data["equipped_weapon"] = {"type": "sword", "name": "Probe sword"}
-		else:
-			defender.character_data["equipped_weapon"] = {}
-		CombatManager.turn_order = [attacker]
-		CombatManager.current_unit_index = 0
-		attacker.actions_remaining = 5
-		attacker.will_miss_next_attack = true   # a guaranteed, deterministic miss
-		var result: Dictionary = CombatManager.attack_unit(attacker, defender)
-		if not result.get("success", false) or result.get("hit", true):
-			_fail("parry probe (%s): the attack did not resolve as a miss (%s)"
-				% [probe[0], result])
-			continue
-		if _mod(defender, "crit_chance") != probe[1]:
-			_fail("parry_success with %s gave %d crit, expected %d"
-				% [probe[0], _mod(defender, "crit_chance"), probe[1]])
-
-
-## While a payload resolves, nothing else fires — the loop guard.
-func _check_reentrancy_guard() -> void:
-	var perk := _probe_perk("__probe_guard__", [
-		{"type": "on_trigger", "trigger": "take_damage",
-		 "effect": {"type": "buff", "stat": "damage", "value": 2, "duration": 2}}])
-	var unit := _make_unit(Vector2i(10, 10), 0, [perk])
-
-	CombatManager._resolving_perk_trigger = true
-	CombatManager.apply_damage(unit, 5, "slashing")
-	CombatManager._resolving_perk_trigger = false
-	if _mod(unit, "damage") != 0:
-		_fail("a trigger fired while another trigger's payload was resolving")
-
-	CombatManager.apply_damage(unit, 5, "slashing")
-	if _mod(unit, "damage") != 2:
-		_fail("take_damage did not fire after the guard was released")
-	if CombatManager._resolving_perk_trigger:
-		_fail("the re-entrancy guard was left set after a payload resolved")
 
 
 ## A timed stat modifier loses ONE turn of duration per turn of its owner —
@@ -938,34 +721,37 @@ func _check_avatar_of_the_wind_reaches_every_ally() -> void:
 	CombatManager.turn_order.clear()
 
 
-## Borrowed Opening: dodge a blow, and your next attack gets +20% CRIT (it gave
-## +20 damage) — still there on your own turn, which a duration-1 buff laid on
-## the enemy's turn was not, and spent by the attack.
+## Borrowed Opening: a melee blow misses you, bare-handed, and your next blow
+## that lands gets +20% CRIT (Seized_Opening, duration 1 attack) — still there
+## on your own turn, and spent by that blow.
 func _check_borrowed_opening_waits_for_the_attack() -> void:
 	var monk := _make_unit(Vector2i(6, 11), 0, ["borrowed_opening"])
 	var foe := _make_unit(Vector2i(7, 11), 1)
 	monk.character_data["equipped_weapon"] = {}   # unarmed
-	CombatManager._fire_perk_triggers(monk, "dodge_success", {"attacker": foe})
-	if _mod(monk, "damage") != 0 or _mod(monk, "crit_chance") != 20:
-		_fail("Borrowed Opening gave damage %+d, crit %+d (expected crit +20 only)"
-			% [_mod(monk, "damage"), _mod(monk, "crit_chance")])
+	CombatManager.prepare_unit_for_combat(monk)
+	var crit: float = monk.get_crit_chance()
 	# A missed arrow is not a missed melee attack: nothing fires.
-	var archer_monk := _make_unit(Vector2i(6, 12), 0, ["borrowed_opening"])
-	archer_monk.character_data["equipped_weapon"] = {}
-	CombatManager._fire_dodge_success(archer_monk, foe, true)
-	if _mod(archer_monk, "crit_chance") != 0:
+	CombatManager._fire_dodge_success(monk, foe, true)
+	if monk.has_status("Seized_Opening"):
 		_fail("Borrowed Opening fired on a ranged miss")
-	CombatManager._fire_dodge_success(archer_monk, foe, false)
-	if _mod(archer_monk, "crit_chance") != 20:
-		_fail("Borrowed Opening did not fire on a melee miss via _fire_dodge_success")
+	CombatManager._fire_dodge_success(monk, foe, false)
+	if monk.get_crit_chance() - crit != 20.0:
+		_fail("Borrowed Opening gave crit %+.0f after a melee miss (expected +20)"
+			% (monk.get_crit_chance() - crit))
 	CombatManager.turn_order.assign([monk])
 	CombatManager.current_unit_index = 0
 	CombatManager._start_current_turn()
-	if _mod(monk, "crit_chance") != 20:
+	if not monk.has_status("Seized_Opening"):
 		_fail("Borrowed Opening's crit was gone by the monk's own turn")
-	CombatManager._spend_next_attack_modifiers(monk)
-	if _mod(monk, "crit_chance") != 0:
-		_fail("Borrowed Opening's crit was not spent by the attack")
+	CombatManager._process_status_weapon_enchants(monk, foe, {"damage": 1})
+	if monk.has_status("Seized_Opening"):
+		_fail("Borrowed Opening's crit was not spent by the blow that landed")
+	# Armed, it does not fire.
+	var swordsman := _make_unit(Vector2i(6, 12), 0, ["borrowed_opening"])
+	CombatManager.prepare_unit_for_combat(swordsman)
+	CombatManager._fire_dodge_success(swordsman, foe, false)
+	if swordsman.has_status("Seized_Opening"):
+		_fail("Borrowed Opening fired for an armed monk")
 	CombatManager.turn_order.clear()
 
 

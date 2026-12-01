@@ -864,9 +864,10 @@ func refresh_movement_abilities(party: Array, status_defs: Dictionary) -> void:
 		# than a spell because a quartermaster who cannot cross broken ground
 		# is not much of one — and because a general sure-footing SPELL would
 		# only have duplicated Levitate.
-		if PerkSystem:
-			for perk_id in PerkSystem.get_owned_perk_ids(character):
-				_collect_movement_ability(PerkSystem.get_perk_data(perk_id), granted)
+		# (Perks P1: an unlock "movement:<ability>", on a perk or an upgrade.)
+		for what in CharacterSystem.unlocks_of(character):
+			if what.begins_with("movement:"):
+				granted[what.trim_prefix("movement:")] = true
 
 	# And from what the party IS, when all of it is the same thing.
 	#

@@ -111,35 +111,8 @@ const TARGETING: Array[String] = [
 ]
 
 
-## Moments CombatManager._fire_perk_triggers() is called with — the `trigger`
-## an `on_trigger` passive may listen for. Same rule as every list here: a
-## trigger named in data that nothing fires is a perk that never happens, and
-## looks exactly like one that works until somebody counts.
-##
-## Each entry names who fires and what `context` carries. `target`/`attacker`/
-## `ally` in the context are also what a payload's `"target"` field can point at.
-const PERK_TRIGGERS: Array[String] = [
-	"on_hit",         # attack_unit, attacker; context.target = the one hit
-	"on_crit",        # attack_unit, attacker, after on_hit; context.target
-	"on_kill",        # attack_unit, attacker, when the hit killed; context.target
-	"dodge_success",  # attack_unit, defender, on any miss; context.attacker
-	"parry_success",  # attack_unit, defender, on a melee miss while holding a
-	                  # melee weapon (the blow met steel); context.attacker
-	"take_damage",    # apply_damage, the hurt unit, damage > 0 and still
-	                  # standing; context.attacker (may be absent), damage
-	"ally_damaged",   # apply_damage, every living teammate of the hurt unit;
-	                  # context.ally, context.attacker (may be absent), damage
-	"combat_start",   # _apply_combat_start_perks, every unit, once per fight,
-	                  # before round 1's turn order is sorted (so initiative
-	                  # buffs count). Fires BEFORE the unit's first turn start,
-	                  # which ticks stat modifiers down once — so a buff meant
-	                  # to last through that first turn needs a duration of 2.
-	"turn_start",     # _start_current_turn, the unit whose turn it is, after
-	                  # the turn-start ticks: a duration-1 buff lasts this turn
-]
-
-## Conditions CombatUnit._perk_condition_met() answers. A `conditions` list on
-## a stat_bonus, stat_conversion or on_trigger effect must use only these.
+## Conditions CombatUnit._perk_condition_met() answers: the `if` words of an
+## effect about its carrier and the moment (EffectVocab.CONDITIONS).
 ##
 ## `on_terrain_<ground>` is a family rather than one word: the suffix is any
 ## key of resources/data/terrain.json ("on_terrain_forest"), read through
@@ -170,10 +143,6 @@ static func is_perk_condition(condition: String) -> bool:
 	if condition.begins_with(TERRAIN_CONDITION_PREFIX):
 		return not Ground.by_key(condition.trim_prefix(TERRAIN_CONDITION_PREFIX)).is_empty()
 	return false
-
-
-static func is_perk_trigger(trigger: String) -> bool:
-	return trigger in PERK_TRIGGERS
 
 
 ## True when a timed modifier on this stat will actually be read back.

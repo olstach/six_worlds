@@ -179,12 +179,22 @@ func _check_modifiable_stats_are_read() -> void:
 				+ "stored and never applied") % [stat, stat])
 
 
-## Overworld and out-of-combat abilities must not also carry combat_data.
+## Overworld and out-of-combat abilities (a perk that `unlocks` something)
+## must not also carry combat_data.
 func _check_non_combat_perks() -> void:
 	for perk_id in PerkSystem.get_all_perk_ids():
 		var data: Dictionary = PerkSystem.get_perk_data(perk_id)
-		if data.get("non_combat", false) and not data.get("combat_data", {}).is_empty():
-			_fail("%s: flagged non_combat but carries combat_data" % perk_id)
+		if _out_of_combat(data) and not data.get("combat_data", {}).is_empty():
+			_fail("%s: an out-of-combat perk carries combat_data" % perk_id)
+
+
+## An overworld or camp ability: it unlocks something, or says it is used
+## out of a fight (Forage, Supply and Demand: no unlock of their own).
+func _out_of_combat(data: Dictionary) -> bool:
+	if not data.get("unlocks", []).is_empty():
+		return true
+	var desc: String = str(data.get("description", ""))
+	return desc.contains("(overworld)") or desc.contains("out of combat") or desc.contains("non-combat")
 
 
 ## Report — but do not fail on — active perks still waiting for a resolver.
@@ -195,7 +205,7 @@ func _check_no_orphan_actives() -> void:
 		var data: Dictionary = PerkSystem.get_perk_data(perk_id)
 		if not str(data.get("description", "")).begins_with("Active"):
 			continue
-		if data.get("non_combat", false) or data.get("is_mantra", false):
+		if _out_of_combat(data) or data.get("is_mantra", false):
 			continue
 		if data.get("combat_data", {}).is_empty():
 			orphans.append(perk_id)

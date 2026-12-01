@@ -631,6 +631,8 @@ const IMMUNE_FLAG_PREFIX: String = "immune:"
 ##   enemy_damaged       (leftovers) a unit hostile to the carrier took damage
 ##                       (after it landed); `source` is the unit hurt and
 ##                       event.damage how much (a `reach` limits how far)
+##   dodged              (perks P1) a melee blow aimed at the carrier missed;
+##                       `source` is the attacker (an arrow's miss is not one)
 ##   casts               the carrier cast a spell (after it resolved); the spell's
 ##                       schools are what a `spell_school` condition reads. A
 ##                       `casts` has no other unit, so `source` names nobody.
@@ -645,6 +647,8 @@ const STATUS_TRIGGERS: Array[String] = [
 	# Stage 4: the moment the status comes on (a mantra's Deity Yoga burst).
 	"applied",
 	"enemy_damaged",
+	# Perks P1: a melee blow aimed at the carrier missed (Borrowed Opening).
+	"dodged",
 ]
 
 ## What `upkeep` may charge, and how often. A status with an upkeep costs its
@@ -1479,7 +1483,30 @@ static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
 ##   unlocks       what it opens up (UNLOCKS)
 const UPGRADE_FIELDS: Array[String] = ["name", "description", "category", "requirements",
 	"rarity", "effects", "while_active", "triggers", "unlocks", "notes"]
-const UNLOCKS: Array[String] = ["manual_deployment"]
+const UNLOCKS: Array[String] = ["manual_deployment",
+	# Perks P1: a camp activity or a shop option only the owner may use.
+	"camp:scout_ahead", "camp:guided_practice", "camp:reinforce", "camp:inspiring_sermon",
+	"shop:investment"]
+## An unlock may also name a map movement ability: "movement:<ability>"
+## (MapManager.refresh_movement_abilities; surefoot_<ground>, flight,
+## water_walking ...).
+const UNLOCK_PREFIXES: Array[String] = ["movement:"]
+
+
+static func is_unlock(what: String) -> bool:
+	if what in UNLOCKS:
+		return true
+	for prefix in UNLOCK_PREFIXES:
+		if what.begins_with(prefix) and what.length() > prefix.length():
+			return true
+	return false
+
+
+## Conditions a sheet modify's `if` may carry: the ones the character sheet
+## alone answers (what is worn), so a lasting modify can depend on them.
+## CharacterSystem.sheet_condition_met judges them. Any live condition (moved
+## this turn, a target's state) belongs in a fight hold instead.
+const SHEET_CONDITIONS: Array[String] = ["wearing_heavy_armor"]
 
 
 ## A list of modifies a character sheet sums (an upgrade's or a trait's
@@ -1503,6 +1530,15 @@ static func validate_sheet_modifies(list, where: String, errs: Array[String],
 		var ns: String = value.get_slice(".", 0)
 		var name: String = value.get_slice(".", 1)
 		var mode: String = str(e.get("mode", ""))
+		# A sheet `if`: conditions the sheet alone answers (SHEET_CONDITIONS).
+		if e.has("if"):
+			if typeof(e["if"]) != TYPE_ARRAY:
+				errs.append("%s: a sheet modify's 'if' is a list" % at)
+			else:
+				for c in e["if"]:
+					if not str(c) in SHEET_CONDITIONS:
+						errs.append("%s: '%s' is not a sheet condition (%s); a live condition belongs in while_active"
+							% [at, c, ", ".join(SHEET_CONDITIONS)])
 		if not _is_number(e.get("amount", null)):
 			errs.append("%s: a sheet modify's amount is a number" % at)
 		if ns == "stat":
@@ -1541,7 +1577,7 @@ static func validate_upgrade(up: Dictionary, where: String) -> Array[String]:
 	if fight.size() > 1:
 		errs.append_array(validate_status(fight, where))
 	for u in up.get("unlocks", []):
-		if not u in UNLOCKS:
+		if not is_unlock(str(u)):
 			errs.append("%s: unknown unlock '%s' (%s)" % [where, u, ", ".join(UNLOCKS)])
 	return errs
 
@@ -1558,9 +1594,8 @@ const PERK_FIELDS: Array[String] = ["name", "description", "flavor", "is_mantra"
 	"required_level", "requires_perks", "category", "requirements", "special_requirement",
 	"required_attributes", "also_requires", "or_skill_requirements", "status",
 	"effects", "while_active", "triggers", "flags", "aura", "unlocks", "notes"]
-## Shapes still being moved: `combat_data` becomes a technique (P2);
-## `non_combat` and `grants_movement_ability` become `unlocks` (P1 Task 3).
-const LEGACY_PERK_FIELDS: Array[String] = ["combat_data", "non_combat", "grants_movement_ability"]
+## A shape still being moved: `combat_data` becomes a technique (P2).
+const LEGACY_PERK_FIELDS: Array[String] = ["combat_data"]
 
 
 ## What a perk's fight status holds: the perk's own fight fields.
@@ -1573,11 +1608,7 @@ static func validate_perk(perk: Dictionary, where: String) -> Array[String]:
 		if not key in PERK_FIELDS and not key in LEGACY_PERK_FIELDS:
 			errs.append("%s: unknown perk field '%s'" % [where, key])
 	if perk.has("effects"):
-		# The old typed list ({type: stat_bonus ...}) until Task 3 migrates it.
-		var typed: bool = typeof(perk["effects"]) == TYPE_ARRAY \
-			and (perk["effects"] as Array).any(func(e): return typeof(e) == TYPE_DICTIONARY and e.has("type"))
-		if not typed:
-			validate_sheet_modifies(perk["effects"], where, errs)
+		validate_sheet_modifies(perk["effects"], where, errs)
 	var fight: Dictionary = {"name": "perk"}
 	for k in PERK_FIGHT_FIELDS:
 		if perk.has(k):
@@ -1585,7 +1616,7 @@ static func validate_perk(perk: Dictionary, where: String) -> Array[String]:
 	if fight.size() > 1:
 		errs.append_array(validate_status(fight, where))
 	for u in perk.get("unlocks", []):
-		if not u in UNLOCKS:
+		if not is_unlock(str(u)):
 			errs.append("%s: unknown unlock '%s' (%s)" % [where, u, ", ".join(UNLOCKS)])
 	return errs
 

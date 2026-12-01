@@ -3076,7 +3076,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Calm Mind** `calm_mind`
+- **Calm Mind** `calm_mind` — +15 mental resistance pct
   - desc: +15% to all mental saving throws.
   - flavor: (empty)
 
@@ -3117,7 +3117,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Aegis of Tranquility** `aegis_of_tranquility`
+- **Aegis of Tranquility** `aegis_of_tranquility` — fire resistance +20% · ice resistance +20% · lightning resistance +20% · space resistance +20%
   - desc: +20% resistance to all elemental damage.
   - flavor: (empty)
 - **Lucid Rest** `lucid_rest`
@@ -3161,7 +3161,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Patient Aim** `patient_aim`
+- **Patient Aim** `patient_aim` — +8 accuracy
   - desc: Passive. If you didn't move last turn, ranged attacks gain +8% accuracy.
   - flavor: Still ground is the first lesson.
 
@@ -3830,7 +3830,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Borrowed Opening** `borrowed_opening`
+- **Borrowed Opening** `borrowed_opening` — when a melee blow misses it: Seized Opening (1 turn)
   - desc: Passive. When an enemy's melee attack misses you, your next unarmed attack gains +20% crit chance.
   - flavor: You learn the shape of the miss.
 
@@ -5003,7 +5003,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Armored Skin** `armored_skin`
+- **Armored Skin** `armored_skin` — fire resistance +10% · ice resistance +10% · lightning resistance +10% · space resistance +10%
   - desc: When wearing heavy armor, gain +10% resistance to all elemental damage.
   - flavor: (empty)
 - **Shield Bash** `shield_bash`
@@ -5042,7 +5042,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Stone Body** `stone_body`
+- **Stone Body** `stone_body` — bleed resistance +25% · poison resistance +25%
   - desc: +25% resistance to bleed, poison, and other effects that bypass armor.
   - flavor: (empty)
 - **Armor of Faith** `armor_of_faith`
@@ -7687,6 +7687,11 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Hidden_Mine** `Hidden_Mine` — positive · permanent · when an enemy comes within reach (within 1 tile, around it, within 2 tiles, once a fight): 25 slashing damage, Bleeding (3 turns), it is destroyed · hidden from sight · cannot be targeted
   - desc: (empty)
+
+## Physical `physical`
+
+- **Seized_Opening** `Seized_Opening` — positive · attacks 1 · +20 crit chance
+  - desc: An opening seen in a missed blow: the next strike that lands is likelier to crit.
 
 # Traits
 

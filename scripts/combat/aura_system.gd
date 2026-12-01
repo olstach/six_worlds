@@ -25,7 +25,7 @@ class_name AuraSystem
 ##
 ##   equipment  item.aura = "longlife_hp"              (+ optional aura_value)
 ##   statuses   status.aura       = "soothing_presence"
-##   perks      perk.aura         = "avatar_of_the_storm"  (via its perk:<id> status)
+##   perks      perk.aura         (Avatar of the Storm's; via its perk:<id> status)
 ##   spells     spell.aura        = "..."  — applied through its carrier status,
 ##                                  which is what gives a spell aura a duration
 ##
