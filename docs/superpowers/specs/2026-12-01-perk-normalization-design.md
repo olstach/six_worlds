@@ -1,0 +1,211 @@
+# Perk Normalization — Design
+
+**Date:** 2026-12-01. **Status:** approved in conversation (Olaf: "that seems
+right", "that makes perfect sense! please implement"), pending this document.
+Follows the effect normalization (spec 2026-11-25, stages 1-5 done); §4.6 of
+that spec gave the intended mapping.
+
+## 1. Intent
+
+Perks are the last large part of the game not written in the effect language.
+Olaf wants the whole game "coherent, readable and modifiable via effects": a
+perk should say in data what it does, run through the same machinery as a
+spell, a status or an item, work the same for an enemy as for the party, and
+be worded in its tooltip from that data. And every perk whose description
+promises something that does not work gets built (his standing ruling: "all
+the effects that got the unbuilt tag have also to be built").
+
+## 2. Where perks are today (survey, 2026-12-01)
+
+- 551 skill perks in `perks.json` (each: name, skill, required_level,
+  requires_perks, description, flavor, is_mantra), plus **54 cross perks**
+  (`cross_perks`): 605 in all, every one in scope. Four cross perks carry
+  `combat_data` (101 active in all), and several hard-coded branches are
+  cross perks (elementalist, necromancer, shadow_strike, diamond_body ...).
+- **26 mantras**: already normalized (stage 4, `status`).
+- **97 active perks** carry `combat_data` {effect, targeting, stamina_cost,
+  cooldown, once_per_combat, free_action, ...}: 40 effect kinds, each a branch
+  of `CombatManager._dispatch_skill_effect` with hand-written code
+  (`use_active_skill`; the arena lists them from descriptions starting
+  "Active"; the AI uses them too).
+- **6 perks** use the old typed passive format `effects: [{type: stat_bonus |
+  resistance | stat_conversion | on_trigger ...}]` (PerkSystem
+  `get_passive_*`, `_fire_perk_triggers` / `_apply_trigger_effect`).
+- **7 perks** carry `non_combat: true` (overworld abilities); 1 carries
+  `grants_movement_ability`; 2 carry `aura`.
+- **~129 passive perks work through ~164 hard-coded `has_perk` checks**, 145
+  of them in `combat_manager.gd` (6 in spell_pipeline, the rest scattered).
+- **290 perks are description-only**: no data, no code reads them. Nearly all
+  passive (one active). Every skill has some.
+- Enemies get perks too (`guaranteed_perks`, `EnemySystem._build_perks`).
+- Base skill bonuses (`perks.json -> base_bonuses`, a formula) are NOT perks
+  and are out of scope.
+
+## 3. Goals, non-goals, anti-goals
+
+**Goals**
+- A perk is an effect container, like an upgrade (stage 4): sheet effects,
+  plus what it does in a fight (holds, triggers, flags, auras) as a status it
+  carries (`perk:<id>`), plus — for an active perk — a **technique**.
+- An active perk is a technique: `cost` (stamina, mana), `target`, `area`,
+  `effects`, usage limits — cast through the same pipeline as a spell. The 40
+  effect handlers are deleted.
+- The hard-coded `has_perk` checks are replaced by the perk's own data
+  wherever the vocabulary can say it; new vocabulary is added (universal, as
+  always) where it cannot.
+- The 290 description-only perks are built.
+- Enemies, summons and the party are equal: an enemy with a perk gets
+  exactly what a party member gets.
+- Tooltips and CONTENT.md word perks from their data (both renderers agree).
+
+**Non-goals**
+- Rebalancing. Numbers stay as the code or description has them; where a
+  description gives none, the builder picks one and lists it for Olaf.
+- The base skill bonus formula, the perk selection/offer UI, perk prices.
+- New perks.
+
+**Anti-goals** (failure even if it technically works)
+- A perk that worked before and works differently now without a ledgered
+  ruling.
+- A per-perk code path dressed as data (a flag named after one perk that only
+  that perk's code reads) where the vocabulary could say it.
+- Vocabulary that only perks can use.
+
+## 4. Approaches considered
+
+1. **Perks as effect containers + techniques (chosen).** Passive perks reuse
+   the upgrade machinery (stage 4: sheet effects via
+   `CharacterSystem.static_modifies`, a fight status put on by
+   `prepare_unit_for_combat`); active perks become techniques resolved by the
+   spell pipeline (SpellPipeline / EffectResolver). One path for everything.
+2. **Keep `combat_data`, give each handler an effect list inside.** Smaller
+   step, but the 40 handlers' targeting, costs and limits stay bespoke, the AI
+   and arena keep their special cases, and enemies would still need parallel
+   wiring. Rejected: it is the parallel path the whole project removes.
+3. **Translate perks at load time into the old shapes.** Rejected: hides the
+   data from Olaf and keeps two formats.
+
+## 5. The design
+
+### 5.1 A passive perk
+```
+"effects":      [sheet modifies — attributes, skills, resist, stat, world]
+"while_active": [holds in a fight, may carry `if`]       ┐ the perk's fight
+"triggers":     [status triggers]                         │ status, perk:<id>,
+"flags":        [rule flags]                              │ put on at a fight's
+"aura":         "<aura id>" | [...]                       ┘ start for anyone
+"unlocks":      [...]   (as upgrades: e.g. an overworld ability)
+```
+`effects` sums into the sheet exactly as a trait's or an upgrade's
+(`CharacterSystem.static_modifies` gains perks). The fight part becomes an
+anonymous status `perk:<id>` (category `innate`-like: never dispelled;
+polarity positive; permanent), applied by `prepare_unit_for_combat` for every
+unit whose sheet owns the perk — party and enemies alike. Once-a-fight limits
+(`limit: {per: combat}`), conditions (`if`), triggers on hit/crit/kills/
+damaged/casts/... all exist already.
+
+### 5.2 An active perk: a technique
+```
+"technique": {
+  "cost":    {"stamina": 4, "mana": 0},
+  "target":  {"type": ..., "eligible": ..., "range": ...},   (spell target)
+  "area":    {...},                                          (spell area)
+  "save":    {...},
+  "effects": [...],
+  "uses":    {"cooldown": 3 | "once_per_combat": true | "once_per_turn": true},
+  "action":  "free" | "standard",
+  "requires_weapon": true   (the perk's skill's weapon types, as today)
+}
+```
+Cast by one function (successor of `use_active_skill`) that checks cost,
+uses, weapon and target, then resolves through the spell pipeline (a
+container kind `technique`: no spellpower bonus unless an effect asks for
+it, school = the perk's skill). The arena lists techniques from data, not
+from descriptions starting "Active"; the AI chooses among them as it does
+now. `_dispatch_skill_effect` and its 40 branches are deleted. Handlers no
+existing op can express get a small universal op (stealing an item,
+recruiting or pacifying, a trap ...), never a perk-named branch.
+
+### 5.3 The old typed format and the odd keys
+`effects: [{type: ...}]` (6 perks), `non_combat`, `grants_movement_ability`
+move into the shapes above; `PerkSystem.get_passive_*`,
+`_fire_perk_triggers` / `_apply_trigger_effect` and the PERK_TRIGGERS table
+go once nothing uses them.
+
+### 5.4 The hard-coded checks
+Each `has_perk(...)` branch is moved into its perk's data (a hold with `if`,
+a trigger, a flag the engine already reads, a technique). A branch that reads
+a perk-specific state the vocabulary cannot reach gets a universal piece of
+vocabulary first. At the end `has_perk` is used only for what is genuinely
+about owning a perk (requirements, the perk screen), and a check in
+`verify_all` fails if a perk id appears in a script.
+
+### 5.4b Out-of-combat perks (camp, shop, map)
+A perk that opens a camp activity, a shop option or a map ability `unlocks`
+it; the activity's own effects become data (an effect list run off the
+battlefield by `EffectResolver.resolve_world`, as world spells since stage 5),
+so `CampSystem._exec_<perk>` and the like stop being per-perk code.
+*(Builder's call, recorded.)*
+
+### 5.4c When the code and the description disagree
+The code's behaviour is the perk: P1 carries its numbers over exactly and
+lists every mismatch with the description for Olaf. The hand-written
+`description` (edited in CONTENT.md) stays the text a tooltip shows; a line
+generated from the data goes under it, as statuses have. *(Builder's call,
+recorded.)*
+
+### 5.5 Building the 290
+Skill by skill, each description read and built from the vocabulary (new
+universal pieces where needed). Where a description gives no number or is
+vague, the builder picks one and records it in a table for Olaf (as
+stage 3b's placeholders). A perk whose description cannot be built as written
+is a ruling with a reason, never a silent drop.
+
+**Perks that need a system the game does not have** (Olaf, 2026-12-01: "middle
+way, definitely"): about 56 unbuilt perks describe out-of-combat systems that
+do not exist. Those needing only a small hook are built (breathing
+underwater, shop restock rate, mercenary tiers, and the like). Those needing a
+real new system — dialogue/event checks by category ("rolls involving
+deception", "lore checks"), per-dialogue limits, spell preparation (Prepared
+Caster), NPC attitudes (The Room Agrees), pickpocketing NPCs (Light Touch) —
+are listed in TODO as their own future projects, each with what it would
+need; the perk keeps its description and is marked unbuilt there.
+
+## 6. Stages
+
+Each stage: plan, inline execution, a fresh reviewer at the end, merged
+before the next.
+
+- **P1 — the frame and the passive perks that already work.** The perk
+  container (5.1), the old typed format (5.3), every hard-coded check moved
+  into data (5.4), measured before and after (a perk baseline in the manner
+  of the spell/item baselines) so nothing that worked changes unledgered.
+- **P2 — techniques.** 5.2 for all 97 (+1 unbuilt) active perks; the
+  dispatch deleted; arena and AI read techniques.
+- **P3 — the 290.** Built skill by skill, in a few sub-stages if large.
+
+## 7. Constraints
+
+- Everything in the effect normalization's Global Constraints carries over
+  (verify_all green, migrators idempotent and backed up, content_sync,
+  both validators and both renderers in agreement, never stage
+  project.godot, commit trailer).
+- Saves: a character's `perks` list (ids) is unchanged, so old saves load;
+  any per-perk state kept on units today must not break a fight in progress
+  on load (fights are not saved).
+- Perks stay out of the scope of the base skill bonus formula.
+
+## 7b. Rulings during the build
+As in every stage of the effect normalization: where a move cannot be exact
+(a per-perk roll, the order of inline bonuses, a leader-presence scan), the
+builder decides, records `Ruling: <what> — <why> — <cost if wrong>` in the
+ledger and carries on; Olaf reviews the rulings list at each stage's end.
+The "no perk id in a script" check allows only a short, documented list of
+exceptions (genuine ownership checks: requirements, the perk screen).
+
+## 8. Left to the builder
+
+The order of perks within a stage; how the perk baseline is measured; the
+names of new universal ops and fields; how the AI scores a technique (keep
+today's behaviour); placeholder numbers (listed for Olaf); whether a perk's
+fight status and an upgrade's share one code path (they should).
