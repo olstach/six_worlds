@@ -363,7 +363,9 @@ static func refresh_character(unit: Node) -> void:
 		if not max_before.has(term) or not derived.has(max_key):
 			continue
 		var change: int = int(derived[max_key]) - int(max_before[term])
-		if change != 0 and max_key in unit:
+		# A SheetUnit's max fields ARE derived (stage 5): the recompute above
+		# already moved them, so adding the change again would count it twice.
+		if change != 0 and max_key in unit and not unit is SheetUnit:
 			unit.set(max_key, int(unit.get(max_key)) + change)
 		# The unit's current value: clamp down only.
 		if current_key in unit and max_key in unit \

@@ -494,7 +494,9 @@ func record_overflow_investment(companion: Dictionary, stat_key: String) -> void
 ## (solo x1.5, duo x1.25, 5-6 x0.85, 7+ x0.7), which leaned the same way but far
 ## too weakly to be a decision — a party of four still accumulated roughly four
 ## times what a solo character did.
-func apply_party_xp(base_amount: int) -> void:
+## `boosts`: XP boons a fight's units carried, [{sheet, pct}]
+## (CombatManager.fight_xp_boosts), for XP handed out after the boon is spent.
+func apply_party_xp(base_amount: int, boosts: Array = []) -> void:
 	var party: Array = CharacterSystem.get_party()
 	if party.is_empty():
 		return
@@ -503,6 +505,9 @@ func apply_party_xp(base_amount: int) -> void:
 		# Per-character xp_gain_pct modifier (e.g. negative from low learning skill)
 		var xp_pct: float = ValuePaths.apply_to(CharacterSystem.holder_of(member), "stat.xp_gain_pct",
 			float(member.get("derived", {}).get("xp_gain_pct", 0.0)))   # + a boon's (stage 5)
+		for boost in boosts:
+			if is_same(boost.get("sheet", null), member):
+				xp_pct += float(boost.get("pct", 0.0))
 		# The best scholar in the party teaches the rest.
 		if PartyBonuses:
 			xp_pct += PartyBonuses.best("party_xp_gain_pct")

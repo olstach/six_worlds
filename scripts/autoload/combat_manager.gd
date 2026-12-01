@@ -619,10 +619,30 @@ func carry_statuses_in(unit: Node) -> void:
 	if carried.is_empty():
 		return
 	var sheet: SheetUnit = SheetUnit.of(c)
-	for entry in carried.duplicate():
+	var moving: Array = carried.duplicate()
+	# Releasing a sheet hold clamps the pools to the lower maximum; what the
+	# member HAD comes back once the unit holds the same numbers again.
+	var had: Dictionary = {"hp": sheet.current_hp, "mana": sheet.current_mana,
+		"stamina": sheet.current_stamina}
+	for entry in moving:
 		ValuePaths.release(sheet, str(entry.get("id", "")))
 		carried.erase(entry)
+	# The unit copied its maxima from the sheet while the sheet still held
+	# these statuses' numbers: take them again now they are released, so the
+	# unit's own holds below count each once.
+	var derived: Dictionary = c.get("derived", {})
+	for term in ["hp", "mana", "stamina"]:
+		var max_key: String = "max_" + term
+		if derived.has(max_key) and max_key in unit:
+			unit.set(max_key, int(derived[max_key]))
+			var cur_key: String = "current_" + term
+			if cur_key in unit and int(unit.get(cur_key)) > int(derived[max_key]):
+				unit.set(cur_key, int(derived[max_key]))
+	for entry in moving:
 		_move_status(unit, entry)
+	for term in had:
+		if ("current_" + term) in unit and ("max_" + term) in unit:
+			unit.set("current_" + term, mini(int(had[term]), int(unit.get("max_" + term))))
 
 
 ## What is left of `unit`'s crossing statuses goes back onto its sheet, one
@@ -646,15 +666,29 @@ func carry_statuses_out(unit: Node) -> void:
 		_move_status(sheet, entry)
 
 
-## Put `entry`'s status on `to` as it was: its duration, value and stacks
-## (the holds are made again for the new carrier).
+## Note `unit`'s pools before its holds are released at a fight's end
+## (_sync_combat_state_to_characters gives back what the release clamped).
+func _stash_pools(unit: Node) -> void:
+	if unit == null or not is_instance_valid(unit) or not "current_hp" in unit:
+		return
+	unit.set_meta("pools_before_release", {"hp": unit.current_hp, "mana": unit.current_mana,
+		"stamina": unit.current_stamina})
+
+
+## Move `entry` onto `to` AS IT IS (its id, duration, value, stacks,
+## turns_active, every field): crossing a fight's edge is not a new
+## application, so nothing is rolled against resistance, no duration bonus is
+## added, no `applied` trigger fires. Only its holds are made again, on the
+## new carrier. A source that has left the game (a freed unit) is dropped.
 func _move_status(to: Node, entry: Dictionary) -> void:
 	var name: String = str(entry.get("status", ""))
 	if _status_effects.get(name, {}).is_empty():
 		return
-	if _apply_status_effect(to, name, int(entry.get("duration", 1)), int(entry.get("value", 0)),
-			entry.get("source", null) if typeof(entry.get("source", null)) == TYPE_OBJECT else null):
-		_add_stacks(to, name, int(entry.get("stacks", 1)) - 1)
+	var src = entry.get("source", null)
+	if typeof(src) == TYPE_OBJECT and not is_instance_valid(src):
+		entry.erase("source")
+	to.status_effects.append(entry)
+	_refresh_status_holds(to, entry)
 
 ## End combat
 func end_combat(victory: bool) -> void:
@@ -685,7 +719,11 @@ func end_combat(victory: bool) -> void:
 
 	# Every effect hold is combat-scoped: drop them all (and restore maxima and
 	# skill bonuses) BEFORE syncing, so nothing borrowed leaks into character_data.
+	# The pools are noted first: a status that crosses back to the map (a
+	# two-fight Constitution boon) holds its numbers again on the sheet, and the
+	# HP the release clamped away comes back with it (stage 5).
 	for unit in all_units:
+		_stash_pools(unit)
 		ValuePaths.release_all_combat(unit)
 
 	# Sync player unit state back to character_data before clearing units
@@ -838,11 +876,34 @@ func _sync_combat_state_to_characters() -> void:
 		cdata.derived["current_mana"] = unit.current_mana
 		# What crosses back to the map (scope world/persistent): stage 5.
 		carry_statuses_out(unit)
+		# ... and the pools the release clamped, as far as the sheet's
+		# maxima (its carried holds back on) allow.
+		var stash: Dictionary = unit.get_meta("pools_before_release", {}) if unit.has_meta("pools_before_release") else {}
+		for term in stash:
+			var max_key: String = "max_" + term
+			if cdata.derived.has(max_key):
+				cdata.derived["current_" + term] = mini(int(stash[term]), int(cdata.derived[max_key]))
 
 
 # ============================================
 # COMBAT REWARDS
 # ============================================
+
+## The XP boons the party's units carry in this fight (stage 5: a
+## Map_Boon_Xp_Gain), as [{sheet, pct}] for CompanionSystem.apply_party_xp.
+## Read while the fight is still on: a one-fight boon is spent at its end,
+## before the rewards are handed out.
+func fight_xp_boosts() -> Array:
+	var out: Array = []
+	for unit in all_units:
+		if unit == null or not is_instance_valid(unit) or not "character_data" in unit \
+				or unit.team != Team.PLAYER:
+			continue
+		var pct: float = ValuePaths.flat_sum(unit, "stat.xp_gain_pct")
+		if pct != 0.0:
+			out.append({"sheet": unit.character_data, "pct": pct})
+	return out
+
 
 ## Calculate XP, gold, and item rewards based on enemy difficulty vs party strength.
 ## Must be called while all_units is still populated.
@@ -911,7 +972,9 @@ func _calculate_combat_rewards() -> Dictionary:
 		"enemy_party_xp": enemy_party_xp,
 		"jackpot_triggered": jackpot_triggered,
 		"jackpot_amount": jackpot_amount,
-		"trade_bonus": best_trade
+		"trade_bonus": best_trade,
+		# Read now, while the units still carry them (stage 5).
+		"xp_boosts": fight_xp_boosts(),
 	}
 
 	return rewards

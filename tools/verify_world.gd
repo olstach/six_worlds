@@ -9,7 +9,7 @@ extends Node
 const SpellMeasure = preload("res://tools/spell_measure.gd")
 const StatusMeasure = preload("res://tools/status_measure.gd")
 
-const EXPECTED_CHECKS: int = 10
+const EXPECTED_CHECKS: int = 13
 
 var failures: int = 0
 var checks_run: int = 0
@@ -32,6 +32,9 @@ func _ready() -> void:
 	_check_world_values()
 	_check_outcome_effects()
 	_check_quest_and_shrine_effects()
+	_check_constitution_boon_crosses_cleanly()
+	_check_carry_keeps_the_entry()
+	_check_xp_boon_pays()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -331,5 +334,109 @@ func _check_quest_and_shrine_effects() -> void:
 	var want: int = mini(int(party[0]["derived"]["max_hp"]), 10 + int(party[0]["derived"]["max_hp"] * 0.25))
 	if int(party[0]["derived"]["current_hp"]) != want:
 		_fail("an effects shrine healed to %d, wanted %d" % [party[0]["derived"]["current_hp"], want])
+	_restore_party()
+	_done()
+
+
+func _fight_unit(c: Dictionary, at: Vector2i = Vector2i(5, 5)) -> CombatUnit:
+	var unit := CombatUnit.new()
+	add_child(unit)
+	unit.init_from_character(c, CombatManager.Team.PLAYER)
+	StatusMeasure._place(unit, grid, at)
+	CombatManager.prepare_unit_for_combat(unit)
+	return unit
+
+
+## Final review: a Constitution boon on the sheet changes max HP once, and
+## crossing into a fight and back neither loses HP nor counts it twice.
+func _check_constitution_boon_crosses_cleanly() -> void:
+	var party: Array = _party(1)
+	var c: Dictionary = party[0]
+	var h: int = int(c["derived"]["max_hp"])
+	c["derived"]["current_hp"] = h
+	CharacterSystem.give_party_boon("constitution", 2, 1)
+	var boosted: int = int(c["derived"]["max_hp"])
+	if boosted - h != 20:
+		_fail("+2 Constitution raised max HP by %d on the sheet, wanted 20" % (boosted - h))
+	var unit: CombatUnit = _fight_unit(c)
+	if unit.max_hp != boosted or unit.current_hp != h:
+		_fail("in the fight max HP is %d (wanted %d) and HP %d (wanted %d)" % [unit.max_hp, boosted, unit.current_hp, h])
+	ValuePaths.release_all_combat(unit)
+	CombatManager.carry_statuses_out(unit)
+	SpellMeasure._clear_field(grid)
+	CharacterSystem.update_derived_stats(c)
+	if int(c["derived"]["max_hp"]) != h:
+		_fail("after the boon's fight max HP is %d, wanted %d" % [c["derived"]["max_hp"], h])
+	# A two-fight boon, the member hurt but above the unboosted maximum: no
+	# HP is lost crossing in or out (the release clamps, the hold comes back).
+	c["derived"]["current_hp"] = h
+	CharacterSystem.give_party_boon("constitution", 2, 2)
+	c["derived"]["current_hp"] = h + 15
+	var u2: CombatUnit = _fight_unit(c)
+	if u2.current_hp != h + 15:
+		_fail("crossing in with a 2-fight boon left HP %d, wanted %d" % [u2.current_hp, h + 15])
+	CombatManager._stash_pools(u2)
+	ValuePaths.release_all_combat(u2)
+	CombatManager._sync_combat_state_to_characters()
+	SpellMeasure._clear_field(grid)
+	if int(c["derived"]["current_hp"]) != h + 15 or int(c["derived"]["max_hp"]) != h + 20:
+		_fail("after the first of two fights HP is %d/%d, wanted %d/%d" % [
+			c["derived"]["current_hp"], c["derived"]["max_hp"], h + 15, h + 20])
+	_restore_party()
+	_done()
+
+
+## Final review: a carried status MOVES as it is: not rolled against
+## resistance again, its value, turns and stacks kept, a freed source dropped.
+func _check_carry_keeps_the_entry() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)   # measure mode: any chance lands
+	CombatManager.register_anonymous_status("item:test_ward", {"polarity": "positive",
+		"categories": ["blessing"], "scope": "world", "duration": {"kind": "permanent"},
+		"while_active": [{"op": "modify", "value": "resist.debuffs", "mode": "fortify", "amount": 100}]})
+	var party: Array = _party(1)
+	var c: Dictionary = party[0]
+	var gone := Node.new()
+	CombatManager._apply_status_effect(SheetUnit.of(c), "Poisoned", 4, 6, null)
+	for e in c["statuses"]:
+		if str(e.get("status", "")) == "Poisoned":
+			e["turns_active"] = 3
+			e["source"] = gone
+	gone.free()
+	CombatManager._apply_status_effect(SheetUnit.of(c), "item:test_ward", 999, 0, null)
+	# The ward goes first on the way in: under the old rule it shrugged the poison off.
+	c["statuses"].push_front(c["statuses"].pop_back())
+	var unit: CombatUnit = _fight_unit(c)
+	var poison: Dictionary = {}
+	for e in unit.status_effects:
+		if str(e.get("status", "")) == "Poisoned":
+			poison = e
+	if poison.is_empty():
+		_fail("a carried Poisoned did not reach the fight (resisted again, or lost to a freed source)")
+	elif int(poison.get("value", 0)) != 6 or int(poison.get("turns_active", 0)) != 3 \
+			or int(poison.get("duration", 0)) != 4:
+		_fail("the carried Poisoned changed: %s" % [poison])
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(held)
+	_restore_party()
+	_done()
+
+
+## Final review: a one-fight XP boon pays out on that fight's XP, though the
+## boon is spent when the fight ends, before the rewards are given.
+func _check_xp_boon_pays() -> void:
+	var party: Array = _party(1)
+	var c: Dictionary = party[0]
+	CharacterSystem.give_party_boon("xp_gain_pct", 20, 1)
+	var unit: CombatUnit = _fight_unit(c)
+	var boosts: Array = CombatManager.fight_xp_boosts()
+	ValuePaths.release_all_combat(unit)
+	CombatManager.carry_statuses_out(unit)
+	SpellMeasure._clear_field(grid)
+	var xp0: int = int(c.get("xp", 0))
+	CompanionSystem.apply_party_xp(100, boosts)
+	var plain: int = maxi(1, int(100.0 * (1.0 + float(c.get("derived", {}).get("xp_gain_pct", 0.0)) / 100.0
+		+ (PartyBonuses.best("party_xp_gain_pct") / 100.0 if PartyBonuses else 0.0))))
+	if int(c.get("xp", 0)) - xp0 <= plain:
+		_fail("a +20%% XP boon paid %d XP of 100, no more than without it (%d)" % [int(c.get("xp", 0)) - xp0, plain])
 	_restore_party()
 	_done()

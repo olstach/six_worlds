@@ -2731,7 +2731,7 @@ func _apply_rewards(rewards: Dictionary) -> void:
 	var gold = rewards.get("gold", 0)
 
 	if xp > 0:
-		CompanionSystem.apply_party_xp(xp)
+		CompanionSystem.apply_party_xp(xp, rewards.get("xp_boosts", []))
 
 	if gold > 0:
 		GameState.add_gold(gold)
