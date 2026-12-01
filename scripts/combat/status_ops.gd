@@ -141,27 +141,30 @@ static func select_from(entries: Array, selector: Dictionary, defs: Dictionary) 
 static func tick_overworld(party: Array, defs: Dictionary) -> Array[String]:
 	var log_lines: Array[String] = []
 	for character in party:
-		var statuses: Array = character.get("overworld_statuses", [])
-		if statuses.is_empty():
+		if character.get("statuses", []).is_empty():
 			continue
-		var expired: Array[int] = []
-		for i in range(statuses.size()):
-			var entry: Dictionary = statuses[i]
-			var def: Dictionary = defs.get(entry.get("status", ""), {})
-			if is_damage_over_time(entry, def):
-				var dmg: int = int(entry.get("damage_per_step",
-					StatusRules.periodic_damage_base(def, 3)))
-				var derived: Dictionary = character.get("derived", {})
-				var hp: int = int(derived.get("current_hp", derived.get("max_hp", 10)))
-				derived["current_hp"] = maxi(0, hp - dmg)
-				log_lines.append("%s: %s -%d HP"
-					% [character.get("name", "?"), entry.get("status", "?"), dmg])
+		# The sheet as a unit (stage 5): each status's own `periodic` and
+		# turn_start triggers run as they would at a turn start in a fight;
+		# off the battlefield nothing dies (SheetUnit stops at 1 HP).
+		var sheet: SheetUnit = SheetUnit.of(character)
+		var hp_before: int = sheet.current_hp
+		var hurting: Array[String] = []
+		for entry in sheet.status_effects:
+			if is_damage_over_time(entry, defs.get(entry.get("status", ""), {})):
+				hurting.append(str(entry.get("status", "")).replace("_", " "))
+		CombatManager._tick_status_effects_at(sheet, "turn_start")
+		if sheet.current_hp < hp_before:
+			log_lines.append("%s: %s -%d HP" % [sheet.unit_name, ", ".join(hurting),
+				hp_before - sheet.current_hp])
+		# One step off each turn-counted duration; a count of fights, or a
+		# status that only a save or nothing ends, waits.
+		for entry in sheet.status_effects.duplicate():
+			var kind: String = str(defs.get(entry.get("status", ""), {}).get("duration", {}).get("kind", "turns"))
+			if kind in ["permanent", "combats", "until_save", "until_destroyed", "attacks"]:
+				continue
 			entry["duration"] = int(entry.get("duration", 1)) - 1
-			if entry["duration"] <= 0:
-				expired.append(i)
-		expired.reverse()
-		for idx in expired:
-			statuses.remove_at(idx)
+			if int(entry["duration"]) <= 0:
+				CombatManager._end_status(sheet, entry, "expired")
 
 	# A spell that lets the party cross water stops doing so the moment it runs
 	# out, and the only way to notice is to recompute. Doing it here means no

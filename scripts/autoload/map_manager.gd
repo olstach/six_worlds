@@ -849,7 +849,7 @@ func refresh_movement_abilities(party: Array, status_defs: Dictionary) -> void:
 	party_concealed = false
 	for character in party:
 		# From a spell, for as long as it lasts.
-		for entry in character.get("overworld_statuses", []):
+		for entry in character.get("statuses", []):
 			var def: Dictionary = status_defs.get(entry.get("status", ""), {})
 			_collect_movement_ability(def, granted)
 			# Best member, not sum — two people carrying the same wind do not
@@ -1526,9 +1526,9 @@ func _apply_reward(reward: Dictionary) -> void:
 					ItemSystem.add_to_inventory(chosen)
 
 		"cleanse":
-			# Clear persisting overworld DoT statuses from all party members
+			# Lift the negative statuses the party carries on the map.
 			for char in CharacterSystem.get_party():
-				char["overworld_statuses"] = []
+				CombatManager._remove_selected_statuses(SheetUnit.of(char), {"tag": "all_negative"})
 
 		"spell":
 			# Spell simple: teach a random spell of the given school+tier to all party members who

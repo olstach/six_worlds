@@ -121,6 +121,43 @@ static func _splash(effect: Dictionary, ctx: EffectContext, centre: Node) -> Arr
 	return out
 
 
+## Resolve `effects` off the battlefield (stage 5): an event's outcome, a
+## shrine, a world spell, a camp boon. `caster` is the sheet whose doing it
+## is (the leader, the one who chose, the spell's caster); it is wrapped as
+## a SheetUnit, and so is every party sheet a selector names. `extra`:
+##   id           what this is, for the log and holds ("event:<id>")
+##   chooser      the sheet that enabled the choice (selector `chooser`)
+##   target       the sheet a `target` effect lands on (default: the caster)
+## Nothing dies off the battlefield (SheetUnit.take_damage stops at 1 HP).
+static func resolve_world(effects: Array, caster: Dictionary, extra: Dictionary = {}) -> Array[Dictionary]:
+	var ctx := EffectContext.new()
+	ctx.container_kind = "world"
+	ctx.container_id = str(extra.get("id", "world"))
+	ctx.hold_source = "world:" + ctx.container_id
+	ctx.anonymous_damage = true
+	ctx.caster = SheetUnit.of(caster) if not caster.is_empty() else null
+	var on: Dictionary = extra.get("target", caster)
+	ctx.target = SheetUnit.of(on) if not on.is_empty() else ctx.caster
+	ctx.event = {"chooser": extra.get("chooser", {})}
+	for member in CharacterSystem.get_party():
+		ctx.area_units.append(SheetUnit.of(member))
+	return resolve(effects, ctx)
+
+
+## The units on `ctx`'s caster's side for the party selectors: the party's
+## sheets off the battlefield, the caster's team in a fight.
+static func _party_units(ctx: EffectContext) -> Array:
+	var out: Array = []
+	if ctx.container_kind == "world":
+		for member in CharacterSystem.get_party():
+			out.append(SheetUnit.of(member))
+		return out
+	for unit in CombatManager.all_units:
+		if unit != null and is_instance_valid(unit) and _alive(unit) and _same_team(unit, ctx.caster):
+			out.append(unit)
+	return out
+
+
 ## How big `spec` is for `recipient`. `spec` is any magnitude shape:
 ##   20                                a plain number
 ##   "full"                            the recipient's max_hp (heal)
@@ -281,9 +318,27 @@ static func recipients(selector: String, ctx: EffectContext) -> Array:
 						or (selector == "enemies_in_area" and not same):
 					out.append(unit)
 		"party":
-			for unit in CombatManager.all_units:
-				if unit != null and _alive(unit) and _same_team(unit, ctx.caster):
-					out.append(unit)
+			out = _party_units(ctx)
+		"leader":
+			# The party's leader (its first sheet), wherever it stands.
+			var party: Array = CharacterSystem.get_party()
+			if not party.is_empty():
+				var lead: Node = SheetUnit.of(party[0]) if ctx.container_kind == "world" \
+					else ValuePaths.unit_of(party[0])
+				if lead != null:
+					out.append(lead)
+		"random_member":
+			var members: Array = _party_units(ctx)
+			if not members.is_empty():
+				out.append(members[CombatManager.pick_index(members.size())])
+		"chooser":
+			# Who enabled the choice (an event's blue option); the leader else.
+			var chooser = ctx.event.get("chooser", {})
+			if chooser is Dictionary and not chooser.is_empty():
+				out.append(SheetUnit.of(chooser) if ctx.container_kind == "world" else ValuePaths.unit_of(chooser))
+			else:
+				out = recipients("leader", ctx)
+			out = out.filter(func(u): return u != null)
 		"weakest_ally":
 			var weakest: Node = null
 			var low: float = 2.0
@@ -525,6 +580,8 @@ const NO_ZERO_DAMAGE_KINDS: Array[String] = ["status", "aura", "zone", "terrain"
 ## Deathfog's passed save costs a quarter of the victim's health, no more.
 static func _do_damage(effect: Dictionary, ctx: EffectContext, unit: Node, m: float) -> Dictionary:
 	var type = effect["type"]
+	if unit is SheetUnit:
+		return _world_damage(effect, ctx, unit, m)
 	# What really comes off is measured, for trigger.damage_dealt.
 	var hp_before: int = int(unit.current_hp) if "current_hp" in unit else 0
 	if bool(effect.get("plain", false)):
@@ -567,6 +624,27 @@ static func _do_damage(effect: Dictionary, ctx: EffectContext, unit: Node, m: fl
 	if "current_hp" in unit:
 		ctx.damage_dealt += float(maxi(0, hp_before - int(unit.current_hp)))
 	return _entry("damage", unit, true, "", m)
+
+
+## Damage to a sheet off the battlefield: its resistances answer it (not a
+## `plain` one), then SheetUnit.take_damage, which stops at 1 HP.
+static func _world_damage(effect: Dictionary, ctx: EffectContext, unit: SheetUnit, m: float) -> Dictionary:
+	var type = effect["type"]
+	if int(m) <= 0:
+		return _entry("damage", unit, false, "no damage", 0.0)
+	var parts: Dictionary = split_amount(int(m), type) if typeof(type) == TYPE_DICTIONARY else {str(type): int(m)}
+	var before: int = unit.current_hp
+	for part in parts:
+		var dmg: int = int(parts[part])
+		if not bool(effect.get("plain", false)):
+			var resisted: Dictionary = Resistance.resolve(unit, dmg, str(part))
+			if int(resisted.get("healed", 0)) > 0:
+				unit.heal(int(resisted.healed))
+			dmg = int(resisted.get("damage", dmg))
+		unit.take_damage(dmg)
+	var dealt: int = maxi(0, before - unit.current_hp)
+	ctx.damage_dealt += float(dealt)
+	return _entry("damage", unit, true, "", float(dealt))
 
 
 ## Share `total` points out over a damage-type split {"fire": 0.5, "black": 0.5}

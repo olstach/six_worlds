@@ -660,18 +660,31 @@ static func _measure_overworld(host: Node, id: String, setup: Dictionary) -> Dic
 	sheets["ally"]["name"] = "RefAlly"
 	CharacterSystem.update_derived_stats(sheets["ally"])
 	var before: Dictionary = {}
+	var props: Array[String] = []
 	for role in ["caster", "ally"]:
 		var c: Dictionary = sheets[role]
 		var d: Dictionary = c["derived"]
-		d["max_hp"] = 10000
+		# The pools (10000 HP, 1000 mana, 1000 stamina) come from a measuring
+		# amulet rather than written over `derived`, so a recompute of the
+		# sheet mid-cast (a cleanse on a party sheet does one, stage 5) finds
+		# the same maxima.
+		var prop: String = ItemSystem.register_runtime_item({"name": "Measuring amulet",
+			"type": "amulet", "slot": "amulet", "rarity": "common", "weight": 0, "value": 0,
+			"requirements": {}, "abilities": [], "description": "",
+			"stats": {"max_hp": 10000 - int(d.get("max_hp", 0)),
+				"max_mana": 1000 - int(d.get("max_mana", 0)),
+				"max_stamina": 1000 - int(d.get("max_stamina", 0))}})
+		props.append(prop)
+		c["equipment"]["amulet"] = prop
+		CharacterSystem.update_derived_stats(c)
 		d["current_hp"] = 1000
-		d["max_stamina"] = 1000
 		d["current_stamina"] = 100
 		d["current_mana"] = 1000
 		var ow: Array = []
 		for status in PRELOAD[role]:
 			ow.append({"status": status, "duration": 3})
-		c["overworld_statuses"] = ow
+		c["statuses"] = ow
+		StatusRules.ensure_ids(ow)
 		before[role] = {"hp": 1000, "mana": 1000, "stamina": 100}
 		CharacterSystem.party.append(c)
 
@@ -690,7 +703,7 @@ static func _measure_overworld(host: Node, id: String, setup: Dictionary) -> Dic
 		var c: Dictionary = sheets[role]
 		var d: Dictionary = c["derived"]
 		var statuses: Array = []
-		for e in c.get("overworld_statuses", []):
+		for e in c.get("statuses", []):
 			statuses.append([str(e.get("status", "")), int(e.get("duration", 0))])
 		units[role] = {
 			"hp_delta": int(d.get("current_hp", 0)) - int(before[role].hp),
@@ -703,6 +716,8 @@ static func _measure_overworld(host: Node, id: String, setup: Dictionary) -> Dic
 	CombatManager.measure_rolls.clear()
 
 	CharacterSystem.party.assign(saved_party)
+	for prop in props:
+		ItemSystem.remove_runtime_item(prop)
 	CharacterSystem.fallen.assign(saved_fallen)
 	GameState.gold = saved_gold
 	return {

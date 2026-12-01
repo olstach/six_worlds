@@ -43,7 +43,7 @@ func _ready() -> void:
 	_check_dispel_takes_buffs_on_the_map_too()
 	_check_stamina_restore_variants()
 	_check_resurrection_reaches_the_fallen()
-	_check_overworld_statuses_expire()
+	_check_statuses_expire()
 
 	_check_water_walking_opens_water()
 	_check_a_party_of_swimmers_needs_all_of_them()
@@ -115,7 +115,7 @@ func _party(n: int) -> void:
 		c["name"] = "Probe%d" % i
 		CharacterSystem.update_derived_stats(c)
 		c["derived"]["current_hp"] = int(c["derived"].get("max_hp", 100) / 2)
-		c["overworld_statuses"] = []
+		c["statuses"] = []
 		CharacterSystem.party.append(c)
 
 
@@ -131,7 +131,7 @@ func _cast_at(spell_id: String, tile: Vector2i) -> String:
 
 
 func _statuses_on(i: int) -> Array:
-	return CharacterSystem.party[i].get("overworld_statuses", [])
+	return CharacterSystem.party[i].get("statuses", [])
 
 
 func _has(i: int, name: String) -> bool:
@@ -185,21 +185,21 @@ func _check_a_granted_buff_does_not_hurt_you() -> void:
 			+ "a buff as a poison")
 
 	# A buff carrying a per-step figure must STILL not hurt you. Combat syncs
-	# entries onto this list with a damage_per_step attached, so "is it a
+	# entries onto this list with a value attached, so "is it a
 	# debuff" has to be asked before "does it carry a number" — testing only
 	# with a bare Blessed left that guard unreachable and unverified.
 	_party(1)
-	_statuses_on(0).append({"status": "Blessed", "duration": 5, "damage_per_step": 7})
+	_statuses_on(0).append({"status": "Blessed", "duration": 5, "value": 7})
 	var blessed_before: int = CharacterSystem.party[0]["derived"]["current_hp"]
 	StatusOps.tick_overworld(CharacterSystem.party,
 		CombatManager.get_all_status_definitions())
 	if CharacterSystem.party[0]["derived"]["current_hp"] < blessed_before:
-		_fail("a blessing carrying a damage_per_step cost health — the tick "
+		_fail("a blessing carrying a value cost health — the tick "
 			+ "checks the number before it checks whose side the status is on")
 
 	# And a real poison must still hurt, or the guard has simply disabled the tick.
 	_party(1)
-	_statuses_on(0).append({"status": "Poisoned", "duration": 5, "damage_per_step": 4})
+	_statuses_on(0).append({"status": "Poisoned", "duration": 5, "value": 4})
 	var poisoned_before: int = CharacterSystem.party[0]["derived"]["current_hp"]
 	StatusOps.tick_overworld(CharacterSystem.party,
 		CombatManager.get_all_status_definitions())
@@ -281,9 +281,9 @@ func _check_resurrection_reaches_the_fallen() -> void:
 
 ## Everything on the map runs down. A status that never expires is a status the
 ## party carries for the rest of the run.
-func _check_overworld_statuses_expire() -> void:
+func _check_statuses_expire() -> void:
 	_party(1)
-	_statuses_on(0).append({"status": "Poisoned", "duration": 2, "damage_per_step": 1})
+	_statuses_on(0).append({"status": "Poisoned", "duration": 2, "value": 1})
 	_statuses_on(0).append({"status": "Blessed", "duration": 2})
 	var defs: Dictionary = CombatManager.get_all_status_definitions()
 
@@ -1030,7 +1030,7 @@ func _check_following_wind_speeds_the_party() -> void:
 	# must not make it blow twice as hard.
 	var carrying := 0
 	for member in CharacterSystem.party:
-		for entry in member.get("overworld_statuses", []):
+		for entry in member.get("statuses", []):
 			if entry.get("status", "") == "Following_Wind":
 				carrying += 1
 	if carrying < 2:
@@ -1043,7 +1043,7 @@ func _check_following_wind_speeds_the_party() -> void:
 	# EVERYONE: one member still carrying it is one member still carrying it,
 	# which is the whole point of a party-wide buff.
 	for member in CharacterSystem.party:
-		for entry in member.get("overworld_statuses", []):
+		for entry in member.get("statuses", []):
 			entry["duration"] = 1
 	StatusOps.tick_overworld(CharacterSystem.party, _defs())
 	if MapManager.get_party_speed_multiplier() > before:

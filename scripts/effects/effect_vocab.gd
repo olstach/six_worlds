@@ -292,6 +292,10 @@ const SELECTORS: Array[String] = [
 	# Stage 4: of the caster and its allies in the area, the one with the
 	# lowest share of its HP (a healer's choice).
 	"weakest_ally",
+	# Stage 5: the party's leader, one party member at random, and whoever
+	# enabled the choice (an event's blue option; the leader when nobody did).
+	# Off the battlefield they are party sheets (EffectResolver.resolve_world).
+	"leader", "random_member", "chooser",
 ]
 
 ## What `on_save` may say. `crit_fail` (leftovers): the save failed by 10 or
@@ -450,8 +454,14 @@ const SCOPES: Array[String] = ["combat", "world", "persistent"]
 ## What `duration.kind` may be.
 ## `attacks` (stage 4): counted down by one each time the carrier's weapon blow
 ## lands, not each turn (an oil lasts so many blows).
+## `combats` (stage 5): a count of fights, spent at each fight's end (a camp
+## boon, a shrine's blessing); it does not run down by turns. A status whose
+## `scope` is not `combat` lives on a character off the battlefield too: its
+## turns run down one a map step there, and it crosses into a fight and back
+## (CombatManager.carry_statuses_in / carry_statuses_out).
 const DURATION_KINDS: Array[String] = [
 	"turns", "spellpower", "until_save", "until_destroyed", "permanent", "instant", "attacks",
+	"combats",
 ]
 
 ## What `stacking.mode` may be. A status with no `stacking` block stacks

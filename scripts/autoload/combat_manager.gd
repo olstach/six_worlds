@@ -517,6 +517,7 @@ func prepare_unit_for_combat(unit: Node) -> void:
 			granted.append(str(named))
 	unit.set_meta("worn_granted", granted)
 	apply_innate(unit)
+	carry_statuses_in(unit)
 	# An upgrade's fight side (its while_active and triggers), as upgrade:<id>.
 	for upgrade_id in CharacterSystem.upgrade_ids(unit.character_data):
 		var up: Dictionary = CharacterSystem.get_upgrade(upgrade_id)
@@ -604,10 +605,56 @@ func _apply_combat_start_perks() -> void:
 					_apply_stat_modifier(ally, "initiative", 2, 1)
 
 
-## DoT statuses that can persist from combat into the overworld
-const OVERWORLD_DOT_STATUSES: Array = [
-	"Poisoned", "Bleeding", "Burning", "Festering", "Diseased"
-]
+## The status lists that cross between the map and a fight (stage 5).
+## A status whose `scope` is not "combat" (world, persistent) lives on a
+## character's sheet off the battlefield, in its `statuses` list. When a fight
+## begins it MOVES onto the unit (its holds on the sheet released, made again
+## on the unit); when the fight ends what is left of it moves back. A
+## `combats` duration is spent once, at the fight's end.
+func carry_statuses_in(unit: Node) -> void:
+	if unit == null or not "character_data" in unit or unit is SheetUnit:
+		return
+	var c: Dictionary = unit.character_data
+	var carried: Array = c.get("statuses", [])
+	if carried.is_empty():
+		return
+	var sheet: SheetUnit = SheetUnit.of(c)
+	for entry in carried.duplicate():
+		ValuePaths.release(sheet, str(entry.get("id", "")))
+		carried.erase(entry)
+		_move_status(unit, entry)
+
+
+## What is left of `unit`'s crossing statuses goes back onto its sheet, one
+## fight spent from each `combats` count. The entries leave the unit (their
+## holds released there) and are made again on the sheet.
+func carry_statuses_out(unit: Node) -> void:
+	if unit == null or not "character_data" in unit or not "status_effects" in unit \
+			or unit is SheetUnit:
+		return
+	var sheet: SheetUnit = SheetUnit.of(unit.character_data)
+	for entry in unit.status_effects.duplicate():
+		var def: Dictionary = _status_effects.get(str(entry.get("status", "")), {})
+		if str(def.get("scope", "combat")) == "combat":
+			continue
+		ValuePaths.release(unit, str(entry.get("id", "")))
+		unit.status_effects.erase(entry)
+		if str(def.get("duration", {}).get("kind", "")) == "combats":
+			entry["duration"] = int(entry.get("duration", 1)) - 1
+			if int(entry["duration"]) <= 0:
+				continue
+		_move_status(sheet, entry)
+
+
+## Put `entry`'s status on `to` as it was: its duration, value and stacks
+## (the holds are made again for the new carrier).
+func _move_status(to: Node, entry: Dictionary) -> void:
+	var name: String = str(entry.get("status", ""))
+	if _status_effects.get(name, {}).is_empty():
+		return
+	if _apply_status_effect(to, name, int(entry.get("duration", 1)), int(entry.get("value", 0)),
+			entry.get("source", null) if typeof(entry.get("source", null)) == TYPE_OBJECT else null):
+		_add_stacks(to, name, int(entry.get("stacks", 1)) - 1)
 
 ## End combat
 func end_combat(victory: bool) -> void:
@@ -789,18 +836,8 @@ func _sync_combat_state_to_characters() -> void:
 		# HP / mana — preserve whatever the unit ended combat with
 		cdata.derived["current_hp"] = unit.current_hp
 		cdata.derived["current_mana"] = unit.current_mana
-		# Persisting DoT statuses
-		var persisting: Array = []
-		for effect in unit.status_effects:
-			var sname = effect.get("status", "")
-			if sname in OVERWORLD_DOT_STATUSES:
-				var def = _status_effects.get(sname, {})
-				persisting.append({
-					"status": sname,
-					"duration": effect.get("duration", 1),
-					"damage_per_step": StatusRules.periodic_damage_base(def, 3)
-				})
-		cdata["overworld_statuses"] = persisting
+		# What crosses back to the map (scope world/persistent): stage 5.
+		carry_statuses_out(unit)
 
 
 # ============================================
@@ -6699,8 +6736,8 @@ func _process_status_effects(unit: Node) -> bool:
 				# Don't decrement — only saves can remove this
 				pass
 			# If saved, duration is already 0 from above
-		elif str(effect_def.get("duration", {}).get("kind", "")) == "attacks":
-			pass   # counted in landed blows (_process_status_weapon_enchants), not turns
+		elif str(effect_def.get("duration", {}).get("kind", "")) in ["attacks", "combats"]:
+			pass   # counted in landed blows, or in fights (carry_statuses_out), not turns
 		else:
 			# Normal duration decrement
 			effect.duration -= 1

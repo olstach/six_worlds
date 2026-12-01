@@ -1837,23 +1837,14 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 		# Statuses the spell GRANTS. Seven spells on the overworld list carry
 		# `statuses_caused` and not one of them landed: the map could remove a
 		# status it had no way to acquire from a spell.
-		var ow_statuses: Array = target.get("overworld_statuses", [])
-		if not target.has("overworld_statuses"):
-			target["overworld_statuses"] = ow_statuses
+		var sheet: SheetUnit = SheetUnit.of(target)
 		for granted in SpellInfo.statuses_applied(spell_data, true):
-			var already := false
-			for existing in ow_statuses:
-				if existing.get("status", "") == granted:
-					already = true
-					break
-			if already:
+			if sheet.has_status(granted):
 				continue
 			var gdef: Dictionary = CombatManager.get_status_definition(granted)
-			ow_statuses.append({
-				"status": granted,
-				"duration": int(gdef.get("duration", {}).get("base", 3)),
-			})
-			results.append("%s gains %s" % [target_name, granted.replace("_", " ")])
+			if CombatManager._apply_status_effect(sheet, granted,
+					int(gdef.get("duration", {}).get("base", 3)), 0, null):
+				results.append("%s gains %s" % [target_name, granted.replace("_", " ")])
 
 		# Status removal, through the same selector combat uses: each of the
 		# spell's `status remove` effects (SpellInfo.removals), a cleanse by
@@ -1861,11 +1852,11 @@ func _apply_overworld_spell(spell_id: String, spell_data: Dictionary,
 		# combatants, so the map does not do them.
 		var defs: Dictionary = CombatManager.get_all_status_definitions()
 		for selector in removals:
-			if ow_statuses.is_empty():
+			if sheet.status_effects.is_empty():
 				break
-			var doomed: Array = StatusOps.select_from(ow_statuses, selector, defs)
+			var doomed: Array = StatusOps.select_from(sheet.status_effects, selector, defs)
 			for entry in doomed:
-				ow_statuses.erase(entry)
+				CombatManager._end_status(sheet, entry, "cleansed")
 			if not doomed.is_empty():
 				results.append("%s cleansed of %d effect(s)" % [target_name, doomed.size()])
 

@@ -172,11 +172,32 @@ func load_game(slot: int) -> bool:
 	# there are no saved holds to restore.
 	for group in [CharacterSystem.get_party(), CharacterSystem.get_fallen()]:
 		for character in group:
-			StatusRules.ensure_ids(character.get("overworld_statuses", []))
+			migrate_character_statuses(character)
+			StatusRules.ensure_ids(character.get("statuses", []))
 
 	current_slot = slot
 	print("SaveManager: Game loaded from slot %d" % slot)
 	return true
+
+
+## A save from before stage 5 kept a character's map statuses in
+## `overworld_statuses`, a damage-over-time's tick as `damage_per_step`. They
+## go into the one `statuses` list, the tick as the entry's `value` (what the
+## status's own periodic damage borrows), each with an id.
+static func migrate_character_statuses(character: Dictionary) -> void:
+	if not character.has("overworld_statuses"):
+		return
+	var into: Array = character.get("statuses", [])
+	for entry in character["overworld_statuses"]:
+		var moved: Dictionary = entry.duplicate()
+		if moved.has("damage_per_step"):
+			moved["value"] = int(moved["damage_per_step"])
+			moved.erase("damage_per_step")
+		moved["turns_active"] = int(moved.get("turns_active", 0))
+		into.append(moved)
+	character["statuses"] = into
+	character.erase("overworld_statuses")
+	StatusRules.ensure_ids(into)
 
 
 ## Map RENAMED_STATUSES over the status names a loaded character carries: the
@@ -184,7 +205,7 @@ func load_game(slot: int) -> bool:
 ## `damaged_values` entry (a source can be a status name, e.g. "Focus_Minus_2").
 func _rename_old_statuses(group: Array) -> void:
 	for character in group:
-		for entry in character.get("overworld_statuses", []):
+		for entry in character.get("overworld_statuses", []) + character.get("statuses", []):
 			var status: String = str(entry.get("status", ""))
 			if RENAMED_STATUSES.has(status):
 				entry["status"] = RENAMED_STATUSES[status]

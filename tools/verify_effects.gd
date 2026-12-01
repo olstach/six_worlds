@@ -2164,7 +2164,7 @@ func _check_old_save_entries_get_ids() -> void:
 		for member in CharacterSystem.get_party():
 			if str(member.get("name", "")) == "Old Save Probe":
 				back = member
-		var entries: Array = back.get("overworld_statuses", [])
+		var entries: Array = back.get("statuses", [])   # stage 5: migrated into the one list
 		var ids: Array[String] = []
 		for entry in entries:
 			var id: String = str(entry.get("id", ""))
@@ -2237,7 +2237,7 @@ func _check_old_save_status_names_are_mapped() -> void:
 			if str(member.get("name", "")) == "Old Name Probe":
 				back = member
 		var names: Array = []
-		for entry in back.get("overworld_statuses", []):
+		for entry in back.get("statuses", []):   # stage 5: migrated into the one list
 			names.append(entry.get("status"))
 		if names != ["Fire_Resistance", "Poisoned"]:
 			_fail("old status names loaded as %s" % [names])
