@@ -166,6 +166,14 @@ both are kept current; this section is only a summary.**
   is `world_effects`, map buffs are `Map_Boon_*` statuses
   (`CharacterSystem.give_party_boon`), `world.` values via
   `CharacterSystem.world_value`
+- Perks (perk normalization P1, spec
+  `docs/superpowers/specs/2026-12-01-perk-normalization-design.md`): a passive
+  perk is `effects` (sheet modifies, a sheet `if` only for SHEET_CONDITIONS),
+  `while_active` / `triggers` / `flags` / `aura` (the `perk:<id>` fight status,
+  category innate, on every owner at `prepare_unit_for_combat`) and `unlocks`
+  (`camp:` / `shop:` / `rest:` / `examine:` / `movement:<ability>`), validated by
+  `EffectVocab.validate_perk`. No perk id is quoted in a script
+  (`validate_data.py` perk-in-code). Active perks keep `combat_data` until P2
 - The crafting skill is `smithing` in code/data; races use `birth`
   terminology in UI code
 

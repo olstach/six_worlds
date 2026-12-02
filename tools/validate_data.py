@@ -849,6 +849,25 @@ for _section in ("skill_perks", "cross_perks"):
             for _m in check_perk(_p, f"perk '{_pid}'"):
                 err("perk-shape", _m)
 
+# Perks P1: no perk is checked by id in a script. What a perk does is its data
+# (effects, while_active, triggers, flags, aura, unlocks); a perk id quoted in
+# code means a hard-coded branch has crept back. The allow-list is words that
+# are ALSO something else in scripts, not perk checks: camp activity ids
+# (forage, scout_ahead, guided_practice, reinforce, inspiring_sermon), a blow
+# propagation kind (cleave), an enemy role (skirmisher), an item quality
+# (masterwork). Ownership questions (requirements, the perk screen) go through
+# PerkSystem with ids from data, never literals.
+PERK_ID_SAME_WORDS = {"forage", "scout_ahead", "guided_practice", "reinforce", "inspiring_sermon",
+                      "cleave", "skirmisher", "masterwork"}
+_perk_ids_all = set(_perks_file.get("skill_perks", {})) | set(_perks_file.get("cross_perks", {}))
+for _gd in glob.glob(os.path.join(ROOT, "scripts/**/*.gd"), recursive=True):
+    with open(_gd, encoding="utf-8") as _fh:
+        for _no, _line in enumerate(_fh, 1):
+            for _word in re.findall(r'"([a-z_]+)"', _line.split("#", 1)[0]):
+                if _word in _perk_ids_all and _word not in PERK_ID_SAME_WORDS:
+                    err("perk-in-code", f"{os.path.relpath(_gd, ROOT)}:{_no} names perk '{_word}' "
+                        "— a perk's behaviour belongs in its data (perk normalization P1)")
+
 # Stage 4: every item in the item vocabulary (EffectVocab.validate_item).
 from effect_check import check_item  # noqa: E402
 for _iid, _it in load("resources/data/items.json")["items"].items():

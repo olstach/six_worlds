@@ -167,10 +167,15 @@ where it was found — never dropped.
 and the JSON disagree, so nothing written in the document can be missing from
 a build.
 
-Perk mechanics (`combat_data` for actives, `effects` for passives) are edited
-in `perks.json` directly. `validate_data.py` refuses what the engine cannot
-consume — unknown stats, targeting, saves, statuses, triggers, payloads — and
-`verify_passive_perks` refuses a perk wired both in data and by id in code.
+Perk mechanics are edited in `perks.json` directly. A passive perk is an
+effect container (perk normalization P1): `effects` (sheet modifies),
+`while_active` / `triggers` / `flags` / `aura` (its fight side, the
+`perk:<id>` status every owner — party or enemy — carries in a fight) and
+`unlocks` (a camp activity, a shop option, a map ability). Active perks still
+use `combat_data` until P2 makes them techniques. `validate_data.py` refuses
+what the engine cannot consume and refuses a perk id quoted in a script;
+`verify_perks` measures every perk against `tools/fixtures/perk_baseline.json`
+and pins the ones the baseline could not reach.
 
 ### How to tune fight difficulty
 

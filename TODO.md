@@ -1633,7 +1633,52 @@ Spec: `docs/superpowers/specs/2026-08-31-enemy-xp-generation-design.md`
 
 ---
 
-## 13. The passive perk backlog (2026-09-10)
+## 13a. Perk normalization — P1 built (2026-12-02); P2 and P3 next
+
+P1 (spec `docs/superpowers/specs/2026-12-01-perk-normalization-design.md`,
+plan `docs/superpowers/plans/2026-12-01-perk-normalization-p1.md`): every
+passive perk that worked is data now — no perk id in a script. What follows is
+for Olaf: where the old code and the description disagree, the code's
+behaviour was carried (spec 5.4c) and the difference is listed here.
+
+- [ ] **Perks the old code never made work** (carried as they were; P3 builds
+      them as described):
+      - **No Warning** — read a `damage` key a spell's per-target result
+        never has; its +30% was always 0. No data yet.
+      - **First to Strike, Sentinel** — their reaction attack is out of reach
+        when it fires (a spear's range is 1; a leaver has already gone), so
+        **Skirmisher** guards against nothing. Data in the old shape.
+      - **Sudden End's stealth bleed** — a melee blow breaks stealth first.
+      - **Ambush Predator** — re-enters a stealth it never left.
+      - **Stone Adept's +10% max HP** — the branch was never read.
+      - **Crystalline Edge / Crushing Depths' terrain half** — compared a
+        dictionary to numbers; only the debuff half worked.
+      - **Scattering Gust, Riptide** — look for Pushed/Knocked_Back/Pulled in
+        a spell's result; whether any push spell records those is unchecked.
+- [ ] **Bugs fixed on the way (behaviour changed, on purpose):** Nothing Burns
+      Alone, Amplified Misfortune, Chain Spark and Hungry Flames reached the
+      caster's OWN side (`_get_enemies_in_range(target)` is the target's
+      enemies); they reach foes now. Ashes Remember Heat was a script error;
+      it lays fire now. Derived stats only sheet modifies write were summed
+      again on every recompute (fixed: `SHEET_ONLY_STATS`).
+- [ ] **Camp and rest activity bodies are still code** (spec 5.4b wants them
+      as effect lists run by `resolve_world`): Scout Ahead, Guided Practice,
+      Reinforce, Inspiring Sermon, Brew Coatings, Well Rested's boons, Safe
+      Campsite. They are gated by `unlocks` now; making their bodies data needs
+      a camp/rest-time hook and an op to improve gear.
+- [ ] **Three mechanics are flags whose rule stays in code** (the vocabulary
+      cannot say them yet): `stands_fast` (Unbroken's floor), `treats_wounds`
+      (Field Surgeon's mid-fight surgery), `stays_hidden` (Blend In).
+- [ ] **Wording minors:** a share reads "+25% of its base damage damage";
+      a status counted in attacks or casts reads "(1 turn)"; "mental
+      resistance pct" reads raw.
+- [ ] **P2 — techniques**: the 101 active perks (`combat_data`, the 40
+      `_dispatch_skill_effect` branches) become techniques run by the spell
+      pipeline; the arena and AI read them.
+- [ ] **P3 — the 290 description-only perks** (middle way: small hooks built,
+      big systems listed — §14).
+
+## 13. The passive perk backlog (2026-09-10) — superseded by 13a
 
 The engine is built and proven; the data is barely started. Of 470 passive
 perks: **168** are implemented by hand in `scripts/` (checked by id with

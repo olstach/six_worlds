@@ -209,3 +209,22 @@ The order of perks within a stage; how the perk baseline is measured; the
 names of new universal ops and fields; how the AI scores a technique (keep
 today's behaviour); placeholder numbers (listed for Olaf); whether a perk's
 fight status and an upgrade's share one code path (they should).
+
+## 9. As built — P1 (2026-12-02)
+
+Tasks 1-9 of the P1 plan. Every passive perk the old code made work is data:
+`effects`, `while_active`, `triggers`, `flags`, `aura`, `unlocks`, written by
+`tools/migrate_perks_p1.py` (groups typed, stats, blows, spells, states,
+world). `PerkSystem`'s typed readers, `_fire_perk_triggers`,
+`_check_perk_status_immunity`, `_process_on_dodge_perks`,
+`_apply_combat_start_perks` and the per-perk unit counters are gone; no perk
+id is quoted in a script (`validate_data.py` perk-in-code, with a short
+same-word allow-list). The universal vocabulary added on the way is listed in
+`EffectVocab` (each with a "Perks P1" comment) and mirrored in
+`tools/effect_check.py`; the wording of conditions, shares and the new
+triggers is in both renderers. `verify_perks` measures all 605 perks against
+`tools/fixtures/perk_baseline.json` (written before any change; the expected
+differences are `tools/fixtures/perk_changes_p1.json`, each group with its
+ruling) and pins in real scenarios the perks no probe reached. The rulings
+are in the P1 ledger; what Olaf should look at is TODO §13a.
+
