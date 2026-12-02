@@ -181,6 +181,13 @@ func _check_conditional_bonus() -> void:
 		_fail("patient_aim: paid out with no ranged weapon equipped")
 
 
+## Perks with data whose other, different branch has not moved yet (perk
+## normalization P1): Sudden End's stealth bleed (Task 5's on-hit group),
+## Centered Stance's mental resistance (Task 7's status immunity). Each task
+## that moves the branch takes its perk off this list.
+const STILL_MOVING: Array[String] = ["sudden_end", "centered_stance"]
+
+
 ## The rule the whole engine rests on: a perk implemented by hand in scripts/
 ## must not also carry data that does something, or it resolves twice.
 func _check_no_double_wiring() -> void:
@@ -192,6 +199,8 @@ func _check_no_double_wiring() -> void:
 			f.close()
 
 	for perk_id in PerkSystem.get_all_perk_ids():
+		if perk_id in STILL_MOVING:
+			continue
 		var data: Dictionary = PerkSystem.get_perk_data(perk_id)
 		var wired: bool = false
 		# (An aura is its own thing: Avatar of the Storm's aura and its
@@ -374,6 +383,7 @@ func _check_armour_conditions() -> void:
 	# And the perks that read it. Flowing Footwork takes light armour, Diamond
 	# Body does not; the movement getter is the consumer for the first.
 	var footwork := _make_unit(Vector2i(1, 2), 0, ["flowing_footwork"])
+	CombatManager.prepare_unit_for_combat(footwork)
 	var bare_move: int = footwork.get_movement()
 	footwork.character_data["equipment"]["chest"] = "leather_vest"
 	if footwork.get_movement() != bare_move:

@@ -2688,16 +2688,24 @@ var _last_cover_result: Dictionary = {}
 ## through perk_attack_target, then told again what it was told before — a
 ## reaction attack can start inside another attack's calculation.
 func calculate_hit_chance(attacker: Node, defender: Node) -> float:
+	# Both ends are aimed: a defender's own holds may ask about its attacker
+	# (Wall of Points: a spear within 2 tiles of it).
 	var previous: Node = _aim_perks_at(attacker, defender)
+	var previous_d: Node = _aim_perks_at(defender, attacker)
 	var chance: float = _calculate_hit_chance(attacker, defender)
 	_aim_perks_at(attacker, previous)
+	_aim_perks_at(defender, previous_d)
 	return chance
 
 
 func calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String = "crushing") -> Dictionary:
 	var previous: Node = _aim_perks_at(attacker, defender)
+	var previous_d: Node = _aim_perks_at(defender, attacker)
 	var result: Dictionary = _calculate_physical_damage(attacker, defender, dmg_type)
 	_aim_perks_at(attacker, previous)
+	_aim_perks_at(defender, previous_d)
+	if "blow_is_crit" in attacker:
+		attacker.blow_is_crit = false
 	return result
 
 
@@ -2722,72 +2730,6 @@ func _calculate_hit_chance(attacker: Node, defender: Node) -> float:
 	var att_char = attacker.character_data if "character_data" in attacker else {}
 	if _opening_is_an_invitation(attacker, defender):
 		hit_chance += 15.0
-
-	# Close and Personal: +15% accuracy when adjacent to exactly one enemy
-	if PerkSystem.has_perk(att_char, "close_and_personal"):
-		var adjacent_enemies = _get_enemies_in_range(attacker, 1)
-		if adjacent_enemies.size() == 1:
-			hit_chance += 15.0
-
-	# Disciplined Formation: +10% accuracy while adjacent to an ally
-	if PerkSystem.has_perk(att_char, "disciplined_formation"):
-		if _get_allies_in_range(attacker, 1).size() > 0:
-			hit_chance += 10.0
-
-	# Water Finds the Gap: spear attacks vs enemies who moved last turn +15% accuracy
-	if PerkSystem.has_perk(att_char, "water_finds_the_gap"):
-		if attacker.has_method("get_equipped_weapon"):
-			if attacker.get_equipped_weapon().get("type", "") == "spear":
-				if "moved_this_turn" in defender and defender.moved_this_turn:
-					hit_chance += 15.0
-
-	# Offhand Jab: +10% accuracy when main weapon is a dagger AND off-hand slot also holds a dagger
-	if PerkSystem.has_perk(att_char, "offhand_jab"):
-		if attacker.has_method("get_equipped_weapon"):
-			if attacker.get_equipped_weapon().get("type", "") == "dagger":
-				var oh_id = ItemSystem.get_equipped_item(att_char, "weapon_off")  # active weapon set
-				if oh_id != "" and ItemSystem.get_item(oh_id).get("type", "") == "dagger":
-					hit_chance += 10.0
-
-	# Too Fast to Count: first dagger attack each turn is guaranteed to hit
-	if PerkSystem.has_perk(att_char, "too_fast_to_count"):
-		if attacker.has_method("get_equipped_weapon"):
-			if attacker.get_equipped_weapon().get("type", "") == "dagger":
-				if "dagger_attacks_this_turn" in attacker and attacker.dagger_attacks_this_turn == 0:
-					hit_chance = 95.0  # clamp max ensures guaranteed hit
-
-	# One Breath, One Arrow: first ranged attack each turn gains +15% accuracy
-	if PerkSystem.has_perk(att_char, "one_breath_one_arrow"):
-		if attacker.has_method("is_ranged_weapon") and attacker.is_ranged_weapon():
-			if "ranged_attacks_this_turn" in attacker and attacker.ranged_attacks_this_turn == 0:
-				hit_chance += 15.0
-
-	# Crushing Depths (Water 4): +15% accuracy vs enemies on water/ice terrain or with 2+ water debuffs
-	if PerkSystem.has_perk(att_char, "crushing_depths"):
-		var crushing_bonus = false
-		# Check terrain at defender's position
-		if combat_grid and "grid_position" in defender:
-			var terrain_eff = combat_grid.get_terrain_effect(defender.grid_position)
-			if terrain_eff in [2, 7]:  # ICE=2, WET=7
-				crushing_bonus = true
-		# Or check for 2+ water-type debuffs
-		if not crushing_bonus and "status_effects" in defender:
-			var water_debuffs = ["Slowed", "Frozen", "Chilled", "Waterlogged", "Rooted"]
-			var wdc = 0
-			for se in defender.status_effects:
-				if se.get("status", "") in water_debuffs:
-					wdc += 1
-			if wdc >= 2:
-				crushing_bonus = true
-		if crushing_bonus:
-			hit_chance += 15.0
-
-	# Wall of Points: attacker suffers -10% accuracy when within 2 tiles of a spear-wielding defender
-	var def_char_wop = defender.character_data if "character_data" in defender else {}
-	if PerkSystem.has_perk(def_char_wop, "wall_of_points"):
-		if defender.has_method("get_equipped_weapon") and defender.get_equipped_weapon().get("type", "") == "spear":
-			if _grid_distance(attacker.grid_position, defender.grid_position) <= 2:
-				hit_chance -= 10.0
 
 	# Call the Shot (Leadership 1): marked targets are easier to hit — +15% accuracy
 	# The mark is consumed on the first damaging hit (see calculate_physical_damage)
@@ -2877,54 +2819,14 @@ func _calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String
 	# Check for crit (a whetstone oil's bonus is a stat.crit_chance hold)
 	var crit_chance = attacker.get_crit_chance()
 	# Every Opening Is an Invitation: +10% crit against enemies suffering a status
-	var att_char_eoia = attacker.character_data if "character_data" in attacker else {}
 	if _opening_is_an_invitation(attacker, defender):
 		crit_chance += 10.0
-
-	# Cheap Shot (Guile 1): +15% crit on the first attack vs each individual enemy
-	if PerkSystem.has_perk(att_char_eoia, "cheap_shot"):
-		if not ("enemies_hit_this_combat" in attacker and defender in attacker.enemies_hit_this_combat):
-			crit_chance += 15.0
-
-	# Offhand Jab: +5% crit when main and off-hand are both daggers
-	if PerkSystem.has_perk(att_char_eoia, "offhand_jab"):
-		if attacker.has_method("get_equipped_weapon") and attacker.get_equipped_weapon().get("type", "") == "dagger":
-			var oh_id_oj = ItemSystem.get_equipped_item(att_char_eoia, "weapon_off")  # active weapon set
-			if oh_id_oj != "" and ItemSystem.get_item(oh_id_oj).get("type", "") == "dagger":
-				crit_chance += 5.0
-
-	# Clean Line: +10% crit vs isolated targets (no allies adjacent to defender)
-	if PerkSystem.has_perk(att_char_eoia, "clean_line"):
-		if attacker.has_method("is_ranged_weapon") and attacker.is_ranged_weapon():
-			var def_has_adj_ally = false
-			for u in get_team_units(defender.team if "team" in defender else 1):
-				if u == defender:
-					continue
-				if _grid_distance(u.grid_position, defender.grid_position) <= 1:
-					def_has_adj_ally = true
-					break
-			if not def_has_adj_ally:
-				crit_chance += 10.0
 
 	# Facing zone: positional bonuses based on where attacker stands relative to defender's facing
 	# Rear gives +20% crit chance; flank and rear both give +20% damage (applied after armor below)
 	var _facing_zone = _get_facing_zone(attacker.grid_position, defender)
 	if _facing_zone == "rear":
 		crit_chance += 20.0
-
-	# Backstab (Daggers perk): dagger + stealth required for the full perk bonus.
-	# Works from flank or rear only — impossible from front.
-	var _backstab_triggered = false
-	if PerkSystem.has_perk(att_char_eoia, "backstab"):
-		var is_dagger_bs = attacker.has_method("get_equipped_weapon") and attacker.get_equipped_weapon().get("type", "") == "dagger"
-		var is_stealthed_bs = "is_stealthed" in attacker and attacker.is_stealthed
-		if is_dagger_bs and is_stealthed_bs and _facing_zone in ["flank", "rear"]:
-			# Rear gives bigger bonus (+35%) than flank (+25%)
-			crit_chance += 35.0 if _facing_zone == "rear" else 25.0
-			_backstab_triggered = true
-			if defender.has_method("show_combat_text"):
-				var bs_crit = 35 if _facing_zone == "rear" else 25
-				defender.show_combat_text("Backstab! +%d%% crit" % bs_crit, Color(0.75, 0.1, 0.9))
 
 	# Marked_for_Death: defender has crit_vulnerability (+25% crit chance against them)
 	if StatusRules.has_flag(defender, "crit_vulnerability"):
@@ -2935,54 +2837,27 @@ func _calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String
 	# critical — it lands as a normal hit (no extra damage, armour holds).
 	if crit and _crit_turned_by_living_fortress(defender):
 		crit = false
-	# Backstab crits deal 2x damage (replacing the 1.5x standard multiplier)
-	var crit_multi = 2.0 if (_backstab_triggered and crit) else 1.5
+	# A crit's multiplier: 1.5, or what a stat.crit_multiplier hold makes it
+	# (Backstab's 2x). The blow's own conditions may now ask whether it crits.
+	if "blow_is_crit" in attacker:
+		attacker.blow_is_crit = crit
+	var crit_multi: float = ValuePaths.apply_to(attacker, "stat.crit_multiplier", 1.5) if crit else 1.5
 
 	if crit:
 		damage = int(damage * crit_multi)
 
-	# Hard Knuckles: unarmed attacks ignore 25% of target's Armor
-	var att_char_phys = attacker.character_data if "character_data" in attacker else {}
-	var is_unarmed_attack = false
-	if attacker.has_method("get_equipped_weapon"):
-		var w = attacker.get_equipped_weapon()
-		is_unarmed_attack = w.is_empty() or w.get("type", "") in ["", "unarmed"]
-
-	# Anatomy Knowledge: +10% damage vs biological enemies
-	if PerkSystem.has_perk(att_char_phys, "anatomy_knowledge") and _unit_is_biological(defender):
-		damage = int(damage * 1.10)
-
-	# Close and Personal: +15% damage when adjacent to exactly one enemy
-	if PerkSystem.has_perk(att_char_phys, "close_and_personal"):
-		var adjacent_enemies = _get_enemies_in_range(attacker, 1)
-		if adjacent_enemies.size() == 1:
-			damage = int(damage * 1.15)
+	# The blow's power before armour (stat.blow_power multiplies: Anatomy
+	# Knowledge against the living, Close and Personal against a lone foe).
+	damage = int(ValuePaths.apply_to(attacker, "stat.blow_power", damage))
 
 	# Apply armor (flat reduction)
 	var armor = defender.get_armor()
 	if crit:
 		armor = int(armor * 0.5)  # Crits ignore 50% armor
 
-	# Hard Knuckles reduces effective armor by 25% for unarmed attacks
-	if PerkSystem.has_perk(att_char_phys, "hard_knuckles") and is_unarmed_attack:
-		armor = int(armor * 0.75)
-	# Water Finds the Gap: spear vs target who moved — ignore 15% armor
-	if PerkSystem.has_perk(att_char_phys, "water_finds_the_gap"):
-		if attacker.has_method("get_equipped_weapon"):
-			if attacker.get_equipped_weapon().get("type", "") == "spear":
-				if "moved_this_turn" in defender and defender.moved_this_turn:
-					armor = int(armor * 0.85)
-
-	# Between the Ribs: daggers ignore 25% of the target's armor
-	if PerkSystem.has_perk(att_char_phys, "between_the_ribs"):
-		if attacker.has_method("get_equipped_weapon") and attacker.get_equipped_weapon().get("type", "") == "dagger":
-			armor = int(armor * 0.75)
-
-	# One Breath, One Arrow: first ranged attack that crits ignores all armor
-	if PerkSystem.has_perk(att_char_phys, "one_breath_one_arrow") and crit:
-		if attacker.has_method("is_ranged_weapon") and attacker.is_ranged_weapon():
-			if "ranged_attacks_this_turn" in attacker and attacker.ranged_attacks_this_turn == 0:
-				armor = 0
+	# The armour the blow meets (stat.blow_armor multiplies or sets: Hard
+	# Knuckles, Between the Ribs, Water Finds the Gap, One Breath's crit).
+	armor = int(ValuePaths.apply_to(attacker, "stat.blow_armor", armor))
 
 	# Weapon armor pierce — flat reduction to effective armor before damage
 	if attacker.has_method("get_armor_pierce"):
@@ -2996,12 +2871,12 @@ func _calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String
 	if _facing_zone == "flank":
 		damage = int(damage * 1.20)
 		combat_log.emit("%s attacks from the flank! (+20%% dmg)" % attacker.unit_name)
-		if not _backstab_triggered and defender.has_method("show_combat_text"):
+		if defender.has_method("show_combat_text"):
 			defender.show_combat_text("Flanking! +20%", Color(1.0, 0.65, 0.0))
 	elif _facing_zone == "rear":
 		damage = int(damage * 1.20)
 		combat_log.emit("%s attacks from behind! (+20%% dmg, +20%% crit)" % attacker.unit_name)
-		if not _backstab_triggered and defender.has_method("show_combat_text"):
+		if defender.has_method("show_combat_text"):
 			defender.show_combat_text("From Behind! +20%", Color(1.0, 0.45, 0.0))
 
 	# Hit Back Harder (Might 3): +20% melee damage after taking any damage; consumed on first attack
@@ -3015,28 +2890,9 @@ func _calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String
 	if defender.has_status("Frozen"):
 		damage = int(damage * 1.30)
 
-	# Steady Aim: +10% damage if didn't move this turn (ranged only)
-	if PerkSystem.has_perk(att_char_phys, "steady_aim"):
-		if attacker.has_method("is_ranged_weapon") and attacker.is_ranged_weapon():
-			if not ("moved_this_turn" in attacker and attacker.moved_this_turn):
-				damage = int(damage * 1.10)
-
-	# Sudden End (Daggers 7): first stealth attack deals +100% crit damage vs any target
-	# (bleed is applied in _process_on_hit_perks after the hit lands)
-	if PerkSystem.has_perk(att_char_phys, "sudden_end"):
-		if "is_stealthed" in attacker and attacker.is_stealthed:
-			if not crit:
-				# Force crit multiplier even if not a crit (stealth backstab)
-				damage = int(damage * 2.0)
-			else:
-				# Already crit — add 100% on top (brutal stealth crit)
-				damage = int(damage * 2.0)
-
-	# Skull Crack: +20% damage vs Stunned or Dazed targets (maces only)
-	if PerkSystem.has_perk(att_char_phys, "skull_crack"):
-		if attacker.has_method("get_equipped_weapon") and attacker.get_equipped_weapon().get("type", "") == "mace":
-			if defender.has_status("Stunned") or defender.has_status("Dazed"):
-				damage = int(damage * 1.20)
+	# The blow's damage after armour (stat.blow_damage multiplies: Steady Aim,
+	# Sudden End from stealth, Skull Crack on the stunned).
+	damage = int(ValuePaths.apply_to(attacker, "stat.blow_damage", damage))
 
 	# Call the Shot (Leadership 1): +15% damage on first ally attack vs marked target; clears mark
 	for ally_cts in get_team_units(attacker.team if "team" in attacker else 0):
@@ -11208,6 +11064,8 @@ func get_continuous_stat_bonus(unit: Node, stat: String) -> int:
 
 	# Auras and zones are not added here any more: their modifies are
 	# read-time and reach the getters through ValuePaths (AuraSystem.contributions).
+	# Nor are perks' (perk normalization P1): a perk's fight holds are its
+	# perk:<id> status's, read the same way.
 
 	# --- Equipment-based bonuses (apply regardless of whether the unit has perks) ---
 	match stat:
@@ -11223,82 +11081,16 @@ func get_continuous_stat_bonus(unit: Node, stat: String) -> int:
 	if not char_data.has("perks"):
 		return total  # No perks — return equipment-only bonuses
 
+	# The streak perks, until their counters move with them (P1 Tasks 5, 7).
 	match stat:
 		"armor":
-			# Parry: 20% of Attack added to Armor while wielding a sword
-			if PerkSystem.has_perk(char_data, "parry"):
-				if unit.has_method("get_equipped_weapon"):
-					var weapon = unit.get_equipped_weapon()
-					if weapon.get("type", "") == "sword":
-						var attack = unit.get_accuracy() if unit.has_method("get_accuracy") else 0
-						total += int(attack * 0.2)
-			# Improved Parry: 40% of Attack added to Armor
-			if PerkSystem.has_perk(char_data, "improved_parry"):
-				if unit.has_method("get_equipped_weapon"):
-					var weapon = unit.get_equipped_weapon()
-					if weapon.get("type", "") == "sword":
-						var attack = unit.get_accuracy() if unit.has_method("get_accuracy") else 0
-						# Improved replaces base parry bonus (not additive)
-						total += int(attack * 0.2)  # Extra 20% on top of parry's 20%
-			# Stone Adept: +10% Armor (use base derived armor to avoid recursion)
-			if PerkSystem.has_perk(char_data, "stone_adept"):
-				var derived = char_data.get("derived", {})
-				total += int(derived.get("armor", 0) * 0.1)
-			# Iron Shirt Technique: 30% of unarmed Attack added to Armor while unarmored
-			if PerkSystem.has_perk(char_data, "iron_shirt_technique"):
-				if _unit_is_unarmored(unit):
-					var unarmed_attack = unit.get_attack_damage() if unit.has_method("get_attack_damage") else 0
-					total += int(unarmed_attack * 0.3)
 			# Tidal Patience: +5% Armor per stationary stack (up to +15%)
 			if PerkSystem.has_perk(char_data, "tidal_patience"):
 				if "stationary_stacks" in unit and unit.stationary_stacks > 0:
 					var derived_armor = char_data.get("derived", {}).get("armor", 0)
 					total += int(derived_armor * 0.05 * unit.stationary_stacks)
-			# Disciplined Formation: +10% Armor while adjacent to an ally
-			if PerkSystem.has_perk(char_data, "disciplined_formation"):
-				var allies = _get_allies_in_range(unit, 1)
-				if allies.size() > 0:
-					var derived_armor = char_data.get("derived", {}).get("armor", 0)
-					total += int(derived_armor * 0.1)
-			# Grounded (Might 2): +15% Armor when you haven't moved this turn
-			if PerkSystem.has_perk(char_data, "grounded"):
-				if not ("moved_this_turn" in unit and unit.moved_this_turn):
-					var derived_armor = char_data.get("derived", {}).get("armor", 0)
-					total += int(derived_armor * 0.15)
-			# No One Left Behind (Leadership 3): when below 30% HP, gain +20% Armor if any ally has this perk
-			if "current_hp" in unit and "max_hp" in unit:
-				if unit.current_hp < unit.max_hp * 0.30:
-					var leader_present = PerkSystem.has_perk(char_data, "no_one_left_behind")
-					if not leader_present:
-						for ally in get_team_units(unit.team if "team" in unit else 0):
-							if ally == unit: continue
-							var ally_char = ally.character_data if "character_data" in ally else {}
-							if PerkSystem.has_perk(ally_char, "no_one_left_behind"):
-								leader_present = true
-								break
-					if leader_present:
-						var derived_armor = char_data.get("derived", {}).get("armor", 0)
-						total += int(derived_armor * 0.20)
-
 		"damage":
-			# Use base derived damage to avoid recursion (get_attack_damage calls us)
 			var derived_dmg = char_data.get("derived", {}).get("damage", 0)
-			# All In: +25% axe damage below 50% HP
-			if PerkSystem.has_perk(char_data, "all_in"):
-				if "current_hp" in unit and "max_hp" in unit:
-					if unit.current_hp < unit.max_hp / 2:
-						if unit.has_method("get_equipped_weapon"):
-							if unit.get_equipped_weapon().get("type", "") == "axe":
-								total += int(derived_dmg * 0.25)
-			# Weapon Master: +10% all weapon damage
-			if PerkSystem.has_perk(char_data, "weapon_master"):
-				total += int(derived_dmg * 0.1)
-			# Commitment: +20% damage if you did not move before attacking
-			if PerkSystem.has_perk(char_data, "commitment"):
-				if not ("moved_this_turn" in unit and unit.moved_this_turn):
-					if unit.has_method("get_equipped_weapon"):
-						if unit.get_equipped_weapon().get("type", "") == "axe":
-							total += int(derived_dmg * 0.2)
 			# Momentum: +10% damage per consecutive axe hit stack
 			if PerkSystem.has_perk(char_data, "momentum"):
 				if "momentum_stacks" in unit and unit.momentum_stacks > 0:
@@ -11316,58 +11108,6 @@ func get_continuous_stat_bonus(unit: Node, stat: String) -> int:
 			if PerkSystem.has_perk(char_data, "tidal_patience"):
 				if "stationary_stacks" in unit and unit.stationary_stacks > 0:
 					total += int(derived_dmg * 0.05 * unit.stationary_stacks)
-			# Disciplined Formation: +10% damage (accuracy) while adjacent to an ally
-			if PerkSystem.has_perk(char_data, "disciplined_formation"):
-				if _get_allies_in_range(unit, 1).size() > 0:
-					total += int(derived_dmg * 0.1)
-
-		"max_hp":
-			# Stone Adept: +10% max HP
-			if PerkSystem.has_perk(char_data, "stone_adept"):
-				total += int(unit.max_hp * 0.1) if "max_hp" in unit else 0
-
-		"initiative":
-			# Centered Stance: +10% Initiative while wielding a sword
-			if PerkSystem.has_perk(char_data, "centered_stance"):
-				if unit.has_method("get_equipped_weapon"):
-					if unit.get_equipped_weapon().get("type", "") == "sword":
-						var derived_init = char_data.get("derived", {}).get("initiative", 0)
-						total += int(derived_init * 0.1)
-
-		"movement":
-			# Wind Adept: +1 permanent Movement
-			if PerkSystem.has_perk(char_data, "wind_adept"):
-				total += 1
-			# Flowing Footwork: +1 Movement while unarmored or in light armor
-			if PerkSystem.has_perk(char_data, "flowing_footwork"):
-				if _unit_is_unarmored(unit, true):
-					total += 1
-
-		"crit_chance":
-			# Open the Gate: +15% crit chance after moving at least 1 tile this turn
-			if PerkSystem.has_perk(char_data, "open_the_gate"):
-				if "moved_this_turn" in unit and unit.moved_this_turn:
-					total += 15
-			# Short Range Violence: +10% crit with unarmed attacks
-			if PerkSystem.has_perk(char_data, "short_range_violence"):
-				if unit.has_method("get_equipped_weapon"):
-					var w = unit.get_equipped_weapon()
-					if w.is_empty() or w.get("type", "") in ["", "unarmed"]:
-						total += 10
-
-		"dodge":
-			# Flowing Footwork: +10% Dodge while unarmored or in light armor
-			if PerkSystem.has_perk(char_data, "flowing_footwork"):
-				if _unit_is_unarmored(unit, true):
-					total += 10
-			# Summoner's Bond: +5% Dodge/saves while 1+ summon is active
-			# (Summons are units with the 'summoned' tag on their character_data)
-			if PerkSystem.has_perk(char_data, "summoners_bond"):
-				for ally in get_team_units(unit.team if "team" in unit else 0):
-					var ally_char = ally.character_data if "character_data" in ally else {}
-					if "summoned" in ally_char.get("tags", []):
-						total += 5
-						break
 	return total
 
 

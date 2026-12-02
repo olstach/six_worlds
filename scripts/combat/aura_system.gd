@@ -351,6 +351,7 @@ static func contributions(unit: Node) -> Array[Dictionary]:
 		return out
 	if CombatManager == null:
 		return out
+	var counted_once: Array[String] = []
 	for other in CombatManager.all_units:
 		if other == null or not is_instance_valid(other) or not "grid_position" in other:
 			continue
@@ -361,18 +362,37 @@ static func contributions(unit: Node) -> Array[Dictionary]:
 		for aura in auras:
 			if not reaches(aura, other, unit, dist):
 				continue
+			# `one_source`: counted once whoever else emits it too.
+			if bool(get_definition(str(aura.id)).get("one_source", false)):
+				if str(aura.id) in counted_once:
+					continue
+				counted_once.append(str(aura.id))
 			var sign_mult: float = sign_for(aura, other, unit)
 			var label: String = "aura:%d:%s" % [other.get_instance_id(), aura.id]
 			for e in aura.effects:
-				if str(e.get("op", "")) == "modify":
+				if str(e.get("op", "")) == "modify" and _inside_if_met(e, other, unit):
 					out.append(_contribution(e, unit, aura.status_entry, sign_mult, label))
 	for zone in CombatManager.zones_at(unit.grid_position):
 		for e in zone.def.get("while_inside", []):
 			if str(e.get("op", "")) != "modify":
 				continue
-			if Zone.effect_reaches(e, zone.def, zone.source, unit):
+			if Zone.effect_reaches(e, zone.def, zone.source, unit) and _inside_if_met(e, zone.source, unit):
 				out.append(_contribution(e, unit, {}, 1.0, "zone:%s" % zone.id))
 	return out
+
+
+## An aura modify's `if`, judged on the unit inside the aura (`emitter` is
+## the condition's caster).
+static func _inside_if_met(e: Dictionary, emitter: Node, unit: Node) -> bool:
+	if not e.has("if"):
+		return true
+	var ctx := EffectContext.new()
+	ctx.caster = emitter
+	ctx.target = unit
+	for c in e["if"]:
+		if typeof(c) == TYPE_DICTIONARY and not EffectResolver._condition_met(c, ctx, unit):
+			return false
+	return true
 
 
 ## One effect as a contribution: its number worked out for `unit`.

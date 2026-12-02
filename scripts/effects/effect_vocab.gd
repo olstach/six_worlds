@@ -212,6 +212,13 @@ const STATS: Array[String] = [
 	# Stage 5 (map boons): what a member's share of XP and the Luck jackpot
 	# are raised by, in % (they were derived numbers a map buff wrote into).
 	"xp_gain_pct", "loot_chance_pct",
+	# Perks P1, a weapon blow's own numbers (CombatManager._calculate_physical_damage),
+	# held by the attacker:
+	#   blow_power       a multiplier (base 1) on the blow before armour
+	#   blow_armor       a multiplier (base 1) on the armour it meets (set 0: none)
+	#   blow_damage      a multiplier (base 1) on what gets through
+	#   crit_multiplier  what a crit multiplies the blow by (1.5; set to change)
+	"blow_power", "blow_armor", "blow_damage", "crit_multiplier",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
@@ -223,7 +230,7 @@ const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_p
 ## taken by them. Only `multiply` means anything here; a fortify of 0.2 would
 ## turn a x1.2 into a x21 without a word, so the other modes are refused.
 const MULTIPLY_ONLY_STATS: Array[String] = ["magic_damage_taken", "physical_damage_taken",
-	"healing_taken"]
+	"healing_taken", "blow_power", "blow_damage"]
 
 ## Extra resist names beyond the damage types in damage_types.json. Each names
 ## a group of types, and Resistance decides which hits it reaches:
@@ -420,7 +427,22 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	"target_has_status", "target_side", "target_hp_at_most", "target_hp_above",
 	"target_had_recently", "target_in_terrain", "target_hp_pct_at_most", "target_hp_pct_above",
 	"stacks_at_least", "target_summoned_by_caster", "caster_has_status", "target_within",
-	"target_attacked_recently", "every_n_turns"]
+	"target_attacked_recently", "every_n_turns",
+	# Perks P1, each universal:
+	#   units_near   {side: ally|enemy, range, at_least?, at_most?, tag?}: how
+	#                many living units of that side (relative to the one judged)
+	#                stand within `range` of it, itself left out; `tag` counts
+	#                only units whose sheet carries it ("summoned")
+	#   any_of       [conditions]: true when any one of them is
+	#   against      [conditions]: judged on the OTHER unit of the attack in
+	#                progress (perk_attack_target), not on the one holding it
+	#   offhand_wielding  a weapon type: what the off hand holds
+	#   target_status_count  {names: [statuses], at_least}: how many of them
+	#                the one judged carries
+	"units_near", "any_of", "against", "offhand_wielding", "target_status_count"]
+## What `offhand_wielding` may name.
+const WEAPON_KINDS: Array[String] = ["sword", "axe", "mace", "spear", "dagger", "staff",
+	"bow", "thrown", "shield"]
 ## How far back `target_had_recently` looks, in combat rounds.
 const RECENT_ROUNDS: int = 2
 ## What a `target_side` condition may name.
@@ -1046,12 +1068,15 @@ static func _validate_while_active(list: Array, where: String, errs: Array[Strin
 			continue
 		if not mode in HOLD_MODES or not is_value_path(value):
 			continue
+		# Two holds on one value with different `if`s both stand (Backstab's
+		# crit from behind and from the flank); the same `if` would replace.
 		for member in ValuePaths.expand(value):
-			if held.has(member):
+			var key: String = member + "|" + str(e.get("if", []))
+			if held.has(key):
 				errs.append("%s: %s is already held by while_active[%d]; two holds of one status on one value replace each other"
-					% [label, member, held[member]])
+					% [label, member, held[key]])
 			else:
-				held[member] = i
+				held[key] = i
 
 
 ## `stacking.grow`: {on, by, if?}. Each time the owner's trigger `on` fires,
@@ -1193,9 +1218,12 @@ static func validate_list(effects: Array, where: String, intercepting: bool = fa
 ## status's stack count, as a status's own do (a mantra's field grows each
 ## turn of the chant). `line_of_sight`: it reaches only units the emitter can
 ## see.
+## `one_source` (perks P1): a unit counts this aura once however many units
+## around it emit it (No One Left Behind's leaders). An aura's modify may
+## carry an `if`, judged on the unit inside it.
 const AURA_FIELDS: Array[String] = [
 	"name", "radius", "affects", "self_included", "invert_for_enemies", "while_inside",
-	"scales_with_stacks", "line_of_sight",
+	"scales_with_stacks", "line_of_sight", "one_source",
 ]
 
 ## The keys a zone definition may have. The effect lists are on the second
@@ -1858,9 +1886,15 @@ static func _validate_inside_effect(e, label: String, errs: Array[String]) -> vo
 			% [label, "/".join(READ_TIME_NAMESPACES)])
 	if not str(e.get("mode", "")) in READ_TIME_MODES:
 		errs.append("%s: a while_inside modify adds or multiplies (%s)" % [label, ", ".join(READ_TIME_MODES)])
-	for k in ["chance", "save", "on_save", "if", "scale", "bonus_vs", "cleared_by"]:
+	for k in ["chance", "save", "on_save", "scale", "bonus_vs", "cleared_by"]:
 		if e.has(k):
 			errs.append("%s: '%s' cannot work on a number that is read, not applied" % [label, k])
+	# An `if` (perks P1) is judged on the unit inside, where the number is read:
+	# object conditions only (a word about "the attack" has no attack there).
+	if e.has("if"):
+		for c in (e["if"] if typeof(e["if"]) == TYPE_ARRAY else [e["if"]]):
+			if typeof(c) != TYPE_DICTIONARY:
+				errs.append("%s: a while_inside 'if' takes object conditions only, not '%s'" % [label, c])
 	var m = e.get("amount", 0)
 	if typeof(m) == TYPE_DICTIONARY:
 		if m.has("from") and not str(m["from"]) in READ_TIME_BORROWS:
@@ -2346,6 +2380,11 @@ static func _validate_magnitude(effect: Dictionary, field: String, allow_full: b
 		return
 	var keys: Array = m.keys()
 	keys.sort()
+	# `live` (perks P1): a pct_of worked out each time its hold is read.
+	if m.has("live"):
+		if typeof(m["live"]) != TYPE_BOOL or not m.has("pct_of"):
+			errs.append("%s: %s 'live' is true or false, on a pct_of" % [where, field])
+		keys.erase("live")
 	if keys == ["base", "per_spellpower"] or keys == ["base"]:
 		if not (_is_number(m["base"]) and _is_number(m.get("per_spellpower", 0))):
 			errs.append("%s: %s base/per_spellpower must be numbers" % [where, field])
@@ -2492,6 +2531,9 @@ static func _pct_of_error(source: String) -> String:
 			var key := source.trim_prefix(prefix)
 			if key in CombatStats.DERIVED:
 				return ""
+			# `<unit>.sheet.<stat>` (perks P1): the sheet's number, not the getter's.
+			if key.begins_with("sheet.") and key.trim_prefix("sheet.") in CombatStats.DERIVED:
+				return ""
 			return "pct_of '%s': '%s' is not a derived stat" % [source, key]
 	if source.get_slice(".", 0) in UNREADABLE_NAMESPACES:
 		return "pct_of '%s': a number cannot be read from a group or from pressure" % source
@@ -2595,6 +2637,39 @@ static func _condition_error(cond) -> String:
 				if arg in TERRAIN_NAMES:
 					return ""
 				return "target_in_terrain '%s' is not a terrain (%s)" % [arg, ", ".join(TERRAIN_NAMES)]
+			"units_near":
+				var u = cond[key]
+				if typeof(u) != TYPE_DICTIONARY or not str(u.get("side", "")) in TARGET_SIDES \
+						or not _is_number(u.get("range", null)):
+					return "units_near needs {side: ally|enemy, range, at_least?, at_most?, tag?}"
+				for k in u:
+					if not k in ["side", "range", "at_least", "at_most", "tag"]:
+						return "units_near: unknown key '%s'" % k
+				for k in ["at_least", "at_most"]:
+					if u.has(k) and not _is_number(u[k]):
+						return "units_near %s needs a number" % k
+				return ""
+			"any_of", "against":
+				if typeof(cond[key]) != TYPE_ARRAY or (cond[key] as Array).is_empty():
+					return "%s needs a list of conditions" % key
+				for c in cond[key]:
+					var inner: String = _condition_error(c)
+					if inner != "":
+						return "%s: %s" % [key, inner]
+				return ""
+			"offhand_wielding":
+				if arg in WEAPON_KINDS:
+					return ""
+				return "offhand_wielding '%s' is not a weapon kind (%s)" % [arg, ", ".join(WEAPON_KINDS)]
+			"target_status_count":
+				var t = cond[key]
+				if typeof(t) != TYPE_DICTIONARY or typeof(t.get("names", null)) != TYPE_ARRAY \
+						or not _is_number(t.get("at_least", null)):
+					return "target_status_count needs {names: [statuses], at_least}"
+				for n in t["names"]:
+					if not _status_error(str(n)).is_empty():
+						return "target_status_count: '%s' is not a status" % n
+				return ""
 		return "unknown condition form '%s' (approved: %s)" % [key, ", ".join(CONDITION_KEYS)]
 	return "a condition is a name or a one-key object, got %s" % [cond]
 

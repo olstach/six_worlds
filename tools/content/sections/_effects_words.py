@@ -172,6 +172,18 @@ def _amount(a) -> str:
             return f"{_num(a['min'])} to {_num(a['max'])}"
         if "base" in a:
             return _num(a["base"])
+        if "pct_of" in a:
+            src = str(a["pct_of"])
+            who = "the target's" if src.startswith("target.") else "its"
+            key = src[len("caster."):] if src.startswith("caster.") else (
+                src[len("target."):] if src.startswith("target.") else src)
+            base = ""
+            if key.startswith("sheet."):
+                base = "base "
+                key = key[len("sheet."):]
+            v = a.get("value", 0)
+            pct = _num(v) if isinstance(v, (int, float)) else "a share"
+            return f"{pct}% of {who} {base}{key.split('.')[-1].replace('_', ' ')}"
         if a.get("from") in ("status.value", "status.stacks"):
             return _num(float(a.get("default", 0)) + float(a.get("add", 0)))
         if a.get("from") == "event.damage":
@@ -225,6 +237,84 @@ def _cleared_by(clauses: list, value: str) -> str:
             elif kind == "cleanse":
                 out.append(f"a cleanse of {rule.get('category', 'its cause')}")
     return " or ".join(out)
+
+
+# How an `if` condition reads under a hold (TooltipText.COND_WORDS / condition_words).
+COND_WORDS = {
+    "wielding_sword": "with a sword", "wielding_axe": "with an axe",
+    "wielding_mace": "with a mace", "wielding_spear": "with a spear",
+    "wielding_dagger": "with a dagger", "wielding_staff": "with a staff",
+    "wielding_ranged": "with a ranged weapon", "unarmed": "unarmed",
+    "not_flanked": "when not flanked", "did_not_move": "when it has not moved this turn",
+    "moved_this_turn": "after moving this turn", "from_stealth": "from stealth",
+    "below_half_hp": "below half HP", "above_half_hp": "above half HP",
+    "wearing_heavy_armor": "in heavy armour", "unarmored_or_light": "unarmoured or in light armour",
+    "unarmored": "unarmoured", "first_attack_combat": "on its first attack of the fight",
+    "first_attack_turn": "on its first attack of a turn", "from_behind": "from behind",
+    "from_flank": "from the flank", "target_bleeding": "against a bleeding foe",
+    "target_debuffed": "against a debuffed foe", "target_moved": "against a foe that moved this turn",
+    "first_hit_on_target": "on its first hit on each foe", "critical_blow": "on a critical hit",
+    "chanting": "while chanting",
+}
+
+
+def condition_words(cond) -> str:
+    if isinstance(cond, str):
+        if cond in COND_WORDS:
+            return COND_WORDS[cond]
+        if cond.startswith("on_terrain_"):
+            return "on " + cond[len("on_terrain_"):].replace("_", " ")
+        return cond.replace("_", " ")
+    if not isinstance(cond, dict) or not cond:
+        return str(cond)
+    key = next(iter(cond))
+    arg = cond[key]
+    if key == "units_near":
+        return _units_near_words(arg)
+    if key == "any_of":
+        return " or ".join(condition_words(c) for c in arg)
+    if key == "against":
+        return "against a foe " + ", ".join(condition_words(c) for c in arg)
+    if key == "target_has":
+        return "carrying " + str(arg).replace("_", " ")
+    if key == "target_lacks":
+        return "not carrying " + str(arg).replace("_", " ")
+    if key == "target_is":
+        return "that is " + str(arg).replace("_", " ")
+    if key == "target_status_count":
+        return "carrying %d of %s" % (int(arg.get("at_least", 1)),
+                                      "/".join(str(n).replace("_", " ") for n in arg.get("names", [])))
+    if key == "target_hp_pct_at_most":
+        return "at %d%% HP or less" % int(arg)
+    if key == "target_hp_pct_above":
+        return "above %d%% HP" % int(arg)
+    if key == "target_within":
+        return "within %d tile%s" % (int(arg), "" if int(arg) == 1 else "s")
+    if key == "target_in_terrain":
+        return "on " + str(arg).replace("_", " ")
+    if key == "offhand_wielding":
+        return "with a %s in the off hand" % arg
+    return "%s %s" % (key.replace("_", " "), arg)
+
+
+def _units_near_words(u: dict) -> str:
+    r = int(u.get("range", 1))
+    where = " beside it" if r == 1 else (" on the field" if r >= 99 else " within %d tiles" % r)
+    side = str(u.get("side", "ally"))
+    tag = (str(u["tag"]) + " ") if "tag" in u else ""
+    one = tag + side
+    many = tag + ("allies" if side == "ally" else "enemies")
+    lo = int(u.get("at_least", -1))
+    hi = int(u.get("at_most", -1))
+    if hi == 0 and lo <= 0:
+        return "with no %s%s" % (many, where)
+    if lo >= 0 and hi >= 0 and lo == hi:
+        return "with exactly %d %s%s" % (lo, one if lo == 1 else many, where)
+    if lo >= 0 and hi >= 0:
+        return "with %d to %d %s%s" % (lo, hi, many, where)
+    if lo >= 0:
+        return "with at least %d %s%s" % (lo, one if lo == 1 else many, where)
+    return "with at most %d %s%s" % (hi, one if hi == 1 else many, where)
 
 
 def _modify(e: dict) -> str:
@@ -372,6 +462,8 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
         text += _note(a)
     elif op == "modify":
         text = _modify(e)
+        if isinstance(e.get("if"), list) and e["if"]:
+            text += " (" + ", ".join(condition_words(c) for c in e["if"]) + ")"
     elif op == "status":
         text = _status_op(e, who)
     elif op == "attack":

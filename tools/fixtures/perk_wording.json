@@ -63,7 +63,7 @@
 		"lines": [
 			"+2 Finesse",
 			"max HP x1.1",
-			"+5 dodge",
+			"+5 dodge (with a sword)",
 			"when it hits (25% chance, once a fight): Slowed (2 turns) on the unit it hit",
 			"kills: heals 5 HP",
 			"sees through smoke",
@@ -77,14 +77,28 @@
 		"lightning resistance +20%",
 		"space resistance +20%"
 	],
+	"all_in": [
+		"+25% of its base damage damage (below half HP, with an axe)"
+	],
+	"anatomy_knowledge": [
+		"blow power x1.1 (against a foe that is biological)"
+	],
 	"armored_skin": [
-		"fire resistance +10%",
-		"ice resistance +10%",
-		"lightning resistance +10%",
-		"space resistance +10%"
+		"fire resistance +10% (in heavy armour)",
+		"ice resistance +10% (in heavy armour)",
+		"lightning resistance +10% (in heavy armour)",
+		"space resistance +10% (in heavy armour)"
 	],
 	"avatar_of_the_storm": [
 		"aura: Avatar of the Storm"
+	],
+	"backstab": [
+		"+35 crit chance (with a dagger, from stealth, from behind)",
+		"+25 crit chance (with a dagger, from stealth, from the flank)",
+		"crit multiplier set to 2 (with a dagger, from stealth, from behind or from the flank)"
+	],
+	"between_the_ribs": [
+		"blow armor x0.8 (with a dagger)"
 	],
 	"borrowed_opening": [
 		"when a melee blow misses it: Seized Opening (1 turn)"
@@ -92,14 +106,111 @@
 	"calm_mind": [
 		"+15 mental resistance pct"
 	],
+	"centered_stance": [
+		"+10% of its base initiative initiative (with a sword)"
+	],
+	"cheap_shot": [
+		"+15 crit chance (on its first hit on each foe)"
+	],
+	"clean_line": [
+		"+10 crit chance (with a ranged weapon, against a foe with no allies beside it)"
+	],
+	"close_and_personal": [
+		"+15 accuracy (with exactly 1 enemy beside it)",
+		"blow power x1.1 (with exactly 1 enemy beside it)"
+	],
+	"commitment": [
+		"+20% of its base damage damage (when it has not moved this turn, with an axe)"
+	],
+	"crushing_depths": [
+		"+15 accuracy (against a foe carrying 2 of Slowed/Frozen/Chilled/Rooted)"
+	],
+	"disciplined_formation": [
+		"+10% of its base armor armor (with at least 1 ally beside it)",
+		"+10% of its base damage damage (with at least 1 ally beside it)",
+		"+10 accuracy (with at least 1 ally beside it)"
+	],
+	"flowing_footwork": [
+		"+1 movement (unarmoured or in light armour)",
+		"+10 dodge (unarmoured or in light armour)"
+	],
+	"grounded": [
+		"+15% of its base armor armor (when it has not moved this turn)"
+	],
+	"hard_knuckles": [
+		"blow armor x0.8 (unarmed)"
+	],
+	"heavy_armor_training": [
+		"armor penalty halved"
+	],
 	"immune_system": [
 		"aura: Immune System"
 	],
+	"improved_parry": [
+		"+20% of its accuracy armor (with a sword)"
+	],
+	"iron_shirt_technique": [
+		"+30% of its damage armor (unarmoured)"
+	],
+	"no_one_left_behind": [
+		"aura: No One Left Behind"
+	],
+	"offhand_jab": [
+		"+10 accuracy (with a dagger, with a dagger in the off hand)",
+		"+5 crit chance (with a dagger, with a dagger in the off hand)"
+	],
+	"one_breath_one_arrow": [
+		"+15 accuracy (with a ranged weapon, on its first attack of a turn)",
+		"blow armor set to 0 (with a ranged weapon, on its first attack of a turn, on a critical hit)"
+	],
+	"open_the_gate": [
+		"+15 crit chance (after moving this turn)"
+	],
+	"parry": [
+		"+20% of its accuracy armor (with a sword)"
+	],
 	"patient_aim": [
-		"+8 accuracy"
+		"+8 accuracy (when it has not moved this turn, with a ranged weapon)"
+	],
+	"short_range_violence": [
+		"+10 crit chance (unarmed)"
+	],
+	"skull_crack": [
+		"blow damage x1.2 (with a mace, against a foe carrying Stunned or carrying Dazed)"
+	],
+	"steady_aim": [
+		"blow damage x1.1 (with a ranged weapon, when it has not moved this turn)"
+	],
+	"stone_adept": [
+		"+10% of its base armor armor"
 	],
 	"stone_body": [
 		"bleed resistance +25%",
 		"poison resistance +25%"
+	],
+	"sudden_end": [
+		"blow damage x2 (from stealth)"
+	],
+	"summoners_bond": [
+		"+5 dodge (with at least 1 summoned ally on the field)"
+	],
+	"too_fast_to_count": [
+		"+1000 accuracy (with a dagger, on its first attack of a turn)"
+	],
+	"walking_meditation": [
+		"+2 movement (while chanting)"
+	],
+	"wall_of_points": [
+		"+10 dodge (with a spear, against a foe within 2 tiles)"
+	],
+	"water_finds_the_gap": [
+		"+15 accuracy (with a spear, against a foe that moved this turn)",
+		"blow armor x0.8 (with a spear, against a foe that moved this turn)"
+	],
+	"weapon_master": [
+		"+10% of its base damage damage"
+	],
+	"wind_adept": [
+		"+1 movement"
 	]
 }

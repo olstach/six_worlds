@@ -215,6 +215,9 @@ static func _outfit(u: CombatUnit, skills: Dictionary, perk_id: String) -> void:
 			break
 	c["perks"] = [perk_id] if perk_id != "" else []
 	CharacterSystem.update_derived_stats(c)
+	# The sheet's armour, before the fight starts (a perk's hold may take a
+	# share of it then; the old code read it live, so its numbers are the same).
+	c["derived"]["armor"] = 50
 	var hp: int = u.current_hp
 	var max_mana: int = u.max_mana
 	var mana: int = u.current_mana

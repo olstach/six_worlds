@@ -803,8 +803,12 @@ static func _do_modify(effect: Dictionary, ctx: EffectContext, unit: Node, m: fl
 		push_error("EffectResolver: '%s' %s needs ctx.hold_source (who releases the hold?)"
 			% [mode, value])
 		return _entry("modify", unit, false, "no hold_source for %s" % mode, 0.0)
+	# A `live` amount (perks P1) is worked out again each time the value is
+	# read (Parry's share of the accuracy it has right now), not once here.
+	var live: Dictionary = effect["amount"] if typeof(effect.get("amount", null)) == TYPE_DICTIONARY \
+		and bool(effect["amount"].get("live", false)) else {}
 	ValuePaths.add_hold(unit, value, mode, m, ctx.hold_source, effect.get("applies_to", {}),
-		effect.get("if", []))
+		effect.get("if", []), live)
 	return _entry("modify", unit, true, "", m)
 
 
@@ -1248,11 +1252,33 @@ static func _resource_drain(unit: Node, resource: String, amount: int) -> int:
 ## One `if` entry. A string goes to the caster's perk-condition test (with the
 ## recipient as its target); {"target_has": status or status tag} and
 ## {"target_is": creature tag} are checked on the recipient.
+## A `units_near` condition: the living units of `spec.side` (relative to
+## `unit`) within `spec.range` tiles of it, itself left out, optionally only
+## those whose sheet carries `spec.tag`, counted against at_least / at_most.
+static func _units_near_met(spec: Dictionary, unit: Node) -> bool:
+	if unit == null or not "grid_position" in unit or not "team" in unit:
+		return false
+	var near: Array[Node] = CombatManager._get_allies_in_range(unit, int(spec["range"])) \
+		if str(spec["side"]) == "ally" else CombatManager._get_enemies_in_range(unit, int(spec["range"]))
+	var n: int = 0
+	for other in near:
+		if spec.has("tag") and not str(spec["tag"]) in other.character_data.get("tags", []):
+			continue
+		n += 1
+	if spec.has("at_least") and n < int(spec["at_least"]):
+		return false
+	if spec.has("at_most") and n > int(spec["at_most"]):
+		return false
+	return true
+
+
 static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 	if typeof(cond) == TYPE_STRING:
 		if ctx.caster == null or not ctx.caster.has_method("_perk_condition_met"):
 			return false
-		return ctx.caster._perk_condition_met(cond, unit)
+		# A word about "the target" judged on the carrier itself (a hold's,
+		# or inside any_of) means the other unit of the attack in progress.
+		return ctx.caster._perk_condition_met(cond, null if unit == ctx.caster else unit)
 	var key: String = str(cond.keys()[0])
 	var arg: String = str(cond[key])
 	match key:
@@ -1294,6 +1320,34 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 				return true
 			var ended: Dictionary = unit.get_meta("ended_statuses", {}) if unit.has_meta("ended_statuses") else {}
 			return ended.has(arg) and CombatManager.combat_round - int(ended[arg]) <= EffectVocab.RECENT_ROUNDS
+		"units_near":
+			return _units_near_met(cond[key], unit)
+		"any_of":
+			for c in cond[key]:
+				if _condition_met(c, ctx, unit):
+					return true
+			return false
+		"against":
+			# The other unit of the attack in progress, as the one judged.
+			var other: Node = ctx.caster.perk_attack_target \
+				if ctx.caster != null and "perk_attack_target" in ctx.caster else null
+			if other == null or not is_instance_valid(other):
+				return false
+			for c in cond[key]:
+				if not _condition_met(c, ctx, other):
+					return false
+			return true
+		"offhand_wielding":
+			if not "character_data" in unit:
+				return false
+			var off_id: String = ItemSystem.get_equipped_item(unit.character_data, "weapon_off")
+			return off_id != "" and str(ItemSystem.get_item(off_id).get("type", "")) == arg
+		"target_status_count":
+			var count: int = 0
+			for n in cond[key].get("names", []):
+				if unit.has_method("has_status") and unit.has_status(str(n)):
+					count += 1
+			return count >= int(cond[key].get("at_least", 1))
 		"target_in_terrain":
 			if CombatManager.combat_grid == null or not "grid_position" in unit:
 				return false
@@ -1424,6 +1478,12 @@ static func _read_source(source: String, ctx: EffectContext, recipient: Node) ->
 		return _read_value_path(source, unit)
 	if unit == null:
 		return 0.0
+	# `<unit>.sheet.<stat>` (perks P1): the character sheet's number, never
+	# the getter's, so a hold on a stat can be a share of that stat.
+	if key.begins_with("sheet."):
+		if not "character_data" in unit:
+			return 0.0
+		return float(unit.character_data.get("derived", {}).get(key.trim_prefix("sheet."), 0))
 	if key in unit:                         # max_hp, max_mana ... live on the unit
 		return float(unit.get(key))
 	if unit.has_method("get_" + key):       # get_dodge(), get_spellpower() ...

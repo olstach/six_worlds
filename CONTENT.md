@@ -2635,10 +2635,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Parry** `parry`
+- **Parry** `parry` — +20% of its accuracy armor (with a sword)
   - desc: Passive. 20% of your Attack is added to Armor while wielding a sword. Does not apply if flanked.
   - flavor: (empty)
-- **Centered Stance** `centered_stance`
+- **Centered Stance** `centered_stance` — +10% of its base initiative initiative (with a sword)
   - desc: Passive. +10% Initiative and +15% resistance to mental effects while wielding a sword.
   - flavor: Stillness before motion.
 
@@ -2665,7 +2665,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Improved Parry** `improved_parry` — after parry
+- **Improved Parry** `improved_parry` — after parry · +20% of its accuracy armor (with a sword)
   - desc: Passive. 40% of your Attack is added to Armor. Parry applies against the first melee hit each round even if flanked.
   - flavor: (empty)
 - **Counterstrike** `counterstrike`
@@ -2698,7 +2698,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Flowing Footwork** `flowing_footwork`
+- **Flowing Footwork** `flowing_footwork` — +1 movement (unarmoured or in light armour) · +10 dodge (unarmoured or in light armour)
   - desc: Passive. +1 Movement and +10% Dodge while unarmored or in light armor.
   - flavor: The fight begins with how you stand.
 - **Cloud Step** `cloud_step`
@@ -2713,7 +2713,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Open the Gate** `open_the_gate`
+- **Open the Gate** `open_the_gate` — +15 crit chance (after moving this turn)
   - desc: Passive. Attacks made after moving at least 1 tile gain +15% crit chance.
   - flavor: Motion creates openings.
 
@@ -3152,7 +3152,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Steady Aim** `steady_aim`
+- **Steady Aim** `steady_aim` — blow damage x1.1 (with a ranged weapon, when it has not moved this turn)
   - desc: If you did not move this turn, +10% damage on ranged attacks.
   - flavor: (empty)
 - **Aimed Shot** `aimed_shot`
@@ -3161,7 +3161,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Patient Aim** `patient_aim` — +8 accuracy
+- **Patient Aim** `patient_aim` — +8 accuracy (when it has not moved this turn, with a ranged weapon)
   - desc: Passive. If you didn't move last turn, ranged attacks gain +8% accuracy.
   - flavor: Still ground is the first lesson.
 
@@ -3170,7 +3170,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Measured Distance** `measured_distance`
   - desc: Ranged attacks suffer 50% reduced penalties from distance and cover.
   - flavor: (empty)
-- **Clean Line** `clean_line`
+- **Clean Line** `clean_line` — +10 crit chance (with a ranged weapon, against a foe with no allies beside it)
   - desc: +10% crit chance against enemies not adjacent to any ally.
   - flavor: (empty)
 
@@ -3203,7 +3203,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **One Breath, One Arrow** `one_breath_one_arrow`
+- **One Breath, One Arrow** `one_breath_one_arrow` — +15 accuracy (with a ranged weapon, on its first attack of a turn) · blow armor set to 0 (with a ranged weapon, on its first attack of a turn, on a critical hit)
   - desc: First ranged attack each turn gains +15% accuracy. If it crits, ignore all armor for that hit.
   - flavor: (empty)
 
@@ -3233,7 +3233,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Soft Step** `soft_step`
   - desc: While stealthed, enemy detection checks only trigger when passing within 1 tile (instead of 2).
   - flavor: (empty)
-- **Offhand Jab** `offhand_jab`
+- **Offhand Jab** `offhand_jab` — +10 accuracy (with a dagger, with a dagger in the off hand) · +5 crit chance (with a dagger, with a dagger in the off hand)
   - desc: Off-hand dagger attacks gain +10% accuracy and +5% crit chance.
   - flavor: (empty)
 
@@ -3245,10 +3245,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Backstab** `backstab`
+- **Backstab** `backstab` — +35 crit chance (with a dagger, from stealth, from behind) · +25 crit chance (with a dagger, from stealth, from the flank) · crit multiplier set to 2 (with a dagger, from stealth, from behind or from the flank)
   - desc: Attacks from behind gain +20% crit chance and +50% crit damage.
   - flavor: (empty)
-- **Between the Ribs** `between_the_ribs`
+- **Between the Ribs** `between_the_ribs` — blow armor x0.8 (with a dagger)
   - desc: Dagger attacks ignore 25% of target's Armor.
   - flavor: (empty)
 
@@ -3278,7 +3278,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Sudden End** `sudden_end`
+- **Sudden End** `sudden_end` — blow damage x2 (from stealth)
   - desc: Your first attack made from stealth deals +100% crit damage and applies a severe bleed (10% max HP/turn for 3 turns).
   - flavor: (empty)
 
@@ -3287,7 +3287,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Gone Before the Body Falls** `gone_before_the_body_falls`
   - desc: Killing an enemy with a dagger attack grants a free action (move or re-enter stealth).
   - flavor: (empty)
-- **Too Fast to Count** `too_fast_to_count`
+- **Too Fast to Count** `too_fast_to_count` — +1000 accuracy (with a dagger, on its first attack of a turn)
   - desc: Once per turn, your first dagger attack is a guaranteed hit.
   - flavor: (empty)
 - **Where You Thought I Was** `where_you_thought_i_was`
@@ -3543,7 +3543,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Blend In** `blend_in`
   - desc: You can enter stealth in combat (costs 1 action) and attempt stealth-based decisions in dialogue.
   - flavor: (empty)
-- **Cheap Shot** `cheap_shot`
+- **Cheap Shot** `cheap_shot` — +15 crit chance (on its first hit on each foe)
   - desc: Your first attack against each enemy in a combat gains +15% crit chance.
   - flavor: (empty)
 
@@ -3739,7 +3739,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Commitment** `commitment`
+- **Commitment** `commitment` — +20% of its base damage damage (when it has not moved this turn, with an axe)
   - desc: If you did not move before attacking, gain +20% damage.
   - flavor: (empty)
 - **Cleave** `cleave` — after wide_arc
@@ -3760,7 +3760,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Intimidating Force** `intimidating_force`
   - desc: Enemies adjacent to you suffer -3 Initiative and -10% Dodge.
   - flavor: (empty)
-- **All In** `all_in`
+- **All In** `all_in` — +25% of its base damage damage (below half HP, with an axe)
   - desc: When below 50% HP, axe attacks deal +25% damage.
   - flavor: (empty)
 
@@ -3787,7 +3787,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Hard Knuckles** `hard_knuckles`
+- **Hard Knuckles** `hard_knuckles` — blow armor x0.8 (unarmed)
   - desc: Unarmed attacks ignore 25% of target's Armor.
   - flavor: (empty)
 - **Body Blow** `body_blow`
@@ -3802,7 +3802,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Close and Personal** `close_and_personal`
+- **Close and Personal** `close_and_personal` — +15 accuracy (with exactly 1 enemy beside it) · blow power x1.1 (with exactly 1 enemy beside it)
   - desc: +15% Attack and +15% Damage when adjacent to exactly one enemy.
   - flavor: (empty)
 - **Keep Hitting** `keep_hitting`
@@ -3821,7 +3821,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Short Range Violence** `short_range_violence`
+- **Short Range Violence** `short_range_violence` — +10 crit chance (unarmed)
   - desc: Unarmed attacks gain +10% crit chance.
   - flavor: (empty)
 - **No Time to Breathe** `no_time_to_breathe`
@@ -3842,7 +3842,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Bare Chest** `bare_chest`
   - desc: +25% resistance to fear and pain effects while unarmored or in light armor.
   - flavor: (empty)
-- **Iron Shirt Technique** `iron_shirt_technique`
+- **Iron Shirt Technique** `iron_shirt_technique` — +30% of its damage armor (unarmoured)
   - desc: 30% of your Unarmed Attack value is added to your Armor while unarmored.
   - flavor: (empty)
 
@@ -4097,7 +4097,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Grounded** `grounded`
+- **Grounded** `grounded` — +15% of its base armor armor (when it has not moved this turn)
   - desc: +15% Armor when you do not move before attacking.
   - flavor: (empty)
 
@@ -4197,7 +4197,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **No One Left Behind** `no_one_left_behind`
+- **No One Left Behind** `no_one_left_behind` — aura: No One Left Behind
   - desc: Allies below 30% HP gain +20% Armor and +20% healing received. Allies who disengage or reposition do not provoke opportunity attacks.
   - flavor: (empty)
 - **Rally the Banner** `rally_the_banner`
@@ -4358,7 +4358,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Wall of Points** `wall_of_points`
+- **Wall of Points** `wall_of_points` — +10 dodge (with a spear, against a foe within 2 tiles)
   - desc: Enemies within your reach suffer -10% accuracy on their attacks.
   - flavor: (empty)
 - **Sweeping Strike** `sweeping_strike`
@@ -4373,10 +4373,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Disciplined Formation** `disciplined_formation`
+- **Disciplined Formation** `disciplined_formation` — +10% of its base armor armor (with at least 1 ally beside it) · +10% of its base damage damage (with at least 1 ally beside it) · +10 accuracy (with at least 1 ally beside it)
   - desc: While adjacent to an ally, gain +10% Attack and +10% Armor.
   - flavor: (empty)
-- **Water Finds the Gap** `water_finds_the_gap`
+- **Water Finds the Gap** `water_finds_the_gap` — +15 accuracy (with a spear, against a foe that moved this turn) · blow armor x0.8 (with a spear, against a foe that moved this turn)
   - desc: Spear attacks against enemies who moved this turn gain +15% accuracy and ignore 15% Armor.
   - flavor: (empty)
 
@@ -4472,7 +4472,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Crushing Depths** `crushing_depths`
+- **Crushing Depths** `crushing_depths` — +15 accuracy (against a foe carrying 2 of Slowed/Frozen/Chilled/Rooted)
   - desc: Enemies standing on water or ice terrain, or affected by 2+ Water debuffs, suffer -15% to all saves.
   - flavor: (empty)
 - **Mantra of the Unshakeable One** `mantra_of_the_unshakeable_one` — mantra
@@ -4702,7 +4702,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Booster Shot** `booster_shot`
   - desc: Active (4 Stamina). Grant an ally +25% resistance to the next status effect applied to them (lasts until triggered or 3 turns).
   - flavor: (empty)
-- **Anatomy Knowledge** `anatomy_knowledge`
+- **Anatomy Knowledge** `anatomy_knowledge` — blow power x1.1 (against a foe that is biological)
   - desc: +10% damage against biological enemies (does not apply to constructs, elementals, or undead).
   - flavor: (empty)
 - **Natural Remedies** `natural_remedies`
@@ -4954,7 +4954,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Skull Crack** `skull_crack`
+- **Skull Crack** `skull_crack` — blow damage x1.2 (with a mace, against a foe carrying Stunned or carrying Dazed)
   - desc: Stunned or Dazed enemies take +20% damage from all sources.
   - flavor: (empty)
 - **Earthquake** `earthquake` — after ground_slam
@@ -4988,7 +4988,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Heavy Armor Training** `heavy_armor_training`
+- **Heavy Armor Training** `heavy_armor_training` — armor penalty halved
   - desc: Reduce movement and dodge penalties from heavy armor by 50%.
   - flavor: (empty)
 - **Shield Mastery** `shield_mastery`
@@ -5003,7 +5003,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Armored Skin** `armored_skin` — fire resistance +10% · ice resistance +10% · lightning resistance +10% · space resistance +10%
+- **Armored Skin** `armored_skin` — fire resistance +10% (in heavy armour) · ice resistance +10% (in heavy armour) · lightning resistance +10% (in heavy armour) · space resistance +10% (in heavy armour)
   - desc: When wearing heavy armor, gain +10% resistance to all elemental damage.
   - flavor: (empty)
 - **Shield Bash** `shield_bash`
@@ -5176,7 +5176,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Summoner's Bond** `summoners_bond`
+- **Summoner's Bond** `summoners_bond` — +5 dodge (with at least 1 summoned ally on the field)
   - desc: Gain +5% to all saves while you have at least one summon active.
   - flavor: (empty)
 
@@ -5494,7 +5494,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > While wielding a spear and shield, allies adjacent to you gain +15% Armor. Your spear reaction attacks also trigger when adjacent allies are targeted by melee attacks.
   - flavor: (empty)
-- **Weapon Master** `weapon_master` — also: any_5_weapon_skills_at_5
+- **Weapon Master** `weapon_master` — also: any_5_weapon_skills_at_5 · +10% of its base damage damage
   - desc: +10% damage with all weapons. Switching weapons is a free action. +1 action on the first turn of combat.
   - flavor: (empty)
 - **Brawler's Grapple** `brawlers_grapple` — needs unarmed 5, might 5
@@ -5578,7 +5578,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **One Mind, One Fist** `one_mind_one_fist` — needs unarmed 5, yoga 3
   - desc: You can make unarmed attacks while chanting a mantra without breaking the chant. Landing an unarmed hit during a mantra accelerates progress by 1 turn.
   - flavor: Prayer through combat.
-- **Walking Meditation** `walking_meditation` — needs yoga 5, grace 3
+- **Walking Meditation** `walking_meditation` — needs yoga 5, grace 3 · +2 movement (while chanting)
   - desc: Movement does not break concentration or mantra chanting. +2 Movement while chanting a mantra.
   - flavor: (empty)
 - **Dharma Warrior** `dharma_warrior` — needs yoga 5 · also: any_weapon_skill_at_5
@@ -5683,7 +5683,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - flavor: You have touched the emptiness between things.
   - notes:
     > Elemental mastery (from PERKS.md): These unlock based on total element affinity — the sum of all your skill levels in that element's 7 skills. Reaching **40 affinity** requires deep specialization across multiple skills in that element (e.g., four skills at 7+, or a broad spread reaching 40 total). These are late-game capstones.
-- **Wind Adept** `wind_adept` — also: air_affinity_25
+- **Wind Adept** `wind_adept` — also: air_affinity_25 · +1 movement
   - desc: +1 permanent Movement Speed. Air damage +15%. Immune to Slow effects.
   - flavor: The wind does not ask permission.
 - **Flame Adept** `flame_adept` — also: fire_affinity_25
@@ -5692,7 +5692,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Tide Adept** `tide_adept` — also: water_affinity_25
   - desc: All healing effects +15% (given and received). +20% resistance to water and ice damage. Can breathe underwater (event use).
   - flavor: (empty)
-- **Stone Adept** `stone_adept` — also: earth_affinity_25
+- **Stone Adept** `stone_adept` — also: earth_affinity_25 · +10% of its base armor armor
   - desc: +10% max HP. +10% Armor. Crafted items are one quality tier higher. Immune to knockback and forced movement.
   - flavor: (empty)
 

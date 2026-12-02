@@ -105,6 +105,7 @@ WORLD_IDS = re.findall(r'^\t"(\w+)": \{', _m_worlds.group(1), re.M) if _m_worlds
 SCALE_PER = _gd_list(_vocab_src, "SCALE_PER")
 SCALE_STATUS_STACK_PREFIX = _gd_string(_vocab_src, "SCALE_STATUS_STACK_PREFIX")
 CONDITION_KEYS = _gd_list(_vocab_src, "CONDITION_KEYS")
+WEAPON_KINDS = _gd_list(_vocab_src, "WEAPON_KINDS")
 TARGET_SIDES = _gd_list(_vocab_src, "TARGET_SIDES")
 SPELL_SCHOOLS = _gd_list(_vocab_src, "SPELL_SCHOOLS")
 UPKEEP_RESOURCES = _gd_list(_vocab_src, "UPKEEP_RESOURCES")
@@ -489,11 +490,12 @@ def _validate_while_active(lst, where, errs):
         if mode not in HOLD_MODES or _value_path_error(value):
             continue
         for member in expand_value(value):
-            if member in held:
-                errs.append(f"{label}: {member} is already held by while_active[{held[member]}]; "
+            key = member + "|" + json.dumps(e.get("if", []), sort_keys=True)
+            if key in held:
+                errs.append(f"{label}: {member} is already held by while_active[{held[key]}]; "
                             "two holds of one status on one value replace each other")
             else:
-                held[member] = i
+                held[key] = i
 
 
 def _validate_grow(st, where, errs):
@@ -1045,6 +1047,10 @@ def _validate_magnitude(effect, field, allow_full, where, errs):
         errs.append(f"{where}: '{field}' must be a number or a magnitude object")
         return
     keys = sorted(m.keys())
+    if "live" in m:
+        if not isinstance(m["live"], bool) or "pct_of" not in m:
+            errs.append(f"{where}: {field} 'live' is true or false, on a pct_of")
+        keys.remove("live")
     if keys == ["base", "per_spellpower"] or keys == ["base"]:
         if not (_is_number(m["base"]) and _is_number(m.get("per_spellpower", 0))):
             errs.append(f"{where}: {field} base/per_spellpower must be numbers")
@@ -1187,6 +1193,8 @@ def _pct_of_error(source):
             key = source[len(prefix):]
             if key in DERIVED:
                 return ""
+            if key.startswith("sheet.") and key[len("sheet."):] in DERIVED:
+                return ""
             return f"pct_of '{source}': '{key}' is not a derived stat"
     if source.split(".")[0] in UNREADABLE_NAMESPACES:
         return f"pct_of '{source}': a number cannot be read from a group or from pressure"
@@ -1273,6 +1281,39 @@ def _condition_error(cond):
             if arg in TERRAIN_NAMES:
                 return ""
             return f"target_in_terrain '{arg}' is not a terrain ({_j(TERRAIN_NAMES)})"
+        if key == "units_near":
+            u = cond[key]
+            if not isinstance(u, dict) or str(u.get("side", "")) not in TARGET_SIDES \
+                    or not _is_number(u.get("range")):
+                return "units_near needs {side: ally|enemy, range, at_least?, at_most?, tag?}"
+            for k in u:
+                if k not in ("side", "range", "at_least", "at_most", "tag"):
+                    return f"units_near: unknown key '{k}'"
+            for k in ("at_least", "at_most"):
+                if k in u and not _is_number(u[k]):
+                    return f"units_near {k} needs a number"
+            return ""
+        if key in ("any_of", "against"):
+            if not isinstance(cond[key], list) or not cond[key]:
+                return f"{key} needs a list of conditions"
+            for c in cond[key]:
+                inner = _condition_error(c)
+                if inner:
+                    return f"{key}: {inner}"
+            return ""
+        if key == "offhand_wielding":
+            if arg in WEAPON_KINDS:
+                return ""
+            return f"offhand_wielding '{arg}' is not a weapon kind ({_j(WEAPON_KINDS)})"
+        if key == "target_status_count":
+            t = cond[key]
+            if not isinstance(t, dict) or not isinstance(t.get("names"), list) \
+                    or not _is_number(t.get("at_least")):
+                return "target_status_count needs {names: [statuses], at_least}"
+            for n in t["names"]:
+                if _status_error(str(n)):
+                    return f"target_status_count: '{n}' is not a status"
+            return ""
         return f"unknown condition form '{key}' (approved: {_j(CONDITION_KEYS)})"
     return f"a condition is a name or a one-key object, got {cond}"
 
@@ -1299,7 +1340,11 @@ def _check_inside_effect(e, label, errs):
                     f"it changes {'/'.join(READ_TIME_NAMESPACES)}. values only")
     if str(e.get("mode", "")) not in READ_TIME_MODES:
         errs.append(f"{label}: a while_inside modify adds or multiplies ({_j(READ_TIME_MODES)})")
-    for k in ("chance", "save", "on_save", "if", "scale", "bonus_vs", "cleared_by"):
+    if "if" in e:
+        for c in (e["if"] if isinstance(e["if"], list) else [e["if"]]):
+            if not isinstance(c, dict):
+                errs.append(f"{label}: a while_inside 'if' takes object conditions only, not '{c}'")
+    for k in ("chance", "save", "on_save", "scale", "bonus_vs", "cleared_by"):
         if k in e:
             errs.append(f"{label}: '{k}' cannot work on a number that is read, not applied")
     m = e.get("amount", 0)

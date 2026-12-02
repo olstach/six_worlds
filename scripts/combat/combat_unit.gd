@@ -73,6 +73,15 @@ var attacks_this_combat: int = 0   # Weapon attacks made this fight; a unit is b
 # Passive perk conditions about "the target" — from_behind, target_bleeding,
 # target_debuffed — read it, because a stat getter has no other way to know.
 var perk_attack_target: Node = null
+## stat.damage's getter by its stat name (a `caster.damage` pct_of reads it:
+## Iron Shirt's share of the unarmed attack).
+func get_damage() -> int:
+	return get_attack_damage()
+
+
+## True while this unit's weapon blow being worked out is a critical hit
+## (the `critical_blow` condition; CombatManager.calculate_physical_damage).
+var blow_is_crit: bool = false
 var selected_ammo_id: String = ""  # Which ammo is loaded; "" = default (bone arrow/bolt)
 var knife_storm_proc_this_turn: bool = false  # Prevents knife_storm from proccing twice in one turn
 var enemies_hit_this_combat: Array = []  # Tracks enemies hit for cheap_shot (first-attack crit bonus)
@@ -451,7 +460,7 @@ func get_initiative() -> int:
 ## Get movement range (includes status effect and perk bonuses)
 func get_movement() -> int:
 	var derived = character_data.get("derived", {})
-	var total: int = derived.get("movement", 3) + CombatManager.get_continuous_stat_bonus(self, "movement") + _walking_meditation_bonus() + _get_stat_modifier_bonus("movement")
+	var total: int = derived.get("movement", 3) + CombatManager.get_continuous_stat_bonus(self, "movement") + _get_stat_modifier_bonus("movement")
 	return maxi(0, int(round(ValuePaths.apply_to(self, "stat.movement", total))))
 
 
@@ -837,6 +846,8 @@ func _perk_condition_met(condition: String, target: Node = null) -> bool:
 			# light armor"), so the words mean one thing everywhere. Diamond
 			# Body asks the strict version — no armour at all.
 			return CombatManager._unit_is_unarmored(self, true)
+		"unarmored":
+			return CombatManager._unit_is_unarmored(self)
 
 		# ── Where this unit is in the fight ──
 		# The counters go up after an attack resolves, so during the first
@@ -858,6 +869,17 @@ func _perk_condition_met(condition: String, target: Node = null) -> bool:
 				and target.has_status("Bleeding")
 		"target_debuffed":
 			return target != null and CombatManager.unit_has_debuff(target)
+		"from_flank":
+			return target != null and \
+				CombatManager._get_facing_zone(grid_position, target) == "flank"
+		"target_moved":
+			return target != null and "moved_this_turn" in target and target.moved_this_turn
+		"first_hit_on_target":
+			return target != null and not target in enemies_hit_this_combat
+		"critical_blow":
+			return blow_is_crit
+		"chanting":
+			return not active_mantras.is_empty()
 
 	# ── The ground under this unit: on_terrain_<ground key> ──
 	if condition.begins_with(CombatStats.TERRAIN_CONDITION_PREFIX):
@@ -956,14 +978,6 @@ func is_skill_on_cooldown(perk_id: String) -> bool:
 ## Set a cooldown on a skill (turns remaining)
 func set_skill_cooldown(perk_id: String, turns: int) -> void:
 	skill_cooldowns[perk_id] = turns
-
-
-## Walking Meditation (cross-skill perk): +2 movement while any mantra is
-## chanted. (A perk's own rule; perks keep their code in stage 4.)
-func _walking_meditation_bonus() -> int:
-	if active_mantras.is_empty() or not PerkSystem.has_perk(character_data, "walking_meditation"):
-		return 0
-	return 2
 
 
 ## Toggle a mantra on/off. Returns true if the mantra is now active.

@@ -502,7 +502,23 @@
       "requires_perks": [],
       "description": "Passive. 20% of your Attack is added to Armor while wielding a sword. Does not apply if flanked.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.accuracy",
+            "value": 20,
+            "round": "down",
+            "live": true
+          },
+          "if": [
+            "wielding_sword"
+          ]
+        }
+      ]
     },
     "dont_lose_the_momentum": {
       "name": "Don't Lose the Momentum",
@@ -522,7 +538,23 @@
       ],
       "description": "Passive. 40% of your Attack is added to Armor. Parry applies against the first melee hit each round even if flanked.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.accuracy",
+            "value": 20,
+            "round": "down",
+            "live": true
+          },
+          "if": [
+            "wielding_sword"
+          ]
+        }
+      ]
     },
     "measured_strike": {
       "name": "Measured Strike",
@@ -672,7 +704,22 @@
       "requires_perks": [],
       "description": "Passive. +10% Initiative and +15% resistance to mental effects while wielding a sword.",
       "flavor": "Stillness before motion.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.initiative",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.initiative",
+            "value": 10,
+            "round": "down"
+          },
+          "if": [
+            "wielding_sword"
+          ]
+        }
+      ]
     },
     "one_line_one_breath": {
       "name": "One Line, One Breath",
@@ -693,7 +740,27 @@
       "requires_perks": [],
       "description": "Passive. +1 Movement and +10% Dodge while unarmored or in light armor.",
       "flavor": "The fight begins with how you stand.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.movement",
+          "mode": "fortify",
+          "amount": 1,
+          "if": [
+            "unarmored_or_light"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            "unarmored_or_light"
+          ]
+        }
+      ]
     },
     "open_the_gate": {
       "name": "Open the Gate",
@@ -702,7 +769,18 @@
       "requires_perks": [],
       "description": "Passive. Attacks made after moving at least 1 tile gain +15% crit chance.",
       "flavor": "Motion creates openings.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.crit_chance",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            "moved_this_turn"
+          ]
+        }
+      ]
     },
     "borrowed_force": {
       "name": "Borrowed Force",
@@ -1579,7 +1657,19 @@
       "requires_perks": [],
       "description": "If you did not move this turn, +10% damage on ranged attacks.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.blow_damage",
+          "mode": "multiply",
+          "amount": 1.1,
+          "if": [
+            "wielding_ranged",
+            "did_not_move"
+          ]
+        }
+      ]
     },
     "patient_aim": {
       "name": "Patient Aim",
@@ -1618,7 +1708,29 @@
       "requires_perks": [],
       "description": "+10% crit chance against enemies not adjacent to any ally.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.crit_chance",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            "wielding_ranged",
+            {
+              "against": [
+                {
+                  "units_near": {
+                    "side": "ally",
+                    "range": 1,
+                    "at_most": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "walk_the_pattern": {
       "name": "Walk the Pattern",
@@ -1645,7 +1757,30 @@
       "requires_perks": [],
       "description": "First ranged attack each turn gains +15% accuracy. If it crits, ignore all armor for that hit.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            "wielding_ranged",
+            "first_attack_turn"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.blow_armor",
+          "mode": "set",
+          "amount": 0,
+          "if": [
+            "wielding_ranged",
+            "first_attack_turn",
+            "critical_blow"
+          ]
+        }
+      ]
     },
     "aimed_shot": {
       "name": "Aimed Shot",
@@ -1781,7 +1916,47 @@
       "requires_perks": [],
       "description": "Attacks from behind gain +20% crit chance and +50% crit damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.crit_chance",
+          "mode": "fortify",
+          "amount": 35,
+          "if": [
+            "wielding_dagger",
+            "from_stealth",
+            "from_behind"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.crit_chance",
+          "mode": "fortify",
+          "amount": 25,
+          "if": [
+            "wielding_dagger",
+            "from_stealth",
+            "from_flank"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.crit_multiplier",
+          "mode": "set",
+          "amount": 2.0,
+          "if": [
+            "wielding_dagger",
+            "from_stealth",
+            {
+              "any_of": [
+                "from_behind",
+                "from_flank"
+              ]
+            }
+          ]
+        }
+      ]
     },
     "sudden_end": {
       "name": "Sudden End",
@@ -1790,7 +1965,18 @@
       "requires_perks": [],
       "description": "Your first attack made from stealth deals +100% crit damage and applies a severe bleed (10% max HP/turn for 3 turns).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.blow_damage",
+          "mode": "multiply",
+          "amount": 2.0,
+          "if": [
+            "from_stealth"
+          ]
+        }
+      ]
     },
     "gone_before_the_body_falls": {
       "name": "Gone Before the Body Falls",
@@ -1808,7 +1994,33 @@
       "requires_perks": [],
       "description": "Off-hand dagger attacks gain +10% accuracy and +5% crit chance.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            "wielding_dagger",
+            {
+              "offhand_wielding": "dagger"
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.crit_chance",
+          "mode": "fortify",
+          "amount": 5,
+          "if": [
+            "wielding_dagger",
+            {
+              "offhand_wielding": "dagger"
+            }
+          ]
+        }
+      ]
     },
     "aim_at_the_vitals": {
       "name": "Aim at the Vitals",
@@ -1835,7 +2047,19 @@
       "requires_perks": [],
       "description": "Once per turn, your first dagger attack is a guaranteed hit.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 1000,
+          "if": [
+            "wielding_dagger",
+            "first_attack_turn"
+          ]
+        }
+      ]
     },
     "between_the_ribs": {
       "name": "Between the Ribs",
@@ -1844,7 +2068,18 @@
       "requires_perks": [],
       "description": "Dagger attacks ignore 25% of target's Armor.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.blow_armor",
+          "mode": "multiply",
+          "amount": 0.75,
+          "if": [
+            "wielding_dagger"
+          ]
+        }
+      ]
     },
     "blood_in_the_wind": {
       "name": "Blood in the Wind",
@@ -2387,7 +2622,18 @@
       "requires_perks": [],
       "description": "Your first attack against each enemy in a combat gains +15% crit chance.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.crit_chance",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            "first_hit_on_target"
+          ]
+        }
+      ]
     },
     "play_dirty": {
       "name": "Play Dirty",
@@ -2674,7 +2920,23 @@
       "requires_perks": [],
       "description": "If you did not move before attacking, gain +20% damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.damage",
+            "value": 20,
+            "round": "down"
+          },
+          "if": [
+            "did_not_move",
+            "wielding_axe"
+          ]
+        }
+      ]
     },
     "wide_arc": {
       "name": "Wide Arc",
@@ -2794,7 +3056,23 @@
       "requires_perks": [],
       "description": "When below 50% HP, axe attacks deal +25% damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.damage",
+            "value": 25,
+            "round": "down"
+          },
+          "if": [
+            "below_half_hp",
+            "wielding_axe"
+          ]
+        }
+      ]
     },
     "two_hands_no_regret": {
       "name": "Two Hands, No Regret",
@@ -2812,7 +3090,18 @@
       "requires_perks": [],
       "description": "Unarmed attacks ignore 25% of target's Armor.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.blow_armor",
+          "mode": "multiply",
+          "amount": 0.75,
+          "if": [
+            "unarmed"
+          ]
+        }
+      ]
     },
     "close_and_personal": {
       "name": "Close and Personal",
@@ -2821,7 +3110,41 @@
       "requires_perks": [],
       "description": "+15% Attack and +15% Damage when adjacent to exactly one enemy.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            {
+              "units_near": {
+                "side": "enemy",
+                "range": 1,
+                "at_least": 1,
+                "at_most": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.blow_power",
+          "mode": "multiply",
+          "amount": 1.15,
+          "if": [
+            {
+              "units_near": {
+                "side": "enemy",
+                "range": 1,
+                "at_least": 1,
+                "at_most": 1
+              }
+            }
+          ]
+        }
+      ]
     },
     "short_range_violence": {
       "name": "Short Range Violence",
@@ -2830,7 +3153,18 @@
       "requires_perks": [],
       "description": "Unarmed attacks gain +10% crit chance.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.crit_chance",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            "unarmed"
+          ]
+        }
+      ]
     },
     "body_blow": {
       "name": "Body Blow",
@@ -2959,7 +3293,23 @@
       "requires_perks": [],
       "description": "30% of your Unarmed Attack value is added to your Armor while unarmored.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.damage",
+            "value": 30,
+            "round": "down",
+            "live": true
+          },
+          "if": [
+            "unarmored"
+          ]
+        }
+      ]
     },
     "perfect_pressure": {
       "name": "Perfect Pressure",
@@ -3446,7 +3796,22 @@
       "requires_perks": [],
       "description": "+15% Armor when you do not move before attacking.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.armor",
+            "value": 15,
+            "round": "down"
+          },
+          "if": [
+            "did_not_move"
+          ]
+        }
+      ]
     },
     "fullbody_strike": {
       "name": "Full-Body Strike",
@@ -3632,7 +3997,8 @@
       "requires_perks": [],
       "description": "Allies below 30% HP gain +20% Armor and +20% healing received. Allies who disengage or reposition do not provoke opportunity attacks.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "no_one_left_behind"
     },
     "unbroken_circle": {
       "name": "Unbroken Circle",
@@ -4138,7 +4504,25 @@
       "requires_perks": [],
       "description": "Enemies within your reach suffer -10% accuracy on their attacks.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            "wielding_spear",
+            {
+              "against": [
+                {
+                  "target_within": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "point_control": {
       "name": "Point Control",
@@ -4180,7 +4564,62 @@
       "requires_perks": [],
       "description": "While adjacent to an ally, gain +10% Attack and +10% Armor.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.armor",
+            "value": 10,
+            "round": "down"
+          },
+          "if": [
+            {
+              "units_near": {
+                "side": "ally",
+                "range": 1,
+                "at_least": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.damage",
+            "value": 10,
+            "round": "down"
+          },
+          "if": [
+            {
+              "units_near": {
+                "side": "ally",
+                "range": 1,
+                "at_least": 1
+              }
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            {
+              "units_near": {
+                "side": "ally",
+                "range": 1,
+                "at_least": 1
+              }
+            }
+          ]
+        }
+      ]
     },
     "tidal_patience": {
       "name": "Tidal Patience",
@@ -4246,7 +4685,29 @@
       "requires_perks": [],
       "description": "Spear attacks against enemies who moved this turn gain +15% accuracy and ignore 15% Armor.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            "wielding_spear",
+            "target_moved"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.blow_armor",
+          "mode": "multiply",
+          "amount": 0.85,
+          "if": [
+            "wielding_spear",
+            "target_moved"
+          ]
+        }
+      ]
     },
     "flowing_tide": {
       "name": "Flowing Tide",
@@ -4404,7 +4865,32 @@
       "requires_perks": [],
       "description": "Enemies standing on water or ice terrain, or affected by 2+ Water debuffs, suffer -15% to all saves.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            {
+              "against": [
+                {
+                  "target_status_count": {
+                    "names": [
+                      "Slowed",
+                      "Frozen",
+                      "Chilled",
+                      "Rooted"
+                    ],
+                    "at_least": 2
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "tidal_surge": {
       "name": "Tidal Surge",
@@ -4904,7 +5390,24 @@
       "requires_perks": [],
       "description": "+10% damage against biological enemies (does not apply to constructs, elementals, or undead).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.blow_power",
+          "mode": "multiply",
+          "amount": 1.1,
+          "if": [
+            {
+              "against": [
+                {
+                  "target_is": "biological"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "pressure_points": {
       "name": "Pressure Points",
@@ -5304,7 +5807,32 @@
       "requires_perks": [],
       "description": "Stunned or Dazed enemies take +20% damage from all sources.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.blow_damage",
+          "mode": "multiply",
+          "amount": 1.2,
+          "if": [
+            "wielding_mace",
+            {
+              "against": [
+                {
+                  "any_of": [
+                    {
+                      "target_has": "Stunned"
+                    },
+                    {
+                      "target_has": "Dazed"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "shieldbreaker": {
       "name": "Shieldbreaker",
@@ -5422,7 +5950,15 @@
       "requires_perks": [],
       "description": "Reduce movement and dodge penalties from heavy armor by 50%.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "stat.armor_penalty",
+          "mode": "multiply",
+          "amount": 0.5
+        }
+      ]
     },
     "armored_skin": {
       "name": "Armored Skin",
@@ -6056,7 +6592,25 @@
       "requires_perks": [],
       "description": "Gain +5% to all saves while you have at least one summon active.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 5,
+          "if": [
+            {
+              "units_near": {
+                "side": "ally",
+                "range": 99,
+                "at_least": 1,
+                "tag": "summoned"
+              }
+            }
+          ]
+        }
+      ]
     },
     "mantra_of_the_four_guardian_kings": {
       "name": "Mantra of the Four Guardian Kings",
@@ -7055,7 +7609,19 @@
       "description": "+10% damage with all weapons. Switching weapons is a free action. +1 action on the first turn of combat.",
       "flavor": "",
       "is_mantra": false,
-      "special_requirement": "any_5_weapon_skills_at_5"
+      "special_requirement": "any_5_weapon_skills_at_5",
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.damage",
+            "value": 10,
+            "round": "down"
+          }
+        }
+      ]
     },
     "brawlers_grapple": {
       "name": "Brawler's Grapple",
@@ -7308,7 +7874,18 @@
       },
       "description": "Movement does not break concentration or mantra chanting. +2 Movement while chanting a mantra.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.movement",
+          "mode": "fortify",
+          "amount": 2,
+          "if": [
+            "chanting"
+          ]
+        }
+      ]
     },
     "dharma_warrior": {
       "name": "Dharma Warrior",
@@ -7602,7 +8179,15 @@
       "description": "+1 permanent Movement Speed. Air damage +15%. Immune to Slow effects.",
       "flavor": "The wind does not ask permission.",
       "is_mantra": false,
-      "special_requirement": "air_affinity_25"
+      "special_requirement": "air_affinity_25",
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.movement",
+          "mode": "fortify",
+          "amount": 1
+        }
+      ]
     },
     "flame_adept": {
       "name": "Flame Adept",
@@ -7629,7 +8214,19 @@
       "description": "+10% max HP. +10% Armor. Crafted items are one quality tier higher. Immune to knockback and forced movement.",
       "flavor": "",
       "is_mantra": false,
-      "special_requirement": "earth_affinity_25"
+      "special_requirement": "earth_affinity_25",
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.armor",
+            "value": 10,
+            "round": "down"
+          }
+        }
+      ]
     },
     "sentinel": {
       "name": "Sentinel",

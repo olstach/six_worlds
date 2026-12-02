@@ -1,0 +1,38 @@
+{
+	"groups": {
+		"task4_accuracy_holds": {
+			"ruling": "A perk's hit-chance bonus is a stat.accuracy hold (hit chance is 80 + accuracy - dodge, so the same point for point); the accuracy getter now shows it, where the old code added it inside _calculate_hit_chance only.",
+			"entries": {
+				"close_and_personal": {
+					"get.get_accuracy": 15.0,
+					"kill.attacker.accuracy": 15.0,
+					"strike.attacker.accuracy": 15.0,
+					"strike_ambush.attacker.accuracy": 15.0,
+					"strike_behind.attacker.accuracy": 15.0,
+					"strike_crit.attacker.accuracy": 15.0,
+					"strike_hurt.attacker.accuracy": 15.0,
+					"strike_low.attacker.accuracy": 15.0,
+					"strike_stealth.attacker.accuracy": 15.0,
+					"strike_twice.first.attacker.accuracy": 15.0,
+					"strike_twice.second.attacker.accuracy": 15.0
+				},
+				"disciplined_formation": {
+					"get.get_accuracy": 15.0,
+					"kill.attacker.accuracy": 15.0,
+					"strike.attacker.accuracy": 15.0,
+					"strike_ambush.attacker.accuracy": 15.0,
+					"strike_behind.attacker.accuracy": 15.0,
+					"strike_crit.attacker.accuracy": 15.0,
+					"strike_hurt.attacker.accuracy": 15.0,
+					"strike_low.attacker.accuracy": 15.0,
+					"strike_stealth.attacker.accuracy": 15.0,
+					"strike_twice.first.attacker.accuracy": 15.0,
+					"strike_twice.second.attacker.accuracy": 15.0
+				},
+				"one_breath_one_arrow": {
+					"get.get_accuracy": 122.0
+				}
+			}
+		}
+	}
+}

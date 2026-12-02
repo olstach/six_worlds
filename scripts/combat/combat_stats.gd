@@ -91,6 +91,9 @@ const DERIVED: Array[String] = [
 	# Out-of-combat, read by their own systems.
 	"xp_gain_pct",             # CompanionSystem
 	"loot_chance_pct",         # CombatManager.luck_jackpot_chance()
+	# Perks P1: a multiplier (base 1) on heavy armour's movement and dodge
+	# penalties, read by ItemSystem.calculate_equipment_stats.
+	"armor_penalty",
 ]
 
 
@@ -129,6 +132,13 @@ const PERK_CONDITIONS: Array[String] = [
 	"from_behind",           # attacker stands in the target's rear arc
 	"target_bleeding",       # the target has Bleeding
 	"target_debuffed",       # the target carries any status typed debuff
+	# Perks P1 (each universal):
+	"unarmored",             # no armour at all (the strict _unit_is_unarmored)
+	"from_flank",            # attacker stands in the target's flank arc
+	"target_moved",          # the target moved this turn
+	"first_hit_on_target",   # this unit has not hit the target yet this fight
+	"critical_blow",         # the weapon blow being worked out is a critical hit
+	"chanting",              # this unit is chanting a mantra
 ]
 
 ## Prefix of the terrain condition family — see PERK_CONDITIONS.

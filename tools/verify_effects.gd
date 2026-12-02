@@ -2637,7 +2637,7 @@ func _added_after_baseline(name: String) -> bool:
 
 
 ## Statuses the perk normalization added (tools/migrate_perks_p1.py).
-const PERK_STATUSES: Array[String] = ["Seized_Opening"]
+const PERK_STATUSES: Array[String] = ["Seized_Opening", "no_one_left_behind"]
 
 
 ## The mantra descriptions' helper statuses (stage 4 leftovers,

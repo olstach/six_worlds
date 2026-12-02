@@ -15,7 +15,7 @@ const StatusMeasure = preload("res://tools/status_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/perk_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/perk_changes_p1.json"
 
-const EXPECTED_CHECKS: int = 3
+const EXPECTED_CHECKS: int = 4
 
 var failures: int = 0
 var checks_run: int = 0
@@ -35,6 +35,7 @@ func _ready() -> void:
 
 	_check_perk_container()
 	_check_no_typed_perks()
+	_check_stat_perks()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	await _check_perks_match_baseline()
@@ -200,6 +201,177 @@ func _check_no_typed_perks() -> void:
 	if monk.get_crit_chance() - crit != 20.0:
 		_fail("Borrowed Opening gave %+.0f crit after a melee miss, wanted +20" % (monk.get_crit_chance() - crit))
 	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(held)
+	_done()
+
+
+## P1 Task 4: the stat perks the baseline's probes could not reach, each in
+## the scenario that wakes it: [perk, weapon, scenario flags, what is
+## measured, the gap owning it makes]. The gaps were measured on the code
+## before the move (-- --print-gaps prints them).
+const STAT_CASES: Array = [
+	["weapon_master", "iron_sword", ["sheet_damage"], "damage", 2.0],
+	["open_the_gate", "iron_sword", ["moved"], "crit", 15.0],
+	["summoners_bond", "iron_sword", ["summon_ally"], "dodge", 5.0],
+	["no_one_left_behind", "iron_sword", ["sheet_armor", "hp_low"], "armor", 4.0],
+	["no_one_left_behind", "iron_sword", ["sheet_armor", "hp_low", "leader_ally"], "armor", 0.0],
+	["water_finds_the_gap", "wooden_spear", ["foe_moved"], "hit", 15.0],
+	["water_finds_the_gap", "wooden_spear", ["foe_moved", "foe_armor", "sheet_damage"], "blow", 2.0],
+	["offhand_jab", "iron_dagger", ["offhand_dagger"], "hit", 10.0],
+	["offhand_jab", "iron_dagger", ["offhand_dagger"], "crit_rate", 12.0],
+	["too_fast_to_count", "iron_dagger", [], "hit", 60.0],
+	["crushing_depths", "iron_sword", ["foe_water_debuffs"], "hit", 15.0],
+	["wall_of_points", "wooden_spear", ["defending"], "hit", -10.0],
+	["clean_line", "hunting_bow", [], "crit_rate", 18.0],
+	["backstab", "iron_dagger", ["stealth", "behind"], "crit_rate", 72.0],
+	["backstab", "iron_dagger", ["stealth", "flank"], "crit_rate", 52.0],
+	["anatomy_knowledge", "iron_sword", ["foe_biological"], "blow", 1.0],
+	["hard_knuckles", "", ["foe_armor", "sheet_damage"], "blow", 4.0],
+	["between_the_ribs", "iron_dagger", ["foe_armor", "sheet_damage"], "blow", 4.0],
+	["one_breath_one_arrow", "hunting_bow", ["foe_armor", "sheet_damage"], "crit_blows", 6.0],
+	["sudden_end", "iron_dagger", ["stealth", "sheet_damage"], "blow", 26.0],
+	["close_and_personal", "iron_sword", ["sheet_damage"], "blow", 4.0],
+	["cheap_shot", "iron_sword", [], "crit_rate", 29.0],
+	["parry", "iron_sword", ["sheet_accuracy"], "armor", 6.0],
+	["improved_parry", "iron_sword", ["sheet_accuracy"], "armor", 6.0],
+	["iron_shirt_technique", "", [], "armor", 2.0],
+	["disciplined_formation", "iron_sword", ["ally_adjacent", "sheet_armor"], "armor", 2.0],
+	["grounded", "iron_sword", ["sheet_armor"], "armor", 3.0],
+	["all_in", "iron_axe", ["hp_low", "sheet_damage"], "damage", 5.0],
+	["commitment", "iron_axe", ["sheet_damage"], "damage", 4.0],
+	["centered_stance", "iron_sword", [], "initiative", 2.0],
+	["flowing_footwork", "iron_sword", [], "dodge", 10.0],
+	["short_range_violence", "", [], "crit", 10.0],
+	["steady_aim", "hunting_bow", [], "blow", 1.0],
+	["skull_crack", "iron_mace", ["foe_stunned"], "blow", 2.0],
+	["walking_meditation", "iron_sword", ["chanting"], "movement", 2.0],
+	["heavy_armor_training", "iron_sword", ["chainmail"], "sheet_dodge", 3.0],
+]
+
+
+## One unit for a STAT_CASES scenario: `perks`, `weapon`, the flags that
+## must be true before the fight's start (sheet numbers, gear).
+func _case_unit(team: int, at: Vector2i, perks: Array, weapon: String, flags: Array) -> CombatUnit:
+	var sheet: Dictionary = CharacterSystem.create_blank_character()
+	sheet["name"] = "Case %d" % team
+	sheet["perks"] = perks
+	if weapon != "":
+		ItemSystem._set_equipped_item(sheet, "weapon_main", weapon)
+	if "offhand_dagger" in flags:
+		ItemSystem._set_equipped_item(sheet, "weapon_off", "iron_dagger")
+	if "chainmail" in flags:
+		sheet["equipment"]["chest"] = "chainmail"
+	CharacterSystem.update_derived_stats(sheet)
+	if "sheet_damage" in flags:
+		sheet["derived"]["damage"] = 20
+	if "sheet_armor" in flags:
+		sheet["derived"]["armor"] = 20
+	if "sheet_accuracy" in flags:
+		sheet["derived"]["accuracy"] = 30
+	var unit := CombatUnit.new()
+	add_child(unit)
+	unit.init_from_character(sheet, team)
+	StatusMeasure._place(unit, grid, at)
+	unit.max_hp = 1000
+	unit.current_hp = 1000
+	CombatManager.prepare_unit_for_combat(unit)
+	return unit
+
+
+## What owning `perk` changes in one STAT_CASES scenario.
+func _case_gap(case: Array) -> float:
+	var values: Array = []
+	for owned in [true, false]:
+		SpellMeasure._clear_field(grid)
+		var flags: Array = case[2]
+		var u: CombatUnit = _case_unit(CombatManager.Team.PLAYER, Vector2i(5, 5),
+			[case[0]] if owned else [], case[1], flags)
+		var foe: CombatUnit = _case_unit(CombatManager.Team.ENEMY, Vector2i(6, 5), [], "iron_sword", [])
+		CombatManager.all_units = [u, foe]
+		if "moved" in flags:
+			u.moved_this_turn = true
+		if "foe_moved" in flags:
+			foe.moved_this_turn = true
+		if "hp_low" in flags:
+			u.current_hp = 200
+		if "stealth" in flags:
+			u.is_stealthed = true
+		if "behind" in flags:
+			foe.facing = foe.grid_position - u.grid_position
+		if "flank" in flags:
+			foe.facing = Vector2i(0, 1)
+		if "chanting" in flags:
+			u.active_mantras["probe"] = 0
+		if "foe_armor" in flags:
+			foe.character_data["derived"]["armor"] = 10
+		if "foe_biological" in flags:
+			foe.character_data["tags"] = ["biological"]
+		if "foe_stunned" in flags:
+			CombatManager._apply_status_effect(foe, "Stunned", 2, 0, u)
+		if "foe_water_debuffs" in flags:
+			CombatManager._apply_status_effect(foe, "Slowed", 2, 0, u)
+			CombatManager._apply_status_effect(foe, "Rooted", 2, 0, u)
+		if "summon_ally" in flags:
+			var imp: CombatUnit = _case_unit(CombatManager.Team.PLAYER, Vector2i(2, 2), [], "", [])
+			imp.character_data["tags"] = ["summoned"]
+			CombatManager.all_units.append(imp)
+		if "ally_adjacent" in flags:
+			var buddy: CombatUnit = _case_unit(CombatManager.Team.PLAYER, Vector2i(5, 6), [], "", [])
+			CombatManager.all_units.append(buddy)
+		if "leader_ally" in flags:
+			# Without the perk itself, a teammate's still covers it.
+			var leader: CombatUnit = _case_unit(CombatManager.Team.PLAYER, Vector2i(2, 8),
+				["no_one_left_behind"], "iron_sword", [])
+			CombatManager.all_units.append(leader)
+		var v: float = 0.0
+		match case[3]:
+			"damage": v = u.get_attack_damage()
+			"armor": v = u.get_armor()
+			"dodge": v = u.get_dodge()
+			"movement": v = u.get_movement()
+			"crit": v = u.get_crit_chance()
+			"initiative": v = u.get_initiative()
+			"crit_blows":
+				# The damage of a blow that is sure to crit (One Breath's armour).
+				ValuePaths.add_hold(u, "stat.crit_chance", "fortify", 1000.0, "probe:crit")
+				seed(SEED_BLOW)
+				v = float(CombatManager.calculate_physical_damage(u, foe, "slashing").get("damage", 0))
+			"sheet_dodge": v = float(u.character_data["derived"].get("dodge", 0))
+			"hit":
+				if "defending" in flags:
+					v = CombatManager.calculate_hit_chance(foe, u)
+				else:
+					foe.character_data["derived"]["dodge"] = 60   # off the 95 ceiling
+					v = CombatManager.calculate_hit_chance(u, foe)
+			"crit_rate":
+				# Crits in 200 seeded blows: a crit bonus inside the blow's own
+				# calculation never reaches the getter.
+				seed(SEED_BLOW)
+				for i in 200:
+					if CombatManager.calculate_physical_damage(u, foe, "slashing").get("crit", false):
+						v += 1.0
+			"blow":
+				seed(SEED_BLOW)
+				v = float(CombatManager.calculate_physical_damage(u, foe, "slashing").get("damage", 0))
+		values.append(v)
+	SpellMeasure._clear_field(grid)
+	CombatManager.all_units = []
+	return values[0] - values[1]
+
+
+const SEED_BLOW: int = 4242
+
+
+func _check_stat_perks() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var printing: bool = "--print-gaps" in OS.get_cmdline_user_args()
+	for case in STAT_CASES:
+		var gap: float = _case_gap(case)
+		if printing:
+			print("  gap %s %s %s: %s" % [case[0], case[2], case[3], gap])
+		elif absf(gap - float(case[4])) > 0.01:
+			_fail("%s (%s, %s): owning it changes %s by %s, wanted %s"
+				% [case[0], case[1], case[2], case[3], gap, case[4]])
 	SpellMeasure._let_go(held)
 	_done()
 

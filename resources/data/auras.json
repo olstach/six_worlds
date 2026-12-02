@@ -1331,6 +1331,29 @@
           "amount": 8
         }
       ]
+    },
+    "no_one_left_behind": {
+      "name": "No One Left Behind",
+      "radius": 99,
+      "affects": "allies",
+      "self_included": true,
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "target.armor",
+            "value": 20
+          },
+          "if": [
+            {
+              "target_hp_pct_at_most": 30
+            }
+          ]
+        }
+      ]
     }
   },
   "_comment_immune_system": "Immune System guards against three afflictions — things that happen to you rather than things that hit you — with `resist.poison`, `resist.bleed` and `resist.disease`. Its 15 reads as a 15% chance not to catch them (Resistance.resists_affliction) and, for poison, 15% off poison damage too (Resistance.total)."

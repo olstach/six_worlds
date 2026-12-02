@@ -485,6 +485,10 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 				text += note
 		"modify":
 			text = _modify_sentence(effect, entry, note)
+			# A hold's `if` (perks P1): when it counts.
+			if typeof(effect.get("if", null)) == TYPE_ARRAY and not effect["if"].is_empty():
+				text += " (" + ", ".join(PackedStringArray((effect["if"] as Array).map(
+					func(c): return condition_words(c)))) + ")"
 		"status":
 			text = _status_sentence(effect, who)
 		"attack":
@@ -800,7 +804,26 @@ static func _amount_words(amount, entry: Dictionary = {}) -> String:
 				return base
 			if amount.has("from"):
 				return _borrowed_words(amount, entry)
+			if amount.has("pct_of"):
+				return _pct_of_words(amount)
 	return "?"
+
+
+## A share of a number ({pct_of, value}): "25% of its base damage" (the
+## sheet's), "20% of its accuracy" (the getter's), "20% of the target's armor".
+static func _pct_of_words(amount: Dictionary) -> String:
+	var src: String = str(amount["pct_of"])
+	var who: String = "its"
+	if src.begins_with("target."):
+		who = "the target's"
+	var key: String = src.trim_prefix("caster.").trim_prefix("target.")
+	var base: String = ""
+	if key.begins_with("sheet."):
+		base = "base "
+		key = key.trim_prefix("sheet.")
+	var v = amount.get("value", 0)
+	var pct: String = _num(float(v)) if typeof(v) in [TYPE_INT, TYPE_FLOAT] else "a share"
+	return "%s%% of %s %s%s" % [pct, who, base, key.get_slice(".", key.get_slice_count(".") - 1).replace("_", " ")]
 
 
 ## The number a borrowed magnitude works out to, or what it is borrowed from.
@@ -887,6 +910,89 @@ static func _applies_words(effect: Dictionary) -> String:
 ## A `modify` as a sentence. A lasting one reads as what it holds ("+10
 ## accuracy", "-2 Focus", "Movement halved", "Fire resistance +25%", "Immune
 ## to all damage"); an instant resource change as a verb ("restores 5 HP").
+## How an `if` condition word reads under a hold (perks P1). An unlisted
+## word reads as itself, underscores spaced; `on_terrain_<g>` reads "on <g>".
+## tools/content/sections/_effects_words.py COND_WORDS is the same table.
+const COND_WORDS: Dictionary = {
+	"wielding_sword": "with a sword", "wielding_axe": "with an axe",
+	"wielding_mace": "with a mace", "wielding_spear": "with a spear",
+	"wielding_dagger": "with a dagger", "wielding_staff": "with a staff",
+	"wielding_ranged": "with a ranged weapon", "unarmed": "unarmed",
+	"not_flanked": "when not flanked", "did_not_move": "when it has not moved this turn",
+	"moved_this_turn": "after moving this turn", "from_stealth": "from stealth",
+	"below_half_hp": "below half HP", "above_half_hp": "above half HP",
+	"wearing_heavy_armor": "in heavy armour", "unarmored_or_light": "unarmoured or in light armour",
+	"unarmored": "unarmoured", "first_attack_combat": "on its first attack of the fight",
+	"first_attack_turn": "on its first attack of a turn", "from_behind": "from behind",
+	"from_flank": "from the flank", "target_bleeding": "against a bleeding foe",
+	"target_debuffed": "against a debuffed foe", "target_moved": "against a foe that moved this turn",
+	"first_hit_on_target": "on its first hit on each foe", "critical_blow": "on a critical hit",
+	"chanting": "while chanting",
+}
+
+
+## One `if` condition in words (COND_WORDS for a word; an object one built
+## from its numbers).
+static func condition_words(cond) -> String:
+	if typeof(cond) == TYPE_STRING:
+		if COND_WORDS.has(cond):
+			return str(COND_WORDS[cond])
+		if str(cond).begins_with("on_terrain_"):
+			return "on " + str(cond).trim_prefix("on_terrain_").replace("_", " ")
+		return str(cond).replace("_", " ")
+	if typeof(cond) != TYPE_DICTIONARY or cond.is_empty():
+		return str(cond)
+	var key: String = str(cond.keys()[0])
+	var arg = cond[key]
+	match key:
+		"units_near":
+			return _units_near_words(arg)
+		"any_of":
+			return " or ".join(PackedStringArray((arg as Array).map(func(c): return condition_words(c))))
+		"against":
+			return "against a foe " + ", ".join(PackedStringArray((arg as Array).map(func(c): return condition_words(c))))
+		"target_has":
+			return "carrying " + str(arg).replace("_", " ")
+		"target_lacks":
+			return "not carrying " + str(arg).replace("_", " ")
+		"target_is":
+			return "that is " + str(arg).replace("_", " ")
+		"target_status_count":
+			return "carrying %d of %s" % [int(arg.get("at_least", 1)),
+				"/".join(PackedStringArray((arg.get("names", []) as Array).map(func(n): return str(n).replace("_", " "))))]
+		"target_hp_pct_at_most":
+			return "at %d%% HP or less" % int(arg)
+		"target_hp_pct_above":
+			return "above %d%% HP" % int(arg)
+		"target_within":
+			return "within %d tile%s" % [int(arg), "" if int(arg) == 1 else "s"]
+		"target_in_terrain":
+			return "on " + str(arg).replace("_", " ")
+		"offhand_wielding":
+			return "with a %s in the off hand" % str(arg)
+	return "%s %s" % [key.replace("_", " "), str(arg)]
+
+
+static func _units_near_words(u: Dictionary) -> String:
+	var r: int = int(u.get("range", 1))
+	var where: String = " beside it" if r == 1 else (" on the field" if r >= 99 else " within %d tiles" % r)
+	var side: String = str(u.get("side", "ally"))
+	var tag: String = (str(u["tag"]) + " ") if u.has("tag") else ""
+	var one: String = tag + side
+	var many: String = tag + ("allies" if side == "ally" else "enemies")
+	var lo: int = int(u.get("at_least", -1))
+	var hi: int = int(u.get("at_most", -1))
+	if hi == 0 and lo <= 0:
+		return "with no %s%s" % [many, where]
+	if lo >= 0 and hi >= 0 and lo == hi:
+		return "with exactly %d %s%s" % [lo, one if lo == 1 else many, where]
+	if lo >= 0 and hi >= 0:
+		return "with %d to %d %s%s" % [lo, hi, many, where]
+	if lo >= 0:
+		return "with at least %d %s%s" % [lo, one if lo == 1 else many, where]
+	return "with at most %d %s%s" % [hi, one if hi == 1 else many, where]
+
+
 static func _modify_sentence(effect: Dictionary, entry: Dictionary, note: String) -> String:
 	var value: String = str(effect.get("value", ""))
 	var mode: String = str(effect.get("mode", ""))

@@ -50,7 +50,8 @@ const _MAX_TERMS: Array[String] = ["hp", "mana", "stamina"]
 ## replaces the first rather than stacking, so re-applying a buff refreshes it.
 ## A bad value path or a mode the namespace does not allow is a loud error.
 static func add_hold(unit: Node, value: String, mode: String, amount: float,
-		source_id: String, applies_to: Dictionary = {}, conditions: Array = []) -> void:
+		source_id: String, applies_to: Dictionary = {}, conditions: Array = [],
+		live: Dictionary = {}) -> void:
 	if not EffectVocab.is_value_path(value):
 		push_error("ValuePaths.add_hold: unknown value path '%s'" % value)
 		return
@@ -75,7 +76,7 @@ static func add_hold(unit: Node, value: String, mode: String, amount: float,
 	# A group is one hold per member under the one source id.
 	var members: Array[String] = expand(value)
 	for member in members:
-		_remove(unit, member, source_id)
+		_remove(unit, member, source_id, conditions)
 		# Appended last, so a later `set` beats an earlier one.
 		var hold: Dictionary = {"value": member, "mode": mode, "amount": amount,
 			"source_id": source_id}
@@ -87,6 +88,9 @@ static func add_hold(unit: Node, value: String, mode: String, amount: float,
 		# asked where the value is read (Lucky Escape's dodge below 25% HP).
 		if not conditions.is_empty():
 			hold["if"] = conditions.duplicate(true)
+		# `live`: the amount's spec, worked out where the value is read.
+		if not live.is_empty():
+			hold["live"] = live.duplicate(true)
 		unit.effect_holds.append(hold)
 	_after_change(unit, members)
 
@@ -230,9 +234,20 @@ static func flat_sum(unit: Node, value: String, spell: Dictionary = {}) -> float
 		if hold.value != value or not _hold_counts(hold, spell, unit):
 			continue
 		match str(hold.mode):
-			"fortify": sum += float(hold.amount)
-			"drain": sum -= float(hold.amount)
+			"fortify": sum += hold_amount(hold, unit)
+			"drain": sum -= hold_amount(hold, unit)
 	return sum
+
+
+## A hold's amount: the number it was given, or for a `live` hold its spec
+## worked out now, on its holder.
+static func hold_amount(hold: Dictionary, unit: Node) -> float:
+	if not hold.has("live"):
+		return float(hold.amount)
+	var ctx := EffectContext.new()
+	ctx.caster = unit
+	ctx.target = unit
+	return EffectResolver.magnitude(hold["live"], ctx, unit)
 
 
 ## Steps 2 and 3 alone: `base` times every multiply on `value`, then the
@@ -251,10 +266,10 @@ static func apply_scaling(unit: Node, value: String, base: float, spell: Diction
 		if hold.value != value or not _hold_counts(hold, spell, unit):
 			continue
 		match str(hold.mode):
-			"multiply": factor *= float(hold.amount)
+			"multiply": factor *= hold_amount(hold, unit)
 			"set":
 				has_set = true
-				set_to = float(hold.amount)   # later holds overwrite: last-added wins
+				set_to = hold_amount(hold, unit)   # later holds overwrite: last-added wins
 	if has_set:
 		return set_to
 	return base * factor
@@ -271,10 +286,13 @@ static func holds_on(unit: Node, value: String) -> Array[Dictionary]:
 	return out
 
 
-static func _remove(unit: Node, value: String, source_id: String) -> void:
+## The hold `source_id` keeps on `value` goes (one with a different `if`, a
+## second hold of the same source, stays: Backstab's rear and flank crit).
+static func _remove(unit: Node, value: String, source_id: String, conditions: Array = []) -> void:
 	for i in range(unit.effect_holds.size() - 1, -1, -1):
 		var hold: Dictionary = unit.effect_holds[i]
-		if hold.value == value and str(hold.source_id) == source_id:
+		if hold.value == value and str(hold.source_id) == source_id \
+				and str(hold.get("if", [])) == str(conditions):
 			unit.effect_holds.remove_at(i)
 
 

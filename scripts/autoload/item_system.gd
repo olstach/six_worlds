@@ -665,9 +665,16 @@ func calculate_equipment_stats(character: Dictionary) -> Dictionary:
 	# from heavy armor by 50%." Gives back half of what the heavy pieces take
 	# (rounded in the wearer's favour: a -5 Dodge cuirass costs -2). Light
 	# armour's penalties are not touched — the perk is about heavy armour.
-	if PerkSystem and PerkSystem.has_perk(character, "heavy_armor_training"):
+	# A stat.armor_penalty multiply on the sheet (Heavy Armor Training's 0.5)
+	# gives back the rest of what the heavy pieces take, rounded in the
+	# wearer's favour.
+	var penalty_factor: float = 1.0
+	for m in CharacterSystem.static_modifies(character):
+		if str(m.get("value", "")) == "stat.armor_penalty" and str(m.get("mode", "")) == "multiply":
+			penalty_factor *= float(m.get("amount", 1.0))
+	if penalty_factor != 1.0:
 		for stat in heavy_penalty:
-			bonuses[stat] += roundi(-heavy_penalty[stat] * 0.5)
+			bonuses[stat] += roundi(-heavy_penalty[stat] * (1.0 - penalty_factor))
 
 	# Weapon set (active only)
 	var active_set = character.get("active_weapon_set", 1)
