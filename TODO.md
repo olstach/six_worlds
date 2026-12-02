@@ -1672,6 +1672,16 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
 - [ ] **Wording minors:** a share reads "+25% of its base damage damage";
       a status counted in attacks or casts reads "(1 turn)"; "mental
       resistance pct" reads raw.
+- [ ] **Final review minors (deferred):** restore the defender's aim before
+      the attacker's in the paired aim (a self-attack would stay aimed at
+      itself); the defender aimed at its attacker lets Parry's live share of
+      accuracy see target-dependent accuracy holds (+3 armour with Every
+      Opening vs a debuffed attacker); `live` hold amounts have no recursion
+      guard; an aura modify's `if` judges object conditions only (a word is
+      ignored — refuse it in the validator); fight-start aura seeding runs in
+      both prepare_unit_for_combat and _begin_first_round, so a resisted aura
+      status gets a second roll; `duration_at_most` is not validated;
+      `derived.armor_penalty` is a dead key (ItemSystem reads static_modifies).
 - [ ] **P2 — techniques**: the 101 active perks (`combat_data`, the 40
       `_dispatch_skill_effect` branches) become techniques run by the spell
       pipeline; the arena and AI read them.

@@ -277,7 +277,7 @@ BLOW_STATUSES = [
      "while_active": [_mod("stat.damage", {"pct_of": "target.damage", "value": 30, "round": "down"})],
      "description": "The force of a dodged blow, ready to be returned."},
     {"name": "Hit_Back", "icon": "\U0001f44a", "polarity": "positive", "categories": ["physical", "stance"],
-     "scope": "combat", "duration": {"kind": "attacks", "base": 1},
+     "scope": "combat", "duration": {"kind": "attacks", "base": 1}, "stacking": {"mode": "refresh"},
      "while_active": [_mod("stat.blow_damage", 1.20, "multiply", cond=[{"against": [MELEE]}])],
      "description": "Hurt, and ready to answer it in kind."},
     {"name": "Momentum", "icon": "\U0001f300", "polarity": "positive", "categories": ["physical"],
@@ -448,7 +448,7 @@ SPELL_STATUSES = [
      "while_active": [_mod("stat.initiative", {"pct_of": "target.initiative", "value": 25, "round": "down"}, "drain")],
      "description": "Caught flat-footed."},
     {"name": "Knife_Ready", "icon": "\U0001f5e1", "polarity": "positive", "categories": ["magical"],
-     "scope": "combat", "duration": {"kind": "casts", "base": 1},
+     "scope": "combat", "duration": {"kind": "casts", "base": 1}, "stacking": {"mode": "refresh"},
      "while_active": [_mod("stat.spellpower_pct", 50)], "description": "The last spell killed; the next cuts deeper."},
 ]
 

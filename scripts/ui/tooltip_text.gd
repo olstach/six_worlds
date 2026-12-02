@@ -1308,6 +1308,8 @@ static func turn_order_unit(unit: Node) -> String:
 	if not unit.status_effects.is_empty():
 		lines.append("")
 		for entry in unit.status_effects:
+			if StatusRules.is_sheet_status(str(entry.get("status", ""))):
+				continue
 			var sname: String = str(entry.get("status", "?")).replace("_", " ")
 			var turns: int = int(entry.get("duration", 0))
 			if turns > 0:

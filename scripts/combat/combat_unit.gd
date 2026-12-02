@@ -370,6 +370,8 @@ func _update_visuals() -> void:
 		elif "status_effects" in self and not status_effects.is_empty():
 			var icons: Array[String] = []
 			for effect in status_effects:
+				if StatusRules.is_sheet_status(str(effect.get("status", ""))):
+					continue
 				var icon: String = status_icon(str(effect.get("status", "")))
 				# A stacked status shows its count: "🏃×3".
 				if int(effect.get("stacks", 1)) > 1:
@@ -382,6 +384,8 @@ func _update_visuals() -> void:
 			var has_negative = false
 			for effect in status_effects:
 				var sname = effect.get("status", "")
+				if StatusRules.is_sheet_status(str(sname)):
+					continue
 				var def = CombatManager.get_status_definition(sname)
 				if def.get("polarity", "negative") == "positive":
 					has_positive = true

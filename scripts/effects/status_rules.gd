@@ -1,5 +1,18 @@
 class_name StatusRules
 extends RefCounted
+
+
+## What the sheet owns, put on as statuses for a fight (a perk's, an
+## upgrade's: perk normalization P1), is not shown or counted as a status:
+## it is the character, not something that happened to it.
+const SHEET_STATUS_PREFIXES: Array[String] = ["perk:", "upgrade:"]
+
+
+static func is_sheet_status(status_name: String) -> bool:
+	for prefix in SHEET_STATUS_PREFIXES:
+		if status_name.begins_with(prefix):
+			return true
+	return false
 ## Small questions about the statuses a unit carries, asked from many places:
 ## "does anything on this unit say it can't be stunned?", "which categories is
 ## this status?", "give me a fresh id for a new status entry".

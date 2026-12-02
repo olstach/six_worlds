@@ -1447,8 +1447,11 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 			return off_id != "" and str(ItemSystem.get_item(off_id).get("type", "")) == arg
 		"target_status_count":
 			var count: int = 0
-			if not cond[key].has("names"):
-				count = unit.status_effects.size() if "status_effects" in unit else 0
+			if not cond[key].has("names") and "status_effects" in unit:
+				# Any status — not what the sheet owns (a perk's, an upgrade's).
+				for e in unit.status_effects:
+					if not StatusRules.is_sheet_status(str(e.get("status", ""))):
+						count += 1
 			for n in cond[key].get("names", []):
 				if unit.has_method("has_status") and unit.has_status(str(n)):
 					count += 1

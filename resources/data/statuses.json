@@ -9377,6 +9377,9 @@
 				"kind": "attacks",
 				"base": 1
 			},
+			"stacking": {
+				"mode": "refresh"
+			},
 			"while_active": [
 				{
 					"op": "modify",
@@ -9655,6 +9658,9 @@
 			"duration": {
 				"kind": "casts",
 				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
 			},
 			"while_active": [
 				{
