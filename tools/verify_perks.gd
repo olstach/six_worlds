@@ -15,7 +15,7 @@ const StatusMeasure = preload("res://tools/status_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/perk_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/perk_changes_p1.json"
 
-const EXPECTED_CHECKS: int = 8
+const EXPECTED_CHECKS: int = 9
 
 var failures: int = 0
 var checks_run: int = 0
@@ -67,6 +67,7 @@ func _ready() -> void:
 	_check_spell_perks()
 	_check_state_perks()
 	_check_world_perks()
+	_check_perk_triggers_do_not_loop()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	await _check_perks_match_baseline()
@@ -647,6 +648,38 @@ func _check_state_perks() -> void:
 
 
 var _soft_spotted: int = 0
+
+
+## P1 Task 5's loop check (the successor of the old _resolving_perk_trigger
+## guard): two units each owning a perk whose `damaged` trigger deals damage
+## back to whoever hurt it. A status trigger's damage names no dealer, so the
+## answer to an answer has nobody to answer: the exchange ends, the first hit
+## plus one echo.
+func _check_perk_triggers_do_not_loop() -> void:
+	PerkSystem._skill_perks["probe_thorns"] = {"name": "Probe Thorns", "skill": "might",
+		"required_level": 1, "requires_perks": [], "description": "", "flavor": "", "is_mantra": false,
+		"triggers": [{"on": "damaged", "effects": [{"op": "damage", "amount": 5, "type": "physical",
+			"to": "source"}]}]}
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	SpellMeasure._clear_field(grid)
+	var a: CombatUnit = _blow_unit(CombatManager.Team.PLAYER, Vector2i(5, 5), ["probe_thorns"], "", [])
+	var b: CombatUnit = _blow_unit(CombatManager.Team.ENEMY, Vector2i(6, 5), ["probe_thorns"], "", [])
+	CombatManager.all_units = [a, b]
+	var a0: int = a.current_hp
+	var b0: int = b.current_hp
+	CombatManager.apply_damage(b, 10, "physical", a)
+	var a_lost: int = a0 - a.current_hp
+	var b_lost: int = b0 - b.current_hp
+	if b_lost > 15 or a_lost > 10:
+		_fail("thorns answered thorns: the first hit cost %d, the echo %d (wanted the hit plus one echo)"
+			% [b_lost, a_lost])
+	if a_lost <= 0:
+		_fail("the thorns perk did not answer at all, so the check proves nothing")
+	SpellMeasure._clear_field(grid)
+	CombatManager.all_units = []
+	SpellMeasure._let_go(held)
+	PerkSystem._skill_perks.erase("probe_thorns")
+	_done()
 
 
 ## P1 Task 8: the camp, rest and shop perks are unlocks and world values.
