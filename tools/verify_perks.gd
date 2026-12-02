@@ -15,7 +15,7 @@ const StatusMeasure = preload("res://tools/status_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/perk_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/perk_changes_p1.json"
 
-const EXPECTED_CHECKS: int = 4
+const EXPECTED_CHECKS: int = 5
 
 var failures: int = 0
 var checks_run: int = 0
@@ -36,6 +36,7 @@ func _ready() -> void:
 	_check_perk_container()
 	_check_no_typed_perks()
 	_check_stat_perks()
+	_check_blow_perks()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	await _check_perks_match_baseline()
@@ -360,6 +361,223 @@ func _case_gap(case: Array) -> float:
 
 
 const SEED_BLOW: int = 4242
+
+
+## P1 Task 5: the blow perks, each in a real exchange: [perk, weapon,
+## scenario, flags, what owning it must cause]. A chance perk is tried with up
+## to 30 seeds and must cause it at least once (the old code rolled raw randf,
+## which the measure cannot hold). Scenarios: hit, crit, kill (the blow
+## kills), missed (the foe's melee blow misses the unit), approach (the foe
+## steps into reach), leave (an adjacent foe steps away), hurt_then_hit.
+## (Not here, as they do nothing in the code they replace: Sudden End's
+## stealth bleed (melee breaks stealth first), Ambush Predator (re-enters a
+## stealth it never left), First to Strike and Sentinel (their reaction attack
+## is out of reach: a spear's range is 1, a leaver already gone), Skirmisher
+## (guards against those). Listed for Olaf; P3 builds them.)
+## Expectations: foe_has / me_has / ally_has a status (any of a list),
+## more: {measure: at least this much more than without the perk}.
+const BLOW_CASES: Array = [
+	["flame_fist", "", "crit", [], {"foe_has": ["Burning"]}],
+	["relentless", "", "crit", [], {"more": {"my_attacks": 1}}],
+	["thunder_breaker", "iron_mace", "hit", ["foe_stunned"], {"foe_has": ["Silenced"]}],
+	["curseblade", "iron_dagger", "crit", [], {"foe_has": ["Weakened", "Blinded", "Slowed"]}],
+	["rattle_the_cage", "", "crit", [], {"foe_has": ["Stunned"]}],
+	["see_stars", "", "hit", ["foe_stunned"], {"foe_has": ["Knocked_Down", "Blinded"]}],
+	["no_time_to_breathe", "", "hit", [], {"more": {"foe_dodge_lost": 5, "foe_init_lost": 2}}],
+	["heavy_swing", "iron_axe", "hit", ["foe_armor"], {"more": {"foe_armor_lost": 1}}],
+	["wide_arc", "iron_axe", "hit", ["second_foe"], {"more": {"other_hurt": 1}}],
+	["concussive_force", "iron_mace", "hit", [], {"foe_has": ["Dazed"]}],
+	["shieldbreaker", "iron_mace", "hit", ["foe_armor"], {"more": {"foe_armor_lost": 1}}],
+	["thunderous_impact", "iron_mace", "crit", [], {"foe_has": ["Knocked_Down"]}],
+	["relentless_advance", "iron_mace", "hit", [], {"more": {"my_move": 1}}],
+	["exposed_target", "hunting_bow", "crit", ["foe_dodge"], {"more": {"foe_dodge_lost": 1}}],
+	["knife_storm", "iron_dagger", "hit", [], {"more": {"foe_hurt": 1}}],
+	["flowing_tide", "wooden_spear", "kill", [], {"more": {"my_move": 2}}],
+	["put_your_weight_into_it", "iron_sword", "hit", [], {"foe_has": ["Knocked_Down", "Stunned"]}],
+	["play_dirty", "iron_sword", "hit", [], {"foe_has": ["Weakened", "Slowed", "Blinded", "Dodge_Debuff", "Damage_Debuff"]}],
+	["nothing_wasted", "iron_sword", "kill", ["second_foe"], {"more": {"other_hurt": 1}}],
+	["press_the_advantage", "iron_sword", "kill", ["ally"], {"more": {"ally_init": 3}}],
+	["avatar_of_the_storm", "iron_sword", "hit", [], {"more": {"foe_hurt": 1}}],
+	["static_edge", "iron_sword", "hit", [], {"more": {"foe_hurt": 1}}],
+	["one_mind_one_fist", "", "hit", ["chanting"], {"more": {"chant": 1}}],
+	["pressure_points", "iron_sword", "hit", ["foe_biological"], {"foe_has": ["Damage_Debuff", "Dodge_Debuff", "Slowed"]}],
+	["blood_pact", "iron_sword", "hit", ["lifesteal"], {"more": {"my_healed": 1}}],
+	["momentum", "iron_axe", "hit_twice", ["sheet_damage"], {"more": {"foe_hurt": 1}}],
+	["keep_hitting", "", "hit_twice", ["sheet_damage"], {"more": {"foe_hurt": 1}}],
+	["riposte", "iron_sword", "missed", [], {"me_has": ["Riposte_Ready"]}],
+	["borrowed_force", "iron_sword", "missed", [], {"more": {"my_damage": 1}}],
+	["opportunist", "iron_dagger", "missed", [], {"more": {"foe_hurt": 1}}],
+	["frost_warden", "wooden_spear", "approach", [], {"foe_has": ["Slowed"]}],
+	["shadow_strike", "iron_dagger", "kill", [], {"more": {"stealth": 1}}],
+	["gone_before_the_body_falls", "iron_dagger", "kill", [], {"more": {"my_actions": 1}}],
+	["dharma_warrior", "iron_sword", "kill", ["chanting"], {"more": {"chant": 1}}],
+	["necromancer", "iron_sword", "kill", ["mana"], {"more": {"risen": 1}}],
+	["hit_back_harder", "iron_sword", "hurt_then_hit", ["sheet_damage"], {"more": {"foe_hurt": 1}}],
+	["cleave", "iron_axe", "kill", ["second_foe"], {"more": {"other_hurt": 1}}],
+	["every_opening_is_an_invitation", "iron_sword", "crit_rate", ["foe_stunned"], {"more": {"crits": 1}}],
+	["shady_dealings", "hunting_bow", "hit", ["stealth"], {"more": {"stealth": 1}}],
+]
+
+
+func _blow_unit(team: int, at: Vector2i, perks: Array, weapon: String, flags: Array) -> CombatUnit:
+	var u: CombatUnit = _case_unit(team, at, perks, weapon, flags)
+	u.max_hp = 1000
+	u.current_hp = 1000
+	return u
+
+
+## What one BLOW_CASES exchange did, as numbers and status lists.
+func _blow_run(case: Array, owned: bool, try_seed: int) -> Dictionary:
+	SpellMeasure._clear_field(grid)
+	var flags: Array = case[3]
+	var me_perks: Array = [case[0]] if owned else []
+	var me: CombatUnit = _blow_unit(CombatManager.Team.PLAYER, Vector2i(5, 5), me_perks, case[1], flags)
+	var foe: CombatUnit = _blow_unit(CombatManager.Team.ENEMY, Vector2i(6, 5), ["sentinel"] if "foe_sentinel" in flags else [],
+		"iron_sword", flags.filter(func(f): return f == "foe_armor"))
+	CombatManager.all_units = [me, foe]
+	var other: CombatUnit = null
+	var ally: CombatUnit = null
+	if "second_foe" in flags:
+		other = _blow_unit(CombatManager.Team.ENEMY, Vector2i(6, 6), [], "iron_sword", [])
+		CombatManager.all_units.append(other)
+	if "ally" in flags:
+		ally = _blow_unit(CombatManager.Team.PLAYER, Vector2i(4, 5), [], "iron_sword", [])
+		CombatManager.all_units.append(ally)
+	if "foe_armor" in flags:
+		foe.character_data["derived"]["armor"] = 40
+	if "foe_dodge" in flags:
+		foe.character_data["derived"]["dodge"] = 40
+	if "foe_biological" in flags:
+		foe.character_data["tags"] = ["biological"]
+	if "stealth" in flags:
+		me.is_stealthed = true
+	if "chanting" in flags:
+		me.active_mantras["diamond_nail_mantra"] = 0
+	if "mana" in flags:
+		me.max_mana = 50
+		me.current_mana = 50
+	if "lifesteal" in flags:
+		ValuePaths.add_hold(me, "stat.lifesteal_pct", "fortify", 20.0, "probe:steal")
+	if "foe_stunned" in flags:
+		CombatManager._apply_status_effect(foe, "Stunned", 3, 0, me)
+	me.current_hp = 500
+	seed(try_seed)
+	var foe_hp0: int = foe.current_hp
+	var other_hp0: int = other.current_hp if other else 0
+	var foe_armor0: int = foe.get_armor()
+	var foe_dodge0: int = foe.get_dodge()
+	var foe_init0: int = foe.get_initiative()
+	var my_move0: int = me.get_movement()
+	var my_damage0: int = me.get_attack_damage()
+	var ally_init0: int = ally.get_initiative() if ally else 0
+	var units0: int = CombatManager.all_units.size()
+	var attacks: Array = [0]
+	var counter := func(attacker, _d, _r): if attacker == me: attacks[0] += 1
+	CombatManager.unit_attacked.connect(counter)
+	CombatManager.turn_order = [me, foe]
+	CombatManager.current_unit_index = 0
+	me.actions_remaining = 2
+	var crits: int = 0
+	match case[2]:
+		"hit", "kill", "crit", "hit_twice":
+			if case[2] == "crit":
+				ValuePaths.add_hold(me, "stat.crit_chance", "fortify", 1000.0, "probe:crit")
+			if case[2] == "kill":
+				foe.current_hp = 1
+				foe_hp0 = 1
+			CombatManager.attack_unit(me, foe, true)
+			# A unit at 0 HP bleeds out first; the kill (and its perks) comes
+			# when it dies.
+			if case[2] == "kill" and foe.is_bleeding_out:
+				me.actions_remaining = 1   # room for an action given back
+				CombatManager._kill_unit(foe)
+			if case[2] == "hit_twice":
+				me.actions_remaining = 2
+				CombatManager.attack_unit(me, foe, true)
+		"hurt_then_hit":
+			CombatManager.apply_damage(me, 10, "slashing", foe)
+			CombatManager.attack_unit(me, foe, true)
+		"missed":
+			foe.will_miss_next_attack = true
+			foe.actions_remaining = 2
+			CombatManager.turn_order = [foe, me]
+			CombatManager.attack_unit(foe, me, true)
+			CombatManager.turn_order = [me, foe]
+		# A step, straight to the reactions it sets off (move_unit's own
+		# path and zone-of-control rules are not what is measured).
+		"approach":
+			StatusMeasure._place(foe, grid, Vector2i(7, 5))
+			CombatManager._check_zoc_reactions(foe, Vector2i(9, 5), Vector2i(7, 5))
+		"leave":
+			StatusMeasure._place(foe, grid, Vector2i(8, 5))
+			CombatManager._check_zoc_reactions(foe, Vector2i(6, 5), Vector2i(8, 5))
+		"leave_me":
+			StatusMeasure._place(me, grid, Vector2i(3, 5))
+			CombatManager._check_zoc_reactions(me, Vector2i(5, 5), Vector2i(3, 5))
+		"crit_rate":
+			for i in 100:
+				if CombatManager.calculate_physical_damage(me, foe, "slashing").get("crit", false):
+					crits += 1
+	CombatManager.unit_attacked.disconnect(counter)
+	var out: Dictionary = {
+		"foe_statuses": SpellMeasure.status_list(foe.status_effects).map(func(x): return str(x[0])),
+		"me_statuses": SpellMeasure.status_list(me.status_effects).map(func(x): return str(x[0])),
+		"ally_statuses": SpellMeasure.status_list(ally.status_effects).map(func(x): return str(x[0])) if ally else [],
+		"foe_hurt": foe_hp0 - foe.current_hp, "other_hurt": (other_hp0 - other.current_hp) if other else 0,
+		"me_hurt": 500 - me.current_hp, "my_healed": me.current_hp - 500,
+		"foe_armor_lost": foe_armor0 - foe.get_armor(), "foe_dodge_lost": foe_dodge0 - foe.get_dodge(),
+		"foe_init_lost": foe_init0 - foe.get_initiative(), "my_move": me.get_movement() - my_move0,
+		"my_damage": me.get_attack_damage() - my_damage0, "my_actions": me.actions_remaining,
+		"ally_init": (ally.get_initiative() - ally_init0) if ally else 0,
+		"stealth": 1 if me.is_stealthed else 0, "my_attacks": attacks[0],
+		"chant": int(me.active_mantras.get("diamond_nail_mantra", 0)),
+		"risen": CombatManager.all_units.size() - units0, "crits": crits,
+	}
+	SpellMeasure._clear_field(grid)
+	CombatManager.all_units = []
+	return out
+
+
+func _blow_case_holds(case: Array, with: Dictionary, without: Dictionary) -> bool:
+	var want: Dictionary = case[4]
+	for key in ["foe_has", "me_has", "ally_has"]:
+		if want.has(key):
+			var side: String = {"foe_has": "foe_statuses", "me_has": "me_statuses", "ally_has": "ally_statuses"}[key]
+			var hit: bool = false
+			for st in want[key]:
+				if st in with[side] and not st in without[side]:
+					hit = true
+			if not hit:
+				return false
+	for m in want.get("more", {}):
+		if float(with[m]) - float(without[m]) < float(want["more"][m]):
+			return false
+	for m in want.get("less", {}):
+		if float(without[m]) - float(with[m]) < float(want["less"][m]):
+			return false
+	return true
+
+
+func _check_blow_perks() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	# A field with ground to walk on (the movement scenarios).
+	grid.setup_from_map({"size": Vector2i(16, 16), "tiles": {}, "obstacles": [],
+		"effects": [], "heights": []})
+	for case in BLOW_CASES:
+		var ok: bool = false
+		var last: Array = []
+		for t in 30:
+			var with: Dictionary = _blow_run(case, true, 9000 + t)
+			var without: Dictionary = _blow_run(case, false, 9000 + t)
+			last = [with, without]
+			if _blow_case_holds(case, with, without):
+				ok = true
+				break
+		if not ok:
+			_fail("%s (%s, %s): never did %s in 30 tries; last with %s / without %s"
+				% [case[0], case[2], case[3], case[4], last[0], last[1]])
+	SpellMeasure._let_go(held)
+	_done()
 
 
 func _check_stat_perks() -> void:
