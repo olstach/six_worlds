@@ -177,11 +177,16 @@ func _check_ritual_reaches_auras_retaliation_and_perk_procs() -> void:
 		_fail("a certain effect stopped being certain")
 	var f := FileAccess.open("res://scripts/autoload/combat_manager.gd", FileAccess.READ)
 	var src := f.get_as_text() if f != null else ""
-	for needle in ["ritual_chance(defender, 0.25)", "ritual_chance(attacker, 0.15)",
-			"ritual_chance(attacker, 0.20)"]:
+	# (Put Your Weight Into It and Play Dirty are triggers with `ritual: true`
+	# since perk normalization P1; their check is below.)
+	for needle in ["ritual_chance(defender, 0.25)"]:
 		if not src.contains(needle):
 			_fail("combat_manager.gd no longer contains '%s' — a status roll "
 				% needle + "has slipped out from under Ritual")
+	for perk_id in ["put_your_weight_into_it", "play_dirty"]:
+		var trig: Array = PerkSystem.get_perk_data(perk_id).get("triggers", [])
+		if trig.is_empty() or not bool(trig[0].get("ritual", false)):
+			_fail("%s's chance is no longer raised by Ritual (its trigger lacks ritual: true)" % perk_id)
 	# Retaliation is a `struck` trigger now (stage 2b Task 6). Its status roll is
 	# the effect's `chance`, which EffectResolver puts through
 	# effective_status_chance of the effects' caster — and in a trigger that
@@ -482,6 +487,7 @@ func _check_hardened() -> void:
 	if CombatManager._crit_wound_negated(unit, 0.0):
 		_fail("a crit wound was negated for a unit without Hardened")
 	PerkSystem.grant_perk(unit.character_data, "hardened")
+	CombatManager.prepare_unit_for_combat(unit)   # its ward is a fight hold
 	if not CombatManager._crit_wound_negated(unit, 0.49):
 		_fail("Hardened did not negate a crit wound on a roll of 0.49")
 	if CombatManager._crit_wound_negated(unit, 0.5):
@@ -596,6 +602,7 @@ func _check_iron_cortex() -> void:
 	if arm2 >= 100.0:
 		_fail("arm 2 fires at %.0f%% at Finesse 10 without Iron Cortex" % arm2)
 	PerkSystem.grant_perk(body, "iron_cortex")
+	CharacterSystem.update_derived_stats(body)   # sure_arms is on the sheet
 	var cortex_arm2: float = CombatManager.arm_chain_fire_chance(body, 2)
 	var cortex_arm3: float = CombatManager.arm_chain_fire_chance(body, 3)
 	if cortex_arm2 < 100.0:
@@ -603,8 +610,10 @@ func _check_iron_cortex() -> void:
 	if cortex_arm3 != arm3:
 		_fail("Iron Cortex changed arm 3's chance (%.0f%% to %.0f%%) — arms 3+ still roll" % [arm3, cortex_arm3])
 	PerkSystem.grant_perk(body, "akimbo")
+	CharacterSystem.update_derived_stats(body)
 	if CombatManager.arm_chain_fire_chance(body, 3) != arm3 + 20.0:
-		_fail("Akimbo's +20 no longer reaches arm 3 once Iron Cortex is owned")
+		_fail("Akimbo's +20 no longer reaches arm 3 once Iron Cortex is owned (%s, wanted %s; perks %s, derived arm_chance %s)"
+			% [CombatManager.arm_chain_fire_chance(body, 3), arm3 + 20.0, body.get("perks"), body["derived"].get("arm_chance")])
 	_done()
 
 

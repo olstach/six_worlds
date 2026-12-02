@@ -78,8 +78,10 @@ static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 			out.append(_resolve_one(effect, ctx, ctx.target if ctx.target != null else ctx.caster))
 			continue
 		# A free attack is made once, by the caster, at whoever set the
-		# trigger off; `if` and `chance` are asked of that unit.
-		if op == "attack" and str(effect.get("target", "source")) == "source":
+		# trigger off; `if` and `chance` are asked of that unit. With a `to`
+		# (perks P1: Cleave's foe beside the fallen) it is made at whoever
+		# that names, in the loop below.
+		if op == "attack" and not effect.has("to") and str(effect.get("target", "source")) == "source":
 			out.append(_resolve_one(effect, ctx, ctx.source))
 			continue
 		# A body to raise is dead, which every selector filters out: `raise`
@@ -366,6 +368,27 @@ static func recipients(selector: String, ctx: EffectContext) -> Array:
 			for unit in ctx.area_units:
 				if unit != null and is_instance_valid(unit) and _alive(unit):
 					out.append(unit)
+		"random_enemy_in_area":
+			var pool: Array = []
+			for unit in ctx.area_units:
+				if unit != null and is_instance_valid(unit) and _alive(unit) and unit != ctx.source \
+						and not _same_team(unit, ctx.caster):
+					pool.append(unit)
+			if not pool.is_empty():
+				out.append(pool[CombatManager.pick_index(pool.size())])
+		"enemy_beside_source":
+			if ctx.source != null and is_instance_valid(ctx.source) and "grid_position" in ctx.source:
+				var best: Node = null
+				var best_d: int = 9999
+				for unit in CombatManager.all_units:
+					if unit == ctx.source or not _alive(unit) or _same_team(unit, ctx.caster):
+						continue
+					var d: int = CombatManager._grid_distance(ctx.source.grid_position, unit.grid_position)
+					if d <= 1 and d < best_d:
+						best_d = d
+						best = unit
+				if best != null:
+					out.append(best)
 		"source":
 			# A dead source is nobody to answer: no slowing or burning a corpse.
 			if ctx.source != null and is_instance_valid(ctx.source) and _alive(ctx.source):
@@ -489,6 +512,22 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			return _do_corpse(effect, unit)
 		"raise":
 			return _do_raise(effect, ctx, unit)
+		"stealth":
+			if unit == null or not "is_stealthed" in unit:
+				return _entry("stealth", unit, false, "cannot hide", 0.0)
+			CombatManager._enter_stealth(unit)
+			return _entry("stealth", unit, true, "", 1.0)
+		"action":
+			if unit == null or not "actions_remaining" in unit:
+				return _entry("action", unit, false, "no actions", 0.0)
+			var before: int = unit.actions_remaining
+			unit.actions_remaining = mini(unit.actions_remaining + int(effect.get("amount", 1)), unit.max_actions)
+			return _entry("action", unit, unit.actions_remaining > before, "", float(unit.actions_remaining - before))
+		"chant":
+			if unit == null or not "active_mantras" in unit or unit.active_mantras.is_empty():
+				return _entry("chant", unit, false, "not chanting", 0.0)
+			CombatManager.advance_mantras(unit, int(effect.get("advance", 1)))
+			return _entry("chant", unit, true, "", float(effect.get("advance", 1)))
 		"grant":
 			return Grants.apply(effect, ctx, unit)
 		"travel":
@@ -1327,6 +1366,19 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 				if _condition_met(c, ctx, unit):
 					return true
 			return false
+		"none_of":
+			for c in cond[key]:
+				if _condition_met(c, ctx, unit):
+					return false
+			return true
+		"source_fell":
+			var fell: bool = ctx.source != null and is_instance_valid(ctx.source) \
+				and ctx.source.has_method("is_alive") and not ctx.source.is_alive()
+			return fell == bool(cond[key])
+		"has_resource":
+			var res: String = str(cond[key].keys()[0])
+			var have: float = float(unit.current_hp) if res == "hp" else float(ResourceOps.current(unit, res))
+			return have >= float(cond[key].values()[0])
 		"against":
 			# The other unit of the attack in progress, as the one judged.
 			var other: Node = ctx.caster.perk_attack_target \
@@ -1344,6 +1396,8 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 			return off_id != "" and str(ItemSystem.get_item(off_id).get("type", "")) == arg
 		"target_status_count":
 			var count: int = 0
+			if not cond[key].has("names"):
+				count = unit.status_effects.size() if "status_effects" in unit else 0
 			for n in cond[key].get("names", []):
 				if unit.has_method("has_status") and unit.has_status(str(n)):
 					count += 1

@@ -33,6 +33,914 @@
 					"get.get_accuracy": 122.0
 				}
 			}
+		},
+		"task5_blows": {
+			"ruling": "Blow perks are their perk:<id> status's triggers: (1) the old stat-modifier debuffs/buffs are named statuses (Breathless, Hewn, Guard_Broken, Exposed, Momentum, Flurry, Storm_Charged ...), so they show in status lists; (2) a chance is a held roll_under in the measure where the old code drew raw randf(), so chance perks now proc in the probes and the RNG sequence after them shifts (second blows, crit counts); (3) a status op skips a target the blow killed, as on-hit statuses already did.",
+			"entries": {
+				"avatar_of_the_storm": {
+					"strike_twice.second.crit": null,
+					"strike_twice.second.damage": null,
+					"strike_twice.second.enemy.hp": -2.0,
+					"strike_twice.second.hit": null,
+					"approach.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.air_magic.damage.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.air_magic.status.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"kill.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike.enemy.statuses": [
+						[
+							"Stunned",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.enemy.statuses": [
+						[
+							"Stunned",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.enemy.statuses": [
+						[
+							"Stunned",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.enemy.statuses": [
+						[
+							"Stunned",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.enemy.statuses": [
+						[
+							"Stunned",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.enemy.statuses": [
+						[
+							"Stunned",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.enemy.statuses": [
+						[
+							"Stunned",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.enemy.statuses": [
+						[
+							"Stunned",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.enemy.statuses": [
+						[
+							"Stunned",
+							1.0,
+							0.0,
+							2.0
+						]
+					],
+					"struck.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"struck_crit.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"struck_ranged.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"turn.ally.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"turn.caster.statuses": [
+						[
+							"Storm_Charged",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"withdraw.caster.statuses": [
+						[
+							"Storm_Charged",
+							2.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"concussive_force": {
+					"strike_twice.second.crit": null,
+					"strike_twice.second.damage": null,
+					"strike_twice.second.enemy.hp": null,
+					"strike_twice.second.hit": null,
+					"strike.enemy.statuses": [
+						[
+							"Dazed",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.enemy.statuses": [
+						[
+							"Dazed",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.enemy.statuses": [
+						[
+							"Dazed",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.enemy.statuses": [
+						[
+							"Dazed",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.enemy.statuses": [
+						[
+							"Dazed",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.enemy.statuses": [
+						[
+							"Dazed",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.enemy.statuses": [
+						[
+							"Dazed",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.enemy.statuses": [
+						[
+							"Dazed",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.enemy.statuses": [
+						[
+							"Dazed",
+							1.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"exposed_target": {
+					"strike_ambush.enemy.statuses": [
+						[
+							"Exposed",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.enemy.statuses": [
+						[
+							"Exposed",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.enemy.statuses": [
+						[
+							"Exposed",
+							2.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"heavy_swing": {
+					"kill.defender.armor": null,
+					"strike.enemy.statuses": [
+						[
+							"Hewn",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.enemy.statuses": [
+						[
+							"Hewn",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.enemy.statuses": [
+						[
+							"Hewn",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.enemy.statuses": [
+						[
+							"Hewn",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.enemy.statuses": [
+						[
+							"Hewn",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.enemy.statuses": [
+						[
+							"Hewn",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.enemy.statuses": [
+						[
+							"Hewn",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.enemy.statuses": [
+						[
+							"Hewn",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.enemy.statuses": [
+						[
+							"Hewn",
+							1.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"keep_hitting": {
+					"kill.caster.statuses": [
+						[
+							"Flurry",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike.caster.statuses": [
+						[
+							"Flurry",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.caster.statuses": [
+						[
+							"Flurry",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.caster.statuses": [
+						[
+							"Flurry",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.caster.statuses": [
+						[
+							"Flurry",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.caster.statuses": [
+						[
+							"Flurry",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.caster.statuses": [
+						[
+							"Flurry",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.caster.statuses": [
+						[
+							"Flurry",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.caster.statuses": [
+						[
+							"Flurry",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.caster.statuses": [
+						[
+							"Flurry",
+							1.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"knife_storm": {
+					"strike_twice.second.crit": null,
+					"strike_twice.second.damage": null,
+					"strike_twice.second.enemy.hp": null,
+					"strike.enemy.hp": -169.0,
+					"strike_ambush.enemy.hp": -196.0,
+					"strike_behind.enemy.hp": -169.0,
+					"strike_crit.enemy.hp": -319.0,
+					"strike_hurt.enemy.hp": -169.0,
+					"strike_low.enemy.hp": -169.0,
+					"strike_stealth.enemy.hp": -196.0,
+					"strike_twice.first.enemy.hp": -169.0
+				},
+				"momentum": {
+					"kill.caster.statuses": [
+						[
+							"Momentum",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike.caster.statuses": [
+						[
+							"Momentum",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.caster.statuses": [
+						[
+							"Momentum",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.caster.statuses": [
+						[
+							"Momentum",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.caster.statuses": [
+						[
+							"Momentum",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.caster.statuses": [
+						[
+							"Momentum",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.caster.statuses": [
+						[
+							"Momentum",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.caster.statuses": [
+						[
+							"Momentum",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.caster.statuses": [
+						[
+							"Momentum",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.caster.statuses": [
+						[
+							"Momentum",
+							1.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"no_time_to_breathe": {
+					"kill.defender.dodge": null,
+					"strike.enemy.statuses": [
+						[
+							"Breathless",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.enemy.statuses": [
+						[
+							"Breathless",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.enemy.statuses": [
+						[
+							"Breathless",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.enemy.statuses": [
+						[
+							"Breathless",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.enemy.statuses": [
+						[
+							"Breathless",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.enemy.statuses": [
+						[
+							"Breathless",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.enemy.statuses": [
+						[
+							"Breathless",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.enemy.statuses": [
+						[
+							"Breathless",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.enemy.statuses": [
+						[
+							"Breathless",
+							2.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"play_dirty": {
+					"strike_many.crits": null,
+					"strike_twice.second.crit": null,
+					"strike_twice.second.damage": null,
+					"strike_twice.second.enemy.hp": null,
+					"strike_twice.second.hit": null,
+					"strike.enemy.statuses": [
+						[
+							"Weakened",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.enemy.statuses": [
+						[
+							"Weakened",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.enemy.statuses": [
+						[
+							"Weakened",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.enemy.statuses": [
+						[
+							"Weakened",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.enemy.statuses": [
+						[
+							"Weakened",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.enemy.statuses": [
+						[
+							"Weakened",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.enemy.statuses": [
+						[
+							"Weakened",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.enemy.statuses": [
+						[
+							"Weakened",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.enemy.statuses": [
+						[
+							"Weakened",
+							1.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"put_your_weight_into_it": {
+					"strike_twice.second.crit": null,
+					"strike_twice.second.damage": null,
+					"strike_twice.second.enemy.hp": null,
+					"strike_twice.second.hit": null,
+					"strike.defender.armor": 40.0,
+					"strike.enemy.statuses": [
+						[
+							"Knocked_Down",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.defender.armor": 40.0,
+					"strike_ambush.enemy.statuses": [
+						[
+							"Knocked_Down",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.defender.armor": 40.0,
+					"strike_behind.enemy.statuses": [
+						[
+							"Knocked_Down",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.defender.armor": 40.0,
+					"strike_crit.enemy.statuses": [
+						[
+							"Knocked_Down",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.defender.armor": 40.0,
+					"strike_hurt.enemy.statuses": [
+						[
+							"Knocked_Down",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.defender.armor": 40.0,
+					"strike_low.enemy.statuses": [
+						[
+							"Knocked_Down",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.defender.armor": 40.0,
+					"strike_stealth.enemy.statuses": [
+						[
+							"Knocked_Down",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.defender.armor": 40.0,
+					"strike_twice.first.enemy.statuses": [
+						[
+							"Knocked_Down",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.defender.armor": 30.0,
+					"strike_twice.second.enemy.statuses": [
+						[
+							"Knocked_Down",
+							1.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"shieldbreaker": {
+					"kill.defender.armor": null,
+					"strike_twice.second.defender.armor": 40.0,
+					"strike.enemy.statuses": [
+						[
+							"Guard_Broken",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.enemy.statuses": [
+						[
+							"Guard_Broken",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.enemy.statuses": [
+						[
+							"Guard_Broken",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.enemy.statuses": [
+						[
+							"Guard_Broken",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.enemy.statuses": [
+						[
+							"Guard_Broken",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.enemy.statuses": [
+						[
+							"Guard_Broken",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.enemy.statuses": [
+						[
+							"Guard_Broken",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.enemy.statuses": [
+						[
+							"Guard_Broken",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.enemy.statuses": [
+						[
+							"Guard_Broken",
+							3.0,
+							0.0,
+							2.0
+						]
+					]
+				}
+			}
 		}
 	}
 }

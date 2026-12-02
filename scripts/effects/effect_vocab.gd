@@ -44,6 +44,10 @@ const OPS: Array[String] = [
 	# Stage 5, the map (WorldOps): the party goes somewhere, sees something,
 	# or a creature out on the map is put to sleep, pushed away, banished.
 	"travel", "reveal", "affect_mob",
+	# Perks P1, each universal: the recipient enters stealth (`stealth`),
+	# regains `amount` actions up to its most (`action`), advances its
+	# chanted mantras by `advance` (`chant`).
+	"stealth", "action", "chant",
 ]
 
 ## `travel` how: a tile on this map (aimed, within `range`), the nearest
@@ -219,11 +223,15 @@ const STATS: Array[String] = [
 	#   blow_damage      a multiplier (base 1) on what gets through
 	#   crit_multiplier  what a crit multiplies the blow by (1.5; set to change)
 	"blow_power", "blow_armor", "blow_damage", "crit_multiplier",
+	# Perks P1, held by the one struck:
+	#   wound_ward_pct  % chance a critical hit's lasting wound is shrugged off
+	#   crit_taken      a multiplier (base 1) on critical hits landing (0: none)
+	"wound_ward_pct", "crit_taken",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
 ## total a getter can scale: only fortify and drain mean anything on them.
-const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "lifesteal_pct",
+const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "wound_ward_pct",
 	"damage_redirect_pct", "teleport_block", "xp_gain_pct", "loot_chance_pct"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
@@ -366,6 +374,10 @@ const SELECTORS: Array[String] = [
 	# enabled the choice (an event's blue option; the leader when nobody did).
 	# Off the battlefield they are party sheets (EffectResolver.resolve_world).
 	"leader", "random_member", "chooser",
+	# Perks P1: one living enemy of the caster in the area, at random, the
+	# trigger's source left out (Wide Arc's splash); the nearest living enemy
+	# of the caster beside the source's tile, the source left out (Cleave).
+	"random_enemy_in_area", "enemy_beside_source",
 ]
 
 ## What `on_save` may say. `crit_fail` (leftovers): the save failed by 10 or
@@ -437,9 +449,13 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	#   against      [conditions]: judged on the OTHER unit of the attack in
 	#                progress (perk_attack_target), not on the one holding it
 	#   offhand_wielding  a weapon type: what the off hand holds
-	#   target_status_count  {names: [statuses], at_least}: how many of them
-	#                the one judged carries
-	"units_near", "any_of", "against", "offhand_wielding", "target_status_count"]
+	#   target_status_count  {names?: [statuses], at_least}: how many of them
+	#                the one judged carries (no names: any status at all)
+	"units_near", "any_of", "against", "offhand_wielding", "target_status_count",
+	#   none_of      [conditions]: true when none of them is
+	#   source_fell  true: the trigger's source is down (the blow killed it)
+	#   has_resource {mana|stamina|hp: n}: the one judged has at least n of it
+	"none_of", "source_fell", "has_resource"]
 ## What `offhand_wielding` may name.
 const WEAPON_KINDS: Array[String] = ["sword", "axe", "mace", "spear", "dagger", "staff",
 	"bow", "thrown", "shield"]
@@ -583,6 +599,11 @@ const HOLD_MODES: Array[String] = ["fortify", "drain", "set", "multiply"]
 ## `immune:<status name | category | polarity>` is always accepted as well.
 ## Alphabetical. The word-by-word record is docs/plans/STATUS_MIGRATION_2026-11.md.
 const FLAGS: Array[String] = [
+	# Perks P1: the carrier's moves set off no reactions (Skirmisher); its
+	# ranged attacks keep it hidden unless an enemy spots it (Shady Dealings);
+	# when an arm's blow kills, the rest of the chain finds a new target
+	# (Coordinated Strikes).
+	"disengages", "ranged_keeps_stealth", "chain_redirects",
 	# Stage 4, mantras' Deity Yoga: the carrier's summons act at once, and a
 	# foe dying within 4 may rise for it (the Lord of Death); its next summon
 	# comes at triple HP and double damage, which spends the status (the
@@ -655,6 +676,8 @@ const IMMUNE_FLAG_PREFIX: String = "immune:"
 ##                       event.damage how much (a `reach` limits how far)
 ##   dodged              (perks P1) a melee blow aimed at the carrier missed;
 ##                       `source` is the attacker (an arrow's miss is not one)
+##   misses              (perks P1) the carrier's weapon attack missed
+##   enemy_leaves_reach  (perks P1) an enemy stepped out of the carrier's reach
 ##   casts               the carrier cast a spell (after it resolved); the spell's
 ##                       schools are what a `spell_school` condition reads. A
 ##                       `casts` has no other unit, so `source` names nobody.
@@ -671,6 +694,9 @@ const STATUS_TRIGGERS: Array[String] = [
 	"enemy_damaged",
 	# Perks P1: a melee blow aimed at the carrier missed (Borrowed Opening).
 	"dodged",
+	# Perks P1: the carrier's weapon attack missed (`source`: its target);
+	# an enemy moved out of the carrier's reach (`source`: the mover).
+	"misses", "enemy_leaves_reach",
 ]
 
 ## What `upkeep` may charge, and how often. A status with an upkeep costs its
@@ -690,8 +716,8 @@ const INTERCEPT_TRIGGERS: Array[String] = ["attacked_in_melee", "incoming_attack
 ## that a stance cannot end a fight on its own. REACH_TRIGGERS may take a
 ## `reach` (tiles, or "weapon" for the carrier's own attack range; a `struck`
 ## with reach 1 answers melee attackers only).
-const REACTION_TRIGGERS: Array[String] = ["attacked_in_melee", "enemy_enters_reach", "ally_threatened"]
-const REACH_TRIGGERS: Array[String] = ["struck", "attacked_in_melee", "enemy_enters_reach", "ally_threatened",
+const REACTION_TRIGGERS: Array[String] = ["attacked_in_melee", "enemy_enters_reach", "enemy_leaves_reach", "ally_threatened"]
+const REACH_TRIGGERS: Array[String] = ["struck", "attacked_in_melee", "enemy_enters_reach", "enemy_leaves_reach", "ally_threatened",
 	"enemy_damaged"]
 const DEFAULT_TRIGGER_LIMIT: int = 3
 
@@ -703,8 +729,10 @@ const DEFAULT_TRIGGER_LIMIT: int = 3
 ## of the carrier, for its `*_in_area` effects.
 ## `line_of_sight` (stage 4): with `radius`, only the units round the carrier
 ## it can see are the trigger's area.
+## `ritual` (perks P1): the trigger's `chance` is raised by its carrier's
+## Ritual, as an on-hit proc's is (CombatManager.ritual_chance).
 const TRIGGER_FIELDS: Array[String] = ["on", "if", "chance", "effects", "reach", "limit",
-	"consume", "radius", "line_of_sight"]
+	"consume", "radius", "line_of_sight", "ritual"]
 ## `combat` (stage 4): once a fight (a Second Wind); the count is never reset
 ## within it, and a fight's statuses are new.
 const LIMIT_PER: Array[String] = ["turn", "combat"]
@@ -795,6 +823,9 @@ const OP_FIELDS: Dictionary = {
 	# `raise`: the recipient's body gets up on the caster's side as a copy of
 	# itself at `hp_pct` of its max HP (Hungry Ghost Binding's slain enemies).
 	"raise": ["hp_pct"],
+	"stealth": [],
+	"action": ["amount"],
+	"chant": ["advance"],
 	"travel": ["how", "range", "steps"],
 	"reveal": ["what", "radius", "nearest"],
 	"affect_mob": ["what", "radius", "steps", "distance", "variance"],
@@ -2189,6 +2220,12 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 		"raise":
 			if effect.has("hp_pct") and not (_is_number(effect["hp_pct"]) and effect["hp_pct"] > 0):
 				errs.append("%s: raise hp_pct must be a number above 0" % where)
+		"action":
+			if not (_is_number(effect.get("amount", null)) and effect["amount"] >= 1):
+				errs.append("%s: action amount must be a number, 1 or more" % where)
+		"chant":
+			if not (_is_number(effect.get("advance", null)) and effect["advance"] >= 1):
+				errs.append("%s: chant advance must be a number, 1 or more" % where)
 		"corpse":
 			_require(effect, ["action"], where, errs)
 			if effect.has("action") and not effect["action"] in CORPSE_ACTIONS:
@@ -2649,7 +2686,17 @@ static func _condition_error(cond) -> String:
 					if u.has(k) and not _is_number(u[k]):
 						return "units_near %s needs a number" % k
 				return ""
-			"any_of", "against":
+			"source_fell":
+				if typeof(cond[key]) == TYPE_BOOL:
+					return ""
+				return "source_fell needs true or false"
+			"has_resource":
+				var h = cond[key]
+				if typeof(h) != TYPE_DICTIONARY or h.size() != 1 or not str(h.keys()[0]) in ["mana", "stamina", "hp"] \
+						or not _is_number(h.values()[0]):
+					return "has_resource needs {mana|stamina|hp: amount}"
+				return ""
+			"any_of", "against", "none_of":
 				if typeof(cond[key]) != TYPE_ARRAY or (cond[key] as Array).is_empty():
 					return "%s needs a list of conditions" % key
 				for c in cond[key]:
@@ -2663,10 +2710,10 @@ static func _condition_error(cond) -> String:
 				return "offhand_wielding '%s' is not a weapon kind (%s)" % [arg, ", ".join(WEAPON_KINDS)]
 			"target_status_count":
 				var t = cond[key]
-				if typeof(t) != TYPE_DICTIONARY or typeof(t.get("names", null)) != TYPE_ARRAY \
+				if typeof(t) != TYPE_DICTIONARY or typeof(t.get("names", [])) != TYPE_ARRAY \
 						or not _is_number(t.get("at_least", null)):
-					return "target_status_count needs {names: [statuses], at_least}"
-				for n in t["names"]:
+					return "target_status_count needs {names?: [statuses], at_least} (no names: any status)"
+				for n in t.get("names", []):
 					if not _status_error(str(n)).is_empty():
 						return "target_status_count: '%s' is not a status" % n
 				return ""

@@ -2622,7 +2622,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Read the Line** `read_the_line`
   - desc: Passive. Sword attacks against enemies who moved toward you this turn gain +15% damage and +10% accuracy.
   - flavor: The sword knows where the enemy will be.
-- **Opportunist** `opportunist`
+- **Opportunist** `opportunist` — when a melee blow misses it: makes a free attack against the other unit at 75% power
   - desc:
     > Passive. While wielding a sword, enemies cannot move through your tile or any tile adjacent to you without provoking a free sword attack (once per enemy per turn).
   - flavor: The line is not drawn on the ground. It passes through you.
@@ -2650,7 +2650,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Riposte** `riposte`
+- **Riposte** `riposte` — when a melee blow misses it: Riposte Ready (2 turns)
   - desc: Passive trigger. When you successfully Dodge or Parry a melee attack, your next sword attack costs 2 less Stamina and gains +25% damage.
   - flavor: Defense is stored motion.
 - **Stand in the Gap** `stand_in_the_gap`
@@ -2725,7 +2725,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Borrowed Force** `borrowed_force`
+- **Borrowed Force** `borrowed_force` — when a melee blow misses it: Borrowed Force (1 turn)
   - desc: Passive trigger. When you Dodge a melee attack, your next attack gains +30% damage.
   - flavor: The enemy supplies the power.
 
@@ -2927,7 +2927,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Blood Pact** `blood_pact`
+- **Blood Pact** `blood_pact` — lifesteal pct x1.2
   - desc: Lifesteal effects heal 25% more HP.
   - flavor: (empty)
 - **Tough Flesh** `tough_flesh`
@@ -3182,7 +3182,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Exposed Target** `exposed_target`
+- **Exposed Target** `exposed_target` — crit: Exposed (2 turns) on the other unit
   - desc: Ranged critical hits apply -15% Dodge for 2 turns.
   - flavor: (empty)
 - **Pinning Shot** `pinning_shot`
@@ -3260,7 +3260,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Knife Storm** `knife_storm`
+- **Knife Storm** `knife_storm` — when it hits (25% chance, once a turn): makes a free attack against the other unit at 75% power
   - desc: Each successful dagger hit has a 25% chance to trigger one free extra attack (max 1 extra per turn).
   - flavor: (empty)
 
@@ -3278,7 +3278,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Sudden End** `sudden_end` — blow damage x2 (from stealth)
+- **Sudden End** `sudden_end` — blow damage x2 (from stealth) · when it hits: Bleeding (3 turns) on the unit it hit
   - desc: Your first attack made from stealth deals +100% crit damage and applies a severe bleed (10% max HP/turn for 3 turns).
   - flavor: (empty)
 
@@ -3308,7 +3308,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Sharpened Aim** `sharpened_aim`
   - desc: Active (3 Mana). Buff the caster's Attack by +15% and crit chance by +10% for 2 turns.
   - flavor: (empty)
-- **Static Edge** `static_edge`
+- **Static Edge** `static_edge` — when it hits: 10% of the damage dealt as lightning damage (at least 1) to the unit it hit
   - desc: All your attacks deal an additional 10% of weapon damage as Air damage.
   - flavor: (empty)
 
@@ -3564,7 +3564,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Play Dirty** `play_dirty`
+- **Play Dirty** `play_dirty` — when it hits (20% chance): one of Weakened (1 turn), Slowed (1 turn), Blinded (1 turn), Dodge Debuff (1 turn), Damage Debuff (1 turn), picked at random
   - desc: Successful hits have a 20% chance to apply a random minor debuff for 1 turn: blind (-25% accuracy), slow (-1 Movement), pin (can't move), or bleed (5% max HP).
   - flavor: (empty)
 
@@ -3573,7 +3573,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Where I Meant to Be** `where_i_meant_to_be`
   - desc: After leaving stealth, gain +15% Attack and +15% Dodge for 1 turn.
   - flavor: (empty)
-- **Every Opening Is an Invitation** `every_opening_is_an_invitation`
+- **Every Opening Is an Invitation** `every_opening_is_an_invitation` — +15 accuracy (against a debuffed foe) · +10 crit chance (against a debuffed foe)
   - desc: +15% Attack and +10% crit chance against enemies suffering from any status effect.
   - flavor: (empty)
 
@@ -3595,7 +3595,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Shady Dealings** `shady_dealings`
+- **Shady Dealings** `shady_dealings` — ranged attacks do not break stealth unless spotted
   - desc:
     > Only melee attacks break stealth automatically. Ranged attacks, spell casting, and item use trigger an Awareness check (+5 bonus) for enemies within 2 tiles instead of automatically revealing you.
   - flavor: (empty)
@@ -3705,7 +3705,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Heavy Swing** `heavy_swing`
+- **Heavy Swing** `heavy_swing` — when it hits: Hewn (1 turn) on the unit it hit
   - desc: Successful axe hits reduce the target's Armor by 5% until end of turn (stacks with multiple hits).
   - flavor: (empty)
 - **Overhead Chop** `overhead_chop`
@@ -3720,11 +3720,11 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Momentum** `momentum`
+- **Momentum** `momentum` — when it hits: Momentum (1 turn), removes Momentum · when its attack misses: removes Momentum
   - desc:
     > Each consecutive axe hit increases damage of the next by +10% (resets on miss or turn without attacking, cap: +50%). At maximum stacks, your next axe attack is a guaranteed hit.
   - flavor: (empty)
-- **Wide Arc** `wide_arc`
+- **Wide Arc** `wide_arc` — when it hits (around it, within 1 tiles): 50% of the damage dealt as slashing damage (at least 1)
   - desc: Axe attacks deal 50% damage to one adjacent enemy.
   - flavor: (empty)
 - **Sundering Blow** `sundering_blow`
@@ -3742,7 +3742,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Commitment** `commitment` — +20% of its base damage damage (when it has not moved this turn, with an axe)
   - desc: If you did not move before attacking, gain +20% damage.
   - flavor: (empty)
-- **Cleave** `cleave` — after wide_arc
+- **Cleave** `cleave` — after wide_arc · kills: makes a free attack against the other unit
   - desc: When you kill an enemy with an axe, immediately make a free attack against another adjacent enemy.
   - flavor: (empty)
 - **Crack the Line** `crack_the_line`
@@ -3796,7 +3796,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Rattle the Cage** `rattle_the_cage`
+- **Rattle the Cage** `rattle_the_cage` — crit: Stunned (1 turn) on the other unit
   - desc: Critical unarmed hits apply Stun for 1 turn.
   - flavor: (empty)
 
@@ -3805,7 +3805,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Close and Personal** `close_and_personal` — +15 accuracy (with exactly 1 enemy beside it) · blow power x1.1 (with exactly 1 enemy beside it)
   - desc: +15% Attack and +15% Damage when adjacent to exactly one enemy.
   - flavor: (empty)
-- **Keep Hitting** `keep_hitting`
+- **Keep Hitting** `keep_hitting` — when it hits: Flurry (1 turn), removes Flurry · when its attack misses: removes Flurry
   - desc:
     > Each consecutive unarmed hit increases damage by +10% (resets on miss or turn without attacking, cap: +50%). At maximum stacks, your next unarmed attack also stuns for 1 turn.
   - flavor: (empty)
@@ -3824,7 +3824,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Short Range Violence** `short_range_violence` — +10 crit chance (unarmed)
   - desc: Unarmed attacks gain +10% crit chance.
   - flavor: (empty)
-- **No Time to Breathe** `no_time_to_breathe`
+- **No Time to Breathe** `no_time_to_breathe` — when it hits: Breathless (2 turns) on the unit it hit
   - desc: Enemies hit by unarmed attacks suffer stacking -5% Dodge and -2 Initiative (stacks up to 3 times, lasts 2 turns).
   - flavor: (empty)
 
@@ -3836,7 +3836,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **See Stars** `see_stars`
+- **See Stars** `see_stars` — when it hits (25% chance): one of Knocked Down (1 turn), Blinded (1 turn), Stunned (1 turn), picked at random
   - desc: Unarmed hits against enemies already suffering from a status effect have a 25% chance to apply a random additional effect: Stun, Knockdown, or Blind for 1 turn.
   - flavor: (empty)
 - **Bare Chest** `bare_chest`
@@ -3857,7 +3857,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **Relentless** `relentless`
+- **Relentless** `relentless` — crit: makes a free attack against the other unit
   - desc: Gain a free unarmed attack after scoring a critical hit.
   - flavor: (empty)
 
@@ -3871,13 +3871,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 0 `0`
 
-- **Akimbo** `akimbo` — needs finesse 14
+- **Akimbo** `akimbo` — needs finesse 14 · +20 arm chance
   - desc: Passive. All secondary arm attack chances in the multi-arm chain are increased by +20% (e.g. off-hand chance 50%→70% at Finesse 10).
   - flavor: Two weapons, one intent.
-- **Coordinated Strikes** `coordinated_strikes` — after akimbo · needs finesse 16
+- **Coordinated Strikes** `coordinated_strikes` — after akimbo · needs finesse 16 · when an arm's blow kills, the rest strike a new foe
   - desc: Passive (multi-arm species only). If an arm in the attack chain kills its target, reset the chain — the next arm rolls independently rather than stopping.
   - flavor: The body learns to celebrate without pausing.
-- **Iron Cortex** `iron_cortex` — needs finesse 12
+- **Iron Cortex** `iron_cortex` — needs finesse 12 · +1 sure arms
   - desc:
     > Passive (multi-arm species and dual-wielders). Your second arm always fires in the multi-arm chain — no roll — so arms 1 and 2 always attack. Arms 3+ still roll their normal Finesse-based chance, and the chain still stops at the first arm that fails.
   - flavor: Two hands, one will.
@@ -4085,7 +4085,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Put Your Weight Into It** `put_your_weight_into_it`
+- **Put Your Weight Into It** `put_your_weight_into_it` — when it hits (15% chance): one of Knocked Down (1 turn), Stunned (1 turn), picked at random within 1 tiles
   - desc: Melee attacks have a 15% chance to knockback 1 tile or stun for 1 turn (Constitution save negates).
   - flavor: (empty)
 - **Hard to Tire** `hard_to_tire`
@@ -4112,7 +4112,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Hit Back Harder** `hit_back_harder`
+- **Hit Back Harder** `hit_back_harder` — when it takes damage: Hit Back (1 turn)
   - desc: After taking damage, your next melee attack deals +20% damage. Lasts until your next turn.
   - flavor: (empty)
 
@@ -4139,7 +4139,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Breath Control** `breath_control`
   - desc: Regenerate 5% of max Stamina per turn.
   - flavor: (empty)
-- **Nothing Wasted** `nothing_wasted`
+- **Nothing Wasted** `nothing_wasted` — when it hits (around it, within 1 tiles): 50% of the damage dealt as crushing damage (at least 1)
   - desc: When you kill an enemy with overkill damage, 50% of the excess carries over as damage to another adjacent enemy.
   - flavor: (empty)
 
@@ -4213,7 +4213,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Press the Advantage** `press_the_advantage`
+- **Press the Advantage** `press_the_advantage` — when it hits (around it, within 3 tiles): Pressing (2 turns)
   - desc: When an enemy is defeated, allies within 3 tiles gain +3 Initiative and +10% Attack for 2 turns.
   - flavor: (empty)
 - **Battle Doctrine** `battle_doctrine`
@@ -4352,7 +4352,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **First to Strike** `first_to_strike`
+- **First to Strike** `first_to_strike` — when an enemy comes within reach (within 2 tiles): makes a free attack against the other unit
   - desc: When an enemy enters your reach (2 tiles), make a free reaction attack (once per enemy per round).
   - flavor: (empty)
 
@@ -4394,7 +4394,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Tidal Patience** `tidal_patience`
   - desc: Each consecutive turn you don't move, gain stacking +5% Damage and +5% Armor (stacks up to 3 times). Moving resets all stacks.
   - flavor: (empty)
-- **Flowing Tide** `flowing_tide`
+- **Flowing Tide** `flowing_tide` — when it hits: Tide Surge (1 turn)
   - desc: After killing an enemy, gain +2 Movement and may immediately reposition up to 2 tiles (free action).
   - flavor: (empty)
 
@@ -4726,7 +4726,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Immune System** `immune_system` — aura: Immune System
   - desc: Allies within 2 tiles have a 15% passive chance each turn to shrug off poison, bleed, or disease effects.
   - flavor: (empty)
-- **Pressure Points** `pressure_points` — after anatomy_knowledge
+- **Pressure Points** `pressure_points` — after anatomy_knowledge · when it hits (15% chance): one of Damage Debuff (2 turns), Dodge Debuff (2 turns), Slowed (2 turns), picked at random within 1 tiles if it is a biological
   - desc: Melee attacks against biological enemies have a 15% chance to apply a random debuff: -10% Attack, -10% Dodge, or -1 Movement for 2 turns.
   - flavor: (empty)
 
@@ -4912,7 +4912,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Concussive Force** `concussive_force`
+- **Concussive Force** `concussive_force` — when it hits (20% chance): Dazed (1 turn) on the unit it hit
   - desc: Mace hits have a 20% chance to apply Dazed (-10% accuracy, -10% Dodge) for 1 turn.
   - flavor: (empty)
 
@@ -4927,7 +4927,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Bone Breaker** `bone_breaker`
   - desc: Enemies who fail a stun save from your mace attacks also suffer -1 Movement for 3 turns.
   - flavor: (empty)
-- **Shieldbreaker** `shieldbreaker`
+- **Shieldbreaker** `shieldbreaker` — when it hits: Guard Broken (3 turns) on the unit it hit
   - desc: Mace attacks reduce target's Armor by 10% per hit (stacks, lasts 3 turns).
   - flavor: (empty)
 - **Ground Slam** `ground_slam`
@@ -4942,13 +4942,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Thunderous Impact** `thunderous_impact`
+- **Thunderous Impact** `thunderous_impact` — crit: Knocked Down (1 turn) on the other unit, Dazed (2 turns) on the other unit
   - desc: Critical hits with maces knock the target prone (no save) and apply Dazed for 2 turns.
   - flavor: (empty)
 
 ### Level 6 `6`
 
-- **Relentless Advance** `relentless_advance`
+- **Relentless Advance** `relentless_advance` — when it hits: Advancing (1 turn)
   - desc: After hitting an enemy, gain +1 Movement for 1 turn. Taking damage does not reduce your Movement.
   - flavor: (empty)
 
@@ -5027,7 +5027,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Damage Control** `damage_control`
   - desc: When you take damage, reduce it by an additional flat amount equal to 10% of your max HP.
   - flavor: (empty)
-- **Hardened** `hardened` — needs constitution 14
+- **Hardened** `hardened` — needs constitution 14 · +50 wound ward pct
   - desc: Passive. When a critical hit would inflict a persistent wound, 50% chance the wound is negated entirely. Applies to every arm of a multi-arm attack.
   - flavor: The body remembers every blow.
 
@@ -5061,7 +5061,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **Living Fortress** `living_fortress`
+- **Living Fortress** `living_fortress` — crit taken set to 0 (in heavy armour)
   - desc: While in heavy armor, immune to critical hits. All hits against you are treated as normal hits.
   - flavor: (empty)
 - **Last Man Standing** `last_man_standing`
@@ -5501,14 +5501,14 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Active (5 Stamina). Grab an adjacent enemy. They cannot move or attack until they pass a Strength check (your Strength + Unarmed vs their Strength + 10). Your unarmed attacks against a grappled target have +30% accuracy and cannot be Dodged.
   - flavor: You're not going anywhere.
-- **Skirmisher** `skirmisher` — needs ranged 5, grace 5
+- **Skirmisher** `skirmisher` — needs ranged 5, grace 5 · moves without provoking reactions
   - desc: Ranged attacks suffer no accuracy penalty when made after moving. You can disengage as a free action once per turn.
   - flavor: (empty)
 - **Axe and Board** `axe_and_board` — needs axes 5, armor 3
   - desc:
     > While wielding an axe and shield, your shield bash stuns for 1 extra turn and your axe attacks deal +10% damage against stunned targets. Shield is not required for axe damage bonus if target is already stunned.
   - flavor: (empty)
-- **Sentinel** `sentinel` — needs swords 5, martial_arts 3
+- **Sentinel** `sentinel` — needs swords 5, martial_arts 3 · when an enemy leaves its reach (within 1 tile): makes a free attack against the other unit
   - desc: Reaction. When an enemy leaves your melee range (1 tile), make a free attack against them (sword or unarmed).
   - flavor: Nothing walks away.
 
@@ -5522,17 +5522,17 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Active (4 Stamina + spell mana cost). Imbue your next ranged attack with a known single-target spell. The arrow delivers the spell on hit, using your ranged accuracy instead of spell accuracy.
   - flavor: (empty)
-- **Curseblade** `curseblade` — needs daggers 5, black_magic 3
+- **Curseblade** `curseblade` — needs daggers 5, black_magic 3 · crit (30% chance): one of Weakened (2 turns), Blinded (2 turns), Slowed (2 turns), picked at random
   - desc:
     > Dagger attacks from stealth apply a random minor curse (Weakness, Blind, or Slow) for 2 turns. Dagger crits have a 30% chance to apply the same effect outside stealth.
   - flavor: (empty)
-- **Thunder Breaker** `thunder_breaker` — needs maces 5, air_magic 3
+- **Thunder Breaker** `thunder_breaker` — needs maces 5, air_magic 3 · when it hits: Silenced (1 turn) on the unit it hit
   - desc: Stun effects you inflict also Silence the target for 1 turn. Mace attacks against Silenced enemies deal +15% damage.
   - flavor: (empty)
-- **Flame Fist** `flame_fist` — needs unarmed 5, fire_magic 3
+- **Flame Fist** `flame_fist` — needs unarmed 5, fire_magic 3 · crit: Burning (3 turns) on the other unit
   - desc: Unarmed attacks deal bonus fire damage equal to 15% of your Spellpower. On crit, the target burns for 3 turns.
   - flavor: Every fist a forge.
-- **Frost Warden** `frost_warden` — needs spears 5, water_magic 3
+- **Frost Warden** `frost_warden` — needs spears 5, water_magic 3 · when an enemy comes within reach (within 3 tiles): Slowed (2 turns) on the enemy that came close · when an enemy comes within reach (within 2 tiles): Slowed (2 turns) on the enemy that came close
   - desc: Your zone-of-control reaction attacks Slow enemies for 1 turn. While you did not move this turn, your spear's reach extends by 1 tile.
   - flavor: (empty)
 - **Holy Smite** `holy_smite` — needs white_magic 3 · also: any_weapon_skill_at_5
@@ -5545,7 +5545,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Elementalist** `elementalist` — also: any_5_elemental_magics_at_3
   - desc: Spells that target an enemy's elemental weakness deal +25% damage. You can identify elemental weaknesses without spending an action to scan.
   - flavor: The universe speaks in five voices.
-- **Necromancer** `necromancer` — needs black_magic 5, summoning 5
+- **Necromancer** `necromancer` — needs black_magic 5, summoning 5 · kills (up to 2 times a fight): drains 10 mana
   - desc:
     > When an enemy dies, you may spend 10 Mana to raise it as an undead minion at 50% of its original stats. Maximum 2 undead active at once. Undead last until destroyed but cannot be healed.
   - flavor: (empty)
@@ -7492,6 +7492,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: The caster's face shines; those near it are hard to frighten or deceive.
 - **Shining_Mirage** `Shining_Mirage` — positive · spellpower · aura: Shining Mirage
   - desc: The caster's outline swims and doubles. Those who look at it lose track of themselves — until they learn to look past it.
+- **Storm_Charged** `Storm_Charged` — positive · turns 2 · when it hits: 5% of the damage dealt as lightning damage (at least 1) to the unit it hit, 10% chance of Stunned (1 turn) on the unit it hit
+  - desc: Weapons crackle with the storm's power.
 
 ## Disease `disease`
 
@@ -7692,6 +7694,28 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Seized_Opening** `Seized_Opening` — positive · attacks 1 · +20 crit chance
   - desc: An opening seen in a missed blow: the next strike that lands is likelier to crit.
+- **Breathless** `Breathless` — negative · turns 2 · −5 dodge · −2 initiative
+  - desc: Battered without pause: slower to dodge and to act.
+- **Hewn** `Hewn` — negative · turns 1 · −5% of the target's armor armor
+  - desc: Armour hacked open by an axe.
+- **Guard_Broken** `Guard_Broken` — negative · turns 3 · −10% of the target's armor armor
+  - desc: A mace has bent the armour out of true.
+- **Exposed** `Exposed` — negative · turns 2 · −15% of the target's dodge dodge
+  - desc: Wounded where it cannot cover itself.
+- **Advancing** `Advancing` — positive · turns 1 · +1 movement
+  - desc: Pressing forward behind the blow.
+- **Tide_Surge** `Tide_Surge` — positive · turns 1 · +2 movement
+  - desc: Carried on by the kill.
+- **Pressing** `Pressing` — positive · turns 2 · +3 initiative · +10% of the target's damage damage
+  - desc: A comrade's kill lifts the line.
+- **Borrowed_Force** `Borrowed_Force` — positive · attacks 1 · +30% of the target's damage damage
+  - desc: The force of a dodged blow, ready to be returned.
+- **Hit_Back** `Hit_Back` — positive · attacks 1 · blow damage x1.2 (against a foe within 1 tile)
+  - desc: Hurt, and ready to answer it in kind.
+- **Momentum** `Momentum` — positive · turns 1 · +10% of its base damage damage
+  - desc: Each axe blow carries into the next.
+- **Flurry** `Flurry` — positive · turns 1 · +10% of its base damage damage
+  - desc: Each bare-handed blow carries into the next.
 
 # Traits
 

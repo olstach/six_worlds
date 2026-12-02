@@ -77,6 +77,9 @@
 		"lightning resistance +20%",
 		"space resistance +20%"
 	],
+	"akimbo": [
+		"+20 arm chance"
+	],
 	"all_in": [
 		"+25% of its base damage damage (below half HP, with an axe)"
 	],
@@ -100,6 +103,12 @@
 	"between_the_ribs": [
 		"blow armor x0.8 (with a dagger)"
 	],
+	"blood_pact": [
+		"lifesteal pct x1.2"
+	],
+	"borrowed_force": [
+		"when a melee blow misses it: Borrowed Force (1 turn)"
+	],
 	"borrowed_opening": [
 		"when a melee blow misses it: Seized Opening (1 turn)"
 	],
@@ -115,6 +124,9 @@
 	"clean_line": [
 		"+10 crit chance (with a ranged weapon, against a foe with no allies beside it)"
 	],
+	"cleave": [
+		"kills: makes a free attack against the other unit"
+	],
 	"close_and_personal": [
 		"+15 accuracy (with exactly 1 enemy beside it)",
 		"blow power x1.1 (with exactly 1 enemy beside it)"
@@ -122,17 +134,46 @@
 	"commitment": [
 		"+20% of its base damage damage (when it has not moved this turn, with an axe)"
 	],
+	"concussive_force": [
+		"when it hits (20% chance): Dazed (1 turn) on the unit it hit"
+	],
+	"coordinated_strikes": [
+		"when an arm's blow kills, the rest strike a new foe"
+	],
 	"crushing_depths": [
 		"+15 accuracy (against a foe carrying 2 of Slowed/Frozen/Chilled/Rooted)"
+	],
+	"curseblade": [
+		"crit (30% chance): one of Weakened (2 turns), Blinded (2 turns), Slowed (2 turns), picked at random"
 	],
 	"disciplined_formation": [
 		"+10% of its base armor armor (with at least 1 ally beside it)",
 		"+10% of its base damage damage (with at least 1 ally beside it)",
 		"+10 accuracy (with at least 1 ally beside it)"
 	],
+	"every_opening_is_an_invitation": [
+		"+15 accuracy (against a debuffed foe)",
+		"+10 crit chance (against a debuffed foe)"
+	],
+	"exposed_target": [
+		"crit: Exposed (2 turns) on the other unit"
+	],
+	"first_to_strike": [
+		"when an enemy comes within reach (within 2 tiles): makes a free attack against the other unit"
+	],
+	"flame_fist": [
+		"crit: Burning (3 turns) on the other unit"
+	],
 	"flowing_footwork": [
 		"+1 movement (unarmoured or in light armour)",
 		"+10 dodge (unarmoured or in light armour)"
+	],
+	"flowing_tide": [
+		"when it hits: Tide Surge (1 turn)"
+	],
+	"frost_warden": [
+		"when an enemy comes within reach (within 3 tiles): Slowed (2 turns) on the enemy that came close",
+		"when an enemy comes within reach (within 2 tiles): Slowed (2 turns) on the enemy that came close"
 	],
 	"grounded": [
 		"+15% of its base armor armor (when it has not moved this turn)"
@@ -140,8 +181,17 @@
 	"hard_knuckles": [
 		"blow armor x0.8 (unarmed)"
 	],
+	"hardened": [
+		"+50 wound ward pct"
+	],
 	"heavy_armor_training": [
 		"armor penalty halved"
+	],
+	"heavy_swing": [
+		"when it hits: Hewn (1 turn) on the unit it hit"
+	],
+	"hit_back_harder": [
+		"when it takes damage: Hit Back (1 turn)"
 	],
 	"immune_system": [
 		"aura: Immune System"
@@ -149,11 +199,37 @@
 	"improved_parry": [
 		"+20% of its accuracy armor (with a sword)"
 	],
+	"iron_cortex": [
+		"+1 sure arms"
+	],
 	"iron_shirt_technique": [
 		"+30% of its damage armor (unarmoured)"
 	],
+	"keep_hitting": [
+		"when it hits: Flurry (1 turn), removes Flurry",
+		"when its attack misses: removes Flurry"
+	],
+	"knife_storm": [
+		"when it hits (25% chance, once a turn): makes a free attack against the other unit at 75% power"
+	],
+	"living_fortress": [
+		"crit taken set to 0 (in heavy armour)"
+	],
+	"momentum": [
+		"when it hits: Momentum (1 turn), removes Momentum",
+		"when its attack misses: removes Momentum"
+	],
+	"necromancer": [
+		"kills (up to 2 times a fight): drains 10 mana"
+	],
 	"no_one_left_behind": [
 		"aura: No One Left Behind"
+	],
+	"no_time_to_breathe": [
+		"when it hits: Breathless (2 turns) on the unit it hit"
+	],
+	"nothing_wasted": [
+		"when it hits (around it, within 1 tiles): 50% of the damage dealt as crushing damage (at least 1)"
 	],
 	"offhand_jab": [
 		"+10 accuracy (with a dagger, with a dagger in the off hand)",
@@ -166,17 +242,62 @@
 	"open_the_gate": [
 		"+15 crit chance (after moving this turn)"
 	],
+	"opportunist": [
+		"when a melee blow misses it: makes a free attack against the other unit at 75% power"
+	],
 	"parry": [
 		"+20% of its accuracy armor (with a sword)"
 	],
 	"patient_aim": [
 		"+8 accuracy (when it has not moved this turn, with a ranged weapon)"
 	],
+	"play_dirty": [
+		"when it hits (20% chance): one of Weakened (1 turn), Slowed (1 turn), Blinded (1 turn), Dodge Debuff (1 turn), Damage Debuff (1 turn), picked at random"
+	],
+	"press_the_advantage": [
+		"when it hits (around it, within 3 tiles): Pressing (2 turns)"
+	],
+	"pressure_points": [
+		"when it hits (15% chance): one of Damage Debuff (2 turns), Dodge Debuff (2 turns), Slowed (2 turns), picked at random within 1 tiles if it is a biological"
+	],
+	"put_your_weight_into_it": [
+		"when it hits (15% chance): one of Knocked Down (1 turn), Stunned (1 turn), picked at random within 1 tiles"
+	],
+	"rattle_the_cage": [
+		"crit: Stunned (1 turn) on the other unit"
+	],
+	"relentless": [
+		"crit: makes a free attack against the other unit"
+	],
+	"relentless_advance": [
+		"when it hits: Advancing (1 turn)"
+	],
+	"riposte": [
+		"when a melee blow misses it: Riposte Ready (2 turns)"
+	],
+	"see_stars": [
+		"when it hits (25% chance): one of Knocked Down (1 turn), Blinded (1 turn), Stunned (1 turn), picked at random"
+	],
+	"sentinel": [
+		"when an enemy leaves its reach (within 1 tile): makes a free attack against the other unit"
+	],
+	"shady_dealings": [
+		"ranged attacks do not break stealth unless spotted"
+	],
+	"shieldbreaker": [
+		"when it hits: Guard Broken (3 turns) on the unit it hit"
+	],
 	"short_range_violence": [
 		"+10 crit chance (unarmed)"
 	],
+	"skirmisher": [
+		"moves without provoking reactions"
+	],
 	"skull_crack": [
 		"blow damage x1.2 (with a mace, against a foe carrying Stunned or carrying Dazed)"
+	],
+	"static_edge": [
+		"when it hits: 10% of the damage dealt as lightning damage (at least 1) to the unit it hit"
 	],
 	"steady_aim": [
 		"blow damage x1.1 (with a ranged weapon, when it has not moved this turn)"
@@ -189,10 +310,17 @@
 		"poison resistance +25%"
 	],
 	"sudden_end": [
-		"blow damage x2 (from stealth)"
+		"blow damage x2 (from stealth)",
+		"when it hits: Bleeding (3 turns) on the unit it hit"
 	],
 	"summoners_bond": [
 		"+5 dodge (with at least 1 summoned ally on the field)"
+	],
+	"thunder_breaker": [
+		"when it hits: Silenced (1 turn) on the unit it hit"
+	],
+	"thunderous_impact": [
+		"crit: Knocked Down (1 turn) on the other unit, Dazed (2 turns) on the other unit"
 	],
 	"too_fast_to_count": [
 		"+1000 accuracy (with a dagger, on its first attack of a turn)"
@@ -209,6 +337,9 @@
 	],
 	"weapon_master": [
 		"+10% of its base damage damage"
+	],
+	"wide_arc": [
+		"when it hits (around it, within 1 tiles): 50% of the damage dealt as slashing damage (at least 1)"
 	],
 	"wind_adept": [
 		"+1 movement"

@@ -28,6 +28,9 @@ class_name TooltipText
 ## by describe_flags() itself. tools/content/sections/statuses.py reads this
 ## same dictionary for CONTENT.md, so a wording is changed here, once.
 const FLAG_LABELS: Dictionary = {
+	"disengages": "Moves without provoking reactions",
+	"ranged_keeps_stealth": "Ranged attacks do not break stealth unless spotted",
+	"chain_redirects": "When an arm's blow kills, the rest strike a new foe",
 	"attack_breaks_invisibility": "Breaks on attacking",
 	"attack_damage_buff_when_ally_dies": "Hits harder when an ally dies",
 	"attacks_closest_creature": "Attacks the closest creature",
@@ -136,6 +139,8 @@ const TRIGGER_WORDS: Dictionary = {
 	"damaged": "When it takes damage",
 	"enemy_damaged": "When an enemy takes damage",
 	"dodged": "When a melee blow misses it",
+	"misses": "When its attack misses",
+	"enemy_leaves_reach": "When an enemy leaves its reach",
 }
 
 ## Who `to: "source"` is, by what set the trigger off.
@@ -145,6 +150,7 @@ const SOURCE_WORDS: Dictionary = {
 	"hit": "the unit it hit", "enemy_enters_reach": "the enemy that came close",
 	"ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
 	"enemy_damaged": "the enemy hurt", "dodged": "the attacker",
+	"misses": "the unit it missed", "enemy_leaves_reach": "the enemy that left",
 }
 
 ## What a `periodic` effect's `when` reads as.

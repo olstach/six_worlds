@@ -28,6 +28,21 @@ func _ready() -> void:
 	add_child(grid)
 	CombatManager.combat_grid = grid
 
+	# Debugging one blow case: -- --blow-only=<perk> (prints the combat log).
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--blow-only="):
+			var only: String = arg.trim_prefix("--blow-only=")
+			CombatManager.combat_log.connect(func(m): print("   log: ", m))
+			SpellMeasure._hold_still(0)
+			grid.setup_from_map({"size": Vector2i(16, 16), "tiles": {}, "obstacles": [],
+				"effects": [], "heights": []})
+			for case in BLOW_CASES:
+				if case[0] == only:
+					for t in 6:
+						print(case[0], " seed ", t, " with: ", _blow_run(case, true, 9000 + t))
+			get_tree().quit(0)
+			return
+
 	if "--write-baseline" in OS.get_cmdline_user_args():
 		await _write_baseline()
 		get_tree().quit(0)
@@ -363,6 +378,13 @@ func _case_gap(case: Array) -> float:
 const SEED_BLOW: int = 4242
 
 
+func _dbg_ctx(me: Node, foe: Node) -> EffectContext:
+	var c := EffectContext.new()
+	c.caster = me
+	c.source = foe
+	return c
+
+
 ## P1 Task 5: the blow perks, each in a real exchange: [perk, weapon,
 ## scenario, flags, what owning it must cause]. A chance perk is tried with up
 ## to 30 seeds and must cause it at least once (the old code rolled raw randf,
@@ -491,6 +513,9 @@ func _blow_run(case: Array, owned: bool, try_seed: int) -> Dictionary:
 			if case[2] == "kill" and foe.is_bleeding_out:
 				me.actions_remaining = 1   # room for an action given back
 				CombatManager._kill_unit(foe)
+				if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--blow-only")):
+					print("   dbg: foe dead=", foe.is_dead, " last_attacker=", foe.get("last_attacker"), " other=", other,
+						" picked=", EffectResolver.recipients("enemy_beside_source", _dbg_ctx(me, foe)))
 			if case[2] == "hit_twice":
 				me.actions_remaining = 2
 				CombatManager.attack_unit(me, foe, true)

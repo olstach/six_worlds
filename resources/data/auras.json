@@ -206,6 +206,17 @@
           "value": "stat.accuracy",
           "mode": "fortify",
           "amount": 5
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Storm_Charged",
+          "duration": 2,
+          "if": [
+            {
+              "target_lacks": "Storm_Charged"
+            }
+          ]
         }
       ]
     },

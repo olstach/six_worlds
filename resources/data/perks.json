@@ -593,7 +593,21 @@
       "requires_perks": [],
       "description": "Passive. While wielding a sword, enemies cannot move through your tile or any tile adjacent to you without provoking a free sword attack (once per enemy per turn).",
       "flavor": "The line is not drawn on the ground. It passes through you.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "dodged",
+          "effects": [
+            {
+              "op": "attack",
+              "power_pct": 75
+            }
+          ],
+          "if": [
+            "wielding_dagger"
+          ]
+        }
+      ]
     },
     "lunge": {
       "name": "Lunge",
@@ -618,7 +632,25 @@
       "requires_perks": [],
       "description": "Passive trigger. When you successfully Dodge or Parry a melee attack, your next sword attack costs 2 less Stamina and gains +25% damage.",
       "flavor": "Defense is stored motion.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "dodged",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Riposte_Ready",
+              "duration": 2,
+              "to": "caster",
+              "value": 25
+            }
+          ],
+          "if": [
+            "wielding_sword"
+          ]
+        }
+      ]
     },
     "stand_in_the_gap": {
       "name": "Stand in the Gap",
@@ -789,7 +821,21 @@
       "requires_perks": [],
       "description": "Passive trigger. When you Dodge a melee attack, your next attack gains +30% damage.",
       "flavor": "The enemy supplies the power.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "dodged",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Borrowed_Force",
+              "duration": 1,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "empty_center": {
       "name": "Empty Center",
@@ -1265,7 +1311,15 @@
       "requires_perks": [],
       "description": "Lifesteal effects heal 25% more HP.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.lifesteal_pct",
+          "mode": "multiply",
+          "amount": 1.25
+        }
+      ]
     },
     "shared_hunger": {
       "name": "Shared Hunger",
@@ -1748,7 +1802,24 @@
       "requires_perks": [],
       "description": "Ranged critical hits apply -15% Dodge for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "crit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Exposed",
+              "duration": 2,
+              "to": "source"
+            }
+          ],
+          "if": [
+            "wielding_ranged"
+          ]
+        }
+      ]
     },
     "one_breath_one_arrow": {
       "name": "One Breath, One Arrow",
@@ -1976,6 +2047,28 @@
             "from_stealth"
           ]
         }
+      ],
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Bleeding",
+              "duration": 3,
+              "to": "source",
+              "value": {
+                "pct_of": "target.max_hp",
+                "value": 10,
+                "round": "up"
+              }
+            }
+          ],
+          "if": [
+            "from_stealth"
+          ]
+        }
       ]
     },
     "gone_before_the_body_falls": {
@@ -1985,7 +2078,22 @@
       "requires_perks": [],
       "description": "Killing an enemy with a dagger attack grants a free action (move or re-enter stealth).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "kills",
+          "effects": [
+            {
+              "op": "action",
+              "amount": 1,
+              "to": "caster"
+            }
+          ],
+          "if": [
+            "wielding_dagger"
+          ]
+        }
+      ]
     },
     "offhand_jab": {
       "name": "Offhand Jab",
@@ -2038,7 +2146,26 @@
       "requires_perks": [],
       "description": "Each successful dagger hit has a 25% chance to trigger one free extra attack (max 1 extra per turn).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "attack",
+              "power_pct": 75
+            }
+          ],
+          "if": [
+            "wielding_dagger"
+          ],
+          "chance": 25,
+          "limit": {
+            "per": "turn",
+            "count": 1
+          }
+        }
+      ]
     },
     "too_fast_to_count": {
       "name": "Too Fast to Count",
@@ -2216,7 +2343,25 @@
       "requires_perks": [],
       "description": "All your attacks deal an additional 10% of weapon damage as Air damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "damage",
+              "to": "source",
+              "type": "lightning",
+              "amount": {
+                "from": "event.damage",
+                "pct": 10,
+                "round": "down",
+                "min": 1
+              }
+            }
+          ]
+        }
+      ]
     },
     "chain_spark": {
       "name": "Chain Spark",
@@ -2613,7 +2758,10 @@
       "requires_perks": [],
       "description": "Only melee attacks break stealth automatically. Ranged attacks, spell casting, and item use trigger an Awareness check (+5 bonus) for enemies within 2 tiles instead of automatically revealing you.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "flags": [
+        "ranged_keeps_stealth"
+      ]
     },
     "cheap_shot": {
       "name": "Cheap Shot",
@@ -2642,7 +2790,52 @@
       "requires_perks": [],
       "description": "Successful hits have a 20% chance to apply a random minor debuff for 1 turn: blind (-25% accuracy), slow (-1 Movement), pin (can't move), or bleed (5% max HP).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "pick_one",
+              "of": [
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Weakened",
+                  "duration": 1
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Slowed",
+                  "duration": 1
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Blinded",
+                  "duration": 1
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Dodge_Debuff",
+                  "duration": 1
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Damage_Debuff",
+                  "duration": 1
+                }
+              ],
+              "to": "source"
+            }
+          ],
+          "chance": 20,
+          "ritual": true
+        }
+      ]
     },
     "every_opening_is_an_invitation": {
       "name": "Every Opening Is an Invitation",
@@ -2651,7 +2844,27 @@
       "requires_perks": [],
       "description": "+15% Attack and +10% crit chance against enemies suffering from any status effect.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            "target_debuffed"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.crit_chance",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            "target_debuffed"
+          ]
+        }
+      ]
     },
     "that_was_supposed_to_miss": {
       "name": "That Was Supposed to Miss",
@@ -2893,7 +3106,24 @@
       "requires_perks": [],
       "description": "Successful axe hits reduce the target's Armor by 5% until end of turn (stacks with multiple hits).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Hewn",
+              "duration": 1,
+              "to": "source"
+            }
+          ],
+          "if": [
+            "wielding_axe"
+          ]
+        }
+      ]
     },
     "momentum": {
       "name": "Momentum",
@@ -2902,7 +3132,56 @@
       "requires_perks": [],
       "description": "Each consecutive axe hit increases damage of the next by +10% (resets on miss or turn without attacking, cap: +50%). At maximum stacks, your next axe attack is a guaranteed hit.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Momentum",
+              "duration": 1,
+              "to": "caster",
+              "if": [
+                "wielding_axe"
+              ]
+            },
+            {
+              "op": "status",
+              "action": "remove",
+              "select": {
+                "names": [
+                  "Momentum"
+                ]
+              },
+              "to": "caster",
+              "if": [
+                {
+                  "none_of": [
+                    "wielding_axe"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "on": "misses",
+          "effects": [
+            {
+              "op": "status",
+              "action": "remove",
+              "select": {
+                "names": [
+                  "Momentum"
+                ]
+              },
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "find_the_gap": {
       "name": "Find the Gap",
@@ -2945,7 +3224,29 @@
       "requires_perks": [],
       "description": "Axe attacks deal 50% damage to one adjacent enemy.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "damage",
+              "to": "random_enemy_in_area",
+              "type": "slashing",
+              "amount": {
+                "from": "event.damage",
+                "pct": 50,
+                "round": "down",
+                "min": 1
+              }
+            }
+          ],
+          "if": [
+            "wielding_axe"
+          ],
+          "radius": 1
+        }
+      ]
     },
     "cleave": {
       "name": "Cleave",
@@ -2956,7 +3257,21 @@
       ],
       "description": "When you kill an enemy with an axe, immediately make a free attack against another adjacent enemy.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "kills",
+          "effects": [
+            {
+              "op": "attack",
+              "to": "enemy_beside_source"
+            }
+          ],
+          "if": [
+            "wielding_axe"
+          ]
+        }
+      ]
     },
     "red_harvest": {
       "name": "Red Harvest",
@@ -3195,7 +3510,24 @@
       "requires_perks": [],
       "description": "Critical unarmed hits apply Stun for 1 turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "crit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Stunned",
+              "duration": 1,
+              "to": "source"
+            }
+          ],
+          "if": [
+            "unarmed"
+          ]
+        }
+      ]
     },
     "see_stars": {
       "name": "See Stars",
@@ -3204,7 +3536,49 @@
       "requires_perks": [],
       "description": "Unarmed hits against enemies already suffering from a status effect have a 25% chance to apply a random additional effect: Stun, Knockdown, or Blind for 1 turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "pick_one",
+              "of": [
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Knocked_Down",
+                  "duration": 1
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Blinded",
+                  "duration": 1
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Stunned",
+                  "duration": 1
+                }
+              ],
+              "to": "source",
+              "if": [
+                {
+                  "target_status_count": {
+                    "at_least": 1
+                  }
+                }
+              ]
+            }
+          ],
+          "if": [
+            "unarmed"
+          ],
+          "chance": 25
+        }
+      ]
     },
     "keep_hitting": {
       "name": "Keep Hitting",
@@ -3213,7 +3587,56 @@
       "requires_perks": [],
       "description": "Each consecutive unarmed hit increases damage by +10% (resets on miss or turn without attacking, cap: +50%). At maximum stacks, your next unarmed attack also stuns for 1 turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Flurry",
+              "duration": 1,
+              "to": "caster",
+              "if": [
+                "unarmed"
+              ]
+            },
+            {
+              "op": "status",
+              "action": "remove",
+              "select": {
+                "names": [
+                  "Flurry"
+                ]
+              },
+              "to": "caster",
+              "if": [
+                {
+                  "none_of": [
+                    "unarmed"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "on": "misses",
+          "effects": [
+            {
+              "op": "status",
+              "action": "remove",
+              "select": {
+                "names": [
+                  "Flurry"
+                ]
+              },
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "no_time_to_breathe": {
       "name": "No Time to Breathe",
@@ -3222,7 +3645,24 @@
       "requires_perks": [],
       "description": "Enemies hit by unarmed attacks suffer stacking -5% Dodge and -2 Initiative (stacks up to 3 times, lasts 2 turns).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Breathless",
+              "duration": 2,
+              "to": "source"
+            }
+          ],
+          "if": [
+            "unarmed"
+          ]
+        }
+      ]
     },
     "relentless": {
       "name": "Relentless",
@@ -3231,7 +3671,20 @@
       "requires_perks": [],
       "description": "Gain a free unarmed attack after scoring a critical hit.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "crit",
+          "effects": [
+            {
+              "op": "attack"
+            }
+          ],
+          "if": [
+            "unarmed"
+          ]
+        }
+      ]
     },
     "burning_blood": {
       "name": "Burning Blood",
@@ -3349,7 +3802,15 @@
       "is_mantra": false,
       "required_attributes": {
         "finesse": 14
-      }
+      },
+      "effects": [
+        {
+          "op": "modify",
+          "value": "stat.arm_chance",
+          "mode": "fortify",
+          "amount": 20
+        }
+      ]
     },
     "coordinated_strikes": {
       "name": "Coordinated Strikes",
@@ -3363,7 +3824,10 @@
       "is_mantra": false,
       "required_attributes": {
         "finesse": 16
-      }
+      },
+      "flags": [
+        "chain_redirects"
+      ]
     },
     "iron_cortex": {
       "name": "Iron Cortex",
@@ -3375,7 +3839,15 @@
       "is_mantra": false,
       "required_attributes": {
         "finesse": 12
-      }
+      },
+      "effects": [
+        {
+          "op": "modify",
+          "value": "stat.sure_arms",
+          "mode": "fortify",
+          "amount": 1
+        }
+      ]
     },
     "kindled": {
       "name": "Kindled",
@@ -3787,7 +4259,39 @@
       "requires_perks": [],
       "description": "Melee attacks have a 15% chance to knockback 1 tile or stun for 1 turn (Constitution save negates).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "pick_one",
+              "of": [
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Knocked_Down",
+                  "duration": 1
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Stunned",
+                  "duration": 1
+                }
+              ],
+              "to": "source",
+              "if": [
+                {
+                  "target_within": 1
+                }
+              ]
+            }
+          ],
+          "chance": 15,
+          "ritual": true
+        }
+      ]
     },
     "grounded": {
       "name": "Grounded",
@@ -3932,7 +4436,21 @@
       "requires_perks": [],
       "description": "After taking damage, your next melee attack deals +20% damage. Lasts until your next turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "damaged",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Hit_Back",
+              "duration": 1,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "pain_is_just_information": {
       "name": "Pain Is Just Information",
@@ -3968,7 +4486,31 @@
       "requires_perks": [],
       "description": "When you kill an enemy with overkill damage, 50% of the excess carries over as damage to another adjacent enemy.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "damage",
+              "to": "random_enemy_in_area",
+              "type": "crushing",
+              "amount": {
+                "from": "event.damage",
+                "pct": 50,
+                "round": "down",
+                "min": 1
+              }
+            }
+          ],
+          "if": [
+            {
+              "source_fell": true
+            }
+          ],
+          "radius": 1
+        }
+      ]
     },
     "formation_discipline": {
       "name": "Formation Discipline",
@@ -4133,7 +4675,41 @@
       "requires_perks": [],
       "description": "When an enemy is defeated, allies within 3 tiles gain +3 Initiative and +10% Attack for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Pressing",
+              "duration": 2,
+              "to": "allies_in_area"
+            },
+            {
+              "op": "modify",
+              "value": "pressure.earth",
+              "mode": "fortify",
+              "amount": 5,
+              "to": "allies_in_area"
+            },
+            {
+              "op": "modify",
+              "value": "pressure.fire",
+              "mode": "fortify",
+              "amount": 3,
+              "to": "allies_in_area"
+            }
+          ],
+          "if": [
+            {
+              "source_fell": true
+            }
+          ],
+          "radius": 3
+        }
+      ]
     },
     "battle_doctrine": {
       "name": "Battle Doctrine",
@@ -4448,7 +5024,21 @@
       "requires_perks": [],
       "description": "When an enemy enters your reach (2 tiles), make a free reaction attack (once per enemy per round).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "enemy_enters_reach",
+          "effects": [
+            {
+              "op": "attack"
+            }
+          ],
+          "if": [
+            "wielding_spear"
+          ],
+          "reach": 2
+        }
+      ]
     },
     "long_memory": {
       "name": "Long Memory",
@@ -4716,7 +5306,27 @@
       "requires_perks": [],
       "description": "After killing an enemy, gain +2 Movement and may immediately reposition up to 2 tiles (free action).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Tide_Surge",
+              "duration": 1,
+              "to": "caster"
+            }
+          ],
+          "if": [
+            "wielding_spear",
+            {
+              "source_fell": true
+            }
+          ]
+        }
+      ]
     },
     "creeping_cold": {
       "name": "Creeping Cold",
@@ -5418,7 +6028,47 @@
       ],
       "description": "Melee attacks against biological enemies have a 15% chance to apply a random debuff: -10% Attack, -10% Dodge, or -1 Movement for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "pick_one",
+              "of": [
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Damage_Debuff",
+                  "duration": 2
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Dodge_Debuff",
+                  "duration": 2
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Slowed",
+                  "duration": 2
+                }
+              ],
+              "to": "source",
+              "if": [
+                {
+                  "target_within": 1
+                },
+                {
+                  "target_is": "biological"
+                }
+              ]
+            }
+          ],
+          "chance": 15
+        }
+      ]
     },
     "steady_hands": {
       "name": "Steady Hands",
@@ -5780,7 +6430,25 @@
       "requires_perks": [],
       "description": "Mace hits have a 20% chance to apply Dazed (-10% accuracy, -10% Dodge) for 1 turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Dazed",
+              "duration": 1,
+              "to": "source"
+            }
+          ],
+          "if": [
+            "wielding_mace"
+          ],
+          "chance": 20
+        }
+      ]
     },
     "bone_breaker": {
       "name": "Bone Breaker",
@@ -5798,7 +6466,31 @@
       "requires_perks": [],
       "description": "Critical hits with maces knock the target prone (no save) and apply Dazed for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "crit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Knocked_Down",
+              "duration": 1,
+              "to": "source"
+            },
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Dazed",
+              "duration": 2,
+              "to": "source"
+            }
+          ],
+          "if": [
+            "wielding_mace"
+          ]
+        }
+      ]
     },
     "skull_crack": {
       "name": "Skull Crack",
@@ -5841,7 +6533,24 @@
       "requires_perks": [],
       "description": "Mace attacks reduce target's Armor by 10% per hit (stacks, lasts 3 turns).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Guard_Broken",
+              "duration": 3,
+              "to": "source"
+            }
+          ],
+          "if": [
+            "wielding_mace"
+          ]
+        }
+      ]
     },
     "overwhelming_blow": {
       "name": "Overwhelming Blow",
@@ -5923,7 +6632,24 @@
       "requires_perks": [],
       "description": "After hitting an enemy, gain +1 Movement for 1 turn. Taking damage does not reduce your Movement.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Advancing",
+              "duration": 1,
+              "to": "caster"
+            }
+          ],
+          "if": [
+            "wielding_mace"
+          ]
+        }
+      ]
     },
     "juggernaut": {
       "name": "Juggernaut",
@@ -6023,7 +6749,18 @@
       "requires_perks": [],
       "description": "While in heavy armor, immune to critical hits. All hits against you are treated as normal hits.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.crit_taken",
+          "mode": "set",
+          "amount": 0,
+          "if": [
+            "wearing_heavy_armor"
+          ]
+        }
+      ]
     },
     "shield_mastery": {
       "name": "Shield Mastery",
@@ -6214,7 +6951,15 @@
       "is_mantra": false,
       "required_attributes": {
         "constitution": 14
-      }
+      },
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.wound_ward_pct",
+          "mode": "fortify",
+          "amount": 50
+        }
+      ]
     },
     "stubborn_body": {
       "name": "Stubborn Body",
@@ -7655,7 +8400,10 @@
       },
       "description": "Ranged attacks suffer no accuracy penalty when made after moving. You can disengage as a free action once per turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "flags": [
+        "disengages"
+      ]
     },
     "axe_and_board": {
       "name": "Axe and Board",
@@ -7704,7 +8452,42 @@
       },
       "description": "Dagger attacks from stealth apply a random minor curse (Weakness, Blind, or Slow) for 2 turns. Dagger crits have a 30% chance to apply the same effect outside stealth.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "crit",
+          "effects": [
+            {
+              "op": "pick_one",
+              "of": [
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Weakened",
+                  "duration": 2
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Blinded",
+                  "duration": 2
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Slowed",
+                  "duration": 2
+                }
+              ],
+              "to": "source"
+            }
+          ],
+          "if": [
+            "wielding_dagger"
+          ],
+          "chance": 30
+        }
+      ]
     },
     "thunder_breaker": {
       "name": "Thunder Breaker",
@@ -7715,7 +8498,29 @@
       },
       "description": "Stun effects you inflict also Silence the target for 1 turn. Mace attacks against Silenced enemies deal +15% damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Silenced",
+              "duration": 1,
+              "to": "source",
+              "if": [
+                {
+                  "target_has": "Stunned"
+                }
+              ]
+            }
+          ],
+          "if": [
+            "wielding_mace"
+          ]
+        }
+      ]
     },
     "flame_fist": {
       "name": "Flame Fist",
@@ -7726,7 +8531,24 @@
       },
       "description": "Unarmed attacks deal bonus fire damage equal to 15% of your Spellpower. On crit, the target burns for 3 turns.",
       "flavor": "Every fist a forge.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "crit",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Burning",
+              "duration": 3,
+              "to": "source"
+            }
+          ],
+          "if": [
+            "unarmed"
+          ]
+        }
+      ]
     },
     "frost_warden": {
       "name": "Frost Warden",
@@ -7737,7 +8559,43 @@
       },
       "description": "Your zone-of-control reaction attacks Slow enemies for 1 turn. While you did not move this turn, your spear's reach extends by 1 tile.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "enemy_enters_reach",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Slowed",
+              "duration": 2,
+              "to": "source"
+            }
+          ],
+          "if": [
+            "wielding_spear",
+            "did_not_move"
+          ],
+          "reach": 3
+        },
+        {
+          "on": "enemy_enters_reach",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Slowed",
+              "duration": 2,
+              "to": "source"
+            }
+          ],
+          "if": [
+            "wielding_spear",
+            "moved_this_turn"
+          ],
+          "reach": 2
+        }
+      ]
     },
     "holy_smite": {
       "name": "Holy Smite",
@@ -7775,7 +8633,37 @@
       },
       "description": "When an enemy dies, you may spend 10 Mana to raise it as an undead minion at 50% of its original stats. Maximum 2 undead active at once. Undead last until destroyed but cannot be healed.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "kills",
+          "effects": [
+            {
+              "op": "modify",
+              "value": "resource.mana",
+              "mode": "drain",
+              "amount": 10,
+              "to": "caster"
+            },
+            {
+              "op": "raise",
+              "hp_pct": 50,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "has_resource": {
+                "mana": 10
+              }
+            }
+          ],
+          "limit": {
+            "per": "combat",
+            "count": 2
+          }
+        }
+      ]
     },
     "mystic_healer": {
       "name": "Mystic Healer",
@@ -7863,7 +8751,23 @@
       },
       "description": "You can make unarmed attacks while chanting a mantra without breaking the chant. Landing an unarmed hit during a mantra accelerates progress by 1 turn.",
       "flavor": "Prayer through combat.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "effects": [
+            {
+              "op": "chant",
+              "advance": 1,
+              "to": "caster"
+            }
+          ],
+          "if": [
+            "unarmed",
+            "chanting"
+          ]
+        }
+      ]
     },
     "walking_meditation": {
       "name": "Walking Meditation",
@@ -7896,7 +8800,22 @@
       "description": "Defeating an enemy during mantra chanting grants +1 bonus mantra turn of progress. Non-lethal victories (enemies surrender at 1 HP instead of dying) grant +2 karma and +10% XP from the encounter.",
       "flavor": "The sword that spares cuts deeper.",
       "is_mantra": false,
-      "special_requirement": "any_weapon_skill_at_5"
+      "special_requirement": "any_weapon_skill_at_5",
+      "triggers": [
+        {
+          "on": "kills",
+          "effects": [
+            {
+              "op": "chant",
+              "advance": 1,
+              "to": "caster"
+            }
+          ],
+          "if": [
+            "chanting"
+          ]
+        }
+      ]
     },
     "karmic_insight": {
       "name": "Karmic Insight",
@@ -7918,7 +8837,18 @@
       },
       "description": "Attacks from stealth deal +50% damage and Silence the target for 1 turn. After attacking from stealth, 30% chance to immediately re-enter stealth if no enemies are adjacent.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "kills",
+          "effects": [
+            {
+              "op": "stealth",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "poisoner": {
       "name": "Poisoner",
@@ -7974,7 +8904,21 @@
       },
       "description": "If you attack from stealth with a ranged weapon, the target cannot take reactions until their next turn. Allies attacking a target you revealed from stealth gain +10% accuracy for 1 turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "kills",
+          "effects": [
+            {
+              "op": "stealth",
+              "to": "caster"
+            }
+          ],
+          "if": [
+            "from_stealth"
+          ]
+        }
+      ]
     },
     "war_chant": {
       "name": "War Chant",
@@ -8237,7 +9181,26 @@
       },
       "description": "Reaction. When an enemy leaves your melee range (1 tile), make a free attack against them (sword or unarmed).",
       "flavor": "Nothing walks away.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "enemy_leaves_reach",
+          "effects": [
+            {
+              "op": "attack"
+            }
+          ],
+          "if": [
+            {
+              "any_of": [
+                "wielding_sword",
+                "unarmed"
+              ]
+            }
+          ],
+          "reach": 1
+        }
+      ]
     }
   }
 }

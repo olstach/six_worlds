@@ -182,10 +182,13 @@ func _check_conditional_bonus() -> void:
 
 
 ## Perks with data whose other, different branch has not moved yet (perk
-## normalization P1): Sudden End's stealth bleed (Task 5's on-hit group),
-## Centered Stance's mental resistance (Task 7's status immunity). Each task
+## normalization P1): Centered Stance's mental resistance (Task 7's status
+## immunity), Shady Dealings' casting from stealth (Task 6). Each task
 ## that moves the branch takes its perk off this list.
-const STILL_MOVING: Array[String] = ["sudden_end", "centered_stance"]
+const STILL_MOVING: Array[String] = ["centered_stance", "shady_dealings"]
+## Perk ids that are also other words in scripts (a propagation kind, an enemy
+## role), not perk checks.
+const SAME_WORD: Array[String] = ["cleave", "skirmisher"]
 
 
 ## The rule the whole engine rests on: a perk implemented by hand in scripts/
@@ -199,7 +202,7 @@ func _check_no_double_wiring() -> void:
 			f.close()
 
 	for perk_id in PerkSystem.get_all_perk_ids():
-		if perk_id in STILL_MOVING:
+		if perk_id in STILL_MOVING or perk_id in SAME_WORD:
 			continue
 		var data: Dictionary = PerkSystem.get_perk_data(perk_id)
 		var wired: bool = false
@@ -505,6 +508,7 @@ func _check_living_fortress() -> void:
 	var attacker := _make_unit(Vector2i(8, 1), 0)
 	ValuePaths.add_hold(attacker, "stat.crit_chance", "fortify", 500.0, "probe:sure_crit")
 	var fortress := _make_unit(Vector2i(9, 1), 1, ["living_fortress"])
+	CombatManager.prepare_unit_for_combat(fortress)
 	var crits_in_mail := 0
 	var crits_bare := 0
 	fortress.character_data["equipment"]["chest"] = "chainmail"
@@ -784,29 +788,30 @@ func _check_a_held_focus_is_still_unarmed() -> void:
 ## Every Opening Is an Invitation: "+15% Attack and +10% crit against enemies
 ## SUFFERING from any status effect" — a Blessed enemy is not suffering.
 func _check_every_opening_wants_a_debuff() -> void:
-	var attacker := _make_unit(Vector2i(3, 10), 0)
+	var plain := _make_unit(Vector2i(3, 10), 0)
+	var opener := _make_unit(Vector2i(3, 11), 0, ["every_opening_is_an_invitation"])
+	CombatManager.prepare_unit_for_combat(opener)
 	var defender := _make_unit(Vector2i(4, 10), 1)
 	# Keep the hit chance well inside its 10..95 clamp so +15 shows.
 	CombatManager._apply_stat_modifier(defender, "dodge", 40, 9)
-	var perks: Array = attacker.character_data["perks"]
 
-	# [status on the defender, accuracy the perk should add, crit test result]
-	for case in [["Blessed", 0.0, false], ["Bleeding", 15.0, true], ["", 0.0, false]]:
+	# [status on the defender, accuracy and crit the perk should add] — both
+	# halves are holds with the one condition, target_debuffed.
+	for case in [["Blessed", 0.0, 0.0], ["Bleeding", 15.0, 10.0], ["", 0.0, 0.0]]:
 		defender.status_effects = []
 		if case[0] != "":
 			defender.status_effects = [{"status": case[0], "duration": 5}]
-		perks.clear()
-		var without: float = CombatManager.calculate_hit_chance(attacker, defender)
-		perks.append({"id": "every_opening_is_an_invitation"})
-		var with_perk: float = CombatManager.calculate_hit_chance(attacker, defender)
+		# Same square relative to the defender, so only the perk differs.
+		var without: float = CombatManager.calculate_hit_chance(plain, defender)
+		var with_perk: float = CombatManager.calculate_hit_chance(opener, defender)
 		if not is_equal_approx(with_perk - without, case[1]):
 			_fail("Every Opening vs %s: +%.1f accuracy, expected +%.1f"
 				% [case[0] if case[0] != "" else "no status", with_perk - without, case[1]])
-		# The crit half asks the same question; it is inline in the damage roll.
-		if CombatManager._opening_is_an_invitation(attacker, defender) != case[2]:
-			_fail("Every Opening's crit test vs %s gave %s" % [case[0], not case[2]])
-	perks.clear()
+		var prev_p: Node = CombatManager._aim_perks_at(plain, defender)
+		var prev_o: Node = CombatManager._aim_perks_at(opener, defender)
+		var crit_gap: float = opener.get_crit_chance() - plain.get_crit_chance()
+		CombatManager._aim_perks_at(plain, prev_p)
+		CombatManager._aim_perks_at(opener, prev_o)
+		if not is_equal_approx(crit_gap, case[2]):
+			_fail("Every Opening's crit vs %s: +%.1f, expected +%.1f" % [case[0], crit_gap, case[2]])
 	defender.status_effects = []
-	var cm_src := FileAccess.get_file_as_string("res://scripts/autoload/combat_manager.gd")
-	if cm_src.count("_opening_is_an_invitation(attacker, defender)") < 2:
-		_fail("the accuracy and crit halves of Every Opening no longer share one test")

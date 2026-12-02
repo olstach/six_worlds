@@ -10,6 +10,7 @@ Groups, one function each, added task by task:
           triggers / unlocks.
   stats   Task 4: get_continuous_stat_bonus, _calculate_hit_chance,
           _calculate_physical_damage, heavy armour, walking meditation.
+  blows   Task 5: on hit, crit, kill, dodge and move: triggers, flags, holds.
 """
 import json
 import sys
@@ -199,7 +200,207 @@ def stats(perks, statuses):
     print(f"stats: {len(STATS)} perks' holds, {len(STATS_SHEET)} sheet, 1 aura")
 
 
-GROUPS = [typed, stats]
+# ── Task 5: the blow perks ──────────────────────────────────────────────────
+def _st(name, dur=1, to="source", **kw):
+    e = {"op": "status", "action": "apply", "status": name, "duration": dur, "to": to}
+    e.update(kw)
+    return e
+
+
+def _pick(names, dur, to="source", **kw):
+    e = {"op": "pick_one", "of": [{"op": "status", "action": "apply", "status": n, "duration": dur}
+                                  for n in names], "to": to}
+    e.update(kw)
+    return e
+
+
+def _trig(on, effects, cond=None, **kw):
+    t = {"on": on, "effects": effects}
+    if cond:
+        t["if"] = list(cond)
+    t.update(kw)
+    return t
+
+
+def _share_dmg(pct, kind, to="source"):
+    return {"op": "damage", "to": to, "type": kind,
+            "amount": {"from": "event.damage", "pct": pct, "round": "down", "min": 1}}
+
+
+def _remove(name, cond=None):
+    e = {"op": "status", "action": "remove", "select": {"names": [name]}, "to": "caster"}
+    if cond:
+        e["if"] = list(cond)
+    return e
+
+
+FELL = {"source_fell": True}
+MELEE = {"target_within": 1}
+
+# Statuses the blow perks put on someone (each: what the old stat modifier or
+# flag did, as a status).
+BLOW_STATUSES = [
+    {"name": "Breathless", "icon": "\U0001f62e", "polarity": "negative", "categories": ["physical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 2},
+     "while_active": [_mod("stat.dodge", 5, "drain"), _mod("stat.initiative", 2, "drain")],
+     "description": "Battered without pause: slower to dodge and to act."},
+    {"name": "Hewn", "icon": "\U0001fa93", "polarity": "negative", "categories": ["physical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 1},
+     "while_active": [_mod("stat.armor", {"pct_of": "target.armor", "value": 5, "round": "down"}, "drain")],
+     "description": "Armour hacked open by an axe."},
+    {"name": "Guard_Broken", "icon": "\U0001f6e1", "polarity": "negative", "categories": ["physical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 3},
+     "while_active": [_mod("stat.armor", {"pct_of": "target.armor", "value": 10, "round": "down"}, "drain")],
+     "description": "A mace has bent the armour out of true."},
+    {"name": "Exposed", "icon": "\U0001f3af", "polarity": "negative", "categories": ["physical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 2},
+     "while_active": [_mod("stat.dodge", {"pct_of": "target.dodge", "value": 15, "round": "down"}, "drain")],
+     "description": "Wounded where it cannot cover itself."},
+    {"name": "Advancing", "icon": "\u23e9", "polarity": "positive", "categories": ["physical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 1},
+     "while_active": [_mod("stat.movement", 1)], "description": "Pressing forward behind the blow."},
+    {"name": "Tide_Surge", "icon": "\U0001f30a", "polarity": "positive", "categories": ["physical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 1},
+     "while_active": [_mod("stat.movement", 2)], "description": "Carried on by the kill."},
+    {"name": "Pressing", "icon": "\U0001f6a9", "polarity": "positive", "categories": ["physical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 2},
+     "while_active": [_mod("stat.initiative", 3),
+                      _mod("stat.damage", {"pct_of": "target.damage", "value": 10, "round": "down"})],
+     "description": "A comrade's kill lifts the line."},
+    {"name": "Borrowed_Force", "icon": "\U0001f4a5", "polarity": "positive", "categories": ["physical", "stance"],
+     "scope": "combat", "duration": {"kind": "attacks", "base": 1},
+     "while_active": [_mod("stat.damage", {"pct_of": "target.damage", "value": 30, "round": "down"})],
+     "description": "The force of a dodged blow, ready to be returned."},
+    {"name": "Hit_Back", "icon": "\U0001f44a", "polarity": "positive", "categories": ["physical", "stance"],
+     "scope": "combat", "duration": {"kind": "attacks", "base": 1},
+     "while_active": [_mod("stat.blow_damage", 1.20, "multiply", cond=[{"against": [MELEE]}])],
+     "description": "Hurt, and ready to answer it in kind."},
+    {"name": "Momentum", "icon": "\U0001f300", "polarity": "positive", "categories": ["physical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 1},
+     "while_active": [_mod("stat.damage", {"pct_of": "caster.sheet.damage", "value": 10, "round": "down"})],
+     "description": "Each axe blow carries into the next."},
+    {"name": "Flurry", "icon": "\U0001f91c", "polarity": "positive", "categories": ["physical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 1},
+     "while_active": [_mod("stat.damage", {"pct_of": "caster.sheet.damage", "value": 10, "round": "down"})],
+     "description": "Each bare-handed blow carries into the next."},
+    {"name": "Storm_Charged", "icon": "\u26a1", "polarity": "positive", "categories": ["aura"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 2}, "stacking": {"mode": "refresh"},
+     "triggers": [_trig("hit", [_share_dmg(5, "lightning"), _st("Stunned", 1, chance=10)])],
+     "description": "Weapons crackle with the storm's power."},
+]
+
+BLOW_FIGHT = {
+    "flame_fist": {"triggers": [_trig("crit", [_st("Burning", 3)], ["unarmed"])]},
+    "sudden_end": {"triggers": [_trig("hit", [_st("Bleeding", 3, value={"pct_of": "target.max_hp", "value": 10,
+                                                                     "round": "up"})], ["from_stealth"])]},
+    "relentless": {"triggers": [_trig("crit", [{"op": "attack"}], ["unarmed"])]},
+    "thunder_breaker": {"triggers": [_trig("hit", [_st("Silenced", 1, **{"if": [{"target_has": "Stunned"}]})],
+                                           ["wielding_mace"])]},
+    "curseblade": {"triggers": [_trig("crit", [_pick(["Weakened", "Blinded", "Slowed"], 2)], ["wielding_dagger"],
+                                      chance=30)]},
+    "rattle_the_cage": {"triggers": [_trig("crit", [_st("Stunned", 1)], ["unarmed"])]},
+    "see_stars": {"triggers": [_trig("hit", [_pick(["Knocked_Down", "Blinded", "Stunned"], 1, **{"if": [
+        {"target_status_count": {"at_least": 1}}]})], ["unarmed"], chance=25)]},
+    "no_time_to_breathe": {"triggers": [_trig("hit", [_st("Breathless", 2)], ["unarmed"])]},
+    "heavy_swing": {"triggers": [_trig("hit", [_st("Hewn", 1)], ["wielding_axe"])]},
+    "wide_arc": {"triggers": [_trig("hit", [_share_dmg(50, "slashing", "random_enemy_in_area")], ["wielding_axe"],
+                                    radius=1)]},
+    "concussive_force": {"triggers": [_trig("hit", [_st("Dazed", 1)], ["wielding_mace"], chance=20)]},
+    "shieldbreaker": {"triggers": [_trig("hit", [_st("Guard_Broken", 3)], ["wielding_mace"])]},
+    "thunderous_impact": {"triggers": [_trig("crit", [_st("Knocked_Down", 1), _st("Dazed", 2)], ["wielding_mace"])]},
+    "relentless_advance": {"triggers": [_trig("hit", [_st("Advancing", 1, "caster")], ["wielding_mace"])]},
+    "exposed_target": {"triggers": [_trig("crit", [_st("Exposed", 2)], ["wielding_ranged"])]},
+    "knife_storm": {"triggers": [_trig("hit", [{"op": "attack", "power_pct": 75}],
+                                      ["wielding_dagger"], chance=25, limit={"per": "turn", "count": 1})]},
+    "flowing_tide": {"triggers": [_trig("hit", [_st("Tide_Surge", 1, "caster")], ["wielding_spear", FELL])]},
+    "put_your_weight_into_it": {"triggers": [_trig("hit", [_pick(["Knocked_Down", "Stunned"], 1,
+                                                                 **{"if": [MELEE]})], chance=15, ritual=True)]},
+    "play_dirty": {"triggers": [_trig("hit", [_pick(["Weakened", "Slowed", "Blinded", "Dodge_Debuff",
+                                                     "Damage_Debuff"], 1)], chance=20, ritual=True)]},
+    "nothing_wasted": {"triggers": [_trig("hit", [_share_dmg(50, "crushing", "random_enemy_in_area")], [FELL],
+                                          radius=1)]},
+    "press_the_advantage": {"triggers": [_trig("hit", [
+        _st("Pressing", 2, "allies_in_area"),
+        {"op": "modify", "value": "pressure.earth", "mode": "fortify", "amount": 5, "to": "allies_in_area"},
+        {"op": "modify", "value": "pressure.fire", "mode": "fortify", "amount": 3, "to": "allies_in_area"}],
+        [FELL], radius=3)]},
+    "static_edge": {"triggers": [_trig("hit", [_share_dmg(10, "lightning")])]},
+    "one_mind_one_fist": {"triggers": [_trig("hit", [{"op": "chant", "advance": 1, "to": "caster"}],
+                                             ["unarmed", "chanting"])]},
+    "pressure_points": {"triggers": [_trig("hit", [_pick(["Damage_Debuff", "Dodge_Debuff", "Slowed"], 2, **{"if": [
+        MELEE, {"target_is": "biological"}]})], chance=15)]},
+    "blood_pact": {"while_active": [_mod("stat.lifesteal_pct", 1.25, "multiply")]},
+    "momentum": {"triggers": [
+        _trig("hit", [_st("Momentum", 1, "caster", **{"if": ["wielding_axe"]}),
+                      _remove("Momentum", [{"none_of": ["wielding_axe"]}])]),
+        _trig("misses", [_remove("Momentum")])]},
+    "keep_hitting": {"triggers": [
+        _trig("hit", [_st("Flurry", 1, "caster", **{"if": ["unarmed"]}),
+                      _remove("Flurry", [{"none_of": ["unarmed"]}])]),
+        _trig("misses", [_remove("Flurry")])]},
+    "riposte": {"triggers": [_trig("dodged", [_st("Riposte_Ready", 2, "caster", value=25)], ["wielding_sword"])]},
+    "borrowed_force": {"triggers": [_trig("dodged", [_st("Borrowed_Force", 1, "caster")])]},
+    "opportunist": {"triggers": [_trig("dodged", [{"op": "attack", "power_pct": 75}],
+                                       ["wielding_dagger"])]},
+    "skirmisher": {"flags": ["disengages"]},
+    "first_to_strike": {"triggers": [_trig("enemy_enters_reach", [{"op": "attack"}],
+                                           ["wielding_spear"], reach=2)]},
+    "frost_warden": {"triggers": [
+        _trig("enemy_enters_reach", [_st("Slowed", 2)], ["wielding_spear", "did_not_move"], reach=3),
+        _trig("enemy_enters_reach", [_st("Slowed", 2)], ["wielding_spear", "moved_this_turn"], reach=2)]},
+    "sentinel": {"triggers": [_trig("enemy_leaves_reach", [{"op": "attack"}],
+                                    [{"any_of": ["wielding_sword", "unarmed"]}], reach=1)]},
+    "shadow_strike": {"triggers": [_trig("kills", [{"op": "stealth", "to": "caster"}])]},
+    "ambush_predator": {"triggers": [_trig("kills", [{"op": "stealth", "to": "caster"}], ["from_stealth"])]},
+    "gone_before_the_body_falls": {"triggers": [_trig("kills", [{"op": "action", "amount": 1, "to": "caster"}],
+                                                      ["wielding_dagger"])]},
+    "dharma_warrior": {"triggers": [_trig("kills", [{"op": "chant", "advance": 1, "to": "caster"}], ["chanting"])]},
+    "necromancer": {"triggers": [_trig("kills", [
+        {"op": "modify", "value": "resource.mana", "mode": "drain", "amount": 10, "to": "caster"},
+        {"op": "raise", "hp_pct": 50, "to": "source"}], [{"has_resource": {"mana": 10}}],
+        limit={"per": "combat", "count": 2})]},
+    "shady_dealings": {"flags": ["ranged_keeps_stealth"]},
+    "coordinated_strikes": {"flags": ["chain_redirects"]},
+    "hit_back_harder": {"triggers": [_trig("damaged", [_st("Hit_Back", 1, "caster")])]},
+    "cleave": {"triggers": [_trig("kills", [{"op": "attack", "to": "enemy_beside_source"}], ["wielding_axe"])]},
+    "hardened": {"while_active": [_mod("stat.wound_ward_pct", 50)]},
+    "every_opening_is_an_invitation": {"while_active": [_mod("stat.accuracy", 15, cond=["target_debuffed"]),
+                                                        _mod("stat.crit_chance", 10, cond=["target_debuffed"])]},
+    "living_fortress": {"while_active": [_mod("stat.crit_taken", 0, "set", cond=["wearing_heavy_armor"])]},
+}
+BLOW_SHEET = {
+    "iron_cortex": [_mod("stat.sure_arms", 1)],
+    "akimbo": [_mod("stat.arm_chance", 20)],
+}
+
+
+def blows(perks, statuses):
+    for pid, fields in BLOW_FIGHT.items():
+        p = _perk(perks, pid)
+        for k, v in fields.items():
+            if k == "while_active" and pid in STATS:
+                v = STATS[pid] + v      # sudden_end keeps its Task 4 hold
+            p[k] = json.loads(json.dumps(v))
+    for pid, effects in BLOW_SHEET.items():
+        _perk(perks, pid)["effects"] = json.loads(json.dumps(effects))
+    rows = statuses["statuses"]
+    names = [r["name"] for r in rows]
+    for st in BLOW_STATUSES:
+        if st["name"] in names:
+            rows[names.index(st["name"])] = st
+        else:
+            rows.append(st)
+    auras = json.loads(AURAS.read_text(encoding="utf-8"))
+    storm = auras["auras"]["avatar_of_the_storm"]
+    storm["while_inside"] = [e for e in storm["while_inside"] if e.get("op") != "status"] + [
+        {"op": "status", "action": "apply", "status": "Storm_Charged", "duration": 2,
+         "if": [{"target_lacks": "Storm_Charged"}]}]
+    if WRITE[0]:
+        AURAS.write_text(json.dumps(auras, indent=_indent(AURAS), ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"blows: {len(BLOW_FIGHT)} perks, {len(BLOW_SHEET)} sheet, {len(BLOW_STATUSES)} statuses")
+
+
+GROUPS = [typed, stats, blows]
 WRITE = [False]
 
 

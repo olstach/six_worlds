@@ -58,8 +58,6 @@ var is_dead: bool = false
 # Resurrection.can_revive(), and the only hard refusal in that system.
 var corpse_destroyed: bool = false
 var moved_this_turn: bool = false  # Set when unit moves; cleared at turn start (used by open_the_gate perk)
-var momentum_stacks: int = 0       # Consecutive axe hits; cleared on miss or turn start (momentum perk)
-var unarmed_hit_stacks: int = 0    # Consecutive unarmed hits; cleared on miss or turn start (keep_hitting perk)
 var stationary_stacks: int = 0     # Turns without moving; incremented/reset at turn start (tidal_patience perk)
 var damaru_charges: int = 0        # Spells cast while holding Damaru; at 3 → 40% mana discount on next spell, then reset
 var chod_spellpower_bonus: int = 0 # Accumulated Chöd Offering spellpower; stacks until end of combat
@@ -83,15 +81,11 @@ func get_damage() -> int:
 ## (the `critical_blow` condition; CombatManager.calculate_physical_damage).
 var blow_is_crit: bool = false
 var selected_ammo_id: String = ""  # Which ammo is loaded; "" = default (bone arrow/bolt)
-var knife_storm_proc_this_turn: bool = false  # Prevents knife_storm from proccing twice in one turn
 var enemies_hit_this_combat: Array = []  # Tracks enemies hit for cheap_shot (first-attack crit bonus)
-var hit_back_ready: bool = false          # Set when taking damage with hit_back_harder perk; grants +20% damage on next melee attack
 var sorcery_kill_bonus_ready: bool = false  # Set when killing with Sorcery (spell_like_a_knife perk); next spell gets +50% Spellpower
 var marked_target: Node = null             # Target marked by call_the_shot; first ally to attack gets bonus
 var is_marked: bool = false               # Set on the defender by call_the_shot; cleared on first hit or defender's turn start
 var call_the_shot_used_this_turn: bool = false  # Prevents call_the_shot from being used twice per turn
-var necromancer_raises: int = 0            # How many undead this unit has raised this combat (max 2)
-var in_free_attack: bool = false           # Recursion guard for cleave/relentless free attacks
 var is_stealthed: bool = false             # Whether this unit is in stealth (shadow_strike system)
 var status_effects: Array = []  # Active status effects on this unit
 

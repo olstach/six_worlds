@@ -9154,6 +9154,342 @@
 				}
 			],
 			"description": "An opening seen in a missed blow: the next strike that lands is likelier to crit."
+		},
+		{
+			"name": "Breathless",
+			"icon": "😮",
+			"polarity": "negative",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "drain",
+					"amount": 5
+				},
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "drain",
+					"amount": 2
+				}
+			],
+			"description": "Battered without pause: slower to dodge and to act."
+		},
+		{
+			"name": "Hewn",
+			"icon": "🪓",
+			"polarity": "negative",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "drain",
+					"amount": {
+						"pct_of": "target.armor",
+						"value": 5,
+						"round": "down"
+					}
+				}
+			],
+			"description": "Armour hacked open by an axe."
+		},
+		{
+			"name": "Guard_Broken",
+			"icon": "🛡",
+			"polarity": "negative",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 3
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "drain",
+					"amount": {
+						"pct_of": "target.armor",
+						"value": 10,
+						"round": "down"
+					}
+				}
+			],
+			"description": "A mace has bent the armour out of true."
+		},
+		{
+			"name": "Exposed",
+			"icon": "🎯",
+			"polarity": "negative",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "drain",
+					"amount": {
+						"pct_of": "target.dodge",
+						"value": 15,
+						"round": "down"
+					}
+				}
+			],
+			"description": "Wounded where it cannot cover itself."
+		},
+		{
+			"name": "Advancing",
+			"icon": "⏩",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.movement",
+					"mode": "fortify",
+					"amount": 1
+				}
+			],
+			"description": "Pressing forward behind the blow."
+		},
+		{
+			"name": "Tide_Surge",
+			"icon": "🌊",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.movement",
+					"mode": "fortify",
+					"amount": 2
+				}
+			],
+			"description": "Carried on by the kill."
+		},
+		{
+			"name": "Pressing",
+			"icon": "🚩",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "fortify",
+					"amount": 3
+				},
+				{
+					"op": "modify",
+					"value": "stat.damage",
+					"mode": "fortify",
+					"amount": {
+						"pct_of": "target.damage",
+						"value": 10,
+						"round": "down"
+					}
+				}
+			],
+			"description": "A comrade's kill lifts the line."
+		},
+		{
+			"name": "Borrowed_Force",
+			"icon": "💥",
+			"polarity": "positive",
+			"categories": [
+				"physical",
+				"stance"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "attacks",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.damage",
+					"mode": "fortify",
+					"amount": {
+						"pct_of": "target.damage",
+						"value": 30,
+						"round": "down"
+					}
+				}
+			],
+			"description": "The force of a dodged blow, ready to be returned."
+		},
+		{
+			"name": "Hit_Back",
+			"icon": "👊",
+			"polarity": "positive",
+			"categories": [
+				"physical",
+				"stance"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "attacks",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.blow_damage",
+					"mode": "multiply",
+					"amount": 1.2,
+					"if": [
+						{
+							"against": [
+								{
+									"target_within": 1
+								}
+							]
+						}
+					]
+				}
+			],
+			"description": "Hurt, and ready to answer it in kind."
+		},
+		{
+			"name": "Momentum",
+			"icon": "🌀",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.damage",
+					"mode": "fortify",
+					"amount": {
+						"pct_of": "caster.sheet.damage",
+						"value": 10,
+						"round": "down"
+					}
+				}
+			],
+			"description": "Each axe blow carries into the next."
+		},
+		{
+			"name": "Flurry",
+			"icon": "🤜",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.damage",
+					"mode": "fortify",
+					"amount": {
+						"pct_of": "caster.sheet.damage",
+						"value": 10,
+						"round": "down"
+					}
+				}
+			],
+			"description": "Each bare-handed blow carries into the next."
+		},
+		{
+			"name": "Storm_Charged",
+			"icon": "⚡",
+			"polarity": "positive",
+			"categories": [
+				"aura"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"on": "hit",
+					"effects": [
+						{
+							"op": "damage",
+							"to": "source",
+							"type": "lightning",
+							"amount": {
+								"from": "event.damage",
+								"pct": 5,
+								"round": "down",
+								"min": 1
+							}
+						},
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Stunned",
+							"duration": 1,
+							"to": "source",
+							"chance": 10
+						}
+					]
+				}
+			],
+			"description": "Weapons crackle with the storm's power."
 		}
 	]
 }

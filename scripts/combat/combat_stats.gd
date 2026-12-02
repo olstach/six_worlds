@@ -94,6 +94,9 @@ const DERIVED: Array[String] = [
 	# Perks P1: a multiplier (base 1) on heavy armour's movement and dodge
 	# penalties, read by ItemSystem.calculate_equipment_stats.
 	"armor_penalty",
+	# Perks P1: % added to every extra arm's chance to strike (Akimbo), and how
+	# many extra arms, from the second, always strike (Iron Cortex).
+	"arm_chance", "sure_arms",
 ]
 
 

@@ -1,4 +1,7 @@
 {
+	"Advancing": [
+		"+1 movement"
+	],
 	"Air_Immune": [
 		"immune to lightning"
 	],
@@ -100,8 +103,15 @@
 	"Boiling_Blood": [
 		"15 fire damage (or the spell's value) at the start of each turn"
 	],
+	"Borrowed_Force": [
+		"+30% of the target's damage damage"
+	],
 	"Boundless_Healing": [
 		"healing received x3"
+	],
+	"Breathless": [
+		"−5 dodge",
+		"−2 initiative"
 	],
 	"Burning": [
 		"5 fire damage (or the spell's value) at the start of each turn"
@@ -258,6 +268,9 @@
 	"Eternal_Vow": [
 		"returns next turn if it dies"
 	],
+	"Exposed": [
+		"−15% of the target's dodge dodge"
+	],
 	"Extra_Action": [
 		"grants an extra action"
 	],
@@ -287,6 +300,9 @@
 	],
 	"Fireshield": [
 		"when struck in melee: 5 fire damage to the attacker (plus the spell's value)"
+	],
+	"Flurry": [
+		"+10% of its base damage damage"
 	],
 	"Flying": [
 		"can fly",
@@ -349,6 +365,9 @@
 	"Grounded": [
 		"cannot fly"
 	],
+	"Guard_Broken": [
+		"−10% of the target's armor armor"
+	],
 	"Guarding": [
 		"physical resistance +25%"
 	],
@@ -372,10 +391,16 @@
 		"cannot act",
 		"breaks concentration"
 	],
+	"Hewn": [
+		"−5% of the target's armor armor"
+	],
 	"Hidden_Mine": [
 		"when an enemy comes within reach (within 1 tile, around it, within 2 tiles, once a fight): 25 slashing damage, Bleeding (3 turns), it is destroyed",
 		"hidden from sight",
 		"cannot be targeted"
+	],
+	"Hit_Back": [
+		"blow damage x1.2 (against a foe within 1 tile)"
 	],
 	"Immobilized": [
 		"cannot move",
@@ -770,6 +795,9 @@
 		"+2 movement",
 		"+5 damage"
 	],
+	"Momentum": [
+		"+10% of its base damage damage"
+	],
 	"Movement_Debuff": [
 		"movement halved"
 	],
@@ -837,6 +865,10 @@
 		"+10 accuracy",
 		"+8 crit chance",
 		"+2 ranged weapon range"
+	],
+	"Pressing": [
+		"+3 initiative",
+		"+10% of the target's damage damage"
 	],
 	"Prone": [
 		"−10 armor",
@@ -978,6 +1010,9 @@
 		"physical resistance +30%",
 		"cannot move"
 	],
+	"Storm_Charged": [
+		"when it hits: 5% of the damage dealt as lightning damage (at least 1) to the unit it hit, 10% chance of Stunned (1 turn) on the unit it hit"
+	],
 	"Storm_Lord": [
 		"when struck in melee: 8 lightning damage to the attacker (plus the spell's value)",
 		"can fly",
@@ -1021,6 +1056,9 @@
 		"+4 movement",
 		"immune to physical",
 		"cannot deal physical damage"
+	],
+	"Tide_Surge": [
+		"+2 movement"
 	],
 	"Time_Stopped": [
 		"skips next turn",

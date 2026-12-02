@@ -695,6 +695,12 @@ for _s in load("resources/data/statuses.json")["statuses"]:
                          if not str(f).startswith("immune:"))
     if _s.get("name"):
         _status_names.add(str(_s["name"]))
+# A perk's flags (its perk:<id> fight status, perk normalization P1) too.
+_pf = load("resources/data/perks.json")
+for _sec in ("skill_perks", "cross_perks"):
+    for _pk in _pf.get(_sec, {}).values():
+        if isinstance(_pk, dict):
+            _status_flags.update(str(f) for f in _pk.get("flags", []) if not str(f).startswith("immune:"))
 # A talisman perk's worn flags (talisman_tables.json perks -> worn) too.
 for _pk in load("resources/data/talisman_tables.json").get("perks", []):
     _status_flags.update(str(f) for f in (_pk.get("worn") or {}).get("flags", [])

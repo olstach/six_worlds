@@ -85,13 +85,20 @@ static func _run(host: Node, grid: CombatGrid, perk_id: String, owned: bool) -> 
 			SpellMeasure.STANDARD_LAYOUT)
 		var u: CombatUnit = roles["caster"]
 		var foe: CombatUnit = roles["enemy"]
+		# What the field put on before the fight's start (the clean slate
+		# below takes only these).
+		var preloaded: Array = []
+		for role in ["caster", "enemy", "ally"]:
+			preloaded.append_array((roles[role] as CombatUnit).status_effects.duplicate())
 		_outfit(u, skills, perk_id if owned else "")
 		# A clean slate: no preloaded statuses (they would hide a perk's own),
 		# and pools deep enough that no blow ends a probe early.
 		for role in ["caster", "enemy", "ally"]:
 			var x: CombatUnit = roles[role]
 			for e in x.status_effects.duplicate():
-				if not str(e.get("status", "")).contains(":"):
+				# (What the fight's start put on stays: the sheet's own statuses,
+				# an aura's.)
+				if not str(e.get("status", "")).contains(":") and e in preloaded:
 					CombatManager._end_status(x, e, "removed")
 			x.max_hp = 10000
 			x.current_hp = 5000

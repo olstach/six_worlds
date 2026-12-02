@@ -1531,6 +1531,10 @@ func update_derived_stats(character: Dictionary) -> void:
 	# so "+10% max HP" counts what the flat gains brought. A rise in max HP or
 	# mana raises the current value with it, as a stronger body does.
 	var sheet_mods: Array = static_modifies(character)
+	# Stats only the sheet's modifies write start from zero on every recompute,
+	# or each recompute would add to the last one's total.
+	for k in SHEET_ONLY_STATS:
+		derived[k] = 0
 	for pass_mode in [["fortify", "drain"], ["multiply"]]:
 		for m in sheet_mods:
 			var mode: String = str(m.get("mode", ""))
@@ -1697,6 +1701,12 @@ func static_modifies(character: Dictionary) -> Array:
 		out.append_array(perk_sheet_effects(PerkSystem.get_perk_data(id)))
 	# A modify with a sheet `if` counts only while it holds (what is worn).
 	return out.filter(func(m): return _sheet_conditions_met(character, m.get("if", [])))
+
+
+## Derived stats nothing but a sheet modify writes (perks P1: Akimbo's
+## arm_chance, Iron Cortex's sure_arms); update_derived_stats zeroes them
+## before summing.
+const SHEET_ONLY_STATS: Array[String] = ["arm_chance", "sure_arms"]
 
 
 ## A perk's sheet modifies: its `effects`.

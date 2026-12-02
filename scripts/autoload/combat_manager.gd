@@ -530,6 +530,29 @@ func prepare_unit_for_combat(unit: Node) -> void:
 		# Kept when already on: a re-run must not reset its once-a-fight limits.
 		if status_id != "" and not unit.has_status(status_id):
 			_apply_status_effect(unit, status_id, 999, 0, unit)
+	_seed_aura_statuses(unit)
+
+
+## The statuses the auras reaching `unit` keep up (Avatar of the Storm's
+## Storm_Charged) are on from the fight's start, not from the emitter's first
+## turn: each such aura's status applications (only those: no heal or damage
+## ticks early) land on it now. Run for a unit as it is prepared, and for
+## everyone once all are in (_begin_first_round).
+func _seed_aura_statuses(unit: Node) -> void:
+	if unit == null or not is_instance_valid(unit) or not "grid_position" in unit:
+		return
+	for emitter in all_units + ([unit] if not unit in all_units else []):
+		if emitter == null or not is_instance_valid(emitter) or emitter.is_dead \
+				or not "grid_position" in emitter:
+			continue
+		for aura in AuraSystem.emitted_by(emitter):
+			var applies: Array = AuraSystem.per_turn_effects(aura).filter(func(e):
+				return str(e.get("op", "")) == "status" and str(e.get("action", "")) == "apply")
+			if applies.is_empty():
+				continue
+			if not AuraSystem.reaches(aura, emitter, unit, _grid_distance(emitter.grid_position, unit.grid_position)):
+				continue
+			_resolve_area_effects(emitter, unit, aura, applies, AuraSystem.sign_for(aura, emitter, unit), "aura")
 
 
 ## The fight status of an upgrade or a perk (`kind` "upgrade" / "perk"): its
@@ -589,6 +612,9 @@ func _begin_first_round() -> void:
 	# What everyone wears does its work for the fight (worn containers).
 	for unit in all_units:
 		prepare_unit_for_combat(unit)
+	# And the auras' statuses, now that every emitter is in.
+	for unit in all_units:
+		_seed_aura_statuses(unit)
 
 	# Apply combat-start perk effects (auras, first-round buffs)
 	_apply_combat_start_perks()
@@ -2046,10 +2072,12 @@ func _find_chain_redirect_target(attacker: Node) -> Node:
 func arm_chain_fire_chance(char_data: Dictionary, arm_number: int) -> float:
 	if arm_number <= 1:
 		return 100.0
-	if arm_number == 2 and PerkSystem.has_perk(char_data, "iron_cortex"):
+	# The sheet's sure_arms (Iron Cortex: 1): that many extra arms always strike.
+	var derived: Dictionary = char_data.get("derived", {})
+	if arm_number - 1 <= int(derived.get("sure_arms", 0)):
 		return 100.0
 	var finesse: int = CharacterSystem.get_effective_attribute(char_data, "finesse")
-	var akimbo_bonus: float = 20.0 if PerkSystem.has_perk(char_data, "akimbo") else 0.0
+	var akimbo_bonus: float = float(derived.get("arm_chance", 0))
 	return clampf(BodySystem.get_arm_attack_chance(finesse, arm_number) + akimbo_bonus, 0.0, 100.0)
 
 
@@ -2061,13 +2089,14 @@ func arm_chain_fire_chance(char_data: Dictionary, arm_number: int) -> float:
 ## of a multi-arm chain — so the perk cannot cover one and miss the other.
 ## `roll` is for the verifier; leave it at -1 to roll for real.
 func _crit_wound_negated(defender: Node, roll: float = -1.0) -> bool:
-	var char_data: Dictionary = defender.character_data if "character_data" in defender else {}
-	if not PerkSystem.has_perk(char_data, "hardened"):
+	# stat.wound_ward_pct (Hardened's 50): the chance the wound is shrugged off.
+	var ward: float = ValuePaths.apply_to(defender, "stat.wound_ward_pct", 0.0)
+	if ward <= 0.0:
 		return false
 	if roll < 0.0:
 		roll = randf()
-	if roll < 0.5:
-		combat_log.emit("%s is Hardened — the blow leaves no lasting wound." % defender.unit_name)
+	if roll < ward / 100.0:
+		combat_log.emit("%s shrugs it off — the blow leaves no lasting wound." % defender.unit_name)
 		return true
 	return false
 
@@ -2407,7 +2436,7 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 				combat_log.emit("%s's invisibility shatters — but remains in the shadows." % attacker.unit_name)
 			else:
 				# Regular stealth: break rules apply
-				var _shady = PerkSystem.has_perk(_att_char_sd, "shady_dealings")
+				var _shady = StatusRules.has_flag(attacker, "ranged_keeps_stealth")
 				var _is_melee_sd = not (attacker.has_method("is_ranged_weapon") and attacker.is_ranged_weapon())
 				if _is_melee_sd:
 					_leave_stealth(attacker)
@@ -2489,9 +2518,8 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 
 		# --- Attacker lifesteal statuses ---
 		if StatusRules.has_flag(attacker, "lifesteals_on_hit"):
-			var steal_pct = 0.5
-			if _unit_has_perk(attacker, "blood_pact"):
-				steal_pct *= 1.25  # Blood Pact: lifesteal heals 25% more
+			# Half the blow, scaled by any multiply on stat.lifesteal_pct (Blood Pact).
+			var steal_pct: float = ValuePaths.apply_scaling(attacker, "stat.lifesteal_pct", 0.5)
 			var steal = int(result.damage * steal_pct)
 			if steal > 0:
 				attacker.heal(steal)
@@ -2533,15 +2561,13 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 		if negated:
 			_run_pending_triggers(pending)
 		else:
-			_process_on_dodge_perks(defender, attacker)
 			_fire_dodge_success(defender, attacker, is_ranged)
 		# A melee blow that missed someone holding a melee weapon met steel:
 		# that is a parry as well as a dodge, and fires both. Riposte has
 		# always read "dodge or parry" as one moment; this keeps the two
 		# apart for perks that want only the second.
-		# Reset consecutive hit streaks on miss
-		attacker.momentum_stacks = 0
-		attacker.unarmed_hit_stacks = 0
+		# The attacker's `misses` triggers (a streak ends: Momentum).
+		_fire_status_event(attacker, "misses", {"source": defender})
 		# Ranged misses: projectile deviates and may hit someone else.
 		# Clamp to 0 so forced-miss perks (will_miss_next_attack) don't produce negative margin.
 		if is_ranged:
@@ -2589,7 +2615,7 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 			if should_chain:
 				# Coordinated Strikes: when an arm's blow kills, the chain resets —
 				# the remaining arms redirect to a fresh target instead of stopping.
-				var has_coordinated: bool = PerkSystem.has_perk(char_data, "coordinated_strikes")
+				var has_coordinated: bool = StatusRules.has_flag(attacker, "chain_redirects")
 				var chain_target: Node = defender
 				for arm_index in range(1, arm_count):
 					var arm_number: int = arm_index + 1
@@ -2726,11 +2752,6 @@ func _calculate_hit_chance(attacker: Node, defender: Node) -> float:
 
 	var hit_chance = base_chance + accuracy - dodge
 
-	# Every Opening Is an Invitation: +15% accuracy against enemies suffering a status
-	var att_char = attacker.character_data if "character_data" in attacker else {}
-	if _opening_is_an_invitation(attacker, defender):
-		hit_chance += 15.0
-
 	# Call the Shot (Leadership 1): marked targets are easier to hit — +15% accuracy
 	# The mark is consumed on the first damaging hit (see calculate_physical_damage)
 	if "is_marked" in defender and defender.is_marked:
@@ -2775,24 +2796,11 @@ func _calculate_hit_chance(attacker: Node, defender: Node) -> float:
 	return clampf(hit_chance, 10.0, 95.0)
 
 
-## Every Opening Is an Invitation (Guile 5): "+15% Attack and +10% crit
-## chance against enemies SUFFERING from any status effect." Suffering is the
-## word — it counted any status at all, so a Blessed or Hasted enemy opened
-## itself up to you. Debuffs only, by the same test target_debuffed uses.
-## One function so the accuracy and the crit half cannot drift apart.
-func _opening_is_an_invitation(attacker: Node, defender: Node) -> bool:
-	var att_char: Dictionary = attacker.character_data if "character_data" in attacker else {}
-	return PerkSystem.has_perk(att_char, "every_opening_is_an_invitation") \
-		and unit_has_debuff(defender)
-
-
 ## Living Fortress: "While in heavy armor, immune to critical hits." True
 ## when this defender has the perk and wears any heavy piece right now.
 func _crit_turned_by_living_fortress(defender: Node) -> bool:
-	if not "character_data" in defender or not defender.has_method("is_wearing_heavy_armor"):
-		return false
-	return PerkSystem.has_perk(defender.character_data, "living_fortress") \
-		and defender.is_wearing_heavy_armor()
+	# stat.crit_taken at 0 (Living Fortress in heavy armour): no crit lands.
+	return ValuePaths.apply_to(defender, "stat.crit_taken", 1.0) <= 0.0
 
 
 ## Calculate physical damage (slashing, crushing, or piercing).
@@ -2818,10 +2826,6 @@ func _calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String
 
 	# Check for crit (a whetstone oil's bonus is a stat.crit_chance hold)
 	var crit_chance = attacker.get_crit_chance()
-	# Every Opening Is an Invitation: +10% crit against enemies suffering a status
-	if _opening_is_an_invitation(attacker, defender):
-		crit_chance += 10.0
-
 	# Facing zone: positional bonuses based on where attacker stands relative to defender's facing
 	# Rear gives +20% crit chance; flank and rear both give +20% damage (applied after armor below)
 	var _facing_zone = _get_facing_zone(attacker.grid_position, defender)
@@ -2878,13 +2882,6 @@ func _calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String
 		combat_log.emit("%s attacks from behind! (+20%% dmg, +20%% crit)" % attacker.unit_name)
 		if defender.has_method("show_combat_text"):
 			defender.show_combat_text("From Behind! +20%", Color(1.0, 0.45, 0.0))
-
-	# Hit Back Harder (Might 3): +20% melee damage after taking any damage; consumed on first attack
-	if "hit_back_ready" in attacker and attacker.hit_back_ready:
-		var is_melee_hbh = _grid_distance(attacker.grid_position, defender.grid_position) <= 1
-		if is_melee_hbh:
-			damage = int(damage * 1.20)
-			attacker.hit_back_ready = false
 
 	# Permafrost (Water 5): Frozen enemies take +30% all damage
 	if defender.has_status("Frozen"):
@@ -3107,12 +3104,6 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 
 	unit.take_damage(damage)
 	unit_damaged.emit(unit, damage, damage_type)
-	# Hit Back Harder (Might 3): taking damage sets a ready flag for +20% bonus on next melee attack
-	if damage > 0 and unit.is_alive() and "hit_back_ready" in unit:
-		var char_data = unit.character_data if "character_data" in unit else {}
-		if PerkSystem.has_perk(char_data, "hit_back_harder"):
-			unit.hit_back_ready = true
-
 	# Taking damage breaks Pacified (category `breaks_on_damage`)
 	if damage > 0 and "status_effects" in unit:
 		var to_remove: Array[int] = []
@@ -3337,78 +3328,12 @@ func _kill_unit(unit: Node) -> void:
 
 	unit_died.emit(unit)
 
-	# Shadow Strike (Daggers 3 + Guile 3): killing an enemy enters stealth
-	# Ambush Predator: kills from stealth immediately reset stealth (no gap)
+	# (Shadow Strike, Ambush Predator, Gone Before the Body Falls, Dharma
+	# Warrior, Necromancer and Cleave are their perks' `kills` triggers.)
 	var killer = unit.get("last_attacker")
-	if killer != null and not killer.is_dead:
-		var killer_char_ss = killer.character_data if "character_data" in killer else {}
-		var was_stealthed = "is_stealthed" in killer and killer.is_stealthed
-		if PerkSystem.has_perk(killer_char_ss, "shadow_strike"):
-			_enter_stealth(killer)
-		elif was_stealthed and PerkSystem.has_perk(killer_char_ss, "ambush_predator"):
-			_enter_stealth(killer)  # Reset stealth immediately (kill from stealth)
-			combat_log.emit("%s remains in shadow (Ambush Predator)!" % killer.unit_name)
-
-		# Gone Before the Body Falls (Daggers 9): dagger kill → restore 1 action
-		if PerkSystem.has_perk(killer_char_ss, "gone_before_the_body_falls"):
-			if killer.has_method("get_equipped_weapon") and killer.get_equipped_weapon().get("type", "") == "dagger":
-				killer.actions_remaining = mini(killer.actions_remaining + 1, killer.max_actions)
-				combat_log.emit("%s: Gone Before the Body Falls — free action!" % killer.unit_name)
-
-	# Dharma Warrior (cross-skill): killing an enemy during mantra chanting advances each active mantra by +1
-	if killer != null and not killer.is_dead and not killer.active_mantras.is_empty():
-		var killer_char_dw = killer.character_data if "character_data" in killer else {}
-		if PerkSystem.has_perk(killer_char_dw, "dharma_warrior"):
-			advance_mantras(killer, 1)
-			combat_log.emit("%s: Dharma Warrior — kill advances mantra!" % killer.unit_name)
-
 	# The killer's `kills` triggers (Hungry Ghost Binding raises the slain).
 	if killer != null and not killer.is_dead:
 		_fire_status_event(killer, "kills", {"source": unit})
-
-	# Necromancer (Black 3 + Summoning 3): kill → spend 10 Mana to raise undead at 50% stats, max 2 per combat
-	if killer != null and not killer.is_dead and killer.necromancer_raises < 2:
-		var killer_char_nc = killer.character_data if "character_data" in killer else {}
-		if PerkSystem.has_perk(killer_char_nc, "necromancer") and killer.current_mana >= 10 and combat_grid != null:
-			killer.current_mana -= 10
-			killer.necromancer_raises += 1
-			var nc_def: Dictionary = unit.character_data.duplicate(true)
-			nc_def["name"] = "Risen " + unit.unit_name
-			var nc_derived = nc_def.get("derived", {}).duplicate()
-			nc_derived["max_hp"] = maxi(1, nc_derived.get("max_hp", 20) / 2)
-			nc_derived["current_hp"] = nc_derived["max_hp"]
-			nc_derived["max_mana"] = 0
-			nc_derived["current_mana"] = 0
-			nc_def["derived"] = nc_derived
-			# Strip spells so the risen just attacks
-			nc_def["known_spells"] = []
-
-			var nc_unit = CombatUnit.new()
-			nc_unit.init_as_enemy(nc_def)
-			nc_unit.team = killer.team
-
-			var nc_pos = Vector2i(-1, -1)
-			var nc_dead_pos = unit.grid_position
-			for dx in range(-2, 3):
-				for dy in range(-2, 3):
-					var candidate = nc_dead_pos + Vector2i(dx, dy)
-					if combat_grid.is_valid_position(candidate) and not combat_grid.is_occupied(candidate):
-						nc_pos = candidate
-						break
-				if nc_pos != Vector2i(-1, -1):
-					break
-
-			if nc_pos != Vector2i(-1, -1):
-				combat_grid.place_unit(nc_unit, nc_pos)
-				all_units.append(nc_unit)
-				# What its sheet owns does its work, as for everyone at a fight's start.
-				prepare_unit_for_combat(nc_unit)
-				turn_order.append(nc_unit)
-				unit_deployed.emit(nc_unit, nc_pos)
-				combat_log.emit("%s raises %s! (%d/2 this combat)" % [killer.unit_name, nc_unit.unit_name, killer.necromancer_raises])
-
-	# Cleave (Axes cross): kill → free attack on the nearest adjacent enemy
-	_trigger_cleave(killer, unit.grid_position)
 
 	# `commands_the_dead` (the Lord of Death's Deity Yoga): 40% chance to raise
 	# a zombie/skeleton when a foe dies within 4 of its carrier.
@@ -6005,8 +5930,13 @@ func _run_status_trigger(unit: Node, entry: Dictionary, index: int, info: Dictio
 	for cond in trigger.get("if", []):
 		if not EffectResolver._condition_met(cond, ctx, unit):
 			return out
-	if trigger.has("chance") and not roll_under(float(trigger["chance"])):
-		return out
+	if trigger.has("chance"):
+		var chance: float = float(trigger["chance"])
+		# `ritual`: the carrier's Ritual raises it, as an on-hit proc's.
+		if bool(trigger.get("ritual", false)):
+			chance = ritual_chance(unit, chance / 100.0) * 100.0
+		if not roll_under(chance):
+			return out
 	out.fired = true
 	# `radius`: the units round the carrier are the trigger's area.
 	if trigger.has("radius"):
@@ -6738,12 +6668,14 @@ func _fire_move_reactions(reactor: Node, mover: Node, old_dist: int, new_dist: i
 			if typeof(trigger) != TYPE_DICTIONARY:
 				continue
 			var on: String = str(trigger.get("on", ""))
-			if on != "enemy_enters_reach" and on != "ally_threatened":
+			if not on in ["enemy_enters_reach", "enemy_leaves_reach", "ally_threatened"]:
 				continue
 			var reach: int = trigger_reach(trigger, reactor)
 			var fires := false
 			if on == "enemy_enters_reach":
 				fires = new_dist <= reach and old_dist > reach
+			elif on == "enemy_leaves_reach":
+				fires = old_dist <= reach and new_dist > reach
 			else:
 				# Somebody has come for one of the people you are standing over.
 				for ally in all_units:
@@ -11081,7 +11013,7 @@ func get_continuous_stat_bonus(unit: Node, stat: String) -> int:
 	if not char_data.has("perks"):
 		return total  # No perks — return equipment-only bonuses
 
-	# The streak perks, until their counters move with them (P1 Tasks 5, 7).
+	# Tidal Patience, until its counter moves with it (P1 Task 7).
 	match stat:
 		"armor":
 			# Tidal Patience: +5% Armor per stationary stack (up to +15%)
@@ -11091,19 +11023,6 @@ func get_continuous_stat_bonus(unit: Node, stat: String) -> int:
 					total += int(derived_armor * 0.05 * unit.stationary_stacks)
 		"damage":
 			var derived_dmg = char_data.get("derived", {}).get("damage", 0)
-			# Momentum: +10% damage per consecutive axe hit stack
-			if PerkSystem.has_perk(char_data, "momentum"):
-				if "momentum_stacks" in unit and unit.momentum_stacks > 0:
-					if unit.has_method("get_equipped_weapon"):
-						if unit.get_equipped_weapon().get("type", "") == "axe":
-							total += int(derived_dmg * 0.1 * unit.momentum_stacks)
-			# Keep Hitting: +10% damage per consecutive unarmed hit stack
-			if PerkSystem.has_perk(char_data, "keep_hitting"):
-				if "unarmed_hit_stacks" in unit and unit.unarmed_hit_stacks > 0:
-					if unit.has_method("get_equipped_weapon"):
-						var w = unit.get_equipped_weapon()
-						if w.is_empty() or w.get("type", "") in ["", "unarmed"]:
-							total += int(derived_dmg * 0.1 * unit.unarmed_hit_stacks)
 			# Tidal Patience: +5% Damage per stationary stack (up to +15%)
 			if PerkSystem.has_perk(char_data, "tidal_patience"):
 				if "stationary_stacks" in unit and unit.stationary_stacks > 0:
@@ -11311,136 +11230,8 @@ func _deduct_weapon_durability(unit: Node) -> void:
 func _process_on_hit_perks(attacker: Node, defender: Node, result: Dictionary) -> void:
 	if not result.get("hit", false):
 		return
-
-	# Flame Fist: crits cause 3-turn burn on unarmed attacks
-	if _unit_has_perk(attacker, "flame_fist") and result.get("crit", false):
-		if attacker.has_method("get_equipped_weapon"):
-			var weapon = attacker.get_equipped_weapon()
-			if weapon.is_empty() or weapon.get("type", "") in ["", "unarmed"]:
-				_apply_on_hit_status(defender, "Burning", 3)
-
-	# Sudden End (Daggers 7): stealth first attack applies severe bleed (10% max HP/turn, 3t)
-	if _unit_has_perk(attacker, "sudden_end") and "is_stealthed" in attacker and attacker.is_stealthed:
-		var bleed_val = ceili(defender.max_hp * 0.10)
-		_apply_on_hit_status(defender, "Bleeding", 3, bleed_val, attacker)
-
-	# Relentless (Unarmed cross): crit with unarmed → free unarmed attack on the same target
-	if _unit_has_perk(attacker, "relentless") and result.get("crit", false) and not attacker.in_free_attack:
-		if attacker.has_method("get_equipped_weapon"):
-			var rel_w = attacker.get_equipped_weapon()
-			if rel_w.is_empty() or rel_w.get("type", "") in ["", "unarmed"]:
-				_trigger_free_attack(attacker, defender)
-
-	# Thunder Breaker: stuns also silence
-	if _unit_has_perk(attacker, "thunder_breaker"):
-		if attacker.has_method("get_equipped_weapon"):
-			if attacker.get_equipped_weapon().get("type", "") == "mace":
-				if defender.has_status("Stunned"):
-					_apply_on_hit_status(defender, "Silenced", 1)
-
-	# Curseblade: dagger crits have 30% chance to apply Weakness, Blind, or Slow for 2 turns
-	if _unit_has_perk(attacker, "curseblade") and result.get("crit", false):
-		if attacker.has_method("get_equipped_weapon"):
-			if attacker.get_equipped_weapon().get("type", "") == "dagger":
-				if randf() < 0.30:
-					var curses = ["Weakened", "Blinded", "Slowed"]
-					var chosen = curses[randi() % curses.size()]
-					_apply_on_hit_status(defender, chosen, 2, 0, attacker)
-					result["curseblade_curse"] = chosen
-
-	# Rattle the Cage: unarmed crits apply Stun for 1 turn
-	if _unit_has_perk(attacker, "rattle_the_cage") and result.get("crit", false):
-		if attacker.has_method("get_equipped_weapon"):
-			var w = attacker.get_equipped_weapon()
-			if w.is_empty() or w.get("type", "") in ["", "unarmed"]:
-				_apply_on_hit_status(defender, "Stunned", 1, 0, attacker)
-
-	# See Stars: unarmed hit vs statused target → 25% chance Stun/Knockdown/Blind (1 turn)
-	if _unit_has_perk(attacker, "see_stars"):
-		if attacker.has_method("get_equipped_weapon"):
-			var w = attacker.get_equipped_weapon()
-			if w.is_empty() or w.get("type", "") in ["", "unarmed"]:
-				if "status_effects" in defender and defender.status_effects.size() > 0:
-					if randf() < 0.25:
-						var cc = ["Stunned", "Knocked_Down", "Blinded"]
-						_apply_on_hit_status(defender, cc[randi() % cc.size()], 1, 0, attacker)
-
-	# No Time to Breathe: unarmed hit → -5% dodge, -2 initiative on target (stackable, 2 turns)
-	if _unit_has_perk(attacker, "no_time_to_breathe"):
-		if attacker.has_method("get_equipped_weapon"):
-			var w = attacker.get_equipped_weapon()
-			if w.is_empty() or w.get("type", "") in ["", "unarmed"]:
-				_apply_stat_modifier(defender, "dodge", -5, 2)
-				_apply_stat_modifier(defender, "initiative", -2, 2)
-
-	# Heavy Swing: axe hits reduce target Armor by 5% for 1 turn (stacking)
-	if _unit_has_perk(attacker, "heavy_swing"):
-		if attacker.has_method("get_equipped_weapon"):
-			if attacker.get_equipped_weapon().get("type", "") == "axe":
-				var armor_pen = int(defender.get_armor() * 0.05)
-				if armor_pen > 0:
-					_apply_stat_modifier(defender, "armor", -armor_pen, 1)
-
-	# Wide Arc: axe attack deals 50% splash damage to one random adjacent enemy
-	if _unit_has_perk(attacker, "wide_arc"):
-		if attacker.has_method("get_equipped_weapon"):
-			if attacker.get_equipped_weapon().get("type", "") == "axe":
-				var splash_targets = _get_enemies_in_range(attacker, 1)
-				splash_targets.erase(defender)  # don't double-hit primary target
-				if not splash_targets.is_empty():
-					var splash_target = splash_targets[randi() % splash_targets.size()]
-					var splash_dmg = maxi(1, result.get("damage", 0) / 2)
-					apply_damage(splash_target, splash_dmg, result.get("damage_type", "slashing"))
-					result["splash_damage"] = splash_dmg
-
-	# Concussive Force: 20% chance to Daze target for 1 turn on any mace hit
-	if _unit_has_perk(attacker, "concussive_force"):
-		if attacker.has_method("get_equipped_weapon") and attacker.get_equipped_weapon().get("type", "") == "mace":
-			if randf() < 0.20:
-				_apply_on_hit_status(defender, "Dazed", 1, 0, attacker)
-
-	# Shieldbreaker: mace hits reduce target Armor by 10% for 3 turns (stacking debuff)
-	if _unit_has_perk(attacker, "shieldbreaker"):
-		if attacker.has_method("get_equipped_weapon") and attacker.get_equipped_weapon().get("type", "") == "mace":
-			var shatter_amt = int(defender.get_armor() * 0.10)
-			if shatter_amt > 0:
-				_apply_stat_modifier(defender, "armor", -shatter_amt, 3)
-
-	# Thunderous Impact: mace crits knock defender prone (Knocked_Down) and Daze for 2 turns
-	if _unit_has_perk(attacker, "thunderous_impact") and result.get("crit", false):
-		if attacker.has_method("get_equipped_weapon") and attacker.get_equipped_weapon().get("type", "") == "mace":
-			_apply_on_hit_status(defender, "Knocked_Down", 1, 0, attacker)
-			_apply_on_hit_status(defender, "Dazed", 2, 0, attacker)
-
-	# Relentless Advance: mace hit grants +1 Move for 1 turn
-	if _unit_has_perk(attacker, "relentless_advance"):
-		if attacker.has_method("get_equipped_weapon") and attacker.get_equipped_weapon().get("type", "") == "mace":
-			_apply_stat_modifier(attacker, "movement", 1, 1)
-
-	# Exposed Target: ranged crits apply -15% Dodge debuff for 2 turns
-	if _unit_has_perk(attacker, "exposed_target") and result.get("crit", false):
-		if attacker.has_method("is_ranged_weapon") and attacker.is_ranged_weapon():
-			var dodge_pen = int(defender.get_dodge() * 0.15)
-			if dodge_pen > 0:
-				_apply_stat_modifier(defender, "dodge", -dodge_pen, 2)
-
-	# Knife Storm: 25% chance of a free bonus dagger attack on hit (max 1 per turn)
-	if _unit_has_perk(attacker, "knife_storm"):
-		if attacker.has_method("get_equipped_weapon") and attacker.get_equipped_weapon().get("type", "") == "dagger":
-			if not attacker.knife_storm_proc_this_turn and randf() < 0.25:
-				attacker.knife_storm_proc_this_turn = true
-				# Execute a bonus attack at 75% damage (simplified — apply damage directly)
-				var bonus_dmg_result = calculate_physical_damage(attacker, defender, "piercing")
-				var bonus_dmg = int(bonus_dmg_result.damage * 0.75)
-				bonus_dmg = maxi(1, bonus_dmg)
-				apply_damage(defender, bonus_dmg, "piercing")
-				result["knife_storm_damage"] = bonus_dmg
-
-	# Flowing Tide: spear kill grants +2 Move for 1 turn
-	if _unit_has_perk(attacker, "flowing_tide"):
-		if attacker.has_method("get_equipped_weapon") and attacker.get_equipped_weapon().get("type", "") == "spear":
-			if not defender.is_alive():
-				_apply_stat_modifier(attacker, "movement", 2, 1)
+	# (A perk's on-hit work is its perk:<id> status's `hit`, `crit` and
+	# `kills` triggers now — perk normalization P1, Task 5.)
 
 	# Maces stun. The skill table has carried a stun chance since before there
 	# was anywhere to read it; this is that place. Mace only — the payout is for
@@ -11454,113 +11245,19 @@ func _process_on_hit_perks(attacker: Node, defender: Node, result: Dictionary) -
 				combat_log.emit("%s's mace rings %s's skull!"
 					% [attacker.unit_name, defender.unit_name])
 
-	# Put Your Weight Into It (Might 1): 15% chance to knockback 1 tile OR stun 1 turn on melee hit
-	if _unit_has_perk(attacker, "put_your_weight_into_it"):
-		var is_melee_hit = _grid_distance(attacker.grid_position, defender.grid_position) <= 1
-		if is_melee_hit and randf() < ritual_chance(attacker, 0.15):
-			if randf() < 0.5:
-				_apply_on_hit_status(defender, "Knocked_Down", 1, 0, attacker)
-			else:
-				_apply_on_hit_status(defender, "Stunned", 1, 0, attacker)
-
-	# Play Dirty (Guile 2): 20% chance to apply a random minor debuff on any hit
-	if _unit_has_perk(attacker, "play_dirty") and randf() < ritual_chance(attacker, 0.20):
-		var dirty_debuffs = ["Weakened", "Slowed", "Blinded", "Dodge_Debuff", "Damage_Debuff"]
-		_apply_on_hit_status(defender, dirty_debuffs[randi() % dirty_debuffs.size()], 1, 0, attacker)
-
-	# Nothing Wasted (Might 4): overkill — when killing a target, deal 50% of the kill-blow damage to 1 adjacent enemy
-	if _unit_has_perk(attacker, "nothing_wasted") and not defender.is_alive():
-		var splash_targets = _get_enemies_in_range(attacker, 1)
-		splash_targets.erase(defender)
-		if not splash_targets.is_empty():
-			var splash_target = splash_targets[randi() % splash_targets.size()]
-			var splash_dmg = maxi(1, result.get("damage", 0) / 2)
-			apply_damage(splash_target, splash_dmg, result.get("damage_type", "crushing"))
-			result["nothing_wasted_damage"] = splash_dmg
-
-	# Press the Advantage (Leadership 4): killing an enemy grants nearby allies +3 Initiative & +10% Attack (2 turns)
-	if _unit_has_perk(attacker, "press_the_advantage") and not defender.is_alive():
-		var press_allies = _get_allies_in_range(attacker, 3)
-		press_allies.erase(attacker)
-		for ally in press_allies:
-			_apply_stat_modifier(ally, "initiative", 3, 2)
-			var ally_dmg = int(ally.get_attack_damage() * 0.10) if ally.has_method("get_attack_damage") else 2
-			if ally_dmg > 0:
-				_apply_stat_modifier(ally, "damage", ally_dmg, 2)
-			# Psychology: rallying leadership inspires earth stability and fire drive in nearby allies
-			if "character_data" in ally:
-				PsychologySystem.apply_pressure(ally.character_data, "earth", 5.0)
-				PsychologySystem.apply_pressure(ally.character_data, "fire", 3.0)
-
-	# Avatar of the Storm (Air 5): all allies gain +5% Air bonus damage and 10% stun chance on attacks
-	# Applied as an aura: if any ally of the attacker has this perk, the bonus applies
-	var _aots_active = _unit_has_perk(attacker, "avatar_of_the_storm")
-	if not _aots_active:
-		for ally in get_team_units(attacker.team if "team" in attacker else 0):
-			if ally != attacker and _unit_has_perk(ally, "avatar_of_the_storm"):
-				_aots_active = true
-				break
-	if _aots_active:
-		var aots_air_dmg = maxi(1, int(result.get("damage", 0) * 0.05))
-		apply_damage(defender, aots_air_dmg, "lightning")
-		result["aots_air_damage"] = aots_air_dmg
-		if randf() < 0.10:
-			_apply_on_hit_status(defender, "Stunned", 1, 0, attacker)
-
-	# Static Edge (Air 1): attacks deal +10% weapon damage as bonus Air damage
-	if _unit_has_perk(attacker, "static_edge"):
-		var air_dmg = maxi(1, int(result.get("damage", 0) * 0.10))
-		apply_damage(defender, air_dmg, "lightning")
-		result["static_edge_damage"] = air_dmg
-
-	# Cheap Shot: record that this enemy has now been attacked (removes the crit bonus on future attacks)
+	# The `first_hit_on_target` condition: this foe has now been hit.
 	if "enemies_hit_this_combat" in attacker and not defender in attacker.enemies_hit_this_combat:
 		attacker.enemies_hit_this_combat.append(defender)
-
-	# --- Update consecutive hit streaks ---
-	if attacker.has_method("get_equipped_weapon"):
-		var w = attacker.get_equipped_weapon()
-		var weapon_type = w.get("type", "")
-		if weapon_type == "axe":
-			attacker.momentum_stacks += 1
-		else:
-			attacker.momentum_stacks = 0
-		if w.is_empty() or weapon_type in ["", "unarmed"]:
-			attacker.unarmed_hit_stacks += 1
-			# One Mind, One Fist (cross-skill): unarmed hits during active mantras advance each mantra by +1
-			if not attacker.active_mantras.is_empty():
-				var att_char_omomof = attacker.character_data if "character_data" in attacker else {}
-				if PerkSystem.has_perk(att_char_omomof, "one_mind_one_fist"):
-					advance_mantras(attacker, 1)  # Extra progress point
-		else:
-			attacker.unarmed_hit_stacks = 0
-
-	# Every Opening Is an Invitation: +10% crit vs statused — applied via get_continuous_stat_bonus
-	# Anatomy Knowledge: +10% damage vs biological enemies — applied in calculate_physical_damage
-	# Shadow Strike: stealth attacks auto-hit + crit (implemented in attack_unit)
-	# Blood in the Wind: +movement when enemies bleeding (checked in stat getter)
 
 	# Electrified_Weapon: stun_chance_on_hit — 25% chance to Stun defender for 1 turn on any hit
 	if StatusRules.has_flag(attacker, "stun_chance_on_hit") and randf() < 0.25:
 		_apply_on_hit_status(defender, "Stunned", 1, 0, attacker)
 		result["electrified_stun"] = true
 
-	# Pressure Points (Medicine 7): melee hits vs biological → 15% chance for random debuff
-	var att_char_pp = attacker.character_data if "character_data" in attacker else {}
-	if PerkSystem.has_perk(att_char_pp, "pressure_points"):
-		var is_melee = _grid_distance(attacker.grid_position, defender.grid_position) <= 1
-		if is_melee and _unit_is_biological(defender) and randf() < 0.15:
-			# -10% Attack (Damage_Debuff), -10% Dodge (Dodge_Debuff), or -1 Movement (Slowed)
-			var debuffs = ["Damage_Debuff", "Dodge_Debuff", "Slowed"]
-			var chosen = debuffs[randi() % debuffs.size()]
-			_apply_on_hit_status(defender, chosen, 2)
-
 	# --- Lifesteal (stat.lifesteal_pct): a talisman's, a weapon trait's, any
-	# status's. Blood Pact boosts all lifesteal by 25%.
+	# status's; a multiply on it (Blood Pact's 1.25) scales it.
 	var steal_pct: float = ValuePaths.apply_to(attacker, "stat.lifesteal_pct", 0.0)
 	if steal_pct > 0.0:
-		if _unit_has_perk(attacker, "blood_pact"):
-			steal_pct *= 1.25
 		var steal = int(result.get("damage", 0) * steal_pct / 100.0)
 		if steal > 0:
 			attacker.heal(steal)
@@ -11572,38 +11269,6 @@ func _process_on_hit_perks(attacker: Node, defender: Node, result: Dictionary) -
 	_process_status_weapon_enchants(attacker, defender, result)
 	# --- The blow carries on: chain, pierce, cleave ... (stage 5) ---
 	_propagate_blow(attacker, defender, result)
-
-
-## Process passive perks that trigger when a unit dodges an attack.
-## Called from attack_unit() when the attack misses.
-func _process_on_dodge_perks(unit: Node, attacker: Node) -> void:
-	# Riposte: When you dodge or parry, next sword attack costs -2 Stamina and +25% damage
-	if _unit_has_perk(unit, "riposte"):
-		if unit.has_method("get_equipped_weapon"):
-			if unit.get_equipped_weapon().get("type", "") == "sword":
-				# Apply a temporary riposte buff (stored as status effect for tracking)
-				# Duration 2: this fires on the enemy's turn, and a 1-turn status
-				# would tick away at the start of yours, before the sword moved.
-				_apply_status_effect(unit, "Riposte_Ready", 2, 25)  # value = damage bonus %
-
-	# Borrowed Force: +30% damage bonus on next attack after dodging a melee attack
-	if _unit_has_perk(unit, "borrowed_force"):
-		var is_melee = _grid_distance(unit.grid_position, attacker.grid_position) <= 1
-		if is_melee:
-			var bonus = int(unit.get_attack_damage() * 0.3) if unit.has_method("get_attack_damage") else 5
-			_apply_next_attack_modifier(unit, "damage", bonus)
-
-	# Opportunist: when a melee attack misses you and you're holding a dagger, make a free counterattack
-	if _unit_has_perk(unit, "opportunist"):
-		var is_melee_miss = _grid_distance(unit.grid_position, attacker.grid_position) <= 1
-		if is_melee_miss and unit.has_method("get_equipped_weapon"):
-			if unit.get_equipped_weapon().get("type", "") == "dagger":
-				# Free counter — apply 75% damage directly without consuming an action
-				var counter_result = calculate_physical_damage(unit, attacker, "piercing")
-				var counter_dmg = int(counter_result.damage * 0.75)
-				counter_dmg = maxi(1, counter_dmg)
-				apply_damage(attacker, counter_dmg, "piercing")
-				unit_attacked.emit(unit, attacker, {"success": true, "hit": true, "damage": counter_dmg, "crit": false, "opportunist": true})
 
 
 ## Process passive perks at the start of a unit's turn.
@@ -11624,12 +11289,9 @@ func _process_turn_start_perks(unit: Node) -> void:
 	else:
 		unit.stationary_stacks = mini(unit.stationary_stacks + 1, 3)  # max 3 stacks
 	unit.moved_this_turn = false
-	unit.momentum_stacks = 0
-	unit.unarmed_hit_stacks = 0
 	unit.dagger_attacks_this_turn = 0
 	unit.ranged_attacks_this_turn = 0
 	unit.attacks_this_turn = 0
-	unit.knife_storm_proc_this_turn = false
 	unit.call_the_shot_used_this_turn = false
 	# Call the Shot: mark on defender expires at the start of their own turn
 	if "is_marked" in unit and unit.is_marked:
@@ -11887,106 +11549,20 @@ func reposition(unit: Node, spec: Dictionary, source: Node = null,
 ## Check and fire ZoC reaction attacks after a unit moves.
 ## mover: the unit that just moved; old_pos/new_pos: previous and current grid positions.
 func _check_zoc_reactions(mover: Node, old_pos: Vector2i, new_pos: Vector2i) -> void:
-	# Skirmisher (Ranged 3 + Grace 3): free disengage — immune to ZoC reactions on all moves
-	var mover_char = mover.character_data if "character_data" in mover else {}
-	if PerkSystem.has_perk(mover_char, "skirmisher"):
+	# `disengages` (Skirmisher): its moves set off no reactions.
+	if StatusRules.has_flag(mover, "disengages"):
 		return
 
-	# Reaction stances first: an enemy stepping into a threatened area, or up to
-	# an ally somebody is guarding — the `enemy_enters_reach` and
-	# `ally_threatened` triggers of the reactor's statuses. Declared by the
-	# status rather than branched on per perk — the three branches below this
-	# are the older way, kept because they are passives rather than stances.
+	# Reactions are the reactors' statuses' triggers: an enemy stepping into a
+	# threatened area (`enemy_enters_reach`), out of it (`enemy_leaves_reach`),
+	# or up to an ally somebody is guarding (`ally_threatened`) — stances and
+	# perks alike (First to Strike, Frost Warden, Sentinel: perk normalization P1).
 	for reactor in all_units:
 		if reactor.is_dead or not "team" in reactor or reactor.team == mover.team:
 			continue
 		var old_dist: int = _grid_distance(reactor.grid_position, old_pos)
 		var new_dist: int = _grid_distance(reactor.grid_position, new_pos)
 		_fire_move_reactions(reactor, mover, old_dist, new_dist, old_pos, new_pos)
-
-	# Scan all enemies of the mover (i.e., potential reactors on the other team)
-	for reactor in all_units:
-		if reactor.is_dead or reactor.team == mover.team:
-			continue
-		if not reactor.has_method("get_equipped_weapon"):
-			continue
-
-		var reactor_char = reactor.character_data if "character_data" in reactor else {}
-		var weapon_type = reactor.get_equipped_weapon().get("type", "")
-		var is_spear = weapon_type == "spear"
-		var reactor_pos = reactor.grid_position
-		var dist_old = _grid_distance(reactor_pos, old_pos)
-		var dist_new = _grid_distance(reactor_pos, new_pos)
-		var reach = 2 if is_spear else 1
-
-		# Frost Warden: +1 reach while stationary
-		if is_spear and PerkSystem.has_perk(reactor_char, "frost_warden") and not reactor.moved_this_turn:
-			reach += 1
-
-		# First to Strike (Spears 1): reaction attack when enemy enters 2-tile spear range
-		if is_spear and PerkSystem.has_perk(reactor_char, "first_to_strike"):
-			if dist_new <= reach and dist_old > reach:
-				combat_log.emit("%s: First to Strike reaction!" % reactor.unit_name)
-				attack_unit(reactor, mover, true)
-
-		# Frost Warden: reaction Slow when enemy enters reach
-		if is_spear and PerkSystem.has_perk(reactor_char, "frost_warden"):
-			if dist_new <= reach and dist_old > reach:
-				_apply_status_effect(mover, "Slowed", 2, 0, reactor)
-
-		# None Shall Pass was here as an always-on passive: a free attack with
-		# no turn-ending and no -2 Movement, which is not what the perk says.
-		# It is a stance now — see the None_Shall_Pass status.
-
-		# Sentinel (Swords/MA cross): reaction attack when enemy LEAVES melee range (1 tile)
-		if PerkSystem.has_perk(reactor_char, "sentinel"):
-			var sentinel_weapon = weapon_type in ["sword", ""] or weapon_type.is_empty()
-			if sentinel_weapon and dist_old <= 1 and dist_new > 1:
-				combat_log.emit("%s: Sentinel reaction!" % reactor.unit_name)
-				attack_unit(reactor, mover, true)
-
-
-# ============================================
-# FREE ATTACK SYSTEM (cleave, relentless)
-# ============================================
-
-## Perform one free attack from attacker against target, with a recursion guard
-## so free attacks can never chain into further free attacks.
-func _trigger_free_attack(attacker: Node, target: Node) -> void:
-	if attacker == null or attacker.is_dead or target == null or not target.is_alive():
-		return
-	if attacker.in_free_attack:
-		return  # Prevent chaining
-	attacker.in_free_attack = true
-	combat_log.emit("%s makes a free attack on %s!" % [attacker.unit_name, target.unit_name])
-	attack_unit(attacker, target, true)  # reaction=true: no action cost
-	attacker.in_free_attack = false
-
-
-## Check and trigger Cleave (Axes cross) after a kill.
-## dead_pos: grid position where the killed unit was standing.
-func _trigger_cleave(killer: Node, dead_pos: Vector2i) -> void:
-	if killer == null or killer.is_dead or killer.in_free_attack:
-		return
-	var killer_char = killer.character_data if "character_data" in killer else {}
-	if not PerkSystem.has_perk(killer_char, "cleave"):
-		return
-	# Must be wielding an axe
-	if not killer.has_method("get_equipped_weapon"):
-		return
-	if killer.get_equipped_weapon().get("type", "") != "axe":
-		return
-	# Find the nearest enemy adjacent to the dead unit's tile
-	var nearest: Node = null
-	var best_dist = 9999
-	for u in all_units:
-		if u.is_dead or u.team == killer.team:
-			continue
-		var d = _grid_distance(dead_pos, u.grid_position)
-		if d <= 1 and d < best_dist:
-			best_dist = d
-			nearest = u
-	_trigger_free_attack(killer, nearest)
 
 
 ## Return all live units whose summoner_id matches caster.get_instance_id()

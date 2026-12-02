@@ -864,6 +864,12 @@ def _validate_op(op, effect, where, errs):
     elif op == "raise":
         if "hp_pct" in effect and not (_is_number(effect["hp_pct"]) and effect["hp_pct"] > 0):
             errs.append(f"{where}: raise hp_pct must be a number above 0")
+    elif op == "action":
+        if not (_is_number(effect.get("amount")) and effect["amount"] >= 1):
+            errs.append(f"{where}: action amount must be a number, 1 or more")
+    elif op == "chant":
+        if not (_is_number(effect.get("advance")) and effect["advance"] >= 1):
+            errs.append(f"{where}: chant advance must be a number, 1 or more")
     elif op == "corpse":
         _require(effect, ["action"], where, errs)
         if "action" in effect and effect["action"] not in CORPSE_ACTIONS:
@@ -1293,7 +1299,15 @@ def _condition_error(cond):
                 if k in u and not _is_number(u[k]):
                     return f"units_near {k} needs a number"
             return ""
-        if key in ("any_of", "against"):
+        if key == "source_fell":
+            return "" if isinstance(cond[key], bool) else "source_fell needs true or false"
+        if key == "has_resource":
+            h = cond[key]
+            if not isinstance(h, dict) or len(h) != 1 or next(iter(h)) not in ("mana", "stamina", "hp") \
+                    or not _is_number(next(iter(h.values()))):
+                return "has_resource needs {mana|stamina|hp: amount}"
+            return ""
+        if key in ("any_of", "against", "none_of"):
             if not isinstance(cond[key], list) or not cond[key]:
                 return f"{key} needs a list of conditions"
             for c in cond[key]:
@@ -1307,10 +1321,10 @@ def _condition_error(cond):
             return f"offhand_wielding '{arg}' is not a weapon kind ({_j(WEAPON_KINDS)})"
         if key == "target_status_count":
             t = cond[key]
-            if not isinstance(t, dict) or not isinstance(t.get("names"), list) \
+            if not isinstance(t, dict) or not isinstance(t.get("names", []), list) \
                     or not _is_number(t.get("at_least")):
-                return "target_status_count needs {names: [statuses], at_least}"
-            for n in t["names"]:
+                return "target_status_count needs {names?: [statuses], at_least} (no names: any status)"
+            for n in t.get("names", []):
                 if _status_error(str(n)):
                     return f"target_status_count: '{n}' is not a status"
             return ""
