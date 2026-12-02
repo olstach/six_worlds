@@ -223,6 +223,8 @@ func _check_pull() -> void:
 func _check_push_immunity() -> void:
 	var unit := _make_unit(Vector2i(20, 15))
 	PerkSystem.grant_perk(unit.character_data, "juggernaut")
+	# A perk's fight side is its perk:<id> status, put on at a fight's start.
+	CombatManager.prepare_unit_for_combat(unit)
 	var result: Dictionary = CombatManager._displace_unit(
 		unit, Vector2i(1, 0), 2, null)
 	if unit.grid_position != Vector2i(20, 15):

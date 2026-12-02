@@ -750,6 +750,42 @@
           "if": [
             "wielding_sword"
           ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Feared",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            "wielding_sword"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Charmed",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            "wielding_sword"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Confused",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            "wielding_sword"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Berserk",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            "wielding_sword"
+          ]
         }
       ]
     },
@@ -844,7 +880,51 @@
       "requires_perks": [],
       "description": "Passive. +20% resistance to mental effects. +25% to saving throws against forced movement, stuns, and knockdowns.",
       "flavor": "Stillness inside motion.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Feared",
+          "mode": "fortify",
+          "amount": 20
+        },
+        {
+          "op": "modify",
+          "value": "resist.Charmed",
+          "mode": "fortify",
+          "amount": 20
+        },
+        {
+          "op": "modify",
+          "value": "resist.Confused",
+          "mode": "fortify",
+          "amount": 20
+        },
+        {
+          "op": "modify",
+          "value": "resist.Berserk",
+          "mode": "fortify",
+          "amount": 20
+        },
+        {
+          "op": "modify",
+          "value": "resist.Stunned",
+          "mode": "fortify",
+          "amount": 25
+        },
+        {
+          "op": "modify",
+          "value": "resist.Knocked_Down",
+          "mode": "fortify",
+          "amount": 25
+        },
+        {
+          "op": "modify",
+          "value": "resist.Pushed",
+          "mode": "fortify",
+          "amount": 25
+        }
+      ]
     },
     "cloud_step": {
       "name": "Cloud Step",
@@ -2158,7 +2238,15 @@
       "is_mantra": false,
       "also_requires": {
         "guile": 1
-      }
+      },
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.stealth_dc",
+          "mode": "fortify",
+          "amount": 4
+        }
+      ]
     },
     "backstab": {
       "name": "Backstab",
@@ -2395,7 +2483,25 @@
       "requires_perks": [],
       "description": "+1 Movement and +10% Dodge when any enemy within line of sight is bleeding or poisoned.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.movement",
+          "mode": "fortify",
+          "amount": 1,
+          "if": [
+            {
+              "units_near": {
+                "side": "enemy",
+                "range": 99,
+                "at_least": 1,
+                "status": "Bleeding"
+              }
+            }
+          ]
+        }
+      ]
     },
     "opportunist_daggers": {
       "name": "Opportunist",
@@ -2844,7 +2950,10 @@
         "targeting": "single_enemy",
         "free_action": true,
         "range": 8
-      }
+      },
+      "unlocks": [
+        "examine:resistances"
+      ]
     },
     "predictive_model": {
       "name": "Predictive Model",
@@ -2966,7 +3075,10 @@
       "requires_perks": [],
       "description": "You can enter stealth in combat (costs 1 action) and attempt stealth-based decisions in dialogue.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "flags": [
+        "stays_hidden"
+      ]
     },
     "now_you_see_me": {
       "name": "Now You See Me",
@@ -2975,7 +3087,27 @@
       "requires_perks": [],
       "description": "Entering stealth removes all minor debuffs (1-turn duration) and breaks enemy targeting.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hides",
+          "effects": [
+            {
+              "op": "status",
+              "action": "remove",
+              "select": {
+                "tag": "any_negative",
+                "duration_at_most": 1
+              },
+              "to": "caster"
+            },
+            {
+              "op": "unmark",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "where_i_meant_to_be": {
       "name": "Where I Meant to Be",
@@ -2984,7 +3116,28 @@
       "requires_perks": [],
       "description": "After leaving stealth, gain +15% Attack and +15% Dodge for 1 turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "unhides",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Inspired",
+              "duration": 1,
+              "to": "caster"
+            },
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Dodge_Buff",
+              "duration": 1,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "shady_dealings": {
       "name": "Shady Dealings",
@@ -3332,7 +3485,21 @@
       "requires_perks": [],
       "description": "Immune to fear, despair, and intimidation effects. Allies within 2 tiles gain +25% resistance to these effects.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Feared",
+          "mode": "fortify",
+          "amount": 100
+        },
+        {
+          "op": "modify",
+          "value": "resist.Demoralized",
+          "mode": "fortify",
+          "amount": 100
+        }
+      ]
     },
     "heavy_swing": {
       "name": "Heavy Swing",
@@ -3963,7 +4130,18 @@
       "requires_perks": [],
       "description": "+25% resistance to fear and pain effects while unarmored or in light armor.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Feared",
+          "mode": "fortify",
+          "amount": 25,
+          "if": [
+            "unarmored_or_light"
+          ]
+        }
+      ]
     },
     "hands_like_iron": {
       "name": "Hands Like Iron",
@@ -4129,7 +4307,8 @@
       "requires_perks": [],
       "description": "Burning enemies have a 25% chance per turn to spread Burning (1 stack) to enemies within 1 tile.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "hungry_flames"
     },
     "feed_the_fire": {
       "name": "Feed the Fire",
@@ -4852,7 +5031,21 @@
       "requires_perks": [],
       "description": "+25% resistance to Stun, Knockdown, and Exhaustion effects.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Stunned",
+          "mode": "fortify",
+          "amount": 25
+        },
+        {
+          "op": "modify",
+          "value": "resist.Knocked_Down",
+          "mode": "fortify",
+          "amount": 25
+        }
+      ]
     },
     "still_standing": {
       "name": "Still Standing",
@@ -4942,7 +5135,8 @@
       "requires_perks": [],
       "description": "As long as 2+ allies are standing, all allies gain +15% resistance to mental status effects. Each additional ally adds +3%.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "unbroken_circle"
     },
     "call_the_shot": {
       "name": "Call the Shot",
@@ -5145,7 +5339,22 @@
       "requires_perks": [],
       "description": "When combat starts, allies within 3 tiles gain +2 Initiative for the first round.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "applied",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Roused",
+              "duration": 1,
+              "to": "allies_in_area"
+            }
+          ],
+          "radius": 3
+        }
+      ]
     },
     "find_the_beat": {
       "name": "Find the Beat",
@@ -5611,7 +5820,42 @@
       "requires_perks": [],
       "description": "Each consecutive turn you don't move, gain stacking +5% Damage and +5% Armor (stacks up to 3 times). Moving resets all stacks.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "turn_start",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Patient",
+              "duration": 999,
+              "to": "caster"
+            }
+          ],
+          "if": [
+            "did_not_move"
+          ]
+        },
+        {
+          "on": "turn_start",
+          "effects": [
+            {
+              "op": "status",
+              "action": "remove",
+              "select": {
+                "names": [
+                  "Patient"
+                ]
+              },
+              "to": "caster"
+            }
+          ],
+          "if": [
+            "moved_this_turn"
+          ]
+        }
+      ]
     },
     "sweeping_strike": {
       "name": "Sweeping Strike",
@@ -5768,7 +6012,8 @@
       ],
       "description": "Enemies whose Movement is reduced to 0 by ice effects become Frozen (incapacitated) for 1 turn (no save).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "deep_freeze"
     },
     "permafrost": {
       "name": "Permafrost",
@@ -6655,7 +6900,10 @@
       "requires_perks": [],
       "description": "Using a medicine item in combat triggers a Medicine skill check (d20 + Medicine vs DC 14). On success, one wound on the user is treated.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "flags": [
+        "treats_wounds"
+      ]
     },
     "well_rested": {
       "name": "Well-Rested",
@@ -7201,7 +7449,36 @@
       "requires_perks": [],
       "description": "While at or above 50% HP, immune to slow, knockback, and forced movement from enemies.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Slowed",
+          "mode": "fortify",
+          "amount": 100,
+          "if": [
+            "above_half_hp"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Pushed",
+          "mode": "fortify",
+          "amount": 100,
+          "if": [
+            "above_half_hp"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Rooted",
+          "mode": "fortify",
+          "amount": 100,
+          "if": [
+            "above_half_hp"
+          ]
+        }
+      ]
     },
     "the_immovable_object": {
       "name": "The Immovable Object",
@@ -7516,7 +7793,15 @@
       "is_mantra": false,
       "required_attributes": {
         "constitution": 15
-      }
+      },
+      "effects": [
+        {
+          "op": "modify",
+          "value": "stat.wound_delay",
+          "mode": "fortify",
+          "amount": 1
+        }
+      ]
     },
     "iron_shirt_training": {
       "name": "Iron Shirt Training",
@@ -7801,7 +8086,31 @@
       "requires_perks": [],
       "description": "Passive. Attacks from undead or diseased enemies cannot give you a disease or the Diseased status. Diseases from other sources still apply.",
       "flavor": "Earth purifies what death corrupts.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Diseased",
+          "mode": "fortify",
+          "amount": 100,
+          "if": [
+            {
+              "against": [
+                {
+                  "any_of": [
+                    {
+                      "target_is": "undead"
+                    },
+                    {
+                      "target_is": "diseased"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "mantra_of_the_jeweled_mountain": {
       "name": "Mantra of the Jeweled Mountain",
@@ -8563,7 +8872,8 @@
       "requires_perks": [],
       "description": "Aura. At the start of your turn, all other allies gain +1 Movement, +2 Initiative, and +5% Dodge for 1 round.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "avatar_of_the_wind"
     },
     "the_whole_arc": {
       "name": "The Whole Arc",
@@ -8643,7 +8953,18 @@
       "requires_perks": [],
       "description": "Passive. The first time each combat you would drop below 25% HP, you instead stop at 25% and all your Armor values double until end of turn. Wounds inflicted on you are downgraded one severity.",
       "flavor": "Armour is a promise you make to the people standing behind you.",
-      "is_mantra": false
+      "is_mantra": false,
+      "flags": [
+        "stands_fast"
+      ],
+      "effects": [
+        {
+          "op": "modify",
+          "value": "stat.wound_downgrade",
+          "mode": "fortify",
+          "amount": 1
+        }
+      ]
     },
     "the_fire_that_does_not_consume": {
       "name": "The Fire That Does Not Consume",
@@ -9484,7 +9805,36 @@
       },
       "description": "While unarmored, +25% resistance to all status effects. Immune to poison and disease. If you also have Iron Shirt Technique, its Armor bonus increases by 10%.",
       "flavor": "The body is the first temple.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Poisoned",
+          "mode": "fortify",
+          "amount": 100,
+          "if": [
+            "unarmored"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Diseased",
+          "mode": "fortify",
+          "amount": 100,
+          "if": [
+            "unarmored"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.debuffs",
+          "mode": "fortify",
+          "amount": 25,
+          "if": [
+            "unarmored"
+          ]
+        }
+      ]
     },
     "one_mind_one_fist": {
       "name": "One Mind, One Fist",
@@ -9603,7 +9953,15 @@
       },
       "description": "Weapon coatings last twice as long (double applications per dose). During events, you can poison food, drink, or supplies — targets are Weakened for their next encounter.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.oil_attacks",
+          "mode": "multiply",
+          "amount": 2
+        }
+      ]
     },
     "cat_burglar": {
       "name": "Cat Burglar",

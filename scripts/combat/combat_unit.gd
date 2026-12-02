@@ -58,7 +58,6 @@ var is_dead: bool = false
 # Resurrection.can_revive(), and the only hard refusal in that system.
 var corpse_destroyed: bool = false
 var moved_this_turn: bool = false  # Set when unit moves; cleared at turn start (used by open_the_gate perk)
-var stationary_stacks: int = 0     # Turns without moving; incremented/reset at turn start (tidal_patience perk)
 var damaru_charges: int = 0        # Spells cast while holding Damaru; at 3 → 40% mana discount on next spell, then reset
 var chod_spellpower_bonus: int = 0 # Accumulated Chöd Offering spellpower; stacks until end of combat
 var last_attacker: Node = null     # Last unit that dealt damage to this unit (used for risen_dead talisman perk)
@@ -755,7 +754,8 @@ func get_armor() -> int:
 func trigger_unbroken(damage: int) -> int:
 	if unbroken_used or damage <= 0 or current_hp <= 0:
 		return damage
-	if not PerkSystem or not PerkSystem.has_perk(character_data, "unbroken"):
+	# `stands_fast` (Unbroken's flag).
+	if not StatusRules.has_flag(self, "stands_fast"):
 		return damage
 	# The floor: a quarter of max HP, never less than 1.
 	var floor_hp: int = maxi(1, ceili(max_hp * 0.25))

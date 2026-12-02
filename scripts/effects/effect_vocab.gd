@@ -48,6 +48,8 @@ const OPS: Array[String] = [
 	# regains `amount` actions up to its most (`action`), advances its
 	# chanted mantras by `advance` (`chant`).
 	"stealth", "action", "chant",
+	# Perks P1: nobody marks the recipient any more (Call the Shot's marks).
+	"unmark",
 ]
 
 ## `travel` how: a tile on this map (aimed, within `range`), the nearest
@@ -233,19 +235,22 @@ const STATS: Array[String] = [
 	#   status_turns    turns added to the statuses it puts on (narrowed by
 	#                   applies_to: status, polarity, school of the spell cast)
 	"spell_damage", "spell_healing", "status_turns",
+	# Perks P1: added to the DC an enemy must beat to spot the hidden carrier
+	# (Soft Step); a multiplier (base 1) on a weapon oil's doses (Poisoner).
+	"stealth_dc", "oil_attacks",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
 ## total a getter can scale: only fortify and drain mean anything on them.
 const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "wound_ward_pct",
-	"status_turns",
+	"status_turns", "stealth_dc",
 	"damage_redirect_pct", "teleport_block", "xp_gain_pct", "loot_chance_pct"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
 ## taken by them. Only `multiply` means anything here; a fortify of 0.2 would
 ## turn a x1.2 into a x21 without a word, so the other modes are refused.
 const MULTIPLY_ONLY_STATS: Array[String] = ["magic_damage_taken", "physical_damage_taken",
-	"healing_taken", "blow_power", "blow_damage", "spell_damage", "spell_healing"]
+	"healing_taken", "blow_power", "blow_damage", "spell_damage", "spell_healing", "oil_attacks"]
 
 ## Extra resist names beyond the damage types in damage_types.json. Each names
 ## a group of types, and Resistance decides which hits it reaches:
@@ -385,6 +390,9 @@ const SELECTORS: Array[String] = [
 	# trigger's source left out (Wide Arc's splash); the nearest living enemy
 	# of the caster beside the source's tile, the source left out (Cleave).
 	"random_enemy_in_area", "enemy_beside_source",
+	# Perks P1: one living ally of the caster in the area, at random, the
+	# caster left out (Hungry Flames spreads from a burning foe to its kin).
+	"random_ally_in_area",
 ]
 
 ## What `on_save` may say. `crit_fail` (leftovers): the save failed by 10 or
@@ -448,7 +456,7 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	"stacks_at_least", "target_summoned_by_caster", "caster_has_status", "target_within",
 	"target_attacked_recently", "every_n_turns",
 	# Perks P1, each universal:
-	#   units_near   {side: ally|enemy, range, at_least?, at_most?, tag?}: how
+	#   units_near   {side: ally|enemy, range, at_least?, at_most?, tag?, status?}: how
 	#                many living units of that side (relative to the one judged)
 	#                stand within `range` of it, itself left out; `tag` counts
 	#                only units whose sheet carries it ("summoned")
@@ -469,7 +477,10 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	#   spell_area   true: it was an area spell
 	#   round_at_most  n: the fight's round is at most n
 	#   source_has   a status: the trigger's source carries it
-	"spell_did", "spell_damage_type", "spell_area", "round_at_most", "source_has"]
+	"spell_did", "spell_damage_type", "spell_area", "round_at_most", "source_has",
+	#   stat_at_most  {stat: n}: the one judged has at most n of that stat
+	#                 (its getter: movement, initiative ...)
+	"stat_at_most"]
 const SPELL_DID: Array[String] = ["damage", "status", "heal", "push", "cleanse"]
 ## What `offhand_wielding` may name.
 const WEAPON_KINDS: Array[String] = ["sword", "axe", "mace", "spear", "dagger", "staff",
@@ -523,6 +534,8 @@ const SPELL_SCHOOLS: Array[String] = [
 ##   cap      the largest (Mana Flare takes half a target's mana, at most 40)
 const BORROW_SOURCES: Array[String] = ["status.value", "status.stacks", "event.damage",
 	"event.heal", "event.mana_cost",
+	# Perks P1: how many living allies the recipient has (itself left out).
+	"allies.count",
 	"trigger.damage_dealt", "allies.hp_lost_pct", "kin_count", "tile.value"]
 const BORROW_UNIT_PREFIXES: Array[String] = ["caster", "target", "source"]
 const BORROW_FIELDS: Array[String] = ["from", "pct", "default", "add", "round", "min", "cap"]
@@ -625,6 +638,12 @@ const FLAGS: Array[String] = [
 	"disengages", "ranged_keeps_stealth", "chain_redirects",
 	# Perks P1: casting a spell does not break the carrier's chant.
 	"chants_through_casting",
+	# Perks P1: an invisibility running out leaves the carrier hidden (Blend
+	# In); once a fight, a blow that would take it below a quarter of its HP
+	# leaves it at a quarter with its armour doubled that turn (Unbroken);
+	# its medical items also try to treat a wound, d20 + Medicine vs 14
+	# (Field Surgeon).
+	"stays_hidden", "stands_fast", "treats_wounds",
 	# Stage 4, mantras' Deity Yoga: the carrier's summons act at once, and a
 	# foe dying within 4 may rise for it (the Lord of Death); its next summon
 	# comes at triple HP and double damage, which spends the status (the
@@ -700,6 +719,7 @@ const IMMUNE_FLAG_PREFIX: String = "immune:"
 ##   misses              (perks P1) the carrier's weapon attack missed
 ##   enemy_leaves_reach  (perks P1) an enemy stepped out of the carrier's reach
 ##   spell_lands         (perks P1) the carrier's spell landed on one unit
+##   hides / unhides     (perks P1) the carrier entered / left stealth
 ##   casts               the carrier cast a spell (after it resolved); the spell's
 ##                       schools are what a `spell_school` condition reads. A
 ##                       `casts` has no other unit, so `source` names nobody.
@@ -723,6 +743,8 @@ const STATUS_TRIGGERS: Array[String] = [
 	# its event: schools, damage, damage_type, heal, did (what it did there),
 	# mana_cost, statuses (the ones it put on), area (true for an area spell).
 	"spell_lands",
+	# Perks P1: the carrier went into stealth / came out of it.
+	"hides", "unhides",
 ]
 
 ## What `upkeep` may charge, and how often. A status with an upkeep costs its
@@ -853,6 +875,7 @@ const OP_FIELDS: Dictionary = {
 	# itself at `hp_pct` of its max HP (Hungry Ghost Binding's slain enemies).
 	"raise": ["hp_pct"],
 	"stealth": [],
+	"unmark": [],
 	"action": ["amount"],
 	"chant": ["advance"],
 	"travel": ["how", "range", "steps"],
@@ -887,7 +910,9 @@ static var _creature_tags: Array[String] = []
 static var _creature_tags_loaded: bool = false
 
 ## Creature tags that mean something to the rules without appearing in data.
-const BUILT_IN_CREATURE_TAGS: Array[String] = ["boss", "living", "summon", "illusion"]
+## "diseased" (perks P1): a creature that carries disease (CombatManager's
+## disease procs and Undead Hunter read it).
+const BUILT_IN_CREATURE_TAGS: Array[String] = ["boss", "living", "summon", "illusion", "diseased"]
 
 ## The most creatures one summon effect may make when its count grows.
 const MAX_SUMMON_COUNT: int = 5
@@ -1306,7 +1331,7 @@ const PER_TURN_OPS: Array[String] = ["status", "heal", "damage"]
 const ZONE_SELECTORS: Array[String] = ["allies_in_area", "enemies_in_area", "all_in_area"]
 
 ## The borrowed values a read-time modify may use.
-const READ_TIME_BORROWS: Array[String] = ["status.value", "status.stacks", "kin_count"]
+const READ_TIME_BORROWS: Array[String] = ["status.value", "status.stacks", "kin_count", "allies.count"]
 
 
 ## Validate one spells.json entry in the migrated shape (spec 4.3). Empty
@@ -1578,7 +1603,9 @@ const UPGRADE_FIELDS: Array[String] = ["name", "description", "category", "requi
 const UNLOCKS: Array[String] = ["manual_deployment",
 	# Perks P1: a camp activity or a shop option only the owner may use.
 	"camp:scout_ahead", "camp:guided_practice", "camp:reinforce", "camp:inspiring_sermon",
-	"shop:investment"]
+	"shop:investment",
+	# Perks P1: the examine window shows a foe's resistances.
+	"examine:resistances"]
 ## An unlock may also name a map movement ability: "movement:<ability>"
 ## (MapManager.refresh_movement_abilities; surefoot_<ground>, flight,
 ## water_walking ...).
@@ -2714,8 +2741,10 @@ static func _condition_error(cond) -> String:
 						or not _is_number(u.get("range", null)):
 					return "units_near needs {side: ally|enemy, range, at_least?, at_most?, tag?}"
 				for k in u:
-					if not k in ["side", "range", "at_least", "at_most", "tag"]:
+					if not k in ["side", "range", "at_least", "at_most", "tag", "status"]:
 						return "units_near: unknown key '%s'" % k
+				if u.has("status") and not _status_error(str(u["status"])).is_empty():
+					return "units_near: '%s' is not a status" % u["status"]
 				for k in ["at_least", "at_most"]:
 					if u.has(k) and not _is_number(u[k]):
 						return "units_near %s needs a number" % k
@@ -2724,6 +2753,12 @@ static func _condition_error(cond) -> String:
 				if typeof(cond[key]) == TYPE_BOOL:
 					return ""
 				return "%s needs true or false" % key
+			"stat_at_most":
+				var sm = cond[key]
+				if typeof(sm) != TYPE_DICTIONARY or sm.size() != 1 or not str(sm.keys()[0]) in STATS \
+						or not _is_number(sm.values()[0]):
+					return "stat_at_most needs {stat: amount}"
+				return ""
 			"spell_did":
 				if arg in SPELL_DID:
 					return ""

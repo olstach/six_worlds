@@ -97,6 +97,9 @@ const DERIVED: Array[String] = [
 	# Perks P1: % added to every extra arm's chance to strike (Akimbo), and how
 	# many extra arms, from the second, always strike (Iron Cortex).
 	"arm_chance", "sure_arms",
+	# Perks P1: extra rests before an untreated wound worsens (Stubborn Body);
+	# a wound taken counts one severity lighter while above 0 (Unbroken).
+	"wound_delay", "wound_downgrade",
 ]
 
 

@@ -185,7 +185,7 @@ func _check_conditional_bonus() -> void:
 ## normalization P1): Centered Stance's mental resistance (Task 7's status
 ## immunity). Each task
 ## that moves the branch takes its perk off this list.
-const STILL_MOVING: Array[String] = ["centered_stance"]
+const STILL_MOVING: Array[String] = []
 ## Perk ids that are also other words in scripts (a propagation kind, an enemy
 ## role), not perk checks.
 const SAME_WORD: Array[String] = ["cleave", "skirmisher"]
@@ -561,6 +561,7 @@ func _check_shield_wall() -> void:
 ## 25% HP it stops at 25%, and its Armor doubles until the turn ends. Once.
 func _check_unbroken_stops_at_a_quarter() -> void:
 	var holder := _make_unit(Vector2i(8, 1), 0, ["unbroken"])
+	CombatManager.prepare_unit_for_combat(holder)
 	var plain := _make_unit(Vector2i(8, 2), 0)
 	# Some Armor to double. Timed modifiers are cleared after every hit,
 	# because the probe perks of earlier checks (an ally_damaged armour buff)
@@ -706,32 +707,31 @@ func _check_downed_and_actionless_units_tick() -> void:
 ## rather than stack.
 func _check_avatar_of_the_wind_reaches_every_ally() -> void:
 	var before := _make_unit(Vector2i(1, 11), 0)
-	var holder := _make_unit(Vector2i(2, 11), 0, ["avatar_of_the_wind"])
 	var after := _make_unit(Vector2i(3, 11), 0)
+	var base: Array = [before.get_dodge(), before.get_movement(), after.get_dodge(), after.get_movement()]
+	var holder := _make_unit(Vector2i(2, 11), 0, ["avatar_of_the_wind"])
+	var holder_base: Array = [holder.get_dodge(), holder.get_movement()]
+	CombatManager.prepare_unit_for_combat(holder)
 	CombatManager.turn_order.assign([before, holder, after])
-
+	# An aura over every ally, read where the numbers are read: on in every
+	# round, through every turn start, never on the holder itself.
 	for round_no in [1, 2]:
 		for i in range(3):
 			CombatManager.current_unit_index = i
 			CombatManager._start_current_turn()
-			var unit: CombatUnit = CombatManager.turn_order[i]
-			# What matters is what the ally ACTS with, i.e. after its own
-			# turn start ticked. Round 1's first ally has not been reached yet.
-			if unit == holder or (unit == before and round_no == 1):
-				continue
-			if _mod(unit, "dodge") != 5 or _mod(unit, "movement") != 1:
-				_fail("Avatar of the Wind: %s acts in round %d with dodge %+d, move %+d "
-					% [unit.unit_name, round_no, _mod(unit, "dodge"), _mod(unit, "movement")]
-					+ "(expected +5, +1)")
-
-	# The wind dies with the holder's perk: one more turn, then gone.
-	holder.character_data["perks"].clear()
-	for i in [0, 0]:
-		CombatManager.current_unit_index = i
-		CombatManager._start_current_turn()
-	if _mod(before, "dodge") != 0:
-		_fail("Avatar of the Wind outlived its holder by more than a turn (%+d)"
-			% _mod(before, "dodge"))
+			for pair in [[before, 0], [after, 2]]:
+				var u: CombatUnit = pair[0]
+				var dd: int = u.get_dodge() - int(base[pair[1]])
+				var dm: int = u.get_movement() - int(base[pair[1] + 1])
+				if dd != 5 or dm != 1:
+					_fail("Avatar of the Wind: %s in round %d has dodge %+d, move %+d (expected +5, +1)"
+						% [u.unit_name, round_no, dd, dm])
+	if holder.get_dodge() != int(holder_base[0]) or holder.get_movement() != int(holder_base[1]):
+		_fail("Avatar of the Wind reached its own holder")
+	# The wind goes with the holder's perk status.
+	CombatManager._remove_status_by_name(holder, "perk:avatar_of_the_wind")
+	if before.get_dodge() != int(base[0]):
+		_fail("Avatar of the Wind outlived its holder's status (%+d)" % (before.get_dodge() - int(base[0])))
 	CombatManager.turn_order.clear()
 
 

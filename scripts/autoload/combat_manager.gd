@@ -616,8 +616,9 @@ func _begin_first_round() -> void:
 	for unit in all_units:
 		_seed_aura_statuses(unit)
 
-	# Apply combat-start perk effects (auras, first-round buffs)
-	_apply_combat_start_perks()
+	# (A combat-start perk is its perk status's `applied` trigger: Rousing
+	# Display's +2 Initiative reaches allies as the fight begins, before round
+	# 1's order is sorted below.)
 
 	# Calculate turn order based on initiative — now including those buffs
 	_calculate_turn_order()
@@ -626,23 +627,6 @@ func _begin_first_round() -> void:
 
 	# Start first turn
 	_start_current_turn()
-
-
-## Apply perks that trigger once at the very start of combat.
-## Both ways into a fight call this — start_combat() and, after deployment,
-## _finalize_combat_start().
-func _apply_combat_start_perks() -> void:
-	for unit in all_units:
-		var char_data = unit.character_data if "character_data" in unit else {}
-		# Rousing Display (Performance 1): allies within 3 tiles gain +2 Initiative for round 1.
-		# Duration 1 is right: _begin_first_round() sorts round 1 after this,
-		# and the buff ticks away at the ally's first turn start — before
-		# round 2's order is sorted.
-		if PerkSystem.has_perk(char_data, "rousing_display"):
-			for ally in get_team_units(unit.team if "team" in unit else 0):
-				if ally == unit: continue
-				if _grid_distance(unit.grid_position, ally.grid_position) <= 3:
-					_apply_stat_modifier(ally, "initiative", 2, 1)
 
 
 ## The status lists that cross between the map and a fight (stage 5).
@@ -5326,7 +5310,10 @@ const IMMUNE_PREFIX: String = EffectVocab.IMMUNE_FLAG_PREFIX
 ## A chance to shrug off `status` (stage 4): `resist.<Status>`, plus
 ## `resist.debuffs` for a negative one, held by anything (a talisman's perk,
 ## a status, a spell). True if this time it is shrugged off.
-func _resists_status(unit: Node, status: String) -> bool:
+func _resists_status(unit: Node, status: String, source: Node = null) -> bool:
+	# Aimed at whoever applies it: a hold's `against` may ask about them
+	# (Undead Hunter: only the undead's diseases).
+	var prev_aim: Node = _aim_perks_at(unit, source) if source != null and is_instance_valid(source) else null
 	var chance: float = ValuePaths.apply_to(unit, "resist." + status, 0.0)
 	var sdef: Dictionary = _status_effects.get(status, {})
 	if str(sdef.get("polarity", "")) == "negative":
@@ -5335,6 +5322,8 @@ func _resists_status(unit: Node, status: String) -> bool:
 	for group in EffectVocab.STATUS_RESIST_GROUPS:
 		if group != "debuffs" and group in sdef.get("categories", []):
 			chance += ValuePaths.apply_to(unit, "resist." + group, 0.0)
+	if source != null and is_instance_valid(source):
+		_aim_perks_at(unit, prev_aim)
 	return chance > 0.0 and roll_under(chance)
 
 func _apply_status_effect(unit: Node, status: String, duration: int, value: int = 0, source: Node = null,
@@ -5348,16 +5337,12 @@ func _apply_status_effect(unit: Node, status: String, duration: int, value: int 
 	# (An applier with `statuses_unresistable` is not shrugged off.)
 	var unresistable: bool = source != null and typeof(source) == TYPE_OBJECT \
 		and is_instance_valid(source) and StatusRules.has_flag(source, "statuses_unresistable")
-	if not unresistable and _resists_status(unit, status):
+	if not unresistable and _resists_status(unit, status, source):
 		if unit.has_method("show_resisted_text"):
 			unit.show_resisted_text()
 		return false
 
-	# --- Character perk immunity/resistance checks ---
-	if _check_perk_status_immunity(unit, status, source):
-		if unit.has_method("show_resisted_text"):
-			unit.show_resisted_text()
-		return false
+	# (A perk's resistances are resist.<Status> holds, rolled above.)
 
 	# --- Equipment that simply says no ---
 	#
@@ -6486,8 +6471,7 @@ func _on_status_expired(unit: Node, status_name: String, def: Dictionary, _effec
 	# Invisible expiry: drop stealth unless unit has Blend In (own stealth ability)
 	if StatusRules.def_has_flag(def, "grants_stealth"):
 		if "is_stealthed" in unit and unit.is_stealthed:
-			var char_data = unit.character_data if "character_data" in unit else {}
-			if not PerkSystem.has_perk(char_data, "blend_in"):
+			if not StatusRules.has_flag(unit, "stays_hidden"):
 				_leave_stealth(unit)
 				combat_log.emit("%s becomes visible as the spell fades." % unit.unit_name)
 			else:
@@ -8097,7 +8081,7 @@ func use_combat_item(user: Node, item_id: String, target_pos: Vector2i) -> Dicti
 			result["recipient"] = recipient
 			# Field Surgeon (Medicine 6): on success, attempt to treat one wound
 			# mid-combat — the user's training, the recipient's wound
-			if result.get("success", false) and WoundSystem and PerkSystem.has_perk(user.character_data, "field_surgeon"):
+			if result.get("success", false) and WoundSystem and StatusRules.has_flag(user, "treats_wounds"):
 				var wounds := WoundSystem.get_wounds(recipient.character_data)
 				if not wounds.is_empty():
 					var med_level := CharacterSystem.get_effective_skill_level(user.character_data, "medicine")
@@ -8344,8 +8328,8 @@ func _apply_oil(user: Node, item: Dictionary) -> Dictionary:
 
 	# Poisoner: "weapon coatings last twice as long (double applications per
 	# dose)". The perk said so in its description and nothing read it.
-	if PerkSystem.has_perk(user.character_data, "poisoner"):
-		attacks *= 2
+	# stat.oil_attacks (Poisoner's x2) multiplies the doses.
+	attacks = int(ValuePaths.apply_to(user, "stat.oil_attacks", float(attacks)))
 
 	# One oil at a time: a new coat replaces the old.
 	_end_statuses_of_category(user, "oil")
@@ -8848,9 +8832,9 @@ func _run_stealth_detection(unit: Node) -> bool:
 	if not ("is_stealthed" in unit and unit.is_stealthed):
 		return false
 
-	var char_data = unit.character_data if "character_data" in unit else {}
 	var guile_level: int = unit_skill(unit, "guile")
-	var has_soft_step: bool = PerkSystem.has_perk(char_data, "soft_step")
+	# stat.stealth_dc (Soft Step's +4) is added to every enemy's DC below.
+	var stealth_dc_bonus: int = int(ValuePaths.apply_to(unit, "stat.stealth_dc", 0.0))
 	var is_invisible: bool = StatusRules.has_flag(unit, "grants_stealth")
 
 	for enemy in all_units:
@@ -8874,8 +8858,7 @@ func _run_stealth_detection(unit: Node) -> bool:
 					facing_dc_mod = 6
 
 		var dc: int = base_dc + (guile_level * 2) + facing_dc_mod
-		if has_soft_step:
-			dc += 4
+		dc += stealth_dc_bonus
 		if is_invisible:
 			dc += 10
 		# Chameleon / Shadow_Cloaked: supernatural camouflage makes detection much harder
@@ -8910,37 +8893,16 @@ func _enter_stealth(unit: Node) -> void:
 	unit.is_stealthed = true
 	combat_log.emit("%s blends into the shadows." % unit.unit_name)
 
-	var char_data = unit.character_data if "character_data" in unit else {}
-
-	# Now You See Me (Guile 3): entering stealth removes all 1-turn duration debuffs
-	# and breaks enemy targeting (clears marks, taunts pointed at this unit)
-	if PerkSystem.has_perk(char_data, "now_you_see_me"):
-		for i in range(unit.status_effects.size() - 1, -1, -1):
-			var se = unit.status_effects[i]
-			var sdef = get_status_definition(se.get("status", ""))
-			if sdef.get("polarity", "") == "negative" and se.get("duration", 0) <= 1:
-				var sname = se.get("status", "")
-				_end_status(unit, se, "removed")
-				status_effect_expired.emit(unit, sname)
-		# Break enemy targeting: clear marks and taunt locks aimed at this unit
-		if "is_marked" in unit:
-			unit.is_marked = false
-		for other in all_units:
-			if "marked_target" in other and other.marked_target == unit:
-				other.marked_target = null
-		combat_log.emit("Now You See Me — debuffs cleared, enemy targeting broken!")
+	# Its statuses' `hides` triggers (Now You See Me sheds the nearly-gone
+	# debuffs and the marks on it).
+	_fire_status_event(unit, "hides", {})
 
 
 ## Central helper: leave stealth for a unit and apply all leave-stealth perk effects.
 func _leave_stealth(unit: Node) -> void:
 	unit.is_stealthed = false
-	var char_data = unit.character_data if "character_data" in unit else {}
-
-	# Where I Meant to Be (Guile 5): leaving stealth → +15% Attack and +15% Dodge for 1 turn
-	if PerkSystem.has_perk(char_data, "where_i_meant_to_be"):
-		_apply_status_effect(unit, "Inspired", 1, 0, unit)   # +accuracy proxy
-		_apply_status_effect(unit, "Dodge_Buff", 1, 0, unit) # +dodge proxy
-		combat_log.emit("Where I Meant to Be — +15%% Attack and Dodge for 1 turn!")
+	# Its statuses' `unhides` triggers (Where I Meant to Be).
+	_fire_status_event(unit, "unhides", {})
 
 
 ## Shady Dealings (Guile 7): when a stealthed unit performs a non-melee action,
@@ -10655,109 +10617,6 @@ func _unit_has_perk(unit: Node, perk_id: String) -> bool:
 
 
 
-## Check if a character perk grants immunity or resistance to a status effect.
-## Returns true if the status should be blocked.
-## `source` is the unit applying it, when there is one — a few immunities
-## depend on WHO is doing it (Undead Hunter only refuses undead and diseased
-## attackers), not just what is being done.
-func _check_perk_status_immunity(unit: Node, status: String, source: Node = null) -> bool:
-	var char_data = unit.character_data if "character_data" in unit else {}
-	var status_lower = status.to_lower()
-
-	# Diamond Body: immune to poison and disease while unarmored
-	if PerkSystem.has_perk(char_data, "diamond_body") and _unit_is_unarmored(unit):
-		if status_lower in ["poisoned", "diseased"]:
-			return true
-
-	# Undead Hunter: immune to the diseases undead and diseased enemies carry.
-	# Only from those enemies — a plague spell from a living caster, or a
-	# disease from an event, still lands. Covers both the Diseased status and
-	# the persistent disease an undead hit can leave (the on-hit procs ask here).
-	if status_lower == "diseased" and PerkSystem.has_perk(char_data, "undead_hunter") \
-			and _is_undead_or_diseased(source):
-		return true
-
-	# Empty Center: +20% resistance to mental effects
-	# Centered Stance: +15% resistance to mental effects while wielding a sword
-	var mental_statuses = ["feared", "charmed", "confused", "berserk", "mind_controlled"]
-	if status_lower in mental_statuses:
-		var mental_resist_pct = 0.0
-		if PerkSystem.has_perk(char_data, "empty_center"):
-			mental_resist_pct += 0.20
-		if PerkSystem.has_perk(char_data, "centered_stance"):
-			if unit.has_method("get_equipped_weapon"):
-				if unit.get_equipped_weapon().get("type", "") == "sword":
-					mental_resist_pct += 0.15
-		# Was randf() < mental_resist_pct; the same except on an exact float tie.
-		if mental_resist_pct > 0.0 and roll_under(mental_resist_pct * 100.0):
-			return true
-
-	# Empty Center: +25% save vs forced movement, stuns, knockdowns
-	var physical_cc = ["stunned", "knocked_down", "pushed", "pulled"]
-	if status_lower in physical_cc:
-		if PerkSystem.has_perk(char_data, "empty_center"):
-			# Was randf() < 0.25; the same except on an exact float tie.
-			if roll_under(25.0):
-				return true
-
-	# Diamond Body while unarmored: +25% general status resistance
-	if PerkSystem.has_perk(char_data, "diamond_body") and _unit_is_unarmored(unit):
-		# Was randf() < 0.25; the same except on an exact float tie.
-		if roll_under(25.0):
-			return true
-
-	# Laughing at the Abyss: immune to fear, despair, intimidation
-	var comedy_immune = ["feared", "intimidated", "demoralized", "despair"]
-	if status_lower in comedy_immune:
-		if PerkSystem.has_perk(char_data, "laughing_at_the_abyss"):
-			return true
-
-	# Bare Chest: +25% resistance to fear and pain effects while unarmored or in light armor
-	var fear_pain = ["feared", "agonized", "pain"]
-	if status_lower in fear_pain:
-		if PerkSystem.has_perk(char_data, "bare_chest") and _unit_is_unarmored(unit, true):
-			# Was randf() < 0.25; the same except on an exact float tie.
-			if roll_under(25.0):
-				return true
-
-	# Juggernaut: at 50%+ HP, immune to Slow, knockback, and forced movement
-	var juggernaut_immune = ["slowed", "pushed", "pulled", "knocked_back", "rooted"]
-	if status_lower in juggernaut_immune:
-		if PerkSystem.has_perk(char_data, "juggernaut"):
-			if "current_hp" in unit and "max_hp" in unit:
-				if unit.current_hp >= unit.max_hp * 0.5:
-					return true
-
-	# Pain Is Just Information (Might 4): +25% resistance to Stun, Knockdown, and Exhaustion
-	var pain_immune = ["stunned", "knocked_down", "exhausted"]
-	if status_lower in pain_immune:
-		if PerkSystem.has_perk(char_data, "pain_is_just_information"):
-			# Was randf() < 0.25; the same except on an exact float tie.
-			if roll_under(25.0):
-				return true
-
-	# Unbroken Circle (Leadership 4): +15% mental status resistance with 2+ allies standing
-	var mental_cc = ["feared", "charmed", "confused", "berserk", "mind_controlled", "intimidated", "demoralized"]
-	if status_lower in mental_cc:
-		var ub_ally_count = get_team_units(unit.team if "team" in unit else 0).size() - 1
-		if ub_ally_count >= 2:
-			var ub_resist = 0.15 + 0.03 * (ub_ally_count - 2)  # +3% per additional ally
-			# Also check if any ally has the perk (aura) or if the unit itself has it
-			var has_leader = PerkSystem.has_perk(char_data, "unbroken_circle")
-			if not has_leader:
-				for ally in get_team_units(unit.team if "team" in unit else 0):
-					if ally == unit: continue
-					var ally_char = ally.character_data if "character_data" in ally else {}
-					if PerkSystem.has_perk(ally_char, "unbroken_circle"):
-						has_leader = true
-						break
-			# Was randf() < ub_resist; the same except on an exact float tie.
-			if has_leader and roll_under(ub_resist * 100.0):
-				return true
-
-	return false
-
-
 ## Returns true if the unit is tagged as biological (affected by anatomy_knowledge, pressure_points).
 ## Non-biological: constructs, elementals, undead, ethereals.
 func _unit_is_biological(unit: Node) -> bool:
@@ -10868,20 +10727,6 @@ func get_continuous_stat_bonus(unit: Node, stat: String) -> int:
 	if not char_data.has("perks"):
 		return total  # No perks — return equipment-only bonuses
 
-	# Tidal Patience, until its counter moves with it (P1 Task 7).
-	match stat:
-		"armor":
-			# Tidal Patience: +5% Armor per stationary stack (up to +15%)
-			if PerkSystem.has_perk(char_data, "tidal_patience"):
-				if "stationary_stacks" in unit and unit.stationary_stacks > 0:
-					var derived_armor = char_data.get("derived", {}).get("armor", 0)
-					total += int(derived_armor * 0.05 * unit.stationary_stacks)
-		"damage":
-			var derived_dmg = char_data.get("derived", {}).get("damage", 0)
-			# Tidal Patience: +5% Damage per stationary stack (up to +15%)
-			if PerkSystem.has_perk(char_data, "tidal_patience"):
-				if "stationary_stacks" in unit and unit.stationary_stacks > 0:
-					total += int(derived_dmg * 0.05 * unit.stationary_stacks)
 	return total
 
 
@@ -10961,18 +10806,16 @@ func _process_weapon_on_hit_procs(attacker: Node, defender: Node, result: Dictio
 
 	# 15% chance hits from undead/diseased enemies inflict a disease on player characters.
 	# 15% chance hits from poison-tagged enemies inflict poisoned blood.
-	# Both procs ask _check_perk_status_immunity first, which is where Undead
-	# Hunter (disease, from these attackers only) and Diamond Body (disease and
-	# poison, while unarmored) live — no perk is checked by id here.
+	# Both procs ask _resists_status first, which rolls the resist.<Status>
+	# holds (Undead Hunter: disease, from these attackers only; Diamond Body:
+	# disease and poison, while unarmored) — no perk is checked by id here.
 	if WoundSystem and attacker.team == Team.ENEMY and defender.team == Team.PLAYER:
 		var attacker_tags: Array = attacker.character_data.get("tags", [])
-		# Perk immunities are checked here as well as for the Diseased status:
-		# Diamond Body claims immunity to disease, and catching rot sickness from
-		# an undead hit is exactly the thing it is claiming immunity to. Reusing
-		# _check_perk_status_immunity keeps its "while unarmored" condition,
-		# which a trait-granted resistance could not express.
+		# Resistances are asked here as well as for the Diseased status: Diamond
+		# Body claims immunity to disease, and catching rot sickness from an
+		# undead hit is exactly the thing it is claiming immunity to.
 		if ("undead" in attacker_tags or "diseased" in attacker_tags) and randf() < 0.15 * proc_scale \
-				and not _check_perk_status_immunity(defender, "diseased", attacker):
+				and not _resists_status(defender, "Diseased", attacker):
 			var tag_source = "undead" if "undead" in attacker_tags else "diseased"
 			var char_data = defender.character_data
 			var disease_id = WoundSystem.apply_random_disease(char_data, tag_source)
@@ -10983,7 +10826,7 @@ func _process_weapon_on_hit_procs(attacker: Node, defender: Node, result: Dictio
 				])
 				result["persistent_disease"] = disease_id
 		elif "poison" in attacker_tags and randf() < 0.15 * proc_scale \
-				and not _check_perk_status_immunity(defender, "poisoned", attacker):
+				and not _resists_status(defender, "Poisoned", attacker):
 			var char_data = defender.character_data
 			var disease_id = WoundSystem.apply_random_poison_disease(char_data)
 			if disease_id != "":
@@ -11139,10 +10982,6 @@ func _process_turn_start_perks(unit: Node) -> void:
 			unit.taunt_active = false
 
 	# Reset per-turn flags
-	if unit.moved_this_turn:
-		unit.stationary_stacks = 0  # Tidal Patience: reset if moved last turn
-	else:
-		unit.stationary_stacks = mini(unit.stationary_stacks + 1, 3)  # max 3 stacks
 	unit.moved_this_turn = false
 	unit.dagger_attacks_this_turn = 0
 	unit.ranged_attacks_this_turn = 0
@@ -11153,57 +10992,8 @@ func _process_turn_start_perks(unit: Node) -> void:
 		unit.is_marked = false
 		combat_log.emit("%s shakes off the mark." % unit.unit_name)
 
-	# Diamond Body: +25% status resist (handled via saving throw bonuses)
-	# Field Commander: companions reposition — only applies round 1 (handled in deployment)
-
-	# Deep Freeze (Water 3): if a unit's effective movement has been reduced to 0 by ice/water debuffs, freeze it
-	# Check at turn start — if movement stat is 0 and unit has a water debuff, apply Frozen
-	if not unit.has_status("Frozen"):
-		var cur_move = unit.get_movement() if unit.has_method("get_movement") else 99
-		if cur_move <= 0:
-			# Check if any caster with deep_freeze caused the movement penalty
-			for caster_u in get_team_units(1 - unit.team if "team" in unit else 1):
-				var caster_char_df = caster_u.character_data if "character_data" in caster_u else {}
-				if PerkSystem.has_perk(caster_char_df, "deep_freeze"):
-					_apply_status_effect(unit, "Frozen", 1, 0, caster_u)
-					break
-
-	# Avatar of the Wind (Air 5): all allies gain +1 Move, +2 Initiative, +5% Dodge each round.
-	# Duration 2, refreshed rather than stacked: modifiers tick at the start of
-	# their OWNER's turn, so a duration-1 buff laid on an ally here expired at
-	# that ally's next turn start — before it ever acted with it. Two survives
-	# that one tick, so every ally gets exactly one turn of its own with the
-	# wind behind it, and the holder's next turn tops it back up.
-	if _unit_has_perk(unit, "avatar_of_the_wind"):
-		for ally in get_team_units(unit.team if "team" in unit else 0):
-			if ally == unit: continue
-			_refresh_stat_modifier(ally, "movement", 1, 2, "avatar_of_the_wind")
-			_refresh_stat_modifier(ally, "initiative", 2, 2, "avatar_of_the_wind")
-			_refresh_stat_modifier(ally, "dodge", 5, 2, "avatar_of_the_wind")
-
-	# Hungry Flames (Fire 2): Burning enemies have 25% chance/turn to spread to 1 adjacent enemy
-	# Processed on the perk-holder's turn rather than each burning enemy's turn
-	if _unit_has_perk(unit, "hungry_flames"):
-		var enemies = get_team_units(1 - unit.team if "team" in unit else 1)
-		for enemy in enemies:
-			if enemy.has_status("Burning") and randf() < 0.25:
-				var adj_enemies = _get_enemies_in_range(enemy, 1)
-				adj_enemies.erase(enemy)  # don't spread to self
-				for adj in adj_enemies:
-					if not adj.has_status("Burning") and adj.is_alive():
-						_apply_status_effect(adj, "Burning", 2, 0, unit)
-						break
-
-	# Blood in the Wind: +movement when enemies are bleeding
-	if _unit_has_perk(unit, "blood_in_the_wind"):
-		var any_bleeding = false
-		for enemy in get_team_units(1 - unit.team if "team" in unit else 1):
-			if enemy.has_status("Bleeding"):
-				any_bleeding = true
-				break
-		if any_bleeding:
-			_apply_stat_modifier(unit, "movement", 1, 1)
-
+	# (Deep Freeze, Avatar of the Wind, Hungry Flames and Blood in the Wind are
+	# auras and holds on their perks' statuses — perk normalization P1.)
 	# Soothing Presence aura (perk-granted, not status-granted)
 	# Handled via status effect system — the status applies the aura
 
@@ -11242,11 +11032,11 @@ func _displace_unit(unit: Node, direction: Vector2i, tiles: int,
 		step_dir = -direction
 		distance = -distance
 
-	# Juggernaut and friends. _check_perk_status_immunity already owns the
+	# Juggernaut and friends: resist.Pushed (rolled by _resists_status) owns the
 	# question "can this unit be moved against its will", via the Pushed status.
 	# `immune:Pushed` on any status says the same (an Immovable creature, a
 	# chant's Earth_Held).
-	if _check_perk_status_immunity(unit, "Pushed") or StatusRules.immune_to(unit, "Pushed", {}):
+	if _resists_status(unit, "Pushed") or StatusRules.immune_to(unit, "Pushed", {}):
 		result.immune = true
 		result.lost = distance
 		combat_log.emit("%s cannot be moved." % unit.unit_name)
@@ -11325,7 +11115,7 @@ func reposition(unit: Node, spec: Dictionary, source: Node = null,
 	# Juggernaut and friends. One immunity question for every mode: can this
 	# unit be moved against its will? Dimensional Anchor answers it for the
 	# placed modes only — being nailed to the plane does not stop a shove.
-	if _check_perk_status_immunity(unit, "Pushed"):
+	if _resists_status(unit, "Pushed"):
 		result.immune = true
 		result.reason = "cannot be moved"
 		combat_log.emit("%s cannot be moved." % unit.unit_name)

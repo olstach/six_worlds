@@ -248,6 +248,16 @@ static func _borrowed_raw(source: String, ctx: EffectContext, recipient: Node) -
 			return float(ctx.event.get("damage", 0))
 		"event.heal":
 			return float(ctx.event.get("heal", 0))
+		"allies.count":
+			# The recipient's living allies, itself left out.
+			if recipient == null or not "team" in recipient:
+				return 0.0
+			var n: int = 0
+			for other in CombatManager.all_units:
+				if other != recipient and other != null and is_instance_valid(other) and _alive(other) \
+						and _same_team(other, recipient):
+					n += 1
+			return float(n)
 		"event.mana_cost":
 			return float(ctx.event.get("mana_cost", 0))
 		"trigger.damage_dealt":
@@ -372,6 +382,14 @@ static func recipients(selector: String, ctx: EffectContext) -> Array:
 			for unit in ctx.area_units:
 				if unit != null and is_instance_valid(unit) and _alive(unit):
 					out.append(unit)
+		"random_ally_in_area":
+			var kin: Array = []
+			for unit in ctx.area_units:
+				if unit != null and is_instance_valid(unit) and _alive(unit) and unit != ctx.caster \
+						and _same_team(unit, ctx.caster):
+					kin.append(unit)
+			if not kin.is_empty():
+				out.append(kin[CombatManager.pick_index(kin.size())])
 		"random_enemy_in_area":
 			var pool: Array = []
 			for unit in ctx.area_units:
@@ -516,6 +534,16 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			return _do_corpse(effect, unit)
 		"raise":
 			return _do_raise(effect, ctx, unit)
+		"unmark":
+			# Nobody marks the recipient any more (Call the Shot's marks).
+			if unit == null:
+				return _entry("unmark", unit, false, "nobody", 0.0)
+			if "is_marked" in unit:
+				unit.is_marked = false
+			for other in CombatManager.all_units:
+				if "marked_target" in other and other.marked_target == unit:
+					other.marked_target = null
+			return _entry("unmark", unit, true, "", 1.0)
 		"stealth":
 			if unit == null or not "is_stealthed" in unit:
 				return _entry("stealth", unit, false, "cannot hide", 0.0)
@@ -1309,6 +1337,8 @@ static func _units_near_met(spec: Dictionary, unit: Node) -> bool:
 	for other in near:
 		if spec.has("tag") and not str(spec["tag"]) in other.character_data.get("tags", []):
 			continue
+		if spec.has("status") and not (other.has_method("has_status") and other.has_status(str(spec["status"]))):
+			continue
 		n += 1
 	if spec.has("at_least") and n < int(spec["at_least"]):
 		return false
@@ -1381,6 +1411,10 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 			var fell: bool = ctx.source != null and is_instance_valid(ctx.source) \
 				and ctx.source.has_method("is_alive") and not ctx.source.is_alive()
 			return fell == bool(cond[key])
+		"stat_at_most":
+			var stat_name: String = str(cond[key].keys()[0])
+			return unit != null and unit.has_method("get_" + stat_name) \
+				and float(unit.call("get_" + stat_name)) <= float(cond[key].values()[0])
 		"spell_did":
 			return arg in ctx.event.get("did", [])
 		"spell_damage_type":

@@ -1288,6 +1288,7 @@ func _check_a_poisoner_gets_twice_the_coating() -> void:
 	var plain := _make_unit(Vector2i(3, 3), 0)
 	var poisoner := _make_unit(Vector2i(4, 3), 0)
 	poisoner.character_data["perks"] = ["poisoner"]
+	CombatManager.prepare_unit_for_combat(poisoner)   # its stat.oil_attacks hold
 	var oil: Dictionary = ItemSystem.get_item("poison_oil")
 	if oil.is_empty():
 		_fail("poison_oil is not in items.json")

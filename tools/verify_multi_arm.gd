@@ -476,6 +476,7 @@ func _check_equipment_screen_has_second_hands() -> void:
 func _check_unbroken_downgrades_wounds() -> void:
 	var c: Dictionary = CharacterSystem.create_blank_character()
 	c["perks"] = ["unbroken"]
+	CharacterSystem.update_derived_stats(c)   # its wound_downgrade is on the sheet
 	c["wounds"] = []
 	WoundSystem.apply_wound(c, "infected_wound")   # severe
 	WoundSystem.apply_wound(c, "concussion")       # moderate

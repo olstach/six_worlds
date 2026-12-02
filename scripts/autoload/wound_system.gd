@@ -307,7 +307,8 @@ const SEVERITY_ORDER: Array[String] = ["light", "moderate", "severe"]
 func _unbroken_downgrades(character: Dictionary, wound_id: String) -> bool:
 	if WOUND_TYPES.get(wound_id, {}).get("category", "") != "wound":
 		return false
-	return PerkSystem != null and PerkSystem.has_perk(character, "unbroken")
+	# The sheet's wound_downgrade (Unbroken's 1).
+	return int(character.get("derived", {}).get("wound_downgrade", 0)) > 0
 
 
 ## The severity a wound entry actually counts at: its type's severity, one
@@ -399,8 +400,8 @@ func cure_wounds_field_surgery(performer: Dictionary, party: Array, override_all
 ##     when the perk is learned, so the two can never drift out of step.
 func get_wound_escalation_delay(character: Dictionary) -> int:
 	var delay: int = int(character.get("wound_escalation_delay", 0))
-	if PerkSystem and PerkSystem.has_perk(character, "stubborn_body"):
-		delay += 1
+	# The sheet's wound_delay (Stubborn Body's 1).
+	delay += int(character.get("derived", {}).get("wound_delay", 0))
 	return delay
 
 

@@ -2638,7 +2638,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Parry** `parry` — +20% of its accuracy armor (with a sword)
   - desc: Passive. 20% of your Attack is added to Armor while wielding a sword. Does not apply if flanked.
   - flavor: (empty)
-- **Centered Stance** `centered_stance` — +10% of its base initiative initiative (with a sword)
+- **Centered Stance** `centered_stance` — +10% of its base initiative initiative (with a sword) · feared resistance +15% (with a sword) · charmed resistance +15% (with a sword) · confused resistance +15% (with a sword) · berserk resistance +15% (with a sword)
   - desc: Passive. +10% Initiative and +15% resistance to mental effects while wielding a sword.
   - flavor: Stillness before motion.
 
@@ -2737,7 +2737,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Empty Center** `empty_center`
+- **Empty Center** `empty_center` — feared resistance +20% · charmed resistance +20% · confused resistance +20% · berserk resistance +20% · stunned resistance +25% · knocked down resistance +25% · pushed resistance +25%
   - desc: Passive. +20% resistance to mental effects. +25% to saving throws against forced movement, stuns, and knockdowns.
   - flavor: Stillness inside motion.
 
@@ -3230,7 +3230,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Soft Step** `soft_step`
+- **Soft Step** `soft_step` — +4 stealth dc
   - desc: While stealthed, enemy detection checks only trigger when passing within 1 tile (instead of 2).
   - flavor: (empty)
 - **Offhand Jab** `offhand_jab` — +10 accuracy (with a dagger, with a dagger in the off hand) · +5 crit chance (with a dagger, with a dagger in the off hand)
@@ -3254,7 +3254,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Blood in the Wind** `blood_in_the_wind`
+- **Blood in the Wind** `blood_in_the_wind` — +1 movement (with at least 1 enemy on the field)
   - desc: +1 Movement and +10% Dodge when any enemy within line of sight is bleeding or poisoned.
   - flavor: (empty)
 
@@ -3347,7 +3347,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Avatar of the Storm** `avatar_of_the_storm` — aura: Avatar of the Storm
   - desc: Aura. All allies' attacks deal +5% bonus Air damage and gain a 10% chance to Stun for 1 turn.
   - flavor: The sky fights beside you.
-- **Avatar of the Wind** `avatar_of_the_wind`
+- **Avatar of the Wind** `avatar_of_the_wind` — aura: Avatar of the Wind
   - desc: Aura. At the start of your turn, all other allies gain +1 Movement, +2 Initiative, and +5% Dodge for 1 round.
   - flavor: (empty)
 
@@ -3540,7 +3540,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Blend In** `blend_in`
+- **Blend In** `blend_in` — stays hidden when an invisibility runs out
   - desc: You can enter stealth in combat (costs 1 action) and attempt stealth-based decisions in dialogue.
   - flavor: (empty)
 - **Cheap Shot** `cheap_shot` — +15 crit chance (on its first hit on each foe)
@@ -3555,7 +3555,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Now You See Me** `now_you_see_me`
+- **Now You See Me** `now_you_see_me` — hides: removes statuses
   - desc: Entering stealth removes all minor debuffs (1-turn duration) and breaks enemy targeting.
   - flavor: (empty)
 - **Hands Already Moving** `hands_already_moving`
@@ -3570,7 +3570,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Where I Meant to Be** `where_i_meant_to_be`
+- **Where I Meant to Be** `where_i_meant_to_be` — unhides: Inspired (1 turn), Dodge Buff (1 turn)
   - desc: After leaving stealth, gain +15% Attack and +15% Dodge for 1 turn.
   - flavor: (empty)
 - **Every Opening Is an Invitation** `every_opening_is_an_invitation` — +15 accuracy (against a debuffed foe) · +10 crit chance (against a debuffed foe)
@@ -3680,7 +3680,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Nobody Wants to Be the Straight Man** `nobody_wants_to_be_the_straight_man` — after disarming_humor
   - desc: A cancelled combat opens a trade screen with the option to recruit the earlier enemies at normal prices.
   - flavor: (empty)
-- **Laughing at the Abyss** `laughing_at_the_abyss`
+- **Laughing at the Abyss** `laughing_at_the_abyss` — immune to feared · immune to demoralized
   - desc: Immune to fear, despair, and intimidation effects. Allies within 2 tiles gain +25% resistance to these effects.
   - flavor: (empty)
 
@@ -3839,7 +3839,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **See Stars** `see_stars` — when it hits (25% chance): one of Knocked Down (1 turn), Blinded (1 turn), Stunned (1 turn), picked at random
   - desc: Unarmed hits against enemies already suffering from a status effect have a 25% chance to apply a random additional effect: Stun, Knockdown, or Blind for 1 turn.
   - flavor: (empty)
-- **Bare Chest** `bare_chest`
+- **Bare Chest** `bare_chest` — feared resistance +25% (unarmoured or in light armour)
   - desc: +25% resistance to fear and pain effects while unarmored or in light armor.
   - flavor: (empty)
 - **Iron Shirt Technique** `iron_shirt_technique` — +30% of its damage armor (unarmoured)
@@ -3926,7 +3926,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Hungry Flames** `hungry_flames`
+- **Hungry Flames** `hungry_flames` — aura: Hungry Flames
   - desc: Burning enemies have a 25% chance per turn to spread Burning (1 stack) to enemies within 1 tile.
   - flavor: (empty)
 - **Blazing Mind** `blazing_mind`
@@ -4130,7 +4130,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Well-Tempered** `welltempered`
   - desc: Passive. Crowd control effects on you last 1 fewer turn (minimum 1).
   - flavor: Trust you can find your balance regardless of circumstances.
-- **Pain Is Just Information** `pain_is_just_information`
+- **Pain Is Just Information** `pain_is_just_information` — stunned resistance +25% · knocked down resistance +25%
   - desc: +25% resistance to Stun, Knockdown, and Exhaustion effects.
   - flavor: (empty)
 
@@ -4223,7 +4223,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Unbroken Circle** `unbroken_circle`
+- **Unbroken Circle** `unbroken_circle` — aura: Unbroken Circle
   - desc: As long as 2+ allies are standing, all allies gain +15% resistance to mental status effects. Each additional ally adds +3%.
   - flavor: (empty)
 
@@ -4251,7 +4251,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Rousing Display** `rousing_display`
+- **Rousing Display** `rousing_display` — when it comes on (around it, within 3 tiles): Roused (1 turn)
   - desc: When combat starts, allies within 3 tiles gain +2 Initiative for the first round.
   - flavor: (empty)
 - **Good with a Crowd** `good_with_a_crowd`
@@ -4391,7 +4391,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Tidal Patience** `tidal_patience`
+- **Tidal Patience** `tidal_patience` — at the start of its turn: Patient (999 turns) · at the start of its turn: removes Patient
   - desc: Each consecutive turn you don't move, gain stacking +5% Damage and +5% Armor (stacks up to 3 times). Moving resets all stacks.
   - flavor: (empty)
 - **Flowing Tide** `flowing_tide` — when it hits: Tide Surge (1 turn)
@@ -4453,7 +4453,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Deep Freeze** `deep_freeze` — after creeping_cold
+- **Deep Freeze** `deep_freeze` — after creeping_cold · aura: Deep Freeze
   - desc: Enemies whose Movement is reduced to 0 by ice effects become Frozen (incapacitated) for 1 turn (no save).
   - flavor: (empty)
 - **Riptide** `riptide` — when its spell lands (40% chance): Knocked Down (1 turn) on the unit it landed on
@@ -4714,7 +4714,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Wound Specialist** `wound_specialist`
   - desc: Camp (Field Surgery): cures ALL wounds and diseases on the target regardless of their required Medicine level. Requires Field Surgery camp activity.
   - flavor: Some cuts need more than a bandage.
-- **Field Surgeon** `field_surgeon`
+- **Field Surgeon** `field_surgeon` — its medical items may also treat a wound
   - desc: Using a medicine item in combat triggers a Medicine skill check (d20 + Medicine vs DC 14). On success, one wound on the user is treated.
   - flavor: (empty)
 
@@ -4960,7 +4960,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Earthquake** `earthquake` — after ground_slam
   - desc: Ground Slam affects a 2-tile radius and creates difficult terrain for 2 turns.
   - flavor: (empty)
-- **Juggernaut** `juggernaut`
+- **Juggernaut** `juggernaut` — immune to slowed (above half HP) · immune to pushed (above half HP) · immune to rooted (above half HP)
   - desc: While at or above 50% HP, immune to slow, knockback, and forced movement from enemies.
   - flavor: (empty)
 
@@ -5055,7 +5055,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Active (1 action). Choose an adjacent ally. Until your next turn, attacks targeting that ally have a 50% chance of targeting you instead. You gain +15% Armor while guarding.
   - flavor: (empty)
-- **Stubborn Body** `stubborn_body` — after hardened · needs constitution 15
+- **Stubborn Body** `stubborn_body` — after hardened · needs constitution 15 · +1 wound delay
   - desc: Passive. Every wound and disease that worsens with rest takes 1 additional untreated rest before it escalates to a worse form.
   - flavor: It takes longer to break what refuses to stay broken.
 
@@ -5070,7 +5070,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **Unbroken** `unbroken`
+- **Unbroken** `unbroken` — +1 wound downgrade · once a fight, stops at a quarter of its HP with its armour doubled
   - desc:
     > Passive. The first time each combat you would drop below 25% HP, you instead stop at 25% and all your Armor values double until end of turn. Wounds inflicted on you are downgraded one severity.
   - flavor: Armour is a promise you make to the people standing behind you.
@@ -5098,7 +5098,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Ongoing effect (3-tile radius): Each turn, allies gain stacking +3% Armor and +3% physical damage resistance (stacks up to 5 times). The ground beneath allies becomes blessed, granting 2% max HP regeneration per turn. Deity Yoga — He Who Bears the Weight of All Worlds: All allies gain +40% Armor and immunity to all forced movement and knockdown. Enemies in contact with the ground take Earth damage (20% Spellpower) per turn. Allies cannot be reduced below 1 HP for the duration.
   - flavor: (empty)
-- **Undead Hunter** `undead_hunter`
+- **Undead Hunter** `undead_hunter` — immune to diseased (against a foe that is undead or that is diseased)
   - desc: Passive. Attacks from undead or diseased enemies cannot give you a disease or the Diseased status. Diseases from other sources still apply.
   - flavor: Earth purifies what death corrupts.
 
@@ -5572,7 +5572,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Monk spiritual `monk_spiritual`
 
-- **Diamond Body** `diamond_body` — needs martial_arts 5, yoga 5
+- **Diamond Body** `diamond_body` — needs martial_arts 5, yoga 5 · immune to poisoned (unarmoured) · immune to diseased (unarmoured) · debuffs resistance +25% (unarmoured)
   - desc: While unarmored, +25% resistance to all status effects. Immune to poison and disease. If you also have Iron Shirt Technique, its Armor bonus increases by 10%.
   - flavor: The body is the first temple.
 - **One Mind, One Fist** `one_mind_one_fist` — needs unarmed 5, yoga 3
@@ -5596,7 +5596,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Attacks from stealth deal +50% damage and Silence the target for 1 turn. After attacking from stealth, 30% chance to immediately re-enter stealth if no enemies are adjacent.
   - flavor: (empty)
-- **Poisoner** `poisoner` — needs alchemy 5, thievery 3
+- **Poisoner** `poisoner` — needs alchemy 5, thievery 3 · oil attacks x2
   - desc:
     > Weapon coatings last twice as long (double applications per dose). During events, you can poison food, drink, or supplies — targets are Weakened for their next encounter.
   - flavor: (empty)
@@ -7496,6 +7496,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: The caster's outline swims and doubles. Those who look at it lose track of themselves — until they learn to look past it.
 - **Storm_Charged** `Storm_Charged` — positive · turns 2 · when it hits: 5% of the damage dealt as lightning damage (at least 1) to the unit it hit, 10% chance of Stunned (1 turn) on the unit it hit
   - desc: Weapons crackle with the storm's power.
+- **Frost_Watched** `Frost_Watched` — neutral · turns 2 · at the start of its turn: Frozen (2 turns), unless already Frozen
+  - desc: A foe who cannot move is at the mercy of the cold.
+- **Kindling** `Kindling` — neutral · turns 2 · at the start of its turn (25% chance, around it, within 1 tiles): Burning (2 turns), unless already Burning
+  - desc: A burning one here may set its neighbours alight.
 
 ## Disease `disease`
 
@@ -7724,6 +7728,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Each axe blow carries into the next.
 - **Flurry** `Flurry` — positive · turns 1 · +10% of its base damage damage
   - desc: Each bare-handed blow carries into the next.
+- **Patient** `Patient` — positive · permanent · +5% of its base armor armor · +5% of its base damage damage
+  - desc: Still as deep water, and as hard to move.
+- **Roused** `Roused` — positive · turns 1 · +2 initiative
+  - desc: Stirred to move first.
 
 ## Mental `mental`
 

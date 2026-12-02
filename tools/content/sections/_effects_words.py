@@ -223,7 +223,7 @@ def _note(a) -> str:
 
 
 def _resist_name(key: str) -> str:
-    return {"all": "all damage", "magic": "magic damage"}.get(key, DAMAGE_NAMES.get(key, key))
+    return {"all": "all damage", "magic": "magic damage"}.get(key, DAMAGE_NAMES.get(key, key.replace("_", " ")).lower())
 
 
 def _cleared_by(clauses: list, value: str) -> str:

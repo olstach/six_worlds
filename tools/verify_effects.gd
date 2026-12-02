@@ -2436,6 +2436,9 @@ func _check_status_tags_select_same() -> void:
 		_read_fixture(STATUS_TAGS_PATH)).get("tags", {})
 	var now: Dictionary = StatusMeasure.tag_selections(CombatManager.get_all_status_definitions())
 	for tag in StatusOps.TAGS:
+		# A tag added after the fixture was captured has nothing to compare.
+		if not before.has(tag):
+			continue
 		var a: Array = before.get(tag, [])
 		var b: Array = now.get(tag, [])
 		# The fixture's lists are in the old names' alphabetical order; the
@@ -2641,7 +2644,8 @@ const PERK_STATUSES: Array[String] = ["Seized_Opening", "no_one_left_behind",
 	"Breathless", "Hewn", "Guard_Broken", "Exposed", "Advancing", "Tide_Surge", "Pressing",
 	"Borrowed_Force", "Hit_Back", "Momentum", "Flurry", "Storm_Charged",
 	"Gloom_Touched", "Aftershocked", "Weighed_Down", "Crystallized", "Shaken_Focus", "Startled",
-	"Knife_Ready"]
+	"Knife_Ready", "Patient", "Roused", "Frost_Watched", "Kindling",
+	"avatar_of_the_wind", "deep_freeze", "hungry_flames", "unbroken_circle"]
 
 
 ## The mantra descriptions' helper statuses (stage 4 leftovers,

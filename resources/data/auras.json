@@ -1365,6 +1365,175 @@
           ]
         }
       ]
+    },
+    "avatar_of_the_wind": {
+      "name": "Avatar of the Wind",
+      "radius": 99,
+      "affects": "allies",
+      "self_included": false,
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.movement",
+          "mode": "fortify",
+          "amount": 1
+        },
+        {
+          "op": "modify",
+          "value": "stat.initiative",
+          "mode": "fortify",
+          "amount": 2
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 5
+        }
+      ]
+    },
+    "deep_freeze": {
+      "name": "Deep Freeze",
+      "radius": 99,
+      "affects": "enemies",
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Frost_Watched",
+          "duration": 2,
+          "if": [
+            {
+              "target_lacks": "Frost_Watched"
+            }
+          ]
+        }
+      ]
+    },
+    "hungry_flames": {
+      "name": "Hungry Flames",
+      "radius": 99,
+      "affects": "enemies",
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Kindling",
+          "duration": 2,
+          "if": [
+            {
+              "target_lacks": "Kindling"
+            }
+          ]
+        }
+      ]
+    },
+    "unbroken_circle": {
+      "name": "Unbroken Circle",
+      "radius": 99,
+      "affects": "allies",
+      "self_included": true,
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "resist.Feared",
+          "mode": "fortify",
+          "amount": {
+            "from": "allies.count",
+            "pct": 300,
+            "add": 9
+          },
+          "if": [
+            {
+              "units_near": {
+                "side": "ally",
+                "range": 99,
+                "at_least": 2
+              }
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Charmed",
+          "mode": "fortify",
+          "amount": {
+            "from": "allies.count",
+            "pct": 300,
+            "add": 9
+          },
+          "if": [
+            {
+              "units_near": {
+                "side": "ally",
+                "range": 99,
+                "at_least": 2
+              }
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Confused",
+          "mode": "fortify",
+          "amount": {
+            "from": "allies.count",
+            "pct": 300,
+            "add": 9
+          },
+          "if": [
+            {
+              "units_near": {
+                "side": "ally",
+                "range": 99,
+                "at_least": 2
+              }
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Berserk",
+          "mode": "fortify",
+          "amount": {
+            "from": "allies.count",
+            "pct": 300,
+            "add": 9
+          },
+          "if": [
+            {
+              "units_near": {
+                "side": "ally",
+                "range": 99,
+                "at_least": 2
+              }
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Demoralized",
+          "mode": "fortify",
+          "amount": {
+            "from": "allies.count",
+            "pct": 300,
+            "add": 9
+          },
+          "if": [
+            {
+              "units_near": {
+                "side": "ally",
+                "range": 99,
+                "at_least": 2
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "_comment_immune_system": "Immune System guards against three afflictions — things that happen to you rather than things that hit you — with `resist.poison`, `resist.bleed` and `resist.disease`. Its 15 reads as a 15% chance not to catch them (Resistance.resists_affliction) and, for poison, 15% off poison damage too (Resistance.total)."

@@ -191,8 +191,10 @@ func _check_non_combat_perks() -> void:
 ## An overworld or camp ability: it unlocks something, or says it is used
 ## out of a fight (Forage, Supply and Demand: no unlock of their own).
 func _out_of_combat(data: Dictionary) -> bool:
-	if not data.get("unlocks", []).is_empty():
-		return true
+	for u in data.get("unlocks", []):
+		# (An `examine:` unlock is about reading a fight, not leaving it.)
+		if str(u).get_slice(":", 0) in ["camp", "shop", "movement"]:
+			return true
 	var desc: String = str(data.get("description", ""))
 	return desc.contains("(overworld)") or desc.contains("out of combat") or desc.contains("non-combat")
 

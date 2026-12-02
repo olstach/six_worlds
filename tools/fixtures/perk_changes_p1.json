@@ -1087,6 +1087,14 @@
 					]
 				}
 			}
+		},
+		"task7_states": {
+			"ruling": "Unbroken Circle counts living allies (units_near / allies.count), where the old code counted every teammate on the team list, the fallen too; the probe field's downed ally no longer makes the count, so its mental resistance does not reach the probe unit.",
+			"entries": {
+				"unbroken_circle": {
+					"statuses.landed": null
+				}
+			}
 		}
 	}
 }

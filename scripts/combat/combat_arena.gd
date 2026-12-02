@@ -4630,7 +4630,7 @@ func _show_examine_window(unit: CombatUnit) -> void:
 	for pu in player_party:
 		var pchar = pu.character_data if "character_data" in pu else {}
 		# observe_carefully (Learning 1): reveals HP, armor, resistances, weakness
-		if PerkSystem.has_perk(pchar, "observe_carefully"):
+		if CharacterSystem.has_unlock(pchar, "examine:resistances"):
 			can_see_resistances = true
 		# diagnosis (Medicine 1): reveals status effects, durations, HP, vulnerabilities
 		# (statuses already visible, but this adds detail)

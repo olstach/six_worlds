@@ -167,6 +167,8 @@ func _check_oils_are_statuses() -> void:
 		_fail("a second oil did not replace the first")
 	CombatManager._remove_status_by_name(u, "item:frost_oil")
 	u.character_data["perks"] = ["poisoner"]
+	# A perk's fight side is its perk:<id> status, put on at a fight's start.
+	CombatManager.prepare_unit_for_combat(u)
 	use.call("flame_oil")
 	var left: int = 0
 	for e in u.status_effects:

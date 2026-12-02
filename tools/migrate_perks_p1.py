@@ -13,6 +13,8 @@ Groups, one function each, added task by task:
   blows   Task 5: on hit, crit, kill, dodge and move: triggers, flags, holds.
   spells  Task 6: after a spell lands, spell damage/healing, mana cost,
           status durations, chanting through a cast.
+  states  Task 7: status resistances, turn start, combat start, stealth,
+          oils, wounds, examining.
 """
 import json
 import sys
@@ -526,7 +528,118 @@ def spells(perks, statuses):
     print(f"spells: {len(SPELL_FIGHT)} perks, {len(SPELL_STATUSES)} statuses")
 
 
-GROUPS = [typed, stats, blows, spells]
+# ── Task 7: the state perks ─────────────────────────────────────────────────
+def _resist(names, amount, cond=None):
+    return [_mod(f"resist.{n}", amount, cond=cond) for n in names]
+
+
+MENTAL5 = ["Feared", "Charmed", "Confused", "Berserk"]
+UNARMORED = ["unarmored"]
+
+STATE_STATUSES = [
+    {"name": "Patient", "icon": "\U0001f30a", "polarity": "positive", "categories": ["physical"],
+     "scope": "combat", "duration": {"kind": "permanent"}, "stacking": {"mode": "stack", "max": 3},
+     "while_active": [_mod("stat.armor", {"pct_of": "caster.sheet.armor", "value": 5, "round": "down"}),
+                      _mod("stat.damage", {"pct_of": "caster.sheet.damage", "value": 5, "round": "down"})],
+     "description": "Still as deep water, and as hard to move."},
+    {"name": "Roused", "icon": "\U0001f3ba", "polarity": "positive", "categories": ["physical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 1},
+     "while_active": [_mod("stat.initiative", 2)], "description": "Stirred to move first."},
+    {"name": "Frost_Watched", "icon": "\u2744", "polarity": "neutral", "categories": ["aura"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 2}, "stacking": {"mode": "refresh"},
+     "triggers": [_trig("turn_start", [_st("Frozen", 2, "target", **{"if": [{"target_lacks": "Frozen"}]})],
+                        [{"stat_at_most": {"movement": 0}}])],
+     "description": "A foe who cannot move is at the mercy of the cold."},
+    {"name": "Kindling", "icon": "\U0001f525", "polarity": "neutral", "categories": ["aura"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 2}, "stacking": {"mode": "refresh"},
+     "triggers": [_trig("turn_start", [_st("Burning", 2, "random_ally_in_area",
+                                           **{"if": [{"target_lacks": "Burning"}]})],
+                        [{"target_has": "Burning"}], chance=25, radius=1)],
+     "description": "A burning one here may set its neighbours alight."},
+]
+
+STATE_AURAS = {
+    "avatar_of_the_wind": {"name": "Avatar of the Wind", "radius": 99, "affects": "allies",
+                           "self_included": False, "one_source": True,
+                           "while_inside": [_mod("stat.movement", 1), _mod("stat.initiative", 2),
+                                            _mod("stat.dodge", 5)]},
+    "deep_freeze": {"name": "Deep Freeze", "radius": 99, "affects": "enemies", "one_source": True,
+                    "while_inside": [{"op": "status", "action": "apply", "status": "Frost_Watched",
+                                      "duration": 2, "if": [{"target_lacks": "Frost_Watched"}]}]},
+    "hungry_flames": {"name": "Hungry Flames", "radius": 99, "affects": "enemies", "one_source": True,
+                      "while_inside": [{"op": "status", "action": "apply", "status": "Kindling",
+                                        "duration": 2, "if": [{"target_lacks": "Kindling"}]}]},
+    "unbroken_circle": {"name": "Unbroken Circle", "radius": 99, "affects": "allies", "self_included": True,
+                        "one_source": True,
+                        "while_inside": [_mod(f"resist.{n}", {"from": "allies.count", "pct": 300, "add": 9},
+                                              cond=[{"units_near": {"side": "ally", "range": 99, "at_least": 2}}])
+                                         for n in MENTAL5 + ["Demoralized"]]},
+}
+
+STATE_FIGHT = {
+    "diamond_body": {"while_active": _resist(["Poisoned", "Diseased"], 100, UNARMORED)
+                     + [_mod("resist.debuffs", 25, cond=UNARMORED)]},
+    "undead_hunter": {"while_active": [_mod("resist.Diseased", 100, cond=[{"against": [
+        {"any_of": [{"target_is": "undead"}, {"target_is": "diseased"}]}]}])]},
+    "empty_center": {"while_active": _resist(MENTAL5, 20) + _resist(["Stunned", "Knocked_Down", "Pushed"], 25)},
+    "centered_stance": {"while_active": STATS["centered_stance"] + _resist(MENTAL5, 15, ["wielding_sword"])},
+    "laughing_at_the_abyss": {"while_active": _resist(["Feared", "Demoralized"], 100)},
+    "bare_chest": {"while_active": _resist(["Feared"], 25, ["unarmored_or_light"])},
+    "juggernaut": {"while_active": _resist(["Slowed", "Pushed", "Rooted"], 100, ["above_half_hp"])},
+    "pain_is_just_information": {"while_active": _resist(["Stunned", "Knocked_Down"], 25)},
+    "unbroken_circle": {"aura": "unbroken_circle"},
+    "deep_freeze": {"aura": "deep_freeze"},
+    "avatar_of_the_wind": {"aura": "avatar_of_the_wind"},
+    "hungry_flames": {"aura": "hungry_flames"},
+    "blood_in_the_wind": {"while_active": [_mod("stat.movement", 1, cond=[
+        {"units_near": {"side": "enemy", "range": 99, "at_least": 1, "status": "Bleeding"}}])]},
+    "tidal_patience": {"triggers": [
+        _trig("turn_start", [_st("Patient", 999, "caster")], ["did_not_move"]),
+        _trig("turn_start", [_remove("Patient")], ["moved_this_turn"])]},
+    "rousing_display": {"triggers": [_trig("applied", [_st("Roused", 1, "allies_in_area")], radius=3)]},
+    "soft_step": {"while_active": [_mod("stat.stealth_dc", 4)]},
+    "now_you_see_me": {"triggers": [_trig("hides", [
+        {"op": "status", "action": "remove", "select": {"tag": "any_negative", "duration_at_most": 1},
+         "to": "caster"},
+        {"op": "unmark", "to": "caster"}])]},
+    "where_i_meant_to_be": {"triggers": [_trig("unhides", [_st("Inspired", 1, "caster"),
+                                                           _st("Dodge_Buff", 1, "caster")])]},
+    "blend_in": {"flags": ["stays_hidden"]},
+    "field_surgeon": {"flags": ["treats_wounds"]},
+    "poisoner": {"while_active": [_mod("stat.oil_attacks", 2, "multiply")]},
+    "unbroken": {"flags": ["stands_fast"]},
+}
+STATE_SHEET = {
+    "stubborn_body": [_mod("stat.wound_delay", 1)],
+    "unbroken": [_mod("stat.wound_downgrade", 1)],
+}
+STATE_UNLOCKS = {"observe_carefully": ["examine:resistances"]}
+
+
+def states(perks, statuses):
+    for pid, fields in STATE_FIGHT.items():
+        p = _perk(perks, pid)
+        for k, v in fields.items():
+            p[k] = json.loads(json.dumps(v))
+    for pid, effects in STATE_SHEET.items():
+        _perk(perks, pid)["effects"] = json.loads(json.dumps(effects))
+    for pid, unlocks in STATE_UNLOCKS.items():
+        _perk(perks, pid)["unlocks"] = list(unlocks)
+    rows = statuses["statuses"]
+    names = [r["name"] for r in rows]
+    for st in STATE_STATUSES:
+        if st["name"] in names:
+            rows[names.index(st["name"])] = st
+        else:
+            rows.append(st)
+    auras = json.loads(AURAS.read_text(encoding="utf-8"))
+    auras["auras"].update(json.loads(json.dumps(STATE_AURAS)))
+    if WRITE[0]:
+        AURAS.write_text(json.dumps(auras, indent=_indent(AURAS), ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"states: {len(STATE_FIGHT)} perks, {len(STATE_STATUSES)} statuses, {len(STATE_AURAS)} auras")
+
+
+GROUPS = [typed, stats, blows, spells, states]
 WRITE = [False]
 
 

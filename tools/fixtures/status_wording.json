@@ -341,6 +341,9 @@
 	"Friendly": [
 		"the party warms to it after the fight"
 	],
+	"Frost_Watched": [
+		"at the start of its turn: Frozen (2 turns), unless already Frozen"
+	],
 	"Frozen": [
 		"physical resistance −50%",
 		"skips next turn",
@@ -483,6 +486,9 @@
 	],
 	"Kill_Zone": [
 		"when an enemy comes within reach (within weapon reach, up to 3 times a turn): makes a free attack against the enemy that came close"
+	],
+	"Kindling": [
+		"at the start of its turn (25% chance, around it, within 1 tiles): Burning (2 turns), unless already Burning"
 	],
 	"Knife_Ready": [
 		"+50% spellpower"
@@ -833,6 +839,10 @@
 		"cannot act",
 		"breaks concentration"
 	],
+	"Patient": [
+		"+5% of its base armor armor",
+		"+5% of its base damage damage"
+	],
 	"Petrified": [
 		"immune to physical",
 		"skips next turn",
@@ -942,6 +952,9 @@
 		"−5 armor",
 		"−5 spellpower",
 		"50 black damage (or the spell's value) at the start of each turn"
+	],
+	"Roused": [
+		"+2 initiative"
 	],
 	"Sanctuary": [
 		"cannot be targeted",

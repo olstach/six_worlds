@@ -1294,14 +1294,22 @@ def _condition_error(cond):
                     or not _is_number(u.get("range")):
                 return "units_near needs {side: ally|enemy, range, at_least?, at_most?, tag?}"
             for k in u:
-                if k not in ("side", "range", "at_least", "at_most", "tag"):
+                if k not in ("side", "range", "at_least", "at_most", "tag", "status"):
                     return f"units_near: unknown key '{k}'"
+            if "status" in u and _status_error(str(u["status"])):
+                return f"units_near: '{u['status']}' is not a status"
             for k in ("at_least", "at_most"):
                 if k in u and not _is_number(u[k]):
                     return f"units_near {k} needs a number"
             return ""
         if key in ("source_fell", "spell_area"):
             return "" if isinstance(cond[key], bool) else f"{key} needs true or false"
+        if key == "stat_at_most":
+            sm = cond[key]
+            if not isinstance(sm, dict) or len(sm) != 1 or next(iter(sm)) not in STATS \
+                    or not _is_number(next(iter(sm.values()))):
+                return "stat_at_most needs {stat: amount}"
+            return ""
         if key == "spell_did":
             return "" if arg in SPELL_DID else f"spell_did '{arg}' is not one of {_j(SPELL_DID)}"
         if key == "spell_damage_type":

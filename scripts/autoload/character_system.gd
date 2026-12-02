@@ -1706,7 +1706,7 @@ func static_modifies(character: Dictionary) -> Array:
 ## Derived stats nothing but a sheet modify writes (perks P1: Akimbo's
 ## arm_chance, Iron Cortex's sure_arms); update_derived_stats zeroes them
 ## before summing.
-const SHEET_ONLY_STATS: Array[String] = ["arm_chance", "sure_arms"]
+const SHEET_ONLY_STATS: Array[String] = ["arm_chance", "sure_arms", "wound_delay", "wound_downgrade"]
 
 
 ## A perk's sheet modifies: its `effects`.

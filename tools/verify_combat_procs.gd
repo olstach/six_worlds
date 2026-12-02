@@ -558,23 +558,24 @@ func _check_undead_hunter() -> void:
 	var hunter := _team_unit(0)
 	var plain := _team_unit(0)
 	PerkSystem.grant_perk(hunter.character_data, "undead_hunter")
+	CombatManager.prepare_unit_for_combat(hunter)   # its resist.Diseased hold
 	var ghoul := _team_unit(1, ["undead"])
 	var leper := _team_unit(1, ["diseased"])
 	var bandit := _team_unit(1, ["biological"])
 
-	if not CombatManager._check_perk_status_immunity(hunter, "diseased", ghoul):
+	if not CombatManager._resists_status(hunter, "Diseased", ghoul):
 		_fail("Undead Hunter caught a disease from an undead attacker")
-	if not CombatManager._check_perk_status_immunity(hunter, "diseased", leper):
+	if not CombatManager._resists_status(hunter, "Diseased", leper):
 		_fail("Undead Hunter caught a disease from a diseased attacker")
-	if CombatManager._check_perk_status_immunity(hunter, "diseased", bandit):
+	if CombatManager._resists_status(hunter, "Diseased", bandit):
 		_fail("Undead Hunter refused a disease from a living, healthy source — the immunity is only against undead and diseased enemies")
-	if CombatManager._check_perk_status_immunity(hunter, "diseased", null):
+	if CombatManager._resists_status(hunter, "Diseased", null):
 		_fail("Undead Hunter refused a disease with no source")
-	if CombatManager._check_perk_status_immunity(plain, "diseased", ghoul):
+	if CombatManager._resists_status(plain, "Diseased", ghoul):
 		_fail("a unit without Undead Hunter was immune to an undead's disease")
 
 	var sites: int = _count_in_source("res://scripts/autoload/combat_manager.gd",
-		'_check_perk_status_immunity(defender, "diseased", attacker)')
+		'_resists_status(defender, "Diseased", attacker)')
 	if sites != 1:
 		_fail("%d disease-on-hit path(s) pass the attacker to the immunity check — expected exactly one, shared by the main attack and the arm chain" % sites)
 	_expect_shared_hit_path()

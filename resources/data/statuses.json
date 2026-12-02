@@ -9665,6 +9665,153 @@
 				}
 			],
 			"description": "The last spell killed; the next cuts deeper."
+		},
+		{
+			"name": "Patient",
+			"icon": "🌊",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 3
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "fortify",
+					"amount": {
+						"pct_of": "caster.sheet.armor",
+						"value": 5,
+						"round": "down"
+					}
+				},
+				{
+					"op": "modify",
+					"value": "stat.damage",
+					"mode": "fortify",
+					"amount": {
+						"pct_of": "caster.sheet.damage",
+						"value": 5,
+						"round": "down"
+					}
+				}
+			],
+			"description": "Still as deep water, and as hard to move."
+		},
+		{
+			"name": "Roused",
+			"icon": "🎺",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "fortify",
+					"amount": 2
+				}
+			],
+			"description": "Stirred to move first."
+		},
+		{
+			"name": "Frost_Watched",
+			"icon": "❄",
+			"polarity": "neutral",
+			"categories": [
+				"aura"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"on": "turn_start",
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Frozen",
+							"duration": 2,
+							"to": "target",
+							"if": [
+								{
+									"target_lacks": "Frozen"
+								}
+							]
+						}
+					],
+					"if": [
+						{
+							"stat_at_most": {
+								"movement": 0
+							}
+						}
+					]
+				}
+			],
+			"description": "A foe who cannot move is at the mercy of the cold."
+		},
+		{
+			"name": "Kindling",
+			"icon": "🔥",
+			"polarity": "neutral",
+			"categories": [
+				"aura"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"triggers": [
+				{
+					"on": "turn_start",
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Burning",
+							"duration": 2,
+							"to": "random_ally_in_area",
+							"if": [
+								{
+									"target_lacks": "Burning"
+								}
+							]
+						}
+					],
+					"if": [
+						{
+							"target_has": "Burning"
+						}
+					],
+					"chance": 25,
+					"radius": 1
+				}
+			],
+			"description": "A burning one here may set its neighbours alight."
 		}
 	]
 }

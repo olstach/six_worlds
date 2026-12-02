@@ -37,6 +37,7 @@ const TAGS: Array[String] = [
 	"negative",         # the same thing; both spellings appear in the data
 	"positive",         # every magical positive status
 	"mental_negative",  # the mind-affecting negative ones
+	"any_negative",     # every negative status, magical or not (perks P1)
 	"magical",          # positive and negative alike, which is what a true dispel is
 ]
 
@@ -66,6 +67,10 @@ static func explain_unknown_tag(tag: String) -> String:
 ## nothing, deliberately — an empty selector that matched everything would make
 ## a typo catastrophic rather than inert.
 static func matches(entry: Dictionary, selector: Dictionary, defs: Dictionary) -> bool:
+	# `duration_at_most` (perks P1): only an entry with that many turns or
+	# fewer left (Now You See Me sheds the nearly-gone).
+	if selector.has("duration_at_most") and int(entry.get("duration", 0)) > int(selector["duration_at_most"]):
+		return false
 	var name: String = entry.get("status", "")
 	if name == "":
 		return false
@@ -81,6 +86,9 @@ static func matches(entry: Dictionary, selector: Dictionary, defs: Dictionary) -
 	match tag:
 		"all_negative", "negative":
 			return polarity == "negative" and magical
+		"any_negative":
+			# Every negative status, magical or not (perks P1).
+			return polarity == "negative"
 		"positive":
 			return polarity == "positive" and magical
 		"mental_negative":

@@ -98,13 +98,25 @@
 	"avatar_of_the_storm": [
 		"aura: Avatar of the Storm"
 	],
+	"avatar_of_the_wind": [
+		"aura: Avatar of the Wind"
+	],
 	"backstab": [
 		"+35 crit chance (with a dagger, from stealth, from behind)",
 		"+25 crit chance (with a dagger, from stealth, from the flank)",
 		"crit multiplier set to 2 (with a dagger, from stealth, from behind or from the flank)"
 	],
+	"bare_chest": [
+		"feared resistance +25% (unarmoured or in light armour)"
+	],
 	"between_the_ribs": [
 		"blow armor x0.8 (with a dagger)"
+	],
+	"blend_in": [
+		"stays hidden when an invisibility runs out"
+	],
+	"blood_in_the_wind": [
+		"+1 movement (with at least 1 enemy on the field)"
 	],
 	"blood_pact": [
 		"lifesteal pct x1.2"
@@ -119,7 +131,11 @@
 		"+15 mental resistance pct"
 	],
 	"centered_stance": [
-		"+10% of its base initiative initiative (with a sword)"
+		"+10% of its base initiative initiative (with a sword)",
+		"feared resistance +15% (with a sword)",
+		"charmed resistance +15% (with a sword)",
+		"confused resistance +15% (with a sword)",
+		"berserk resistance +15% (with a sword)"
 	],
 	"chain_spark": [
 		"when its spell lands (30% chance, around that unit, within 2 tiles): 50% of the damage dealt as lightning damage (at least 1)"
@@ -167,6 +183,14 @@
 	"curseblade": [
 		"crit (30% chance): one of Weakened (2 turns), Blinded (2 turns), Slowed (2 turns), picked at random"
 	],
+	"deep_freeze": [
+		"aura: Deep Freeze"
+	],
+	"diamond_body": [
+		"immune to poisoned (unarmoured)",
+		"immune to diseased (unarmoured)",
+		"debuffs resistance +25% (unarmoured)"
+	],
 	"disciplined_formation": [
 		"+10% of its base armor armor (with at least 1 ally beside it)",
 		"+10% of its base damage damage (with at least 1 ally beside it)",
@@ -178,6 +202,15 @@
 	"elementalist": [
 		"spell damage x1.2 (target weak)"
 	],
+	"empty_center": [
+		"feared resistance +20%",
+		"charmed resistance +20%",
+		"confused resistance +20%",
+		"berserk resistance +20%",
+		"stunned resistance +25%",
+		"knocked down resistance +25%",
+		"pushed resistance +25%"
+	],
 	"every_opening_is_an_invitation": [
 		"+15 accuracy (against a debuffed foe)",
 		"+10 crit chance (against a debuffed foe)"
@@ -187,6 +220,9 @@
 	],
 	"fear_is_the_mindkiller": [
 		"when its spell lands: 60% chance of Feared (2 turns) on the unit it landed on, unless already Feared"
+	],
+	"field_surgeon": [
+		"its medical items may also treat a wound"
 	],
 	"first_to_strike": [
 		"when an enemy comes within reach (within 2 tiles): makes a free attack against the other unit"
@@ -229,6 +265,9 @@
 	"hit_back_harder": [
 		"when it takes damage: Hit Back (1 turn)"
 	],
+	"hungry_flames": [
+		"aura: Hungry Flames"
+	],
 	"immune_system": [
 		"aura: Immune System"
 	],
@@ -241,6 +280,11 @@
 	"iron_shirt_technique": [
 		"+30% of its damage armor (unarmoured)"
 	],
+	"juggernaut": [
+		"immune to slowed (above half HP)",
+		"immune to pushed (above half HP)",
+		"immune to rooted (above half HP)"
+	],
 	"keep_hitting": [
 		"when it hits: Flurry (1 turn), removes Flurry",
 		"when its attack misses: removes Flurry"
@@ -250,6 +294,10 @@
 	],
 	"knife_storm": [
 		"when it hits (25% chance, once a turn): makes a free attack against the other unit at 75% power"
+	],
+	"laughing_at_the_abyss": [
+		"immune to feared",
+		"immune to demoralized"
 	],
 	"lingering_touch": [
 		"+33% of the caster's Enchantment status turns"
@@ -291,6 +339,9 @@
 	"nothing_wasted": [
 		"when it hits (around it, within 1 tiles): 50% of the damage dealt as crushing damage (at least 1)"
 	],
+	"now_you_see_me": [
+		"hides: removes statuses"
+	],
 	"offhand_jab": [
 		"+10 accuracy (with a dagger, with a dagger in the off hand)",
 		"+5 crit chance (with a dagger, with a dagger in the off hand)"
@@ -305,6 +356,10 @@
 	"opportunist": [
 		"when a melee blow misses it: makes a free attack against the other unit at 75% power"
 	],
+	"pain_is_just_information": [
+		"stunned resistance +25%",
+		"knocked down resistance +25%"
+	],
 	"parry": [
 		"+20% of its accuracy armor (with a sword)"
 	],
@@ -313,6 +368,9 @@
 	],
 	"play_dirty": [
 		"when it hits (20% chance): one of Weakened (1 turn), Slowed (1 turn), Blinded (1 turn), Dodge Debuff (1 turn), Damage Debuff (1 turn), picked at random"
+	],
+	"poisoner": [
+		"oil attacks x2"
 	],
 	"press_the_advantage": [
 		"when it hits (around it, within 3 tiles): Pressing (2 turns)"
@@ -341,6 +399,9 @@
 	"riptide": [
 		"when its spell lands (40% chance): Knocked Down (1 turn) on the unit it landed on"
 	],
+	"rousing_display": [
+		"when it comes on (around it, within 3 tiles): Roused (1 turn)"
+	],
 	"scattering_gust": [
 		"when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on"
 	],
@@ -368,6 +429,9 @@
 	"snap_decision": [
 		"when its spell lands: Startled (1 turn) on the unit it landed on"
 	],
+	"soft_step": [
+		"+4 stealth dc"
+	],
 	"spell_like_a_knife": [
 		"when its spell lands: Knife Ready (1 turn)"
 	],
@@ -383,6 +447,9 @@
 	"stone_body": [
 		"bleed resistance +25%",
 		"poison resistance +25%"
+	],
+	"stubborn_body": [
+		"+1 wound delay"
 	],
 	"sudden_end": [
 		"blow damage x2 (from stealth)",
@@ -400,6 +467,10 @@
 	"thunderous_impact": [
 		"crit: Knocked Down (1 turn) on the other unit, Dazed (2 turns) on the other unit"
 	],
+	"tidal_patience": [
+		"at the start of its turn: Patient (999 turns)",
+		"at the start of its turn: removes Patient"
+	],
 	"tidal_surge": [
 		"casts: Advancing (1 turn)"
 	],
@@ -411,6 +482,16 @@
 	],
 	"tremor": [
 		"when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on"
+	],
+	"unbroken": [
+		"+1 wound downgrade",
+		"once a fight, stops at a quarter of its HP with its armour doubled"
+	],
+	"unbroken_circle": [
+		"aura: Unbroken Circle"
+	],
+	"undead_hunter": [
+		"immune to diseased (against a foe that is undead or that is diseased)"
 	],
 	"walking_meditation": [
 		"+2 movement (while chanting)"
@@ -430,6 +511,9 @@
 	],
 	"weight_of_the_mountain": [
 		"when its spell lands: Weighed Down (2 turns) on the unit it landed on"
+	],
+	"where_i_meant_to_be": [
+		"unhides: Inspired (1 turn), Dodge Buff (1 turn)"
 	],
 	"wide_arc": [
 		"when it hits (around it, within 1 tiles): 50% of the damage dealt as slashing damage (at least 1)"
