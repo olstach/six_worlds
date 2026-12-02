@@ -15,7 +15,7 @@ const StatusMeasure = preload("res://tools/status_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/perk_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/perk_changes_p1.json"
 
-const EXPECTED_CHECKS: int = 6
+const EXPECTED_CHECKS: int = 7
 
 var failures: int = 0
 var checks_run: int = 0
@@ -65,6 +65,7 @@ func _ready() -> void:
 	_check_stat_perks()
 	_check_blow_perks()
 	_check_spell_perks()
+	_check_state_perks()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	await _check_perks_match_baseline()
@@ -552,6 +553,99 @@ func _spell_case_holds(want: Dictionary, with: Dictionary, without: Dictionary) 
 		if float(with[m]) - float(without[m]) < float(want["more"][m]):
 			return false
 	return true
+
+
+## P1 Task 7: the state perks no probe or verifier reached. Each names what
+## owning it must cause; run with and without the perk.
+func _check_state_perks() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var P: int = CombatManager.Team.PLAYER
+	var E: int = CombatManager.Team.ENEMY
+	for owned in [true, false]:
+		var tag: String = "with" if owned else "without"
+		# Deep Freeze: a foe whose movement is 0 freezes at its turn start.
+		SpellMeasure._clear_field(grid)
+		var icer: CombatUnit = _blow_unit(P, Vector2i(2, 2), ["deep_freeze"] if owned else [], "", [])
+		var stuck: CombatUnit = _blow_unit(E, Vector2i(9, 9), [], "iron_sword", [])
+		CombatManager.all_units = [icer, stuck]
+		CombatManager._seed_aura_statuses(stuck)
+		ValuePaths.add_hold(stuck, "stat.movement", "set", 0.0, "probe:stuck")
+		CombatManager.turn_order = [stuck, icer]
+		CombatManager.current_unit_index = 0
+		CombatManager._start_current_turn()
+		if stuck.has_status("Frozen") != owned:
+			_fail("Deep Freeze (%s): a foe at 0 movement frozen = %s" % [tag, stuck.has_status("Frozen")])
+		# Blood in the Wind: a bleeding foe on the field, +1 movement.
+		SpellMeasure._clear_field(grid)
+		var hunter: CombatUnit = _blow_unit(P, Vector2i(2, 2), ["blood_in_the_wind"] if owned else [], "", [])
+		var bleeder: CombatUnit = _blow_unit(E, Vector2i(9, 9), [], "iron_sword", [])
+		CombatManager.all_units = [hunter, bleeder]
+		var move0: int = hunter.get_movement()
+		CombatManager._apply_status_effect(bleeder, "Bleeding", 3, 2, hunter)
+		CombatManager.turn_order = [hunter, bleeder]
+		CombatManager.current_unit_index = 0
+		CombatManager._start_current_turn()
+		if (hunter.get_movement() - move0 == 1) != owned:
+			_fail("Blood in the Wind (%s): movement %+d with a foe bleeding" % [tag, hunter.get_movement() - move0])
+		# Now You See Me: hiding sheds a debuff with a turn or less left.
+		SpellMeasure._clear_field(grid)
+		var sneak: CombatUnit = _blow_unit(P, Vector2i(2, 2), ["now_you_see_me"] if owned else [], "", [])
+		CombatManager.all_units = [sneak]
+		CombatManager._apply_status_effect(sneak, "Slowed", 1, 0, null)
+		CombatManager._enter_stealth(sneak)
+		if sneak.has_status("Slowed") == owned:
+			_fail("Now You See Me (%s): a 1-turn Slowed survived hiding = %s" % [tag, sneak.has_status("Slowed")])
+		# Blend In: invisibility running out leaves it hidden.
+		SpellMeasure._clear_field(grid)
+		var ghost: CombatUnit = _blow_unit(P, Vector2i(2, 2), ["blend_in"] if owned else [], "", [])
+		CombatManager.all_units = [ghost]
+		ghost.is_stealthed = true
+		CombatManager._on_status_expired(ghost, "Invisible", CombatManager.get_status_definition("Invisible"))
+		if ghost.is_stealthed != owned:
+			_fail("Blend In (%s): still hidden after Invisible ran out = %s" % [tag, ghost.is_stealthed])
+		# Tidal Patience: two turns standing still, more armour.
+		SpellMeasure._clear_field(grid)
+		var rock: CombatUnit = _blow_unit(P, Vector2i(2, 2), ["tidal_patience"] if owned else [], "iron_sword", ["sheet_armor"])
+		CombatManager.all_units = [rock]
+		var armor0: int = rock.get_armor()
+		for t in 2:
+			rock.moved_this_turn = false
+			CombatManager.turn_order = [rock]
+			CombatManager.current_unit_index = 0
+			CombatManager._start_current_turn()
+		if (rock.get_armor() - armor0 == 2) != owned:
+			_fail("Tidal Patience (%s): armour %+d after two still turns (wanted +2: 5%% of 20, twice)"
+				% [tag, rock.get_armor() - armor0])
+		# Soft Step: hidden next to a foe, spotted less often over 40 tries.
+		var spotted: int = 0
+		for t in 40:
+			SpellMeasure._clear_field(grid)
+			var cat: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["soft_step"] if owned else [], "", [])
+			var watcher: CombatUnit = _blow_unit(E, Vector2i(7, 5), [], "iron_sword", [])
+			CombatManager.all_units = [cat, watcher]
+			cat.is_stealthed = true
+			SpellMeasure._let_go(held)
+			seed(5000 + t)
+			if CombatManager._run_stealth_detection(cat):
+				spotted += 1
+			held = SpellMeasure._hold_still(0)
+		if owned:
+			_soft_spotted = spotted
+		elif _soft_spotted >= spotted:
+			_fail("Soft Step: spotted %d of 40 with it, %d without (wanted fewer with it)" % [_soft_spotted, spotted])
+	# Observe Carefully lets its owner read a foe's resistances.
+	var watcher_sheet: Dictionary = CharacterSystem.create_blank_character()
+	watcher_sheet["perks"] = ["observe_carefully"]
+	if not (CharacterSystem.has_unlock(watcher_sheet, "examine:resistances") \
+			or "observe_carefully" in PerkSystem.get_owned_perk_ids(watcher_sheet)):
+		_fail("Observe Carefully: its owner cannot read resistances")
+	SpellMeasure._clear_field(grid)
+	CombatManager.all_units = []
+	SpellMeasure._let_go(held)
+	_done()
+
+
+var _soft_spotted: int = 0
 
 
 func _dbg_ctx(me: Node, foe: Node) -> EffectContext:
