@@ -187,8 +187,8 @@ func _check_conditional_bonus() -> void:
 ## that moves the branch takes its perk off this list.
 const STILL_MOVING: Array[String] = []
 ## Perk ids that are also other words in scripts (a propagation kind, an enemy
-## role), not perk checks.
-const SAME_WORD: Array[String] = ["cleave", "skirmisher"]
+## role, a camp activity), not perk checks.
+const SAME_WORD: Array[String] = ["cleave", "skirmisher", "forage"]
 
 
 ## The rule the whole engine rests on: a perk implemented by hand in scripts/

@@ -12,7 +12,8 @@ const WEAPON_SKILLS: Array[String] = [
 ## skill_req: Dictionary — all entries must be met; checked as best-in-party per skill.
 ## skill_req_any: Array[Dictionary] — OR list; any one dict fully met by party = available.
 ## skill_req_any_weapon: int — available if any party member has any weapon skill >= this.
-## perk_req: String — a perk id someone in the party must have, checked in
+## unlock_req: String — an unlock (EffectVocab.UNLOCKS) someone in the party
+## must have (a perk's or an upgrade's `unlocks`), checked in
 ##   addition to whatever skill requirement the activity carries.
 ## min_tier: minimum rest tier (1=quick, 2=camp, 3=full). Quick has 0 slots so never shows.
 ## costs: Dictionary {resource: amount} — consumed on execute beyond base rest costs.
@@ -231,7 +232,7 @@ const ACTIVITIES: Array = [
 		"name": "Scout Ahead",
 		"category": "Survival",
 		"skill_req": {"logistics": 1},
-		"perk_req": "scout_ahead",
+		"unlock_req": "camp:scout_ahead",
 		"min_tier": 1,
 		"costs": {},
 		"description": "Read the land for a day's march in every direction",
@@ -242,7 +243,7 @@ const ACTIVITIES: Array = [
 		"name": "Guided Practice",
 		"category": "Spiritual",
 		"skill_req": {"learning": 3},
-		"perk_req": "guided_practice",
+		"unlock_req": "camp:guided_practice",
 		"min_tier": 3,
 		"costs": {},
 		"description": "Walk a companion through a spell you know",
@@ -253,7 +254,7 @@ const ACTIVITIES: Array = [
 		"name": "Reinforce Gear",
 		"category": "Maintenance",
 		"skill_req": {"smithing": 1},
-		"perk_req": "reinforce",
+		"unlock_req": "camp:reinforce",
 		"min_tier": 2,
 		"costs": {"scrap": 3},
 		"description": "Work a piece of equipment over until it is better than it was",
@@ -264,7 +265,7 @@ const ACTIVITIES: Array = [
 		"name": "Inspiring Sermon",
 		"category": "Spiritual",
 		"skill_req": {},
-		"perk_req": "inspiring_sermon",
+		"unlock_req": "camp:inspiring_sermon",
 		"min_tier": 2,
 		"costs": {},
 		"description": "Say the thing the party needs to hear",
@@ -275,7 +276,7 @@ const ACTIVITIES: Array = [
 		"name": "Brew Coatings",
 		"category": "Maintenance",
 		"skill_req": {"alchemy": 3},
-		"perk_req": "applied_toxicology",
+		"unlock_req": "camp:brew_coatings",
 		"min_tier": 2,
 		"costs": {"herbs": 2},
 		"description": "Render herbs down into what will sit on a blade",
@@ -417,14 +418,13 @@ func execute_activity(activity_id: String, performer: Dictionary, party: Array, 
 # ─── Requirement checking ────────────────────────────────────────────────────
 
 func _party_meets_req(party: Array, activity: Dictionary) -> bool:
-	# A perk requirement gates on top of any skill requirement rather than
-	# instead of it: Brew Coatings wants Alchemy 3 AND Applied Toxicology, which
-	# is what the perk means by "can craft weapon coatings".
-	if activity.has("perk_req"):
-		var perk_id: String = str(activity.perk_req)
+	# An unlock requirement gates on top of any skill requirement rather than
+	# instead of it: Brew Coatings wants Alchemy 3 AND Applied Toxicology's
+	# unlock, which is what the perk means by "can craft weapon coatings".
+	if activity.has("unlock_req"):
 		var anyone := false
 		for char in party:
-			if PerkSystem and PerkSystem.has_perk(char, perk_id):
+			if CharacterSystem.has_unlock(char, str(activity.unlock_req)):
 				anyone = true
 				break
 		if not anyone:
@@ -695,13 +695,15 @@ func _exec_forage(performer: Dictionary, party: Array) -> Dictionary:
 
 	# A trained forager finds half again as much, and finds it where others
 	# would not: the perk is what makes barren ground worth searching.
-	var trained: bool = PerkSystem.has_perk(performer, "forage") if PerkSystem else false
+	# world.forage_yield (Forage's 1.5): a trained forager finds more.
+	var yield_mult: float = CharacterSystem.world_value(performer, "forage_yield", 1.0)
+	var trained: bool = yield_mult > 1.0
 	var found: Dictionary = {}
 	for supply in yields:
 		var base: int = int(yields[supply])
 		var amount: int = base + logistics / 3
-		if trained:
-			amount = int(ceil(amount * 1.5))
+		if yield_mult != 1.0:
+			amount = int(ceil(amount * yield_mult))
 		if supply == "food":
 			amount += party.size() / 2
 		if amount > 0:
@@ -1100,7 +1102,7 @@ func _exec_craft_item(performer: Dictionary) -> Dictionary:
 func _exec_field_surgery(performer: Dictionary, party: Array) -> Dictionary:
 	if not GameState.consume_supply("herbs", 2):
 		return {"message": "Not enough herbs for field surgery.", "ok": false}
-	var override_all: bool = PerkSystem.has_perk(performer, "wound_specialist") if PerkSystem else false
+	var override_all: bool = CharacterSystem.has_unlock(performer, "camp:surgery_all")
 	var result := WoundSystem.cure_wounds_field_surgery(performer, party, override_all)
 	var msgs: Array = result.get("messages", [])
 	var summary := "\n".join(msgs) if not msgs.is_empty() else "No wounds treated."

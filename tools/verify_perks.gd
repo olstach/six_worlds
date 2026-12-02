@@ -15,7 +15,7 @@ const StatusMeasure = preload("res://tools/status_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/perk_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/perk_changes_p1.json"
 
-const EXPECTED_CHECKS: int = 7
+const EXPECTED_CHECKS: int = 8
 
 var failures: int = 0
 var checks_run: int = 0
@@ -66,6 +66,7 @@ func _ready() -> void:
 	_check_blow_perks()
 	_check_spell_perks()
 	_check_state_perks()
+	_check_world_perks()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	await _check_perks_match_baseline()
@@ -646,6 +647,43 @@ func _check_state_perks() -> void:
 
 
 var _soft_spotted: int = 0
+
+
+## P1 Task 8: the camp, rest and shop perks are unlocks and world values.
+func _check_world_perks() -> void:
+	var with_perk := func(id: String) -> Dictionary:
+		var c: Dictionary = CharacterSystem.create_blank_character()
+		c["perks"] = [id]
+		c["skills"]["logistics"] = 5
+		c["skills"]["learning"] = 5
+		c["skills"]["smithing"] = 5
+		c["skills"]["alchemy"] = 5
+		CharacterSystem.update_derived_stats(c)
+		return c
+	var plain: Dictionary = CharacterSystem.create_blank_character()
+	for pair in [["scout_ahead", "scout_ahead"], ["guided_practice", "guided_practice"],
+			["reinforce", "reinforce"], ["inspiring_sermon", "inspiring_sermon"],
+			["applied_toxicology", "brew_coatings"]]:
+		var activity: Dictionary = {}
+		for a in CampSystem.ACTIVITIES:
+			if str(a.get("id", "")) == pair[1]:
+				activity = a
+		if activity.has("perk_req"):
+			_fail("camp activity %s still names a perk (perk_req)" % pair[1])
+		if not CampSystem._party_meets_req([with_perk.call(pair[0])], activity):
+			_fail("%s does not open %s" % [pair[0], pair[1]])
+		if CampSystem._party_meets_req([plain], activity) and activity.has("unlock_req"):
+			_fail("%s is open without %s" % [pair[1], pair[0]])
+	for pair in [["investment", "shop:investment"], ["safe_campsite", "camp:safe_campsite"],
+			["well_rested", "rest:well_rested"], ["wound_specialist", "camp:surgery_all"],
+			["observe_carefully", "examine:resistances"]]:
+		if not CharacterSystem.has_unlock(with_perk.call(pair[0]), pair[1]):
+			_fail("%s does not unlock %s" % [pair[0], pair[1]])
+	if CharacterSystem.world_value(with_perk.call("forage"), "forage_yield", 1.0) != 1.5:
+		_fail("Forage does not make foraging yield half again")
+	if CharacterSystem.world_value(with_perk.call("lucid_rest"), "rest_mantra_pct", 0.0) != 50.0:
+		_fail("Lucid Rest does not accrue half its Yoga as mantra on a rest")
+	_done()
 
 
 func _dbg_ctx(me: Node, foe: Node) -> EffectContext:

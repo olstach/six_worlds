@@ -170,8 +170,12 @@ const NAMESPACES: Array[String] = ["attribute", "skill", "resource", "stat", "re
 ##   food_use          a multiplier (base 1) on what a member eats
 ##   rest_recovery     a multiplier (base 1) on what a rest restores to them
 ##   travel_speed_pct  % faster travel; the party moves at its best member's
-const WORLD_VALUES: Array[String] = ["food_use", "rest_recovery", "travel_speed_pct"]
-const WORLD_MULTIPLIERS: Array[String] = ["food_use", "rest_recovery"]
+##   forage_yield      (perks P1) a multiplier (base 1) on what a member forages
+##   rest_mantra_pct   (perks P1) % of a member's Yoga added to its mantra
+##                     count on every rest (at least 1 when above 0)
+const WORLD_VALUES: Array[String] = ["food_use", "rest_recovery", "travel_speed_pct",
+	"forage_yield", "rest_mantra_pct"]
+const WORLD_MULTIPLIERS: Array[String] = ["food_use", "rest_recovery", "forage_yield"]
 
 ## Namespaces a number is never READ from (a pct_of or a borrow): a group is
 ## many values, and pressure is only ever pushed.
@@ -1605,7 +1609,11 @@ const UNLOCKS: Array[String] = ["manual_deployment",
 	"camp:scout_ahead", "camp:guided_practice", "camp:reinforce", "camp:inspiring_sermon",
 	"shop:investment",
 	# Perks P1: the examine window shows a foe's resistances.
-	"examine:resistances"]
+	"examine:resistances",
+	# Perks P1: brewing weapon coatings at camp; field surgery that treats
+	# every wound; a camp nobody disturbs; a full rest that leaves the party
+	# primed for the next fight (Well Rested's boons).
+	"camp:brew_coatings", "camp:surgery_all", "camp:safe_campsite", "rest:well_rested"]
 ## An unlock may also name a map movement ability: "movement:<ability>"
 ## (MapManager.refresh_movement_abilities; surefoot_<ground>, flight,
 ## water_walking ...).

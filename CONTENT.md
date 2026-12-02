@@ -3120,7 +3120,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Aegis of Tranquility** `aegis_of_tranquility` — fire resistance +20% · ice resistance +20% · lightning resistance +20% · space resistance +20%
   - desc: +20% resistance to all elemental damage.
   - flavor: (empty)
-- **Lucid Rest** `lucid_rest`
+- **Lucid Rest** `lucid_rest` — +50 rest mantra pct
   - desc: During any rest, quietly accumulates mantra at half your Yoga level (minimum 1). Does not require a Mantra Recitation activity slot.
   - flavor: (empty)
 
@@ -5262,7 +5262,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Forage** `forage`
+- **Forage** `forage` — forage yield x1.5
   - desc: Active (overworld). Search the current area for supplies. Yield depends on terrain: food in forests, herbs in meadows, minerals in mountains.
   - flavor: (empty)
 

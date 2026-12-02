@@ -1962,7 +1962,15 @@
       "requires_perks": [],
       "description": "During any rest, quietly accumulates mantra at half your Yoga level (minimum 1). Does not require a Mantra Recitation activity slot.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "world.rest_mantra_pct",
+          "mode": "fortify",
+          "amount": 50
+        }
+      ]
     },
     "steady_aim": {
       "name": "Steady Aim",
@@ -6712,7 +6720,10 @@
       "requires_perks": [],
       "description": "Camp (Field Surgery): cures ALL wounds and diseases on the target regardless of their required Medicine level. Requires Field Surgery camp activity.",
       "flavor": "Some cuts need more than a bandage.",
-      "is_mantra": false
+      "is_mantra": false,
+      "unlocks": [
+        "camp:surgery_all"
+      ]
     },
     "diagnosis": {
       "name": "Diagnosis",
@@ -6912,7 +6923,10 @@
       "requires_perks": [],
       "description": "After a full rest, grants the party Awareness +3, Constitution +2, and Initiative +5 until the next combat ends.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "unlocks": [
+        "rest:well_rested"
+      ]
     },
     "quick_brew": {
       "name": "Quick Brew",
@@ -6988,7 +7002,10 @@
       "requires_perks": [],
       "description": "Can craft weapon coatings: poison (DoT), paralysis (chance to stun), weakening (-10% Attack). Coatings last for 3 hits.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "unlocks": [
+        "camp:brew_coatings"
+      ]
     },
     "persistent_coating": {
       "name": "Persistent Coating",
@@ -8316,7 +8333,15 @@
       "requires_perks": [],
       "description": "Active (overworld). Search the current area for supplies. Yield depends on terrain: food in forests, herbs in meadows, minerals in mountains.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "world.forage_yield",
+          "mode": "multiply",
+          "amount": 1.5
+        }
+      ]
     },
     "extended_march": {
       "name": "Extended March",
@@ -8334,7 +8359,10 @@
       "requires_perks": [],
       "description": "Ambush chance during rest reduced by 30%. Party heals +15% more HP during rest.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "unlocks": [
+        "camp:safe_campsite"
+      ]
     },
     "supply_cache": {
       "name": "Supply Cache",

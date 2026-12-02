@@ -951,10 +951,12 @@ func _get_unlocked_alchemy_items(party: Array) -> Array:
 
 ## Hook for rest perks — called for each character after healing/decay.
 func _process_rest_perks(character: Dictionary, _tier: int) -> void:
-	# Lucid Rest (Yoga 7): accumulate mantra at half Yoga level during any rest
-	if PerkSystem.has_perk(character, "lucid_rest"):
+	# world.rest_mantra_pct (Lucid Rest's 50): that share of Yoga accrues as
+	# mantra during any rest, at least 1.
+	var mantra_pct: float = CharacterSystem.world_value(character, "rest_mantra_pct", 0.0)
+	if mantra_pct > 0.0:
 		var yoga_level := CharacterSystem.get_effective_skill_level(character, "yoga")
-		var increment := maxi(1, yoga_level / 2)
+		var increment := maxi(1, int(yoga_level * mantra_pct / 100.0))
 		character["mantra_count"] = int(character.get("mantra_count", 0)) + increment
 
 
@@ -1360,7 +1362,7 @@ func _do_rest(tier: int, food_cost: int, herbs_cost: int, scrap_cost: int, selec
 	var scouted   := "scout" in selected_activities
 	var has_safe_campsite := false
 	for char in party:
-		if PerkSystem.has_perk(char, "safe_campsite"):
+		if CharacterSystem.has_unlock(char, "camp:safe_campsite"):
 			has_safe_campsite = true
 			break
 	var effective_tier := tier
@@ -1422,7 +1424,7 @@ func _do_rest(tier: int, food_cost: int, herbs_cost: int, scrap_cost: int, selec
 	if effective_tier >= 3:
 		var has_well_rested := false
 		for char in party:
-			if PerkSystem.has_perk(char, "well_rested"):
+			if CharacterSystem.has_unlock(char, "rest:well_rested"):
 				has_well_rested = true
 				break
 		if has_well_rested:

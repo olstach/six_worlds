@@ -15,6 +15,7 @@ Groups, one function each, added task by task:
           status durations, chanting through a cast.
   states  Task 7: status resistances, turn start, combat start, stealth,
           oils, wounds, examining.
+  world   Task 8: camp, rest and shop: unlocks and world values.
 """
 import json
 import sys
@@ -639,7 +640,29 @@ def states(perks, statuses):
     print(f"states: {len(STATE_FIGHT)} perks, {len(STATE_STATUSES)} statuses, {len(STATE_AURAS)} auras")
 
 
-GROUPS = [typed, stats, blows, spells, states]
+# ── Task 8: the world perks ─────────────────────────────────────────────────
+WORLD_UNLOCKS = {
+    "applied_toxicology": ["camp:brew_coatings"],
+    "wound_specialist": ["camp:surgery_all"],
+    "safe_campsite": ["camp:safe_campsite"],
+    "well_rested": ["rest:well_rested"],
+}
+WORLD_SHEET = {
+    "forage": [_mod("world.forage_yield", 1.5, "multiply")],
+    "lucid_rest": [_mod("world.rest_mantra_pct", 50)],
+}
+
+
+def world(perks, statuses):
+    for pid, unlocks in WORLD_UNLOCKS.items():
+        p = _perk(perks, pid)
+        p["unlocks"] = sorted(set(p.get("unlocks", [])) | set(unlocks))
+    for pid, effects in WORLD_SHEET.items():
+        _perk(perks, pid)["effects"] = json.loads(json.dumps(effects))
+    print(f"world: {len(WORLD_UNLOCKS)} unlocks, {len(WORLD_SHEET)} world values")
+
+
+GROUPS = [typed, stats, blows, spells, states, world]
 WRITE = [False]
 
 

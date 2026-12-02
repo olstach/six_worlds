@@ -104,7 +104,8 @@ const CAPITAL_SKILL_CAP: int = 7
 # The perk says "after several in-game days"; seven is a FIRST-PASS BALANCE
 # NUMBER, chosen to match RESTOCK_DAYS so a week is the one rhythm a shop
 # keeps. Revisit once someone has actually played a life with it.
-const INVESTMENT_PERK: String = "investment"
+## The unlock that lets a party member invest (Investment's).
+const INVESTMENT_UNLOCK: String = "shop:investment"
 const INVESTMENT_DAYS: int = 7
 const INVESTMENT_RETURN: float = 1.5     # 150% of the stake comes back
 const INVESTMENT_MIN: int = 50           # smallest stake a place will bother with
@@ -977,7 +978,7 @@ func _adjust_shop_purse(delta: int) -> void:
 ## camp activities' `perk_req`: the merchant in the group does the talking.
 func party_can_invest() -> bool:
 	for character in CharacterSystem.get_party():
-		if PerkSystem and PerkSystem.has_perk(character, INVESTMENT_PERK):
+		if CharacterSystem.has_unlock(character, INVESTMENT_UNLOCK):
 			return true
 	return false
 

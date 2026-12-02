@@ -237,6 +237,9 @@
 	"flowing_tide": [
 		"when it hits: Tide Surge (1 turn)"
 	],
+	"forage": [
+		"forage yield x1.5"
+	],
 	"frost_warden": [
 		"when an enemy comes within reach (within 3 tiles): Slowed (2 turns) on the enemy that came close",
 		"when an enemy comes within reach (within 2 tiles): Slowed (2 turns) on the enemy that came close"
@@ -307,6 +310,9 @@
 	],
 	"living_fortress": [
 		"crit taken set to 0 (in heavy armour)"
+	],
+	"lucid_rest": [
+		"+50 rest mantra pct"
 	],
 	"measured_radiance": [
 		"when its spell lands (25% chance): Blinded (1 turn) on the unit it landed on"
