@@ -1654,7 +1654,7 @@ func _tick_durations_only(unit: Node) -> void:
 			var effect: Dictionary = unit.status_effects[i]
 			var status_name: String = str(effect.get("status", ""))
 			var effect_def: Dictionary = _status_effects.get(status_name, {})
-			if str(effect_def.get("duration", {}).get("kind", "")) in ["until_save", "attacks"]:
+			if str(effect_def.get("duration", {}).get("kind", "")) in ["until_save", "attacks", "casts"]:
 				continue   # only a save removes these (a blow, an `attacks` one), and the downed make none
 			effect["duration"] = int(effect.get("duration", 1)) - 1
 			effect["turns_active"] = int(effect.get("turns_active", 0)) + 1
@@ -3992,7 +3992,14 @@ func _can_cast_spell(unit: Node, spell: Dictionary, skills: Dictionary) -> Dicti
 
 ## Cast a spell
 func cast_spell(caster: Node, spell_id: String, target_pos: Vector2i) -> Dictionary:
+	# The spell being cast, while it resolves (stat.status_turns narrowed to
+	# a school reads it: Weakening Gaze).
+	var was_casting: Dictionary = caster.casting_spell if "casting_spell" in caster else {}
+	if "casting_spell" in caster:
+		caster.casting_spell = get_spell(spell_id)
 	var result: Dictionary = _cast_spell_resolve(caster, spell_id, target_pos)
+	if "casting_spell" in caster:
+		caster.casting_spell = was_casting
 	_announce_cast(caster, result)
 	return result
 
@@ -4046,8 +4053,7 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 			_remove_status_by_name(caster, "Invisible")
 			combat_log.emit("%s's invisibility shatters from spellcasting — but remains hidden." % caster.unit_name)
 		else:
-			var caster_char_sd = caster.character_data if "character_data" in caster else {}
-			if not PerkSystem.has_perk(caster_char_sd, "shady_dealings"):
+			if not StatusRules.has_flag(caster, "ranged_keeps_stealth"):
 				_leave_stealth(caster)
 				combat_log.emit("%s breaks stealth by casting a spell!" % caster.unit_name)
 			elif _shady_dealings_detected(caster):
@@ -4093,16 +4099,8 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	# A charm's discount is a stat.mana_cost_pct hold for its school, read
 	# with the ground's below (mana_cost_pct_of with the spell).
 
-	# Perk-based mana cost reductions (multiplicative with charm reduction)
-	var caster_char_perks = caster.character_data if "character_data" in caster else {}
-	# Clean Cast (Sorcery 1): Sorcery spells cost 10% less mana
-	if PerkSystem.has_perk(caster_char_perks, "clean_cast"):
-		if spell.get("schools", []).any(func(s): return s.to_lower() == "sorcery"):
-			mana_cost = int(mana_cost * 0.90)
-	# Efficient Enchanting (Enchantment 1): Enchantment spells cost 10% less mana
-	if PerkSystem.has_perk(caster_char_perks, "efficient_enchanting"):
-		if spell.get("schools", []).any(func(s): return s.to_lower() == "enchantment"):
-			mana_cost = int(mana_cost * 0.90)
+	# (A perk's discount for its school — Clean Cast, Efficient Enchanting —
+	# is a stat.mana_cost_pct hold, read with the charm's above.)
 
 	# Overcast bonus: push_the_words, burn_the_breath, one_perfect_sentence, grand_working
 	# Consume the queued bonus and apply mana cost multiplier
@@ -4152,16 +4150,14 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 		if sp_pct > 0:
 			spellpower_bonus = int(spellpower_bonus * (1.0 + sp_pct / 100.0))
 
-	# Spell Like a Knife (Sorcery 5): killing with Sorcery grants +50% Spellpower on next spell
-	if "sorcery_kill_bonus_ready" in caster and caster.sorcery_kill_bonus_ready:
-		spellpower_bonus = int(spellpower_bonus * 1.50)
-		caster.sorcery_kill_bonus_ready = false
 
 	# A percentage on the spellpower bonus (stat.spellpower_pct): a charm's
 	# for its school, or any status's, narrowed by `applies_to` or not.
 	var sp_pct: float = ValuePaths.apply_to(caster, "stat.spellpower_pct", 0.0, spell)
 	if sp_pct != 0.0:
 		spellpower_bonus += int(spellpower_bonus * sp_pct / 100.0)
+	# A status counted in casts (Spell Like a Knife's) is spent by this one.
+	_spend_cast_statuses(caster)
 
 	# Terrain affinity: caster standing on matching elemental terrain gets +25% spellpower;
 	# opposed terrain (blessed vs black, cursed vs white) gives -15%.
@@ -5155,222 +5151,14 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 ## Process passive perks that trigger when a spell hits a target.
 ## Called from _apply_spell_effects() after all effects are applied.
 func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, result: Dictionary) -> void:
-	var caster_char = caster.character_data if "character_data" in caster else {}
-	var element = SpellInfo.damage_type_of(spell)
-	var schools = spell.get("schools", [])
-	# A decoy's or a smoke cloud's result has no effects_applied list. Reading
-	# it was a script error that ended this function right here, so returning
-	# here is the same behaviour without the error.
+	# A decoy's or a smoke cloud's result has no effects_applied list.
 	if not result.has("effects_applied"):
 		return
-	var has_damage = result.effects_applied.any(func(e): return e.get("type") == "damage")
-	var has_debuff = result.effects_applied.any(func(e): return e.get("type") == "status")
-	# Elements here are damage TYPES (damage_types.json): there is no "air",
-	# "water" or "earth" damage any more. Air's is lightning, Water's is ice;
-	# Earth deals crushing, but so do Water's waves, so Earth perks key on the
-	# Earth SCHOOL only. Stat penalties on the target go through
-	# _apply_on_hit_stat_modifier, which spares a target this spell just dropped.
-
-	# Touch of Gloom: debuff spells also apply -1 Movement and -3 Initiative for 2 turns
-	if PerkSystem.has_perk(caster_char, "touch_of_gloom") and has_debuff:
-		var is_black_spell = schools.any(func(s): return s.to_lower() == "black")
-		if is_black_spell:
-			_apply_on_hit_stat_modifier(target, "movement", -1, 2)
-			_apply_on_hit_stat_modifier(target, "initiative", -3, 2)
-
-	# Measured Radiance: white damage spells have 25% chance to blind for 1 turn
-	if PerkSystem.has_perk(caster_char, "measured_radiance") and has_damage:
-		var is_white = element == "white" or schools.any(func(s): return s.to_lower() == "white")
-		# Was randf() < 0.25; the same except on an exact float tie.
-		if is_white and roll_under(25.0):
-			_apply_on_hit_status(target, "Blinded", 1, 0, caster)
-
-	# Mental Aftershock: space damage spells apply -10% Focus and -3 Initiative for 2 turns
-	if PerkSystem.has_perk(caster_char, "mental_aftershock") and has_damage:
-		var is_space = element == "space" or schools.any(func(s): return s.to_lower() == "space")
-		if is_space:
-			# -3 initiative as stat modifier; -10% focus as a flat -1 (focus is usually ~10)
-			_apply_on_hit_stat_modifier(target, "initiative", -3, 2)
-			_apply_on_hit_stat_modifier(target, "focus", -1, 2)
-
-	# Creeping Cold: ice/cold spells that deal damage also apply -1 Movement for 2 turns
-	if PerkSystem.has_perk(caster_char, "creeping_cold") and has_damage:
-		var is_cold = element == "ice" or schools.any(func(s): return s.to_lower() == "water")
-		if is_cold:
-			_apply_on_hit_stat_modifier(target, "movement", -1, 2)
-
-	# No Warning (Sorcery 3): first combat round only, Sorcery spells deal +30% bonus damage
-	if PerkSystem.has_perk(caster_char, "no_warning") and has_damage and combat_round == 1:
-		var is_sorcery_nw = schools.any(func(s): return s.to_lower() == "sorcery")
-		if is_sorcery_nw:
-			var nw_bonus = int(result.get("damage", 0) * 0.30)
-			if nw_bonus > 0:
-				apply_damage(target, nw_bonus, element)
-				result["no_warning_bonus"] = nw_bonus
-
-	# Spell Like a Knife (Sorcery 5): single-target Sorcery kill → set bonus ready flag for next spell
-	if PerkSystem.has_perk(caster_char, "spell_like_a_knife") and has_damage:
-		var is_sorcery_slk = schools.any(func(s): return s.to_lower() == "sorcery")
-		if is_sorcery_slk and not target.is_alive() and "sorcery_kill_bonus_ready" in caster:
-			caster.sorcery_kill_bonus_ready = true
-
-	# Nothing Burns Alone (Fire 4): when a burning enemy dies, spread Burning (2 turns) to enemies within 1 tile
-	if PerkSystem.has_perk(caster_char, "nothing_burns_alone"):
-		var is_fire_nba = element == "fire" or schools.any(func(s): return s.to_lower() == "fire")
-		if is_fire_nba and not target.is_alive() and target.has_status("Burning"):
-			for adj in _get_enemies_in_range(target, 1):
-				if adj != target and adj.is_alive():
-					_apply_status_effect(adj, "Burning", 2, 0, caster)
-
-	# Tremor (Earth 2): Earth AoE spells have 25% chance to knock all targets prone
-	if PerkSystem.has_perk(caster_char, "tremor") and has_damage:
-		var is_earth_tr = schools.any(func(s): return s.to_lower() == "earth")
-		var is_aoe_tr = spell.get("targeting", "").begins_with("aoe")
-		# Was randf() < 0.25; the same except on an exact float tie.
-		if is_earth_tr and is_aoe_tr and roll_under(25.0):
-			_apply_on_hit_status(target, "Knocked_Down", 1, 0, caster)
-
-	# Ashes Remember Heat (Fire 5): killing a burning enemy leaves burning terrain for 3 turns
-	if PerkSystem.has_perk(caster_char, "ashes_remember_heat") and has_damage:
-		var is_fire_arh = element == "fire" or schools.any(func(s): return s.to_lower() == "fire")
-		if is_fire_arh and not target.is_alive() and target.has_status("Burning"):
-			if combat_grid and "grid_position" in target:
-				combat_grid.add_terrain_effect(target.grid_position, "fire", 3)
-
-	# Scattering Gust (Air 1): push/knockback spells have 25% chance to also Knockdown
-	var has_push = result.effects_applied.any(func(e): return e.get("status", "") in ["Pushed", "Knocked_Back", "Pulled"])
-	if PerkSystem.has_perk(caster_char, "scattering_gust") and has_push:
-		var is_air_sg = schools.any(func(s): return s.to_lower() == "air")
-		# Was randf() < 0.25; the same except on an exact float tie.
-		if is_air_sg and roll_under(25.0):
-			_apply_on_hit_status(target, "Knocked_Down", 1, 0, caster)
-
-	# Riptide (Water 3): push/pull spells gain +1 tile displacement (applied to stat mod) + save vs knockdown
-	# The extra displacement is handled by adding a brief Move debuff to simulate root
-	if PerkSystem.has_perk(caster_char, "riptide") and has_push:
-		var is_water_r = schools.any(func(s): return s.to_lower() == "water")
-		if is_water_r:
-			# Chance for knockdown in addition to the push
-			# Was randf() < 0.40; the same except on an exact float tie.
-			if roll_under(40.0):
-				_apply_on_hit_status(target, "Knocked_Down", 1, 0, caster)
-
-	# Mystic Healer (White 3 + Enchantment 2): single-target healing also applies a random minor buff (2 turns)
-	var has_heal = result.effects_applied.any(func(e): return e.get("type") == "heal")
-	if PerkSystem.has_perk(caster_char, "mystic_healer") and has_heal:
-		var is_white_mh = schools.any(func(s): return s.to_lower() == "white")
-		if is_white_mh:
-			var buffs = ["Strengthened", "Hastened", "Shielded", "Inspired"]
-			_apply_status_effect(target, buffs[pick_index(buffs.size())], 2, 0, caster)
-
-	# Crystalline Edge (Earth 2): Earth damage spells have 20% chance to apply Brittle (-15% Armor, 2 turns)
-	if PerkSystem.has_perk(caster_char, "crystalline_edge") and has_damage:
-		var is_earth = schools.any(func(s): return s.to_lower() == "earth")
-		# Was randf() < 0.20; the same except on an exact float tie.
-		if is_earth and roll_under(20.0):
-			var brittle_amt = int(target.get_armor() * 0.15)
-			if brittle_amt > 0:
-				_apply_on_hit_stat_modifier(target, "armor", -brittle_amt, 2)
-
-	# Weight of the Mountain (Earth 3): Earth damage spells apply -1 Movement for 2 turns
-	if PerkSystem.has_perk(caster_char, "weight_of_the_mountain") and has_damage:
-		var is_earth_wm = schools.any(func(s): return s.to_lower() == "earth")
-		if is_earth_wm:
-			_apply_on_hit_stat_modifier(target, "movement", -1, 2)
-
-	# Tidal Surge (Water 2): after casting a Water spell, caster gains +1 Movement for 1 turn
-	if PerkSystem.has_perk(caster_char, "tidal_surge"):
-		var is_water_ts = element == "ice" or schools.any(func(s): return s.to_lower() == "water")
-		if is_water_ts:
-			_apply_stat_modifier(caster, "movement", 1, 1)
-
-	# Static Edge (Air 1): all attacks deal +10% weapon damage as Air damage
-	# Wired in get_continuous_stat_bonus; here we add it as a bonus damage proc on spell hits
-	# Chain Spark (Air 7): lightning spells have a 30% chance to chain to 1 more
-	# target within 2 tiles, for 50% of the damage.
-	if PerkSystem.has_perk(caster_char, "chain_spark") and has_damage:
-		# Lightning damage only: an Air spell dealing physical damage is not lightning.
-		var is_lightning = element == "lightning"
-		# Was randf() < 0.30; the same except on an exact float tie.
-		if is_lightning and roll_under(30.0):
-			var chain_targets = _get_enemies_in_range(target, 2)
-			chain_targets.erase(target)
-			chain_targets.erase(caster)
-			if not chain_targets.is_empty():
-				var chain_target = chain_targets[pick_index(chain_targets.size())]
-				var chain_dmg = int(result.get("damage", 0) * 0.50)
-				chain_dmg = maxi(1, chain_dmg)
-				apply_damage(chain_target, chain_dmg, "lightning")
-				result["chain_spark_damage"] = chain_dmg
-
-	# Weakening Gaze (Enchantment 1): Enchantment debuff spells last extra turns,
-	# scaling with Enchantment skill (1 extra turn per 3 levels, minimum 1).
-	if PerkSystem.has_perk(caster_char, "weakening_gaze") and has_debuff:
-		var is_enchant = schools.any(func(s): return s.to_lower() == "enchantment")
-		if is_enchant:
-			if not target.status_effects.is_empty():
-				var last_effect = target.status_effects[-1]
-				if last_effect.get("status", "") != "":
-					var enc_lv: int = CharacterSystem.get_effective_skill_level(caster_char, "enchantment")
-					last_effect["duration"] = last_effect.get("duration", 1) + maxi(1, int(enc_lv / 3))
-
-	# Sudden Silence (Sorcery 3): Sorcery damage spells reduce target Spellpower by 25% for 1 turn
-	if PerkSystem.has_perk(caster_char, "sudden_silence") and has_damage:
-		var is_sorcery = schools.any(func(s): return s.to_lower() == "sorcery")
-		if is_sorcery:
-			var sp_pen = int(target.get_spellpower() * 0.25) if target.has_method("get_spellpower") else 3
-			if sp_pen > 0:
-				_apply_on_hit_stat_modifier(target, "spellpower", -sp_pen, 1)
-
-	# Snap Decision (Sorcery 4): Sorcery spells reduce target Initiative by 25% for 1 turn
-	if PerkSystem.has_perk(caster_char, "snap_decision") and has_damage:
-		var is_sorcery_sd = schools.any(func(s): return s.to_lower() == "sorcery")
-		if is_sorcery_sd:
-			var init_pen = int(target.get_initiative() * 0.25) if target.has_method("get_initiative") else 3
-			if init_pen > 0:
-				_apply_on_hit_stat_modifier(target, "initiative", -init_pen, 1)
-
-	# No Follow-Up Needed (Sorcery 4): Killing with a Sorcery spell refunds 50% of its mana cost
-	if PerkSystem.has_perk(caster_char, "no_follow_up_needed") and has_damage:
-		var is_sorcery_nfun = schools.any(func(s): return s.to_lower() == "sorcery")
-		if is_sorcery_nfun and not target.is_alive():
-			var refund = int(SpellInfo.mana_cost(spell) * 0.50)
-			if refund > 0:
-				caster.current_mana = mini(caster.current_mana + refund, caster.max_mana)
-				unit_healed.emit(caster, 0)  # triggers mana display refresh
-
-	# Fear Is the Mindkiller (Black 4): enemies with 2+ Black debuffs must save or become Feared (once per enemy per combat)
-	if PerkSystem.has_perk(caster_char, "fear_is_the_mindkiller") and has_debuff:
-		var is_black_fitm = schools.any(func(s): return s.to_lower() == "black")
-		if is_black_fitm:
-			# Count Black-type debuffs on target (check known Black statuses as proxy)
-			var black_debuff_names = ["Weakened", "Blinded", "Slowed", "Silenced", "Cursed", "Doomed",
-				"Damage_Debuff", "Dodge_Debuff", "Feared", "Demoralized"]
-			var black_debuff_count = 0
-			for se in target.status_effects:
-				if se.get("status", "") in black_debuff_names:
-					black_debuff_count += 1
-			if black_debuff_count >= 2 and not target.has_status("Feared"):
-				# Focus save vs DC 12 (simplified as 40% resist chance)
-				# The 40% is the resist, so the fear lands when that roll fails.
-				# Was randf() > 0.40; the same except on an exact float tie.
-				if not roll_under(40.0):
-					_apply_on_hit_status(target, "Feared", 2, 0, caster)
-
-	# Amplified Misfortune: black debuff spells also spread status effects to 1 adjacent enemy
-	if PerkSystem.has_perk(caster_char, "amplified_misfortune") and has_debuff:
-		var is_black = schools.any(func(s): return s.to_lower() == "black")
-		if is_black:
-			var nearby = _get_enemies_in_range(target, 1)
-			nearby.erase(caster)
-			if not nearby.is_empty():
-				var splash = nearby[pick_index(nearby.size())]
-				for applied in result.effects_applied:
-					if applied.get("type") == "status":
-						var sname = applied.get("status", "")
-						if sname != "":
-							_apply_status_effect(splash, sname, 2, 0, caster)
-
+	# The caster's `spell_lands` triggers, once for this unit (perk
+	# normalization P1: the spell perks are these triggers). The event says
+	# what the spell did here.
+	if target != null and is_instance_valid(target):
+		_fire_status_event(caster, "spell_lands", spell_landing(caster, target, spell, result))
 	# Damaru rhythm charge: increment when caster has Damaru in off-hand (charges max at 3, discount fires in cast_spell)
 	if "damaru_charges" in caster and caster.damaru_charges < 3:
 		var caster_char_data = caster.character_data if "character_data" in caster else {}
@@ -5380,6 +5168,59 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 			if damaru_item.get("special_mechanic", "") == "damaru_charges":
 				caster.damaru_charges += 1
 				combat_log.emit("%s's Damaru builds rhythm (%d/3)." % [caster.unit_name, caster.damaru_charges])
+
+
+## A status whose duration counts casts loses one: the carrier's spellpower
+## for this cast has been worked out (it counted).
+func _spend_cast_statuses(caster: Node) -> void:
+	if caster == null or not "status_effects" in caster:
+		return
+	for entry in caster.status_effects.duplicate():
+		var name: String = str(entry.get("status", ""))
+		if str(_status_effects.get(name, {}).get("duration", {}).get("kind", "")) != "casts":
+			continue
+		entry["duration"] = int(entry.get("duration", 1)) - 1
+		if int(entry["duration"]) <= 0:
+			_end_status(caster, entry, "expired")
+			status_effect_expired.emit(caster, name)
+
+
+## What a spell did to one unit, as a `spell_lands` event: its schools (lower
+## case), damage and damage type, the healing, what it did (damage, status,
+## heal, push, cleanse), its mana cost, the statuses it put on, whether it
+## was an area spell, and the unit's tile.
+func spell_landing(caster: Node, target: Node, spell: Dictionary, result: Dictionary) -> Dictionary:
+	var did: Array[String] = []
+	var damage: int = 0
+	var heal: int = 0
+	var statuses: Array[String] = []
+	for e in result.get("effects_applied", []):
+		match str(e.get("type", "")):
+			"damage":
+				damage += int(e.get("amount", e.get("damage", 0)))
+				if not "damage" in did:
+					did.append("damage")
+			"status":
+				var n: String = str(e.get("status", ""))
+				if n != "":
+					statuses.append(n)
+				if not "status" in did:
+					did.append("status")
+				if n in ["Pushed", "Knocked_Back", "Pulled"] and not "push" in did:
+					did.append("push")
+			"heal":
+				heal += int(e.get("amount", 0))
+				if not "heal" in did:
+					did.append("heal")
+			"cleanse":
+				if int(e.get("removed", 0)) > 0 and not "cleanse" in did:
+					did.append("cleanse")
+	return {"source": target, "spell": spell,
+		"schools": spell.get("schools", []).map(func(x): return str(x).to_lower()),
+		"damage": int(result.get("damage", damage)), "damage_type": SpellInfo.damage_type_of(spell),
+		"heal": heal, "did": did, "mana_cost": SpellInfo.mana_cost(spell), "statuses": statuses,
+		"area": str(spell.get("targeting", "")).begins_with("aoe") or spell.has("area"),
+		"position": target.grid_position if "grid_position" in target else Vector2i(-1, -1)}
 
 
 ## A stat penalty an on-hit or on-cast proc lays on its target. Spares the
@@ -5555,17 +5396,14 @@ func _apply_status_effect(unit: Node, status: String, duration: int, value: int 
 			unit.show_resisted_text()
 		return false
 
-	# Kindled (Fire 1): Burning effects applied by the caster last 1 extra turn
-	if status == "Burning" and source != null and "character_data" in source:
-		if PerkSystem.has_perk(source.character_data, "kindled"):
-			duration += 1
-
-	# Lingering Touch (Enchantment 1): buff statuses last extra turns, scaling with
-	# Enchantment skill (1 extra turn per 3 levels, minimum 1).
-	if def.get("polarity", "") == "positive" and source != null and "character_data" in source:
-		if PerkSystem.has_perk(source.character_data, "lingering_touch"):
-			var enc_lv: int = CharacterSystem.get_effective_skill_level(source.character_data, "enchantment")
-			duration += maxi(1, int(enc_lv / 3))
+	# Turns the source's stat.status_turns holds add (Kindled's Burning,
+	# Lingering Touch's buffs, Weakening Gaze's enchantment debuffs), each
+	# narrowed by its applies_to: this status, its polarity, the spell cast.
+	if source != null and is_instance_valid(source) and "effect_holds" in source:
+		var what: Dictionary = {"status": status, "polarity": str(def.get("polarity", ""))}
+		if "casting_spell" in source and not source.casting_spell.is_empty():
+			what["schools"] = source.casting_spell.get("schools", [])
+		duration += int(ValuePaths.apply_to(source, "stat.status_turns", 0.0, what))
 
 	# Check if already present and handle stacking.
 	#
@@ -5938,9 +5776,16 @@ func _run_status_trigger(unit: Node, entry: Dictionary, index: int, info: Dictio
 		if not roll_under(chance):
 			return out
 	out.fired = true
-	# `radius`: the units round the carrier are the trigger's area.
+	# A tile the event names (spell_lands: its unit's) is the trigger's own.
+	if info.has("position") and info["position"] is Vector2i and info["position"].x >= 0:
+		ctx.target_pos = info["position"]
+	# `radius`: the units round the carrier (or, `around: source`, round
+	# whoever set it off) are the trigger's area.
 	if trigger.has("radius"):
-		ctx.area_units = _get_units_in_range(unit, int(trigger["radius"]))
+		var centre: Node = unit
+		if str(trigger.get("around", "carrier")) == "source" and against != null and is_instance_valid(against):
+			centre = against
+		ctx.area_units = _get_units_in_range(centre, int(trigger["radius"]))
 		if bool(trigger.get("line_of_sight", false)) and combat_grid:
 			ctx.area_units = ctx.area_units.filter(func(u):
 				return combat_grid.has_line_of_sight(unit.grid_position, u.grid_position))
@@ -6590,7 +6435,7 @@ func _process_status_effects(unit: Node) -> bool:
 				# Don't decrement — only saves can remove this
 				pass
 			# If saved, duration is already 0 from above
-		elif str(effect_def.get("duration", {}).get("kind", "")) in ["attacks", "combats"]:
+		elif str(effect_def.get("duration", {}).get("kind", "")) in ["attacks", "combats", "casts"]:
 			pass   # counted in landed blows, or in fights (carry_statuses_out), not turns
 		else:
 			# Normal duration decrement
@@ -9592,6 +9437,16 @@ func propagation_of(caster: Node, spell: Dictionary, ctx: EffectContext = null) 
 ## names a weapon blow (attack, weapon_type) fits none.
 func _applies_to_spell(applies_to: Dictionary, spell: Dictionary) -> bool:
 	if applies_to.has("attack") or applies_to.has("weapon_type"):
+		return false
+	# A status being put on (stat.status_turns): its name and polarity; a
+	# spell has neither, so these never reach a spell.
+	if applies_to.has("status") and str(spell.get("status", "")) != str(applies_to["status"]):
+		return false
+	if applies_to.has("polarity") and str(spell.get("polarity", "")) != str(applies_to["polarity"]):
+		return false
+	# The damage type being dealt (SpellPipeline passes it), else the spell's own.
+	if applies_to.has("damage_type") and str(spell.get("damage_type", SpellInfo.damage_type_of(spell))) \
+			!= str(applies_to["damage_type"]):
 		return false
 	if applies_to.has("school"):
 		var wanted: String = str(applies_to["school"]).to_lower()

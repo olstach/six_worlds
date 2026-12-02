@@ -227,18 +227,25 @@ const STATS: Array[String] = [
 	#   wound_ward_pct  % chance a critical hit's lasting wound is shrugged off
 	#   crit_taken      a multiplier (base 1) on critical hits landing (0: none)
 	"wound_ward_pct", "crit_taken",
+	# Perks P1, held by a caster:
+	#   spell_damage    a multiplier (base 1) on its spells' damage
+	#   spell_healing   a multiplier (base 1) on its spells' healing
+	#   status_turns    turns added to the statuses it puts on (narrowed by
+	#                   applies_to: status, polarity, school of the spell cast)
+	"spell_damage", "spell_healing", "status_turns",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
 ## total a getter can scale: only fortify and drain mean anything on them.
 const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "wound_ward_pct",
+	"status_turns",
 	"damage_redirect_pct", "teleport_block", "xp_gain_pct", "loot_chance_pct"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
 ## taken by them. Only `multiply` means anything here; a fortify of 0.2 would
 ## turn a x1.2 into a x21 without a word, so the other modes are refused.
 const MULTIPLY_ONLY_STATS: Array[String] = ["magic_damage_taken", "physical_damage_taken",
-	"healing_taken", "blow_power", "blow_damage"]
+	"healing_taken", "blow_power", "blow_damage", "spell_damage", "spell_healing"]
 
 ## Extra resist names beyond the damage types in damage_types.json. Each names
 ## a group of types, and Resistance decides which hits it reaches:
@@ -455,7 +462,15 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	#   none_of      [conditions]: true when none of them is
 	#   source_fell  true: the trigger's source is down (the blow killed it)
 	#   has_resource {mana|stamina|hp: n}: the one judged has at least n of it
-	"none_of", "source_fell", "has_resource"]
+	"none_of", "source_fell", "has_resource",
+	#   spell_did    damage|status|heal|push|cleanse: the spell that set the
+	#                trigger off did that to its source (spell_lands)
+	#   spell_damage_type  a damage type: the spell's
+	#   spell_area   true: it was an area spell
+	#   round_at_most  n: the fight's round is at most n
+	#   source_has   a status: the trigger's source carries it
+	"spell_did", "spell_damage_type", "spell_area", "round_at_most", "source_has"]
+const SPELL_DID: Array[String] = ["damage", "status", "heal", "push", "cleanse"]
 ## What `offhand_wielding` may name.
 const WEAPON_KINDS: Array[String] = ["sword", "axe", "mace", "spear", "dagger", "staff",
 	"bow", "thrown", "shield"]
@@ -507,6 +522,7 @@ const SPELL_SCHOOLS: Array[String] = [
 ##   min      the smallest the result may be
 ##   cap      the largest (Mana Flare takes half a target's mana, at most 40)
 const BORROW_SOURCES: Array[String] = ["status.value", "status.stacks", "event.damage",
+	"event.heal", "event.mana_cost",
 	"trigger.damage_dealt", "allies.hp_lost_pct", "kin_count", "tile.value"]
 const BORROW_UNIT_PREFIXES: Array[String] = ["caster", "target", "source"]
 const BORROW_FIELDS: Array[String] = ["from", "pct", "default", "add", "round", "min", "cap"]
@@ -563,6 +579,9 @@ const SCOPES: Array[String] = ["combat", "world", "persistent"]
 const DURATION_KINDS: Array[String] = [
 	"turns", "spellpower", "until_save", "until_destroyed", "permanent", "instant", "attacks",
 	"combats",
+	# Perks P1: spent by the carrier's next cast (when its spellpower is
+	# worked out): Spell Like a Knife's +50%.
+	"casts",
 ]
 
 ## What `stacking.mode` may be. A status with no `stacking` block stacks
@@ -604,6 +623,8 @@ const FLAGS: Array[String] = [
 	# when an arm's blow kills, the rest of the chain finds a new target
 	# (Coordinated Strikes).
 	"disengages", "ranged_keeps_stealth", "chain_redirects",
+	# Perks P1: casting a spell does not break the carrier's chant.
+	"chants_through_casting",
 	# Stage 4, mantras' Deity Yoga: the carrier's summons act at once, and a
 	# foe dying within 4 may rise for it (the Lord of Death); its next summon
 	# comes at triple HP and double damage, which spends the status (the
@@ -678,6 +699,7 @@ const IMMUNE_FLAG_PREFIX: String = "immune:"
 ##                       `source` is the attacker (an arrow's miss is not one)
 ##   misses              (perks P1) the carrier's weapon attack missed
 ##   enemy_leaves_reach  (perks P1) an enemy stepped out of the carrier's reach
+##   spell_lands         (perks P1) the carrier's spell landed on one unit
 ##   casts               the carrier cast a spell (after it resolved); the spell's
 ##                       schools are what a `spell_school` condition reads. A
 ##                       `casts` has no other unit, so `source` names nobody.
@@ -697,6 +719,10 @@ const STATUS_TRIGGERS: Array[String] = [
 	# Perks P1: the carrier's weapon attack missed (`source`: its target);
 	# an enemy moved out of the carrier's reach (`source`: the mover).
 	"misses", "enemy_leaves_reach",
+	# Perks P1: the carrier's spell landed on one unit (`source`: that unit);
+	# its event: schools, damage, damage_type, heal, did (what it did there),
+	# mana_cost, statuses (the ones it put on), area (true for an area spell).
+	"spell_lands",
 ]
 
 ## What `upkeep` may charge, and how often. A status with an upkeep costs its
@@ -732,7 +758,10 @@ const DEFAULT_TRIGGER_LIMIT: int = 3
 ## `ritual` (perks P1): the trigger's `chance` is raised by its carrier's
 ## Ritual, as an on-hit proc's is (CombatManager.ritual_chance).
 const TRIGGER_FIELDS: Array[String] = ["on", "if", "chance", "effects", "reach", "limit",
-	"consume", "radius", "line_of_sight", "ritual"]
+	"consume", "radius", "line_of_sight", "ritual", "around"]
+## `around` (perks P1): "source" — the trigger's `radius` is measured from its
+## source, not its carrier (Nothing Burns Alone spreads round the fallen).
+const TRIGGER_AROUND: Array[String] = ["carrier", "source"]
 ## `combat` (stage 4): once a fight (a Second Wind); the count is never reset
 ## within it, and a fight's statuses are new.
 const LIMIT_PER: Array[String] = ["turn", "combat"]
@@ -818,7 +847,7 @@ const OP_FIELDS: Dictionary = {
 	"negate": [],
 	"reflect": [],
 	"pick_one": ["of"],
-	"terrain": ["place", "clear", "clouds", "obstacle", "break_obstacles"],
+	"terrain": ["place", "clear", "clouds", "obstacle", "break_obstacles", "turns"],
 	"corpse": ["action"],
 	# `raise`: the recipient's body gets up on the caster's side as a copy of
 	# itself at `hp_pct` of its max HP (Hungry Ghost Binding's slain enemies).
@@ -1480,8 +1509,12 @@ const CASCADE_ON: Array[String] = ["kill"]
 ## `attack` (true) and `weapon_type` (stage 5) narrow a propagation number to
 ## weapon blows instead (every blow, or with that weapon type); a hold with
 ## neither reaches spells only.
-const APPLIES_TO_KEYS: Array[String] = ["school", "tag", "delivery", "attack", "weapon_type"]
-const APPLIES_TO_STATS: Array[String] = ["stat.mana_cost_pct", "stat.spellpower_pct"]
+## Perks P1: `damage_type` (the spell's), and `status` / `polarity`, which
+## narrow a stat.status_turns hold to the statuses it lengthens.
+const APPLIES_TO_KEYS: Array[String] = ["school", "tag", "delivery", "attack", "weapon_type",
+	"damage_type", "status", "polarity"]
+const APPLIES_TO_STATS: Array[String] = ["stat.mana_cost_pct", "stat.spellpower_pct",
+	"stat.spell_damage", "stat.spell_healing", "stat.status_turns"]
 
 
 static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
@@ -2305,7 +2338,8 @@ static func _validate_status(effect: Dictionary, where: String, errs: Array[Stri
 		return
 	if action == "apply":
 		_require(effect, ["status"], where, errs)
-		if effect.has("status"):
+		# "event.statuses" (perks P1): each status the triggering spell put on.
+		if effect.has("status") and str(effect["status"]) != "event.statuses":
 			var msg := _status_error(String(effect["status"]))
 			if not msg.is_empty():
 				errs.append("%s: %s" % [where, msg])
@@ -2686,10 +2720,26 @@ static func _condition_error(cond) -> String:
 					if u.has(k) and not _is_number(u[k]):
 						return "units_near %s needs a number" % k
 				return ""
-			"source_fell":
+			"source_fell", "spell_area":
 				if typeof(cond[key]) == TYPE_BOOL:
 					return ""
-				return "source_fell needs true or false"
+				return "%s needs true or false" % key
+			"spell_did":
+				if arg in SPELL_DID:
+					return ""
+				return "spell_did '%s' is not one of %s" % [arg, ", ".join(SPELL_DID)]
+			"spell_damage_type":
+				if DamageType.exists(arg):
+					return ""
+				return "spell_damage_type '%s' is not a damage type" % arg
+			"round_at_most":
+				if _is_number(cond[key]) and cond[key] >= 1:
+					return ""
+				return "round_at_most needs a round, 1 or more"
+			"source_has":
+				if _status_error(arg).is_empty():
+					return ""
+				return "source_has '%s' is not a status" % arg
 			"has_resource":
 				var h = cond[key]
 				if typeof(h) != TYPE_DICTIONARY or h.size() != 1 or not str(h.keys()[0]) in ["mana", "stamina", "hp"] \

@@ -15,7 +15,7 @@ const StatusMeasure = preload("res://tools/status_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/perk_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/perk_changes_p1.json"
 
-const EXPECTED_CHECKS: int = 5
+const EXPECTED_CHECKS: int = 6
 
 var failures: int = 0
 var checks_run: int = 0
@@ -43,6 +43,18 @@ func _ready() -> void:
 			get_tree().quit(0)
 			return
 
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--spell-only="):
+			var only_s: String = arg.trim_prefix("--spell-only=")
+			CombatManager.combat_log.connect(func(m): print("   log: ", m))
+			SpellMeasure._hold_still(0)
+			for case in SPELL_CASES:
+				if case[0] == only_s:
+					print(case[0], " with: ", _spell_run(case, true, 7000))
+					print(case[0], " without: ", _spell_run(case, false, 7000))
+			get_tree().quit(0)
+			return
+
 	if "--write-baseline" in OS.get_cmdline_user_args():
 		await _write_baseline()
 		get_tree().quit(0)
@@ -52,6 +64,7 @@ func _ready() -> void:
 	_check_no_typed_perks()
 	_check_stat_perks()
 	_check_blow_perks()
+	_check_spell_perks()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	await _check_perks_match_baseline()
@@ -376,6 +389,169 @@ func _case_gap(case: Array) -> float:
 
 
 const SEED_BLOW: int = 4242
+
+
+## P1 Task 6: the spell perks, each in a real cast: [perk, spell, aimed at
+## (foe / ally), flags, expectation] as BLOW_CASES. The caster knows the spell
+## and every school it names, at 10.
+## (Not here: No Warning, which reads a `damage` key a spell's per-target
+## result never has, so its bonus is always 0 — listed for Olaf. Fear Is the
+## Mindkiller cannot show on the old code: held dice make its 40% resist
+## always hold. Nothing Burns Alone and Ashes Remember Heat are broken in the
+## old code (the burn spreads to the caster's own side; the fire tile is a
+## script error) and are checked as built.)
+const SPELL_CASES: Array = [
+	["touch_of_gloom", "gloom", "foe", [], {"more": {"foe_move_lost": 1, "foe_init_lost": 3}}],
+	["measured_radiance", "smite", "foe", [], {"foe_has": ["Blinded"]}],
+	["mental_aftershock", "magic_missile", "foe", [], {"more": {"foe_init_lost": 3}}],
+	["creeping_cold", "ice_bolt", "foe", [], {"more": {"foe_move_lost": 1}}],
+	["spell_like_a_knife", "firebolt", "foe", ["foe_low", "second_cast"], {"more": {"second_hurt": 1}}],
+	["nothing_burns_alone", "firebolt", "foe", ["foe_low", "foe_burning", "second_foe"], {"other_has": ["Burning"]}],
+	["tremor", "chasm", "foe", [], {"foe_has": ["Knocked_Down"]}],
+	["ashes_remember_heat", "firebolt", "foe", ["foe_low", "foe_burning"], {"more": {"fire_tile": 1}}],
+	["mystic_healer", "lesser_heal", "ally", ["ally_hurt"], {"ally_has": ["Strengthened", "Hastened", "Shielded", "Inspired"]}],
+	["crystalline_edge", "stone_spike", "foe", ["foe_armor"], {"more": {"foe_armor_lost": 1}}],
+	["weight_of_the_mountain", "stone_spike", "foe", [], {"more": {"foe_move_lost": 1}}],
+	["tidal_surge", "ice_bolt", "foe", [], {"more": {"my_move": 1}}],
+	["weakening_gaze", "slippery_slope", "foe", [], {"more": {"foe_turns": 1}}],
+	["sudden_silence", "firebolt", "foe", ["foe_spellpower"], {"more": {"foe_sp_lost": 1}}],
+	["snap_decision", "firebolt", "foe", [], {"more": {"foe_init_lost": 1}}],
+	["no_follow_up_needed", "firebolt", "foe", ["foe_low"], {"more": {"mana_left": 1}}],
+	["fear_is_the_mindkiller", "gloom", "foe", ["foe_two_black"], {"foe_has": ["Feared"]}],
+	["clean_cast", "firebolt", "foe", [], {"more": {"mana_left": 1}}],
+	["efficient_enchanting", "gloom", "foe", [], {"more": {"mana_left": 1}}],
+	["healing_waters", "blessed_waters", "ally", ["ally_hurt"], {"more": {"ally_healed": 1}}],
+	["lingering_warmth", "lesser_heal", "ally", ["ally_hurt"], {"ally_has": ["Regenerating"]}],
+	["purifying_stream", "blessed_waters", "ally", ["ally_hurt", "ally_debuffs"], {"more": {"ally_cured": 1}}],
+	["gentle_removal", "dispel", "ally", ["ally_hurt", "ally_debuffs"], {"more": {"ally_healed": 1}}],
+	["elementalist", "firebolt", "foe", ["foe_weak_fire"], {"more": {"foe_hurt": 1}}],
+	["lingering_touch", "bark_skin", "ally", [], {"more": {"ally_turns": 1}}],
+]
+
+
+func _spell_run(case: Array, owned: bool, try_seed: int) -> Dictionary:
+	SpellMeasure._clear_field(grid)
+	var flags: Array = case[3]
+	var me: CombatUnit = _blow_unit(CombatManager.Team.PLAYER, Vector2i(5, 5), [case[0]] if owned else [], "", [])
+	var foe: CombatUnit = _blow_unit(CombatManager.Team.ENEMY, Vector2i(7, 5), [], "iron_sword", [])
+	var ally: CombatUnit = _blow_unit(CombatManager.Team.PLAYER, Vector2i(5, 7), [], "iron_sword", [])
+	var other: CombatUnit = _blow_unit(CombatManager.Team.ENEMY, Vector2i(8, 5), [], "iron_sword", [])
+	CombatManager.all_units = [me, foe, ally, other]
+	var sid: String = case[1]
+	var spell: Dictionary = CombatManager.get_spell(sid)
+	var c: Dictionary = me.character_data
+	for sc in spell.get("schools", []):
+		var skill: String = {"fire": "fire_magic", "water": "water_magic", "air": "air_magic",
+			"earth": "earth_magic", "space": "space_magic", "white": "white_magic",
+			"black": "black_magic"}.get(str(sc).to_lower(), str(sc).to_lower())
+		c["skills"][skill] = maxi(1, int(spell.get("level", 1)))
+	for sk in PerkMeasure.skills_for(case[0]):
+		c["skills"][sk] = maxi(int(c["skills"].get(sk, 0)), int(PerkMeasure.skills_for(case[0])[sk]))
+	c["known_spells"] = [sid]
+	CharacterSystem.update_derived_stats(c)
+	me.max_mana = 200
+	me.current_mana = 200
+	if "foe_low" in flags:
+		foe.current_hp = 1
+	if "foe_burning" in flags:
+		CombatManager._apply_status_effect(foe, "Burning", 3, 0, me)
+	if "foe_armor" in flags:
+		foe.character_data["derived"]["armor"] = 40
+	if "foe_spellpower" in flags:
+		foe.character_data["derived"]["spellpower"] = 40
+	if "foe_two_black" in flags:
+		CombatManager._apply_status_effect(foe, "Weakened", 3, 0, me)
+		CombatManager._apply_status_effect(foe, "Slowed", 3, 0, me)
+	if "foe_weak_fire" in flags:
+		foe.character_data["derived"]["resistances"] = {"fire": -30}
+		foe.resistances["fire"] = -30
+	if "ally_hurt" in flags:
+		ally.current_hp = 400
+	if "ally_debuffs" in flags:
+		CombatManager._apply_status_effect(ally, "Poisoned", 3, 0, foe)
+		CombatManager._apply_status_effect(ally, "Slowed", 3, 0, foe)
+	CombatManager.combat_round = 1 if "round_one" in flags else 3
+	seed(try_seed)
+	var foe_hp0: int = foe.current_hp
+	var other_hp0: int = other.current_hp
+	var ally_hp0: int = ally.current_hp
+	var foe_move0: int = foe.get_movement()
+	var foe_init0: int = foe.get_initiative()
+	var foe_armor0: int = foe.get_armor()
+	var foe_sp0: int = foe.get_spellpower()
+	var my_move0: int = me.get_movement()
+	var ally_debuffs0: int = ally.status_effects.filter(func(e): return CombatManager.get_status_definition(str(e.status)).get("polarity", "") == "negative").size()
+	CombatManager.turn_order = [me, foe]
+	CombatManager.current_unit_index = 0
+	me.actions_remaining = 2
+	var aim: Vector2i = foe.grid_position if case[2] == "foe" else ally.grid_position
+	CombatManager.cast_spell(me, sid, aim)
+	if foe.is_bleeding_out:
+		CombatManager._kill_unit(foe)
+	var second: int = 0
+	if "second_cast" in flags:
+		me.actions_remaining = 2
+		var before: int = other.current_hp
+		CombatManager.cast_spell(me, sid, other.grid_position)
+		second = before - other.current_hp
+	var turns := func(u: CombatUnit) -> int:
+		var t: int = 0
+		for e in u.status_effects:
+			if not str(e.status).contains(":"):
+				t += int(e.get("duration", 0))
+		return t
+	var fx = grid.get_terrain_effect(foe.grid_position) if grid.has_method("get_terrain_effect") else {}
+	var out: Dictionary = {
+		"foe_statuses": SpellMeasure.status_list(foe.status_effects).map(func(x): return str(x[0])),
+		"ally_statuses": SpellMeasure.status_list(ally.status_effects).map(func(x): return str(x[0])),
+		"other_statuses": SpellMeasure.status_list(other.status_effects).map(func(x): return str(x[0])),
+		"foe_hurt": foe_hp0 - foe.current_hp, "other_hurt": other_hp0 - other.current_hp,
+		"ally_healed": ally.current_hp - ally_hp0, "second_hurt": second,
+		"foe_move_lost": foe_move0 - foe.get_movement(), "foe_init_lost": foe_init0 - foe.get_initiative(),
+		"foe_armor_lost": foe_armor0 - foe.get_armor(), "foe_sp_lost": foe_sp0 - foe.get_spellpower(),
+		"my_move": me.get_movement() - my_move0, "mana_left": me.current_mana,
+		"foe_turns": turns.call(foe), "ally_turns": turns.call(ally),
+		"ally_cured": ally_debuffs0 - ally.status_effects.filter(func(e): return CombatManager.get_status_definition(str(e.status)).get("polarity", "") == "negative").size(),
+		"fire_tile": 1 if (fx is Dictionary and int(fx.get("effect", 0)) != 0) else 0,
+	}
+	SpellMeasure._clear_field(grid)
+	CombatManager.all_units = []
+	return out
+
+
+func _check_spell_perks() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	for case in SPELL_CASES:
+		var ok: bool = false
+		var last: Array = []
+		for t in 30:
+			var with: Dictionary = _spell_run(case, true, 7000 + t)
+			var without: Dictionary = _spell_run(case, false, 7000 + t)
+			last = [with, without]
+			if _spell_case_holds(case[4], with, without):
+				ok = true
+				break
+		if not ok:
+			_fail("%s (%s): never did %s in 30 tries; last with %s / without %s"
+				% [case[0], case[1], case[4], last[0], last[1]])
+	SpellMeasure._let_go(held)
+	_done()
+
+
+func _spell_case_holds(want: Dictionary, with: Dictionary, without: Dictionary) -> bool:
+	for key in ["foe_has", "ally_has", "other_has"]:
+		if want.has(key):
+			var side: String = key.replace("_has", "_statuses")
+			var hit: bool = false
+			for st in want[key]:
+				if st in with[side] and not st in without[side]:
+					hit = true
+			if not hit:
+				return false
+	for m in want.get("more", {}):
+		if float(with[m]) - float(without[m]) < float(want["more"][m]):
+			return false
+	return true
 
 
 func _dbg_ctx(me: Node, foe: Node) -> EffectContext:

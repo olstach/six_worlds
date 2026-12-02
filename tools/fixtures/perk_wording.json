@@ -83,6 +83,9 @@
 	"all_in": [
 		"+25% of its base damage damage (below half HP, with an axe)"
 	],
+	"amplified_misfortune": [
+		"when its spell lands (around that unit, within 1 tiles): the spell's statuses (2 turns)"
+	],
 	"anatomy_knowledge": [
 		"blow power x1.1 (against a foe that is biological)"
 	],
@@ -118,8 +121,17 @@
 	"centered_stance": [
 		"+10% of its base initiative initiative (with a sword)"
 	],
+	"chain_spark": [
+		"when its spell lands (30% chance, around that unit, within 2 tiles): 50% of the damage dealt as lightning damage (at least 1)"
+	],
+	"chains_of_suffering": [
+		"spell damage x1.1 (against a foe carrying 1 of )"
+	],
 	"cheap_shot": [
 		"+15 crit chance (on its first hit on each foe)"
+	],
+	"clean_cast": [
+		"−10% mana cost (for Sorcery spells)"
 	],
 	"clean_line": [
 		"+10 crit chance (with a ranged weapon, against a foe with no allies beside it)"
@@ -137,11 +149,20 @@
 	"concussive_force": [
 		"when it hits (20% chance): Dazed (1 turn) on the unit it hit"
 	],
+	"continuous_recitation": [
+		"casting does not break its chant"
+	],
 	"coordinated_strikes": [
 		"when an arm's blow kills, the rest strike a new foe"
 	],
+	"creeping_cold": [
+		"when its spell lands: Weighed Down (2 turns) on the unit it landed on"
+	],
 	"crushing_depths": [
 		"+15 accuracy (against a foe carrying 2 of Slowed/Frozen/Chilled/Rooted)"
+	],
+	"crystalline_edge": [
+		"when its spell lands (20% chance): Crystallized (2 turns) on the unit it landed on"
 	],
 	"curseblade": [
 		"crit (30% chance): one of Weakened (2 turns), Blinded (2 turns), Slowed (2 turns), picked at random"
@@ -151,12 +172,21 @@
 		"+10% of its base damage damage (with at least 1 ally beside it)",
 		"+10 accuracy (with at least 1 ally beside it)"
 	],
+	"efficient_enchanting": [
+		"−10% mana cost (for Enchantment spells)"
+	],
+	"elementalist": [
+		"spell damage x1.2 (target weak)"
+	],
 	"every_opening_is_an_invitation": [
 		"+15 accuracy (against a debuffed foe)",
 		"+10 crit chance (against a debuffed foe)"
 	],
 	"exposed_target": [
 		"crit: Exposed (2 turns) on the other unit"
+	],
+	"fear_is_the_mindkiller": [
+		"when its spell lands: 60% chance of Feared (2 turns) on the unit it landed on, unless already Feared"
 	],
 	"first_to_strike": [
 		"when an enemy comes within reach (within 2 tiles): makes a free attack against the other unit"
@@ -175,6 +205,9 @@
 		"when an enemy comes within reach (within 3 tiles): Slowed (2 turns) on the enemy that came close",
 		"when an enemy comes within reach (within 2 tiles): Slowed (2 turns) on the enemy that came close"
 	],
+	"gentle_removal": [
+		"when its spell lands: heals 20% of the caster's Spellpower HP for the unit it landed on"
+	],
 	"grounded": [
 		"+15% of its base armor armor (when it has not moved this turn)"
 	],
@@ -183,6 +216,9 @@
 	],
 	"hardened": [
 		"+50 wound ward pct"
+	],
+	"healing_waters": [
+		"spell healing x1.1"
 	],
 	"heavy_armor_training": [
 		"armor penalty halved"
@@ -209,24 +245,48 @@
 		"when it hits: Flurry (1 turn), removes Flurry",
 		"when its attack misses: removes Flurry"
 	],
+	"kindled": [
+		"+1 status turns"
+	],
 	"knife_storm": [
 		"when it hits (25% chance, once a turn): makes a free attack against the other unit at 75% power"
 	],
+	"lingering_touch": [
+		"+33% of the caster's Enchantment status turns"
+	],
+	"lingering_warmth": [
+		"when its spell lands: Regenerating (3 turns) on the unit it landed on"
+	],
 	"living_fortress": [
 		"crit taken set to 0 (in heavy armour)"
+	],
+	"measured_radiance": [
+		"when its spell lands (25% chance): Blinded (1 turn) on the unit it landed on"
+	],
+	"mental_aftershock": [
+		"when its spell lands: Aftershocked (2 turns) on the unit it landed on"
 	],
 	"momentum": [
 		"when it hits: Momentum (1 turn), removes Momentum",
 		"when its attack misses: removes Momentum"
 	],
+	"mystic_healer": [
+		"when its spell lands: one of Strengthened (2 turns), Hastened (2 turns), Shielded (2 turns), Inspired (2 turns), picked at random"
+	],
 	"necromancer": [
 		"kills (up to 2 times a fight): drains 10 mana"
+	],
+	"no_follow_up_needed": [
+		"when its spell lands: restores 50% of the spell's mana cost mana"
 	],
 	"no_one_left_behind": [
 		"aura: No One Left Behind"
 	],
 	"no_time_to_breathe": [
 		"when it hits: Breathless (2 turns) on the unit it hit"
+	],
+	"nothing_burns_alone": [
+		"when its spell lands (around that unit, within 1 tiles): Burning (2 turns)"
 	],
 	"nothing_wasted": [
 		"when it hits (around it, within 1 tiles): 50% of the damage dealt as crushing damage (at least 1)"
@@ -260,6 +320,9 @@
 	"pressure_points": [
 		"when it hits (15% chance): one of Damage Debuff (2 turns), Dodge Debuff (2 turns), Slowed (2 turns), picked at random within 1 tiles if it is a biological"
 	],
+	"purifying_stream": [
+		"when its spell lands: removes statuses"
+	],
 	"put_your_weight_into_it": [
 		"when it hits (15% chance): one of Knocked Down (1 turn), Stunned (1 turn), picked at random within 1 tiles"
 	],
@@ -275,6 +338,12 @@
 	"riposte": [
 		"when a melee blow misses it: Riposte Ready (2 turns)"
 	],
+	"riptide": [
+		"when its spell lands (40% chance): Knocked Down (1 turn) on the unit it landed on"
+	],
+	"scattering_gust": [
+		"when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on"
+	],
 	"see_stars": [
 		"when it hits (25% chance): one of Knocked Down (1 turn), Blinded (1 turn), Stunned (1 turn), picked at random"
 	],
@@ -282,7 +351,7 @@
 		"when an enemy leaves its reach (within 1 tile): makes a free attack against the other unit"
 	],
 	"shady_dealings": [
-		"ranged attacks do not break stealth unless spotted"
+		"ranged attacks and spells do not break stealth unless spotted"
 	],
 	"shieldbreaker": [
 		"when it hits: Guard Broken (3 turns) on the unit it hit"
@@ -295,6 +364,12 @@
 	],
 	"skull_crack": [
 		"blow damage x1.2 (with a mace, against a foe carrying Stunned or carrying Dazed)"
+	],
+	"snap_decision": [
+		"when its spell lands: Startled (1 turn) on the unit it landed on"
+	],
+	"spell_like_a_knife": [
+		"when its spell lands: Knife Ready (1 turn)"
 	],
 	"static_edge": [
 		"when it hits: 10% of the damage dealt as lightning damage (at least 1) to the unit it hit"
@@ -313,6 +388,9 @@
 		"blow damage x2 (from stealth)",
 		"when it hits: Bleeding (3 turns) on the unit it hit"
 	],
+	"sudden_silence": [
+		"when its spell lands: Shaken Focus (1 turn) on the unit it landed on"
+	],
 	"summoners_bond": [
 		"+5 dodge (with at least 1 summoned ally on the field)"
 	],
@@ -322,8 +400,17 @@
 	"thunderous_impact": [
 		"crit: Knocked Down (1 turn) on the other unit, Dazed (2 turns) on the other unit"
 	],
+	"tidal_surge": [
+		"casts: Advancing (1 turn)"
+	],
 	"too_fast_to_count": [
 		"+1000 accuracy (with a dagger, on its first attack of a turn)"
+	],
+	"touch_of_gloom": [
+		"when its spell lands: Gloom Touched (2 turns) on the unit it landed on"
+	],
+	"tremor": [
+		"when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on"
 	],
 	"walking_meditation": [
 		"+2 movement (while chanting)"
@@ -335,8 +422,14 @@
 		"+15 accuracy (with a spear, against a foe that moved this turn)",
 		"blow armor x0.8 (with a spear, against a foe that moved this turn)"
 	],
+	"weakening_gaze": [
+		"+33% of the caster's Enchantment status turns (for Enchantment spells)"
+	],
 	"weapon_master": [
 		"+10% of its base damage damage"
+	],
+	"weight_of_the_mountain": [
+		"when its spell lands: Weighed Down (2 turns) on the unit it landed on"
 	],
 	"wide_arc": [
 		"when it hits (around it, within 1 tiles): 50% of the damage dealt as slashing damage (at least 1)"

@@ -9490,6 +9490,181 @@
 				}
 			],
 			"description": "Weapons crackle with the storm's power."
+		},
+		{
+			"name": "Gloom_Touched",
+			"icon": "🌑",
+			"polarity": "negative",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.movement",
+					"mode": "drain",
+					"amount": 1
+				},
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "drain",
+					"amount": 3
+				}
+			],
+			"description": "A shadow clings to every step."
+		},
+		{
+			"name": "Aftershocked",
+			"icon": "💫",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"mental"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "drain",
+					"amount": 3
+				}
+			],
+			"description": "The mind still rings from the blow."
+		},
+		{
+			"name": "Weighed_Down",
+			"icon": "🪨",
+			"polarity": "negative",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.movement",
+					"mode": "drain",
+					"amount": 1
+				}
+			],
+			"description": "Cold or stone slows every step."
+		},
+		{
+			"name": "Crystallized",
+			"icon": "💎",
+			"polarity": "negative",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "drain",
+					"amount": {
+						"pct_of": "target.armor",
+						"value": 15,
+						"round": "down"
+					}
+				}
+			],
+			"description": "Armour grown brittle as glass."
+		},
+		{
+			"name": "Shaken_Focus",
+			"icon": "🌀",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"mental"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.spellpower",
+					"mode": "drain",
+					"amount": {
+						"pct_of": "target.spellpower",
+						"value": 25,
+						"round": "down"
+					}
+				}
+			],
+			"description": "Thoughts scattered by a sudden spell."
+		},
+		{
+			"name": "Startled",
+			"icon": "❗",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"mental"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "drain",
+					"amount": {
+						"pct_of": "target.initiative",
+						"value": 25,
+						"round": "down"
+					}
+				}
+			],
+			"description": "Caught flat-footed."
+		},
+		{
+			"name": "Knife_Ready",
+			"icon": "🗡",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "casts",
+				"base": 1
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.spellpower_pct",
+					"mode": "fortify",
+					"amount": 50
+				}
+			],
+			"description": "The last spell killed; the next cuts deeper."
 		}
 	]
 }

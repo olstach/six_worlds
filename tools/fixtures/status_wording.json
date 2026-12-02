@@ -2,6 +2,9 @@
 	"Advancing": [
 		"+1 movement"
 	],
+	"Aftershocked": [
+		"−3 initiative"
+	],
 	"Air_Immune": [
 		"immune to lightning"
 	],
@@ -172,6 +175,9 @@
 		"+8 initiative",
 		"+13 spellpower",
 		"when it takes damage (50% chance): it ends"
+	],
+	"Crystallized": [
+		"−15% of the target's armor armor"
 	],
 	"Cursed": [
 		"−10 accuracy",
@@ -348,6 +354,10 @@
 		"+5 armor",
 		"when it takes damage (around it, within 2 tiles): 20 slashing damage, Bleeding (3 turns), then it ends"
 	],
+	"Gloom_Touched": [
+		"−1 movement",
+		"−3 initiative"
+	],
 	"Gloomy": [
 		"−1 movement",
 		"−10 armor",
@@ -473,6 +483,9 @@
 	],
 	"Kill_Zone": [
 		"when an enemy comes within reach (within weapon reach, up to 3 times a turn): makes a free attack against the enemy that came close"
+	],
+	"Knife_Ready": [
+		"+50% spellpower"
 	],
 	"Knocked_Down": [
 		"−10 armor",
@@ -951,6 +964,9 @@
 		"rooted in place",
 		"takes damage when it tries to move"
 	],
+	"Shaken_Focus": [
+		"−25% of the target's spellpower spellpower"
+	],
 	"Shield_Wall": [],
 	"Shielded": [
 		"+10 armor"
@@ -999,6 +1015,9 @@
 	],
 	"Soul_Burning": [
 		"20 black damage (or the spell's value) at the start of each turn"
+	],
+	"Startled": [
+		"−25% of the target's initiative initiative"
 	],
 	"Steppe_Fire": [
 		"when it hits: Burning (2 turns) on the unit it hit within 1 tiles"
@@ -1092,6 +1111,9 @@
 	"Weakened": [
 		"−10 accuracy",
 		"−5 damage"
+	],
+	"Weighed_Down": [
+		"−1 movement"
 	],
 	"Wheel_Judged": [
 		"−5 accuracy",

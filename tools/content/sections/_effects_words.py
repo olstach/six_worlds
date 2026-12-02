@@ -85,7 +85,8 @@ SOURCE_WORDS = {"struck": "the attacker", "attacked_in_melee": "the attacker",
                 "hit": "the unit it hit", "enemy_enters_reach": "the enemy that came close",
                 "ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
                 "enemy_damaged": "the enemy hurt", "dodged": "the attacker",
-                "misses": "the unit it missed", "enemy_leaves_reach": "the enemy that left"}
+                "misses": "the unit it missed", "enemy_leaves_reach": "the enemy that left",
+                "spell_lands": "the unit it landed on"}
 TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of its turn",
                  "turn_end": "at the end of its turn", "struck": "when struck",
                  "applied": "when it comes on",
@@ -97,7 +98,8 @@ TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of it
                  "enemy_damaged": "when an enemy takes damage",
                  "dodged": "when a melee blow misses it",
                  "misses": "when its attack misses",
-                 "enemy_leaves_reach": "when an enemy leaves its reach"}
+                 "enemy_leaves_reach": "when an enemy leaves its reach",
+                 "spell_lands": "when its spell lands"}
 PERIODIC_WORDS = {"turn_start": "at the start of each turn",
                   "turn_end": "at the end of each turn"}
 WORLD_WORDS = {"food_use": "food eaten", "rest_recovery": "rest recovered",
@@ -193,6 +195,10 @@ def _amount(a) -> str:
             return f"{int(a.get('pct', 100))}% of the damage"
         if a.get("from") == "trigger.damage_dealt":
             return f"{int(a.get('pct', 100))}% of the damage it dealt"
+        if a.get("from") == "event.heal":
+            return f"{int(a.get('pct', 100))}% of the healing"
+        if a.get("from") == "event.mana_cost":
+            return f"{int(a.get('pct', 100))}% of the spell's mana cost"
         if a.get("from") == "allies.hp_lost_pct":
             return "the allies' average share of HP lost"
         who, _, path = str(a.get("from", "")).partition(".")
@@ -404,7 +410,9 @@ def _status_op(e: dict, who: str) -> str:
         turns = {"combat": "the whole fight", "until_save": "until it saves",
                  "permanent": "permanently",
                  "until_destroyed": "until destroyed"}.get(d, "the spell's duration")
-    text = f"{str(e.get('status', '')).replace('_', ' ')} ({turns})"
+    name = "the spell's statuses" if e.get("status") == "event.statuses" \
+        else str(e.get("status", "")).replace("_", " ")
+    text = f"{name} ({turns})"
     if float(e.get("chance", 100)) < 100:
         text = f"{round(float(e['chance']))}% chance of {text}"
     if who:

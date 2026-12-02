@@ -142,6 +142,7 @@ const PERK_CONDITIONS: Array[String] = [
 	"first_hit_on_target",   # this unit has not hit the target yet this fight
 	"critical_blow",         # the weapon blow being worked out is a critical hit
 	"chanting",              # this unit is chanting a mantra
+	"target_weak",           # the target resists the damage being dealt below 0
 ]
 
 ## Prefix of the terrain condition family — see PERK_CONDITIONS.

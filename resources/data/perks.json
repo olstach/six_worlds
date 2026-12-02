@@ -1086,7 +1086,36 @@
       "requires_perks": [],
       "description": "Enemies hit by Space damage spells suffer -10% Focus and -3 Initiative for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Aftershocked",
+              "duration": 2,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "any_of": [
+                {
+                  "spell_damage_type": "space"
+                },
+                {
+                  "spell_school": "space"
+                }
+              ]
+            },
+            {
+              "spell_did": "damage"
+            }
+          ]
+        }
+      ]
     },
     "diamond_nail_mantra": {
       "name": "Diamond Nail Mantra",
@@ -1135,7 +1164,35 @@
       "requires_perks": [],
       "description": "Healing spells apply a regeneration effect: 15% of the spell's healing over 3 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Regenerating",
+              "duration": 3,
+              "to": "source",
+              "value": {
+                "from": "event.heal",
+                "pct": 5,
+                "round": "down",
+                "min": 1
+              }
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "white"
+            },
+            {
+              "spell_did": "heal"
+            }
+          ]
+        }
+      ]
     },
     "shared_shelter": {
       "name": "Shared Shelter",
@@ -1180,7 +1237,32 @@
       "requires_perks": [],
       "description": "Cleansing spells also heal the target for 20% of the caster's Spellpower.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "heal",
+              "to": "source",
+              "amount": {
+                "from": "caster.stat.spellpower",
+                "pct": 20,
+                "round": "down",
+                "min": 1
+              }
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "white"
+            },
+            {
+              "spell_did": "cleanse"
+            }
+          ]
+        }
+      ]
     },
     "clear_light": {
       "name": "Clear Light",
@@ -1216,7 +1298,37 @@
       "requires_perks": [],
       "description": "White damage spells have a 25% chance to blind enemies for 1 turn (Focus save negates).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Blinded",
+              "duration": 1,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "any_of": [
+                {
+                  "spell_damage_type": "white"
+                },
+                {
+                  "spell_school": "white"
+                }
+              ]
+            },
+            {
+              "spell_did": "damage"
+            }
+          ],
+          "chance": 25
+        }
+      ]
     },
     "unavoidable_truth": {
       "name": "Unavoidable Truth",
@@ -1264,7 +1376,29 @@
       "requires_perks": [],
       "description": "Debuff spells also apply -1 Movement and -3 Initiative for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Gloom_Touched",
+              "duration": 2,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "black"
+            },
+            {
+              "spell_did": "status"
+            }
+          ]
+        }
+      ]
     },
     "chains_of_suffering": {
       "name": "Chains of Suffering",
@@ -1273,7 +1407,29 @@
       "requires_perks": [],
       "description": "Enemies currently affected by any debuff take +15% damage from Black spells.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_damage",
+          "mode": "multiply",
+          "amount": 1.15,
+          "if": [
+            {
+              "against": [
+                {
+                  "target_status_count": {
+                    "at_least": 1
+                  }
+                }
+              ]
+            }
+          ],
+          "applies_to": {
+            "damage_type": "black"
+          }
+        }
+      ]
     },
     "amplified_misfortune": {
       "name": "Amplified Misfortune",
@@ -1282,7 +1438,31 @@
       "requires_perks": [],
       "description": "Debuff spells gain a 1-tile AoE around the primary target.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "event.statuses",
+              "duration": 2,
+              "to": "random_enemy_in_area"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "black"
+            },
+            {
+              "spell_did": "status"
+            }
+          ],
+          "radius": 1,
+          "around": "source"
+        }
+      ]
     },
     "dooming_presence": {
       "name": "Dooming Presence",
@@ -2323,7 +2503,30 @@
       "requires_perks": [],
       "description": "Spells that push enemies also have a 25% chance of knockdown (Constitution save).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Knocked_Down",
+              "duration": 1,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "air"
+            },
+            {
+              "spell_did": "push"
+            }
+          ],
+          "chance": 25
+        }
+      ]
     },
     "cyclone_mastery": {
       "name": "Cyclone Mastery",
@@ -2370,7 +2573,36 @@
       "requires_perks": [],
       "description": "Lightning spells have a 30% chance to chain to 1 additional target within 2 tiles for 50% damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "damage",
+              "to": "random_enemy_in_area",
+              "type": "lightning",
+              "amount": {
+                "from": "event.damage",
+                "pct": 50,
+                "round": "down",
+                "min": 1
+              }
+            }
+          ],
+          "if": [
+            {
+              "spell_damage_type": "lightning"
+            },
+            {
+              "spell_did": "damage"
+            }
+          ],
+          "chance": 30,
+          "radius": 2,
+          "around": "source"
+        }
+      ]
     },
     "conduit_of_rudra": {
       "name": "Conduit of Rudra",
@@ -2448,7 +2680,10 @@
       "requires_perks": [],
       "description": "Casting spells does not interrupt active mantras.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "flags": [
+        "chants_through_casting"
+      ]
     },
     "layered_meaning": {
       "name": "Layered Meaning",
@@ -3856,7 +4091,18 @@
       "requires_perks": [],
       "description": "Burning effects last 1 additional turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "status": "Burning"
+          }
+        }
+      ]
     },
     "touch_the_flame": {
       "name": "Touch the Flame",
@@ -3901,7 +4147,41 @@
       "requires_perks": [],
       "description": "When a burning enemy dies, all enemies within 1 tile gain Burning (stacks equal to half the dead enemy's stacks, minimum 1).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Burning",
+              "duration": 2,
+              "to": "enemies_in_area"
+            }
+          ],
+          "if": [
+            {
+              "any_of": [
+                {
+                  "spell_damage_type": "fire"
+                },
+                {
+                  "spell_school": "fire"
+                }
+              ]
+            },
+            {
+              "source_fell": true
+            },
+            {
+              "source_has": "Burning"
+            }
+          ],
+          "radius": 1,
+          "around": "source"
+        }
+      ]
     },
     "spreading_heat": {
       "name": "Spreading Heat",
@@ -3919,7 +4199,40 @@
       "requires_perks": [],
       "description": "Enemies killed while burning leave behind a burning terrain effect (2 fire damage/turn for 3 turns) on their tile.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "terrain",
+              "place": "fire",
+              "turns": 3
+            }
+          ],
+          "if": [
+            {
+              "any_of": [
+                {
+                  "spell_damage_type": "fire"
+                },
+                {
+                  "spell_school": "fire"
+                }
+              ]
+            },
+            {
+              "spell_did": "damage"
+            },
+            {
+              "source_fell": true
+            },
+            {
+              "source_has": "Burning"
+            }
+          ]
+        }
+      ]
     },
     "shared_heat": {
       "name": "Shared Heat",
@@ -4059,7 +4372,18 @@
       "requires_perks": [],
       "description": "Sorcery spells cost 10% less mana.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.mana_cost_pct",
+          "mode": "drain",
+          "amount": 10,
+          "applies_to": {
+            "school": "sorcery"
+          }
+        }
+      ]
     },
     "where_the_web_thins": {
       "name": "Where the Web Thins",
@@ -4193,7 +4517,29 @@
       "requires_perks": [],
       "description": "Sorcery damage spells reduce the target's Spellpower by 25% for 1 turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Shaken_Focus",
+              "duration": 1,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "sorcery"
+            },
+            {
+              "spell_did": "damage"
+            }
+          ]
+        }
+      ]
     },
     "cascading_effect": {
       "name": "Cascading Effect",
@@ -4211,7 +4557,29 @@
       "requires_perks": [],
       "description": "Enemies hit by Sorcery spells suffer -25% Initiative for 1 turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Startled",
+              "duration": 1,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "sorcery"
+            },
+            {
+              "spell_did": "damage"
+            }
+          ]
+        }
+      ]
     },
     "short_words_sharp_meaning": {
       "name": "Short Words, Sharp Meaning",
@@ -4240,7 +4608,32 @@
       ],
       "description": "If a single-target Sorcery spell kills the target, your next spell gains +50% Spellpower.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Knife_Ready",
+              "duration": 1,
+              "to": "caster"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "sorcery"
+            },
+            {
+              "spell_did": "damage"
+            },
+            {
+              "source_fell": true
+            }
+          ]
+        }
+      ]
     },
     "mantra_of_the_lionheaded_curse_devourer": {
       "name": "Mantra of the Lion-Headed Curse Devourer",
@@ -5335,7 +5728,36 @@
       "requires_perks": [],
       "description": "Ice spells that deal damage also apply -1 Movement for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Weighed_Down",
+              "duration": 2,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "any_of": [
+                {
+                  "spell_damage_type": "ice"
+                },
+                {
+                  "spell_school": "water"
+                }
+              ]
+            },
+            {
+              "spell_did": "damage"
+            }
+          ]
+        }
+      ]
     },
     "deep_freeze": {
       "name": "Deep Freeze",
@@ -5366,7 +5788,18 @@
       "requires_perks": [],
       "description": "Water healing spells gain +15% effectiveness.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_healing",
+          "mode": "multiply",
+          "amount": 1.15,
+          "applies_to": {
+            "school": "water"
+          }
+        }
+      ]
     },
     "purifying_stream": {
       "name": "Purifying Stream",
@@ -5375,7 +5808,31 @@
       "requires_perks": [],
       "description": "Water healing spells that restore HP also remove 1 negative status effect.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "remove",
+              "select": {
+                "tag": "negative",
+                "count": 1
+              },
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "water"
+            },
+            {
+              "spell_did": "heal"
+            }
+          ]
+        }
+      ]
     },
     "spring_of_life": {
       "name": "Spring of Life",
@@ -5466,7 +5923,30 @@
       "requires_perks": [],
       "description": "Spells that push or pull enemies gain +1 tile of displacement. Displaced enemies must pass a Constitution save or be knocked prone.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Knocked_Down",
+              "duration": 1,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "water"
+            },
+            {
+              "spell_did": "push"
+            }
+          ],
+          "chance": 40
+        }
+      ]
     },
     "crushing_depths": {
       "name": "Crushing Depths",
@@ -5509,7 +5989,26 @@
       "requires_perks": [],
       "description": "After casting a Water spell, gain +1 Movement for 1 turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Advancing",
+              "duration": 1,
+              "to": "caster"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "water"
+            }
+          ]
+        }
+      ]
     },
     "drowning_pressure": {
       "name": "Drowning Pressure",
@@ -5564,7 +6063,23 @@
       "requires_perks": [],
       "description": "Buffs you cast last 1 additional turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns",
+          "mode": "fortify",
+          "amount": {
+            "from": "caster.skill.enchantment",
+            "pct": 33.34,
+            "round": "down",
+            "min": 1
+          },
+          "applies_to": {
+            "polarity": "positive"
+          }
+        }
+      ]
     },
     "deep_roots": {
       "name": "Deep Roots",
@@ -5628,7 +6143,24 @@
       "requires_perks": [],
       "description": "Debuffs you cast are 10% more effective (higher penalties).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns",
+          "mode": "fortify",
+          "amount": {
+            "from": "caster.skill.enchantment",
+            "pct": 33.34,
+            "round": "down",
+            "min": 1
+          },
+          "applies_to": {
+            "polarity": "negative",
+            "school": "enchantment"
+          }
+        }
+      ]
     },
     "sapping_touch": {
       "name": "Sapping Touch",
@@ -5661,7 +6193,18 @@
       "requires_perks": [],
       "description": "Enchantment spells cost 10% less mana.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.mana_cost_pct",
+          "mode": "drain",
+          "amount": 10,
+          "applies_to": {
+            "school": "enchantment"
+          }
+        }
+      ]
     },
     "layered_enchantments": {
       "name": "Layered Enchantments",
@@ -6991,7 +7534,30 @@
       "requires_perks": [],
       "description": "Earth damage spells have a 20% chance to apply Brittle (-15% Armor) for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Crystallized",
+              "duration": 2,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "earth"
+            },
+            {
+              "spell_did": "damage"
+            }
+          ],
+          "chance": 20
+        }
+      ]
     },
     "tremor": {
       "name": "Tremor",
@@ -7000,7 +7566,33 @@
       "requires_perks": [],
       "description": "Earth AoE spells have a 25% chance to knock enemies prone (Finesse save negates).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Knocked_Down",
+              "duration": 1,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "earth"
+            },
+            {
+              "spell_did": "damage"
+            },
+            {
+              "spell_area": true
+            }
+          ],
+          "chance": 25
+        }
+      ]
     },
     "weight_of_the_mountain": {
       "name": "Weight of the Mountain",
@@ -7009,7 +7601,29 @@
       "requires_perks": [],
       "description": "Enemies damaged by Earth spells suffer -1 Movement for 2 turns (stacks up to -3).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Weighed_Down",
+              "duration": 2,
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "earth"
+            },
+            {
+              "spell_did": "damage"
+            }
+          ]
+        }
+      ]
     },
     "petrify": {
       "name": "Petrify",
@@ -7847,7 +8461,36 @@
       "requires_perks": [],
       "description": "Killing an enemy with a Sorcery spell refunds 50% of the mana cost.",
       "flavor": "One word, correctly spoken, suffices.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "modify",
+              "value": "resource.mana",
+              "mode": "restore",
+              "amount": {
+                "from": "event.mana_cost",
+                "pct": 50,
+                "round": "down"
+              },
+              "to": "caster"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "sorcery"
+            },
+            {
+              "spell_did": "damage"
+            },
+            {
+              "source_fell": true
+            }
+          ]
+        }
+      ]
     },
     "fear_is_the_mindkiller": {
       "name": "Fear Is the Mindkiller",
@@ -7856,7 +8499,52 @@
       "requires_perks": [],
       "description": "When you land a Black debuff on an enemy already carrying 2+ debuffs, they must save or become Feared (once per enemy per combat).",
       "flavor": "The mind consumes itself long before the body fails.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Feared",
+              "duration": 2,
+              "to": "source",
+              "chance": 60,
+              "if": [
+                {
+                  "target_status_count": {
+                    "names": [
+                      "Weakened",
+                      "Blinded",
+                      "Slowed",
+                      "Silenced",
+                      "Cursed",
+                      "Doomed",
+                      "Damage_Debuff",
+                      "Dodge_Debuff",
+                      "Feared",
+                      "Demoralized"
+                    ],
+                    "at_least": 2
+                  }
+                },
+                {
+                  "target_lacks": "Feared"
+                }
+              ]
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "black"
+            },
+            {
+              "spell_did": "status"
+            }
+          ]
+        }
+      ]
     },
     "avatar_of_the_storm": {
       "name": "Avatar of the Storm",
@@ -8622,7 +9310,18 @@
       "description": "Spells that target an enemy's elemental weakness deal +25% damage. You can identify elemental weaknesses without spending an action to scan.",
       "flavor": "The universe speaks in five voices.",
       "is_mantra": false,
-      "special_requirement": "any_5_elemental_magics_at_3"
+      "special_requirement": "any_5_elemental_magics_at_3",
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_damage",
+          "mode": "multiply",
+          "amount": 1.25,
+          "if": [
+            "target_weak"
+          ]
+        }
+      ]
     },
     "necromancer": {
       "name": "Necromancer",
@@ -8674,7 +9373,52 @@
       },
       "description": "Your single-target healing spells also apply a minor buff (Regen, +10% Armor, or +10% Dodge — chosen randomly) for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "effects": [
+            {
+              "op": "pick_one",
+              "of": [
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Strengthened",
+                  "duration": 2
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Hastened",
+                  "duration": 2
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Shielded",
+                  "duration": 2
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Inspired",
+                  "duration": 2
+                }
+              ],
+              "to": "source"
+            }
+          ],
+          "if": [
+            {
+              "spell_school": "white"
+            },
+            {
+              "spell_did": "heal"
+            }
+          ]
+        }
+      ]
     },
     "metamagic": {
       "name": "Metamagic",

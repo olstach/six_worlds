@@ -11,6 +11,8 @@ Groups, one function each, added task by task:
   stats   Task 4: get_continuous_stat_bonus, _calculate_hit_chance,
           _calculate_physical_damage, heavy armour, walking meditation.
   blows   Task 5: on hit, crit, kill, dodge and move: triggers, flags, holds.
+  spells  Task 6: after a spell lands, spell damage/healing, mana cost,
+          status durations, chanting through a cast.
 """
 import json
 import sys
@@ -400,7 +402,131 @@ def blows(perks, statuses):
     print(f"blows: {len(BLOW_FIGHT)} perks, {len(BLOW_SHEET)} sheet, {len(BLOW_STATUSES)} statuses")
 
 
-GROUPS = [typed, stats, blows]
+# ── Task 6: the spell perks ─────────────────────────────────────────────────
+def _lands(effects, cond=None, **kw):
+    return _trig("spell_lands", effects, cond, **kw)
+
+
+def SCH(s):
+    return {"spell_school": s}
+
+
+def DID(d):
+    return {"spell_did": d}
+
+
+FIRE = {"any_of": [{"spell_damage_type": "fire"}, {"spell_school": "fire"}]}
+COLD = {"any_of": [{"spell_damage_type": "ice"}, {"spell_school": "water"}]}
+WHITE = {"any_of": [{"spell_damage_type": "white"}, {"spell_school": "white"}]}
+SPACE = {"any_of": [{"spell_damage_type": "space"}, {"spell_school": "space"}]}
+ENC_THIRD = {"from": "caster.skill.enchantment", "pct": 33.34, "round": "down", "min": 1}
+
+SPELL_STATUSES = [
+    {"name": "Gloom_Touched", "icon": "\U0001f311", "polarity": "negative", "categories": ["magical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 2},
+     "while_active": [_mod("stat.movement", 1, "drain"), _mod("stat.initiative", 3, "drain")],
+     "description": "A shadow clings to every step."},
+    {"name": "Aftershocked", "icon": "\U0001f4ab", "polarity": "negative", "categories": ["magical", "mental"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 2},
+     "while_active": [_mod("stat.initiative", 3, "drain")], "description": "The mind still rings from the blow."},
+    {"name": "Weighed_Down", "icon": "\U0001faa8", "polarity": "negative", "categories": ["magical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 2},
+     "while_active": [_mod("stat.movement", 1, "drain")], "description": "Cold or stone slows every step."},
+    {"name": "Crystallized", "icon": "\U0001f48e", "polarity": "negative", "categories": ["magical"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 2},
+     "while_active": [_mod("stat.armor", {"pct_of": "target.armor", "value": 15, "round": "down"}, "drain")],
+     "description": "Armour grown brittle as glass."},
+    {"name": "Shaken_Focus", "icon": "\U0001f300", "polarity": "negative", "categories": ["magical", "mental"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 1},
+     "while_active": [_mod("stat.spellpower", {"pct_of": "target.spellpower", "value": 25, "round": "down"}, "drain")],
+     "description": "Thoughts scattered by a sudden spell."},
+    {"name": "Startled", "icon": "\u2757", "polarity": "negative", "categories": ["magical", "mental"],
+     "scope": "combat", "duration": {"kind": "turns", "base": 1},
+     "while_active": [_mod("stat.initiative", {"pct_of": "target.initiative", "value": 25, "round": "down"}, "drain")],
+     "description": "Caught flat-footed."},
+    {"name": "Knife_Ready", "icon": "\U0001f5e1", "polarity": "positive", "categories": ["magical"],
+     "scope": "combat", "duration": {"kind": "casts", "base": 1},
+     "while_active": [_mod("stat.spellpower_pct", 50)], "description": "The last spell killed; the next cuts deeper."},
+]
+
+SPELL_FIGHT = {
+    "touch_of_gloom": {"triggers": [_lands([_st("Gloom_Touched", 2)], [SCH("black"), DID("status")])]},
+    "measured_radiance": {"triggers": [_lands([_st("Blinded", 1)], [WHITE, DID("damage")], chance=25)]},
+    "mental_aftershock": {"triggers": [_lands([_st("Aftershocked", 2)], [SPACE, DID("damage")])]},
+    "creeping_cold": {"triggers": [_lands([_st("Weighed_Down", 2)], [COLD, DID("damage")])]},
+    "spell_like_a_knife": {"triggers": [_lands([_st("Knife_Ready", 1, "caster")],
+                                               [SCH("sorcery"), DID("damage"), FELL])]},
+    "nothing_burns_alone": {"triggers": [_lands([_st("Burning", 2, "enemies_in_area")],
+                                                [FIRE, FELL, {"source_has": "Burning"}], radius=1, around="source")]},
+    "tremor": {"triggers": [_lands([_st("Knocked_Down", 1)], [SCH("earth"), DID("damage"), {"spell_area": True}],
+                                   chance=25)]},
+    "ashes_remember_heat": {"triggers": [_lands([{"op": "terrain", "place": "fire", "turns": 3}],
+                                                [FIRE, DID("damage"), FELL, {"source_has": "Burning"}])]},
+    "scattering_gust": {"triggers": [_lands([_st("Knocked_Down", 1)], [SCH("air"), DID("push")], chance=25)]},
+    "riptide": {"triggers": [_lands([_st("Knocked_Down", 1)], [SCH("water"), DID("push")], chance=40)]},
+    "mystic_healer": {"triggers": [_lands([_pick(["Strengthened", "Hastened", "Shielded", "Inspired"], 2)],
+                                          [SCH("white"), DID("heal")])]},
+    "crystalline_edge": {"triggers": [_lands([_st("Crystallized", 2)], [SCH("earth"), DID("damage")], chance=20)]},
+    "weight_of_the_mountain": {"triggers": [_lands([_st("Weighed_Down", 2)], [SCH("earth"), DID("damage")])]},
+    "tidal_surge": {"triggers": [_trig("casts", [_st("Advancing", 1, "caster")], [SCH("water")])]},
+    "weakening_gaze": {"while_active": [dict(_mod("stat.status_turns", ENC_THIRD),
+                                             applies_to={"polarity": "negative", "school": "enchantment"})]},
+    "lingering_touch": {"while_active": [dict(_mod("stat.status_turns", ENC_THIRD),
+                                              applies_to={"polarity": "positive"})]},
+    "kindled": {"while_active": [dict(_mod("stat.status_turns", 1), applies_to={"status": "Burning"})]},
+    "sudden_silence": {"triggers": [_lands([_st("Shaken_Focus", 1)], [SCH("sorcery"), DID("damage")])]},
+    "snap_decision": {"triggers": [_lands([_st("Startled", 1)], [SCH("sorcery"), DID("damage")])]},
+    "no_follow_up_needed": {"triggers": [_lands([{"op": "modify", "value": "resource.mana", "mode": "restore",
+                                                  "amount": {"from": "event.mana_cost", "pct": 50, "round": "down"},
+                                                  "to": "caster"}], [SCH("sorcery"), DID("damage"), FELL])]},
+    "fear_is_the_mindkiller": {"triggers": [_lands([_st("Feared", 2, chance=60, **{"if": [
+        {"target_status_count": {"names": ["Weakened", "Blinded", "Slowed", "Silenced", "Cursed", "Doomed",
+                                           "Damage_Debuff", "Dodge_Debuff", "Feared", "Demoralized"],
+                                 "at_least": 2}},
+        {"target_lacks": "Feared"}]})], [SCH("black"), DID("status")])]},
+    "amplified_misfortune": {"triggers": [_lands([_st("event.statuses", 2, "random_enemy_in_area")],
+                                                 [SCH("black"), DID("status")], radius=1, around="source")]},
+    "chain_spark": {"triggers": [_lands([_share_dmg(50, "lightning", "random_enemy_in_area")],
+                                        [{"spell_damage_type": "lightning"}, DID("damage")], chance=30,
+                                        radius=2, around="source")]},
+    "clean_cast": {"while_active": [dict(_mod("stat.mana_cost_pct", 10, "drain"), applies_to={"school": "sorcery"})]},
+    "efficient_enchanting": {"while_active": [dict(_mod("stat.mana_cost_pct", 10, "drain"),
+                                                   applies_to={"school": "enchantment"})]},
+    "healing_waters": {"while_active": [dict(_mod("stat.spell_healing", 1.15, "multiply"),
+                                             applies_to={"school": "water"})]},
+    "lingering_warmth": {"triggers": [_lands([_st("Regenerating", 3, value={"from": "event.heal", "pct": 5,
+                                                                          "round": "down", "min": 1})],
+                                             [SCH("white"), DID("heal")])]},
+    "purifying_stream": {"triggers": [_lands([{"op": "status", "action": "remove",
+                                               "select": {"tag": "negative", "count": 1}, "to": "source"}],
+                                             [SCH("water"), DID("heal")])]},
+    "gentle_removal": {"triggers": [_lands([{"op": "heal", "to": "source", "amount": {
+        "from": "caster.stat.spellpower", "pct": 20, "round": "down", "min": 1}}],
+        [SCH("white"), DID("cleanse")])]},
+    "chains_of_suffering": {"while_active": [dict(_mod("stat.spell_damage", 1.15, "multiply",
+                                                       cond=[{"against": [{"target_status_count": {"at_least": 1}}]}]),
+                                                  applies_to={"damage_type": "black"})]},
+    "elementalist": {"while_active": [_mod("stat.spell_damage", 1.25, "multiply", cond=["target_weak"])]},
+    "continuous_recitation": {"flags": ["chants_through_casting"]},
+}
+
+
+def spells(perks, statuses):
+    for pid, fields in SPELL_FIGHT.items():
+        p = _perk(perks, pid)
+        for k, v in fields.items():
+            p[k] = json.loads(json.dumps(v))
+    rows = statuses["statuses"]
+    names = [r["name"] for r in rows]
+    for st in SPELL_STATUSES:
+        if st["name"] in names:
+            rows[names.index(st["name"])] = st
+        else:
+            rows.append(st)
+    print(f"spells: {len(SPELL_FIGHT)} perks, {len(SPELL_STATUSES)} statuses")
+
+
+GROUPS = [typed, stats, blows, spells]
 WRITE = [False]
 
 

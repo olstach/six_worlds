@@ -941,6 +941,152 @@
 					]
 				}
 			}
+		},
+		"task6_spells": {
+			"ruling": "Spell perks are spell_lands / casts triggers and caster holds: the old stat-modifier debuffs are named statuses (Gloom_Touched, Aftershocked, Weighed_Down, Crystallized ...); Crystallized stacks on one entry (a point of rounding against two modifiers); Amplified Misfortune and Chain Spark reach the caster's enemies, where the old code's _get_enemies_in_range(target) reached the caster's own side (the same bug as Nothing Burns Alone).",
+			"entries": {
+				"amplified_misfortune": {
+					"cast.black_magic.damage.ally.statuses": null,
+					"cast.black_magic.status.ally.statuses": null
+				},
+				"chain_spark": {
+					"cast.air_magic.damage.ally.hp": null,
+					"cast.air_magic.status.ally.hp": null
+				},
+				"creeping_cold": {
+					"cast.water_magic.damage.enemy.statuses": [
+						[
+							"Poisoned",
+							3.0,
+							0.0,
+							2.0
+						],
+						[
+							"Weighed_Down",
+							2.0,
+							0.0,
+							2.0
+						]
+					],
+					"cast.water_magic.status.enemy.statuses": [
+						[
+							"Poisoned",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Weighed_Down",
+							2.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"crystalline_edge": {
+					"cast.earth_magic.status.target.get_armor": 36.0,
+					"cast.earth_magic.damage.enemy.statuses": [
+						[
+							"Crystallized",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.earth_magic.status.enemy.statuses": [
+						[
+							"Crystallized",
+							2.0,
+							0.0,
+							2.0
+						],
+						[
+							"Bleeding",
+							5.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"mental_aftershock": {
+					"cast.space_magic.damage.enemy.statuses": [
+						[
+							"Aftershocked",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.space_magic.status.enemy.statuses": [
+						[
+							"Aftershocked",
+							2.0,
+							0.0,
+							2.0
+						],
+						[
+							"Feared",
+							8.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"touch_of_gloom": {
+					"cast.black_magic.damage.enemy.statuses": [
+						[
+							"Silenced",
+							4.0,
+							0.0,
+							1.0
+						],
+						[
+							"Gloom_Touched",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.black_magic.status.enemy.statuses": [
+						[
+							"Silenced",
+							4.0,
+							0.0,
+							2.0
+						],
+						[
+							"Gloom_Touched",
+							2.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"weight_of_the_mountain": {
+					"cast.earth_magic.damage.enemy.statuses": [
+						[
+							"Weighed_Down",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.earth_magic.status.enemy.statuses": [
+						[
+							"Weighed_Down",
+							2.0,
+							0.0,
+							2.0
+						],
+						[
+							"Bleeding",
+							8.0,
+							0.0,
+							1.0
+						]
+					]
+				}
+			}
 		}
 	}
 }

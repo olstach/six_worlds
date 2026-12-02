@@ -2639,7 +2639,9 @@ func _added_after_baseline(name: String) -> bool:
 ## Statuses the perk normalization added (tools/migrate_perks_p1.py).
 const PERK_STATUSES: Array[String] = ["Seized_Opening", "no_one_left_behind",
 	"Breathless", "Hewn", "Guard_Broken", "Exposed", "Advancing", "Tide_Surge", "Pressing",
-	"Borrowed_Force", "Hit_Back", "Momentum", "Flurry", "Storm_Charged"]
+	"Borrowed_Force", "Hit_Back", "Momentum", "Flurry", "Storm_Charged",
+	"Gloom_Touched", "Aftershocked", "Weighed_Down", "Crystallized", "Shaken_Focus", "Startled",
+	"Knife_Ready"]
 
 
 ## The mantra descriptions' helper statuses (stage 4 leftovers,
@@ -4219,6 +4221,8 @@ func _save_rolls() -> int:
 func _check_spell_ctx_damage_uses_pipeline() -> void:
 	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
 	caster.character_data["perks"] = ["chains_of_suffering"]
+	# A perk's holds are its perk:<id> status's, put on at a fight's start.
+	CombatManager.prepare_unit_for_combat(caster)
 	var foe := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
 	foe.status_effects.append({"status": "Slowed", "duration": 3})
 	foe.max_hp = 1000       # room for more than 100 damage
@@ -4247,6 +4251,8 @@ func _check_spell_ctx_damage_uses_pipeline() -> void:
 func _check_spell_ctx_heal_uses_pipeline() -> void:
 	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
 	caster.character_data["perks"] = ["healing_waters"]
+	# A perk's holds are its perk:<id> status's, put on at a fight's start.
+	CombatManager.prepare_unit_for_combat(caster)
 	var friend := _make_unit(Vector2i(3, 3), CombatManager.Team.PLAYER)
 	var mend := [{"op": "heal", "amount": 40}]
 	friend.current_hp = 30

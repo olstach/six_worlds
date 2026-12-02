@@ -246,6 +246,10 @@ static func _borrowed_raw(source: String, ctx: EffectContext, recipient: Node) -
 			return float(ctx.status_entry.get("stacks", 1))
 		"event.damage":
 			return float(ctx.event.get("damage", 0))
+		"event.heal":
+			return float(ctx.event.get("heal", 0))
+		"event.mana_cost":
+			return float(ctx.event.get("mana_cost", 0))
 		"trigger.damage_dealt":
 			return ctx.damage_dealt
 		"allies.hp_lost_pct":
@@ -895,10 +899,14 @@ static func _do_status(effect: Dictionary, ctx: EffectContext, unit: Node) -> Di
 		var keeper: String = ""
 		if ctx.container_kind in MAINTAINING_KINDS:
 			keeper = "%s:%s" % [ctx.container_kind, ctx.container_id]
-		for i in maxi(1, int(effect.get("stacks", 1))):
-			var mine: String = keeper if keeper == "" or i == 0 else "%s#%d" % [keeper, i]
-			if CombatManager._apply_status_effect(unit, str(effect["status"]), duration, value, ctx.caster, mine):
-				landed = true
+		# "event.statuses": each status the triggering spell put on (perks P1).
+		var names: Array = ctx.event.get("statuses", []) if str(effect["status"]) == "event.statuses" \
+			else [str(effect["status"])]
+		for name in names:
+			for i in maxi(1, int(effect.get("stacks", 1))):
+				var mine: String = keeper if keeper == "" or i == 0 else "%s#%d" % [keeper, i]
+				if CombatManager._apply_status_effect(unit, str(name), duration, value, ctx.caster, mine):
+					landed = true
 		var applied_entry: Dictionary = _entry("status", unit, true, "", float(duration)) if landed \
 			else _entry("status", unit, false, "resisted", 0.0)
 		applied_entry["detail"] = {"action": "apply", "status": str(effect["status"])}
@@ -924,8 +932,6 @@ static func _do_status(effect: Dictionary, ctx: EffectContext, unit: Node) -> Di
 	var done: int = 0
 	for logged in result.effects_applied:
 		done += int(logged.get("removed", logged.get("count", 0)))
-	if action == "remove" and ctx.container_kind == "spell":
-		SpellPipeline.cleansed(ctx, unit, done)
 	var out: Dictionary
 	if done <= 0:
 		out = _entry("status", unit, false, "nothing to remove", 0.0)
@@ -1166,7 +1172,7 @@ static func _do_terrain(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 	if ctx.container_kind == "spell" and ctx.spell.has("area"):
 		tiles = CombatManager.zone_footprint(ctx.spell, ctx.caster, at)
 	if effect.has("place"):
-		var turns: int = CombatManager.zone_turns(ctx.spell, ctx.power)
+		var turns: int = int(effect["turns"]) if effect.has("turns") else CombatManager.zone_turns(ctx.spell, ctx.power)
 		var laid: int = CombatManager.lay_terrain(tiles, what, turns)
 		if laid > 0 and ctx.caster != null:
 			CombatManager.combat_log.emit("%s fills the ground with %s for %d turns."
@@ -1375,6 +1381,17 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 			var fell: bool = ctx.source != null and is_instance_valid(ctx.source) \
 				and ctx.source.has_method("is_alive") and not ctx.source.is_alive()
 			return fell == bool(cond[key])
+		"spell_did":
+			return arg in ctx.event.get("did", [])
+		"spell_damage_type":
+			return str(ctx.event.get("damage_type", "")) == arg
+		"spell_area":
+			return bool(ctx.event.get("area", false)) == bool(cond[key])
+		"round_at_most":
+			return CombatManager.combat_round <= int(cond[key])
+		"source_has":
+			return ctx.source != null and is_instance_valid(ctx.source) and ctx.source.has_method("has_status") \
+				and ctx.source.has_status(arg)
 		"has_resource":
 			var res: String = str(cond[key].keys()[0])
 			var have: float = float(unit.current_hp) if res == "hp" else float(ResourceOps.current(unit, res))

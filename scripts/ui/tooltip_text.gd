@@ -29,8 +29,9 @@ class_name TooltipText
 ## same dictionary for CONTENT.md, so a wording is changed here, once.
 const FLAG_LABELS: Dictionary = {
 	"disengages": "Moves without provoking reactions",
-	"ranged_keeps_stealth": "Ranged attacks do not break stealth unless spotted",
+	"ranged_keeps_stealth": "Ranged attacks and spells do not break stealth unless spotted",
 	"chain_redirects": "When an arm's blow kills, the rest strike a new foe",
+	"chants_through_casting": "Casting does not break its chant",
 	"attack_breaks_invisibility": "Breaks on attacking",
 	"attack_damage_buff_when_ally_dies": "Hits harder when an ally dies",
 	"attacks_closest_creature": "Attacks the closest creature",
@@ -141,6 +142,7 @@ const TRIGGER_WORDS: Dictionary = {
 	"dodged": "When a melee blow misses it",
 	"misses": "When its attack misses",
 	"enemy_leaves_reach": "When an enemy leaves its reach",
+	"spell_lands": "When its spell lands",
 }
 
 ## Who `to: "source"` is, by what set the trigger off.
@@ -151,6 +153,7 @@ const SOURCE_WORDS: Dictionary = {
 	"ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
 	"enemy_damaged": "the enemy hurt", "dodged": "the attacker",
 	"misses": "the unit it missed", "enemy_leaves_reach": "the enemy that left",
+	"spell_lands": "the unit it landed on",
 }
 
 ## What a `periodic` effect's `when` reads as.
@@ -410,7 +413,8 @@ static func _trigger_brackets(trigger: Dictionary) -> String:
 		else:
 			bits.append("within %d tile%s" % [int(reach), "" if int(reach) == 1 else "s"])
 	if trigger.has("radius"):
-		bits.append("around it, within %d tiles" % int(trigger["radius"]))
+		bits.append("%s, within %d tiles" % ["around that unit" if str(trigger.get("around", "")) == "source"
+			else "around it", int(trigger["radius"])])
 	for cond in trigger.get("if", []):
 		if typeof(cond) == TYPE_DICTIONARY and cond.has("stacks_at_least"):
 			bits.append("at %d stacks" % int(cond["stacks_at_least"]))
@@ -736,7 +740,8 @@ static func _status_sentence(effect: Dictionary, who: String) -> String:
 		var names: Array = effect.get("select", {}).get("names", [])
 		var what: String = ", ".join(PackedStringArray(names)).replace("_", " ") if not names.is_empty() else "statuses"
 		return "%s %s" % [str(verbs.get(action, action)), what]
-	var give: String = str(effect.get("status", "")).replace("_", " ")
+	var give: String = "the spell's statuses" if str(effect.get("status", "")) == "event.statuses" \
+		else str(effect.get("status", "")).replace("_", " ")
 	var duration = effect.get("duration", 1)
 	var turns_text: String
 	if typeof(duration) in [TYPE_INT, TYPE_FLOAT]:
@@ -846,6 +851,10 @@ static func _borrowed_words(amount: Dictionary, entry: Dictionary) -> String:
 		return "%d%% of the damage" % int(amount.get("pct", 100))
 	if from == "trigger.damage_dealt":
 		return "%d%% of the damage it dealt" % int(amount.get("pct", 100))
+	if from == "event.heal":
+		return "%d%% of the healing" % int(amount.get("pct", 100))
+	if from == "event.mana_cost":
+		return "%d%% of the spell's mana cost" % int(amount.get("pct", 100))
 	if from == "allies.hp_lost_pct":
 		return "the allies' average share of HP lost"
 	# caster.skill.leadership, target.attribute.focus ...: "50% of the caster's Leadership".

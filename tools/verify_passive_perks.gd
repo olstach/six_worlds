@@ -183,9 +183,9 @@ func _check_conditional_bonus() -> void:
 
 ## Perks with data whose other, different branch has not moved yet (perk
 ## normalization P1): Centered Stance's mental resistance (Task 7's status
-## immunity), Shady Dealings' casting from stealth (Task 6). Each task
+## immunity). Each task
 ## that moves the branch takes its perk off this list.
-const STILL_MOVING: Array[String] = ["centered_stance", "shady_dealings"]
+const STILL_MOVING: Array[String] = ["centered_stance"]
 ## Perk ids that are also other words in scripts (a propagation kind, an enemy
 ## role), not perk checks.
 const SAME_WORD: Array[String] = ["cleave", "skirmisher"]

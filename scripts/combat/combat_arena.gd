@@ -1087,8 +1087,7 @@ func _try_cast_spell(target_pos: Vector2i) -> void:
 		# Logging is handled by _on_spell_cast signal
 		# Spell casting breaks concentration unless caster has continuous_recitation (Ritual 3)
 		if "active_mantras" in caster and not caster.active_mantras.is_empty():
-			var char_data = caster.character_data if "character_data" in caster else {}
-			if not PerkSystem.has_perk(char_data, "continuous_recitation"):
+			if not StatusRules.has_flag(caster, "chants_through_casting"):
 				CombatManager._interrupt_mantras(caster, "%s's concentration breaks from casting!" % caster.unit_name)
 	else:
 		_log_message("Failed to cast: " + result.get("reason", "Unknown"))
@@ -3617,8 +3616,7 @@ func _ai_cast(unit: CombatUnit, spell: Dictionary, target_pos: Vector2i) -> bool
 		return false
 	# Spell casting breaks concentration (AI casters rarely have continuous_recitation)
 	if "active_mantras" in unit and not unit.active_mantras.is_empty():
-		var char_data_ai = unit.character_data if "character_data" in unit else {}
-		if not PerkSystem.has_perk(char_data_ai, "continuous_recitation"):
+		if not StatusRules.has_flag(unit, "chants_through_casting"):
 			CombatManager._interrupt_mantras(unit, "%s's concentration breaks from casting!" % unit.unit_name)
 	return true
 

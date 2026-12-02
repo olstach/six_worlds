@@ -80,9 +80,13 @@ func get_damage() -> int:
 ## True while this unit's weapon blow being worked out is a critical hit
 ## (the `critical_blow` condition; CombatManager.calculate_physical_damage).
 var blow_is_crit: bool = false
+## The damage type being dealt right now (a spell's, while SpellPipeline works
+## out its damage): the `target_weak` condition reads it.
+var dealing_type: String = ""
+## The spell this unit is casting, while it resolves (CombatManager.cast_spell).
+var casting_spell: Dictionary = {}
 var selected_ammo_id: String = ""  # Which ammo is loaded; "" = default (bone arrow/bolt)
 var enemies_hit_this_combat: Array = []  # Tracks enemies hit for cheap_shot (first-attack crit bonus)
-var sorcery_kill_bonus_ready: bool = false  # Set when killing with Sorcery (spell_like_a_knife perk); next spell gets +50% Spellpower
 var marked_target: Node = null             # Target marked by call_the_shot; first ally to attack gets bonus
 var is_marked: bool = false               # Set on the defender by call_the_shot; cleared on first hit or defender's turn start
 var call_the_shot_used_this_turn: bool = false  # Prevents call_the_shot from being used twice per turn
@@ -872,6 +876,10 @@ func _perk_condition_met(condition: String, target: Node = null) -> bool:
 			return target != null and not target in enemies_hit_this_combat
 		"critical_blow":
 			return blow_is_crit
+		"target_weak":
+			# The target resists what is being dealt below 0 (Elementalist).
+			return target != null and dealing_type != "" and target.has_method("get_resistance") \
+				and target.get_resistance(dealing_type) < 0
 		"chanting":
 			return not active_mantras.is_empty()
 

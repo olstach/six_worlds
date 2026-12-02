@@ -160,7 +160,7 @@ static func tick_overworld(party: Array, defs: Dictionary) -> Array[String]:
 		# status that only a save or nothing ends, waits.
 		for entry in sheet.status_effects.duplicate():
 			var kind: String = str(defs.get(entry.get("status", ""), {}).get("duration", {}).get("kind", "turns"))
-			if kind in ["permanent", "combats", "until_save", "until_destroyed", "attacks"]:
+			if kind in ["permanent", "combats", "until_save", "until_destroyed", "attacks", "casts"]:
 				continue
 			entry["duration"] = int(entry.get("duration", 1)) - 1
 			if int(entry["duration"]) <= 0:

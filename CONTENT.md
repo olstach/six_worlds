@@ -2803,7 +2803,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **No Escape** `no_escape` — after extended_binding
   - desc: Bound enemies suffer -20% to saving throws against magic.
   - flavor: (empty)
-- **Mental Aftershock** `mental_aftershock`
+- **Mental Aftershock** `mental_aftershock` — when its spell lands: Aftershocked (2 turns) on the unit it landed on
   - desc: Enemies hit by Space damage spells suffer -10% Focus and -3 Initiative for 2 turns.
   - flavor: (empty)
 
@@ -2855,13 +2855,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Gentle Removal** `gentle_removal`
+- **Gentle Removal** `gentle_removal` — when its spell lands: heals 20% of the caster's Spellpower HP for the unit it landed on
   - desc: Cleansing spells also heal the target for 20% of the caster's Spellpower.
   - flavor: (empty)
 
 ### Level 3 `3`
 
-- **Measured Radiance** `measured_radiance`
+- **Measured Radiance** `measured_radiance` — when its spell lands (25% chance): Blinded (1 turn) on the unit it landed on
   - desc: White damage spells have a 25% chance to blind enemies for 1 turn (Focus save negates).
   - flavor: (empty)
 - **Lotus Refuge Mantra** `lotus_refuge_mantra` — mantra
@@ -2880,7 +2880,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Lingering Warmth** `lingering_warmth`
+- **Lingering Warmth** `lingering_warmth` — when its spell lands: Regenerating (3 turns) on the unit it landed on
   - desc: Healing spells apply a regeneration effect: 15% of the spell's healing over 3 turns.
   - flavor: (empty)
 - **Golden Wheel Mantra** `golden_wheel_mantra` — mantra
@@ -2936,13 +2936,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Touch of Gloom** `touch_of_gloom`
+- **Touch of Gloom** `touch_of_gloom` — when its spell lands: Gloom Touched (2 turns) on the unit it landed on
   - desc: Debuff spells also apply -1 Movement and -3 Initiative for 2 turns.
   - flavor: (empty)
 
 ### Level 3 `3`
 
-- **Amplified Misfortune** `amplified_misfortune`
+- **Amplified Misfortune** `amplified_misfortune` — when its spell lands (around that unit, within 1 tiles): the spell's statuses (2 turns)
   - desc: Debuff spells gain a 1-tile AoE around the primary target.
   - flavor: (empty)
 
@@ -2951,13 +2951,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Shared Hunger** `shared_hunger` — after blood_pact
   - desc: Vampiric/lifesteal buffs also affect allies within 2 tiles at 50% effectiveness.
   - flavor: (empty)
-- **Fear Is the Mindkiller** `fear_is_the_mindkiller`
+- **Fear Is the Mindkiller** `fear_is_the_mindkiller` — when its spell lands: 60% chance of Feared (2 turns) on the unit it landed on, unless already Feared
   - desc: When you land a Black debuff on an enemy already carrying 2+ debuffs, they must save or become Feared (once per enemy per combat).
   - flavor: The mind consumes itself long before the body fails.
 
 ### Level 5 `5`
 
-- **Chains of Suffering** `chains_of_suffering`
+- **Chains of Suffering** `chains_of_suffering` — spell damage x1.1 (against a foe carrying 1 of )
   - desc: Enemies currently affected by any debuff take +15% damage from Black spells.
   - flavor: (empty)
 - **Legion Tactics** `legion_tactics`
@@ -3331,7 +3331,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Scattering Gust** `scattering_gust`
+- **Scattering Gust** `scattering_gust` — when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on
   - desc: Spells that push enemies also have a 25% chance of knockdown (Constitution save).
   - flavor: (empty)
 
@@ -3359,7 +3359,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Chain Spark** `chain_spark`
+- **Chain Spark** `chain_spark` — when its spell lands (30% chance, around that unit, within 2 tiles): 50% of the damage dealt as lightning damage (at least 1)
   - desc: Lightning spells have a 30% chance to chain to 1 additional target within 2 tiles for 50% damage.
   - flavor: (empty)
 - **Host of the Winds** `host_of_the_winds` — after chorus_of_birds
@@ -3423,7 +3423,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Continuous Recitation** `continuous_recitation`
+- **Continuous Recitation** `continuous_recitation` — casting does not break its chant
   - desc: Casting spells does not interrupt active mantras.
   - flavor: (empty)
 - **Focused Diagram** `focused_diagram` — after inscribed_circle
@@ -3595,7 +3595,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Shady Dealings** `shady_dealings` — ranged attacks do not break stealth unless spotted
+- **Shady Dealings** `shady_dealings` — ranged attacks and spells do not break stealth unless spotted
   - desc:
     > Only melee attacks break stealth automatically. Ranged attacks, spell casting, and item use trigger an Awareness check (+5 bonus) for enemies within 2 tiles instead of automatically revealing you.
   - flavor: (empty)
@@ -3886,7 +3886,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Kindled** `kindled`
+- **Kindled** `kindled` — +1 status turns
   - desc: Burning effects last 1 additional turn.
   - flavor: (empty)
 - **Touch the Flame** `touch_the_flame`
@@ -3949,7 +3949,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Nothing Burns Alone** `nothing_burns_alone`
+- **Nothing Burns Alone** `nothing_burns_alone` — when its spell lands (around that unit, within 1 tiles): Burning (2 turns)
   - desc: When a burning enemy dies, all enemies within 1 tile gain Burning (stacks equal to half the dead enemy's stacks, minimum 1).
   - flavor: (empty)
 - **Circle of Embers** `circle_of_embers` — after shared_heat
@@ -3991,7 +3991,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Clean Cast** `clean_cast`
+- **Clean Cast** `clean_cast` — −10% mana cost (for Sorcery spells)
   - desc: Sorcery spells cost 10% less mana.
   - flavor: (empty)
 
@@ -4024,7 +4024,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **No Warning** `no_warning`
   - desc: Sorcery spells cast on your first turn of combat deal +30% damage.
   - flavor: (empty)
-- **Sudden Silence** `sudden_silence`
+- **Sudden Silence** `sudden_silence` — when its spell lands: Shaken Focus (1 turn) on the unit it landed on
   - desc: Sorcery damage spells reduce the target's Spellpower by 25% for 1 turn.
   - flavor: (empty)
 - **Mantra of the Lion-Headed Curse Devourer** `mantra_of_the_lionheaded_curse_devourer` — mantra
@@ -4046,13 +4046,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Say It Louder** `say_it_louder` — after ['push_the_words', 'burn_the_breath']
   - desc: Overcast Sorcery spells gain a secondary effect (choose one): knockback 2 tiles, Burning 1 stack, Stun 1 turn, or Freeze 1 turn.
   - flavor: (empty)
-- **Snap Decision** `snap_decision`
+- **Snap Decision** `snap_decision` — when its spell lands: Startled (1 turn) on the unit it landed on
   - desc: Enemies hit by Sorcery spells suffer -25% Initiative for 1 turn.
   - flavor: (empty)
 - **No Follow-Up Needed** `no_followup_needed`
   - desc: Killing an enemy with a Sorcery spell refunds 50% of the mana cost.
   - flavor: (empty)
-- **No Follow-Up Needed** `no_follow_up_needed`
+- **No Follow-Up Needed** `no_follow_up_needed` — when its spell lands: restores 50% of the spell's mana cost mana
   - desc: Killing an enemy with a Sorcery spell refunds 50% of the mana cost.
   - flavor: One word, correctly spoken, suffices.
 
@@ -4070,7 +4070,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **One Perfect Sentence** `one_perfect_sentence`
   - desc: Active (once per combat). The next spell gains +200% Spellpower and costs double mana. (Additive with other overcast effects.)
   - flavor: (empty)
-- **Spell Like a Knife** `spell_like_a_knife` — after no_followup_needed
+- **Spell Like a Knife** `spell_like_a_knife` — after no_followup_needed · when its spell lands: Knife Ready (1 turn)
   - desc: If a single-target Sorcery spell kills the target, your next spell gains +50% Spellpower.
   - flavor: (empty)
 
@@ -4422,10 +4422,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Creeping Cold** `creeping_cold`
+- **Creeping Cold** `creeping_cold` — when its spell lands: Weighed Down (2 turns) on the unit it landed on
   - desc: Ice spells that deal damage also apply -1 Movement for 2 turns.
   - flavor: (empty)
-- **Healing Waters** `healing_waters`
+- **Healing Waters** `healing_waters` — spell healing x1.1
   - desc: Water healing spells gain +15% effectiveness.
   - flavor: (empty)
 
@@ -4437,10 +4437,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Purifying Stream** `purifying_stream`
+- **Purifying Stream** `purifying_stream` — when its spell lands: removes statuses
   - desc: Water healing spells that restore HP also remove 1 negative status effect.
   - flavor: (empty)
-- **Tidal Surge** `tidal_surge`
+- **Tidal Surge** `tidal_surge` — casts: Advancing (1 turn)
   - desc: After casting a Water spell, gain +1 Movement for 1 turn.
   - flavor: (empty)
 
@@ -4456,7 +4456,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Deep Freeze** `deep_freeze` — after creeping_cold
   - desc: Enemies whose Movement is reduced to 0 by ice effects become Frozen (incapacitated) for 1 turn (no save).
   - flavor: (empty)
-- **Riptide** `riptide`
+- **Riptide** `riptide` — when its spell lands (40% chance): Knocked Down (1 turn) on the unit it landed on
   - desc: Spells that push or pull enemies gain +1 tile of displacement. Displaced enemies must pass a Constitution save or be knocked prone.
   - flavor: (empty)
 - **Mantra of the Medicine Buddha** `mantra_of_the_medicine_buddha` — mantra
@@ -4508,16 +4508,16 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Weakening Gaze** `weakening_gaze`
+- **Weakening Gaze** `weakening_gaze` — +33% of the caster's Enchantment status turns (for Enchantment spells)
   - desc: Debuffs you cast are 10% more effective (higher penalties).
   - flavor: (empty)
-- **Efficient Enchanting** `efficient_enchanting`
+- **Efficient Enchanting** `efficient_enchanting` — −10% mana cost (for Enchantment spells)
   - desc: Enchantment spells cost 10% less mana.
   - flavor: (empty)
 
 ### Level 2 `2`
 
-- **Lingering Touch** `lingering_touch`
+- **Lingering Touch** `lingering_touch` — +33% of the caster's Enchantment status turns
   - desc: Buffs you cast last 1 additional turn.
   - flavor: (empty)
 
@@ -5091,7 +5091,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Crystalline Edge** `crystalline_edge`
+- **Crystalline Edge** `crystalline_edge` — when its spell lands (20% chance): Crystallized (2 turns) on the unit it landed on
   - desc: Earth damage spells have a 20% chance to apply Brittle (-15% Armor) for 2 turns.
   - flavor: (empty)
 - **Mantra of the Earth Store Bodhisattva** `mantra_of_the_earth_store_bodhisattva` — mantra
@@ -5104,13 +5104,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Tremor** `tremor`
+- **Tremor** `tremor` — when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on
   - desc: Earth AoE spells have a 25% chance to knock enemies prone (Finesse save negates).
   - flavor: (empty)
 
 ### Level 5 `5`
 
-- **Weight of the Mountain** `weight_of_the_mountain`
+- **Weight of the Mountain** `weight_of_the_mountain` — when its spell lands: Weighed Down (2 turns) on the unit it landed on
   - desc: Enemies damaged by Earth spells suffer -1 Movement for 2 turns (stacks up to -3).
   - flavor: (empty)
 - **Raise Wall** `raise_wall`
@@ -5542,14 +5542,14 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Multi `multi`
 
-- **Elementalist** `elementalist` — also: any_5_elemental_magics_at_3
+- **Elementalist** `elementalist` — also: any_5_elemental_magics_at_3 · spell damage x1.2 (target weak)
   - desc: Spells that target an enemy's elemental weakness deal +25% damage. You can identify elemental weaknesses without spending an action to scan.
   - flavor: The universe speaks in five voices.
 - **Necromancer** `necromancer` — needs black_magic 5, summoning 5 · kills (up to 2 times a fight): drains 10 mana
   - desc:
     > When an enemy dies, you may spend 10 Mana to raise it as an undead minion at 50% of its original stats. Maximum 2 undead active at once. Undead last until destroyed but cannot be healed.
   - flavor: (empty)
-- **Mystic Healer** `mystic_healer` — needs white_magic 5, enchantment 3
+- **Mystic Healer** `mystic_healer` — needs white_magic 5, enchantment 3 · when its spell lands: one of Strengthened (2 turns), Hastened (2 turns), Shielded (2 turns), Inspired (2 turns), picked at random
   - desc: Your single-target healing spells also apply a minor buff (Regen, +10% Armor, or +10% Dodge — chosen randomly) for 2 turns.
   - flavor: (empty)
 - **Metamagic** `metamagic` — needs sorcery 5, ritual 5
@@ -7389,6 +7389,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Earth_Held** `Earth_Held` — positive · turns 2 · hP cannot drop below 1 · immune to Pushed · immune to Prone · immune to Knocked Down
   - desc: (empty)
+- **Knife_Ready** `Knife_Ready` — positive · casts 1 · +50% spellpower
+  - desc: The last spell killed; the next cuts deeper.
 
 ## Stealth `stealth`
 
@@ -7514,6 +7516,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Word_Bound** `Word_Bound` — negative · turns 2 · its debuffs cannot be cleansed or removed · its buffs do nothing
   - desc: (empty)
+- **Gloom_Touched** `Gloom_Touched` — negative · turns 2 · −1 movement · −3 initiative
+  - desc: A shadow clings to every step.
+- **Weighed_Down** `Weighed_Down` — negative · turns 2 · −1 movement
+  - desc: Cold or stone slows every step.
+- **Crystallized** `Crystallized` — negative · turns 2 · −15% of the target's armor armor
+  - desc: Armour grown brittle as glass.
 
 ## Stance `stance`
 
@@ -7716,6 +7724,15 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Each axe blow carries into the next.
 - **Flurry** `Flurry` — positive · turns 1 · +10% of its base damage damage
   - desc: Each bare-handed blow carries into the next.
+
+## Mental `mental`
+
+- **Aftershocked** `Aftershocked` — negative · turns 2 · −3 initiative
+  - desc: The mind still rings from the blow.
+- **Shaken_Focus** `Shaken_Focus` — negative · turns 1 · −25% of the target's spellpower spellpower
+  - desc: Thoughts scattered by a sudden spell.
+- **Startled** `Startled` — negative · turns 1 · −25% of the target's initiative initiative
+  - desc: Caught flat-footed.
 
 # Traits
 

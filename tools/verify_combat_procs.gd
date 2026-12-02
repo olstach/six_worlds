@@ -676,6 +676,7 @@ func _check_on_hit_procs_spare_the_fallen() -> void:
 func _check_spell_riders_and_imbued_arrows_spare_the_fallen() -> void:
 	var caster := _team_unit(0)
 	caster.character_data["perks"].append({"id": "touch_of_gloom"})
+	CombatManager.prepare_unit_for_combat(caster)   # its spell_lands trigger
 	var black_spell := {"schools": ["Black"],
 		"effects": [{"op": "damage", "amount": 1, "type": "black"}]}
 	var cast_result := {"effects_applied": [{"type": "status", "status": "Weakened"}]}
@@ -683,15 +684,15 @@ func _check_spell_riders_and_imbued_arrows_spare_the_fallen() -> void:
 	var fallen := _team_unit(1)
 	fallen.is_bleeding_out = true
 	CombatManager._process_spell_cast_perks(caster, fallen, black_spell, cast_result)
-	if not fallen.stat_modifiers.is_empty():
-		_fail("Touch of Gloom's penalties landed on a downed target: %s"
-			% [fallen.stat_modifiers])
+	if fallen.has_status("Gloom_Touched"):
+		_fail("Touch of Gloom's penalties landed on a downed target")
 
 	# Control: someone still standing does take the -1 Movement / -3 Initiative.
 	var standing := _team_unit(1)
+	var init_before: int = standing.get_initiative()
 	CombatManager._process_spell_cast_perks(caster, standing, black_spell, cast_result)
-	if standing._get_stat_modifier_bonus("initiative") != -3:
-		_fail("Touch of Gloom did not reach a living target (%s)" % [standing.stat_modifiers])
+	if init_before - standing.get_initiative() != 3:
+		_fail("Touch of Gloom did not reach a living target (%s)" % [standing.status_effects])
 
 	# Every target-directed stat penalty in the spell-perk function goes
 	# through the guarded helper.

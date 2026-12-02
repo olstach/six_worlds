@@ -40,16 +40,21 @@ static func damage(ctx: EffectContext, target: Node, amount: float, type) -> int
 	var element: String = primary_type(type)
 	var total_damage: int = int(amount) + ctx.power
 
-	# Chains of Suffering: +15% Black spell damage vs targets with any debuff
-	var caster_char: Dictionary = caster.character_data if caster != null and "character_data" in caster else {}
-	if element == "black" and PerkSystem.has_perk(caster_char, "chains_of_suffering"):
-		if target.status_effects.size() > 0:
-			total_damage = int(total_damage * 1.15)
-
-	# Elementalist: +25% damage when targeting an elemental weakness (negative resistance)
-	if PerkSystem.has_perk(caster_char, "elementalist"):
-		if target.get_resistance(element) < 0:
-			total_damage = int(total_damage * 1.25)
+	# The caster's stat.spell_damage multiplies (Chains of Suffering on black
+	# against the afflicted, Elementalist against a weakness): aimed at this
+	# target, dealing this type, while they are read.
+	if caster != null and "effect_holds" in caster:
+		var prev_aim: Node = CombatManager._aim_perks_at(caster, target)
+		var prev_type: String = caster.dealing_type if "dealing_type" in caster else ""
+		if "dealing_type" in caster:
+			caster.dealing_type = element
+		# applies_to reads the type being dealt by this effect (damage_type).
+		var what: Dictionary = ctx.spell.duplicate()
+		what["damage_type"] = element
+		total_damage = int(ValuePaths.apply_to(caster, "stat.spell_damage", float(total_damage), what))
+		CombatManager._aim_perks_at(caster, prev_aim)
+		if "dealing_type" in caster:
+			caster.dealing_type = prev_type
 
 	# Variance ±15% (exactly 1.0 in measure mode)
 	total_damage = int(total_damage * CombatManager.variance(0.15))
@@ -86,14 +91,9 @@ static func damage(ctx: EffectContext, target: Node, amount: float, type) -> int
 static func heal(ctx: EffectContext, target: Node, amount) -> int:
 	var caster: Node = ctx.caster
 	var total_heal: int = int(amount) + int(ctx.power * 0.5)
-	var caster_char: Dictionary = caster.character_data if caster != null and "character_data" in caster else {}
-	var schools: Array[String] = ctx.all_schools()
-	var is_water_heal: bool = "water" in schools
-	var is_white_heal: bool = "white" in schools
-
-	# Healing Waters (Water 1): Water healing spells are 15% more effective
-	if is_water_heal and PerkSystem.has_perk(caster_char, "healing_waters"):
-		total_heal = int(total_heal * 1.15)
+	# The caster's stat.spell_healing multiplies (Healing Waters on water).
+	if caster != null and "effect_holds" in caster:
+		total_heal = int(ValuePaths.apply_to(caster, "stat.spell_healing", float(total_heal), ctx.spell))
 	target.heal(total_heal)
 	CombatManager.unit_healed.emit(target, total_heal)
 
@@ -114,14 +114,8 @@ static func heal(ctx: EffectContext, target: Node, amount) -> int:
 					CombatManager.combat_log.emit("The karmic bond carries %d healing to %s."
 						% [shared_heal, other.unit_name])
 
-	# Lingering Warmth (White 3): healing spells also apply regeneration (15% of heal over 3 turns)
-	if is_white_heal and PerkSystem.has_perk(caster_char, "lingering_warmth"):
-		var regen_per_turn: int = maxi(1, int(total_heal * 0.15 / 3))
-		CombatManager._apply_status_effect(target, "Regenerating", 3, regen_per_turn, caster)
-
-	# Purifying Stream (Water 2): Water healing spells also remove 1 negative status effect
-	if is_water_heal and PerkSystem.has_perk(caster_char, "purifying_stream"):
-		CombatManager._cleanse_status_effects(target, 1)
+	# (Lingering Warmth's regeneration and Purifying Stream's cleanse are the
+	# caster's spell_lands triggers.)
 	return total_heal
 
 
@@ -186,20 +180,6 @@ static func save_gates_status(ctx: EffectContext) -> bool:
 					and str(member.get("action", "")) == "apply":
 				return true
 	return false
-
-
-## A spell took `removed` statuses off `target` (a status `remove` effect).
-##   Gentle Removal (White 1)   a White spell that cleanses also heals the
-##                              target for 20% of the caster's Spellpower
-static func cleansed(ctx: EffectContext, target: Node, removed: int) -> void:
-	var caster: Node = ctx.caster
-	if removed <= 0 or caster == null or target == null:
-		return
-	var caster_char: Dictionary = caster.character_data if "character_data" in caster else {}
-	if "white" in ctx.all_schools() and PerkSystem.has_perk(caster_char, "gentle_removal"):
-		var cleanse_heal: int = maxi(1, int(caster.get_spellpower() * 0.20))
-		target.heal(cleanse_heal)
-		CombatManager.unit_healed.emit(target, cleanse_heal)
 
 
 ## The creature tag of `target` that a fail-branch `kill` in this spell is

@@ -106,6 +106,7 @@ SCALE_PER = _gd_list(_vocab_src, "SCALE_PER")
 SCALE_STATUS_STACK_PREFIX = _gd_string(_vocab_src, "SCALE_STATUS_STACK_PREFIX")
 CONDITION_KEYS = _gd_list(_vocab_src, "CONDITION_KEYS")
 WEAPON_KINDS = _gd_list(_vocab_src, "WEAPON_KINDS")
+SPELL_DID = _gd_list(_vocab_src, "SPELL_DID")
 TARGET_SIDES = _gd_list(_vocab_src, "TARGET_SIDES")
 SPELL_SCHOOLS = _gd_list(_vocab_src, "SPELL_SCHOOLS")
 UPKEEP_RESOURCES = _gd_list(_vocab_src, "UPKEEP_RESOURCES")
@@ -967,7 +968,7 @@ def _validate_status(effect, where, errs):
         return
     if action == "apply":
         _require(effect, ["status"], where, errs)
-        if "status" in effect:
+        if "status" in effect and str(effect["status"]) != "event.statuses":
             msg = _status_error(str(effect["status"]))
             if msg:
                 errs.append(f"{where}: {msg}")
@@ -1299,8 +1300,16 @@ def _condition_error(cond):
                 if k in u and not _is_number(u[k]):
                     return f"units_near {k} needs a number"
             return ""
-        if key == "source_fell":
-            return "" if isinstance(cond[key], bool) else "source_fell needs true or false"
+        if key in ("source_fell", "spell_area"):
+            return "" if isinstance(cond[key], bool) else f"{key} needs true or false"
+        if key == "spell_did":
+            return "" if arg in SPELL_DID else f"spell_did '{arg}' is not one of {_j(SPELL_DID)}"
+        if key == "spell_damage_type":
+            return "" if arg in DAMAGE_TYPES else f"spell_damage_type '{arg}' is not a damage type"
+        if key == "round_at_most":
+            return "" if _is_number(cond[key]) and cond[key] >= 1 else "round_at_most needs a round, 1 or more"
+        if key == "source_has":
+            return "" if not _status_error(arg) else f"source_has '{arg}' is not a status"
         if key == "has_resource":
             h = cond[key]
             if not isinstance(h, dict) or len(h) != 1 or next(iter(h)) not in ("mana", "stamina", "hp") \

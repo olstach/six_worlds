@@ -51,7 +51,8 @@ def describe_triggers(triggers) -> list:
             bits.append("within weapon reach" if reach == "weapon"
                         else f"within {int(reach)} tile{'' if int(reach) == 1 else 's'}")
         if "radius" in t:
-            bits.append(f"around it, within {int(t['radius'])} tiles")
+            bits.append(f"{'around that unit' if t.get('around') == 'source' else 'around it'}, "
+                        f"within {int(t['radius'])} tiles")
         for cond in t.get("if", []) or []:
             if isinstance(cond, dict) and "stacks_at_least" in cond:
                 bits.append(f"at {int(cond['stacks_at_least'])} stacks")
