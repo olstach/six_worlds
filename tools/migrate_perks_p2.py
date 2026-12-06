@@ -336,6 +336,72 @@ def convert(perks, table, label):
     print(f"{label}: {len(table)} techniques")
 
 
+def ground(rng, **kw):
+    """Any tile in reach (a technique that changes the ground)."""
+    t = {"type": "aoe", "range": rng}
+    t.update(kw)
+    return t
+
+
+def empty_tile(rng):
+    """A free tile in reach (somewhere to stand or to set something)."""
+    return {"type": "ground", "range": rng}
+
+
+def circle(r):
+    return {"shape": "circle", "size": r, "origin": "target"}
+
+
+SPELLPOWER = "caster.stat.spellpower"
+
+G5 = {
+    "step_between_moments": {"target": empty_tile(3),
+        "statuses": {"after": held(mod("stat.crit_chance", 20), mod("stat.dodge", 15))},
+        "effects": [{"op": "move", "mode": "teleport", "tiles": 3, "to": "caster"},
+                    put(mine("step_between_moments", "after"), 1, "caster")]},
+    "everyone_is_somewhere_else_now": {"target": aoe("enemy"),
+        "area": {"shape": "field_of_view", "origin": "caster"},
+        "effects": [{"op": "move", "mode": "scatter", "tiles": 4}]},
+    "inscribed_circle": {"target": SELF,
+        "effects": [{"op": "zone", "zone": "inscribed_circle", "duration": 5,
+                     "aoe": {"shape": "circle", "size": 0, "origin": "caster"}}]},
+    "smoke_and_mirrors": {"target": SELF,
+        "effects": [{"op": "summon", "as": "False_Image", "count": {"min": 1, "max": 3}, "duration": 3}]},
+    "fog_of_war": {"target": ground(5), "area": circle(2),
+        "effects": [{"op": "zone", "zone": "fog_of_war", "duration": 3},
+                    {"op": "terrain", "place": "smoke", "turns": 3}]},
+    "black_ice": {"target": ground(5), "area": circle(2),
+        "effects": [{"op": "zone", "zone": "black_ice", "duration": 3},
+                    {"op": "terrain", "place": "ice", "turns": 3}]},
+    "gravity_well": {"target": ground(4), "area": circle(2),
+        "effects": [{"op": "zone", "zone": "gravity_well", "duration": 3}]},
+    "universal_solvent": {"target": ground(3, aim_holds="obstacle"),
+        "effects": [{"op": "terrain", "topple": True}]},
+    "raise_wall": {"target": ground(4),
+        "effects": [{"op": "terrain", "obstacle": "pillar", "turns": 4,
+                     "hp": {"from": SPELLPOWER, "pct": 150, "min": 10},
+                     "aoe": {"shape": "wall", "size": 3, "origin": "target"}}]},
+    "crumbling_avalanche": {"target": ground(6, eligible="enemy", aim_holds="own_obstacle"),
+        "area": circle(2), "save": {"stat": "constitution", "dc": 13},
+        "effects": [{"op": "terrain", "topple": True},
+                    {"op": "damage", "amount": {"from": SPELLPOWER, "pct": 50, "min": 1}, "type": "crushing"},
+                    put("Knocked_Down", 1, on_save="fail")]},
+    "prepared_ground": {"target": ground(6),
+        "effects": [{"op": "terrain", "obstacle": "barricade", "turns": 6, "hp": 20},
+                    {"op": "zone", "zone": "caltrops", "duration": 6, "aoe": circle(1)},
+                    {"op": "terrain", "place": "blessed", "turns": 6, "value": 5, "aoe": circle(1)}]},
+    "strategic_withdrawal": {"target": SELF,
+        "effects": [{"op": "move", "mode": "withdraw", "to": "caster"}]},
+    "improvised_barricade": {"target": empty_tile(1),
+        "effects": [{"op": "terrain", "obstacle": "barricade", "turns": 3, "hp": 20}]},
+    "trap_maker": {"target": empty_tile(1),
+        "effects": [{"op": "zone", "zone": "snare_trap", "duration": 6,
+                     "aoe": {"shape": "circle", "size": 0, "origin": "target"}}]},
+    "the_door_stands_open": {"target": ground(8),
+        "effects": [{"op": "zone", "zone": "open_door", "gate": True, "duration": 3}]},
+}
+
+
 def group3(perks):
     convert(perks, G3, "buffs and debuffs")
 
@@ -344,7 +410,11 @@ def group4(perks):
     convert(perks, G4, "attacks")
 
 
-GROUPS = [group3, group4]
+def group5(perks):
+    convert(perks, G5, "ground and movement")
+
+
+GROUPS = [group3, group4, group5]
 
 
 def _indent(path):

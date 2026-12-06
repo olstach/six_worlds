@@ -168,6 +168,7 @@ LEGACY_SPELL_FIELDS = _gd_list(_vocab_src, "LEGACY_SPELL_FIELDS")
 COST_FIELDS = _gd_list(_vocab_src, "COST_FIELDS")
 TARGET_FIELDS = _gd_list(_vocab_src, "TARGET_FIELDS")
 TARGET_TYPES = _gd_list(_vocab_src, "TARGET_TYPES")
+TARGET_AIM_HOLDS = _gd_list(_vocab_src, "TARGET_AIM_HOLDS")
 TARGET_ELIGIBLE = _gd_list(_vocab_src, "TARGET_ELIGIBLE")
 TARGET_RANGE_WORDS = _gd_list(_vocab_src, "TARGET_RANGE_WORDS")
 AREA_SHAPES = _gd_list(_vocab_src, "AREA_SHAPES")
@@ -808,9 +809,10 @@ def _validate_op(op, effect, where, errs):
         if "as" in effect and str(effect["as"]) not in SUMMON_TEMPLATES:
             errs.append(f"{where}: summon template '{effect['as']}' is not in summon_templates.json")
         c = effect.get("count")
-        if "count" in effect and not (_is_number(c) or (isinstance(c, dict) and "base" in c
-                                      and _is_number(c["base"]) and _is_number(c.get("per_spellpower", 0)))):
-            errs.append(f"{where}: summon count must be a number or {{base, per_spellpower}}")
+        if "count" in effect and not (_is_number(c) or (isinstance(c, dict) and (
+                ("base" in c and _is_number(c["base"]) and _is_number(c.get("per_spellpower", 0)))
+                or (_is_number(c.get("min")) and _is_number(c.get("max")))))):
+            errs.append(f"{where}: summon count must be a number, {{base, per_spellpower}} or {{min, max}}")
         if "duration" in effect and not (_is_number(effect["duration"]) or effect["duration"] == "spellpower"):
             errs.append(f"{where}: summon duration must be a number or \"spellpower\"")
         if "owner" in effect and effect["owner"] not in SUMMON_OWNERS:
@@ -847,9 +849,18 @@ def _validate_op(op, effect, where, errs):
         # One of four: lay a terrain, lift some (and the clouds), leave an
         # obstacle, or break some.
         modes = int("place" in effect) + int("clear" in effect or "clouds" in effect) \
-            + int("obstacle" in effect) + int("break_obstacles" in effect)
+            + int("obstacle" in effect) + int("break_obstacles" in effect) + int("topple" in effect)
         if modes != 1:
-            errs.append(f"{where}: terrain needs one of 'place', 'clear'/'clouds', 'obstacle', 'break_obstacles'")
+            errs.append(f"{where}: terrain needs one of 'place', 'clear'/'clouds', 'obstacle', 'break_obstacles', 'topple'")
+        if "topple" in effect and effect["topple"] is not True:
+            errs.append(f"{where}: terrain 'topple' must be true")
+        if "hp" in effect and ("obstacle" not in effect or not (
+                (_is_number(effect["hp"]) and effect["hp"] >= 1) or isinstance(effect["hp"], dict))):
+            errs.append(f"{where}: terrain 'hp' is an obstacle's: a number of 1 or more, or a magnitude")
+        if "value" in effect and ("place" not in effect or not _is_number(effect["value"])):
+            errs.append(f"{where}: terrain 'value' is a laid terrain's strength: a number")
+        if "aoe" in effect:
+            _check_area(effect["aoe"], where + ".aoe", errs)
         if "obstacle" in effect and effect["obstacle"] not in OBSTACLE_NAMES:
             errs.append(f"{where}: obstacle '{effect['obstacle']}' unknown ({_j(OBSTACLE_NAMES)})")
         if "break_obstacles" in effect and not (_is_number(effect["break_obstacles"]) and effect["break_obstacles"] >= 1):
@@ -1780,6 +1791,8 @@ def _check_target(t, where, errs):
         errs.append(f"{where}: unknown target type '{t['type']}' (approved: {_j(TARGET_TYPES)})")
     if "eligible" in t and t["eligible"] not in TARGET_ELIGIBLE:
         errs.append(f"{where}: unknown eligible '{t['eligible']}' (approved: {_j(TARGET_ELIGIBLE)})")
+    if "aim_holds" in t and t["aim_holds"] not in TARGET_AIM_HOLDS:
+        errs.append(f"{where}: aim_holds must be one of {_j(TARGET_AIM_HOLDS)}")
     if "map" in t:
         m = t["map"]
         if not isinstance(m, dict) or str(m.get("aim", "")) not in MAP_AIMS:
@@ -1835,6 +1848,8 @@ def _check_spell_save(s, where, errs):
         errs.append(f"{where}: save stat '{s.get('stat', '')}' is not an attribute (approved: {_j(SAVE_STATS)})")
     if "tier" in s and s["tier"] not in VOCAB_SAVE_TIERS:
         errs.append(f"{where}: save tier '{s['tier']}' unknown (approved: {_j(VOCAB_SAVE_TIERS)})")
+    if "dc" in s and (not _is_number(s["dc"]) or "tier" in s or "dc_stat" in s):
+        errs.append(f"{where}: save dc is a fixed number, instead of tier and dc_stat")
 
 
 def check_aura(d, where):

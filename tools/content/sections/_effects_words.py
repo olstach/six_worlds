@@ -706,7 +706,7 @@ SPELL_TARGET_WORDS = {
                "all": "any one unit", "any": "any one unit", "": "one unit"},
     "aoe": {"enemy": "enemies in the area", "ally": "allies in the area",
             "all": "everyone in the area", "undead_enemy": "undead enemies in the area",
-            "": "everyone in the area"},
+            "": "any tile"},
     "ground": {"": "a chosen tile"},
     "self": {"": "yourself"},
     "party": {"": "your whole party"},
@@ -726,6 +726,11 @@ SELECT_TAG_WORDS = {
     "positive": "positive effects", "any_positive": "positive effects",
     "any_negative": "negative effects", "any_mental": "mental effects",
 }
+
+
+def _a(word: str) -> str:
+    """The article for `word`: "an inscribed circle", "a pillar"."""
+    return "an" if word[:1].lower() in "aeiou" else "a"
 
 
 def _ucfirst(text: str) -> str:
@@ -775,6 +780,8 @@ def _shape_words(aoe: dict) -> str:
         return "Full column"
     if shape == "field_of_view":
         return "All visible tiles"
+    if shape == "wall":
+        return f"Wall ({size} tiles across)"
     return f"AoE ({shape}, size {size})"
 
 
@@ -788,6 +795,11 @@ def _target_words(target) -> str:
     reach = target.get("range")
     if _is_number(reach):
         text += f" within {int(reach)} tile{'' if int(reach) == 1 else 's'}"
+    holds = target.get("aim_holds")
+    if holds == "obstacle":
+        text += ", aimed at an obstacle"
+    elif holds == "own_obstacle":
+        text += ", aimed at an obstacle it put up"
     return text
 
 
@@ -844,6 +856,8 @@ def _move(e: dict) -> str:
         return "surfaces beside the target"
     if mode == "dash":
         return "runs up to " + tile_text + " to the target"
+    if mode == "withdraw":
+        return "falls back to its own side's back line"
     text = f"{'pulls' if mode == 'pull' else 'pushes'} the target {tile_text}"
     if e.get("direction") == "random":
         text += " in a random direction"
@@ -915,7 +929,9 @@ def spell_effect(e: dict) -> str:
     elif op == "summon":
         what = str(e.get("as", "")).replace("_", " ")
         c = e.get("count", 1)
-        if isinstance(c, dict):
+        if isinstance(c, dict) and "min" in c:
+            text = f"summons {what} x{int(c['min'])}-{int(c['max'])}"
+        elif isinstance(c, dict):
             per = float(c.get("per_spellpower", 0))
             growth = (f"+1 per {round(1 / per)} spellpower" if 0 < per < 1
                       else f"+{_num(per)} per spellpower")
@@ -931,7 +947,9 @@ def spell_effect(e: dict) -> str:
         if e.get("from") == "corpses_in_area":
             text = "every body in the area rises as a " + what
     elif op == "zone":
-        text = f"lays a {str(e.get('zone', '')).replace('_', ' ')} zone"
+        name = str(e.get('zone', '')).replace('_', ' ')
+        text = (f"opens {_a(name)} {name} gate between its tile and the aimed one" if e.get("gate")
+                else f"lays {_a(name)} {name} zone")
         length = e.get("duration")
         if _is_number(length):
             text += f" for {int(length)} turn{'' if int(length) == 1 else 's'}"
@@ -954,11 +972,26 @@ def spell_effect(e: dict) -> str:
         text = f"{verb} {int(amount.get('value', 0))}% of the target's {what}"
     elif op == "terrain":
         if "obstacle" in e:
-            text = f"leaves a {str(e['obstacle']).replace('_', ' ')} where it struck"
+            name = str(e['obstacle']).replace('_', ' ')
+            text = (f"raises a {name} on each tile of: {_aoe_words(e['aoe'])}" if "aoe" in e
+                    else f"leaves {_a(name)} {name} where it struck")
+            if "turns" in e:
+                text += f" for {int(e['turns'])} turns"
+            hp = e.get("hp")
+            if isinstance(hp, dict):
+                text += f" (HP {_amount(hp)}" + (f", at least {_num(hp['min'])}" if "min" in hp else "") + ")"
+            elif hp is not None:
+                text += f" ({_num(hp)} HP)"
+        elif "topple" in e:
+            text = "brings down the obstacle there"
         elif "break_obstacles" in e:
             text = f"breaks {int(e['break_obstacles'])} obstacles on the field"
         elif "place" in e:
-            text = f"fills the area with {e['place']} for the spell's duration"
+            where = f"the area ({_aoe_words(e['aoe'])})" if "aoe" in e else "the area"
+            text = f"fills {where} with {e['place']}"
+            text += f" for {int(e['turns'])} turns" if "turns" in e else " for the spell's duration"
+            if "value" in e:
+                text += f", strength {_num(e['value'])}"
         else:
             text = "clears " + " and ".join(e.get("clear", [])) + " from the area"
             if e.get("clouds"):
@@ -1048,7 +1081,8 @@ def spell_body(sp: dict) -> list:
             branches.append("on a fail " + ", ".join(fail))
         if passed:
             branches.append("on a pass " + ", ".join(passed))
-        out.append(f"Save ({str(save.get('stat', '?')).capitalize()}, {save.get('tier', 'normal')}): "
+        out.append(f"Save ({str(save.get('stat', '?')).capitalize()}, "
+                   + (f"DC {int(save['dc'])}" if "dc" in save else str(save.get("tier", "normal"))) + "): "
                    + "; ".join(branches))
     on_kill = sp.get("on_kill") or {}
     if "raise" in on_kill:

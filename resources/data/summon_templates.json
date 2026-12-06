@@ -2347,6 +2347,34 @@
       "auras": [
         "guardian_king_west"
       ]
+    },
+    "False_Image": {
+      "base_mana": 0,
+      "base_stamina": 10,
+      "actions": 0,
+      "base_damage": 0,
+      "damage_type": "physical",
+      "base_initiative": 0,
+      "base_movement": 0,
+      "base_dodge": 60,
+      "base_armor": 0,
+      "base_crit": 0,
+      "base_accuracy": 0,
+      "resistances": {},
+      "display_name": "False Image",
+      "base_hp": 1,
+      "fixed_hp": true,
+      "tags": [
+        "illusion",
+        "decoy"
+      ],
+      "innate": [
+        "Ghostly"
+      ],
+      "auras": [
+        "mirror_lure"
+      ],
+      "_comment": "Smoke and Mirrors: a Mirror Image that is hard to hit (60 Dodge)."
     }
   }
 }

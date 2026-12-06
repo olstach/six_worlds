@@ -164,6 +164,13 @@
 	"between_the_ribs": [
 		"blow armor x0.8 (with a dagger)"
 	],
+	"black_ice": [
+		"target: any tile within 5 tiles",
+		"area: Circle (radius 2)",
+		"lays a black ice zone for 3 turns",
+		"fills the area with ice for 3 turns",
+		"costs 6 mana"
+	],
 	"blend_in": [
 		"stays hidden when an invisibility runs out"
 	],
@@ -296,6 +303,14 @@
 		"save (Focus, normal): on a fail −3 initiative, −10 armor (3 turns) to enemies",
 		"costs nothing, once a fight"
 	],
+	"crumbling_avalanche": [
+		"target: enemies in the area within 6 tiles, aimed at an obstacle it put up",
+		"area: Circle (radius 2)",
+		"brings down the obstacle there",
+		"50% of the caster's Spellpower crushing damage",
+		"save (Constitution, DC 13): on a fail Knocked Down (1 turn)",
+		"costs nothing"
+	],
 	"crushing_depths": [
 		"+15 accuracy (against a foe carrying 2 of Slowed/Frozen/Chilled/Rooted)"
 	],
@@ -361,6 +376,12 @@
 		"+15 accuracy (against a debuffed foe)",
 		"+10 crit chance (against a debuffed foe)"
 	],
+	"everyone_is_somewhere_else_now": [
+		"target: enemies in the area",
+		"area: All visible tiles",
+		"scatters the target up to 4 tiles",
+		"costs 20 mana, once a fight"
+	],
 	"exposed_target": [
 		"crit: Exposed (2 turns) on the other unit"
 	],
@@ -399,6 +420,13 @@
 	"flowing_tide": [
 		"when it hits: Tide Surge (1 turn)"
 	],
+	"fog_of_war": [
+		"target: any tile within 5 tiles",
+		"area: Circle (radius 2)",
+		"lays a fog of war zone for 3 turns",
+		"fills the area with smoke for 3 turns",
+		"costs 5 mana"
+	],
 	"fools_courage": [
 		"target: your whole party",
 		"restores 15% of the target's max stamina",
@@ -423,6 +451,12 @@
 		"target: yourself",
 		"+100% spellpower (for its next spell)",
 		"costs nothing"
+	],
+	"gravity_well": [
+		"target: any tile within 4 tiles",
+		"area: Circle (radius 2)",
+		"lays a gravity well zone for 3 turns",
+		"costs 8 mana"
 	],
 	"ground_slam": [
 		"target: enemies in the area within 1 tile",
@@ -475,6 +509,16 @@
 	],
 	"improved_parry": [
 		"+20% of its accuracy armor (with a sword)"
+	],
+	"improvised_barricade": [
+		"target: a chosen tile within 1 tile",
+		"leaves a barricade where it struck for 3 turns (20 HP)",
+		"costs nothing"
+	],
+	"inscribed_circle": [
+		"target: yourself",
+		"lays an inscribed circle zone for 5 turns",
+		"costs nothing"
 	],
 	"intimidating_stance": [
 		"target: enemies in the area",
@@ -678,6 +722,13 @@
 	"poisoner": [
 		"oil attacks x2"
 	],
+	"prepared_ground": [
+		"target: any tile within 6 tiles",
+		"leaves a barricade where it struck for 6 turns (20 HP)",
+		"lays a caltrops zone for 6 turns",
+		"fills the area (Circle (radius 1)) with blessed for 6 turns, strength 5",
+		"costs nothing, once a fight"
+	],
 	"press_the_advantage": [
 		"when it hits (around it, within 3 tiles): Pressing (2 turns)"
 	],
@@ -699,6 +750,11 @@
 		"target: yourself",
 		"+3 movement (1 turn)",
 		"costs nothing, cooldown 3 turns, a free action"
+	],
+	"raise_wall": [
+		"target: any tile within 4 tiles",
+		"raises a pillar on each tile of: Wall (3 tiles across) for 4 turns (HP 150% of the caster's Spellpower, at least 10)",
+		"costs 6 mana"
 	],
 	"rally_the_banner": [
 		"target: allies in the area",
@@ -790,6 +846,11 @@
 	"skull_crack": [
 		"blow damage x1.2 (with a mace, against a foe carrying Stunned or carrying Dazed)"
 	],
+	"smoke_and_mirrors": [
+		"target: yourself",
+		"summons False Image x1-3 for 3 turns",
+		"costs 5 stamina"
+	],
 	"snap_decision": [
 		"when its spell lands: Startled (1 turn) on the unit it landed on"
 	],
@@ -821,12 +882,23 @@
 	"steady_aim": [
 		"blow damage x1.1 (with a ranged weapon, when it has not moved this turn)"
 	],
+	"step_between_moments": [
+		"target: a chosen tile within 3 tiles",
+		"teleports the caster up to 3 tiles",
+		"+20 crit chance, +15 dodge (1 turn)",
+		"costs 6 stamina, needs its weapon in hand"
+	],
 	"stone_adept": [
 		"+10% of its base armor armor"
 	],
 	"stone_body": [
 		"bleed resistance +25%",
 		"poison resistance +25%"
+	],
+	"strategic_withdrawal": [
+		"target: yourself",
+		"falls back to its own side's back line",
+		"costs nothing, once a fight"
 	],
 	"stubborn_body": [
 		"+1 wound delay"
@@ -874,6 +946,11 @@
 		"target: one enemy within 6 tiles",
 		"Force Miss (2 turns)",
 		"costs nothing, once a fight"
+	],
+	"the_door_stands_open": [
+		"target: any tile within 8 tiles",
+		"opens an open door gate between its tile and the aimed one for 3 turns",
+		"costs 15 mana, once a fight"
 	],
 	"the_laughter_turns": [
 		"target: enemies in the area",
@@ -930,6 +1007,11 @@
 	"touch_of_gloom": [
 		"when its spell lands: Gloom Touched (2 turns) on the unit it landed on"
 	],
+	"trap_maker": [
+		"target: a chosen tile within 1 tile",
+		"lays a snare trap zone for 6 turns",
+		"costs nothing"
+	],
 	"tremor": [
 		"when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on"
 	],
@@ -947,6 +1029,11 @@
 	],
 	"undead_hunter": [
 		"immune to diseased (against a foe that is undead or that is diseased)"
+	],
+	"universal_solvent": [
+		"target: any tile within 3 tiles, aimed at an obstacle",
+		"brings down the obstacle there",
+		"costs nothing, once a fight"
 	],
 	"unraveling": [
 		"target: one enemy within 5 tiles",

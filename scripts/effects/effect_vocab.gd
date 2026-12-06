@@ -337,9 +337,15 @@ const TARGET_FIELDS: Array[String] = [
 	"type", "eligible", "range", "projectile", "creates", "requires_two_points",
 	"requires_los", "origin", "min_count", "max_count", "count_scales_with",
 	"upgrade_scaling", "note",
+	# Perks P2: the aimed tile must hold an obstacle, or one its user put up
+	# (TARGET_AIM_HOLDS).
+	"aim_holds",
 	# Stage 5: what the spell aims at on the map, {aim, range} (MAP_AIMS).
 	"map",
 ]
+
+## What `target.aim_holds` asks of the aimed tile.
+const TARGET_AIM_HOLDS: Array[String] = ["obstacle", "own_obstacle"]
 
 ## How a spell picks its target, as written in today's spells.json.
 const TARGET_TYPES: Array[String] = [
@@ -360,7 +366,7 @@ const TARGET_RANGE_WORDS: Array[String] = []
 ## The shapes AoEResolver.get_tiles resolves today.
 const AREA_SHAPES: Array[String] = [
 	"circle", "nova", "around_caster", "line", "arc", "cone", "cone_forward", "cross",
-	"band", "vertical_line", "field_of_view",
+	"band", "vertical_line", "field_of_view", "wall",
 ]
 
 ## The keys of an `area` block.
@@ -910,7 +916,12 @@ const OP_FIELDS: Dictionary = {
 	"negate": [],
 	"reflect": [],
 	"pick_one": ["of"],
-	"terrain": ["place", "clear", "clouds", "obstacle", "break_obstacles", "turns"],
+	# Perks P2: `aoe` (its own footprint, like a zone's; an obstacle otherwise
+	# stands on the aimed tile alone), `hp` (an obstacle's, a magnitude),
+	# `value` (the terrain's strength, Prepared Ground's blessed 5) and
+	# `topple` (the obstacle on the aimed tile comes down).
+	"terrain": ["place", "clear", "clouds", "obstacle", "break_obstacles", "turns",
+		"aoe", "hp", "value", "topple"],
 	"corpse": ["action"],
 	# `raise`: the recipient's body gets up on the caster's side as a copy of
 	# itself at `hp_pct` of its max HP (Hungry Ghost Binding's slain enemies).
@@ -1477,6 +1488,8 @@ static func _validate_target(t, where: String, errs: Array[String]) -> void:
 		var r = t["range"]
 		if not (_is_number(r) and r >= 0) and not (typeof(r) == TYPE_STRING and r in TARGET_RANGE_WORDS):
 			errs.append("%s: range must be a number of tiles or one of %s" % [where, ", ".join(TARGET_RANGE_WORDS)])
+	if t.has("aim_holds") and not t["aim_holds"] in TARGET_AIM_HOLDS:
+		errs.append("%s: aim_holds must be one of %s" % [where, ", ".join(TARGET_AIM_HOLDS)])
 	if t.has("map"):
 		var m = t["map"]
 		if typeof(m) != TYPE_DICTIONARY or not str(m.get("aim", "")) in MAP_AIMS:
@@ -1978,7 +1991,9 @@ static func _validate_spell_duration(d, where: String, errs: Array[String]) -> v
 
 ## A spell's own `save`: {stat, tier, dc_stat}. The DC is built from the
 ## caster's `dc_stat`, Focus when it is left out (SpellPipeline.save).
-const SPELL_SAVE_FIELDS: Array[String] = ["stat", "tier", "dc_stat"]
+## `dc` (perks P2): a fixed DC instead (a technique's number as the code had
+## it, Crumbling Avalanche's 13), still raised by Ritual when it gates a status.
+const SPELL_SAVE_FIELDS: Array[String] = ["stat", "tier", "dc_stat", "dc"]
 static func _validate_spell_save(s, where: String, errs: Array[String]) -> void:
 	if typeof(s) != TYPE_DICTIONARY:
 		errs.append("%s: must be {stat, tier}" % where)
@@ -1992,6 +2007,8 @@ static func _validate_spell_save(s, where: String, errs: Array[String]) -> void:
 		errs.append("%s: save stat '%s' is not an attribute (approved: %s)" % [where, s.get("stat", ""), ", ".join(SAVE_STATS)])
 	if s.has("tier") and not s["tier"] in SAVE_TIERS:
 		errs.append("%s: save tier '%s' unknown (approved: %s)" % [where, s["tier"], ", ".join(SAVE_TIERS)])
+	if s.has("dc") and (not _is_number(s["dc"]) or s.has("tier") or s.has("dc_stat")):
+		errs.append("%s: save dc is a fixed number, instead of tier and dc_stat" % where)
 
 
 ## Validate one auras.json definition. Empty means valid.
@@ -2338,9 +2355,10 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 			if effect.has("as") and not CombatManager.has_summon_template(String(effect["as"])):
 				errs.append("%s: summon template '%s' is not in summon_templates.json" % [where, effect["as"]])
 			if effect.has("count") and not (_is_number(effect["count"]) or (typeof(effect["count"]) == TYPE_DICTIONARY
-					and effect["count"].has("base") and _is_number(effect["count"]["base"])
-					and _is_number(effect["count"].get("per_spellpower", 0)))):
-				errs.append("%s: summon count must be a number or {base, per_spellpower}" % where)
+					and ((effect["count"].has("base") and _is_number(effect["count"]["base"])
+					and _is_number(effect["count"].get("per_spellpower", 0)))
+					or (_is_number(effect["count"].get("min")) and _is_number(effect["count"].get("max")))))):
+				errs.append("%s: summon count must be a number, {base, per_spellpower} or {min, max}" % where)
 			if effect.has("duration") and not (_is_number(effect["duration"]) or str(effect["duration"]) == "spellpower"):
 				errs.append("%s: summon duration must be a number or \"spellpower\"" % where)
 			if effect.has("owner") and not effect["owner"] in SUMMON_OWNERS:
@@ -2378,9 +2396,18 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 			# One of four: lay a terrain, lift some (and the clouds), leave an
 			# obstacle, or break some.
 			var modes: int = int(effect.has("place")) + int(effect.has("clear") or effect.has("clouds")) \
-				+ int(effect.has("obstacle")) + int(effect.has("break_obstacles"))
+				+ int(effect.has("obstacle")) + int(effect.has("break_obstacles")) + int(effect.has("topple"))
 			if modes != 1:
-				errs.append("%s: terrain needs one of 'place', 'clear'/'clouds', 'obstacle', 'break_obstacles'" % where)
+				errs.append("%s: terrain needs one of 'place', 'clear'/'clouds', 'obstacle', 'break_obstacles', 'topple'" % where)
+			if effect.has("topple") and not (typeof(effect["topple"]) == TYPE_BOOL and effect["topple"]):
+				errs.append("%s: terrain 'topple' must be true" % where)
+			if effect.has("hp") and (not effect.has("obstacle") or not ((_is_number(effect["hp"]) and effect["hp"] >= 1) \
+					or typeof(effect["hp"]) == TYPE_DICTIONARY)):
+				errs.append("%s: terrain 'hp' is an obstacle's: a number of 1 or more, or a magnitude" % where)
+			if effect.has("value") and (not effect.has("place") or not _is_number(effect["value"])):
+				errs.append("%s: terrain 'value' is a laid terrain's strength: a number" % where)
+			if effect.has("aoe"):
+				_validate_area(effect["aoe"], where + ".aoe", errs)
 			if effect.has("obstacle") and not effect["obstacle"] in OBSTACLE_NAMES:
 				errs.append("%s: obstacle '%s' unknown (%s)" % [where, effect["obstacle"], ", ".join(OBSTACLE_NAMES)])
 			if effect.has("break_obstacles") and not (_is_number(effect["break_obstacles"]) and effect["break_obstacles"] >= 1):

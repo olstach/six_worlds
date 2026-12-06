@@ -2743,7 +2743,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Step Between Moments** `step_between_moments`
+- **Step Between Moments** `step_between_moments` — target: a chosen tile within 3 tiles · teleports the caster up to 3 tiles · +20 crit chance, +15 dodge (1 turn) · costs 6 stamina, needs its weapon in hand
   - desc:
     > Active (6 Stamina). Teleport up to 3 tiles. Your next attack this round has +20% crit chance and ignores Dodge. After teleporting, gain +15% Dodge until your next turn.
   - flavor: (empty)
@@ -2831,13 +2831,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **Everyone Is Somewhere Else Now** `everyone_is_somewhere_else_now` — after forced_translation
+- **Everyone Is Somewhere Else Now** `everyone_is_somewhere_else_now` — after forced_translation · target: enemies in the area · area: All visible tiles · scatters the target up to 4 tiles · costs 20 mana, once a fight
   - desc: Active (20 Mana, once per combat). A teleport spell affects all allies _or_ all enemies in line of sight.
   - flavor: (empty)
 
 ### Level 10 `10`
 
-- **The Door Stands Open** `the_door_stands_open`
+- **The Door Stands Open** `the_door_stands_open` — target: any tile within 8 tiles · opens an open door gate between its tile and the aimed one for 3 turns · costs 15 mana, once a fight
   - desc:
     > Active (once per combat, 15 Mana). Open a gate between any two tiles you can see. It persists for 3 turns; any unit may step through, and allies who do gain +2 Initiative.
   - flavor: Distance was always a courtesy, not a law.
@@ -3417,7 +3417,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Inscribed Circle** `inscribed_circle`
+- **Inscribed Circle** `inscribed_circle` — target: yourself · lays an inscribed circle zone for 5 turns · costs nothing
   - desc: Active (1 action). Create a ritual circle on your tile. While standing in it, -25% mana cost on all spells.
   - flavor: (empty)
 
@@ -3579,7 +3579,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Smoke and Mirrors** `smoke_and_mirrors`
+- **Smoke and Mirrors** `smoke_and_mirrors` — target: yourself · summons False Image x1-3 for 3 turns · costs 5 stamina
   - desc:
     > Active (5 Stamina). Create 1-3 false images around you. Images have 1 HP, high Dodge, and draw enemy attention. They move randomly but do not attack. Last 3 turns.
   - flavor: (empty)
@@ -4446,7 +4446,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Fog of War** `fog_of_war`
+- **Fog of War** `fog_of_war` — target: any tile within 5 tiles · area: Circle (radius 2) · lays a fog of war zone for 3 turns · fills the area with smoke for 3 turns · costs 5 mana
   - desc:
     > Active (5 Mana). Create a fog bank in a 2-tile radius. Enemies inside suffer -20% accuracy. Ranged attacks and targeted spells cannot pass through fog. Lasts 3 turns.
   - flavor: (empty)
@@ -4466,7 +4466,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Black Ice** `black_ice`
+- **Black Ice** `black_ice` — target: any tile within 5 tiles · area: Circle (radius 2) · lays a black ice zone for 3 turns · fills the area with ice for 3 turns · costs 6 mana
   - desc: Active (6 Mana). Create ice terrain in a 2-tile radius for 3 turns. Enemies moving through it must pass a Finesse save or fall prone. Allies are unaffected.
   - flavor: (empty)
 
@@ -4801,7 +4801,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Universal Solvent** `universal_solvent`
+- **Universal Solvent** `universal_solvent` — target: any tile within 3 tiles, aimed at an obstacle · brings down the obstacle there · costs nothing, once a fight
   - desc: Active (once per encounter). Destroy one magical barrier, lock, or environmental hazard using alchemical means.
   - flavor: (empty)
 
@@ -5113,10 +5113,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Weight of the Mountain** `weight_of_the_mountain` — when its spell lands: Weighed Down (2 turns) on the unit it landed on
   - desc: Enemies damaged by Earth spells suffer -1 Movement for 2 turns (stacks up to -3).
   - flavor: (empty)
-- **Raise Wall** `raise_wall`
+- **Raise Wall** `raise_wall` — target: any tile within 4 tiles · raises a pillar on each tile of: Wall (3 tiles across) for 4 turns (HP 150% of the caster's Spellpower, at least 10) · costs 6 mana
   - desc: Active (6 Mana). Create a stone wall (3 tiles long, blocks movement and line of sight). Destructible (moderate HP). Lasts 4 turns.
   - flavor: (empty)
-- **Gravity Well** `gravity_well`
+- **Gravity Well** `gravity_well` — target: any tile within 4 tiles · area: Circle (radius 2) · lays a gravity well zone for 3 turns · costs 8 mana
   - desc: Active (8 Mana). Create a 2-tile radius zone for 3 turns. Enemies inside suffer -2 Movement and -15% Dodge.
   - flavor: (empty)
 
@@ -5125,7 +5125,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fortify Position** `fortify_position` — after raise_wall
   - desc: Allies adjacent to your stone walls gain +10% Armor and +10% resistance to ranged attacks.
   - flavor: (empty)
-- **Crumbling Avalanche** `crumbling_avalanche`
+- **Crumbling Avalanche** `crumbling_avalanche` — target: enemies in the area within 6 tiles, aimed at an obstacle it put up · area: Circle (radius 2) · brings down the obstacle there · 50% of the caster's Spellpower crushing damage · save (Constitution, DC 13): on a fail Knocked Down (1 turn) · costs nothing
   - desc:
     > Active. Destroy one of your stone walls. All enemies within 2 tiles take Earth damage (50% Spellpower) and are knocked prone (Constitution save negates knockdown).
   - flavor: (empty)
@@ -5310,14 +5310,14 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Strategic Withdrawal** `strategic_withdrawal`
+- **Strategic Withdrawal** `strategic_withdrawal` — target: yourself · falls back to its own side's back line · costs nothing, once a fight
   - desc:
     > Active. Once per encounter, the party may retreat from combat without penalty (no lost items, no reputation loss). Must be used before any ally begins bleeding out.
   - flavor: (empty)
 
 ### Level 9 `9`
 
-- **Prepared Ground** `prepared_ground`
+- **Prepared Ground** `prepared_ground` — target: any tile within 6 tiles · leaves a barricade where it struck for 6 turns (20 HP) · lays a caltrops zone for 6 turns · fills the area (Circle (radius 1)) with blessed for 6 turns, strength 5 · costs nothing, once a fight
   - desc: Active (once per combat, before first turn). Place 3 tiles of terrain: barricade (half cover), caltrops (movement damage), or blessed ground (minor healing).
   - flavor: (empty)
 - **Master of the Supply Line** `master_of_the_supply_line`
@@ -5433,7 +5433,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Improvised Barricade** `improvised_barricade`
+- **Improvised Barricade** `improvised_barricade` — target: a chosen tile within 1 tile · leaves a barricade where it struck for 3 turns (20 HP) · costs nothing
   - desc: Active (1 action). Create a 1-tile barricade at an adjacent position. Provides half cover (+15% Armor) for anyone behind it. Lasts 3 turns.
   - flavor: (empty)
 
@@ -5451,7 +5451,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Socket** `socket`
   - desc: Add a gem socket to a piece of equipment. Sockets hold gems, charms, or essences for additional bonuses.
   - flavor: (empty)
-- **Trap Maker** `trap_maker`
+- **Trap Maker** `trap_maker` — target: a chosen tile within 1 tile · lays a snare trap zone for 6 turns · costs nothing
   - desc: Active (1 action). Place a trap on an adjacent tile. The first enemy to enter takes damage equal to 30% of your Focus and is immobilized for 1 turn.
   - flavor: (empty)
 
@@ -6100,7 +6100,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > A circle of orbiting vajras. Allies inside take a third less magic damage and cast with +3 spellpower from the consecrated circle; enemies pay crushing damage and a chance of freezing every time they cross the line.
   - theme: vajra
-- **Vajra Gate** `vajra_gate` — Water + Space · L7 · 135 mana · target: a chosen tile · lays a vajra gate zone for 3 turns
+- **Vajra Gate** `vajra_gate` — Water + Space · L7 · 135 mana · target: a chosen tile · opens a vajra gate gate between its tile and the aimed one for 3 turns
   - desc: Create a short-duration portal between two points marked by vajras
   - theme: vajra
 - **Geyser** `geyser` — Water + Fire + Sorcery · L7 · 135 mana · target: a chosen tile · area: Cross + (arm length 1) · 30 fire damage (plus spellpower) · pushes the target 2 tiles in a random direction (give or take 1), and 25 damage if it hits something
@@ -6620,7 +6620,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Phase Wind** `phase_wind` — Air + Space · L5 · 75 mana · target: a chosen tile · area: Circle (radius 3) · Phase Wind (the spell's duration)
   - desc: Allies in area gain 25% physical damage negation
   - theme: wind
-- **Clear Air** `clear_air` — Air + White · L5 · 75 mana · target: everyone in the area · area: Circle (radius 4) · clears smoke and poison from the area, and disperses clouds
+- **Clear Air** `clear_air` — Air + White · L5 · 75 mana · target: any tile · area: Circle (radius 4) · clears smoke and poison from the area, and disperses clouds
   - desc: Remove cloud effects (smoke, poison, stinking)
   - theme: wind
 - **Poisonous Cloud** `poisonous_cloud` — Air + Black · L5 · 75 mana · target: a chosen tile · area: Circle (radius 3) · 20 poison damage (plus spellpower) · Poisoned (the spell's duration) · lays a poison cloud zone for the spell's duration
@@ -10867,6 +10867,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Guardian King of the South** `guardian_king_south` — hp 80 · damage 15 · earth, construct, guardian
 - **Guardian King of the East** `guardian_king_east` — hp 80 · damage 15 · earth, construct, guardian
 - **Guardian King of the West** `guardian_king_west` — hp 80 · damage 15 · earth, construct, guardian
+- **False Image** `False_Image` — hp 1 · damage 0 · illusion, decoy
 
 ## Name parts `name_parts`
 

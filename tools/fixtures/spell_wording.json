@@ -280,7 +280,7 @@
 		"removes all negative effects"
 	],
 	"clear_air": [
-		"target: everyone in the area",
+		"target: any tile",
 		"area: Circle (radius 4)",
 		"clears smoke and poison from the area, and disperses clouds"
 	],
@@ -1611,7 +1611,7 @@
 	],
 	"vajra_gate": [
 		"target: a chosen tile",
-		"lays a vajra gate zone for 3 turns"
+		"opens a vajra gate gate between its tile and the aimed one for 3 turns"
 	],
 	"vajra_mandala": [
 		"target: a chosen tile",

@@ -38,6 +38,8 @@ const MODES: Array[String] = [
 	"dash",      # the caster runs (its own paths, up to `tiles` steps) to the
 	             # tile nearest the target within its weapon's reach (perks P2:
 	             # Lunge). CombatManager.dash_toward moves it, not reposition().
+	"withdraw",  # placed, to the first free tile of its own side's back line
+	             # (perks P2: Strategic Withdrawal)
 ]
 
 ## Modes that cross the ground between origin and destination, and so can be
@@ -144,6 +146,17 @@ static func destination(mode: String, unit: Node, source: Node, spec: Dictionary
 				return fail.call("they are hemmed in on every side")
 			return {"ok": true, "tile": free[CombatManager.pick_index(free.size())], "swap_with": null,
 				"reason": ""}
+
+		"withdraw":
+			var zones: Dictionary = grid.get_player_deployment_zones() \
+				if int(unit.get("team")) == 0 else grid.get_enemy_deployment_zones()
+			var line: Array = zones.get("back", [])
+			if line.is_empty():
+				line = zones.get("all", [])
+			for tile in line:
+				if grid.is_tile_walkable(tile) and grid.get_unit_at(tile) == null:
+					return {"ok": true, "tile": tile, "swap_with": null, "reason": ""}
+			return fail.call("no safe position to fall back to")
 
 		"scatter":
 			var reach: int = maxi(1, int(spec.get("range", 2)))

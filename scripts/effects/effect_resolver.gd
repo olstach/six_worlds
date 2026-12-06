@@ -1253,20 +1253,42 @@ static func _do_terrain(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 	var what: String = str(effect.get("place", "clear"))
 	if at == EffectContext.NO_POS:
 		return _no_position("terrain", what)
+	# `aoe`: the effect's own footprint (an obstacle otherwise stands on the
+	# aimed tile alone; a laid terrain covers the cast's area).
+	var own_tiles: Array = []
+	if effect.has("aoe") and ctx.caster != null:
+		own_tiles = CombatManager.zone_footprint({"aoe": effect["aoe"]}, ctx.caster, at)
 	if effect.has("obstacle"):
-		var left: bool = CombatManager.leave_obstacle(at, str(effect["obstacle"]))
-		return _placed_entry("terrain", str(effect["obstacle"]), left,
-			"" if left else "the tile is taken", 1.0 if left else 0.0)
+		# `turns`: it falls down again (and its builder may topple it sooner);
+		# `hp`: what it takes to break.
+		var hp: int = -1
+		if effect.has("hp"):
+			hp = maxi(1, int(magnitude(effect["hp"], ctx, null)))
+		var built: int = 0
+		for tile in (own_tiles if not own_tiles.is_empty() else [at]):
+			if CombatManager.leave_obstacle(tile, str(effect["obstacle"]), hp,
+					int(effect.get("turns", 0)), ctx.caster):
+				built += 1
+		return _placed_entry("terrain", str(effect["obstacle"]), built > 0,
+			"" if built > 0 else "the tile is taken", float(built))
+	if effect.has("topple"):
+		var fell: bool = CombatManager.topple_obstacle(at)
+		if fell and ctx.caster != null:
+			CombatManager.combat_log.emit("%s brings it down." % ctx.caster.unit_name)
+		return _placed_entry("terrain", "topple", fell, "" if fell else "nothing standing there",
+			1.0 if fell else 0.0)
 	if effect.has("break_obstacles"):
 		var broke: int = CombatManager.break_obstacles(int(effect["break_obstacles"]))
 		return _placed_entry("terrain", "break", broke > 0,
 			"" if broke > 0 else "no obstacles to break", float(broke))
 	var tiles: Array = [at]
-	if ctx.is_cast() and ctx.spell.has("area"):
+	if not own_tiles.is_empty():
+		tiles = own_tiles
+	elif ctx.is_cast() and ctx.spell.has("area"):
 		tiles = CombatManager.zone_footprint(ctx.spell, ctx.caster, at)
 	if effect.has("place"):
 		var turns: int = int(effect["turns"]) if effect.has("turns") else CombatManager.zone_turns(ctx.spell, ctx.power)
-		var laid: int = CombatManager.lay_terrain(tiles, what, turns)
+		var laid: int = CombatManager.lay_terrain(tiles, what, turns, int(effect.get("value", 0)))
 		if laid > 0 and ctx.caster != null:
 			CombatManager.combat_log.emit("%s fills the ground with %s for %d turns."
 				% [ctx.caster.unit_name, what, turns])

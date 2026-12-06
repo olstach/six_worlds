@@ -48,9 +48,11 @@
 ##   band         — Strip spanning the full battlefield row or column.
 ##                  Direction determines orientation; size = strip thickness.
 ##   vertical_line— Full column at the origin's x coordinate (entire height).
-##   field_of_view— All tiles visible to caster. Currently returns whole grid;
-##                  replace _field_of_view() body with raycasting when obstacle
-##                  data is available.
+##   field_of_view— All tiles the caster can see (the battlefield's line of
+##                  sight; the whole grid when there is no battlefield).
+##   wall         — A line `size` long ACROSS the aim (perpendicular to the
+##                  caster→target direction), centred on the origin: a wall
+##                  blocks rather than points (Raise Wall).
 ##
 ## ─── Adding a new AoE type ──────────────────────────────────────────────────
 ##
@@ -112,8 +114,10 @@ static func get_tiles(aoe: Dictionary, caster_pos: Vector2i, target_pos: Vector2
 			return _vertical_line(origin, grid_size)
 
 		"field_of_view":
-			# All tiles the caster can see — full grid until LOS data is available
 			return _field_of_view(caster_pos, grid_size)
+
+		"wall":
+			return _wall(origin, _dir4(caster_pos, target_pos), size, grid_size)
 
 		_:
 			push_warning("AoEResolver: unknown shape '%s', falling back to circle" % shape)
@@ -175,6 +179,9 @@ static func _describe_shape(aoe: Dictionary) -> String:
 
 		"field_of_view":
 			return "All visible tiles"
+
+		"wall":
+			return "Wall (%d tiles across)" % size
 
 		_:
 			return "AoE (%s, size %d)" % [shape, size]
@@ -412,9 +419,25 @@ static func _vertical_line(origin: Vector2i, grid_size: Vector2i) -> Array[Vecto
 ## FIELD_OF_VIEW — all tiles visible to the caster.
 ## Currently returns the whole grid. Replace with a proper LOS raycast once
 ## obstacle / elevation data is available in CombatGrid.
-static func _field_of_view(_caster_pos: Vector2i, grid_size: Vector2i) -> Array[Vector2i]:
+static func _field_of_view(caster_pos: Vector2i, grid_size: Vector2i) -> Array[Vector2i]:
+	var grid = CombatManager.combat_grid
 	var tiles: Array[Vector2i] = []
 	for x in range(grid_size.x):
 		for y in range(grid_size.y):
-			tiles.append(Vector2i(x, y))
+			var tile := Vector2i(x, y)
+			if grid == null or tile == caster_pos or grid.has_line_of_sight(caster_pos, tile):
+				tiles.append(tile)
+	return tiles
+
+
+## `size` tiles across `facing`, centred on `origin`.
+static func _wall(origin: Vector2i, facing: Vector2i, size: int,
+		grid_size: Vector2i) -> Array[Vector2i]:
+	var across := Vector2i(-facing.y, facing.x)
+	var half: int = size / 2
+	var tiles: Array[Vector2i] = []
+	for step in range(-half, size - half):
+		var tile: Vector2i = origin + across * step
+		if tile.x >= 0 and tile.y >= 0 and tile.x < grid_size.x and tile.y < grid_size.y:
+			tiles.append(tile)
 	return tiles

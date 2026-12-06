@@ -13,7 +13,7 @@ const TechniqueMeasure = preload("res://tools/technique_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/technique_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/technique_changes_p2.json"
 
-const EXPECTED_CHECKS: int = 4
+const EXPECTED_CHECKS: int = 5
 
 var failures: int = 0
 var checks_run: int = 0
@@ -39,6 +39,7 @@ func _ready() -> void:
 	_check_technique_cast()
 	_check_buffs_and_debuffs()
 	_check_attacks()
+	_check_ground()
 	await _check_techniques_match_baseline()
 
 	if checks_run != EXPECTED_CHECKS:
@@ -403,6 +404,104 @@ func _check_attacks() -> void:
 	var r: Dictionary = CombatManager.use_technique(walker, "arcane_archer", walker.grid_position)
 	if r.get("success", false) or walker.current_stamina != st or walker.has_meta("imbued_spell"):
 		_fail("arcane_archer: used without a bow (%s), or spent something" % [r])
+
+	SpellMeasure._clear_field(grid)
+	CombatManager.all_units = []
+	SpellMeasure._let_go(held)
+	_done()
+
+
+## Task 5: Raise Wall stands three pillars across the aim with HP from
+## spellpower; Crumbling Avalanche is offered only its user's own obstacle,
+## brings it down and crushes the enemy beside it; Trap Maker's snare bites
+## with 30% of its setter's Focus; Strategic Withdrawal falls back to the back
+## line; Smoke and Mirrors makes 1-3 hard-to-hit images; Fog of War lays its
+## smoke with nobody in it; Step Between Moments arrives with its buff.
+func _check_ground() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	SpellMeasure._clear_field(grid)
+	var sheet: Dictionary = SpellMeasure.caster_sheet({"caster": "normal", "skill": "earth_magic", "level": 6})
+	var mason := _unit(0, Vector2i(3, 5), ["raise_wall", "crumbling_avalanche"], sheet)
+	var foe := _unit(1, Vector2i(8, 5), [])
+	_turn(mason, [mason, foe])
+	_use(mason, "raise_wall", Vector2i(6, 5))
+	var pillars: int = 0
+	for y in [4, 5, 6]:
+		var obs: Dictionary = grid.get_obstacle_at(Vector2i(6, y))
+		if not obs.is_empty():
+			pillars += 1
+			if int(obs.get("hp", 0)) < 10:
+				_fail("raise_wall: a pillar with %d HP (wanted spellpower x1.5, at least 10)" % int(obs.get("hp", 0)))
+	if pillars != 3:
+		_fail("raise_wall: %d pillars across (6, 4..6), wanted 3" % pillars)
+	# A rock nobody built is not offered to the avalanche.
+	CombatManager.leave_obstacle(Vector2i(7, 7), "rock")
+	var offered: Array = CombatManager.spell_target_tiles(mason,
+		CombatManager.technique_spell("crumbling_avalanche"))
+	if not Vector2i(6, 5) in offered or Vector2i(7, 7) in offered:
+		_fail("crumbling_avalanche: offered %s (wanted the user's pillars, not the rock)" % [offered])
+	var hp0: int = foe.current_hp
+	_use(mason, "crumbling_avalanche", Vector2i(6, 5))
+	if not grid.get_obstacle_at(Vector2i(6, 5)).is_empty():
+		_fail("crumbling_avalanche: the pillar still stands")
+	if foe.current_hp >= hp0:
+		_fail("crumbling_avalanche: the enemy two tiles off took nothing")
+
+	# Trap Maker: 30% of the setter's Focus when stepped on.
+	SpellMeasure._clear_field(grid)
+	var trapper_sheet: Dictionary = CharacterSystem.create_blank_character()
+	trapper_sheet["attributes"]["focus"] = 20
+	var trapper := _unit(0, Vector2i(3, 5), ["trap_maker"], trapper_sheet)
+	var walker := _unit(1, Vector2i(6, 5), [])
+	_turn(trapper, [trapper, walker])
+	_use(trapper, "trap_maker", Vector2i(4, 5))
+	var before: int = walker.current_hp
+	grid.move_unit(walker, Vector2i(4, 5))
+	CombatManager._zones_check_entry(walker)
+	var focus: int = CombatManager.unit_attribute(trapper, "focus")
+	var bite: int = before - walker.current_hp
+	var want: int = maxi(1, int(focus * 0.3))
+	if bite <= 0 or absi(bite - want) > 1:
+		_fail("trap_maker: the snare bit for %d (setter's Focus %d, wanted about 30%% of it)" % [bite, focus])
+
+	# Strategic Withdrawal: to the back line.
+	SpellMeasure._clear_field(grid)
+	var runner := _unit(0, Vector2i(9, 5), ["strategic_withdrawal"])
+	_turn(runner, [runner])
+	_use(runner, "strategic_withdrawal", runner.grid_position)
+	if not runner.grid_position in grid.get_player_deployment_zones().get("back", []):
+		_fail("strategic_withdrawal: ended at %s, not on the back line" % runner.grid_position)
+
+	# Smoke and Mirrors: 1-3 images, 60 Dodge.
+	SpellMeasure._clear_field(grid)
+	var trickster := _unit(0, Vector2i(5, 5), ["smoke_and_mirrors"])
+	_turn(trickster, [trickster])
+	_use(trickster, "smoke_and_mirrors", trickster.grid_position)
+	var images: Array = CombatManager._get_owned_summons(trickster)
+	if images.size() < 1 or images.size() > 3:
+		_fail("smoke_and_mirrors: %d images (wanted 1-3)" % images.size())
+	for image in images:
+		if image.get_dodge() < 60:
+			_fail("smoke_and_mirrors: an image with %d dodge (wanted 60)" % image.get_dodge())
+
+	# Fog of War over empty ground: the zone and the smoke both.
+	SpellMeasure._clear_field(grid)
+	var fogger := _unit(0, Vector2i(2, 5), ["fog_of_war"])
+	_turn(fogger, [fogger])
+	_use(fogger, "fog_of_war", Vector2i(6, 5))
+	if grid.tiles[Vector2i(6, 5)].effect != CombatGrid.TerrainEffect.SMOKE:
+		_fail("fog_of_war: no smoke at the aimed tile")
+	if CombatManager.zones_at(Vector2i(6, 5)).is_empty():
+		_fail("fog_of_war: no zone at the aimed tile")
+
+	# Step Between Moments: arrives, and with its buff.
+	SpellMeasure._clear_field(grid)
+	var stepper := _unit(0, Vector2i(5, 5), ["step_between_moments"])
+	_turn(stepper, [stepper])
+	_use(stepper, "step_between_moments", Vector2i(7, 5))
+	if stepper.grid_position != Vector2i(7, 5) or not _has(stepper, "technique:step_between_moments.after"):
+		_fail("step_between_moments: at %s, buff %s" % [stepper.grid_position,
+			_has(stepper, "technique:step_between_moments.after")])
 
 	SpellMeasure._clear_field(grid)
 	CombatManager.all_units = []

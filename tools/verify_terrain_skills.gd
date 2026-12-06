@@ -317,7 +317,8 @@ func _cast_cost(caster: CombatUnit, spell_id: String, at: Vector2i) -> int:
 
 func _check_a_gate_puts_you_out_of_its_far_end() -> void:
 	var mage := _make_unit(Vector2i(10, 10), 0)
-	var far := Vector2i(20, 10)
+	# Within its 8 tiles (perks P2: the old skill never checked its range).
+	var far := Vector2i(18, 10)
 	var result: Dictionary = _use(mage, "the_door_stands_open", far)
 	if not bool(result.get("success", false)):
 		_fail("the_door_stands_open failed: %s" % str(result.get("reason", "?")))

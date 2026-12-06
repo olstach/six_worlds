@@ -96,6 +96,53 @@
 					"caster.moved": "(0, 0)"
 				}
 			}
+		},
+		"task5_mana": {
+			"ruling": "A technique's mana cost is charged. The old use_active_skill read stamina_cost and never mana_cost, so Black Ice, Fog of War, Gravity Well, Raise Wall, The Door Stands Open and Everyone Is Somewhere Else Now were free though their data and descriptions named a mana price.",
+			"entries": {
+				"black_ice": {
+					"caster.mana": -6
+				},
+				"fog_of_war": {
+					"caster.mana": -5
+				},
+				"gravity_well": {
+					"caster.mana": -8
+				},
+				"raise_wall": {
+					"caster.mana": -6
+				},
+				"the_door_stands_open": {
+					"caster.mana": -15
+				},
+				"everyone_is_somewhere_else_now": {
+					"caster.mana": -20
+				}
+			}
+		},
+		"task5_aims": {
+			"ruling": "Ground techniques list only tiles where they can work. Improvised Barricade and Trap Maker offer free tiles (the old listing offered the enemy's tile, where both failed), so the measure now builds them. Universal Solvent aims at an obstacle and Crumbling Avalanche at an obstacle its user put up (target.aim_holds); the measure's field has none, so neither has a tile (the old listing offered (1, 0) and failed there). Crumbling Avalanche brings down the aimed obstacle, not the user's obstacle nearest the aim. Everyone Is Somewhere Else Now moves every enemy its user can see, wherever it is aimed, so it needs no aim (needs_no_aim: a caster-centred field of view).",
+			"entries": {
+				"crumbling_avalanche": {
+					"aim": "(0, 0)"
+				},
+				"universal_solvent": {
+					"aim": "(0, 0)"
+				},
+				"improvised_barricade": {
+					"aim": "(0, -1)",
+					"success": true,
+					"actions_left": 1
+				},
+				"trap_maker": {
+					"aim": "(0, -1)",
+					"success": true,
+					"actions_left": 1
+				},
+				"everyone_is_somewhere_else_now": {
+					"aim": "(0, 0)"
+				}
+			}
 		}
 	}
 }

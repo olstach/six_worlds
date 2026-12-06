@@ -3402,7 +3402,7 @@ func zone_footprint(container: Dictionary, caster: Node, target_pos: Vector2i) -
 ## "smoke") on every walkable tile of `tiles` for `turns` rounds. Returns how
 ## many tiles took it. Smoke blocks sight; the hazards hurt whoever stands in
 ## them (CombatGrid.TERRAIN_HAZARDS).
-func lay_terrain(tiles: Array, terrain_name: String, turns: int) -> int:
+func lay_terrain(tiles: Array, terrain_name: String, turns: int, value: int = 0) -> int:
 	if combat_grid == null:
 		return 0
 	var kind: int = int(CombatGrid.TerrainEffect.get(terrain_name.to_upper(), CombatGrid.TerrainEffect.NONE))
@@ -3413,7 +3413,7 @@ func lay_terrain(tiles: Array, terrain_name: String, turns: int) -> int:
 	for pos in tiles:
 		var tile = combat_grid.tiles.get(pos)
 		if tile != null and tile.walkable:
-			combat_grid.add_terrain_effect(pos, kind, turns)
+			combat_grid.add_terrain_effect(pos, kind, turns, value)
 			laid += 1
 	return laid
 
@@ -3450,7 +3450,11 @@ func clear_terrain(tiles: Array, names: Array, clouds: bool) -> Dictionary:
 
 ## Leave an obstacle (EffectVocab.OBSTACLE_NAMES) on `at`, if nothing stands
 ## or lies there: Chasm's rift. True if it was left.
-func leave_obstacle(at: Vector2i, obstacle_name: String) -> bool:
+## `hp` -1 is the obstacle's own; `turns` > 0 makes it fall down again after
+## that many rounds, and remembers `owner` as its builder (target.aim_holds
+## own_obstacle: Crumbling Avalanche brings down only its own).
+func leave_obstacle(at: Vector2i, obstacle_name: String, hp: int = -1, turns: int = 0,
+		owner: Node = null) -> bool:
 	if combat_grid == null or not combat_grid.is_valid_position(at) or combat_grid.is_occupied(at):
 		return false
 	if not combat_grid.get_obstacle_at(at).is_empty():
@@ -3458,8 +3462,40 @@ func leave_obstacle(at: Vector2i, obstacle_name: String) -> bool:
 	var kind: int = int(CombatGrid.ObstacleType.get(obstacle_name.to_upper(), CombatGrid.ObstacleType.NONE))
 	if kind == CombatGrid.ObstacleType.NONE:
 		return false
-	combat_grid.set_tile_obstacle(at, kind)
+	combat_grid.set_tile_obstacle(at, kind, hp)
+	if turns > 0:
+		_timed_obstacles.append({"pos": at, "turns_left": turns, "owner": owner})
 	return true
+
+
+## Bring down the obstacle on `at` (terrain `topple`). False if none stands.
+func topple_obstacle(at: Vector2i) -> bool:
+	if combat_grid == null:
+		return false
+	var obs: Dictionary = combat_grid.get_obstacle_at(at)
+	if obs.is_empty() or int(obs.get("type", 0)) == 0:
+		return false
+	combat_grid.remove_obstacle(at)
+	for i in range(_timed_obstacles.size() - 1, -1, -1):
+		if _timed_obstacles[i].pos == at:
+			_timed_obstacles.remove_at(i)
+	return true
+
+
+## Whether `at` holds an obstacle (`own`: one `owner` put up and that still
+## stands): target.aim_holds.
+func aim_holds_obstacle(at: Vector2i, owner: Node, own: bool) -> bool:
+	if combat_grid == null:
+		return false
+	var obs: Dictionary = combat_grid.get_obstacle_at(at)
+	if obs.is_empty() or int(obs.get("type", 0)) == 0:
+		return false
+	if not own:
+		return true
+	for entry in _timed_obstacles:
+		if entry.pos == at and entry.owner == owner:
+			return true
+	return false
 
 
 ## Shatter up to `count` obstacles, picked at random from the whole field
@@ -4328,6 +4364,11 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		if targets.is_empty():
 			if spend_action:
 				use_action(1)
+			# The ground changes that come with the zone still happen (Fog of
+			# War's smoke, Prepared Ground's barricade and blessed ground).
+			var ground_too: Array = placed.filter(func(e): return str(e.get("op", "")) == "terrain")
+			if not ground_too.is_empty():
+				zone_left.append_array(_resolver_log_entries(EffectResolver.resolve(ground_too, cast_ctx)))
 			var zone_results: Array = [{"target": null, "placed": true,
 				"effects_applied": zone_left}]
 			_emit_spell_cast(caster, spell, [], zone_results)
@@ -4337,8 +4378,10 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 
 	# --- Repositioning the caster: Blink, Jump, Get Out, Teleport ---
 	#
-	# A `move` with `to: caster`, aimed at the tile the player picked. It is
-	# the whole of these spells, so the cast ends here.
+	# A `move` with `to: caster`, aimed at the tile the player picked. The
+	# cast ends here; what it does to the caster once arrived (the effects
+	# whose `to` picks their own recipients) resolves after the move (Step
+	# Between Moments' crit and dodge).
 	if not self_moves.is_empty():
 		var moved: Array[Dictionary] = EffectResolver.resolve(self_moves, cast_ctx)
 		var first: Dictionary = moved[0] if not moved.is_empty() else {}
@@ -4350,6 +4393,10 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		combat_log.emit("%s steps through space." % caster.unit_name)
 		var move_results: Array = [{"target": caster, "effects_applied": [
 			{"type": "reposition", "mode": str(self_moves[0].get("mode", "teleport"))}]}]
+		var arrived: Array = SpellPipeline.cast_effects(spell)
+		if not arrived.is_empty():
+			move_results[0]["effects_applied"].append_array(
+				_resolver_log_entries(EffectResolver.resolve(arrived, cast_ctx)))
 		_emit_spell_cast(caster, spell, [caster], move_results)
 		return {"success": true, "spell": spell, "targets": [caster],
 			"results": move_results, "mana_cost": mana_cost}
@@ -6606,61 +6653,6 @@ var _reaction_depth: int = 0
 var _reaction_damage_mult: float = 1.0
 
 
-## A trap is a zone that waits: nothing happens until somebody steps on it.
-##
-## Which is why it costs nothing new — zones already answer "who just walked
-## in", and Trap Maker is that question with the trapper's Focus behind it.
-func _resolve_place_trap(user: Node, combat_data: Dictionary,
-		target_pos: Vector2i) -> Dictionary:
-	var reach: int = int(combat_data.get("range", 1))
-	if _grid_distance(user.grid_position, target_pos) > reach:
-		return {"success": false, "reason": "Too far to reach the ground there"}
-	if combat_grid != null and combat_grid.is_occupied(target_pos):
-		return {"success": false, "reason": "Somebody is standing there"}
-
-	var zone_id: String = str(combat_data.get("zone", "snare_trap"))
-	var turns: int = int(combat_data.get("duration", 6))
-	if not place_zone(zone_id, [target_pos], user, turns):
-		return {"success": false, "reason": "The ground will not take it"}
-
-	# The trap's bite scales with whoever set it, so a master trapper's snare
-	# is worth stepping around.
-	var focus: int = unit_attribute(user, "focus")
-	var scaled: int = maxi(1, int(focus * float(combat_data.get("damage_pct_of_focus", 30)) / 100.0))
-	active_zones[-1]["payload_scale"] = scaled
-	combat_log.emit("%s sets a trap." % user.unit_name)
-	return {"success": true, "effects": [{"type": "trap", "pos": target_pos}]}
-
-
-## Everyone, somewhere else. One side of the field at a time, through the same
-## repositioning vocabulary a single teleport uses.
-func _resolve_mass_teleport(user: Node, combat_data: Dictionary,
-		target_pos: Vector2i) -> Dictionary:
-	var side: String = str(combat_data.get("side", "allies"))
-	var spec: Dictionary = {
-		"mode": str(combat_data.get("mode", "scatter")),
-		"range": int(combat_data.get("tiles", 4)),
-		"tiles": int(combat_data.get("tiles", 4)),
-	}
-	var moved: Array = []
-	for unit in all_units:
-		if unit.is_dead or not "team" in unit or not "grid_position" in unit:
-			continue
-		var same: bool = unit.team == user.team
-		if (side == "allies" and not same) or (side == "enemies" and same):
-			continue
-		if combat_grid != null and not combat_grid.has_line_of_sight(
-				user.grid_position, unit.grid_position):
-			continue
-		var result: Dictionary = reposition(unit, spec, user, target_pos)
-		if result.get("ok", false):
-			moved.append(unit)
-	if moved.is_empty():
-		return {"success": false, "reason": "Nobody to move"}
-	combat_log.emit("%s rearranges the field — %d moved." % [user.unit_name, moved.size()])
-	return {"success": true, "effects": [{"type": "mass_teleport", "count": moved.size()}]}
-
-
 ## Set while a spell that ignores resistance is resolving. A flag rather than a
 ## damage type, because the spell is ordinary in every other way — and cleared
 ## in the same breath it is set, so nothing can leak past one cast.
@@ -6815,45 +6807,6 @@ func _tick_decoys() -> void:
 		unit.queue_free()
 
 
-## One false image: a unit with no actions that draws attacks and cannot act.
-##
-## The illusion spell path built this inline; Smoke and Mirrors wants several
-## of them, so it is a function now and both callers use it.
-func _spawn_decoy(owner: Node, at: Vector2i, hp: int, duration: int) -> Node:
-	if combat_grid == null or combat_grid.is_occupied(at):
-		return null
-	var decoy_data: Dictionary = {
-		"name": "Decoy",
-		"archetype_name": "Illusion",
-		"max_hp": maxi(1, hp),
-		"max_mana": 0,
-		"actions": 0,        # an image cannot act
-		"inventory": [], "skills": {}, "known_spells": [], "perks": [],
-		"tags": ["illusion", "decoy"],
-		"derived": {
-			"max_hp": maxi(1, hp), "current_hp": maxi(1, hp),
-			"max_mana": 0, "current_mana": 0,
-			"max_stamina": 10, "current_stamina": 10,
-			"initiative": 0, "movement": 0,
-			"dodge": 60,     # hard to hit, which is what makes it worth swinging at
-			"armor": 0, "crit_chance": 0, "accuracy": 0,
-			"damage": 0, "damage_type": "none",
-			"resistances": {},
-		},
-		"equipped_weapon": {"name": "None", "damage": 0, "damage_type": "none", "range": 1},
-	}
-	var decoy := CombatUnit.new()
-	decoy.summoner_id = owner.get_instance_id()
-	decoy.init_as_enemy(decoy_data)
-	decoy.team = owner.team
-	combat_grid.place_unit(decoy, at)
-	all_units.append(decoy)
-	turn_order.append(decoy)
-	decoy.set_meta("summon_turns_left", duration)
-	unit_deployed.emit(decoy, at)
-	return decoy
-
-
 ## A skill that offers several things and does one of them.
 ##
 ## The option is chosen by whoever called: the arena passes `chosen_option`
@@ -6933,44 +6886,6 @@ func _resolve_consume_charm(user: Node, combat_data: Dictionary) -> Dictionary:
 	combat_log.emit("%s attunes %s." % [user.unit_name, charm.get("name", found)])
 	return {"success": true, "effects": [{"type": "charm",
 		"school": ItemInfo.charm_school(charm), "item": found}]}
-
-
-## False images that draw attention and cannot act.
-##
-## The decoy machinery already existed on a spell path (`creates_illusion`);
-## this is the same spawn, several times, from a skill.
-func _resolve_create_images(user: Node, combat_data: Dictionary) -> Dictionary:
-	if combat_grid == null:
-		return {"success": false, "reason": "No battlefield"}
-	var wanted: int = randi_range(int(combat_data.get("min_images", 1)),
-		int(combat_data.get("max_images", 3)))
-	var duration: int = int(combat_data.get("duration", 3))
-	var made: Array = []
-	for _i in range(wanted):
-		var spot: Vector2i = _free_tile_near(user.grid_position, 2)
-		if spot.x < 0:
-			break
-		var decoy: Node = _spawn_decoy(user, spot, int(combat_data.get("image_hp", 1)), duration)
-		if decoy != null:
-			made.append(decoy)
-	if made.is_empty():
-		return {"success": false, "reason": "No room for the images"}
-	combat_log.emit("%s is suddenly several people." % user.unit_name)
-	return {"success": true, "effects": [{"type": "images", "count": made.size()}]}
-
-
-## The first free, walkable tile within `radius`, or (-1,-1).
-func _free_tile_near(centre: Vector2i, radius: int) -> Vector2i:
-	for r in range(1, radius + 1):
-		for dx in range(-r, r + 1):
-			for dy in range(-r, r + 1):
-				if maxi(absi(dx), absi(dy)) != r:
-					continue
-				var at: Vector2i = centre + Vector2i(dx, dy)
-				if combat_grid.is_valid_position(at) and not combat_grid.is_occupied(at) \
-						and combat_grid.is_tile_walkable(at):
-					return at
-	return Vector2i(-1, -1)
 
 
 ## Take something off an enemy without their noticing.
@@ -7073,167 +6988,6 @@ func _resolve_recruit_or_pacify(user: Node, combat_data: Dictionary,
 	return {"success": true, "effects": [{"type": "no_effect"}]}
 
 
-## Put something on the ground that was not there before.
-##
-## Nine active perks wanted this and none of them could have it: Black Ice, Fog
-## of War, Gravity Well, Raise Wall, Crumbling Avalanche, Improvised Barricade,
-## Prepared Ground, Inscribed Circle and The Door Stands Open. What was missing
-## was never the grid — `set_tile_obstacle`, `add_terrain_effect` and zones all
-## existed — but a resolver that reads what a perk wants to place, and a
-## DURATION for the things that should not be permanent.
-##
-## Three kinds of thing, any combination, declared in `places`:
-##
-##   {"zone": "black_ice", "aoe": {...}, "duration": 3}
-##   {"terrain": "smoke", "radius": 2, "duration": 3}
-##   {"obstacle": "barricade", "shape": "line", "length": 3, "duration": 4, "hp": 30}
-func _resolve_create_terrain(user: Node, combat_data: Dictionary,
-		target_pos: Vector2i) -> Dictionary:
-	if combat_grid == null:
-		return {"success": false, "reason": "No battlefield"}
-
-	var effects: Array = []
-	var placed_anything := false
-	var bonus: int = user.get_spellpower() if user.has_method("get_spellpower") else 0
-
-	for spec in combat_data.get("places", []):
-		var duration: int = int(spec.get("duration", 3))
-
-		# --- A zone -------------------------------------------------------
-		if spec.has("zone"):
-			var footprint: Dictionary = spec.get("aoe",
-				{"type": "circle", "size": 1, "origin": "target"})
-			var where: Vector2i = user.grid_position \
-				if str(spec.get("origin", "target")) == "caster" else target_pos
-			var tiles: Array = AoEResolver.get_tiles(
-				footprint, user.grid_position, where, combat_grid.grid_size)
-			if place_zone(str(spec["zone"]), tiles, user, duration):
-				placed_anything = true
-				effects.append({"type": "zone", "zone": str(spec["zone"]),
-					"tiles": tiles.size()})
-
-		# --- A terrain effect on the tiles themselves ---------------------
-		if spec.has("terrain"):
-			var effect_id: int = _hazard_id(str(spec["terrain"]))
-			var radius: int = int(spec.get("radius", 1))
-			var centre: Vector2i = user.grid_position \
-				if str(spec.get("origin", "target")) == "caster" else target_pos
-			var touched := 0
-			for tile in combat_grid.get_tiles_in_radius(centre, radius):
-				combat_grid.add_terrain_effect(tile, effect_id, duration,
-					int(spec.get("value", 0)))
-				touched += 1
-			if touched > 0:
-				placed_anything = true
-				effects.append({"type": "terrain", "effect": str(spec["terrain"]),
-					"tiles": touched})
-
-		# --- An obstacle, which now knows when to fall down ----------------
-		if spec.has("obstacle"):
-			var obstacle_id: int = _obstacle_id(str(spec["obstacle"]))
-			var hp: int = int(spec.get("hp", -1))
-			if hp < 0 and spec.has("hp_from_spellpower"):
-				hp = maxi(10, int(bonus * float(spec["hp_from_spellpower"])))
-			var spots: Array = _obstacle_footprint(user, spec, target_pos)
-			var built := 0
-			for spot in spots:
-				if combat_grid.is_occupied(spot) or combat_grid.has_blocking_obstacle(spot):
-					continue
-				combat_grid.set_tile_obstacle(spot, obstacle_id, hp)
-				_timed_obstacles.append({
-					"pos": spot, "turns_left": duration, "owner": user,
-				})
-				built += 1
-			if built > 0:
-				placed_anything = true
-				effects.append({"type": "obstacle", "obstacle": str(spec["obstacle"]),
-					"tiles": built})
-
-	if not placed_anything:
-		return {"success": false, "reason": "Nowhere to put it"}
-	return {"success": true, "effects": effects}
-
-
-## The tiles an obstacle covers: one tile, or a line of them drawn across the
-## caster's line of sight to the target, which is what a wall is for.
-func _obstacle_footprint(user: Node, spec: Dictionary, target_pos: Vector2i) -> Array:
-	var spots: Array = [target_pos]
-	var length: int = int(spec.get("length", 1))
-	if str(spec.get("shape", "tile")) != "line" or length <= 1:
-		return spots
-	# Perpendicular to the direction the wall is raised in, so it blocks rather
-	# than points.
-	var facing: Vector2i = _dir_toward(user.grid_position, target_pos)
-	var across := Vector2i(-facing.y, facing.x)
-	if across == Vector2i.ZERO:
-		across = Vector2i(0, 1)
-	spots.clear()
-	var half: int = length / 2
-	for step in range(-half, length - half):
-		var at: Vector2i = target_pos + across * step
-		if combat_grid.is_valid_position(at):
-			spots.append(at)
-	return spots
-
-
-## Open a gate between two tiles: where you stand and where you point.
-##
-## The near end is the caster's own tile, so "between any two tiles you can
-## see" costs the caster the ground they are on — which is the decision the
-## perk is actually offering.
-func _resolve_open_gate(user: Node, combat_data: Dictionary,
-		target_pos: Vector2i) -> Dictionary:
-	var zone_id: String = str(combat_data.get("zone", "open_door"))
-	var turns: int = int(combat_data.get("duration", 3))
-	var here: Array = [user.grid_position]
-	var there: Array = [target_pos]
-	if combat_grid != null and not combat_grid.is_valid_position(target_pos):
-		return {"success": false, "reason": "Nowhere to open it onto"}
-	if not place_gate(zone_id, here, there, user, turns):
-		return {"success": false, "reason": "The door will not hold"}
-	return {"success": true, "effects": [{"type": "gate", "from": here[0], "to": there[0]}]}
-
-
-## Bring down something you put up, on whoever is standing near it.
-##
-## Only your own: `_collapse_placed_obstacle` looks through the obstacles this
-## unit placed, so an avalanche cannot be called down out of a tree that was
-## always there.
-func _resolve_collapse_terrain(user: Node, combat_data: Dictionary,
-		target_pos: Vector2i) -> Dictionary:
-	var fallen: Dictionary = _collapse_placed_obstacle(user, target_pos)
-	if fallen.is_empty():
-		return {"success": false, "reason": "Nothing of yours to bring down"}
-
-	var at: Vector2i = fallen.pos
-	var radius: int = int(combat_data.get("radius", 2))
-	var bonus: int = user.get_spellpower() if user.has_method("get_spellpower") else 0
-	var damage: int = maxi(1, int(bonus * float(combat_data.get("damage_pct_of_spellpower", 50)) / 100.0))
-	var element: String = str(combat_data.get("damage_type", "crushing"))
-	var save_attr: String = str(combat_data.get("save_type", "constitution")).to_lower()
-	var give: String = str(combat_data.get("status", ""))
-
-	var effects: Array = []
-	for unit in all_units:
-		if unit == user or unit.is_dead or not "grid_position" in unit:
-			continue
-		if not "team" in unit or unit.team == user.team:
-			continue
-		if _grid_distance(at, unit.grid_position) > radius:
-			continue
-		apply_damage(unit, damage, element)
-		effects.append({"type": "damage", "target": unit, "amount": damage})
-		if give != "":
-			# A fixed DC from data, raised by the user's Ritual because a
-			# status is what rides on it.
-			var roll: Dictionary = SaveSystem.roll(unit, save_attr,
-				int(combat_data.get("save_dc", 13)) + status_save_dc_bonus(user))
-			if not roll.success:
-				_apply_status_effect(unit, give, int(combat_data.get("status_duration", 1)), 0, user)
-	combat_log.emit("%s brings the stone down." % user.unit_name)
-	return {"success": true, "effects": effects}
-
-
 ## Obstacles placed by a skill, which fall down again when their time runs out.
 ## The grid's own obstacles are permanent, and should be: these are the ones
 ## somebody built during a fight.
@@ -7250,57 +7004,6 @@ func _tick_placed_obstacles() -> void:
 		if combat_grid != null:
 			combat_grid.remove_obstacle(entry.pos)
 		_timed_obstacles.remove_at(i)
-
-
-## Remove one obstacle `owner` placed, nearest to `near`, and say where it was.
-## Crumbling Avalanche brings down your own wall; it should not be able to
-## bring down a tree that was always there.
-func _collapse_placed_obstacle(owner: Node, near: Vector2i) -> Dictionary:
-	var best := -1
-	var best_dist := 1 << 30
-	for i in range(_timed_obstacles.size()):
-		if _timed_obstacles[i].owner != owner:
-			continue
-		var dist: int = _grid_distance(near, _timed_obstacles[i].pos)
-		if dist < best_dist:
-			best_dist = dist
-			best = i
-	if best < 0:
-		return {}
-	var at: Vector2i = _timed_obstacles[best].pos
-	if combat_grid != null:
-		combat_grid.remove_obstacle(at)
-	_timed_obstacles.remove_at(best)
-	return {"pos": at}
-
-
-## Terrain effect and obstacle names, resolved through the same words
-## BattlefieldGenerator uses so the data reads the same everywhere.
-func _hazard_id(name: String) -> int:
-	match name:
-		"fire":    return CombatGrid.TerrainEffect.FIRE
-		"ice":     return CombatGrid.TerrainEffect.ICE
-		"poison":  return CombatGrid.TerrainEffect.POISON
-		"acid":    return CombatGrid.TerrainEffect.ACID
-		"blessed": return CombatGrid.TerrainEffect.BLESSED
-		"cursed":  return CombatGrid.TerrainEffect.CURSED
-		"wet":     return CombatGrid.TerrainEffect.WET
-		"stormy":  return CombatGrid.TerrainEffect.STORMY
-		"void":    return CombatGrid.TerrainEffect.VOID
-		"smoke":   return CombatGrid.TerrainEffect.SMOKE
-	push_warning("CombatManager: no terrain effect named '%s'" % name)
-	return CombatGrid.TerrainEffect.NONE
-
-
-func _obstacle_id(name: String) -> int:
-	match name:
-		"tree":        return CombatGrid.ObstacleType.TREE
-		"rock":        return CombatGrid.ObstacleType.ROCK
-		"pillar":      return CombatGrid.ObstacleType.PILLAR
-		"barricade":   return CombatGrid.ObstacleType.BARRICADE
-		"fallen_tree": return CombatGrid.ObstacleType.FALLEN_TREE
-	push_warning("CombatManager: no obstacle named '%s'" % name)
-	return CombatGrid.ObstacleType.NONE
 
 
 ## Process status spread: a status's `spread` {to, reach?, chance, when} lets it
@@ -7819,12 +7522,13 @@ func needs_no_aim(spell: Dictionary) -> bool:
 	var targeting: String = str(spell.get("targeting", "single"))
 	if targeting in ["self", "party"]:
 		return true
-	# A circle round the caster (Thunderclap) lands where the caster stands,
+	# A circle round the caster (Thunderclap), or all it can see (Everyone Is
+	# Somewhere Else Now), lands where the caster stands,
 	# unless the spell also moves the caster somewhere (Flash Step aims that).
 	if targeting == "aoe":
 		var area: Dictionary = spell.get("area", {})
 		if str(area.get("origin", "target")) == "caster" \
-				and AoEResolver.shape_of(area) in ["circle", "nova"] \
+				and AoEResolver.shape_of(area) in ["circle", "nova", "field_of_view"] \
 				and not SpellInfo.moves_caster(spell):
 			return true
 	return false
@@ -7945,6 +7649,14 @@ func spell_target_tiles(caster: Node, spell: Dictionary) -> Array[Vector2i]:
 						if dist <= spell_range and combat_grid.is_valid_position(pos) and not combat_grid.is_occupied(pos):
 							valid_positions.append(pos)
 
+	# `aim_holds`: only a tile with an obstacle (or one this caster put up).
+	var holds: String = str(spell.get("target", {}).get("aim_holds", ""))
+	if holds != "":
+		var kept: Array[Vector2i] = []
+		for pos in valid_positions:
+			if aim_holds_obstacle(pos, caster, holds == "own_obstacle"):
+				kept.append(pos)
+		valid_positions = kept
 	return valid_positions
 
 
@@ -8569,10 +8281,6 @@ func _dispatch_skill_effect(user: Node, effect_type: String,
 	var result: Dictionary = {"success": true, "effects": []}
 
 	match effect_type:
-		"teleport":
-			result = _resolve_teleport(user, combat_data, target_pos)
-		"enter_stealth":
-			result = _resolve_enter_stealth(user)
 		"examine":
 			# Reveal enemy info via examine window — handled by combat_arena via signal
 			var target = get_unit_at(target_pos)
@@ -8586,26 +8294,10 @@ func _dispatch_skill_effect(user: Node, effect_type: String,
 			result = _resolve_debuff_enemies_aoe(user, combat_data, target_pos)
 		"buff_allies":
 			result = _resolve_buff_allies_all(user, combat_data)
-		"destroy_obstacle":
-			result = _resolve_destroy_obstacle(user, combat_data, target_pos)
-		"retreat":
-			result = _resolve_retreat(user, combat_data)
-		"create_terrain":
-			result = _resolve_create_terrain(user, combat_data, target_pos)
-		"collapse_terrain":
-			result = _resolve_collapse_terrain(user, combat_data, target_pos)
-		"open_gate":
-			result = _resolve_open_gate(user, combat_data, target_pos)
-		"place_trap":
-			result = _resolve_place_trap(user, combat_data, target_pos)
-		"mass_teleport":
-			result = _resolve_mass_teleport(user, combat_data, target_pos)
 		"choose_one":
 			result = _resolve_choose_one(user, combat_data, target_pos)
 		"consume_charm":
 			result = _resolve_consume_charm(user, combat_data)
-		"create_images":
-			result = _resolve_create_images(user, combat_data)
 		"steal_item":
 			result = _resolve_steal_item(user, combat_data, target_pos)
 		"recruit_or_pacify":
@@ -9022,14 +8714,6 @@ func _run_stealth_detection(unit: Node) -> bool:
 	return false
 
 
-## Enter stealth (blend_in active skill).
-func _resolve_enter_stealth(user: Node) -> Dictionary:
-	if "is_stealthed" in user and user.is_stealthed:
-		return {"success": false, "reason": "Already stealthed"}
-	_enter_stealth(user)
-	return {"success": true, "effects": [{"type": "enter_stealth"}]}
-
-
 ## Central helper: enter stealth for a unit and apply all enter-stealth perk effects.
 func _enter_stealth(unit: Node) -> void:
 	unit.is_stealthed = true
@@ -9090,40 +8774,6 @@ func _units_in_skill_aoe(user: Node, combat_data: Dictionary, target_pos: Vector
 		if unit.grid_position in tiles:
 			hit.append(unit)
 	return hit
-
-
-## Teleport (Step Between Moments, etc.)
-func _resolve_teleport(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var teleport_range = combat_data.get("teleport_range", 3)
-	var distance = _grid_distance(user.grid_position, target_pos)
-	if distance > teleport_range:
-		return {"success": false, "reason": "Teleport destination too far"}
-
-	# Check tile is walkable and unoccupied
-	if combat_grid:
-		var unit_there = combat_grid.get_unit_at(target_pos)
-		if unit_there != null:
-			return {"success": false, "reason": "Tile occupied"}
-		if not combat_grid.is_tile_walkable(target_pos):
-			return {"success": false, "reason": "Tile not walkable"}
-
-	# Teleport
-	var from = user.grid_position
-	if combat_grid:
-		combat_grid.move_unit(user, target_pos)
-	unit_moved.emit(user, from, target_pos)
-
-	# Apply post-teleport buffs
-	var effects: Array = []
-	var buffs = combat_data.get("buffs", [])
-	for buff in buffs:
-		var stat = buff.get("stat", "")
-		var value = buff.get("value", 0)
-		var duration = buff.get("duration", 1)
-		_apply_stat_modifier(user, stat, value, duration)
-		effects.append({"type": "buff", "stat": stat, "value": value, "duration": duration})
-
-	return {"success": true, "teleported_to": target_pos, "effects": effects}
 
 
 ## Get the targeting type for a skill's combat_data
@@ -9705,55 +9355,6 @@ func _resolve_buff_allies_all(user: Node, combat_data: Dictionary) -> Dictionary
 
 	combat_log.emit("%s buffs all allies!" % user.unit_name)
 	return {"success": true, "effects": effects}
-
-
-## Destroy an obstacle at the target tile (universal_solvent).
-func _resolve_destroy_obstacle(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var max_range = combat_data.get("range", 3)
-	if _grid_distance(user.grid_position, target_pos) > max_range:
-		return {"success": false, "reason": "Out of range"}
-
-	if combat_grid == null:
-		return {"success": false, "reason": "No combat grid"}
-
-	var obs = combat_grid.get_obstacle_at(target_pos)
-	if obs.is_empty() or obs.get("type", 0) == 0:
-		return {"success": false, "reason": "No obstacle at target"}
-
-	combat_grid.remove_obstacle(target_pos)
-	combat_log.emit("%s dissolves the obstacle!" % user.unit_name)
-	return {"success": true, "effects": [{"type": "destroy_obstacle", "pos": target_pos}]}
-
-
-## Teleport the unit to their deployment zone back row (strategic_withdrawal).
-func _resolve_retreat(user: Node, _combat_data: Dictionary) -> Dictionary:
-	if combat_grid == null:
-		return {"success": false, "reason": "No combat grid"}
-
-	var zones: Dictionary
-	if ("team" in user) and user.team == 0:
-		zones = combat_grid.get_player_deployment_zones()
-	else:
-		zones = combat_grid.get_enemy_deployment_zones()
-
-	var retreat_tiles: Array = zones.get("back", [])
-	if retreat_tiles.is_empty():
-		retreat_tiles = zones.get("all", [])
-
-	var dest = Vector2i(-1, -1)
-	for tile in retreat_tiles:
-		if combat_grid.get_unit_at(tile) == null and combat_grid.is_tile_walkable(tile):
-			dest = tile
-			break
-
-	if dest == Vector2i(-1, -1):
-		return {"success": false, "reason": "No safe position to retreat to"}
-
-	var from = user.grid_position
-	combat_grid.move_unit(user, dest)
-	unit_moved.emit(user, from, dest)
-	combat_log.emit("%s makes a strategic withdrawal!" % user.unit_name)
-	return {"success": true, "effects": [{"type": "retreat", "destination": dest}]}
 
 
 ## Chöd Offering (Kangling): sacrifice 25% of max mana, or HP if mana insufficient.

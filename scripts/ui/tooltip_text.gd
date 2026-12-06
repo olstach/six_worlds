@@ -1762,7 +1762,7 @@ const SPELL_TARGET_WORDS: Dictionary = {
 		"all": "any one unit", "any": "any one unit", "": "one unit"},
 	"aoe": {"enemy": "enemies in the area", "ally": "allies in the area",
 		"all": "everyone in the area", "undead_enemy": "undead enemies in the area",
-		"": "everyone in the area"},
+		"": "any tile"},
 	"ground": {"": "a chosen tile"},
 	"self": {"": "yourself"},
 	"party": {"": "your whole party"},
@@ -1847,7 +1847,7 @@ static func spell_body(spell: Dictionary, caster = null) -> PackedStringArray:
 	if not fail_parts.is_empty() or not pass_parts.is_empty():
 		var save: Dictionary = spell.get("save", {})
 		var line: String = "Save (%s, %s): " % [str(save.get("stat", "?")).capitalize(),
-			str(save.get("tier", "normal"))]
+			"DC %d" % int(save["dc"]) if save.has("dc") else str(save.get("tier", "normal"))]
 		var branches: Array[String] = []
 		if not fail_parts.is_empty():
 			branches.append("on a fail " + ", ".join(fail_parts))
@@ -1928,7 +1928,17 @@ static func _spell_target_words(target) -> String:
 	var reach = target.get("range", null)
 	if typeof(reach) in [TYPE_INT, TYPE_FLOAT]:
 		text += " within %d tile%s" % [int(reach), "" if int(reach) == 1 else "s"]
+	match str(target.get("aim_holds", "")):
+		"obstacle":
+			text += ", aimed at an obstacle"
+		"own_obstacle":
+			text += ", aimed at an obstacle it put up"
 	return text
+
+
+## The article for `word`: "an inscribed circle", "a pillar".
+static func _a(word: String) -> String:
+	return "an" if word.left(1).to_lower() in ["a", "e", "i", "o", "u"] else "a"
 
 
 ## What an item's `effects` do, one capitalised line each (a potion, a bomb):
@@ -1995,7 +2005,9 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 		"summon":
 			var what: String = str(effect.get("as", "")).replace("_", " ")
 			var count_spec = effect.get("count", 1)
-			if typeof(count_spec) == TYPE_DICTIONARY:
+			if typeof(count_spec) == TYPE_DICTIONARY and count_spec.has("min"):
+				text = "summons %s x%d-%d" % [what, int(count_spec["min"]), int(count_spec["max"])]
+			elif typeof(count_spec) == TYPE_DICTIONARY:
 				var per: float = float(count_spec.get("per_spellpower", 0))
 				var growth: String = ("+1 per %d spellpower" % roundi(1.0 / per)) if per > 0.0 and per < 1.0 \
 					else "+%s per spellpower" % _num(per)
@@ -2012,7 +2024,9 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 			if str(effect.get("from", "")) == "corpses_in_area":
 				text = "every body in the area rises as a " + what
 		"zone":
-			text = "lays a %s zone" % str(effect.get("zone", "")).replace("_", " ")
+			var zone_name: String = str(effect.get("zone", "")).replace("_", " ")
+			text = ("opens %s %s gate between its tile and the aimed one" % [_a(zone_name), zone_name]) \
+				if bool(effect.get("gate", false)) else "lays %s %s zone" % [_a(zone_name), zone_name]
 			var length = effect.get("duration", null)
 			if typeof(length) in [TYPE_INT, TYPE_FLOAT]:
 				text += " for %d turn%s" % [int(length), "" if int(length) == 1 else "s"]
@@ -2041,11 +2055,29 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 				text = _effect_sentence(effect, {}, "", "")
 		"terrain":
 			if effect.has("obstacle"):
-				text = "leaves a %s where it struck" % str(effect["obstacle"]).replace("_", " ")
+				var ob: String = str(effect["obstacle"]).replace("_", " ")
+				text = ("raises a %s on each tile of: %s" % [ob, AoEResolver.describe(effect["aoe"])]) \
+					if effect.has("aoe") else "leaves %s %s where it struck" % [_a(ob), ob]
+				if effect.has("turns"):
+					text += " for %d turns" % int(effect["turns"])
+				var hp = effect.get("hp", null)
+				if typeof(hp) == TYPE_DICTIONARY:
+					text += " (HP %s%s)" % [_borrowed_words(hp, {}),
+						(", at least %s" % _num(float(hp["min"]))) if hp.has("min") else ""]
+				elif hp != null:
+					text += " (%s HP)" % _num(float(hp))
+			elif effect.has("topple"):
+				text = "brings down the obstacle there"
 			elif effect.has("break_obstacles"):
 				text = "breaks %d obstacles on the field" % int(effect["break_obstacles"])
 			elif effect.has("place"):
-				text = "fills the area with %s for the spell's duration" % str(effect["place"])
+				var where: String = ("the area (%s)" % AoEResolver.describe(effect["aoe"])) \
+					if effect.has("aoe") else "the area"
+				text = "fills %s with %s" % [where, str(effect["place"])]
+				text += (" for %d turns" % int(effect["turns"])) if effect.has("turns") \
+					else " for the spell's duration"
+				if effect.has("value"):
+					text += ", strength %s" % _num(float(effect["value"]))
 			else:
 				text = "clears %s from the area" % " and ".join(PackedStringArray(effect.get("clear", [])))
 				if bool(effect.get("clouds", false)):
@@ -2195,6 +2227,8 @@ static func _spell_move_text(effect: Dictionary) -> String:
 			return "surfaces beside the target"
 		"dash":
 			return "runs up to " + tile_text + " to the target"
+		"withdraw":
+			return "falls back to its own side's back line"
 	var text: String = "%s the target %s" % ["pulls" if mode == "pull" else "pushes", tile_text]
 	if str(effect.get("direction", "")) == "random":
 		text += " in a random direction"

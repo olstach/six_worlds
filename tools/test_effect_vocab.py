@@ -582,6 +582,38 @@ class EffectVocabTests(unittest.TestCase):
         perk["technique"]["requires"] = ["wielding_a_banana"]
         self.assertNotEqual(check_perk(perk, "p"), [])
 
+    def test_technique_vocabulary_p2_task5(self):
+        # Perks P2 Task 5: what the ground and movement techniques needed.
+        from effect_check import check_perk
+        ok = [{"op": "terrain", "obstacle": "pillar", "turns": 4,
+               "hp": {"from": "caster.stat.spellpower", "pct": 150, "min": 10},
+               "aoe": {"shape": "wall", "size": 3, "origin": "target"}},
+              {"op": "terrain", "obstacle": "barricade", "hp": 20},
+              {"op": "terrain", "topple": True},
+              {"op": "terrain", "place": "blessed", "turns": 6, "value": 5,
+               "aoe": {"shape": "circle", "size": 1}},
+              {"op": "move", "mode": "withdraw", "to": "caster"},
+              {"op": "summon", "as": "False_Image", "count": {"min": 1, "max": 3}}]
+        for e in ok:
+            self.assertEqual(check_effect(e, "t"), [], e)
+        bad = [{"op": "terrain", "topple": False}, {"op": "terrain", "place": "smoke", "hp": 5},
+               {"op": "terrain", "obstacle": "rock", "value": 2},
+               {"op": "terrain", "obstacle": "rock", "hp": 0},
+               {"op": "terrain", "obstacle": "rock", "topple": True},
+               {"op": "terrain", "place": "ice", "aoe": {"shape": "blob"}},
+               {"op": "summon", "as": "False_Image", "count": {"min": 1}}]
+        for e in bad:
+            self.assertNotEqual(check_effect(e, "t"), [], e)
+        perk = {"name": "P", "technique": {"target": {"type": "aoe", "range": 6, "aim_holds": "own_obstacle"},
+                "save": {"stat": "constitution", "dc": 13},
+                "effects": [{"op": "terrain", "topple": True}]}}
+        self.assertEqual(check_perk(perk, "p"), [])
+        perk["technique"]["target"]["aim_holds"] = "a_tree"
+        self.assertNotEqual(check_perk(perk, "p"), [])
+        perk["technique"]["target"]["aim_holds"] = "obstacle"
+        perk["technique"]["save"] = {"stat": "constitution", "dc": 13, "tier": "hard"}
+        self.assertNotEqual(check_perk(perk, "p"), [])
+
     def test_worn_vocabulary_stage4(self):
         # Stage 4 Task 6: what worn equipment needed, every piece universal.
         ok = [{"op": "modify", "value": "resist.Bleeding", "mode": "fortify", "amount": 50},

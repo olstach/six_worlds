@@ -1194,7 +1194,10 @@ for _section in ("skill_perks", "cross_perks"):
         if not isinstance(_pk, dict):
             continue
         _cd = _pk.get("combat_data", {})
-        for _z in ([_cd["zone"]] if _cd.get("zone") else []) \
+        # (and a technique, through a `zone` effect)
+        _tz = [str(_e["zone"]) for _e in (_pk.get("technique") or {}).get("effects", [])
+               if isinstance(_e, dict) and _e.get("op") == "zone" and _e.get("zone")]
+        for _z in ([_cd["zone"]] if _cd.get("zone") else []) + _tz \
                 + [str(_o.get("zone", "")) for _o in _cd.get("places", []) if _o.get("zone")]:
             _named_zones.add(str(_z))
             if _z not in _zone_ids:

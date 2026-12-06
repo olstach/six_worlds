@@ -155,7 +155,8 @@ static func save_roll(ctx: EffectContext, target: Node) -> Dictionary:
 		var modifier: int = int(ctx.spell.get("save_dc_modifier", 0))
 		if save_gates_status(ctx):
 			modifier += CombatManager.status_save_dc_bonus(ctx.caster)
-		var dc: int = SaveSystem.dc_for(
+		# `dc`: a fixed DC (a technique's), raised by the same modifier.
+		var dc: int = int(spec["dc"]) + modifier if spec.has("dc") else SaveSystem.dc_for(
 			ctx.caster,
 			String(spec.get("dc_stat", "focus")).to_lower(),
 			String(spec.get("tier", "normal")),
