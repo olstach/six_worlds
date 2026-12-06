@@ -1720,7 +1720,9 @@ static func validate_upgrade(up: Dictionary, where: String) -> Array[String]:
 const PERK_FIELDS: Array[String] = ["name", "description", "flavor", "is_mantra", "skill",
 	"required_level", "requires_perks", "category", "requirements", "special_requirement",
 	"required_attributes", "also_requires", "or_skill_requirements", "status",
-	"effects", "while_active", "triggers", "flags", "aura", "unlocks", "notes"]
+	"effects", "while_active", "triggers", "flags", "aura", "unlocks", "notes",
+	# Perks P2: an active perk's technique (validate_technique).
+	"technique"]
 ## A shape still being moved: `combat_data` becomes a technique (P2).
 const LEGACY_PERK_FIELDS: Array[String] = ["combat_data"]
 
@@ -1729,8 +1731,51 @@ const LEGACY_PERK_FIELDS: Array[String] = ["combat_data"]
 const PERK_FIGHT_FIELDS: Array[String] = ["while_active", "triggers", "flags", "aura"]
 
 
+## A technique (perk normalization P2): an active perk's `technique`, cast
+## through the spell pipeline (CombatManager.use_technique).
+##   cost             {stamina, mana, hp}: paid when it goes off
+##   target, area, save, effects, delivery   as a spell's
+##   uses             {cooldown: turns | once_per_combat | once_per_turn}
+##   action           standard (one action), free, or ends_turn
+##   requires_weapon  true: a weapon of the perk's skill's type in hand
+const TECHNIQUE_FIELDS: Array[String] = ["cost", "target", "area", "save", "effects", "delivery",
+	"uses", "action", "requires_weapon"]
+const TECHNIQUE_COSTS: Array[String] = ["stamina", "mana", "hp"]
+const TECHNIQUE_USES: Array[String] = ["cooldown", "once_per_combat", "once_per_turn"]
+const TECHNIQUE_ACTIONS: Array[String] = ["standard", "free", "ends_turn"]
+
+
+static func validate_technique(t: Dictionary, where: String) -> Array[String]:
+	var errs: Array[String] = []
+	for key in t:
+		if not key in TECHNIQUE_FIELDS:
+			errs.append("%s: unknown technique field '%s' (%s)" % [where, key, ", ".join(TECHNIQUE_FIELDS)])
+	for k in t.get("cost", {}):
+		if not k in TECHNIQUE_COSTS or not _is_number(t["cost"][k]) or t["cost"][k] < 0:
+			errs.append("%s: technique cost '%s' must be one of %s, a number 0 or more" % [where, k, ", ".join(TECHNIQUE_COSTS)])
+	for k in t.get("uses", {}):
+		if not k in TECHNIQUE_USES:
+			errs.append("%s: technique uses '%s' unknown (%s)" % [where, k, ", ".join(TECHNIQUE_USES)])
+	if t.has("action") and not str(t["action"]) in TECHNIQUE_ACTIONS:
+		errs.append("%s: technique action '%s' unknown (%s)" % [where, t["action"], ", ".join(TECHNIQUE_ACTIONS)])
+	if t.has("requires_weapon") and typeof(t["requires_weapon"]) != TYPE_BOOL:
+		errs.append("%s: requires_weapon is true or false" % where)
+	# The rest is a spell's: checked as one.
+	var as_spell: Dictionary = {}
+	for k in ["target", "area", "save", "effects", "delivery"]:
+		if t.has(k):
+			as_spell[k] = t[k]
+	errs.append_array(validate_spell(as_spell, where))
+	return errs
+
+
 static func validate_perk(perk: Dictionary, where: String) -> Array[String]:
 	var errs: Array[String] = []
+	if perk.has("technique"):
+		if typeof(perk["technique"]) != TYPE_DICTIONARY:
+			errs.append("%s: 'technique' must be an object" % where)
+		else:
+			errs.append_array(validate_technique(perk["technique"], where + ".technique"))
 	for key in perk:
 		if not key in PERK_FIELDS and not key in LEGACY_PERK_FIELDS:
 			errs.append("%s: unknown perk field '%s'" % [where, key])

@@ -714,7 +714,11 @@ const PROBE_PERK: Dictionary = {
 		"effects": [{"op": "status", "action": "apply", "status": "Slowed", "duration": 2,
 			"to": "source"}]},
 		{"on": "kills", "effects": [{"op": "heal", "amount": 5}]}],
-	"flags": ["see_through_smoke", "immune:Feared"], "aura": "immune_system"}
+	"flags": ["see_through_smoke", "immune:Feared"], "aura": "immune_system",
+	"technique": {"cost": {"stamina": 3}, "target": {"type": "single", "eligible": "enemy"},
+		"effects": [{"op": "damage", "amount": 7, "type": "slashing"},
+			{"op": "status", "action": "apply", "status": "Slowed", "duration": 2}],
+		"uses": {"cooldown": 2}, "action": "free", "requires_weapon": true}}
 
 
 func _perk_wording() -> Dictionary:

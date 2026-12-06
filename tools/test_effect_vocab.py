@@ -506,6 +506,20 @@ class EffectVocabTests(unittest.TestCase):
                     {"unlocks": ["flying"]}]:
             self.assertNotEqual(check_perk(bad, "p"), [], bad)
 
+    def test_technique_p2(self):
+        # Perks P2 Task 2: an active perk's technique is a spell-shaped
+        # container with its own cost, uses and action.
+        from effect_check import check_perk
+        ok = {"name": "P", "technique": {"cost": {"stamina": 3, "hp": 2},
+              "target": {"type": "single", "eligible": "enemy", "range": 1},
+              "effects": [{"op": "damage", "amount": 7, "type": "true"}],
+              "uses": {"cooldown": 2}, "action": "free", "requires_weapon": True}}
+        self.assertEqual(check_perk(ok, "p"), [])
+        for bad in [{"technique": {"cost": {"gold": 1}}}, {"technique": {"uses": {"daily": 1}}},
+                    {"technique": {"action": "sprint"}}, {"technique": {"effects": [{"op": "nope"}]}},
+                    {"technique": {"requires_weapon": "yes"}}, {"technique": {"bogus": 1}}]:
+            self.assertNotEqual(check_perk(bad, "p"), [], bad)
+
     def test_worn_vocabulary_stage4(self):
         # Stage 4 Task 6: what worn equipment needed, every piece universal.
         ok = [{"op": "modify", "value": "resist.Bleeding", "mode": "fortify", "amount": 50},

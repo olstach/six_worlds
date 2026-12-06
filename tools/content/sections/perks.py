@@ -3,7 +3,7 @@ category. Name, description and flavor are writing; the requirements and the
 mantra flag are context. base_bonuses is plain numbers, so it is skipped."""
 from ..model import Entry, Field, Group
 from ._common import clean
-from ._effects_words import AURA_NAMES, _effect, _lc
+from ._effects_words import AURA_NAMES, _effect, _lc, spell_parts
 from .statuses import describe_flags, describe_triggers
 
 TITLE = "Perks"
@@ -33,7 +33,48 @@ def perk_parts(p: dict) -> list:
     auras = p.get("aura") or []
     for aura_id in ([auras] if isinstance(auras, str) else auras):
         parts.append("aura: " + AURA_NAMES.get(aura_id, str(aura_id).replace("_", " ")))
+    t = p.get("technique") or {}
+    if t:
+        parts += spell_parts(technique_as_spell(t))
+        parts.append(technique_use_words(t))
     return parts
+
+
+def technique_as_spell(t: dict) -> dict:
+    """TooltipText.technique_as_spell: target (reach 1 unless it says), area,
+    save, effects, delivery."""
+    spell = {k: t[k] for k in ("target", "area", "save", "effects", "delivery") if k in t}
+    target = dict(spell.get("target") or {"type": "single", "eligible": "self"})
+    target.setdefault("range", 1)
+    spell["target"] = target
+    # No spellpower reaches a technique: its damage reads as plain damage.
+    spell["effects"] = [dict(e, plain=True) if e.get("op") == "damage" else e
+                        for e in spell.get("effects", [])]
+    return spell
+
+
+def technique_use_words(t: dict) -> str:
+    """TooltipText.technique_use_words."""
+    bits = []
+    cost = t.get("cost") or {}
+    paid = ["%d %s" % (int(cost[k]), "HP" if k == "hp" else k)
+            for k in ("stamina", "mana", "hp") if int(cost.get(k, 0)) > 0]
+    bits.append("costs " + " and ".join(paid) if paid else "costs nothing")
+    uses = t.get("uses") or {}
+    if uses.get("once_per_combat"):
+        bits.append("once a fight")
+    elif uses.get("once_per_turn"):
+        bits.append("once a turn")
+    elif int(uses.get("cooldown", 0)) > 0:
+        c = int(uses["cooldown"])
+        bits.append("cooldown %d turn%s" % (c, "" if c == 1 else "s"))
+    if t.get("action") == "free":
+        bits.append("a free action")
+    elif t.get("action") == "ends_turn":
+        bits.append("ends the turn")
+    if t.get("requires_weapon"):
+        bits.append("needs its weapon in hand")
+    return ", ".join(bits)
 
 
 def _context(p: dict, cross: bool) -> str:

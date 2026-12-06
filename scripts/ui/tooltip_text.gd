@@ -339,7 +339,62 @@ static func perk_lines(perk: Dictionary) -> PackedStringArray:
 	for aura_id in ([auras] if auras is String else auras):
 		out.append("aura: " + str(AuraSystem.get_definition(str(aura_id)).get("name",
 			str(aura_id).replace("_", " "))))
+	# A technique (perks P2): worded as a spell is, then how it is used.
+	var t: Dictionary = perk.get("technique", {})
+	if not t.is_empty():
+		for line in spell_body(technique_as_spell(t)):
+			out.append(lowercase_first(line))
+		out.append(technique_use_words(t))
 	return out
+
+
+## A technique's spell-shaped part, as perks.py builds it too: its target
+## (reach 1 unless it says), area, save, effects and delivery.
+static func technique_as_spell(t: Dictionary) -> Dictionary:
+	var spell: Dictionary = {}
+	for k in ["target", "area", "save", "effects", "delivery"]:
+		if t.has(k):
+			spell[k] = t[k]
+	var target: Dictionary = (spell.get("target", {"type": "single", "eligible": "self"}) as Dictionary).duplicate()
+	if not target.has("range"):
+		target["range"] = 1
+	spell["target"] = target
+	# No spellpower reaches a technique: its damage reads as plain damage.
+	var effects: Array = []
+	for e in spell.get("effects", []):
+		var copy: Dictionary = (e as Dictionary).duplicate()
+		if str(copy.get("op", "")) == "damage":
+			copy["plain"] = true
+		effects.append(copy)
+	spell["effects"] = effects
+	return spell
+
+
+## How a technique is used: "costs 3 stamina, cooldown 2 turns, a free action".
+static func technique_use_words(t: Dictionary) -> String:
+	var bits: Array[String] = []
+	var cost: Dictionary = t.get("cost", {})
+	var paid: Array[String] = []
+	for k in ["stamina", "mana", "hp"]:
+		if int(cost.get(k, 0)) > 0:
+			paid.append("%d %s" % [int(cost[k]), "HP" if k == "hp" else k])
+	bits.append("costs " + " and ".join(paid) if not paid.is_empty() else "costs nothing")
+	var uses: Dictionary = t.get("uses", {})
+	if bool(uses.get("once_per_combat", false)):
+		bits.append("once a fight")
+	elif bool(uses.get("once_per_turn", false)):
+		bits.append("once a turn")
+	elif int(uses.get("cooldown", 0)) > 0:
+		var c: int = int(uses["cooldown"])
+		bits.append("cooldown %d turn%s" % [c, "" if c == 1 else "s"])
+	match str(t.get("action", "standard")):
+		"free":
+			bits.append("a free action")
+		"ends_turn":
+			bits.append("ends the turn")
+	if bool(t.get("requires_weapon", false)):
+		bits.append("needs its weapon in hand")
+	return ", ".join(bits)
 
 
 ## One line per flag, from FLAG_LABELS. `immune:<word>` reads "Immune to

@@ -3871,7 +3871,12 @@ func get_spell(spell_id: String) -> Dictionary:
 		return {}
 	var spell: Dictionary = _spell_database[spell_id].duplicate(true)
 	spell["id"] = spell_id
+	return normalize_spell(spell)
 
+
+## A spell-shaped dictionary given its `targeting` and `range` (see get_spell);
+## a technique's is shaped the same way (technique_spell).
+func normalize_spell(spell: Dictionary) -> Dictionary:
 	var target: Dictionary = spell.get("target", {})
 	var target_type: String = str(target.get("type", "single"))
 	var eligible: String = str(target.get("eligible", "enemy"))
@@ -4314,7 +4319,7 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		var summon_results: Array = []
 		for entry in EffectResolver.resolve(summons, cast_ctx):
 			summon_results.append_array(entry.get("detail", {}).get("spawned", []))
-		spell_cast.emit(caster, spell, [], summon_results)
+		_emit_spell_cast(caster, spell, [], summon_results)
 		return {"success": true, "spell": spell, "targets": [], "results": summon_results,
 			"mana_cost": mana_cost}
 
@@ -4339,7 +4344,7 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 				use_action(1)
 			var zone_results: Array = [{"target": null, "placed": true,
 				"effects_applied": zone_left}]
-			spell_cast.emit(caster, spell, [], zone_results)
+			_emit_spell_cast(caster, spell, [], zone_results)
 			_process_spell_cast_perks(caster, null, spell, zone_results[0])
 			return {"success": true, "spell": spell, "targets": [],
 				"results": zone_results, "mana_cost": mana_cost}
@@ -4359,7 +4364,7 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		combat_log.emit("%s steps through space." % caster.unit_name)
 		var move_results: Array = [{"target": caster, "effects_applied": [
 			{"type": "reposition", "mode": str(self_moves[0].get("mode", "teleport"))}]}]
-		spell_cast.emit(caster, spell, [caster], move_results)
+		_emit_spell_cast(caster, spell, [caster], move_results)
 		return {"success": true, "spell": spell, "targets": [caster],
 			"results": move_results, "mana_cost": mana_cost}
 
@@ -4377,7 +4382,7 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		ground_ctx.target_pos = target_pos
 		var ground_entries: Array[Dictionary] = EffectResolver.resolve(terrain_ops, ground_ctx)
 		var ground_result = {"effect": "terrain", "effects_applied": _resolver_log_entries(ground_entries)}
-		spell_cast.emit(caster, spell, [], [ground_result])
+		_emit_spell_cast(caster, spell, [], [ground_result])
 		_process_spell_cast_perks(caster, null, spell, ground_result)
 		return {"success": true, "spell": spell, "targets": [], "results": [ground_result], "mana_cost": mana_cost}
 
@@ -4461,7 +4466,7 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		"mana_cost": mana_cost
 	}
 
-	spell_cast.emit(caster, spell, targets, results)
+	_emit_spell_cast(caster, spell, targets, results)
 	return cast_result
 
 
@@ -4473,6 +4478,10 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 func spell_effects_context(caster: Node, spell: Dictionary, power: int) -> EffectContext:
 	var ctx := EffectContext.for_spell(caster, null, str(spell.get("id", "")), spell, [], power)
 	ctx.power = power      # even a negative one (for_spell reads -1 as "work it out")
+	# A technique (perk normalization P2) resolves like a spell but is not one:
+	# no spell perk, spell trigger or spell_damage hold reads it.
+	if bool(spell.get("technique", false)):
+		ctx.container_kind = "technique"
 	return ctx
 
 
@@ -5137,6 +5146,9 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, result: Dictionary) -> void:
 	# A decoy's or a smoke cloud's result has no effects_applied list.
 	if not result.has("effects_applied"):
+		return
+	# A technique is not a spell: no spell_lands (P2).
+	if bool(spell.get("technique", false)):
 		return
 	# The caster's `spell_lands` triggers, once for this unit (perk
 	# normalization P1: the spell perks are these triggers). The event says
@@ -7912,7 +7924,18 @@ func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 	var spell = get_spell(spell_id)
 	if spell.is_empty():
 		return []
+	return spell_target_tiles(caster, spell)
 
+
+## How far `b` is from `a` for `spell`'s reach: a diamond (spell_distance),
+## or for a weapon technique (`grid_reach`) the square grid, where a diagonal
+## neighbour is one step away.
+func reach_distance(spell: Dictionary, a: Vector2i, b: Vector2i) -> int:
+	return _grid_distance(a, b) if bool(spell.get("grid_reach", false)) else spell_distance(a, b)
+
+
+## The tiles `caster` may aim the spell-shaped `spell` at.
+func spell_target_tiles(caster: Node, spell: Dictionary) -> Array[Vector2i]:
 	var valid_positions: Array[Vector2i] = []
 	var targeting = spell.get("targeting", "single")
 	var spell_range = spell_reach(caster, spell)
@@ -7935,7 +7958,7 @@ func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 				# Stealthed/invisible units cannot be targeted unless caster has true sight
 				if not unit.is_targetable() and not caster_true_sight:
 					continue
-				var dist = spell_distance(caster.grid_position, unit.grid_position)
+				var dist = reach_distance(spell, caster.grid_position, unit.grid_position)
 				if dist <= spell_range:
 					valid_positions.append(unit.grid_position)
 
@@ -7946,25 +7969,25 @@ func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 					continue
 				if unit.team != caster.team:
 					continue
-				var dist = spell_distance(caster.grid_position, unit.grid_position)
+				var dist = reach_distance(spell, caster.grid_position, unit.grid_position)
 				if dist <= spell_range:
 					valid_positions.append(unit.grid_position)
 
 		"any_corpse":
 			for unit in all_units:
-				if unit.is_dead and spell_distance(caster.grid_position, unit.grid_position) <= spell_range:
+				if unit.is_dead and reach_distance(spell, caster.grid_position, unit.grid_position) <= spell_range:
 					valid_positions.append(unit.grid_position)
 
 		"two_allies":
 			for unit in all_units:
 				if unit.is_alive() and unit.team == caster.team and unit != caster \
-						and spell_distance(caster.grid_position, unit.grid_position) <= spell_range:
+						and reach_distance(spell, caster.grid_position, unit.grid_position) <= spell_range:
 					valid_positions.append(unit.grid_position)
 
 		"multi_target":
 			for unit in all_units:
 				if unit.is_alive() and _eligible_reaches(eligible, caster, unit) and unit.is_targetable() \
-						and spell_distance(caster.grid_position, unit.grid_position) <= spell_range:
+						and reach_distance(spell, caster.grid_position, unit.grid_position) <= spell_range:
 					valid_positions.append(unit.grid_position)
 
 		"single_corpse":
@@ -7976,7 +7999,7 @@ func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 					continue
 				if unit.team != caster.team:
 					continue
-				var dist = spell_distance(caster.grid_position, unit.grid_position)
+				var dist = reach_distance(spell, caster.grid_position, unit.grid_position)
 				if dist <= spell_range:
 					valid_positions.append(unit.grid_position)
 
@@ -7986,7 +8009,7 @@ func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 				for x in range(combat_grid.grid_size.x):
 					for y in range(combat_grid.grid_size.y):
 						var pos = Vector2i(x, y)
-						var dist = spell_distance(caster.grid_position, pos)
+						var dist = reach_distance(spell, caster.grid_position, pos)
 						if dist <= spell_range:
 							valid_positions.append(pos)
 
@@ -7996,7 +8019,7 @@ func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 				for x in range(combat_grid.grid_size.x):
 					for y in range(combat_grid.grid_size.y):
 						var pos = Vector2i(x, y)
-						var dist = spell_distance(caster.grid_position, pos)
+						var dist = reach_distance(spell, caster.grid_position, pos)
 						if dist <= spell_range and combat_grid.is_valid_position(pos) and not combat_grid.is_occupied(pos):
 							valid_positions.append(pos)
 
@@ -8730,6 +8753,127 @@ func _dispatch_skill_effect(user: Node, effect_type: String,
 		_:
 			return {"success": false, "reason": "Unknown skill effect: " + effect_type}
 	return result
+
+## The spell cast signal, unless what resolved was a technique (P2): the
+## arena and the log treat `spell_cast` as a spell having been cast.
+func _emit_spell_cast(caster: Node, spell: Dictionary, targets: Array, results: Array) -> void:
+	if not bool(spell.get("technique", false)):
+		spell_cast.emit(caster, spell, targets, results)
+
+
+# ============================================
+# TECHNIQUES (perk normalization P2)
+# ============================================
+#
+# A technique is an active perk's `technique` block: cost, target, area,
+# save, effects, uses, action, requires_weapon. It is cast through the spell
+# pipeline (_resolve_cast) as a spell-shaped dictionary with no spellpower,
+# its school the perk's skill and its reach the square grid's. The party and
+# the AI both use it through use_technique.
+
+## The perk's (or an item's, `source` given) technique as a spell-shaped
+## dictionary, normalised as get_spell normalises a spell. {} if none.
+func technique_spell(technique_id: String, source: Dictionary = {}) -> Dictionary:
+	var owner: Dictionary = source if not source.is_empty() else PerkSystem.get_perk_data(technique_id)
+	var t: Dictionary = owner.get("technique", {})
+	if t.is_empty():
+		return {}
+	var spell: Dictionary = {"id": "technique:" + technique_id, "name": owner.get("name", technique_id),
+		"schools": [str(owner.get("skill", ""))] if str(owner.get("skill", "")) != "" else [],
+		"level": int(owner.get("required_level", 1)), "technique": true, "grid_reach": true}
+	for k in ["target", "area", "save", "effects", "delivery"]:
+		if t.has(k):
+			spell[k] = t[k].duplicate(true) if t[k] is Dictionary or t[k] is Array else t[k]
+	if not spell.has("target"):
+		spell["target"] = {"type": "single", "eligible": "self"}
+	if not spell["target"].has("range"):
+		spell["target"]["range"] = 1
+	return normalize_spell(spell)
+
+
+## The tiles `user` may aim the technique at.
+func technique_targets(user: Node, technique_id: String, source: Dictionary = {}) -> Array[Vector2i]:
+	var spell: Dictionary = technique_spell(technique_id, source)
+	if spell.is_empty():
+		return []
+	return spell_target_tiles(user, spell)
+
+
+## Why `user` cannot use the technique now, or "" when it can: its uses, its
+## cost, its weapon. (The target is checked by use_technique.)
+func technique_refusal(user: Node, technique_id: String, source: Dictionary = {}) -> String:
+	var owner: Dictionary = source if not source.is_empty() else PerkSystem.get_perk_data(technique_id)
+	var t: Dictionary = owner.get("technique", {})
+	if t.is_empty():
+		return "Not a technique"
+	if not can_act(1):
+		return "No actions remaining"
+	var uses: Dictionary = t.get("uses", {})
+	if user.is_skill_on_cooldown(technique_id):
+		return "On cooldown (%d turns)" % int(user.skill_cooldowns.get(technique_id, 0))
+	if bool(uses.get("once_per_turn", false)) and "used_this_turn" in user \
+			and user.used_this_turn.get(technique_id, false):
+		return "Already used this turn"
+	var cost: Dictionary = t.get("cost", {})
+	if int(cost.get("stamina", 0)) > user.current_stamina:
+		return "Not enough stamina (%d/%d)" % [user.current_stamina, int(cost.get("stamina", 0))]
+	if int(cost.get("mana", 0)) > user.current_mana:
+		return "Not enough mana (%d/%d)" % [user.current_mana, int(cost.get("mana", 0))]
+	if int(cost.get("hp", 0)) >= user.current_hp and int(cost.get("hp", 0)) > 0:
+		return "Not enough HP"
+	if bool(t.get("requires_weapon", false)) and not unit_has_required_weapon(user, str(owner.get("skill", ""))):
+		return "Requires %s weapon equipped" % "/".join(get_required_weapon_types(str(owner.get("skill", ""))))
+	return ""
+
+
+## Use a technique (an active perk's, or an item's with `source`): check it can
+## be used and aimed there, cast it through the spell pipeline, then pay — the
+## cost, the action (free / standard / ends_turn) and the uses. Nothing is
+## spent when it does not go off.
+func use_technique(user: Node, technique_id: String, target_pos: Vector2i,
+		source: Dictionary = {}) -> Dictionary:
+	var why: String = technique_refusal(user, technique_id, source)
+	if why != "":
+		return {"success": false, "reason": why}
+	var owner: Dictionary = source if not source.is_empty() else PerkSystem.get_perk_data(technique_id)
+	var t: Dictionary = owner.get("technique", {})
+	var spell: Dictionary = technique_spell(technique_id, source)
+	if needs_no_aim(spell):
+		target_pos = user.grid_position
+	elif not target_pos in spell_target_tiles(user, spell):
+		return {"success": false, "reason": "No valid target there"}
+	var targets: Array[Node] = _get_spell_targets(user, spell, target_pos)
+	if needs_no_aim(spell) and targets.is_empty():
+		targets.append(user)
+	var result: Dictionary = _resolve_cast(user, spell, targets, target_pos, 0, 0, false)
+	if not result.get("success", false):
+		return result
+	var cost: Dictionary = t.get("cost", {})
+	if int(cost.get("stamina", 0)) > 0:
+		user.use_stamina(int(cost["stamina"]))
+	if int(cost.get("mana", 0)) > 0:
+		user.current_mana = maxi(0, user.current_mana - int(cost["mana"]))
+	if int(cost.get("hp", 0)) > 0:
+		user.current_hp = maxi(1, user.current_hp - int(cost["hp"]))
+	match str(t.get("action", "standard")):
+		"free":
+			pass
+		"ends_turn":
+			user.actions_remaining = 0
+		_:
+			use_action(1)
+	var uses: Dictionary = t.get("uses", {})
+	if int(uses.get("cooldown", 0)) > 0:
+		user.set_skill_cooldown(technique_id, int(uses["cooldown"]))
+	if bool(uses.get("once_per_combat", false)):
+		user.set_skill_cooldown(technique_id, 999)
+	if bool(uses.get("once_per_turn", false)) and "used_this_turn" in user:
+		user.used_this_turn[technique_id] = true
+	result["technique"] = technique_id
+	active_skill_used.emit(user, {"id": technique_id, "name": owner.get("name", technique_id),
+		"technique": t}, result)
+	return result
+
 
 ## Use an active skill. skill_data comes from perks.json with added combat_data.
 ## target_pos is used for targeted skills (single_enemy, aoe); ignored for self skills.
@@ -10515,8 +10659,8 @@ func get_active_skill_targets(user: Node, combat_data: Dictionary) -> Array[Vect
 		"aoe_point":
 			# Any tile within range
 			if combat_grid:
-				for x in range(combat_grid.grid_width):
-					for y in range(combat_grid.grid_height):
+				for x in range(combat_grid.grid_size.x):
+					for y in range(combat_grid.grid_size.y):
 						var tile = Vector2i(x, y)
 						var dist = _grid_distance(user.grid_position, tile)
 						if dist <= skill_range:
@@ -10524,8 +10668,8 @@ func get_active_skill_targets(user: Node, combat_data: Dictionary) -> Array[Vect
 		"teleport":
 			# Any walkable unoccupied tile within range
 			if combat_grid:
-				for x in range(combat_grid.grid_width):
-					for y in range(combat_grid.grid_height):
+				for x in range(combat_grid.grid_size.x):
+					for y in range(combat_grid.grid_size.y):
 						var tile = Vector2i(x, y)
 						var dist = _grid_distance(user.grid_position, tile)
 						if dist <= skill_range and combat_grid.is_tile_walkable(tile):
@@ -10987,6 +11131,8 @@ func _process_turn_start_perks(unit: Node) -> void:
 	unit.ranged_attacks_this_turn = 0
 	unit.attacks_this_turn = 0
 	unit.call_the_shot_used_this_turn = false
+	if "used_this_turn" in unit:
+		unit.used_this_turn.clear()
 	# Call the Shot: mark on defender expires at the start of their own turn
 	if "is_marked" in unit and unit.is_marked:
 		unit.is_marked = false

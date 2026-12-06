@@ -1579,9 +1579,41 @@ LEGACY_PERK_FIELDS = _gd_list(_vocab_src, "LEGACY_PERK_FIELDS")
 PERK_FIGHT_FIELDS = _gd_list(_vocab_src, "PERK_FIGHT_FIELDS")
 
 
+TECHNIQUE_FIELDS = _gd_list(_vocab_src, "TECHNIQUE_FIELDS")
+TECHNIQUE_COSTS = _gd_list(_vocab_src, "TECHNIQUE_COSTS")
+TECHNIQUE_USES = _gd_list(_vocab_src, "TECHNIQUE_USES")
+TECHNIQUE_ACTIONS = _gd_list(_vocab_src, "TECHNIQUE_ACTIONS")
+
+
+def check_technique(t, where):
+    """Mirror of EffectVocab.validate_technique."""
+    errs = []
+    for k in t:
+        if k not in TECHNIQUE_FIELDS:
+            errs.append(f"{where}: unknown technique field '{k}' ({_j(TECHNIQUE_FIELDS)})")
+    for k, v in (t.get("cost") or {}).items():
+        if k not in TECHNIQUE_COSTS or not _is_number(v) or v < 0:
+            errs.append(f"{where}: technique cost '{k}' must be one of {_j(TECHNIQUE_COSTS)}, a number 0 or more")
+    for k in t.get("uses") or {}:
+        if k not in TECHNIQUE_USES:
+            errs.append(f"{where}: technique uses '{k}' unknown ({_j(TECHNIQUE_USES)})")
+    if "action" in t and t["action"] not in TECHNIQUE_ACTIONS:
+        errs.append(f"{where}: technique action '{t['action']}' unknown ({_j(TECHNIQUE_ACTIONS)})")
+    if "requires_weapon" in t and not isinstance(t["requires_weapon"], bool):
+        errs.append(f"{where}: requires_weapon is true or false")
+    as_spell = {k: t[k] for k in ("target", "area", "save", "effects", "delivery") if k in t}
+    errs.extend(check_spell(as_spell, where))
+    return errs
+
+
 def check_perk(perk, where):
     """Mirror of EffectVocab.validate_perk."""
     errs = []
+    if "technique" in perk:
+        if not isinstance(perk["technique"], dict):
+            errs.append(f"{where}: 'technique' must be an object")
+        else:
+            errs.extend(check_technique(perk["technique"], where + ".technique"))
     for k in perk:
         if k not in PERK_FIELDS and k not in LEGACY_PERK_FIELDS:
             errs.append(f"{where}: unknown perk field '{k}'")

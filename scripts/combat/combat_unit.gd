@@ -79,6 +79,9 @@ func get_damage() -> int:
 ## True while this unit's weapon blow being worked out is a critical hit
 ## (the `critical_blow` condition; CombatManager.calculate_physical_damage).
 var blow_is_crit: bool = false
+## The techniques this unit used this turn (a technique's `uses.once_per_turn`);
+## cleared at its turn start.
+var used_this_turn: Dictionary = {}
 ## The damage type being dealt right now (a spell's, while SpellPipeline works
 ## out its damage): the `target_weak` condition reads it.
 var dealing_type: String = ""

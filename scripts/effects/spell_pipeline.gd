@@ -43,7 +43,7 @@ static func damage(ctx: EffectContext, target: Node, amount: float, type) -> int
 	# The caster's stat.spell_damage multiplies (Chains of Suffering on black
 	# against the afflicted, Elementalist against a weakness): aimed at this
 	# target, dealing this type, while they are read.
-	if caster != null and "effect_holds" in caster:
+	if caster != null and "effect_holds" in caster and ctx.container_kind == "spell":
 		var prev_aim: Node = CombatManager._aim_perks_at(caster, target)
 		var prev_type: String = caster.dealing_type if "dealing_type" in caster else ""
 		if "dealing_type" in caster:
@@ -92,7 +92,7 @@ static func heal(ctx: EffectContext, target: Node, amount) -> int:
 	var caster: Node = ctx.caster
 	var total_heal: int = int(amount) + int(ctx.power * 0.5)
 	# The caster's stat.spell_healing multiplies (Healing Waters on water).
-	if caster != null and "effect_holds" in caster:
+	if caster != null and "effect_holds" in caster and ctx.container_kind == "spell":
 		total_heal = int(ValuePaths.apply_to(caster, "stat.spell_healing", float(total_heal), ctx.spell))
 	target.heal(total_heal)
 	CombatManager.unit_healed.emit(target, total_heal)

@@ -1,0 +1,78 @@
+{
+	"groups": {
+		"task2_target_listing": {
+			"ruling": "get_active_skill_targets read combat_grid.grid_width/grid_height (no such properties: grid_size), a script error, so every aoe_point and teleport active listed no target and the measure aimed it at the user; fixed in Task 2, these actives now aim at the enemy (or the ground) and act.",
+			"entries": {
+				"black_ice": {
+					"aim": "(1, 0)"
+				},
+				"crumbling_avalanche": {
+					"aim": "(1, 0)"
+				},
+				"diagnosis": {
+					"aim": "(1, 0)"
+				},
+				"drowning_pressure": {
+					"aim": "(1, 0)",
+					"enemy_3.hp": -98.0,
+					"enemy_3.statuses": [
+						"Silenced"
+					]
+				},
+				"everyone_is_somewhere_else_now": {
+					"aim": "(1, 0)"
+				},
+				"fog_of_war": {
+					"aim": "(1, 0)"
+				},
+				"gravity_well": {
+					"aim": "(1, 0)"
+				},
+				"ground_slam": {
+					"aim": "(1, 0)",
+					"enemy_2.hp": -34.0
+				},
+				"impaling_strike": {
+					"aim": "(1, 0)"
+				},
+				"improvised_barricade": {
+					"aim": "(1, 0)"
+				},
+				"prepared_ground": {
+					"aim": "(1, 0)"
+				},
+				"raise_wall": {
+					"aim": "(1, 0)"
+				},
+				"red_harvest": {
+					"aim": "(1, 0)"
+				},
+				"step_between_moments": {
+					"actions_left": 1.0,
+					"caster.moved": "(0, -1)",
+					"caster.stamina": -6.0,
+					"success": true
+				},
+				"sweeping_strike": {
+					"aim": "(1, 0)"
+				},
+				"the_door_stands_open": {
+					"aim": "(1, 0)"
+				},
+				"the_mountain_answers": {
+					"aim": "(1, 0)"
+				},
+				"trap_maker": {
+					"aim": "(1, 0)"
+				},
+				"universal_solvent": {
+					"aim": "(1, 0)"
+				},
+				"volley": {
+					"aim": "(1, 0)",
+					"enemy_2.hp": -9.0
+				}
+			}
+		}
+	}
+}

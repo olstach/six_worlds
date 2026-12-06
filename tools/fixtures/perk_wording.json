@@ -20,6 +20,33 @@
 				"see_through_smoke",
 				"immune:Feared"
 			],
+			"technique": {
+				"action": "free",
+				"cost": {
+					"stamina": 3.0
+				},
+				"effects": [
+					{
+						"amount": 7.0,
+						"op": "damage",
+						"type": "slashing"
+					},
+					{
+						"action": "apply",
+						"duration": 2.0,
+						"op": "status",
+						"status": "Slowed"
+					}
+				],
+				"requires_weapon": true,
+				"target": {
+					"eligible": "enemy",
+					"type": "single"
+				},
+				"uses": {
+					"cooldown": 2.0
+				}
+			},
 			"triggers": [
 				{
 					"chance": 25.0,
@@ -68,7 +95,11 @@
 			"kills: heals 5 HP",
 			"sees through smoke",
 			"immune to Feared",
-			"aura: Immune System"
+			"aura: Immune System",
+			"target: one enemy within 1 tile",
+			"7 slashing damage",
+			"Slowed (2 turns)",
+			"costs 3 stamina, cooldown 2 turns, a free action, needs its weapon in hand"
 		]
 	},
 	"aegis_of_tranquility": [
