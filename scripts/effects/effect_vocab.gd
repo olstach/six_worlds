@@ -48,6 +48,11 @@ const OPS: Array[String] = [
 	# regains `amount` actions up to its most (`action`), advances its
 	# chanted mantras by `advance` (`chant`).
 	"stealth", "action", "chant",
+	# Perks P2: the caster's weapon blow at the recipient — a hit roll and its
+	# weapon's damage, no procs, at `power_pct` (the old deals_damage); it
+	# tells the effects after it whether it landed (`blow_landed`). And the
+	# caster marks the recipient (Call the Shot's mark).
+	"strike", "mark",
 	# Perks P1: nobody marks the recipient any more (Call the Shot's marks).
 	"unmark",
 ]
@@ -242,12 +247,15 @@ const STATS: Array[String] = [
 	# Perks P1: added to the DC an enemy must beat to spot the hidden carrier
 	# (Soft Step); a multiplier (base 1) on a weapon oil's doses (Poisoner).
 	"stealth_dc", "oil_attacks",
+	# Perks P2: % of a spell's mana cost its caster takes as fire damage
+	# (Burn the Breath's overcast).
+	"cast_burn_pct",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
 ## total a getter can scale: only fortify and drain mean anything on them.
 const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "wound_ward_pct",
-	"status_turns", "stealth_dc",
+	"status_turns", "stealth_dc", "cast_burn_pct",
 	"damage_redirect_pct", "teleport_block", "xp_gain_pct", "loot_chance_pct"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
@@ -408,6 +416,9 @@ const CRIT_FAIL_MARGIN: int = 10
 ## Fields any effect may carry, whatever its op.
 const SHARED_FIELDS: Array[String] = [
 	"op", "to", "chance", "save", "on_save", "if", "scale", "bonus_vs", "cleared_by",
+	# Perks P2: of the recipients `to` names, only the `nearest` n to the
+	# caster (This Is the Moment's four nearest allies).
+	"nearest",
 	# `splash` (leftovers): tiles. The effect also lands on every unit on the
 	# recipient's side within that many tiles of it, with the amount worked
 	# out on the recipient (Lotus Blaze's burning foes explode).
@@ -482,6 +493,11 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	#   round_at_most  n: the fight's round is at most n
 	#   source_has   a status: the trigger's source carries it
 	"spell_did", "spell_damage_type", "spell_area", "round_at_most", "source_has",
+	#   blow_landed  true: this cast's `strike` hit (perks P2)
+	#   removed_any  true: this cast's status removal took something off
+	#   target_is_self  true / false: the one judged is the caster
+	#   target_has_flag  a flag the one judged carries
+	"blow_landed", "removed_any", "target_is_self", "target_has_flag",
 	#   stat_at_most  {stat: n}: the one judged has at most n of that stat
 	#                 (its getter: movement, initiative ...)
 	"stat_at_most"]
@@ -648,6 +664,11 @@ const FLAGS: Array[String] = [
 	# its medical items also try to treat a wound, d20 + Medicine vs 14
 	# (Field Surgeon).
 	"stays_hidden", "stands_fast", "treats_wounds",
+	# Perks P2: the AI goes for the carrier first (Taunt); a blow at the
+	# carrier may strike the status's applier instead, the entry's value the
+	# % chance (Stalwart Guardian); the carrier's spells ignore resistance
+	# (Too Fast to React, spent with its cast).
+	"taunting", "guarded", "spells_unresisted",
 	# Stage 4, mantras' Deity Yoga: the carrier's summons act at once, and a
 	# foe dying within 4 may rise for it (the Lord of Death); its next summon
 	# comes at triple HP and double damage, which spends the status (the
@@ -854,7 +875,11 @@ const OP_FIELDS: Dictionary = {
 	# `value` (leftovers): a magnitude put on the applied entry, what its
 	# effects borrow as status.value (a shield's pool, a burn's tick).
 	"status": ["action", "status", "duration", "stacks", "select", "count", "value",
-		"from", "onto", "into", "per_status", "damage_type", "radius"],
+		"from", "onto", "into", "per_status", "damage_type", "radius",
+	# Perks P2: share (copies the caster's selected statuses onto the
+	# recipient, each lasting at most `max_duration`), amplify (multiplies the
+	# selected statuses' stacks by `factor`).
+	"max_duration", "factor"],
 	"move": ["mode", "tiles", "blocked_damage", "variance", "direction", "per_spellpower"],
 	"kill": ["immune"],
 	# `duration`: the creature's lifetime in rounds (a number, or "spellpower"
@@ -880,7 +905,9 @@ const OP_FIELDS: Dictionary = {
 	"raise": ["hp_pct"],
 	"stealth": [],
 	"unmark": [],
-	"action": ["amount"],
+	"action": ["amount", "beyond_max"],
+	"strike": ["power_pct"],
+	"mark": [],
 	"chant": ["advance"],
 	"travel": ["how", "range", "steps"],
 	"reveal": ["what", "radius", "nearest"],
@@ -1738,8 +1765,10 @@ const PERK_FIGHT_FIELDS: Array[String] = ["while_active", "triggers", "flags", "
 ##   uses             {cooldown: turns | once_per_combat | once_per_turn}
 ##   action           standard (one action), free, or ends_turn
 ##   requires_weapon  true: a weapon of the perk's skill's type in hand
+##   statuses         {key: a status definition}: the technique's own
+##                    statuses, registered as "technique:<id>.<key>"
 const TECHNIQUE_FIELDS: Array[String] = ["cost", "target", "area", "save", "effects", "delivery",
-	"uses", "action", "requires_weapon"]
+	"uses", "action", "requires_weapon", "statuses"]
 const TECHNIQUE_COSTS: Array[String] = ["stamina", "mana", "hp"]
 const TECHNIQUE_USES: Array[String] = ["cooldown", "once_per_combat", "once_per_turn"]
 const TECHNIQUE_ACTIONS: Array[String] = ["standard", "free", "ends_turn"]
@@ -1760,6 +1789,14 @@ static func validate_technique(t: Dictionary, where: String) -> Array[String]:
 		errs.append("%s: technique action '%s' unknown (%s)" % [where, t["action"], ", ".join(TECHNIQUE_ACTIONS)])
 	if t.has("requires_weapon") and typeof(t["requires_weapon"]) != TYPE_BOOL:
 		errs.append("%s: requires_weapon is true or false" % where)
+	for key in t.get("statuses", {}):
+		var def = t["statuses"][key]
+		if typeof(def) != TYPE_DICTIONARY:
+			errs.append("%s: statuses.%s must be a status definition" % [where, key])
+			continue
+		var full: Dictionary = def.duplicate()
+		full["name"] = "technique:%s.%s" % [where, key]
+		errs.append_array(validate_status(full, "%s.statuses.%s" % [where, key]))
 	# The rest is a spell's: checked as one.
 	var as_spell: Dictionary = {}
 	for k in ["target", "area", "save", "effects", "delivery"]:
@@ -2084,6 +2121,8 @@ static func _validate_shared(effect: Dictionary, where: String, errs: Array[Stri
 	if effect.has("to") and not effect["to"] in SELECTORS:
 		errs.append("%s: unknown 'to' '%s' (approved: %s)" % [where, effect["to"], ", ".join(SELECTORS)])
 
+	if effect.has("nearest") and not (_is_number(effect["nearest"]) and effect["nearest"] >= 1):
+		errs.append("%s: 'nearest' must be a number, 1 or more" % where)
 	if effect.has("chance"):
 		var c = effect["chance"]
 		if not _is_number(c) or c < 0 or c > 100:
@@ -2336,6 +2375,11 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 		"action":
 			if not (_is_number(effect.get("amount", null)) and effect["amount"] >= 1):
 				errs.append("%s: action amount must be a number, 1 or more" % where)
+			if effect.has("beyond_max") and typeof(effect["beyond_max"]) != TYPE_BOOL:
+				errs.append("%s: action beyond_max must be true or false" % where)
+		"strike":
+			if effect.has("power_pct") and not (_is_number(effect["power_pct"]) and effect["power_pct"] > 0):
+				errs.append("%s: strike power_pct must be a number above 0" % where)
 		"chant":
 			if not (_is_number(effect.get("advance", null)) and effect["advance"] >= 1):
 				errs.append("%s: chant advance must be a number, 1 or more" % where)
@@ -2439,11 +2483,21 @@ static func _validate_status(effect: Dictionary, where: String, errs: Array[Stri
 	# and STATUS_CONVERT_FIELDS); on any other action they would be ignored.
 	for k in STATUS_TRANSFER_FIELDS:
 		if effect.has(k):
-			if not action in ["steal", "transfer"]:
-				errs.append("%s: '%s' is read only by a steal or transfer" % [where, k])
+			# A share reads `from` too: whose statuses it copies (perks P2).
+			if not action in ["steal", "transfer"] and not (action == "share" and k == "from"):
+				errs.append("%s: '%s' is read only by a steal, transfer or share" % [where, k])
 			elif not effect[k] in STATUS_ROLES:
 				errs.append("%s: %s '%s' unknown (%s)" % [where, k, effect[k], ", ".join(STATUS_ROLES)])
+	# A share's cap and an amplify's factor (perks P2).
+	if effect.has("max_duration") and (action != "share" \
+			or not (_is_number(effect["max_duration"]) and effect["max_duration"] >= 1)):
+		errs.append("%s: 'max_duration' is a share's, a number 1 or more" % where)
+	if effect.has("factor") and (action != "amplify" \
+			or not (_is_number(effect["factor"]) and effect["factor"] >= 2)):
+		errs.append("%s: 'factor' is an amplify's, a number 2 or more" % where)
 	for k in STATUS_CONVERT_FIELDS:
+		if k in ["max_duration", "factor"]:
+			continue
 		if effect.has(k) and action != "convert":
 			errs.append("%s: '%s' is read only by a convert" % [where, k])
 	if action == "transfer" and not effect.has("onto"):
@@ -2542,7 +2596,9 @@ static func _validate_magnitude(effect: Dictionary, field: String, allow_full: b
 	elif keys == ["max", "min"]:
 		if not (_is_number(m["min"]) and _is_number(m["max"])) or m["min"] > m["max"]:
 			errs.append("%s: %s {min, max} must be numbers with min <= max" % [where, field])
-	elif keys == ["pct_of", "value"] or keys == ["pct_of", "round", "value"]:
+	elif keys.has("pct_of") and keys.has("value") and keys.all(func(k): return k in ["pct_of", "value", "round", "min"]):
+		if m.has("min") and not _is_number(m["min"]):
+			errs.append("%s: %s pct_of min must be a number" % [where, field])
 		if m.has("round") and not m["round"] in ROUNDINGS:
 			errs.append("%s: %s pct_of round '%s' unknown (%s)" % [where, field, m["round"], ", ".join(ROUNDINGS)])
 		var msg := _pct_of_error(String(m["pct_of"]))
@@ -2705,7 +2761,8 @@ static func _status_error(status_name: String) -> String:
 ## An anonymous status: defined inline by its owner and registered under one
 ## of these prefixes (CombatManager.register_anonymous_status), never in
 ## statuses.json.
-const ANONYMOUS_STATUS_PREFIXES: Array[String] = ["item:", "worn:", "upgrade:", "ammo:", "perk:"]
+const ANONYMOUS_STATUS_PREFIXES: Array[String] = ["item:", "worn:", "upgrade:", "ammo:", "perk:",
+	"technique:"]
 
 
 static func is_anonymous_status(status_name: String) -> bool:
@@ -2802,10 +2859,14 @@ static func _condition_error(cond) -> String:
 					if u.has(k) and not _is_number(u[k]):
 						return "units_near %s needs a number" % k
 				return ""
-			"source_fell", "spell_area":
+			"source_fell", "spell_area", "blow_landed", "removed_any", "target_is_self":
 				if typeof(cond[key]) == TYPE_BOOL:
 					return ""
 				return "%s needs true or false" % key
+			"target_has_flag":
+				if arg in FLAGS:
+					return ""
+				return "target_has_flag '%s' is not a flag" % arg
 			"stat_at_most":
 				var sm = cond[key]
 				if typeof(sm) != TYPE_DICTIONARY or sm.size() != 1 or not str(sm.keys()[0]) in STATS \

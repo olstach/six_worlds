@@ -98,7 +98,6 @@ func _cleanup(units: Array) -> void:
 		u.queue_free()
 	CombatManager.active_zones.clear()
 	CombatManager._timed_obstacles.clear()
-	CombatManager._guarded.clear()
 	CombatManager.turn_order = []
 	CombatManager.current_unit_index = 0
 	# A fresh field between checks. These skills leave things ON THE GROUND —
@@ -121,6 +120,9 @@ func _use(user: CombatUnit, perk_id: String, at: Vector2i) -> Dictionary:
 	user.current_mana = 500
 	CombatManager.turn_order = [user]
 	CombatManager.current_unit_index = 0
+	# A perk already made a technique (perks P2) is used as one.
+	if data.has("technique"):
+		return CombatManager.use_technique(user, perk_id, at)
 	return CombatManager.use_active_skill(user, skill_data, at)
 
 

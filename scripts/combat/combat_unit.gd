@@ -111,15 +111,8 @@ var stat_modifiers: Array[Dictionary] = []
 ## stat getters below and by Resistance; empty means nothing changes.
 var effect_holds: Array[Dictionary] = []
 
-# Overcast bonus queued for next spell (set by push_the_words, burn_the_breath, etc.)
-var pending_overcast_bonus: Dictionary = {}
 
-# Force-miss flag: this unit's next attack auto-misses (set by that_was_supposed_to_miss)
-var will_miss_next_attack: bool = false
 
-# Taunt/aggro-aura state: AI enemies prioritise attacking this unit (set by look_at_me)
-var taunt_active: bool = false
-var taunt_duration: int = 0
 
 # Active skill cooldowns: perk_id -> turns remaining (0 = ready)
 var skill_cooldowns: Dictionary = {}

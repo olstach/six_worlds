@@ -800,7 +800,6 @@ func end_combat(victory: bool) -> void:
 	battlefield_overworld_terrain = -1
 	active_zones.clear()
 	_timed_obstacles.clear()
-	_guarded.clear()
 
 
 ## A Dominated enemy that lived through the fight joins the party: its sheet is
@@ -1839,7 +1838,6 @@ func _start_new_round() -> void:
 	_tick_placed_obstacles()
 
 	# And whoever is standing in front of somebody else
-	_tick_guards()
 
 	# And the false images, which go when their moment passes
 	_tick_decoys()
@@ -2301,12 +2299,8 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 	var roll = randf() * 100.0
 	var hit = _stealth_attack or (roll <= hit_chance)  # stealth = auto-hit
 
-	# Force-miss: that_was_supposed_to_miss perk applied this flag to the attacker
-	if not _stealth_attack and "will_miss_next_attack" in attacker and attacker.will_miss_next_attack:
-		hit = false
-		attacker.will_miss_next_attack = false
-		combat_log.emit("%s swings wide — it was supposed to miss!" % attacker.unit_name)
-	# Force_Miss status (next_attack_misses effect) also forces a miss and then expires
+	# A status with next_attack_misses (Force_Miss: That Was Supposed to Miss)
+	# forces a miss and then ends.
 	if not _stealth_attack and hit and StatusRules.has_flag(attacker, "next_attack_misses"):
 		hit = false
 		_remove_status_by_name(attacker, "Force_Miss")
@@ -4091,16 +4085,6 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	# (A perk's discount for its school — Clean Cast, Efficient Enchanting —
 	# is a stat.mana_cost_pct hold, read with the charm's above.)
 
-	# Overcast bonus: push_the_words, burn_the_breath, one_perfect_sentence, grand_working
-	# Consume the queued bonus and apply mana cost multiplier
-	var _overcast: Dictionary = {}
-	if "pending_overcast_bonus" in caster and not caster.pending_overcast_bonus.is_empty():
-		_overcast = caster.pending_overcast_bonus
-		caster.pending_overcast_bonus = {}
-		var mana_mult = _overcast.get("mana_cost_multiplier", 1.0)
-		mana_cost = int(mana_cost * mana_mult)
-		combat_log.emit("%s casts with overcast power!" % caster.unit_name)
-
 	# Damaru rhythm charge discount: at 3 charges → 40% off mana cost, then reset
 	if "damaru_charges" in caster and caster.damaru_charges >= 3:
 		mana_cost = int(mana_cost * 0.60)
@@ -4122,22 +4106,16 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	var caster_derived = caster.character_data.get("derived", {})
 	caster_derived["current_mana"] = caster.current_mana
 
-	# Overcast self-damage (burn_the_breath: caster takes damage equal to % of mana spent)
-	if not _overcast.is_empty():
-		var self_dmg_pct = _overcast.get("self_damage_pct_of_mana", 0)
-		if self_dmg_pct > 0:
-			var self_dmg = ceili(mana_cost * self_dmg_pct / 100.0)
-			apply_damage(caster, self_dmg, "fire")
-			combat_log.emit("%s burns from the overcast! (%d self-damage)" % [caster.unit_name, self_dmg])
+	# A cast that burns its caster (stat.cast_burn_pct: Burn the Breath's
+	# overcast): fire damage, that % of the mana it cost.
+	var burn_pct: float = ValuePaths.apply_to(caster, "stat.cast_burn_pct", 0.0, spell)
+	if burn_pct > 0.0 and mana_cost > 0:
+		var self_dmg: int = ceili(mana_cost * burn_pct / 100.0)
+		apply_damage(caster, self_dmg, "fire")
+		combat_log.emit("%s burns from the overcast! (%d self-damage)" % [caster.unit_name, self_dmg])
 
 	# Calculate spell power bonus from all applicable schools
 	var spellpower_bonus = _calculate_spell_bonus(caster, spell)
-
-	# Apply overcast spellpower multiplier
-	if not _overcast.is_empty():
-		var sp_pct = _overcast.get("spellpower_bonus_pct", 0)
-		if sp_pct > 0:
-			spellpower_bonus = int(spellpower_bonus * (1.0 + sp_pct / 100.0))
 
 
 	# A percentage on the spellpower bonus (stat.spellpower_pct): a charm's
@@ -4145,6 +4123,9 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	var sp_pct: float = ValuePaths.apply_to(caster, "stat.spellpower_pct", 0.0, spell)
 	if sp_pct != 0.0:
 		spellpower_bonus += int(spellpower_bonus * sp_pct / 100.0)
+	# A spell nothing resists (flag spells_unresisted: Too Fast to React's
+	# status, counted in casts) is known before this cast spends that status.
+	_next_cast_unresisted = StatusRules.has_flag(caster, "spells_unresisted")
 	# A status counted in casts (Spell Like a Knife's) is spent by this one.
 	_spend_cast_statuses(caster)
 
@@ -4384,6 +4365,7 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		var ground_result = {"effect": "terrain", "effects_applied": _resolver_log_entries(ground_entries)}
 		_emit_spell_cast(caster, spell, [], [ground_result])
 		_process_spell_cast_perks(caster, null, spell, ground_result)
+		_next_cast_unresisted = false
 		return {"success": true, "spell": spell, "targets": [], "results": [ground_result], "mana_cost": mana_cost}
 
 	# Apply effects to each target
@@ -4391,9 +4373,9 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 	# Too Fast to React, if it is queued: held across every target of this one
 	# cast and dropped afterwards, so a spell that hits five people ignores
 	# resistance on all five and the next spell is ordinary again.
-	_ignoring_resistance = bool(caster.get_meta("ignore_resistances_next", false))
+	_ignoring_resistance = _next_cast_unresisted
+	_next_cast_unresisted = false
 	if _ignoring_resistance:
-		caster.set_meta("ignore_resistances_next", false)
 		combat_log.emit("%s's spell answers to nothing." % caster.unit_name)
 
 	var results: Array[Dictionary] = []
@@ -6306,6 +6288,39 @@ func _apply_status_op(caster: Node, target: Node, op_spec: Dictionary,
 				combat_log.emit("%d effect(s) change hands." % carried.size())
 			result.effects_applied.append({"type": "transfer", "count": carried.size()})
 
+		"share":
+			# The giver's (`from`, the caster by default) selected statuses
+			# are copied onto the recipient, each lasting what the giver has
+			# left, at most `max_duration` (Absolute Presence). The giver keeps
+			# them.
+			var giver: Node = _units_for_role(op_spec.get("from", "caster"), caster, target)[0]
+			var cap: int = int(op_spec.get("max_duration", 0))
+			var shared := 0
+			if giver != null and giver != target:
+				for entry in StatusOps.select(giver, selector, _status_effects):
+					var left: int = int(entry.get("duration", 1))
+					if cap > 0:
+						left = mini(left, cap)
+					var name: String = entry.get("status", "")
+					if _apply_status_effect(target, name, left, int(entry.get("value", 0)), caster):
+						_add_stacks(target, name, int(entry.get("stacks", 1)) - 1)
+						shared += 1
+			result.effects_applied.append({"type": "share", "count": shared})
+
+		"amplify":
+			# The selected statuses' stacks multiplied by `factor` (Masterwork
+			# doubles an ally's blessings): their numbers grow with them, as a
+			# stack's do. A status that does not stack is left as it is.
+			var factor: int = maxi(1, int(op_spec.get("factor", 2)))
+			var grown := 0
+			for unit in _units_for_role(op_spec.get("on", "target"), caster, target):
+				for entry in StatusOps.select(unit, selector, _status_effects):
+					if not entry.has("stacks"):
+						continue
+					_add_stacks(unit, str(entry.get("status", "")), int(entry["stacks"]) * (factor - 1))
+					grown += 1
+			result.effects_applied.append({"type": "amplify", "count": grown})
+
 		"convert":
 			# Spend the statuses for something else. Each one removed becomes a
 			# bolt, so a heavily-debuffed caster detonates harder.
@@ -6586,37 +6601,6 @@ var _reaction_depth: int = 0
 var _reaction_damage_mult: float = 1.0
 
 
-## Heal somebody who is not you.
-##
-## `_resolve_heal_self` ignored its own `targeting` field and always healed the
-## user, so Field Medic — "heal an ADJACENT ALLY" — healed the medic.
-func _resolve_heal_ally(user: Node, combat_data: Dictionary,
-		target_pos: Vector2i) -> Dictionary:
-	var target: Node = get_unit_at(target_pos)
-	if target == null or not target.is_alive():
-		return {"success": false, "reason": "No ally there"}
-	if not "team" in target or target.team != user.team:
-		return {"success": false, "reason": "Not an ally"}
-	var reach: int = int(combat_data.get("range", 1))
-	if _grid_distance(user.grid_position, target_pos) > reach:
-		return {"success": false, "reason": "Out of reach"}
-
-	var amount: int = int(combat_data.get("heal_value", 0))
-	var scale: String = str(combat_data.get("scale_stat", ""))
-	var pct: float = float(combat_data.get("scale_pct", 25)) / 100.0
-	match scale:
-		"spellpower":
-			amount += int(user.get_spellpower() * pct)
-		"awareness":
-			amount += int(unit_attribute(user, "awareness") * pct)
-		"focus":
-			amount += int(unit_attribute(user, "focus") * pct)
-	amount = maxi(1, amount)
-	target.heal(amount)
-	unit_healed.emit(target, amount)
-	combat_log.emit("%s patches %s up for %d." % [user.unit_name, target.unit_name, amount])
-	return {"success": true, "effects": [{"type": "heal", "target": target, "amount": amount}]}
-
 
 ## A trap is a zone that waits: nothing happens until somebody steps on it.
 ##
@@ -6673,80 +6657,41 @@ func _resolve_mass_teleport(user: Node, combat_data: Dictionary,
 	return {"success": true, "effects": [{"type": "mass_teleport", "count": moved.size()}]}
 
 
-## Stand in front of somebody. Attacks aimed at them may find you instead.
-func _resolve_guard_ally(user: Node, combat_data: Dictionary,
-		target_pos: Vector2i) -> Dictionary:
-	var ward: Node = get_unit_at(target_pos)
-	if ward == null or ward == user or not ward.is_alive():
-		return {"success": false, "reason": "No ally there"}
-	if not "team" in ward or ward.team != user.team:
-		return {"success": false, "reason": "Not an ally"}
-	if _grid_distance(user.grid_position, target_pos) > int(combat_data.get("range", 1)):
-		return {"success": false, "reason": "Out of reach"}
-
-	_guarded[ward.get_instance_id()] = {
-		"guard": user,
-		"chance": float(combat_data.get("redirect_chance", 50)) / 100.0,
-		"turns_left": int(combat_data.get("duration", 1)),
-	}
-	for entry in combat_data.get("statuses", []):
-		_apply_status_effect(user, str(entry.get("status", "")), int(entry.get("duration", 1)))
-	combat_log.emit("%s steps in front of %s." % [user.unit_name, ward.unit_name])
-	return {"success": true, "effects": [{"type": "guard", "target": ward}]}
-
 
 ## Set while a spell that ignores resistance is resolving. A flag rather than a
 ## damage type, because the spell is ordinary in every other way — and cleared
 ## in the same breath it is set, so nothing can leak past one cast.
 var _ignoring_resistance: bool = false
+## Set by _cast_spell_resolve for the _resolve_cast that follows it.
+var _next_cast_unresisted: bool = false
 
 
 ## Who is standing in front of whom: {warded_id: {guard, chance, turns_left}}.
-var _guarded: Dictionary = {}
 
 
-## The guard who may take this blow instead, or null.
+## The guard who may take this blow instead, or null: whoever put a
+## `guarded` status on the defender (Stalwart Guardian's), the entry's value
+## the % chance (50 if none).
 func redirect_target(defender: Node, attacker: Node = null) -> Node:
-	var entry: Dictionary = _guarded.get(defender.get_instance_id(), {})
-	if entry.is_empty():
-		return null
-	var guard: Node = entry.get("guard")
-	if guard == null or not is_instance_valid(guard) or guard.is_dead:
-		_guarded.erase(defender.get_instance_id())
-		return null
-	if _grid_distance(guard.grid_position, defender.grid_position) > 2:
-		return null   # they have been separated
-	# And the blow has to be able to find them: stepping in front of somebody
-	# only works if you are somewhere the attacker could have struck.
-	if attacker != null and "grid_position" in attacker:
-		var reach: int = attacker.get_attack_range() \
-			if attacker.has_method("get_attack_range") else 1
-		if _grid_distance(attacker.grid_position, guard.grid_position) > reach:
+	for entry in StatusRules.entries_with_flag(defender, "guarded"):
+		var guard = entry.get("source")
+		if guard == null or not is_instance_valid(guard) or guard.is_dead or guard == defender:
+			continue
+		if _grid_distance(guard.grid_position, defender.grid_position) > 2:
+			continue   # they have been separated
+		# And the blow has to be able to find them: stepping in front of
+		# somebody only works if you are somewhere the attacker could have struck.
+		if attacker != null and "grid_position" in attacker:
+			var reach: int = attacker.get_attack_range() \
+				if attacker.has_method("get_attack_range") else 1
+			if _grid_distance(attacker.grid_position, guard.grid_position) > reach:
+				continue
+		var chance: int = int(entry.get("value", 0))
+		if randf() > float(chance if chance > 0 else 50) / 100.0:
 			return null
-	if randf() > float(entry.get("chance", 0.5)):
-		return null
-	return guard
+		return guard
+	return null
 
-
-## Count down every guard, and forget the ones whose watch has ended.
-func _tick_guards() -> void:
-	for warded_id in _guarded.keys():
-		var entry: Dictionary = _guarded[warded_id]
-		entry.turns_left = int(entry.turns_left) - 1
-		if int(entry.turns_left) <= 0:
-			_guarded.erase(warded_id)
-
-
-## The next spell this unit casts answers to no resistance.
-##
-## Too Fast to React is the only thing that does this, and it is a flag rather
-## than a damage type because the spell is ordinary in every other way.
-func _resolve_ignore_resistances(user: Node, combat_data: Dictionary) -> Dictionary:
-	user.set_meta("ignore_resistances_next", true)
-	for entry in combat_data.get("statuses", []):
-		_apply_status_effect(user, str(entry.get("status", "")), int(entry.get("duration", 1)))
-	combat_log.emit("%s gathers a spell nothing will turn." % user.unit_name)
-	return {"success": true, "effects": [{"type": "ignore_resistances"}]}
 
 
 ## A moving summon's turn (template `mover`: Ball Lightning, Searing Orb).
@@ -8652,22 +8597,12 @@ func _dispatch_skill_effect(user: Node, effect_type: String,
 			result = _resolve_attack_skill(user, combat_data, target_pos)
 		"dash_attack":
 			result = _resolve_dash_attack(user, combat_data, target_pos)
-		"buff_self":
-			result = _resolve_buff_self(user, combat_data)
-		"debuff_target":
-			result = _resolve_debuff_target(user, combat_data, target_pos)
 		"aoe_attack":
 			result = _resolve_aoe_skill(user, combat_data, target_pos)
 		"teleport":
 			result = _resolve_teleport(user, combat_data, target_pos)
-		"stance":
-			result = _resolve_stance(user, combat_data)
-		"heal_self":
-			result = _resolve_heal_self(user, combat_data)
 		"enter_stealth":
 			result = _resolve_enter_stealth(user)
-		"mark_target":
-			result = _resolve_mark_target(user, combat_data, target_pos)
 		"examine":
 			# Reveal enemy info via examine window — handled by combat_arena via signal
 			var target = get_unit_at(target_pos)
@@ -8675,62 +8610,30 @@ func _dispatch_skill_effect(user: Node, effect_type: String,
 				return {"success": false, "reason": "No target"}
 			result = {"success": true, "examine_target": target, "effects": []}
 		# --- Batch 2 resolvers ---
-		"bonus_movement":
-			result = _resolve_bonus_movement(user, combat_data)
-		"restore_stamina":
-			result = _resolve_restore_stamina(user, combat_data)
-		"restore_armor":
-			result = _resolve_restore_armor(user, combat_data, target_pos)
 		"revive":
 			result = _resolve_revive_ally(user, combat_data, target_pos)
 		"debuff_enemies":
 			result = _resolve_debuff_enemies_aoe(user, combat_data, target_pos)
 		"buff_allies":
 			result = _resolve_buff_allies_all(user, combat_data)
-		"buff_ally":
-			result = _resolve_buff_ally_single(user, combat_data, target_pos)
 		"destroy_obstacle":
 			result = _resolve_destroy_obstacle(user, combat_data, target_pos)
-		"cleanse_and_buff":
-			result = _resolve_cleanse_and_buff(user, combat_data)
-		"grant_extra_action":
-			result = _resolve_grant_extra_action(user, combat_data, target_pos)
-		"force_miss":
-			result = _resolve_force_miss(user, combat_data, target_pos)
 		"grapple":
 			result = _resolve_grapple(user, combat_data, target_pos)
-		"overcast":
-			result = _resolve_overcast(user, combat_data)
 		"retreat":
 			result = _resolve_retreat(user, combat_data)
 		"aoe_damage_and_status":
 			result = _resolve_aoe_damage_and_status(user, combat_data, target_pos)
-		"buff_allies_debuff_enemies":
-			result = _resolve_buff_allies_debuff_enemies(user, combat_data)
-		"dispel_and_invert":
-			result = _resolve_dispel_and_invert(user, combat_data, target_pos)
-		"aggro_aura":
-			result = _resolve_aggro_aura(user, combat_data)
-		"share_buffs":
-			result = _resolve_share_buffs(user, combat_data)
-		"double_buffs":
-			result = _resolve_double_buffs(user, combat_data, target_pos)
 		"create_terrain":
 			result = _resolve_create_terrain(user, combat_data, target_pos)
 		"collapse_terrain":
 			result = _resolve_collapse_terrain(user, combat_data, target_pos)
 		"open_gate":
 			result = _resolve_open_gate(user, combat_data, target_pos)
-		"heal_ally":
-			result = _resolve_heal_ally(user, combat_data, target_pos)
 		"place_trap":
 			result = _resolve_place_trap(user, combat_data, target_pos)
 		"mass_teleport":
 			result = _resolve_mass_teleport(user, combat_data, target_pos)
-		"guard_ally":
-			result = _resolve_guard_ally(user, combat_data, target_pos)
-		"ignore_resistances":
-			result = _resolve_ignore_resistances(user, combat_data)
 		"choose_one":
 			result = _resolve_choose_one(user, combat_data, target_pos)
 		"consume_charm":
@@ -8788,7 +8691,31 @@ func technique_spell(technique_id: String, source: Dictionary = {}) -> Dictionar
 		spell["target"] = {"type": "single", "eligible": "self"}
 	if not spell["target"].has("range"):
 		spell["target"]["range"] = 1
+	# Its own statuses ("technique:<id>.<key>") join the status table the
+	# first time it is looked at, as an item's inline status does.
+	var own: Dictionary = t.get("statuses", {})
+	for key in own:
+		var sid: String = "technique:%s.%s" % [technique_id, key]
+		if not _status_effects.has(sid):
+			register_anonymous_status(sid, own[key])
 	return normalize_spell(spell)
+
+
+## A technique's weapon blow (op `strike`): the attacker's hit roll against
+## the defender, then its weapon's damage at `power_pct` %, its weapon's type.
+## No procs, no counters: those belong to an attack (op `attack`).
+## {hit, damage}.
+func technique_strike(attacker: Node, defender: Node, power_pct: float = 100.0) -> Dictionary:
+	if defender == null or not defender.is_alive():
+		return {"hit": false, "damage": 0}
+	if randf() * 100.0 > calculate_hit_chance(attacker, defender):
+		combat_log.emit("%s's blow misses %s." % [attacker.unit_name, defender.unit_name])
+		return {"hit": false, "damage": 0}
+	var dmg_type: String = attacker.get_weapon_damage_type()
+	var damage: int = int(calculate_physical_damage(attacker, defender, dmg_type).damage * power_pct / 100.0)
+	apply_damage(defender, damage, dmg_type, attacker)
+	_check_immediate_combat_end()
+	return {"hit": true, "damage": damage}
 
 
 ## The tiles `user` may aim the technique at.
@@ -8796,6 +8723,11 @@ func technique_targets(user: Node, technique_id: String, source: Dictionary = {}
 	var spell: Dictionary = technique_spell(technique_id, source)
 	if spell.is_empty():
 		return []
+	# One that needs no aim (the user, the party, an area round the user) is
+	# used on the user's own tile.
+	if needs_no_aim(spell):
+		var own: Array[Vector2i] = [user.grid_position]
+		return own
 	return spell_target_tiles(user, spell)
 
 
@@ -9055,25 +8987,6 @@ func _shady_dealings_detected(unit: Node) -> bool:
 	return _run_stealth_detection(unit)
 
 
-## Mark an enemy (call_the_shot). The marking unit's field marks the target node.
-## Any ally who attacks that target gets the accuracy+damage bonus, then the mark clears.
-func _resolve_mark_target(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var target = get_unit_at(target_pos)
-	if target == null or not target.is_alive():
-		return {"success": false, "reason": "No valid target"}
-	if target.team == user.team:
-		return {"success": false, "reason": "Cannot mark allies"}
-	var distance = _grid_distance(user.grid_position, target_pos)
-	var max_range = combat_data.get("range", 6)
-	if distance > max_range:
-		return {"success": false, "reason": "Out of range"}
-	# Place the mark on both the marking unit (for team-wide queries) and the target (for quick checks)
-	user.marked_target = target
-	if "is_marked" in target:
-		target.is_marked = true
-	combat_log.emit("%s calls the shot on %s!" % [user.unit_name, target.unit_name])
-	return {"success": true, "effects": [{"type": "mark_target", "target": target}]}
-
 
 ## Attack with accuracy/damage bonuses (Measured Strike, Aimed Shot, Final Cut, etc.)
 func _resolve_attack_skill(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
@@ -9225,96 +9138,6 @@ func _resolve_dash_attack(user: Node, combat_data: Dictionary, target_pos: Vecto
 	}
 
 
-## Buff self (Cloud Step, defensive stances, etc.)
-func _resolve_buff_self(user: Node, combat_data: Dictionary) -> Dictionary:
-	var buffs = combat_data.get("buffs", [])
-	var effects: Array = []
-
-	for buff in buffs:
-		var stat = buff.get("stat", "")
-		var value = buff.get("value", 0)
-		var duration = buff.get("duration", 1)
-
-		if stat == "movement_mode":
-			# Special: grant a movement mode status
-			var status_name = buff.get("status", "levitating")
-			_apply_status_effect(user, status_name, duration)
-			effects.append({"type": "status", "status": status_name, "duration": duration})
-		elif stat != "":
-			_apply_stat_modifier(user, stat, value, duration)
-			effects.append({"type": "buff", "stat": stat, "value": value, "duration": duration})
-
-	# Apply status effects from skill
-	var statuses = combat_data.get("statuses", [])
-	for status_entry in statuses:
-		var status_name = status_entry.get("status", "")
-		var duration = status_entry.get("duration", 2)
-		var value = status_entry.get("value", 0)
-		_apply_status_effect(user, status_name, duration, value)
-		effects.append({"type": "status", "status": status_name, "duration": duration})
-
-	return {"success": true, "effects": effects}
-
-
-## Debuff a target (Disrupting Palm, etc.)
-func _resolve_debuff_target(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var target = get_unit_at(target_pos)
-	if target == null or not target.is_alive():
-		return {"success": false, "reason": "No valid target"}
-
-	var max_range = combat_data.get("range", 1)
-	var distance = _grid_distance(user.grid_position, target_pos)
-	if distance > max_range:
-		return {"success": false, "reason": "Out of range"}
-
-	# Some debuff skills still attack first
-	var deals_damage = combat_data.get("deals_damage", false)
-	var damage = 0
-	var hit = true
-
-	if deals_damage:
-		var hit_chance = calculate_hit_chance(user, target)
-		var roll = randf() * 100.0
-		hit = roll <= hit_chance
-
-		if hit:
-			var dmg_type = user.get_weapon_damage_type()
-			var dmg_result = calculate_physical_damage(user, target, dmg_type)
-			damage = dmg_result.damage
-			apply_damage(target, damage, dmg_type)
-			_check_immediate_combat_end()
-
-	if not hit:
-		return {"success": true, "hit": false, "target": target, "effects": []}
-
-	var effects: Array = []
-
-	# Forced movement on a landed hit.
-	if combat_data.has("push") and target.is_alive():
-		var push_result: Dictionary = _apply_push(user, target, combat_data["push"])
-		effects.append({"type": "push", "target": target,
-			"moved": push_result.get("moved", 0), "lost": push_result.get("lost", 0)})
-
-	# Apply debuffs
-	var debuffs = combat_data.get("debuffs", [])
-	for debuff in debuffs:
-		var stat = debuff.get("stat", "")
-		var value = debuff.get("value", 0)
-		var duration = debuff.get("duration", 2)
-		if stat != "" and target.is_alive():
-			_apply_stat_modifier(target, stat, -value, duration)
-			effects.append({"type": "debuff", "stat": stat, "value": value, "duration": duration})
-
-	# Apply status effects
-	var statuses = combat_data.get("statuses", [])
-	for status_entry in statuses:
-		var status_name = status_entry.get("status", "")
-		var duration = status_entry.get("duration", 2)
-		if target.is_alive():
-			_apply_status_effect(target, status_name, duration)
-			effects.append({"type": "status", "status": status_name, "duration": duration})
-
-	return {"success": true, "hit": true, "damage": damage, "target": target, "effects": effects}
 
 
 ## AoE skill (Volley, Ground Slam, etc.)
@@ -9418,75 +9241,6 @@ func _resolve_teleport(user: Node, combat_data: Dictionary, target_pos: Vector2i
 	return {"success": true, "teleported_to": target_pos, "effects": effects}
 
 
-## Stance (Stand in the Gap, Counterstrike — end turn, gain defensive effect)
-func _resolve_stance(user: Node, combat_data: Dictionary) -> Dictionary:
-	var effects: Array = []
-
-	# Apply stance buffs
-	var buffs = combat_data.get("buffs", [])
-	for buff in buffs:
-		var stat = buff.get("stat", "")
-		var value = buff.get("value", 0)
-		var duration = buff.get("duration", 1)
-		_apply_stat_modifier(user, stat, value, duration)
-		effects.append({"type": "buff", "stat": stat, "value": value, "duration": duration})
-
-	# Apply stance status effects
-	var statuses = combat_data.get("statuses", [])
-	for status_entry in statuses:
-		_apply_status_effect(user, status_entry.get("status", ""), status_entry.get("duration", 1))
-		effects.append({"type": "status", "status": status_entry.status, "duration": status_entry.duration})
-
-	# Most stances end your turn — that is the cost of holding one. Two do not
-	# say so in their own text (Counterstrike, Heavenly Counterflow), so the
-	# data decides rather than the resolver.
-	var ends_turn: bool = bool(combat_data.get("ends_turn", true))
-	if ends_turn:
-		var unit = get_current_unit()
-		if unit == user:
-			while unit.actions_remaining > 1:  # Leave 1 for use_active_skill's use_action
-				unit.actions_remaining -= 1
-
-	return {"success": true, "ends_turn": ends_turn, "effects": effects}
-
-
-## Heal self (Mantra of Healing, etc.)
-func _resolve_heal_self(user: Node, combat_data: Dictionary) -> Dictionary:
-	var base_heal = combat_data.get("heal_value", 20)
-	# Scale with spellpower or other stat
-	var scale_stat = combat_data.get("scale_stat", "")
-	var heal_amount = base_heal
-	if scale_stat == "spellpower":
-		heal_amount += int(user.get_spellpower() * 0.5)
-	elif scale_stat == "focus":
-		var focus: int = unit_attribute(user, "focus")
-		heal_amount += (focus - 10) * 2
-
-	var effects: Array = []
-
-	if heal_amount > 0:
-		user.heal(heal_amount)
-		unit_healed.emit(user, heal_amount)
-		effects.append({"type": "heal", "amount": heal_amount})
-
-	# Stamina restore (for skills like Second Wind)
-	var stamina_restore_pct = combat_data.get("stamina_restore_pct", 0)
-	if stamina_restore_pct > 0:
-		var stamina_amount = int(user.max_stamina * stamina_restore_pct / 100.0)
-		user.restore_stamina(stamina_amount)
-		effects.append({"type": "stamina_restore", "amount": stamina_amount})
-
-	# Apply any buffs from the skill (e.g., damage resistance from Second Wind)
-	var buffs = combat_data.get("buffs", [])
-	for buff in buffs:
-		var stat = buff.get("stat", "")
-		var value = buff.get("value", 0)
-		var duration = buff.get("duration", 1)
-		if stat != "":
-			_apply_stat_modifier(user, stat, value, duration)
-			effects.append({"type": "buff", "stat": stat, "value": value, "duration": duration})
-
-	return {"success": true, "heal_amount": heal_amount, "effects": effects}
 
 
 ## Get the targeting type for a skill's combat_data
@@ -9949,54 +9703,7 @@ func _skill_save(user: Node, target: Node, combat_data: Dictionary,
 	return SaveSystem.roll(target, save_type, dc)
 
 
-## Bonus movement (spring_step, quick_escape): add movement tiles for rest of this turn.
-func _resolve_bonus_movement(user: Node, combat_data: Dictionary) -> Dictionary:
-	var bonus = combat_data.get("bonus_movement", 2)
-	_apply_stat_modifier(user, "movement", bonus, 1)  # Expires at next turn start
-	combat_log.emit("%s gains +%d movement this turn!" % [user.unit_name, bonus])
-	return {"success": true, "effects": [{"type": "buff", "stat": "movement", "value": bonus}]}
 
-
-## Restore stamina to all allies (comic_relief).
-func _resolve_restore_stamina(user: Node, combat_data: Dictionary) -> Dictionary:
-	var pct = combat_data.get("stamina_restore_pct", 15)
-	var effects: Array = []
-	for ally in get_team_units(user.team if "team" in user else 0):
-		if not ally.is_alive():
-			continue
-		var amount = maxi(1, int(ally.max_stamina * pct / 100.0))
-		ally.restore_stamina(amount)
-		effects.append({"type": "stamina_restore", "target": ally, "amount": amount})
-		# Psychology: comic relief lifts air (levity/wit) and space (freedom from worry) pressure in allies
-		if "character_data" in ally:
-			PsychologySystem.apply_pressure(ally.character_data, "air", 8.0)
-			PsychologySystem.apply_pressure(ally.character_data, "space", 5.0)
-	combat_log.emit("%s rallies the party — all allies restore %d%% stamina!" % [user.unit_name, pct])
-	return {"success": true, "effects": effects}
-
-
-## Restore armor as a temporary buff (field_repair).
-func _resolve_restore_armor(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var max_range = combat_data.get("range", 2)
-	var target: Node
-	var dist = _grid_distance(user.grid_position, target_pos)
-	if dist == 0:
-		target = user
-	else:
-		target = get_unit_at(target_pos)
-		if target == null or not target.is_alive():
-			return {"success": false, "reason": "No target"}
-		if dist > max_range:
-			return {"success": false, "reason": "Out of range"}
-		if target.team != user.team:
-			return {"success": false, "reason": "Can only repair allies"}
-
-	var pct = combat_data.get("armor_restore_pct", 25)
-	var base_armor = target.character_data.get("derived", {}).get("armor", 0) if "character_data" in target else 0
-	var armor_amount = maxi(2, int(base_armor * pct / 100.0))
-	_apply_stat_modifier(target, "armor", armor_amount, 3)
-	combat_log.emit("%s repairs %s's armor (+%d for 3 turns)." % [user.unit_name, target.unit_name, armor_amount])
-	return {"success": true, "effects": [{"type": "buff", "stat": "armor", "value": armor_amount}]}
 
 
 ## Revive a bleeding-out or downed ally (miraculous_recovery).
@@ -10120,44 +9827,6 @@ func _resolve_buff_allies_all(user: Node, combat_data: Dictionary) -> Dictionary
 	return {"success": true, "effects": effects}
 
 
-## Buff a single ally (bark_orders, booster_shot, crossdisciplinary_insight).
-func _resolve_buff_ally_single(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var max_range = combat_data.get("range", 4)
-	if _grid_distance(user.grid_position, target_pos) > max_range:
-		return {"success": false, "reason": "Out of range"}
-
-	var target = get_unit_at(target_pos)
-	if target == null or not target.is_alive():
-		return {"success": false, "reason": "No target"}
-	if target.team != user.team:
-		return {"success": false, "reason": "Can only buff allies"}
-
-	var buffs = combat_data.get("buffs", [])
-	var effects: Array = []
-	for buff in buffs:
-		var stat = buff.get("stat", "")
-		var value = buff.get("value", 0)
-		var duration = buff.get("duration", 2)
-		if stat == "skill_bonus":
-			# crossdisciplinary_insight: generic skill bonus; proxy as accuracy + spellpower bump
-			_apply_stat_modifier(target, "accuracy", value * 5, duration)
-			_apply_stat_modifier(target, "spellpower", value * 2, duration)
-			effects.append({"type": "buff", "target": target, "stat": "skill_bonus", "value": value})
-		elif stat == "status_resistance":
-			# booster_shot: +25% status resistance — apply as save bonus proxy via stat modifier
-			_apply_stat_modifier(target, "save_bonus", value, duration)
-			effects.append({"type": "buff", "target": target, "stat": "status_resistance", "value": value})
-		elif stat != "":
-			_apply_stat_modifier(target, stat, value, duration)
-			effects.append({"type": "buff", "target": target, "stat": stat, "value": value})
-
-	var statuses = combat_data.get("statuses", [])
-	for se in statuses:
-		_apply_status_effect(target, se.get("status", ""), se.get("duration", 2), 0, user)
-
-	combat_log.emit("%s buffs %s!" % [user.unit_name, target.unit_name])
-	return {"success": true, "target": target, "effects": effects}
-
 
 ## Destroy an obstacle at the target tile (universal_solvent).
 func _resolve_destroy_obstacle(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
@@ -10177,101 +9846,7 @@ func _resolve_destroy_obstacle(user: Node, combat_data: Dictionary, target_pos: 
 	return {"success": true, "effects": [{"type": "destroy_obstacle", "pos": target_pos}]}
 
 
-## Cleanse specific statuses then buff all allies in AoE (rally_the_banner).
-func _resolve_cleanse_and_buff(user: Node, combat_data: Dictionary) -> Dictionary:
-	var cleanse_list = combat_data.get("cleanses", [])  # Status names or categories to remove
-	var buffs = combat_data.get("buffs", [])
-	var effects: Array = []
 
-	var aoe: Dictionary = combat_data.get(
-		"aoe", {"type": "circle", "size": combat_data.get("aoe_radius", 3)}).duplicate()
-	aoe["origin"] = "caster"
-	for ally in _units_in_skill_aoe(user, {"aoe": aoe}, user.grid_position,
-			user.team if "team" in user else 0):
-		# Cleanse matching statuses or categories
-		var to_remove: Array[int] = []
-		for i in range(ally.status_effects.size()):
-			var se_name = ally.status_effects[i].get("status", "")
-			if se_name in cleanse_list:
-				to_remove.append(i)
-			elif "mental" in cleanse_list:
-				var def = _status_effects.get(se_name, {})
-				if "mental" in StatusRules.categories_of(def):
-					to_remove.append(i)
-		to_remove.reverse()
-		var cleansed: Array = []
-		for idx in to_remove:
-			cleansed.append(ally.status_effects[idx])
-		for entry in cleansed:
-			var removed = entry.get("status", "")
-			_end_status(ally, entry, "cleansed")
-			effects.append({"type": "cleanse", "target": ally, "status": removed})
-
-		# Apply buffs
-		for buff in buffs:
-			var stat = buff.get("stat", "")
-			var value = buff.get("value", 0)
-			var duration = buff.get("duration", 2)
-			if stat != "":
-				_apply_stat_modifier(ally, stat, value, duration)
-				effects.append({"type": "buff", "target": ally, "stat": stat, "value": value})
-
-	combat_log.emit("%s rallies nearby allies!" % user.unit_name)
-	return {"success": true, "effects": effects}
-
-
-## Grant an extra action to allies in range (this_is_the_moment, summoners_command).
-func _resolve_grant_extra_action(user: Node, combat_data: Dictionary, _target_pos: Vector2i) -> Dictionary:
-	var max_range = combat_data.get("range", 6)
-	var max_targets = combat_data.get("max_targets", 4)
-	var summon_only = combat_data.get("summon_only", false)
-	var effects: Array = []
-
-	var eligible: Array = []
-	for ally in get_team_units(user.team if "team" in user else 0):
-		if not ally.is_alive() or ally == user:
-			continue
-		if _grid_distance(user.grid_position, ally.grid_position) > max_range:
-			continue
-		if summon_only and not ("is_summoned" in ally and ally.is_summoned):
-			continue
-		eligible.append(ally)
-
-	# Sort by proximity, take the closest max_targets
-	eligible.sort_custom(func(a, b):
-		return _grid_distance(user.grid_position, a.grid_position) < _grid_distance(user.grid_position, b.grid_position))
-
-	var given = 0
-	for target in eligible:
-		if given >= max_targets:
-			break
-		target.actions_remaining = mini(target.actions_remaining + 1, target.max_actions + 1)
-		effects.append({"type": "extra_action", "target": target})
-		combat_log.emit("%s grants %s an extra action!" % [user.unit_name, target.unit_name])
-		given += 1
-
-	return {"success": true, "effects": effects}
-
-
-## Force an enemy's next attack to miss (that_was_supposed_to_miss).
-func _resolve_force_miss(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var max_range = combat_data.get("range", 6)
-	if _grid_distance(user.grid_position, target_pos) > max_range:
-		return {"success": false, "reason": "Out of range"}
-
-	var target = get_unit_at(target_pos)
-	if target == null or not target.is_alive():
-		return {"success": false, "reason": "No target"}
-	if target.team == user.team:
-		return {"success": false, "reason": "Cannot jinx allies"}
-
-	if "will_miss_next_attack" in target:
-		target.will_miss_next_attack = true
-	else:
-		target.set("will_miss_next_attack", true)
-
-	combat_log.emit("%s jinxes %s — their next attack will miss!" % [user.unit_name, target.unit_name])
-	return {"success": true, "target": target, "effects": [{"type": "force_miss", "target": target}]}
 
 
 ## Grapple a melee target (brawlers_grapple): hit roll then apply Grappled status.
@@ -10300,27 +9875,6 @@ func _resolve_grapple(user: Node, combat_data: Dictionary, target_pos: Vector2i)
 	combat_log.emit("%s grapples %s!" % [user.unit_name, target.unit_name])
 	return {"success": true, "hit": true, "target": target, "effects": [{"type": "grapple", "target": target}]}
 
-
-## Queue an overcast bonus for the caster's next spell (push_the_words, burn_the_breath, etc.).
-func _resolve_overcast(user: Node, combat_data: Dictionary) -> Dictionary:
-	var next_spell_bonus = combat_data.get("next_spell_bonus", {})
-	if next_spell_bonus.is_empty():
-		return {"success": false, "reason": "No overcast bonus defined"}
-
-	# requires="ritual_circle": check if standing on one (simplified: log a note if missing)
-	if combat_data.get("requires", "") == "ritual_circle":
-		# Future: check combat_grid tile effect at user position
-		# For now, allow it and log
-		combat_log.emit("%s channels power through a ritual circle!" % user.unit_name)
-	else:
-		combat_log.emit("%s focuses power for an empowered spell!" % user.unit_name)
-
-	if "pending_overcast_bonus" in user:
-		user.pending_overcast_bonus = next_spell_bonus
-	else:
-		user.set("pending_overcast_bonus", next_spell_bonus)
-
-	return {"success": true, "effects": [{"type": "overcast_ready", "bonus": next_spell_bonus}]}
 
 
 ## Teleport the unit to their deployment zone back row (strategic_withdrawal).
@@ -10387,152 +9941,9 @@ func _resolve_aoe_damage_and_status(user: Node, combat_data: Dictionary, target_
 	return {"success": true, "effects": effects}
 
 
-## Buff all allies AND debuff all enemies (crowd_influence).
-## Enemy debuff values in combat_data are already negative.
-func _resolve_buff_allies_debuff_enemies(user: Node, combat_data: Dictionary) -> Dictionary:
-	var ally_buffs = combat_data.get("ally_buffs", [])
-	var enemy_debuffs = combat_data.get("enemy_debuffs", [])
-	var enemy_save_type = combat_data.get("enemy_save_type", "focus")
-	var effects: Array = []
-
-	for ally in get_team_units(user.team if "team" in user else 0):
-		if not ally.is_alive():
-			continue
-		for buff in ally_buffs:
-			var stat = buff.get("stat", "")
-			var value = buff.get("value", 0)
-			var duration = buff.get("duration", 3)
-			if stat != "":
-				_apply_stat_modifier(ally, stat, value, duration)
-				effects.append({"type": "buff", "target": ally, "stat": stat, "value": value})
-
-	for enemy in get_team_units(1 - (user.team if "team" in user else 0)):
-		if not enemy.is_alive():
-			continue
-		if _skill_save(user, enemy, combat_data, enemy_save_type).success:
-			continue
-		for debuff in enemy_debuffs:
-			var stat = debuff.get("stat", "")
-			var value = debuff.get("value", 0)  # Already negative in combat_data
-			var duration = debuff.get("duration", 3)
-			if stat != "":
-				_apply_stat_modifier(enemy, stat, value, duration)
-				effects.append({"type": "debuff", "target": enemy, "stat": stat, "value": value})
-
-	combat_log.emit("%s shifts the tide of battle!" % user.unit_name)
-	return {"success": true, "effects": effects}
 
 
-## Remove buffs from target and apply them inverted as debuffs (unraveling).
-func _resolve_dispel_and_invert(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var max_range = combat_data.get("range", 5)
-	if _grid_distance(user.grid_position, target_pos) > max_range:
-		return {"success": false, "reason": "Out of range"}
 
-	var target = get_unit_at(target_pos)
-	if target == null or not target.is_alive():
-		return {"success": false, "reason": "No target"}
-
-	var duration = combat_data.get("duration", 2)
-	var effects: Array = []
-
-	# Remove all buff statuses from target
-	var to_remove: Array[int] = []
-	for i in range(target.status_effects.size()):
-		var se_name = target.status_effects[i].get("status", "")
-		var def = _status_effects.get(se_name, {})
-		if def.get("polarity", "") == "positive":
-			to_remove.append(i)
-	to_remove.reverse()
-	var dispelled: Array = []
-	for idx in to_remove:
-		dispelled.append(target.status_effects[idx])
-	for entry in dispelled:
-		var removed = entry.get("status", "")
-		_end_status(target, entry, "dispelled")
-		effects.append({"type": "dispelled", "status": removed})
-
-	# Invert positive stat_modifiers into negatives
-	var inverted_count = 0
-	if "stat_modifiers" in target:
-		for mod in target.stat_modifiers:
-			if mod.get("value", 0) > 0:
-				_apply_stat_modifier(target, mod.get("stat", ""), -mod.get("value", 0), duration)
-				inverted_count += 1
-
-	# Apply Cursed as a general debuff token representing the inversion
-	if to_remove.size() > 0 or inverted_count > 0:
-		_apply_status_effect(target, "Cursed", duration, 0, user)
-		effects.append({"type": "inverted", "count": to_remove.size() + inverted_count})
-
-	combat_log.emit("%s unravels %s's buffs!" % [user.unit_name, target.unit_name])
-	return {"success": true, "target": target, "effects": effects}
-
-
-## Taunt: set aggro aura so enemies prefer to attack this unit (look_at_me).
-func _resolve_aggro_aura(user: Node, combat_data: Dictionary) -> Dictionary:
-	var duration = combat_data.get("duration", 2)
-	if "taunt_active" in user:
-		user.taunt_active = true
-		user.taunt_duration = duration
-	else:
-		user.set("taunt_active", true)
-		user.set("taunt_duration", duration)
-	combat_log.emit("%s draws all nearby attention!" % user.unit_name)
-	return {"success": true, "effects": [{"type": "aggro_aura", "duration": duration}]}
-
-
-## Share active buffs from caster to all allies (absolute_presence).
-func _resolve_share_buffs(user: Node, combat_data: Dictionary) -> Dictionary:
-	var cap_duration = combat_data.get("duration", 2)
-	var effects: Array = []
-
-	# Collect caster's positive stat modifiers and buff statuses
-	var user_mods: Array = user.stat_modifiers if "stat_modifiers" in user else []
-	var user_buff_statuses: Array = []
-	for se in user.status_effects:
-		var def = _status_effects.get(se.get("status", ""), {})
-		if def.get("polarity", "") == "positive":
-			user_buff_statuses.append(se)
-
-	for ally in get_team_units(user.team if "team" in user else 0):
-		if not ally.is_alive() or ally == user:
-			continue
-		for mod in user_mods:
-			if mod.get("value", 0) > 0:
-				_apply_stat_modifier(ally, mod.get("stat", ""), mod.get("value", 0),
-					mini(mod.get("duration", 1), cap_duration))
-				effects.append({"type": "shared_buff", "target": ally, "stat": mod.get("stat", "")})
-		for buff_se in user_buff_statuses:
-			_apply_status_effect(ally, buff_se.get("status", ""),
-				mini(buff_se.get("duration", 1), cap_duration), 0, user)
-			effects.append({"type": "shared_status", "target": ally, "status": buff_se.get("status", "")})
-
-	combat_log.emit("%s shares their power with all allies!" % user.unit_name)
-	return {"success": true, "effects": effects}
-
-
-## Double all active buff modifiers on a single ally (masterwork).
-func _resolve_double_buffs(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var max_range = combat_data.get("range", 4)
-	if _grid_distance(user.grid_position, target_pos) > max_range:
-		return {"success": false, "reason": "Out of range"}
-
-	var target = get_unit_at(target_pos)
-	if target == null or not target.is_alive():
-		return {"success": false, "reason": "No target"}
-	if target.team != user.team:
-		return {"success": false, "reason": "Can only use on allies"}
-
-	var effects: Array = []
-	if "stat_modifiers" in target:
-		for mod in target.stat_modifiers:
-			if mod.get("value", 0) > 0:
-				mod.value *= 2
-				effects.append({"type": "doubled", "stat": mod.get("stat", ""), "new_value": mod.value})
-
-	combat_log.emit("%s's masterwork doubles %s's active buffs!" % [user.unit_name, target.unit_name])
-	return {"success": true, "target": target, "effects": effects}
 
 
 ## Chöd Offering (Kangling): sacrifice 25% of max mana, or HP if mana insufficient.
@@ -11118,12 +10529,6 @@ func _process_on_hit_perks(attacker: Node, defender: Node, result: Dictionary) -
 func _process_turn_start_perks(unit: Node) -> void:
 	# (Timed stat modifiers are ticked once in _start_current_turn(), next to
 	# the status tick — not here. Ticking them here as well halved them.)
-
-	# Tick aggro-aura duration (look_at_me perk)
-	if "taunt_active" in unit and unit.taunt_active:
-		unit.taunt_duration -= 1
-		if unit.taunt_duration <= 0:
-			unit.taunt_active = false
 
 	# Reset per-turn flags
 	unit.moved_this_turn = false

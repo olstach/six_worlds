@@ -1,0 +1,1237 @@
+{
+	"absolute_presence": {
+		"duration": 2,
+		"effect": "share_buffs",
+		"once_per_combat": true,
+		"targeting": "self"
+	},
+	"aimed_shot": {
+		"buffs": [
+			{
+				"duration": 1,
+				"stat": "accuracy",
+				"value": 25
+			},
+			{
+				"duration": 1,
+				"stat": "damage",
+				"value": 20
+			}
+		],
+		"effect": "buff_self",
+		"stamina_cost": 4,
+		"targeting": "self"
+	},
+	"arcane_archer": {
+		"effect": "imbued_attack",
+		"stamina_cost": 4,
+		"targeting": "self"
+	},
+	"attune_charm": {
+		"default_option": 0,
+		"effect": "choose_one",
+		"free_action": true,
+		"options": [
+			{
+				"effect": "consume_charm",
+				"label": "power",
+				"spellpower_bonus": 0.2
+			},
+			{
+				"duration_bonus": 1,
+				"effect": "consume_charm",
+				"label": "duration"
+			},
+			{
+				"accuracy_bonus": 0.1,
+				"effect": "consume_charm",
+				"label": "aim"
+			}
+		],
+		"targeting": "self"
+	},
+	"bark_orders": {
+		"buffs": [
+			{
+				"duration": 2,
+				"stat": "movement",
+				"value": 1
+			},
+			{
+				"duration": 2,
+				"stat": "accuracy",
+				"value": 10
+			}
+		],
+		"effect": "buff_ally",
+		"range": 6,
+		"targeting": "single_ally"
+	},
+	"black_ice": {
+		"effect": "create_terrain",
+		"mana_cost": 6,
+		"places": [
+			{
+				"aoe": {
+					"origin": "target",
+					"size": 2,
+					"type": "circle"
+				},
+				"duration": 3,
+				"zone": "black_ice"
+			},
+			{
+				"duration": 3,
+				"radius": 2,
+				"terrain": "ice"
+			}
+		],
+		"range": 5,
+		"targeting": "aoe_point"
+	},
+	"body_blow": {
+		"deals_damage": true,
+		"effect": "debuff_target",
+		"range": 1,
+		"stamina_cost": 3,
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Knocked_Down"
+			}
+		],
+		"targeting": "single_enemy"
+	},
+	"booster_shot": {
+		"buffs": [
+			{
+				"duration": 3,
+				"stat": "status_resistance",
+				"value": 25
+			}
+		],
+		"effect": "buff_ally",
+		"range": 4,
+		"stamina_cost": 4,
+		"targeting": "single_ally"
+	},
+	"brace_for_impact": {
+		"buffs": [
+			{
+				"duration": 1,
+				"stat": "armor",
+				"value": 30
+			}
+		],
+		"cooldown": 3,
+		"effect": "buff_self",
+		"free_action": true,
+		"targeting": "self"
+	},
+	"brawlers_grapple": {
+		"effect": "grapple",
+		"range": 1,
+		"stamina_cost": 5,
+		"statuses": [
+			{
+				"duration": 99,
+				"status": "Grappled"
+			}
+		],
+		"targeting": "single_enemy"
+	},
+	"break_through": {
+		"buffs": [
+			{
+				"duration": 1,
+				"stat": "movement_mode",
+				"status": "Levitating"
+			}
+		],
+		"effect": "buff_self",
+		"stamina_cost": 4,
+		"targeting": "self"
+	},
+	"breath_easy": {
+		"buffs": [
+			{
+				"duration": 1,
+				"stat": "armor",
+				"value": 90
+			}
+		],
+		"effect": "buff_allies",
+		"once_per_combat": true,
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Mental_Immunity"
+			}
+		],
+		"targeting": "self"
+	},
+	"burn_the_breath": {
+		"effect": "overcast",
+		"next_spell_bonus": {
+			"self_damage_pct_of_mana": 25,
+			"spellpower_bonus_pct": 100
+		},
+		"targeting": "self"
+	},
+	"call_the_shot": {
+		"effect": "mark_target",
+		"free_action": true,
+		"once_per_turn": true,
+		"range": 6,
+		"targeting": "single_enemy"
+	},
+	"cloud_step": {
+		"buffs": [
+			{
+				"duration": 1,
+				"stat": "movement_mode",
+				"status": "Levitating"
+			}
+		],
+		"effect": "buff_self",
+		"stamina_cost": 3,
+		"targeting": "self"
+	},
+	"compelling_proposal": {
+		"effect": "debuff_target",
+		"range": 6,
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Dominated"
+			}
+		],
+		"targeting": "single_enemy"
+	},
+	"counterstrike": {
+		"cooldown": 3,
+		"effect": "stance",
+		"ends_turn": false,
+		"stamina_cost": 6,
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Counterstance"
+			}
+		],
+		"targeting": "self"
+	},
+	"crossdisciplinary_insight": {
+		"buffs": [
+			{
+				"duration": 3,
+				"stat": "skill_bonus",
+				"value": 2
+			}
+		],
+		"effect": "buff_ally",
+		"range": 4,
+		"targeting": "single_ally"
+	},
+	"crowd_influence": {
+		"ally_buffs": [
+			{
+				"duration": 3,
+				"stat": "initiative",
+				"value": 3
+			},
+			{
+				"duration": 3,
+				"stat": "armor",
+				"value": 10
+			}
+		],
+		"dc_stat": "charm",
+		"effect": "buff_allies_debuff_enemies",
+		"enemy_debuffs": [
+			{
+				"duration": 3,
+				"stat": "initiative",
+				"value": -3
+			},
+			{
+				"duration": 3,
+				"stat": "armor",
+				"value": -10
+			}
+		],
+		"enemy_save_type": "focus",
+		"once_per_combat": true,
+		"targeting": "self"
+	},
+	"crumbling_avalanche": {
+		"damage_pct_of_spellpower": 50,
+		"damage_type": "crushing",
+		"effect": "collapse_terrain",
+		"radius": 2,
+		"range": 6,
+		"save_dc": 13,
+		"save_type": "Constitution",
+		"status": "Knocked_Down",
+		"status_duration": 1,
+		"targeting": "aoe_point"
+	},
+	"cutting_remark": {
+		"debuffs": [
+			{
+				"duration": 2,
+				"stat": "accuracy",
+				"value": 10
+			}
+		],
+		"effect": "debuff_target",
+		"range": 6,
+		"statuses": [
+			{
+				"duration": 2,
+				"status": "Demoralized"
+			}
+		],
+		"targeting": "single_enemy"
+	},
+	"dance_of_the_river": {
+		"buffs": [
+			{
+				"duration": 1,
+				"stat": "dodge",
+				"value": 30
+			},
+			{
+				"duration": 1,
+				"stat": "movement",
+				"value": 3
+			}
+		],
+		"effect": "buff_self",
+		"once_per_combat": true,
+		"stamina_cost": 6,
+		"targeting": "self"
+	},
+	"diagnosis": {
+		"effect": "examine",
+		"free_action": true,
+		"range": 6,
+		"targeting": "aoe_point"
+	},
+	"disrupting_palm": {
+		"deals_damage": true,
+		"debuffs": [
+			{
+				"duration": 2,
+				"stat": "armor",
+				"value": 15
+			}
+		],
+		"effect": "debuff_target",
+		"range": 1,
+		"stamina_cost": 4,
+		"targeting": "single_enemy"
+	},
+	"drowning_pressure": {
+		"aoe_radius": 3,
+		"damage_element": "crushing",
+		"damage_pct": 75,
+		"dc_stat": "focus",
+		"effect": "aoe_damage_and_status",
+		"once_per_combat": true,
+		"range": 5,
+		"save_type": "focus",
+		"statuses": [
+			{
+				"duration": 2,
+				"status": "Silenced"
+			}
+		],
+		"targeting": "aoe_point"
+	},
+	"everyone_is_somewhere_else_now": {
+		"effect": "mass_teleport",
+		"mana_cost": 20,
+		"mode": "scatter",
+		"once_per_combat": true,
+		"range": 8,
+		"side": "enemies",
+		"targeting": "aoe_point",
+		"tiles": 4
+	},
+	"field_medic": {
+		"effect": "heal_ally",
+		"range": 1,
+		"scale_pct": 25,
+		"scale_stat": "awareness",
+		"targeting": "single_ally"
+	},
+	"field_repair": {
+		"armor_restore_pct": 25,
+		"cooldown": 3,
+		"effect": "restore_armor",
+		"range": 2,
+		"targeting": "single_ally"
+	},
+	"final_cut": {
+		"armor_ignore_pct": 50,
+		"effect": "attack_with_bonus",
+		"range": 1,
+		"refund_on_kill": 4,
+		"resist_ignore_pct": 50,
+		"stamina_cost": 8,
+		"targeting": "single_enemy"
+	},
+	"fog_of_war": {
+		"effect": "create_terrain",
+		"mana_cost": 5,
+		"places": [
+			{
+				"aoe": {
+					"origin": "target",
+					"size": 2,
+					"type": "circle"
+				},
+				"duration": 3,
+				"zone": "fog_of_war"
+			},
+			{
+				"duration": 3,
+				"radius": 2,
+				"terrain": "smoke"
+			}
+		],
+		"range": 5,
+		"targeting": "aoe_point"
+	},
+	"fools_courage": {
+		"effect": "restore_stamina",
+		"stamina_restore_pct": 15,
+		"targeting": "self"
+	},
+	"fullbody_strike": {
+		"buffs": [
+			{
+				"duration": 1,
+				"stat": "damage",
+				"value": 20
+			}
+		],
+		"effect": "buff_self",
+		"stamina_cost": 5,
+		"targeting": "self"
+	},
+	"grand_working": {
+		"effect": "overcast",
+		"next_spell_bonus": {
+			"spellpower_bonus_pct": 100
+		},
+		"requires": "ritual_circle",
+		"targeting": "self"
+	},
+	"gravity_well": {
+		"effect": "create_terrain",
+		"mana_cost": 8,
+		"places": [
+			{
+				"aoe": {
+					"origin": "target",
+					"size": 2,
+					"type": "circle"
+				},
+				"duration": 3,
+				"zone": "gravity_well"
+			}
+		],
+		"range": 4,
+		"targeting": "aoe_point"
+	},
+	"ground_slam": {
+		"aoe_radius": 1,
+		"damage_pct": 60,
+		"effect": "aoe_attack",
+		"range": 1,
+		"stamina_cost": 5,
+		"targeting": "aoe_point"
+	},
+	"heavenly_counterflow": {
+		"effect": "stance",
+		"ends_turn": false,
+		"once_per_combat": true,
+		"stamina_cost": 8,
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Heavenly_Counterflow"
+			}
+		],
+		"targeting": "self"
+	},
+	"holy_smite": {
+		"damage_bonus_pct": 30,
+		"effect": "attack_with_bonus",
+		"range": 1,
+		"stamina_cost": 4,
+		"targeting": "single_enemy"
+	},
+	"impaling_strike": {
+		"aoe": {
+			"falloff": [
+				100,
+				60
+			],
+			"origin": "caster",
+			"size": 2,
+			"type": "line",
+			"width": 1
+		},
+		"damage_pct": 100,
+		"effect": "aoe_attack",
+		"range": 2,
+		"stamina_cost": 6,
+		"targeting": "aoe_point"
+	},
+	"improvised_barricade": {
+		"effect": "create_terrain",
+		"places": [
+			{
+				"duration": 3,
+				"hp": 20,
+				"obstacle": "barricade"
+			}
+		],
+		"range": 1,
+		"targeting": "aoe_point"
+	},
+	"improvised_masterpiece": {
+		"default_option": 0,
+		"effect": "choose_one",
+		"options": [
+			{
+				"buffs": [
+					{
+						"duration": 2,
+						"stat": "accuracy",
+						"value": 10
+					},
+					{
+						"duration": 2,
+						"stat": "dodge",
+						"value": 10
+					},
+					{
+						"duration": 2,
+						"stat": "damage",
+						"value": 10
+					}
+				],
+				"effect": "buff_allies",
+				"label": "Inspire"
+			},
+			{
+				"debuffs": [
+					{
+						"duration": 2,
+						"stat": "accuracy",
+						"value": -10
+					},
+					{
+						"duration": 2,
+						"stat": "dodge",
+						"value": -10
+					},
+					{
+						"duration": 2,
+						"stat": "damage",
+						"value": -10
+					}
+				],
+				"effect": "debuff_enemies",
+				"label": "Demoralize"
+			},
+			{
+				"debuffs": [
+					{
+						"duration": 2,
+						"stat": "accuracy",
+						"value": -15
+					}
+				],
+				"effect": "debuff_enemies",
+				"label": "Distract"
+			}
+		],
+		"radius": 3,
+		"targeting": "self"
+	},
+	"inscribed_circle": {
+		"effect": "create_terrain",
+		"places": [
+			{
+				"aoe": {
+					"origin": "caster",
+					"size": 0,
+					"type": "circle"
+				},
+				"duration": 5,
+				"origin": "caster",
+				"zone": "inscribed_circle"
+			}
+		],
+		"targeting": "self"
+	},
+	"intimidating_stance": {
+		"aoe_radius": 2,
+		"dc_stat": "charm",
+		"effect": "debuff_enemies",
+		"save_type": "focus",
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Stunned"
+			}
+		],
+		"targeting": "self"
+	},
+	"kill_zone": {
+		"effect": "stance",
+		"stamina_cost": 7,
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Kill_Zone"
+			}
+		],
+		"targeting": "self"
+	},
+	"look_at_me": {
+		"duration": 2,
+		"effect": "aggro_aura",
+		"targeting": "self"
+	},
+	"lunge": {
+		"damage_bonus_pct": 25,
+		"dash_range": 2,
+		"effect": "dash_attack",
+		"stamina_cost": 4,
+		"targeting": "dash_attack"
+	},
+	"magnetism": {
+		"effect": "recruit_or_pacify",
+		"pacify_duration": 3,
+		"range": 4,
+		"save_dc": 13,
+		"targeting": "single_enemy"
+	},
+	"masterwork": {
+		"effect": "double_buffs",
+		"once_per_combat": true,
+		"range": 4,
+		"targeting": "single_ally"
+	},
+	"measured_strike": {
+		"accuracy_bonus": 20,
+		"effect": "attack_with_bonus",
+		"range": 1,
+		"self_buff": {
+			"duration": 1,
+			"stat": "armor",
+			"value": 15
+		},
+		"stamina_cost": 3,
+		"targeting": "single_enemy"
+	},
+	"miraculous_recovery": {
+		"cleanse_all_debuffs": true,
+		"effect": "revive",
+		"heal_pct": 30,
+		"once_per_combat": true,
+		"range": 2,
+		"targeting": "downed_ally"
+	},
+	"mountain_falls": {
+		"damage_bonus_pct": 100,
+		"effect": "attack_with_bonus",
+		"once_per_combat": true,
+		"range": 1,
+		"stamina_cost": 10,
+		"targeting": "single_enemy"
+	},
+	"no_safe_angle": {
+		"buffs": [
+			{
+				"duration": 1,
+				"stat": "crit_chance",
+				"value": 100
+			}
+		],
+		"effect": "buff_self",
+		"once_per_combat": true,
+		"targeting": "self"
+	},
+	"none_shall_pass": {
+		"effect": "stance",
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "None_Shall_Pass"
+			}
+		],
+		"targeting": "self"
+	},
+	"observe_carefully": {
+		"effect": "examine",
+		"free_action": true,
+		"range": 8,
+		"targeting": "single_enemy"
+	},
+	"one_breath_one_kill": {
+		"armor_ignore_pct": 100,
+		"effect": "attack_with_bonus",
+		"ignore_dodge": true,
+		"once_per_combat": true,
+		"range": 80,
+		"stamina_cost": 6,
+		"targeting": "single_enemy"
+	},
+	"one_inch": {
+		"armor_ignore_pct": 100,
+		"damage_bonus_pct": 200,
+		"effect": "attack_with_bonus",
+		"ignore_dodge": true,
+		"once_per_combat": true,
+		"range": 1,
+		"stamina_cost": 8,
+		"targeting": "single_enemy"
+	},
+	"one_perfect_sentence": {
+		"effect": "overcast",
+		"next_spell_bonus": {
+			"mana_cost_multiplier": 2.0,
+			"spellpower_bonus_pct": 200
+		},
+		"once_per_combat": true,
+		"targeting": "self"
+	},
+	"overhead_chop": {
+		"armor_ignore_pct": 15,
+		"damage_bonus_pct": 30,
+		"effect": "attack_with_bonus",
+		"range": 1,
+		"self_buff": {
+			"duration": 1,
+			"stat": "dodge",
+			"value": -15
+		},
+		"stamina_cost": 3,
+		"targeting": "single_enemy"
+	},
+	"overwhelming_blow": {
+		"effect": "attack_with_bonus",
+		"push": {
+			"blocked_damage_bonus_pct": 25,
+			"tiles": 1
+		},
+		"range": 1,
+		"stamina_cost": 3,
+		"targeting": "single_enemy"
+	},
+	"pacify_the_confused": {
+		"effect": "debuff_target",
+		"range": 6,
+		"statuses": [
+			{
+				"duration": 3,
+				"status": "Pacified"
+			}
+		],
+		"targeting": "single_enemy"
+	},
+	"perfect_volley": {
+		"buffs": [
+			{
+				"duration": 2,
+				"stat": "accuracy",
+				"value": 15
+			},
+			{
+				"duration": 2,
+				"stat": "crit_chance",
+				"value": 10
+			}
+		],
+		"effect": "buff_allies",
+		"targeting": "self"
+	},
+	"petrify": {
+		"effect": "debuff_target",
+		"once_per_combat": true,
+		"range": 6,
+		"statuses": [
+			{
+				"duration": 3,
+				"status": "Petrified"
+			}
+		],
+		"targeting": "single_enemy"
+	},
+	"pinning_shot": {
+		"deals_damage": true,
+		"effect": "debuff_target",
+		"range": 8,
+		"stamina_cost": 5,
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Immobilized"
+			}
+		],
+		"targeting": "single_enemy"
+	},
+	"pinning_thrust": {
+		"deals_damage": true,
+		"effect": "debuff_target",
+		"range": 2,
+		"stamina_cost": 5,
+		"statuses": [
+			{
+				"duration": 2,
+				"status": "Immobilized"
+			}
+		],
+		"targeting": "single_enemy"
+	},
+	"prepared_ground": {
+		"effect": "create_terrain",
+		"once_per_combat": true,
+		"places": [
+			{
+				"duration": 6,
+				"hp": 20,
+				"obstacle": "barricade"
+			},
+			{
+				"aoe": {
+					"origin": "target",
+					"size": 1,
+					"type": "circle"
+				},
+				"duration": 6,
+				"zone": "caltrops"
+			},
+			{
+				"duration": 6,
+				"radius": 1,
+				"terrain": "blessed",
+				"value": 5
+			}
+		],
+		"range": 6,
+		"targeting": "aoe_point"
+	},
+	"push_the_words": {
+		"effect": "overcast",
+		"next_spell_bonus": {
+			"mana_cost_multiplier": 1.5,
+			"spellpower_bonus_pct": 100
+		},
+		"targeting": "self"
+	},
+	"quick_escape": {
+		"bonus_movement": 3,
+		"cooldown": 3,
+		"effect": "bonus_movement",
+		"free_action": true,
+		"targeting": "self"
+	},
+	"raise_wall": {
+		"effect": "create_terrain",
+		"mana_cost": 6,
+		"places": [
+			{
+				"duration": 4,
+				"hp_from_spellpower": 1.5,
+				"length": 3,
+				"obstacle": "pillar",
+				"shape": "line"
+			}
+		],
+		"range": 4,
+		"targeting": "aoe_point"
+	},
+	"rally_the_banner": {
+		"aoe_radius": 3,
+		"buffs": [
+			{
+				"duration": 2,
+				"stat": "initiative",
+				"value": 3
+			}
+		],
+		"cleanses": [
+			"mental",
+			"Stunned",
+			"Feared",
+			"Confused",
+			"Charmed",
+			"Dominated",
+			"Demoralized"
+		],
+		"cooldown": 3,
+		"effect": "cleanse_and_buff",
+		"targeting": "self"
+	},
+	"red_harvest": {
+		"aoe": {
+			"origin": "caster",
+			"size": 1,
+			"type": "arc",
+			"width": 3
+		},
+		"damage_pct": 100,
+		"effect": "aoe_attack",
+		"range": 1,
+		"stamina_cost": 8,
+		"targeting": "aoe_point"
+	},
+	"roots_of_the_world": {
+		"buffs": [
+			{
+				"duration": 3,
+				"stat": "armor",
+				"value": 25
+			}
+		],
+		"effect": "buff_allies",
+		"once_per_combat": true,
+		"statuses": [
+			{
+				"duration": 3,
+				"status": "Resolute"
+			}
+		],
+		"targeting": "self"
+	},
+	"second_wind": {
+		"buffs": [
+			{
+				"duration": 2,
+				"stat": "armor",
+				"value": 10
+			}
+		],
+		"cooldown": 3,
+		"effect": "heal_self",
+		"heal_value": 0,
+		"stamina_restore_pct": 30,
+		"targeting": "self"
+	},
+	"set_for_charge": {
+		"effect": "stance",
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Set_For_Charge"
+			}
+		],
+		"targeting": "self"
+	},
+	"sharpened_aim": {
+		"buffs": [
+			{
+				"duration": 2,
+				"stat": "accuracy",
+				"value": 15
+			},
+			{
+				"duration": 2,
+				"stat": "crit_chance",
+				"value": 10
+			}
+		],
+		"effect": "buff_self",
+		"targeting": "self"
+	},
+	"shield_bash": {
+		"deals_damage": true,
+		"debuffs": [
+			{
+				"duration": 2,
+				"stat": "accuracy",
+				"value": 10
+			}
+		],
+		"effect": "debuff_target",
+		"push": {
+			"tiles": 1
+		},
+		"range": 1,
+		"stamina_cost": 3,
+		"targeting": "single_enemy"
+	},
+	"shield_wall": {
+		"effect": "stance",
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Shield_Wall"
+			}
+		],
+		"targeting": "self"
+	},
+	"smoke_and_mirrors": {
+		"duration": 3,
+		"effect": "create_images",
+		"image_hp": 1,
+		"max_images": 3,
+		"min_images": 1,
+		"stamina_cost": 5,
+		"targeting": "self"
+	},
+	"spring_step": {
+		"bonus_movement": 2,
+		"effect": "bonus_movement",
+		"free_action": true,
+		"stamina_cost": 3,
+		"targeting": "self"
+	},
+	"stalwart_guardian": {
+		"duration": 1,
+		"effect": "guard_ally",
+		"range": 1,
+		"redirect_chance": 50,
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Guarding"
+			}
+		],
+		"targeting": "single_ally"
+	},
+	"stand_in_the_gap": {
+		"effect": "stance",
+		"statuses": [
+			{
+				"duration": 1,
+				"status": "Guarding_The_Gap"
+			}
+		],
+		"targeting": "self"
+	},
+	"step_between_moments": {
+		"buffs": [
+			{
+				"duration": 1,
+				"stat": "crit_chance",
+				"value": 20
+			},
+			{
+				"duration": 1,
+				"stat": "dodge",
+				"value": 15
+			}
+		],
+		"effect": "teleport",
+		"range": 3,
+		"stamina_cost": 6,
+		"targeting": "teleport",
+		"teleport_range": 3
+	},
+	"strategic_withdrawal": {
+		"effect": "retreat",
+		"once_per_combat": true,
+		"targeting": "self"
+	},
+	"summoners_command": {
+		"effect": "grant_extra_action",
+		"free_action": true,
+		"max_targets": 1,
+		"range": 8,
+		"summon_only": true,
+		"targeting": "self"
+	},
+	"sundering_blow": {
+		"effect": "attack_with_bonus",
+		"range": 1,
+		"stamina_cost": 4,
+		"target_debuff": {
+			"duration": 3,
+			"stat": "armor",
+			"value": 30
+		},
+		"targeting": "single_enemy"
+	},
+	"sweeping_strike": {
+		"aoe": {
+			"origin": "caster",
+			"size": 2,
+			"type": "arc",
+			"width": 3
+		},
+		"damage_pct": 75,
+		"effect": "aoe_attack",
+		"range": 2,
+		"stamina_cost": 4,
+		"targeting": "aoe_point"
+	},
+	"taunt": {
+		"duration": 2,
+		"effect": "aggro_aura",
+		"targeting": "self"
+	},
+	"terms_of_engagement": {
+		"aoe_radius": 10,
+		"dc_stat": "charm",
+		"effect": "debuff_enemies",
+		"once_per_combat": true,
+		"save_type": "charm",
+		"statuses": [
+			{
+				"duration": 3,
+				"status": "Pacified"
+			}
+		],
+		"targeting": "self"
+	},
+	"that_was_supposed_to_miss": {
+		"effect": "force_miss",
+		"once_per_combat": true,
+		"range": 6,
+		"targeting": "single_enemy"
+	},
+	"the_door_stands_open": {
+		"duration": 3,
+		"effect": "open_gate",
+		"mana_cost": 15,
+		"once_per_combat": true,
+		"range": 8,
+		"targeting": "aoe_point",
+		"zone": "open_door"
+	},
+	"the_invisible_hand": {
+		"effect": "steal_item",
+		"once_per_combat": true,
+		"range": 1,
+		"targeting": "single_enemy"
+	},
+	"the_laughter_turns": {
+		"aoe_radius": 6,
+		"dc_stat": "charm",
+		"effect": "debuff_enemies",
+		"once_per_combat": true,
+		"requires_demoralized": true,
+		"save_type": "focus",
+		"statuses": [
+			{
+				"duration": 2,
+				"status": "Confused"
+			}
+		],
+		"targeting": "self"
+	},
+	"the_mountain_answers": {
+		"aoe_radius": 2,
+		"damage_pct": 100,
+		"effect": "aoe_attack",
+		"range": 2,
+		"stamina_cost": 8,
+		"targeting": "aoe_point"
+	},
+	"the_performance_of_a_lifetime": {
+		"ally_buffs": [
+			{
+				"duration": 2,
+				"stat": "damage",
+				"value": 25
+			}
+		],
+		"dc_stat": "charm",
+		"effect": "buff_allies_debuff_enemies",
+		"enemy_debuffs": [
+			{
+				"duration": 2,
+				"stat": "accuracy",
+				"value": -25
+			}
+		],
+		"enemy_save_type": "focus",
+		"once_per_combat": true,
+		"targeting": "self"
+	},
+	"the_river_has_no_shape": {
+		"buffs": [
+			{
+				"duration": 3,
+				"stat": "movement_mode",
+				"status": "Levitating"
+			}
+		],
+		"effect": "buff_self",
+		"once_per_combat": true,
+		"statuses": [
+			{
+				"duration": 3,
+				"status": "Resolute"
+			}
+		],
+		"targeting": "self"
+	},
+	"this_is_the_moment": {
+		"effect": "grant_extra_action",
+		"max_targets": 4,
+		"once_per_combat": true,
+		"range": 6,
+		"targeting": "self"
+	},
+	"too_fast_to_react": {
+		"effect": "ignore_resistances",
+		"once_per_combat": true,
+		"targeting": "self"
+	},
+	"trap_maker": {
+		"damage_pct_of_focus": 30,
+		"duration": 6,
+		"effect": "place_trap",
+		"range": 1,
+		"targeting": "aoe_point",
+		"zone": "snare_trap"
+	},
+	"tumble": {
+		"buffs": [
+			{
+				"duration": 1,
+				"stat": "movement_mode",
+				"status": "Levitating"
+			}
+		],
+		"effect": "buff_self",
+		"stamina_cost": 2,
+		"targeting": "self"
+	},
+	"universal_solvent": {
+		"effect": "destroy_obstacle",
+		"once_per_combat": true,
+		"range": 3,
+		"targeting": "aoe_point"
+	},
+	"unraveling": {
+		"duration": 2,
+		"effect": "dispel_and_invert",
+		"range": 5,
+		"targeting": "single_enemy"
+	},
+	"volley": {
+		"aoe_radius": 1,
+		"damage_pct": 60,
+		"effect": "aoe_attack",
+		"range": 6,
+		"stamina_cost": 6,
+		"targeting": "aoe_point"
+	},
+	"whirling_advance": {
+		"dash_range": 4,
+		"effect": "dash_attack",
+		"stamina_cost": 4,
+		"targeting": "dash_attack"
+	}
+}

@@ -3886,7 +3886,7 @@ func _ai_is_compelled(unit: CombatUnit, enemies: Array[Node]) -> bool:
 				return true
 	for enemy in enemies:
 		if enemy.is_alive() and enemy.is_targetable() \
-				and "taunt_active" in enemy and enemy.taunt_active:
+				and StatusRules.has_flag(enemy, "taunting"):
 			return true
 	return false
 
@@ -4384,14 +4384,14 @@ func _find_nearest_enemy(unit: CombatUnit, enemies: Array[Node]) -> CombatUnit:
 					and taunter.is_targetable() and taunter in enemies:
 				return taunter
 
-	# Aggro-aura (look_at_me): if any enemy has taunt_active, strongly prefer them
+	# A taunting enemy (flag taunting: Taunt, Look at Me) is strongly preferred
 	for enemy in enemies:
 		if not enemy.is_alive():
 			continue
 		# Stealthed units are invisible to AI targeting
 		if not enemy.is_targetable():
 			continue
-		if "taunt_active" in enemy and enemy.taunt_active:
+		if StatusRules.has_flag(enemy, "taunting"):
 			var dist = _grid_distance(unit.grid_position, enemy.grid_position)
 			# Treat taunting units as distance 0 to always prefer them
 			if nearest == null or dist < nearest_dist:

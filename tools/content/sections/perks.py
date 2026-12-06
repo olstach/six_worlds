@@ -45,12 +45,38 @@ def technique_as_spell(t: dict) -> dict:
     save, effects, delivery."""
     spell = {k: t[k] for k in ("target", "area", "save", "effects", "delivery") if k in t}
     target = dict(spell.get("target") or {"type": "single", "eligible": "self"})
-    target.setdefault("range", 1)
+    # A reach only where it is aimed: not at the user, the party or an area
+    # round the user.
+    if "range" not in target and target.get("type", "single") in ("single", "ground") \
+            and target.get("eligible") != "self":
+        target["range"] = 1
     spell["target"] = target
-    # No spellpower reaches a technique: its damage reads as plain damage.
-    spell["effects"] = [dict(e, plain=True) if e.get("op") == "damage" else e
-                        for e in spell.get("effects", [])]
+    # No spellpower reaches a technique: its damage reads as plain damage. Its
+    # own statuses ("technique:<id>.<key>") read as what they do.
+    own = t.get("statuses") or {}
+    effects = []
+    for e in spell.get("effects", []):
+        copy = dict(e)
+        if copy.get("op") == "damage":
+            copy["plain"] = True
+        named = str(copy.get("status", ""))
+        if copy.get("op") == "status" and named.startswith("technique:"):
+            key = named.split(".")[-1]
+            if key in own:
+                copy["status"] = inline_status_label(own[key])
+                if (own[key].get("duration") or {}).get("kind") == "casts":
+                    copy["duration"] = "next_spell"
+        effects.append(copy)
+    spell["effects"] = effects
     return spell
+
+
+def inline_status_label(d: dict) -> str:
+    """TooltipText.inline_status_label: an inline status as what it does."""
+    parts = [_effect(e) for e in d.get("while_active") or []]
+    parts += describe_flags(d.get("flags"))
+    parts = [_lc(x) for x in parts if x]
+    return ", ".join(parts) if parts else "its own status"
 
 
 def technique_use_words(t: dict) -> str:

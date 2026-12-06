@@ -29,6 +29,8 @@ const OPS: Array[String] = [
 	"steal",     # take them off one unit and put them on another
 	"transfer",  # move them from one unit to another, keeping stack counts
 	"convert",   # spend them for something else — damage, healing
+	"share",     # copy the caster's onto the target (perks P2: Absolute Presence)
+	"amplify",   # multiply their stacks (perks P2: Masterwork)
 ]
 
 ## Named groups a selector may ask for, alongside or instead of literal names.
@@ -38,6 +40,8 @@ const TAGS: Array[String] = [
 	"positive",         # every magical positive status
 	"mental_negative",  # the mind-affecting negative ones
 	"any_negative",     # every negative status, magical or not (perks P1)
+	"any_positive",     # every positive status, magical or not (perks P2)
+	"any_mental",       # every status of category mental (perks P2)
 	"magical",          # positive and negative alike, which is what a true dispel is
 ]
 
@@ -89,6 +93,14 @@ static func matches(entry: Dictionary, selector: Dictionary, defs: Dictionary) -
 		"any_negative":
 			# Every negative status, magical or not (perks P1).
 			return polarity == "negative"
+		"any_positive", "any_mental":
+			# What the sheet owns (a perk's, an upgrade's) and a creature's
+			# nature are not something to take, share or double (perks P2).
+			if StatusRules.is_sheet_status(name) or "innate" in def.get("categories", []):
+				return false
+			if tag == "any_mental":
+				return "mental" in def.get("categories", [])
+			return polarity == "positive"
 		"positive":
 			return polarity == "positive" and magical
 		"mental_negative":

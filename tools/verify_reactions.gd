@@ -586,17 +586,16 @@ func _check_the_perk_is_what_puts_the_stance_on() -> void:
 		_fail("counterstrike is not in perks.json")
 		_done()
 		return
-	var skill_data: Dictionary = perk.duplicate()
-	skill_data["id"] = "counterstrike"
-	var result: Dictionary = CombatManager.use_active_skill(
-		swordsman, skill_data, swordsman.grid_position)
+	# Used as the arena uses it: a technique (perks P2).
+	var result: Dictionary = CombatManager.use_technique(
+		swordsman, "counterstrike", swordsman.grid_position)
 	if not bool(result.get("success", false)):
 		_fail("using Counterstrike failed: %s" % str(result.get("reason", "?")))
 	elif not swordsman.has_status("Counterstance"):
 		_fail("using Counterstrike did not put the Counterstance on: %s"
 			% str(swordsman.status_effects))
 	# And it does not end the turn, because its own text does not say so.
-	if bool(result.get("ends_turn", false)):
+	if swordsman.actions_remaining <= 0:
 		_fail("Counterstrike ended the turn, which its description does not ask for")
 	CombatManager.turn_order = []
 	CombatManager.current_unit_index = 0

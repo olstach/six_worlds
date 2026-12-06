@@ -614,6 +614,8 @@ def _validate_shared(effect, where, errs, spell_ctx=NOT_SPELL):
     if "to" in effect and effect["to"] not in SELECTORS:
         errs.append(f"{where}: unknown 'to' '{effect['to']}' (approved: {_j(SELECTORS)})")
 
+    if "nearest" in effect and not (_is_number(effect["nearest"]) and effect["nearest"] >= 1):
+        errs.append(f"{where}: 'nearest' must be a number, 1 or more")
     if "chance" in effect:
         c = effect["chance"]
         if not _is_number(c) or c < 0 or c > 100:
@@ -868,6 +870,11 @@ def _validate_op(op, effect, where, errs):
     elif op == "action":
         if not (_is_number(effect.get("amount")) and effect["amount"] >= 1):
             errs.append(f"{where}: action amount must be a number, 1 or more")
+        if "beyond_max" in effect and not isinstance(effect["beyond_max"], bool):
+            errs.append(f"{where}: action beyond_max must be true or false")
+    elif op == "strike":
+        if "power_pct" in effect and not (_is_number(effect["power_pct"]) and effect["power_pct"] > 0):
+            errs.append(f"{where}: strike power_pct must be a number above 0")
     elif op == "chant":
         if not (_is_number(effect.get("advance")) and effect["advance"] >= 1):
             errs.append(f"{where}: chant advance must be a number, 1 or more")
@@ -993,11 +1000,20 @@ def _validate_status(effect, where, errs):
     # Fields one kind of status operation reads (EffectVocab._validate_status).
     for k in STATUS_TRANSFER_FIELDS:
         if k in effect:
-            if action not in ("steal", "transfer"):
-                errs.append(f"{where}: '{k}' is read only by a steal or transfer")
+            if action not in ("steal", "transfer") and not (action == "share" and k == "from"):
+                errs.append(f"{where}: '{k}' is read only by a steal, transfer or share")
             elif effect[k] not in STATUS_ROLES:
                 errs.append(f"{where}: {k} '{effect[k]}' unknown ({_j(STATUS_ROLES)})")
+    # A share's cap and an amplify's factor (perks P2).
+    if "max_duration" in effect and (action != "share" or not (
+            _is_number(effect["max_duration"]) and effect["max_duration"] >= 1)):
+        errs.append(f"{where}: 'max_duration' is a share's, a number 1 or more")
+    if "factor" in effect and (action != "amplify" or not (
+            _is_number(effect["factor"]) and effect["factor"] >= 2)):
+        errs.append(f"{where}: 'factor' is an amplify's, a number 2 or more")
     for k in STATUS_CONVERT_FIELDS:
+        if k in ("max_duration", "factor"):
+            continue
         if k in effect and action != "convert":
             errs.append(f"{where}: '{k}' is read only by a convert")
     if action == "transfer" and "onto" not in effect:
@@ -1064,7 +1080,9 @@ def _validate_magnitude(effect, field, allow_full, where, errs):
     elif keys == ["max", "min"]:
         if not (_is_number(m["min"]) and _is_number(m["max"])) or m["min"] > m["max"]:
             errs.append(f"{where}: {field} {{min, max}} must be numbers with min <= max")
-    elif keys in (["pct_of", "value"], ["pct_of", "round", "value"]):
+    elif "pct_of" in keys and "value" in keys and all(k in ("pct_of", "value", "round", "min") for k in keys):
+        if "min" in m and not _is_number(m["min"]):
+            errs.append(f"{where}: {field} pct_of min must be a number")
         if "round" in m and m["round"] not in ROUNDINGS:
             errs.append(f"{where}: {field} pct_of round '{m['round']}' unknown ({_j(ROUNDINGS)})")
         msg = _pct_of_error(str(m["pct_of"]))
@@ -1302,7 +1320,9 @@ def _condition_error(cond):
                 if k in u and not _is_number(u[k]):
                     return f"units_near {k} needs a number"
             return ""
-        if key in ("source_fell", "spell_area"):
+        if key == "target_has_flag":
+            return "" if arg in FLAGS else f"target_has_flag '{arg}' is not a flag"
+        if key in ("source_fell", "spell_area", "blow_landed", "removed_any", "target_is_self"):
             return "" if isinstance(cond[key], bool) else f"{key} needs true or false"
         if key == "stat_at_most":
             sm = cond[key]
@@ -1601,6 +1621,11 @@ def check_technique(t, where):
         errs.append(f"{where}: technique action '{t['action']}' unknown ({_j(TECHNIQUE_ACTIONS)})")
     if "requires_weapon" in t and not isinstance(t["requires_weapon"], bool):
         errs.append(f"{where}: requires_weapon is true or false")
+    for key, d in (t.get("statuses") or {}).items():
+        if not isinstance(d, dict):
+            errs.append(f"{where}: statuses.{key} must be a status definition")
+            continue
+        errs.extend(check_status(dict(d, name=f"technique:{where}.{key}"), f"{where}.statuses.{key}"))
     as_spell = {k: t[k] for k in ("target", "area", "save", "effects", "delivery") if k in t}
     errs.extend(check_spell(as_spell, where))
     return errs

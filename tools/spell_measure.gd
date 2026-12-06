@@ -168,9 +168,9 @@ const SCROLL_SPELLS: Array[String] = ["firebolt", "bark_skin", "lesser_heal"]
 
 ## The unit fields a cast may change that are not health, mana or statuses.
 const UNIT_FLAGS: Array[String] = [
-	"is_stealthed", "see_through_stealth", "corpse_destroyed", "taunt_active",
-	"taunt_duration", "will_miss_next_attack", "is_marked", "facing", "team",
-	"stat_modifiers", "pending_overcast_bonus", "temp_hp", "actions_remaining",
+	"is_stealthed", "see_through_stealth", "corpse_destroyed",
+	"is_marked", "facing", "team",
+	"stat_modifiers", "temp_hp", "actions_remaining",
 	"intrinsic_auras", "active_mantras",
 ]
 
@@ -430,7 +430,6 @@ static func _clear_field(grid: CombatGrid) -> void:
 	CombatManager.current_unit_index = 0
 	CombatManager.active_zones.clear()
 	CombatManager._timed_obstacles.clear()
-	CombatManager._guarded.clear()
 	CombatManager._ignoring_resistance = false
 	grid.unit_positions.clear()
 	grid._initialize_grid()
@@ -569,12 +568,15 @@ static func _trace(result: Dictionary, roles: Dictionary, before: Dictionary,
 	for o in CombatManager._timed_obstacles:
 		obstacles.append([_safe(o.get("pos", Vector2i.ZERO), roles), int(o.get("turns_left", 0))])
 
+	# Who guards whom: a `guarded` status's carrier and its applier (perks P2).
 	var guarded: Array = []
-	for ward_id in CombatManager._guarded:
-		var g: Dictionary = CombatManager._guarded[ward_id]
-		var ward: Variant = instance_from_id(ward_id)
-		guarded.append([_safe(ward, roles), _safe(g.get("guard"), roles),
-			snappedf(float(g.get("chance", 0.0)), 0.001), int(g.get("turns_left", 0))])
+	for u in CombatManager.all_units:
+		if not is_instance_valid(u):
+			continue
+		for g in StatusRules.entries_with_flag(u, "guarded"):
+			var chance: int = int(g.get("value", 0))
+			guarded.append([_safe(u, roles), _safe(g.get("source"), roles),
+				snappedf(float(chance if chance > 0 else 50) / 100.0, 0.001), int(g.get("duration", 0))])
 
 	return {
 		"mana_spent": int(result.get("mana_cost", 0)),

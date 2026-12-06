@@ -13,7 +13,7 @@ const TechniqueMeasure = preload("res://tools/technique_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/technique_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/technique_changes_p2.json"
 
-const EXPECTED_CHECKS: int = 2
+const EXPECTED_CHECKS: int = 3
 
 var failures: int = 0
 var checks_run: int = 0
@@ -37,6 +37,7 @@ func _ready() -> void:
 		return
 
 	_check_technique_cast()
+	_check_buffs_and_debuffs()
 	await _check_techniques_match_baseline()
 
 	if checks_run != EXPECTED_CHECKS:
@@ -129,6 +130,204 @@ func _check_technique_cast() -> void:
 	CombatManager.all_units = []
 	SpellMeasure._let_go(held)
 	PerkSystem._skill_perks.erase(PROBE)
+	_done()
+
+
+# ── Task 3: what the buff and debuff techniques do beyond one use ───────────
+
+func _unit(team: int, at: Vector2i, perks: Array, sheet: Dictionary = {}) -> CombatUnit:
+	var c: Dictionary = sheet if not sheet.is_empty() else CharacterSystem.create_blank_character()
+	c["perks"] = perks
+	CharacterSystem.update_derived_stats(c)
+	var u := CombatUnit.new()
+	add_child(u)
+	u.init_from_character(c, team)
+	StatusMeasure._place(u, grid, at)
+	u.max_hp = 1000
+	u.current_hp = 1000
+	u.current_stamina = 50
+	SpellMeasure._set_pools(u, 1000, 400, 400)
+	CombatManager.prepare_unit_for_combat(u)
+	return u
+
+
+## `user`'s turn, with these units on the field.
+func _turn(user: CombatUnit, units: Array) -> void:
+	CombatManager.all_units.assign(units)
+	CombatManager.turn_order.assign(units)
+	CombatManager.current_unit_index = units.find(user)
+	user.actions_remaining = 2
+
+
+func _use(user: CombatUnit, id: String, at: Vector2i) -> void:
+	user.actions_remaining = maxi(user.actions_remaining, 2)
+	var r: Dictionary = CombatManager.use_technique(user, id, at)
+	if not r.get("success", false):
+		_fail("%s: could not be used: %s" % [id, r.get("reason", "")])
+
+
+func _has(u: CombatUnit, status: String) -> bool:
+	for e in u.status_effects:
+		if str(e.get("status", "")) == status:
+			return true
+	return false
+
+
+## Overcast (Push the Words, Burn the Breath) and Too Fast to React work on
+## the next spell and are spent by it, not by a technique; Stalwart Guardian
+## redirects blows; Taunt marks its user for the AI; Masterwork doubles,
+## Absolute Presence shares, Unraveling strips and curses, Rally the Banner
+## cleanses; This Is the Moment gives its four nearest allies an action past
+## their most; Call the Shot marks, as a free action once a turn.
+func _check_buffs_and_debuffs() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var caster_sheet: Dictionary = SpellMeasure.caster_sheet({"caster": "normal", "skill": "fire_magic", "level": 1})
+
+	# Overcast: x1.5 mana, more damage, one cast only.
+	SpellMeasure._clear_field(grid)
+	var mage := _unit(0, Vector2i(5, 5), ["push_the_words", "burn_the_breath", "too_fast_to_react"],
+		caster_sheet.duplicate(true))
+	var foe := _unit(1, Vector2i(8, 5), [])
+	_turn(mage, [mage, foe])
+	var plain: Dictionary = CombatManager.cast_spell(mage, "firebolt", foe.grid_position)
+	if not plain.get("success", false):
+		_fail("firebolt: the reference spell was not cast: %s" % plain.get("reason", ""))
+	var hurt0: int = 1000 - foe.current_hp
+	foe.current_hp = 1000
+	foe.status_effects.clear()
+	_use(mage, "push_the_words", mage.grid_position)
+	mage.actions_remaining = 2
+	var over: Dictionary = CombatManager.cast_spell(mage, "firebolt", foe.grid_position)
+	var hurt1: int = 1000 - foe.current_hp
+	if int(over.get("mana_cost", 0)) != int(int(plain.get("mana_cost", 0)) * 1.5):
+		_fail("push_the_words: the overcast spell cost %s mana, the plain one %s (wanted x1.5)"
+			% [over.get("mana_cost"), plain.get("mana_cost")])
+	if hurt1 <= hurt0:
+		_fail("push_the_words: the overcast spell did %d damage, the plain one %d" % [hurt1, hurt0])
+	if _has(mage, "technique:push_the_words.overcast"):
+		_fail("push_the_words: still held after the spell it empowered")
+	# Burn the Breath: the caster burns for 25% of the mana.
+	mage.actions_remaining = 2
+	_use(mage, "burn_the_breath", mage.grid_position)
+	var hp_before: int = mage.current_hp
+	mage.actions_remaining = 2
+	var burnt: Dictionary = CombatManager.cast_spell(mage, "firebolt", foe.grid_position)
+	if hp_before - mage.current_hp <= 0:
+		_fail("burn_the_breath: the caster took no damage from a %s-mana spell" % burnt.get("mana_cost"))
+	# Too Fast to React: a technique does not spend it; the next spell does,
+	# and ignores the foe's fire resistance.
+	CombatManager.register_anonymous_status("item:verify_fireproof", {"polarity": "positive",
+		"categories": ["magical"], "scope": "combat", "duration": {"kind": "turns", "base": 9},
+		"while_active": [{"op": "modify", "value": "resist.fire", "mode": "fortify", "amount": 100}]})
+	foe.current_hp = 1000
+	foe.status_effects.clear()
+	CombatManager._apply_status_effect(foe, "item:verify_fireproof", 9)
+	mage.actions_remaining = 2
+	CombatManager.cast_spell(mage, "firebolt", foe.grid_position)
+	var resisted: int = 1000 - foe.current_hp
+	foe.current_hp = 1000
+	mage.actions_remaining = 2
+	_use(mage, "too_fast_to_react", mage.grid_position)
+	mage.skill_cooldowns.clear()
+	mage.actions_remaining = 2
+	_use(mage, "push_the_words", mage.grid_position)
+	if not StatusRules.has_flag(mage, "spells_unresisted"):
+		_fail("too_fast_to_react: a technique used after it spent it")
+	mage.actions_remaining = 2
+	CombatManager.cast_spell(mage, "firebolt", foe.grid_position)
+	var unresisted: int = 1000 - foe.current_hp
+	if unresisted <= resisted:
+		_fail("too_fast_to_react: %d damage through full fire resistance (resisted: %d)" % [unresisted, resisted])
+	if StatusRules.has_flag(mage, "spells_unresisted"):
+		_fail("too_fast_to_react: still held after the spell")
+
+	# Stalwart Guardian: the ward's blows go to the guard about half the time.
+	SpellMeasure._clear_field(grid)
+	var guard := _unit(0, Vector2i(5, 5), ["stalwart_guardian", "taunt", "absolute_presence", "call_the_shot"])
+	var ward := _unit(0, Vector2i(6, 5), ["masterwork", "bark_orders"])
+	var brute := _unit(1, Vector2i(6, 6), [])
+	_turn(guard, [guard, ward, brute])
+	_use(guard, "stalwart_guardian", ward.grid_position)
+	var taken: int = 0
+	for i in 40:
+		if CombatManager.redirect_target(ward, brute) == guard:
+			taken += 1
+	if taken == 0 or taken == 40:
+		_fail("stalwart_guardian: the guard took %d of 40 blows (wanted some, not all)" % taken)
+	if CombatManager.redirect_target(brute, guard) != null:
+		_fail("stalwart_guardian: an unguarded unit's blow was redirected")
+	# Taunt.
+	_use(guard, "taunt", guard.grid_position)
+	if not StatusRules.has_flag(guard, "taunting"):
+		_fail("taunt: its user is not taunting")
+	# Masterwork doubles what Bark Orders gave.
+	_turn(ward, [guard, ward, brute])
+	var acc0: int = ward.get_accuracy()
+	_use(ward, "bark_orders", ward.grid_position)
+	var acc1: int = ward.get_accuracy()
+	_use(ward, "masterwork", ward.grid_position)
+	if ward.get_accuracy() - acc0 != 2 * (acc1 - acc0) or acc1 == acc0:
+		_fail("masterwork: accuracy %d -> %d -> %d (wanted the gain doubled)" % [acc0, acc1, ward.get_accuracy()])
+	# Absolute Presence: the guard shares the ward's ... no: its own blessings.
+	_turn(guard, [guard, ward, brute])
+	ward.status_effects.clear()
+	CombatManager._apply_status_effect(guard, "technique:bark_orders.buff", 5)
+	_use(guard, "absolute_presence", guard.grid_position)
+	var shared: Dictionary = {}
+	for e in ward.status_effects:
+		if str(e.get("status", "")) == "technique:bark_orders.buff":
+			shared = e
+	if shared.is_empty() or int(shared.get("duration", 0)) > 2:
+		_fail("absolute_presence: the ally got %s (wanted Bark Orders for at most 2 turns)" % [shared])
+	if _has(brute, "technique:bark_orders.buff"):
+		_fail("absolute_presence: an enemy was given the blessing")
+	# Call the Shot: marks, free, once a turn.
+	guard.actions_remaining = 2
+	var acts: int = guard.actions_remaining
+	_use(guard, "call_the_shot", brute.grid_position)
+	if guard.marked_target != brute or not brute.is_marked:
+		_fail("call_the_shot: the foe is not marked")
+	if guard.actions_remaining != acts:
+		_fail("call_the_shot: a free action spent an action")
+	if CombatManager.use_technique(guard, "call_the_shot", brute.grid_position).get("success", false):
+		_fail("call_the_shot: used twice in one turn")
+
+	# This Is the Moment: the four nearest allies, one past their most.
+	SpellMeasure._clear_field(grid)
+	var leader := _unit(0, Vector2i(10, 10), ["this_is_the_moment", "rally_the_banner"])
+	var crowd: Array = []
+	for i in 5:
+		crowd.append(_unit(0, Vector2i(11 + i, 10), []))
+	var stranger := _unit(1, Vector2i(10, 11), ["unraveling"])
+	_turn(leader, [leader] + crowd + [stranger])
+	for u in crowd:
+		u.actions_remaining = u.max_actions
+	_use(leader, "this_is_the_moment", leader.grid_position)
+	var got: Array = crowd.map(func(u): return u.actions_remaining - u.max_actions)
+	if got != [1, 1, 1, 1, 0]:
+		_fail("this_is_the_moment: extra actions nearest to farthest %s (wanted [1, 1, 1, 1, 0])" % [got])
+	# Rally the Banner: cleanses mental statuses, then the buff.
+	CombatManager._apply_status_effect(crowd[0], "Feared", 3)
+	CombatManager._apply_status_effect(crowd[0], "Stunned", 3)
+	_use(leader, "rally_the_banner", leader.grid_position)
+	if _has(crowd[0], "Feared") or _has(crowd[0], "Stunned"):
+		_fail("rally_the_banner: Feared or Stunned left on an ally")
+	if not _has(crowd[0], "technique:rally_the_banner.buff"):
+		_fail("rally_the_banner: the ally was not rallied")
+	# Unraveling: strips the blessings and curses; nothing to strip, no curse.
+	_turn(stranger, [leader] + crowd + [stranger])
+	_use(stranger, "unraveling", crowd[0].grid_position)
+	if _has(crowd[0], "technique:rally_the_banner.buff") or not _has(crowd[0], "Cursed"):
+		_fail("unraveling: blessing left or no curse (%s)" % [SpellMeasure.status_list(crowd[0].status_effects)])
+	stranger.skill_cooldowns.clear()
+	crowd[4].status_effects.clear()
+	_use(stranger, "unraveling", crowd[4].grid_position)
+	if _has(crowd[4], "Cursed"):
+		_fail("unraveling: cursed an ally with nothing to strip")
+
+	SpellMeasure._clear_field(grid)
+	CombatManager.all_units = []
+	SpellMeasure._let_go(held)
 	_done()
 
 

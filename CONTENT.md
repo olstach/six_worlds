@@ -2653,7 +2653,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Riposte** `riposte` — when a melee blow misses it: Riposte Ready (2 turns)
   - desc: Passive trigger. When you successfully Dodge or Parry a melee attack, your next sword attack costs 2 less Stamina and gains +25% damage.
   - flavor: Defense is stored motion.
-- **Stand in the Gap** `stand_in_the_gap`
+- **Stand in the Gap** `stand_in_the_gap` — target: yourself · Guarding The Gap (1 turn) · costs nothing, ends the turn, needs its weapon in hand
   - desc: Active. End your turn. Until your next turn, enemies moving past or attacking allies within 1 tile of you provoke a free sword attack.
   - flavor: (empty)
 
@@ -2668,7 +2668,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Improved Parry** `improved_parry` — after parry · +20% of its accuracy armor (with a sword)
   - desc: Passive. 40% of your Attack is added to Armor. Parry applies against the first melee hit each round even if flanked.
   - flavor: (empty)
-- **Counterstrike** `counterstrike`
+- **Counterstrike** `counterstrike` — target: yourself · Counterstance (1 turn) · costs 6 stamina, cooldown 3 turns, needs its weapon in hand
   - desc: Active (6 Stamina, 3-turn cooldown). Until your next turn, each melee attack against you triggers a counterattack (once per attacker per round).
   - flavor: (empty)
 - **One Line, One Breath** `one_line_one_breath`
@@ -2701,7 +2701,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Flowing Footwork** `flowing_footwork` — +1 movement (unarmoured or in light armour) · +10 dodge (unarmoured or in light armour)
   - desc: Passive. +1 Movement and +10% Dodge while unarmored or in light armor.
   - flavor: The fight begins with how you stand.
-- **Cloud Step** `cloud_step`
+- **Cloud Step** `cloud_step` — target: yourself · Levitating (1 turn) · costs 3 stamina, needs its weapon in hand
   - desc: Active (3 Stamina). Move through enemies and difficult terrain this turn without penalty.
   - flavor: Two inches above the ground.
 
@@ -2731,7 +2731,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Disrupting Palm** `disrupting_palm`
+- **Disrupting Palm** `disrupting_palm` — target: one enemy within 1 tile · strikes with its weapon · −15 armor (2 turns), when the blow lands · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Make an unarmed or light-weapon attack. On hit, choose one: -15% Armor, -15% Focus, or -3 Initiative for 2 turns.
   - flavor: (empty)
 
@@ -2757,7 +2757,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **Heavenly Counterflow** `heavenly_counterflow`
+- **Heavenly Counterflow** `heavenly_counterflow` — target: yourself · Heavenly Counterflow (1 turn) · costs 8 stamina, once a fight, needs its weapon in hand
   - desc:
     > Active (8 Stamina, once per combat). Until your next turn, the first melee attack against you is automatically Dodged, and you immediately reposition up to 2 tiles and counterattack with +30% damage.
   - flavor: (empty)
@@ -2919,7 +2919,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **Breath Easy** `breath_easy`
+- **Breath Easy** `breath_easy` — target: your whole party · +90 armor (1 turn) · Mental Immunity (1 turn) · costs nothing, once a fight
   - desc: Active (once per combat, 12 Mana). For 1 turn, all allies take 90% reduced damage and are immune to status effects.
   - flavor: (empty)
 
@@ -3019,13 +3019,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Compelling Proposal** `compelling_proposal`
+- **Compelling Proposal** `compelling_proposal` — target: one enemy within 6 tiles · Dominated (1 turn) · costs nothing
   - desc: Active. Attempt to control an enemy for 1 turn (Focus save negates). Costs 1 action.
   - flavor: (empty)
 
 ### Level 4 `4`
 
-- **Intimidating Stance** `intimidating_stance`
+- **Intimidating Stance** `intimidating_stance` — target: enemies in the area · area: Circle (radius 2, caster-centered) · save (Focus, normal): on a fail Stunned (1 turn) to enemies · costs nothing
   - desc: Active. Stun enemies in a 2-tile radius who fail a Focus save for 1 turn. Also functions as a blue option in intimidation dialogue events.
   - flavor: (empty)
 
@@ -3050,7 +3050,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Terms of Engagement** `terms_of_engagement` — after magnetism
+- **Terms of Engagement** `terms_of_engagement` — after magnetism · target: enemies in the area · area: Circle (radius 10, caster-centered) · save (Charm, normal): on a fail Pacified (3 turns) to enemies · costs nothing, once a fight
   - desc:
     > Active (once per combat). Name terms before blood is drawn. Enemies below half HP must save or withdraw from the fight entirely; those who stay take −15% damage for 2 turns from having heard you out.
   - flavor: Most fights continue because nobody thought to offer an alternative.
@@ -3060,7 +3060,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Web of Words** `web_of_words` — after master_orator
   - desc: The effective DC of Persuasion checks in dialogue is halved. Checks that would already be trivial become automatic successes.
   - flavor: (empty)
-- **Crowd Influence** `crowd_influence`
+- **Crowd Influence** `crowd_influence` — target: everyone in the area · area: Circle (radius 99, caster-centered) · +3 initiative, +10 armor (3 turns) to allies · save (Focus, normal): on a fail −3 initiative, −10 armor (3 turns) to enemies · costs nothing, once a fight
   - desc:
     > Active (once per combat). All allies gain +3 Initiative and +10% Armor. All enemies in line of sight who fail a Focus save suffer -3 Initiative and -10% Armor for 3 turns.
   - flavor: (empty)
@@ -3110,7 +3110,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Pacify the Confused** `pacify_the_confused`
+- **Pacify the Confused** `pacify_the_confused` — target: one enemy within 6 tiles · Pacified (3 turns) · costs nothing
   - desc:
     > Active. Target enemy makes a Focus save. On failure, stops fighting for 2-4 turns. If combat ends during this time, the enemy does not re-engage. Full XP still granted.
   - flavor: (empty)
@@ -3155,7 +3155,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Steady Aim** `steady_aim` — blow damage x1.1 (with a ranged weapon, when it has not moved this turn)
   - desc: If you did not move this turn, +10% damage on ranged attacks.
   - flavor: (empty)
-- **Aimed Shot** `aimed_shot`
+- **Aimed Shot** `aimed_shot` — target: yourself · +25 accuracy, +20 damage (1 turn) · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Gain +25% accuracy and +20% damage on your next ranged attack this turn.
   - flavor: (empty)
 
@@ -3185,7 +3185,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Exposed Target** `exposed_target` — crit: Exposed (2 turns) on the other unit
   - desc: Ranged critical hits apply -15% Dodge for 2 turns.
   - flavor: (empty)
-- **Pinning Shot** `pinning_shot`
+- **Pinning Shot** `pinning_shot` — target: one enemy within 8 tiles · strikes with its weapon · Immobilized (1 turn), when the blow lands · costs 5 stamina, needs its weapon in hand
   - desc: Active (5 Stamina). Make a ranged attack. On hit, target's Movement is reduced to 0 for 1 turn (Constitution save negates the pin, damage still applies).
   - flavor: (empty)
 - **Volley** `volley`
@@ -3194,7 +3194,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Kill Zone** `kill_zone`
+- **Kill Zone** `kill_zone` — target: yourself · Kill Zone (1 turn) · costs 7 stamina, ends the turn, needs its weapon in hand
   - desc: Active (7 Stamina). End your turn. Until your next turn, make a free ranged attack against each enemy that moves within your weapon range (max 3 attacks).
   - flavor: (empty)
 - **Hunter's Eye** `hunters_eye`
@@ -3215,7 +3215,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **No Safe Angle** `no_safe_angle`
+- **No Safe Angle** `no_safe_angle` — target: yourself · +100 crit chance (1 turn) · costs nothing, once a fight, needs its weapon in hand
   - desc: Active (once per combat). Your next ranged attack is a guaranteed critical hit.
   - flavor: (empty)
 
@@ -3305,7 +3305,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Sharpened Aim** `sharpened_aim`
+- **Sharpened Aim** `sharpened_aim` — target: yourself · +15 accuracy, +10 crit chance (2 turns) · costs nothing
   - desc: Active (3 Mana). Buff the caster's Attack by +15% and crit chance by +10% for 2 turns.
   - flavor: (empty)
 - **Static Edge** `static_edge` — when it hits: 10% of the damage dealt as lightning damage (at least 1) to the unit it hit
@@ -3353,7 +3353,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Perfect Volley** `perfect_volley`
+- **Perfect Volley** `perfect_volley` — target: your whole party · +15 accuracy, +10 crit chance (2 turns) · costs nothing
   - desc: Active (8 Mana). Allies within 2 tiles gain +15% ranged Attack and +10% crit chance for 2 turns.
   - flavor: (empty)
 
@@ -3454,7 +3454,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **Grand Working** `grand_working`
+- **Grand Working** `grand_working` — target: yourself · +100% spellpower (for its next spell) · costs nothing
   - desc: Active (must be in a ritual circle, 1 full turn of preparation). The next spell gains +100% Spellpower (additive with other overcast effects).
   - flavor: (empty)
 
@@ -3497,7 +3497,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > After a difficult encounter, the party gains a temporary buff for the next encounter based on what was fought: +10% damage resistance, +10% accuracy, or +10% to saves (whichever is most relevant).
   - flavor: (empty)
-- **Cross-Disciplinary Insight** `crossdisciplinary_insight`
+- **Cross-Disciplinary Insight** `crossdisciplinary_insight` — target: one ally within 4 tiles · +10 accuracy, +4 spellpower (3 turns) · costs nothing
   - desc: Active (6 Mana, 3-turn duration). Grant an ally +2 to one of the caster's trained skills (caster must have at least 3 in that skill).
   - flavor: (empty)
 
@@ -3602,7 +3602,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **That Was Supposed to Miss** `that_was_supposed_to_miss`
+- **That Was Supposed to Miss** `that_was_supposed_to_miss` — target: one enemy within 6 tiles · Force Miss (2 turns) · costs nothing, once a fight
   - desc: Active (once per combat). Force an enemy's attack to miss. That enemy loses their remaining action for the turn.
   - flavor: (empty)
 - **Zazouken** `zazouken` — after smoke_and_mirrors
@@ -3632,7 +3632,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Taunt** `taunt`
+- **Taunt** `taunt` — target: yourself · enemies go for it first (2 turns) · costs nothing
   - desc: Active. Force an enemy to focus attacks on you for 2 turns (Focus save negates).
   - flavor: (empty)
 
@@ -3790,7 +3790,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Hard Knuckles** `hard_knuckles` — blow armor x0.8 (unarmed)
   - desc: Unarmed attacks ignore 25% of target's Armor.
   - flavor: (empty)
-- **Body Blow** `body_blow`
+- **Body Blow** `body_blow` — target: one enemy within 1 tile · strikes with its weapon · Knocked Down (1 turn), when the blow lands · costs 3 stamina, needs its weapon in hand
   - desc: Active (3 Stamina). A heavy strike that knocks an enemy prone for 1 turn (Constitution save negates).
   - flavor: (empty)
 
@@ -4006,7 +4006,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Where the Web Thins** `where_the_web_thins`
   - desc: AoE Sorcery spells gain +1 tile radius but cost 25% more mana.
   - flavor: The spell doesn't expand. The caster stops pretending the boundary was ever there.
-- **Push the Words** `push_the_words`
+- **Push the Words** `push_the_words` — target: yourself · +100% spellpower, +50% mana cost (for its next spell) · costs nothing
   - desc: Active. The next spell gains +100% Spellpower but costs 50% more mana. (Additive with other overcast effects.)
   - flavor: (empty)
 - **Now I'm There** `now_im_there`
@@ -4058,16 +4058,16 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Burn the Breath** `burn_the_breath`
+- **Burn the Breath** `burn_the_breath` — target: yourself · +100% spellpower, +25% of a spell's mana cost burns its caster as fire (for its next spell) · costs nothing
   - desc: Active. The next spell gains +100% Spellpower, but you take damage equal to 25% of the mana cost as HP loss. (Additive with other overcast effects.)
   - flavor: (empty)
 
 ### Level 9 `9`
 
-- **Too Fast to React** `too_fast_to_react`
+- **Too Fast to React** `too_fast_to_react` — target: yourself · its next spell answers to no resistance (for its next spell) · costs nothing, once a fight
   - desc: Active (once per combat). Your next Sorcery spell ignores all resistances.
   - flavor: (empty)
-- **One Perfect Sentence** `one_perfect_sentence`
+- **One Perfect Sentence** `one_perfect_sentence` — target: yourself · +200% spellpower, +100% mana cost (for its next spell) · costs nothing, once a fight
   - desc: Active (once per combat). The next spell gains +200% Spellpower and costs double mana. (Additive with other overcast effects.)
   - flavor: (empty)
 - **Spell Like a Knife** `spell_like_a_knife` — after no_followup_needed · when its spell lands: Knife Ready (1 turn)
@@ -4103,7 +4103,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Second Wind** `second_wind`
+- **Second Wind** `second_wind` — target: yourself · restores 30% of the target's max stamina · +10 armor (2 turns) · costs nothing, cooldown 3 turns
   - desc: Active (3-turn cooldown). Recover 30% of max Stamina and gain +10% damage resistance for 2 turns.
   - flavor: (empty)
 - **Hold the Line** `hold_the_line`
@@ -4118,10 +4118,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Full-Body Strike** `fullbody_strike`
+- **Full-Body Strike** `fullbody_strike` — target: yourself · +20 damage (1 turn) · costs 5 stamina
   - desc: Active (5 Stamina). Double the Strength bonus on your next melee attack.
   - flavor: (empty)
-- **Break Through** `break_through`
+- **Break Through** `break_through` — target: yourself · Levitating (1 turn) · costs 4 stamina
   - desc: Active (4 Stamina). Move through enemy-occupied tiles this turn, pushing enemies 1 tile to the side.
   - flavor: (empty)
 
@@ -4169,10 +4169,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Formation Discipline** `formation_discipline`
   - desc: Adjacent allies gain +5% Armor and +5% resistance. Bonus increases by +2% per additional adjacent ally.
   - flavor: (empty)
-- **Call the Shot** `call_the_shot`
+- **Call the Shot** `call_the_shot` — target: one enemy within 6 tiles · marks the target · costs nothing, once a turn, a free action
   - desc: Active (free action, once per turn). Mark an enemy. The first ally to attack that enemy gains +15% accuracy and +15% damage.
   - flavor: (empty)
-- **Bark Orders** `bark_orders`
+- **Bark Orders** `bark_orders` — target: one ally within 6 tiles · +1 movement, +10 accuracy (2 turns) · costs nothing
   - desc: Active (1 action). Grant one ally +1 Movement and +10% accuracy until end of their next turn.
   - flavor: (empty)
 
@@ -4200,7 +4200,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **No One Left Behind** `no_one_left_behind` — aura: No One Left Behind
   - desc: Allies below 30% HP gain +20% Armor and +20% healing received. Allies who disengage or reposition do not provoke opportunity attacks.
   - flavor: (empty)
-- **Rally the Banner** `rally_the_banner`
+- **Rally the Banner** `rally_the_banner` — target: allies in the area · area: Circle (radius 3, caster-centered) · removes Stunned, Feared, Confused, Charmed, Dominated, Demoralized from allies · removes all mental effects from allies · +3 initiative (2 turns) to allies · costs nothing, cooldown 3 turns
   - desc: Active (1 action, 3-turn cooldown). Remove mental status effects and Stun from allies within 3 tiles. Grant +3 Initiative for 2 turns.
   - flavor: (empty)
 
@@ -4236,7 +4236,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Command Presence** `command_presence`
   - desc: All allies in line of sight gain passive bonuses: +5% accuracy, +5% resistance, and +5% morale. Each additional ally in line of sight adds +1% to all bonuses.
   - flavor: (empty)
-- **This Is the Moment** `this_is_the_moment`
+- **This Is the Moment** `this_is_the_moment` — target: allies in the area · area: Circle (radius 6, caster-centered) · gives 1 extra action, even past its most to the 4 nearest allies, not on itself · costs nothing, once a fight
   - desc: Active (once per combat). Up to 4 allies immediately gain an extra action. That action cannot be interrupted, countered, or delayed.
   - flavor: (empty)
 
@@ -4260,10 +4260,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Cutting Remark** `cutting_remark`
+- **Cutting Remark** `cutting_remark` — target: one enemy within 6 tiles · −10 accuracy (2 turns) · Demoralized (2 turns) · costs nothing
   - desc: Active (1 action). Inflict -10% morale and -10% accuracy on a visible enemy for 2 turns.
   - flavor: (empty)
-- **Look at Me** `look_at_me`
+- **Look at Me** `look_at_me` — target: yourself · enemies go for it first (2 turns) · costs nothing
   - desc: Active (1 action). For 2 turns, enemies within 3 tiles have +25% chance to target you.
   - flavor: (empty)
 
@@ -4324,7 +4324,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **The Laughter Turns** `the_laughter_turns`
+- **The Laughter Turns** `the_laughter_turns` — target: enemies in the area · area: Circle (radius 6, caster-centered) · save (Focus, normal): on a fail Confused (2 turns) to enemies, if it counts as demoralized · costs nothing, once a fight
   - desc: Active (once per combat). All demoralized enemies must make a Focus save or become Confused or Panicked for 2 turns.
   - flavor: (empty)
 - **Command the Narrative** `command_the_narrative`
@@ -4337,7 +4337,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **The Performance of a Lifetime** `the_performance_of_a_lifetime`
+- **The Performance of a Lifetime** `the_performance_of_a_lifetime` — target: everyone in the area · area: Circle (radius 99, caster-centered) · +25 damage (2 turns) to allies · save (Focus, normal): on a fail −25 accuracy (2 turns) to enemies · costs nothing, once a fight
   - desc:
     > Active (once per combat). Hold the field. All enemies who can see you must save or spend their turn watching; allies gain +25% damage and immunity to fear for 2 turns.
   - flavor: They came to kill you and they stayed to find out how it ends.
@@ -4367,7 +4367,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Set for Charge** `set_for_charge`
+- **Set for Charge** `set_for_charge` — target: yourself · Set For Charge (1 turn) · costs nothing, ends the turn, needs its weapon in hand
   - desc: Active. End your turn. If an enemy moves into your reach before your next turn, your reaction attack deals double damage.
   - flavor: (empty)
 
@@ -4385,7 +4385,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Point Control** `point_control` — after wall_of_points
   - desc: Enemies within your reach also suffer -1 Movement and -10% Dodge.
   - flavor: (empty)
-- **Pinning Thrust** `pinning_thrust`
+- **Pinning Thrust** `pinning_thrust` — target: one enemy within 2 tiles · strikes with its weapon · Immobilized (2 turns), when the blow lands · costs 5 stamina, needs its weapon in hand
   - desc: Active (5 Stamina). Make a spear attack. On hit, target's Movement is reduced to 0 for 2 turns (Constitution save negates the pin, damage still applies).
   - flavor: (empty)
 
@@ -4406,7 +4406,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **None Shall Pass** `none_shall_pass`
+- **None Shall Pass** `none_shall_pass` — target: yourself · None Shall Pass (1 turn) · costs nothing, ends the turn, needs its weapon in hand
   - desc:
     > Active. End your turn. Until your next turn, enemies cannot move through your threatened area (2-tile reach) without taking a free attack and suffering -2 Movement for 1 turn.
   - flavor: (empty)
@@ -4499,7 +4499,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **The River Has No Shape** `the_river_has_no_shape`
+- **The River Has No Shape** `the_river_has_no_shape` — target: yourself · Levitating (3 turns) · Resolute (3 turns) · costs nothing, once a fight
   - desc:
     > Active (once per combat, 15 Mana). For 3 turns you cannot be Immobilized, Rooted, Grappled or Knocked_Down, you move through occupied tiles freely, and every Water spell you cast costs half.
   - flavor: Ask the river to hold still and see how the conversation goes.
@@ -4560,7 +4560,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Spreading Warmth** `spreading_warmth` — after generous_spirit
   - desc: Buffs you cast affect all allies within 2 tiles at 60% effectiveness.
   - flavor: (empty)
-- **Unraveling** `unraveling`
+- **Unraveling** `unraveling` — target: one enemy within 5 tiles · removes all positive effects · Cursed (2 turns), if it took anything off · costs nothing
   - desc: Active (4 Mana). Dispel one buff from an enemy. If successful, the buff's inverse is applied as a debuff for 2 turns.
   - flavor: (empty)
 - **Sympathetic Bond** `sympathetic_bond`
@@ -4576,10 +4576,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **Absolute Presence** `absolute_presence` — after spreading_warmth
+- **Absolute Presence** `absolute_presence` — after spreading_warmth · target: allies in the area · area: Circle (radius 99, caster-centered) · shares the caster's positive effects (at most 2 turns), not on itself · costs nothing, once a fight
   - desc: Active (once per combat). All your currently active buffs are applied to all allies at full strength for 2 turns.
   - flavor: (empty)
-- **Masterwork** `masterwork`
+- **Masterwork** `masterwork` — target: one ally within 4 tiles · doubles all positive effects · costs nothing, once a fight
   - desc: Active (8 Mana, once per combat). Double the effectiveness of all active buffs on one ally for 3 turns.
   - flavor: (empty)
 
@@ -4602,7 +4602,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Tumble** `tumble`
+- **Tumble** `tumble` — target: yourself · Levitating (1 turn) · costs 2 stamina
   - desc: Active (2 Stamina). Move through enemy-occupied tiles without provoking reaction attacks this turn.
   - flavor: (empty)
 
@@ -4617,7 +4617,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Spring Step** `spring_step`
+- **Spring Step** `spring_step` — target: yourself · +2 movement (1 turn) · costs 3 stamina, a free action
   - desc: Active (3 Stamina). After taking an action, immediately move up to 2 tiles (free action, does not provoke).
   - flavor: (empty)
 
@@ -4653,7 +4653,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Perfect Balance** `perfect_balance`
   - desc: Cannot be knocked prone, tripped, or knocked down. Immune to ice and slippery terrain effects.
   - flavor: (empty)
-- **Dance of the River** `dance_of_the_river`
+- **Dance of the River** `dance_of_the_river` — target: yourself · +30 dodge, +3 movement (1 turn) · costs 6 stamina, once a fight
   - desc:
     > Active (once per combat, 6 Stamina). For 1 turn, all attacks against you suffer -30% accuracy and you may move freely between your actions (total movement equal to 2x your Movement).
   - flavor: (empty)
@@ -4668,7 +4668,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Field Medic** `field_medic`
+- **Field Medic** `field_medic` — target: one ally within 1 tile · heals 25% of the caster's Awareness HP · costs nothing
   - desc: Active (1 action). Heal an adjacent ally for 25% of your Awareness as HP.
   - flavor: (empty)
 - **Steady Hands** `steady_hands`
@@ -4699,7 +4699,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Booster Shot** `booster_shot`
+- **Booster Shot** `booster_shot` — target: one ally within 4 tiles · +5 to every save (3 turns) · costs 4 stamina
   - desc: Active (4 Stamina). Grant an ally +25% resistance to the next status effect applied to them (lasts until triggered or 3 turns).
   - flavor: (empty)
 - **Anatomy Knowledge** `anatomy_knowledge` — blow power x1.1 (against a foe that is biological)
@@ -4855,7 +4855,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Quick Escape** `quick_escape`
+- **Quick Escape** `quick_escape` — target: yourself · +3 movement (1 turn) · costs nothing, cooldown 3 turns, a free action
   - desc: Active (free action, 3-turn cooldown). Move up to 3 tiles immediately, ignoring reaction attacks and terrain penalties.
   - flavor: (empty)
 
@@ -5006,7 +5006,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Armored Skin** `armored_skin` — fire resistance +10% (in heavy armour) · ice resistance +10% (in heavy armour) · lightning resistance +10% (in heavy armour) · space resistance +10% (in heavy armour)
   - desc: When wearing heavy armor, gain +10% resistance to all elemental damage.
   - flavor: (empty)
-- **Shield Bash** `shield_bash`
+- **Shield Bash** `shield_bash` — target: one enemy within 1 tile · strikes with its weapon · −10 accuracy (2 turns), when the blow lands · pushes the target 1 tile, when the blow lands · costs 3 stamina
   - desc: Active (3 Stamina). Requires shield. Push an enemy 1 tile and apply -10% accuracy for 1 turn.
   - flavor: (empty)
 
@@ -5015,7 +5015,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Deflection** `deflection` — after shield_mastery
   - desc: 15% chance to completely block an incoming attack (reduce damage to 0). Requires a shield.
   - flavor: (empty)
-- **Brace for Impact** `brace_for_impact`
+- **Brace for Impact** `brace_for_impact` — target: yourself · +30 armor (1 turn) · costs nothing, cooldown 3 turns, a free action
   - desc: Active (free action, 3-turn cooldown). Until your next turn, reduce the next incoming hit by 30%.
   - flavor: (empty)
 
@@ -5036,7 +5036,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Tower Shield** `tower_shield` — after deflection
   - desc: Block chance increases to 25%. Blocked ranged attacks are reflected back at the attacker for 30% damage.
   - flavor: (empty)
-- **Shield Wall** `shield_wall`
+- **Shield Wall** `shield_wall` — target: yourself · Shield Wall (1 turn) · costs nothing, ends the turn
   - desc: Active. End your turn. Until next turn, gain +25% Armor and adjacent allies gain +10% Armor.
   - flavor: (empty)
 
@@ -5051,7 +5051,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Stalwart Guardian** `stalwart_guardian`
+- **Stalwart Guardian** `stalwart_guardian` — target: one ally within 1 tile · a blow at it may strike whoever guards it instead (1 turn) · Guarding (1 turn) · costs nothing
   - desc:
     > Active (1 action). Choose an adjacent ally. Until your next turn, attacks targeting that ally have a 50% chance of targeting you instead. You gain +15% Armor while guarding.
   - flavor: (empty)
@@ -5148,11 +5148,11 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **Petrify** `petrify`
+- **Petrify** `petrify` — target: one enemy within 6 tiles · Petrified (3 turns) · costs nothing, once a fight
   - desc:
     > Active (once per combat, 12 Mana). Target enemy must pass a Constitution save at -20% or be turned to stone for 3 turns (incapacitated, immune to damage, +50% Armor). On save, Slowed for 2 turns instead.
   - flavor: (empty)
-- **Roots of the World** `roots_of_the_world`
+- **Roots of the World** `roots_of_the_world` — target: your whole party · +25 armor (3 turns) · Resolute (3 turns) · costs nothing, once a fight
   - desc: Active (once per combat, 15 Mana). All allies gain +25% Armor, +25% to all saves, and immunity to knockdown and knockback for 3 turns.
   - flavor: (empty)
 
@@ -5201,7 +5201,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Lasting Bond** `lasting_bond`
   - desc: Summons last 2 additional turns before expiring.
   - flavor: (empty)
-- **Summoner's Command** `summoners_command`
+- **Summoner's Command** `summoners_command` — target: allies in the area · area: Circle (radius 8, caster-centered) · gives 1 extra action, even past its most to the nearest ally, not on itself, if it is a summon · costs nothing, a free action
   - desc: Active (free action). Direct one summon to immediately move up to its full Movement and make one attack.
   - flavor: (empty)
 - **Shared Vitality** `shared_vitality`
@@ -5418,7 +5418,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Field Repair** `field_repair`
+- **Field Repair** `field_repair` — target: one ally or yourself within 2 tiles · +25% of the target's base armor (at least 2) armor (3 turns) · costs nothing, cooldown 3 turns
   - desc: Active (1 action in combat, 3-turn cooldown). Restore 25% of an ally's Armor value, countering sunder effects.
   - flavor: (empty)
 
@@ -5623,7 +5623,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Field Commander** `field_commander` — needs leadership 5, logistics 3
   - desc: At the start of combat, all companions may reposition up to 2 tiles before the first turn. All companions gain +1 Movement for the first round.
   - flavor: (empty)
-- **Fool's Courage** `fools_courage` — needs comedy 5, leadership 3
+- **Fool's Courage** `fools_courage` — needs comedy 5, leadership 3 · target: your whole party · restores 15% of the target's max stamina · costs nothing
   - desc: Active (1 action). Tell a joke that restores 15% Stamina to all allies within earshot. Outside of combat, removes Fear and restores low morale.
   - flavor: "We're not going to die here. I haven't finished my bit."
 - **Healer General** `healer_general` — needs medicine 5, leadership 3

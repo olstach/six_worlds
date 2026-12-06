@@ -75,7 +75,7 @@ static func measure(host: Node, grid: CombatGrid, perk_id: String) -> Dictionary
 	for role in ROLES:
 		if roles.has(role) and is_instance_valid(roles[role]):
 			var x: CombatUnit = roles[role]
-			before[role] = [x.current_hp, x.current_mana, x.current_stamina, x.grid_position]
+			before[role] = [x.current_hp, x.current_mana, x.current_stamina, x.grid_position, stats(x)]
 	var units0: int = CombatManager.all_units.size()
 	var tiles0: int = _terrain_tiles(grid)
 	CombatManager.turn_order = [u]
@@ -108,11 +108,31 @@ static func measure(host: Node, grid: CombatGrid, perk_id: String) -> Dictionary
 		out[role + ".mana"] = x.current_mana - int(before[role][1])
 		out[role + ".stamina"] = x.current_stamina - int(before[role][2])
 		out[role + ".moved"] = str(x.grid_position - before[role][3])
+		var now: Dictionary = stats(x)
+		for stat in now:
+			var gained: float = float(now[stat]) - float(before[role][4].get(stat, 0))
+			if absf(gained) > 0.001:
+				out[role + "." + stat] = snappedf(gained, 0.01)
 		out[role + ".statuses"] = SpellMeasure.status_list(x.status_effects).map(func(s): return str(s[0])) \
 			.filter(func(n): return not n.contains(":"))
 	SpellMeasure._clear_field(grid)
 	SpellMeasure._let_go(saved)
 	return out
+
+
+## What a buff or a debuff changes, read the way the fight reads it: the
+## getters (which count both the old stat modifiers and status holds), the
+## damage bonus and the save bonus in roll points.
+static func stats(u: CombatUnit) -> Dictionary:
+	return {
+		"armor": u.get_armor(), "accuracy": u.get_accuracy(), "dodge": u.get_dodge(),
+		"initiative": u.get_initiative(), "movement": u.get_movement(),
+		"crit": u.get_crit_chance(), "spellpower": u.get_spellpower(),
+		# The flat bonus on a blow (the old stat modifier, a hold's fortify):
+		# the blow itself rolls dice.
+		"damage": u._get_stat_modifier_bonus("damage") + ValuePaths.flat_sum(u, "stat.damage"),
+		"save": SaveSystem._bonus_for(u, "constitution") + ValuePaths.apply_to(u, "stat.roll_bonus", 0.0),
+	}
 
 
 static func _terrain_tiles(grid: CombatGrid) -> int:

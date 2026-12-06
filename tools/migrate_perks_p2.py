@@ -1,0 +1,318 @@
+"""Perk normalization P2's data migrator (docs/superpowers/plans/
+2026-12-06-perk-normalization-p2.md): an active perk's `combat_data` becomes
+its `technique` (cost, target, area, save, effects, uses, action,
+requires_weapon, statuses). Re-runnable: each group writes the techniques it
+owns from the table below, whatever was there, and drops their combat_data.
+Dry run by default; --write applies.
+
+    python3 tools/migrate_perks_p2.py [--write]
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PERKS = ROOT / "resources/data/perks.json"
+
+
+# ── Shapes ──────────────────────────────────────────────────────────────────
+def mod(value, amount, mode="fortify"):
+    return {"op": "modify", "value": value, "mode": mode, "amount": amount}
+
+
+def held(*mods, turns=1, polarity="positive", flags=None, cats=None, extra=None):
+    """An inline status (a technique's `statuses` entry): holds for `turns`."""
+    st = {"polarity": polarity, "categories": cats or ["physical"], "scope": "combat",
+          "duration": {"kind": "turns", "base": turns}}
+    if mods:
+        st["while_active"] = list(mods)
+    if flags:
+        st["flags"] = list(flags)
+    if extra:
+        st.update(extra)
+    return st
+
+
+def put(name, turns, to="target", **kw):
+    e = {"op": "status", "action": "apply", "status": name, "duration": turns, "to": to}
+    e.update(kw)
+    return e
+
+
+SELF = {"type": "single", "eligible": "self"}
+PARTY = {"type": "party"}
+
+
+def enemy(rng):
+    return {"type": "single", "eligible": "enemy", "range": rng}
+
+
+def ally(rng):
+    return {"type": "single", "eligible": "ally", "range": rng}
+
+
+def aoe(eligible):
+    """Everyone `eligible` in the technique's area (an area round the user
+    needs no aim)."""
+    return {"type": "aoe", "eligible": eligible}
+
+
+def ring(r):
+    """An area round the user."""
+    return {"shape": "circle", "size": r, "origin": "caster"}
+
+
+ENEMY = {"target_side": "enemy"}
+ALLY = {"target_side": "ally"}
+
+
+def strike(**kw):
+    """The user's weapon blow at the recipient: a hit roll and the weapon's
+    damage, no procs (the old deals_damage)."""
+    e = {"op": "strike"}
+    e.update(kw)
+    return e
+
+
+LANDED = {"blow_landed": True}
+
+
+def mine(pid, key):
+    return f"technique:{pid}.{key}"
+
+
+# perk -> its technique (without cost / uses / action / requires_weapon,
+# which usage() derives from the perk's old combat_data).
+G3 = {
+    "stand_in_the_gap": {"target": SELF, "effects": [put("Guarding_The_Gap", 1, "caster")]},
+    "counterstrike": {"target": SELF, "effects": [put("Counterstance", 1, "caster")]},
+    "cloud_step": {"target": SELF, "effects": [put("Levitating", 1, "caster")]},
+    "disrupting_palm": {"target": enemy(1),
+        "statuses": {"debuff": held(mod("stat.armor", 15, "drain"), turns=2, polarity="negative")},
+        "effects": [strike(), put(mine("disrupting_palm", "debuff"), 2, **{"if": [LANDED]})]},
+    "heavenly_counterflow": {"target": SELF, "effects": [put("Heavenly_Counterflow", 1, "caster")]},
+    "breath_easy": {"target": PARTY,
+        "statuses": {"buff": held(mod("stat.armor", 90))},
+        "effects": [put(mine("breath_easy", "buff"), 1), put("Mental_Immunity", 1)]},
+    "compelling_proposal": {"target": enemy(6), "effects": [put("Dominated", 1)]},
+    "intimidating_stance": {"target": aoe("enemy"), "area": ring(2), "save": {"stat": "focus", "dc_stat": "charm"},
+        "effects": [put("Stunned", 1, on_save="fail", **{"if": [ENEMY]})]},
+    "crowd_influence": {"target": aoe("all"), "area": ring(99), "save": {"stat": "focus", "dc_stat": "charm"},
+        "statuses": {"rally": held(mod("stat.initiative", 3), mod("stat.armor", 10), turns=3),
+                     "rout": held(mod("stat.initiative", 3, "drain"), mod("stat.armor", 10, "drain"),
+                                  turns=3, polarity="negative")},
+        "effects": [put(mine("crowd_influence", "rally"), 3, **{"if": [ALLY]}),
+                    put(mine("crowd_influence", "rout"), 3, on_save="fail", **{"if": [ENEMY]})]},
+    "pacify_the_confused": {"target": enemy(6), "effects": [put("Pacified", 3)]},
+    "aimed_shot": {"target": SELF, "statuses": {"buff": held(mod("stat.accuracy", 25), mod("stat.damage", 20))},
+        "effects": [put(mine("aimed_shot", "buff"), 1, "caster")]},
+    "pinning_shot": {"target": enemy(8), "effects": [strike(), put("Immobilized", 1, **{"if": [LANDED]})]},
+    "kill_zone": {"target": SELF, "effects": [put("Kill_Zone", 1, "caster")]},
+    "no_safe_angle": {"target": SELF, "statuses": {"buff": held(mod("stat.crit_chance", 100))},
+        "effects": [put(mine("no_safe_angle", "buff"), 1, "caster")]},
+    "sharpened_aim": {"target": SELF,
+        "statuses": {"buff": held(mod("stat.accuracy", 15), mod("stat.crit_chance", 10), turns=2)},
+        "effects": [put(mine("sharpened_aim", "buff"), 2, "caster")]},
+    "perfect_volley": {"target": PARTY,
+        "statuses": {"buff": held(mod("stat.accuracy", 15), mod("stat.crit_chance", 10), turns=2)},
+        "effects": [put(mine("perfect_volley", "buff"), 2)]},
+    "grand_working": {"target": SELF,
+        "statuses": {"overcast": held(mod("stat.spellpower_pct", 100), cats=["magical"],
+                                      extra={"duration": {"kind": "casts", "base": 1}})},
+        "effects": [put(mine("grand_working", "overcast"), 1, "caster")]},
+    "crossdisciplinary_insight": {"target": ally(4),
+        "statuses": {"buff": held(mod("stat.accuracy", 10), mod("stat.spellpower", 4), turns=3)},
+        "effects": [put(mine("crossdisciplinary_insight", "buff"), 3)]},
+    "that_was_supposed_to_miss": {"target": enemy(6), "effects": [put("Force_Miss", 2)]},
+    "taunt": {"target": SELF, "statuses": {"taunt": held(turns=2, flags=["taunting"])},
+        "effects": [put(mine("taunt", "taunt"), 2, "caster")]},
+    "look_at_me": {"target": SELF, "statuses": {"taunt": held(turns=2, flags=["taunting"])},
+        "effects": [put(mine("look_at_me", "taunt"), 2, "caster")]},
+    "body_blow": {"target": enemy(1), "effects": [strike(), put("Knocked_Down", 1, **{"if": [LANDED]})]},
+    "too_fast_to_react": {"target": SELF,
+        "statuses": {"unresisted": held(flags=["spells_unresisted"], cats=["magical"],
+                                        extra={"duration": {"kind": "casts", "base": 1}})},
+        "effects": [put(mine("too_fast_to_react", "unresisted"), 1, "caster")]},
+    "push_the_words": {"target": SELF,
+        "statuses": {"overcast": held(mod("stat.spellpower_pct", 100), mod("stat.mana_cost_pct", 50),
+                                      cats=["magical"], extra={"duration": {"kind": "casts", "base": 1}})},
+        "effects": [put(mine("push_the_words", "overcast"), 1, "caster")]},
+    "burn_the_breath": {"target": SELF,
+        "statuses": {"overcast": held(mod("stat.spellpower_pct", 100), mod("stat.cast_burn_pct", 25),
+                                      cats=["magical"], extra={"duration": {"kind": "casts", "base": 1}})},
+        "effects": [put(mine("burn_the_breath", "overcast"), 1, "caster")]},
+    "one_perfect_sentence": {"target": SELF,
+        "statuses": {"overcast": held(mod("stat.spellpower_pct", 200), mod("stat.mana_cost_pct", 100),
+                                      cats=["magical"], extra={"duration": {"kind": "casts", "base": 1}})},
+        "effects": [put(mine("one_perfect_sentence", "overcast"), 1, "caster")]},
+    "fullbody_strike": {"target": SELF, "statuses": {"buff": held(mod("stat.damage", 20))},
+        "effects": [put(mine("fullbody_strike", "buff"), 1, "caster")]},
+    "second_wind": {"target": SELF, "statuses": {"buff": held(mod("stat.armor", 10), turns=2)},
+        "effects": [mod("resource.stamina", {"pct_of": "target.max_stamina", "value": 30, "round": "down"}, "restore")
+                    | {"to": "caster"}, put(mine("second_wind", "buff"), 2, "caster")]},
+    "break_through": {"target": SELF, "effects": [put("Levitating", 1, "caster")]},
+    "call_the_shot": {"target": enemy(6), "effects": [{"op": "mark"}]},
+    "bark_orders": {"target": ally(6),
+        "statuses": {"buff": held(mod("stat.movement", 1), mod("stat.accuracy", 10), turns=2)},
+        "effects": [put(mine("bark_orders", "buff"), 2)]},
+    "rally_the_banner": {"target": aoe("ally"), "area": ring(3),
+        "statuses": {"buff": held(mod("stat.initiative", 3), turns=2)},
+        "effects": [{"op": "status", "action": "remove", "if": [ALLY], "select": {"names": [
+                        "Stunned", "Feared", "Confused", "Charmed", "Dominated", "Demoralized"]}},
+                    {"op": "status", "action": "remove", "if": [ALLY], "select": {"tag": "any_mental"}},
+                    put(mine("rally_the_banner", "buff"), 2, **{"if": [ALLY]})]},
+    "this_is_the_moment": {"target": aoe("ally"), "area": ring(6),
+        "effects": [{"op": "action", "amount": 1, "beyond_max": True, "to": "allies_in_area", "nearest": 4,
+                     "if": [{"target_is_self": False}]}]},
+    "cutting_remark": {"target": enemy(6),
+        "statuses": {"debuff": held(mod("stat.accuracy", 10, "drain"), turns=2, polarity="negative")},
+        "effects": [put(mine("cutting_remark", "debuff"), 2), put("Demoralized", 2)]},
+    "the_laughter_turns": {"target": aoe("enemy"), "area": ring(6), "save": {"stat": "focus", "dc_stat": "charm"},
+        "effects": [put("Confused", 2, on_save="fail", **{"if": [ENEMY, {"target_has_flag": "counts_as_demoralized"}]})]},
+    "set_for_charge": {"target": SELF, "effects": [put("Set_For_Charge", 1, "caster")]},
+    "none_shall_pass": {"target": SELF, "effects": [put("None_Shall_Pass", 1, "caster")]},
+    "pinning_thrust": {"target": enemy(2), "effects": [strike(), put("Immobilized", 2, **{"if": [LANDED]})]},
+    "absolute_presence": {"target": aoe("ally"), "area": ring(99),
+        "effects": [{"op": "status", "action": "share", "select": {"tag": "any_positive"}, "max_duration": 2,
+                     "from": "caster",
+                     "to": "allies_in_area", "if": [{"target_is_self": False}]}]},
+    "unraveling": {"target": enemy(5),
+        "effects": [{"op": "status", "action": "remove", "select": {"tag": "any_positive"}},
+                    put("Cursed", 2, **{"if": [{"removed_any": True}]})]},
+    "masterwork": {"target": ally(4),
+        "effects": [{"op": "status", "action": "amplify", "select": {"tag": "any_positive"}, "factor": 2}]},
+    "tumble": {"target": SELF, "effects": [put("Levitating", 1, "caster")]},
+    "spring_step": {"target": SELF, "statuses": {"buff": held(mod("stat.movement", 2))},
+        "effects": [put(mine("spring_step", "buff"), 1, "caster")]},
+    "dance_of_the_river": {"target": SELF, "statuses": {"buff": held(mod("stat.dodge", 30), mod("stat.movement", 3))},
+        "effects": [put(mine("dance_of_the_river", "buff"), 1, "caster")]},
+    "field_medic": {"target": ally(1),
+        "effects": [{"op": "heal", "amount": {"from": "caster.attribute.awareness", "pct": 25, "round": "down", "min": 1}}]},
+    "booster_shot": {"target": ally(4), "statuses": {"buff": held(mod("stat.roll_bonus", 5), turns=3)},
+        "effects": [put(mine("booster_shot", "buff"), 3)]},
+    "quick_escape": {"target": SELF, "statuses": {"buff": held(mod("stat.movement", 3))},
+        "effects": [put(mine("quick_escape", "buff"), 1, "caster")]},
+    "shield_bash": {"target": enemy(1),
+        "statuses": {"debuff": held(mod("stat.accuracy", 10, "drain"), turns=2, polarity="negative")},
+        "effects": [strike(), put(mine("shield_bash", "debuff"), 2, **{"if": [LANDED]}),
+                    {"op": "move", "mode": "push", "tiles": 1, "if": [LANDED]}]},
+    "stalwart_guardian": {"target": ally(1),
+        "statuses": {"guarded": held(turns=1, flags=["guarded"])},
+        "effects": [put(mine("stalwart_guardian", "guarded"), 1, value=50), put("Guarding", 1, "caster")]},
+    "shield_wall": {"target": SELF, "effects": [put("Shield_Wall", 1, "caster")]},
+    "brace_for_impact": {"target": SELF, "statuses": {"buff": held(mod("stat.armor", 30))},
+        "effects": [put(mine("brace_for_impact", "buff"), 1, "caster")]},
+    "petrify": {"target": enemy(6), "effects": [put("Petrified", 3)]},
+    "roots_of_the_world": {"target": PARTY, "statuses": {"buff": held(mod("stat.armor", 25), turns=3)},
+        "effects": [put(mine("roots_of_the_world", "buff"), 3), put("Resolute", 3)]},
+    "summoners_command": {"target": aoe("ally"), "area": ring(8),
+        "effects": [{"op": "action", "amount": 1, "beyond_max": True, "to": "allies_in_area", "nearest": 1,
+                     "if": [{"target_is_self": False}, {"target_is": "summon"}]}]},
+    "field_repair": {"target": {"type": "single", "eligible": "ally_or_self", "range": 2},
+        "statuses": {"buff": held(mod("stat.armor", {"pct_of": "target.sheet.armor", "value": 25,
+                                                     "round": "down", "min": 2}), turns=3)},
+        "effects": [put(mine("field_repair", "buff"), 3)]},
+    "the_river_has_no_shape": {"target": SELF,
+        "effects": [put("Levitating", 3, "caster"), put("Resolute", 3, "caster")]},
+    "the_performance_of_a_lifetime": {"target": aoe("all"), "area": ring(99), "save": {"stat": "focus", "dc_stat": "charm"},
+        "statuses": {"rally": held(mod("stat.damage", 25), turns=2),
+                     "rout": held(mod("stat.accuracy", 25, "drain"), turns=2, polarity="negative")},
+        "effects": [put(mine("the_performance_of_a_lifetime", "rally"), 2, **{"if": [ALLY]}),
+                    put(mine("the_performance_of_a_lifetime", "rout"), 2, on_save="fail", **{"if": [ENEMY]})]},
+    "terms_of_engagement": {"target": aoe("enemy"), "area": ring(10), "save": {"stat": "charm", "dc_stat": "charm"},
+        "effects": [put("Pacified", 3, on_save="fail", **{"if": [ENEMY]})]},
+    "fools_courage": {"target": PARTY,
+        "effects": [mod("resource.stamina", {"pct_of": "target.max_stamina", "value": 15, "round": "down", "min": 1}, "restore"),
+                    mod("pressure.air", 8), mod("pressure.space", 5)]},
+}
+
+
+# The skills whose actives need their weapon in hand (CombatManager.
+# get_required_weapon_types): the old use_active_skill checked it for all.
+WEAPON_SKILLS = {"swords", "axes", "maces", "spears", "daggers", "ranged", "unarmed", "martial_arts"}
+
+
+def usage(perk, cd):
+    """cost / uses / action / requires_weapon from the old combat_data."""
+    t = {}
+    cost = {}
+    if int(cd.get("stamina_cost", 0)) > 0:
+        cost["stamina"] = int(cd["stamina_cost"])
+    if int(cd.get("mana_cost", 0)) > 0:
+        cost["mana"] = int(cd["mana_cost"])
+    if cost:
+        t["cost"] = cost
+    uses = {}
+    if cd.get("once_per_combat"):
+        uses["once_per_combat"] = True
+    elif cd.get("once_per_turn"):
+        uses["once_per_turn"] = True
+    elif int(cd.get("cooldown", 0)) > 0:
+        uses["cooldown"] = int(cd["cooldown"])
+    if uses:
+        t["uses"] = uses
+    if cd.get("free_action"):
+        t["action"] = "free"
+    elif cd.get("effect") == "stance" and cd.get("ends_turn", True):
+        t["action"] = "ends_turn"
+    if str(perk.get("skill", "")) in WEAPON_SKILLS:
+        t["requires_weapon"] = True
+    return t
+
+
+def _perk(perks, pid):
+    for section in ("skill_perks", "cross_perks"):
+        if pid in perks[section]:
+            return perks[section][pid]
+    raise KeyError(pid)
+
+
+def convert(perks, table, label):
+    for pid, body in table.items():
+        p = _perk(perks, pid)
+        cd = p.get("combat_data") or p.get("_p2_combat_data") or {}
+        t = usage(p, cd)
+        t.update(json.loads(json.dumps(body)))
+        p["technique"] = t
+        p.pop("combat_data", None)
+    print(f"{label}: {len(table)} techniques")
+
+
+def group3(perks):
+    convert(perks, G3, "buffs and debuffs")
+
+
+GROUPS = [group3]
+
+
+def _indent(path):
+    head = path.read_text(encoding="utf-8")[:200]
+    return "\t" if "\n\t" in head else 2
+
+
+def main(write):
+    perks = json.loads(PERKS.read_text(encoding="utf-8"))
+    # A re-run must still know each perk's old usage: keep the original
+    # combat_data beside the technique (tools/fixtures, not the game).
+    old = ROOT / "tools/fixtures/p2_combat_data.json"
+    saved = json.loads(old.read_text(encoding="utf-8")) if old.exists() else {}
+    for section in ("skill_perks", "cross_perks"):
+        for pid, p in perks[section].items():
+            if "combat_data" in p:
+                saved[pid] = p["combat_data"]
+            elif pid in saved:
+                p["_p2_combat_data"] = saved[pid]
+    for group in GROUPS:
+        group(perks)
+    for section in ("skill_perks", "cross_perks"):
+        for p in perks[section].values():
+            p.pop("_p2_combat_data", None)
+    if write:
+        old.write_text(json.dumps(saved, indent="\t", sort_keys=True) + "\n", encoding="utf-8")
+        PERKS.write_text(json.dumps(perks, indent=_indent(PERKS), ensure_ascii=False) + "\n", encoding="utf-8")
+    else:
+        print("(dry run; --write applies)")
+
+
+if __name__ == "__main__":
+    main("--write" in sys.argv)

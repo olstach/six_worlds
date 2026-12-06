@@ -102,11 +102,22 @@
 			"costs 3 stamina, cooldown 2 turns, a free action, needs its weapon in hand"
 		]
 	},
+	"absolute_presence": [
+		"target: allies in the area",
+		"area: Circle (radius 99, caster-centered)",
+		"shares the caster's positive effects (at most 2 turns), not on itself",
+		"costs nothing, once a fight"
+	],
 	"aegis_of_tranquility": [
 		"fire resistance +20%",
 		"ice resistance +20%",
 		"lightning resistance +20%",
 		"space resistance +20%"
+	],
+	"aimed_shot": [
+		"target: yourself",
+		"+25 accuracy, +20 damage (1 turn)",
+		"costs 4 stamina, needs its weapon in hand"
 	],
 	"akimbo": [
 		"+20 arm chance"
@@ -140,6 +151,11 @@
 	"bare_chest": [
 		"feared resistance +25% (unarmoured or in light armour)"
 	],
+	"bark_orders": [
+		"target: one ally within 6 tiles",
+		"+1 movement, +10 accuracy (2 turns)",
+		"costs nothing"
+	],
 	"between_the_ribs": [
 		"blow armor x0.8 (with a dagger)"
 	],
@@ -152,11 +168,48 @@
 	"blood_pact": [
 		"lifesteal pct x1.2"
 	],
+	"body_blow": [
+		"target: one enemy within 1 tile",
+		"strikes with its weapon",
+		"Knocked Down (1 turn), when the blow lands",
+		"costs 3 stamina, needs its weapon in hand"
+	],
+	"booster_shot": [
+		"target: one ally within 4 tiles",
+		"+5 to every save (3 turns)",
+		"costs 4 stamina"
+	],
 	"borrowed_force": [
 		"when a melee blow misses it: Borrowed Force (1 turn)"
 	],
 	"borrowed_opening": [
 		"when a melee blow misses it: Seized Opening (1 turn)"
+	],
+	"brace_for_impact": [
+		"target: yourself",
+		"+30 armor (1 turn)",
+		"costs nothing, cooldown 3 turns, a free action"
+	],
+	"break_through": [
+		"target: yourself",
+		"Levitating (1 turn)",
+		"costs 4 stamina"
+	],
+	"breath_easy": [
+		"target: your whole party",
+		"+90 armor (1 turn)",
+		"Mental Immunity (1 turn)",
+		"costs nothing, once a fight"
+	],
+	"burn_the_breath": [
+		"target: yourself",
+		"+100% spellpower, +25% of a spell's mana cost burns its caster as fire (for its next spell)",
+		"costs nothing"
+	],
+	"call_the_shot": [
+		"target: one enemy within 6 tiles",
+		"marks the target",
+		"costs nothing, once a turn, a free action"
 	],
 	"calm_mind": [
 		"+15 mental resistance pct"
@@ -190,8 +243,18 @@
 		"+15 accuracy (with exactly 1 enemy beside it)",
 		"blow power x1.1 (with exactly 1 enemy beside it)"
 	],
+	"cloud_step": [
+		"target: yourself",
+		"Levitating (1 turn)",
+		"costs 3 stamina, needs its weapon in hand"
+	],
 	"commitment": [
 		"+20% of its base damage damage (when it has not moved this turn, with an axe)"
+	],
+	"compelling_proposal": [
+		"target: one enemy within 6 tiles",
+		"Dominated (1 turn)",
+		"costs nothing"
 	],
 	"concussive_force": [
 		"when it hits (20% chance): Dazed (1 turn) on the unit it hit"
@@ -202,8 +265,25 @@
 	"coordinated_strikes": [
 		"when an arm's blow kills, the rest strike a new foe"
 	],
+	"counterstrike": [
+		"target: yourself",
+		"Counterstance (1 turn)",
+		"costs 6 stamina, cooldown 3 turns, needs its weapon in hand"
+	],
 	"creeping_cold": [
 		"when its spell lands: Weighed Down (2 turns) on the unit it landed on"
+	],
+	"crossdisciplinary_insight": [
+		"target: one ally within 4 tiles",
+		"+10 accuracy, +4 spellpower (3 turns)",
+		"costs nothing"
+	],
+	"crowd_influence": [
+		"target: everyone in the area",
+		"area: Circle (radius 99, caster-centered)",
+		"+3 initiative, +10 armor (3 turns) to allies",
+		"save (Focus, normal): on a fail −3 initiative, −10 armor (3 turns) to enemies",
+		"costs nothing, once a fight"
 	],
 	"crushing_depths": [
 		"+15 accuracy (against a foe carrying 2 of Slowed/Frozen/Chilled/Rooted)"
@@ -213,6 +293,17 @@
 	],
 	"curseblade": [
 		"crit (30% chance): one of Weakened (2 turns), Blinded (2 turns), Slowed (2 turns), picked at random"
+	],
+	"cutting_remark": [
+		"target: one enemy within 6 tiles",
+		"−10 accuracy (2 turns)",
+		"Demoralized (2 turns)",
+		"costs nothing"
+	],
+	"dance_of_the_river": [
+		"target: yourself",
+		"+30 dodge, +3 movement (1 turn)",
+		"costs 6 stamina, once a fight"
 	],
 	"deep_freeze": [
 		"aura: Deep Freeze"
@@ -226,6 +317,12 @@
 		"+10% of its base armor armor (with at least 1 ally beside it)",
 		"+10% of its base damage damage (with at least 1 ally beside it)",
 		"+10 accuracy (with at least 1 ally beside it)"
+	],
+	"disrupting_palm": [
+		"target: one enemy within 1 tile",
+		"strikes with its weapon",
+		"−15 armor (2 turns), when the blow lands",
+		"costs 4 stamina, needs its weapon in hand"
 	],
 	"efficient_enchanting": [
 		"−10% mana cost (for Enchantment spells)"
@@ -252,6 +349,16 @@
 	"fear_is_the_mindkiller": [
 		"when its spell lands: 60% chance of Feared (2 turns) on the unit it landed on, unless already Feared"
 	],
+	"field_medic": [
+		"target: one ally within 1 tile",
+		"heals 25% of the caster's Awareness HP",
+		"costs nothing"
+	],
+	"field_repair": [
+		"target: one ally or yourself within 2 tiles",
+		"+25% of the target's base armor (at least 2) armor (3 turns)",
+		"costs nothing, cooldown 3 turns"
+	],
 	"field_surgeon": [
 		"its medical items may also treat a wound"
 	],
@@ -268,6 +375,11 @@
 	"flowing_tide": [
 		"when it hits: Tide Surge (1 turn)"
 	],
+	"fools_courage": [
+		"target: your whole party",
+		"restores 15% of the target's max stamina",
+		"costs nothing"
+	],
 	"forage": [
 		"forage yield x1.5"
 	],
@@ -275,8 +387,18 @@
 		"when an enemy comes within reach (within 3 tiles): Slowed (2 turns) on the enemy that came close",
 		"when an enemy comes within reach (within 2 tiles): Slowed (2 turns) on the enemy that came close"
 	],
+	"fullbody_strike": [
+		"target: yourself",
+		"+20 damage (1 turn)",
+		"costs 5 stamina"
+	],
 	"gentle_removal": [
 		"when its spell lands: heals 20% of the caster's Spellpower HP for the unit it landed on"
+	],
+	"grand_working": [
+		"target: yourself",
+		"+100% spellpower (for its next spell)",
+		"costs nothing"
 	],
 	"grounded": [
 		"+15% of its base armor armor (when it has not moved this turn)"
@@ -289,6 +411,11 @@
 	],
 	"healing_waters": [
 		"spell healing x1.1"
+	],
+	"heavenly_counterflow": [
+		"target: yourself",
+		"Heavenly Counterflow (1 turn)",
+		"costs 8 stamina, once a fight, needs its weapon in hand"
 	],
 	"heavy_armor_training": [
 		"armor penalty halved"
@@ -308,6 +435,12 @@
 	"improved_parry": [
 		"+20% of its accuracy armor (with a sword)"
 	],
+	"intimidating_stance": [
+		"target: enemies in the area",
+		"area: Circle (radius 2, caster-centered)",
+		"save (Focus, normal): on a fail Stunned (1 turn) to enemies",
+		"costs nothing"
+	],
 	"iron_cortex": [
 		"+1 sure arms"
 	],
@@ -322,6 +455,11 @@
 	"keep_hitting": [
 		"when it hits: Flurry (1 turn), removes Flurry",
 		"when its attack misses: removes Flurry"
+	],
+	"kill_zone": [
+		"target: yourself",
+		"Kill Zone (1 turn)",
+		"costs 7 stamina, ends the turn, needs its weapon in hand"
 	],
 	"kindled": [
 		"+1 status turns"
@@ -342,8 +480,18 @@
 	"living_fortress": [
 		"crit taken set to 0 (in heavy armour)"
 	],
+	"look_at_me": [
+		"target: yourself",
+		"enemies go for it first (2 turns)",
+		"costs nothing"
+	],
 	"lucid_rest": [
 		"+50 rest mantra pct"
+	],
+	"masterwork": [
+		"target: one ally within 4 tiles",
+		"doubles all positive effects",
+		"costs nothing, once a fight"
 	],
 	"measured_radiance": [
 		"when its spell lands (25% chance): Blinded (1 turn) on the unit it landed on"
@@ -367,8 +515,18 @@
 	"no_one_left_behind": [
 		"aura: No One Left Behind"
 	],
+	"no_safe_angle": [
+		"target: yourself",
+		"+100 crit chance (1 turn)",
+		"costs nothing, once a fight, needs its weapon in hand"
+	],
 	"no_time_to_breathe": [
 		"when it hits: Breathless (2 turns) on the unit it hit"
+	],
+	"none_shall_pass": [
+		"target: yourself",
+		"None Shall Pass (1 turn)",
+		"costs nothing, ends the turn, needs its weapon in hand"
 	],
 	"nothing_burns_alone": [
 		"when its spell lands (around that unit, within 1 tiles): Burning (2 turns)"
@@ -387,11 +545,21 @@
 		"+15 accuracy (with a ranged weapon, on its first attack of a turn)",
 		"blow armor set to 0 (with a ranged weapon, on its first attack of a turn, on a critical hit)"
 	],
+	"one_perfect_sentence": [
+		"target: yourself",
+		"+200% spellpower, +100% mana cost (for its next spell)",
+		"costs nothing, once a fight"
+	],
 	"open_the_gate": [
 		"+15 crit chance (after moving this turn)"
 	],
 	"opportunist": [
 		"when a melee blow misses it: makes a free attack against the other unit at 75% power"
+	],
+	"pacify_the_confused": [
+		"target: one enemy within 6 tiles",
+		"Pacified (3 turns)",
+		"costs nothing"
 	],
 	"pain_is_just_information": [
 		"stunned resistance +25%",
@@ -402,6 +570,28 @@
 	],
 	"patient_aim": [
 		"+8 accuracy (when it has not moved this turn, with a ranged weapon)"
+	],
+	"perfect_volley": [
+		"target: your whole party",
+		"+15 accuracy, +10 crit chance (2 turns)",
+		"costs nothing"
+	],
+	"petrify": [
+		"target: one enemy within 6 tiles",
+		"Petrified (3 turns)",
+		"costs nothing, once a fight"
+	],
+	"pinning_shot": [
+		"target: one enemy within 8 tiles",
+		"strikes with its weapon",
+		"Immobilized (1 turn), when the blow lands",
+		"costs 5 stamina, needs its weapon in hand"
+	],
+	"pinning_thrust": [
+		"target: one enemy within 2 tiles",
+		"strikes with its weapon",
+		"Immobilized (2 turns), when the blow lands",
+		"costs 5 stamina, needs its weapon in hand"
 	],
 	"play_dirty": [
 		"when it hits (20% chance): one of Weakened (1 turn), Slowed (1 turn), Blinded (1 turn), Dodge Debuff (1 turn), Damage Debuff (1 turn), picked at random"
@@ -418,8 +608,26 @@
 	"purifying_stream": [
 		"when its spell lands: removes statuses"
 	],
+	"push_the_words": [
+		"target: yourself",
+		"+100% spellpower, +50% mana cost (for its next spell)",
+		"costs nothing"
+	],
 	"put_your_weight_into_it": [
 		"when it hits (15% chance): one of Knocked Down (1 turn), Stunned (1 turn), picked at random within 1 tiles"
+	],
+	"quick_escape": [
+		"target: yourself",
+		"+3 movement (1 turn)",
+		"costs nothing, cooldown 3 turns, a free action"
+	],
+	"rally_the_banner": [
+		"target: allies in the area",
+		"area: Circle (radius 3, caster-centered)",
+		"removes Stunned, Feared, Confused, Charmed, Dominated, Demoralized from allies",
+		"removes all mental effects from allies",
+		"+3 initiative (2 turns) to allies",
+		"costs nothing, cooldown 3 turns"
 	],
 	"rattle_the_cage": [
 		"crit: Stunned (1 turn) on the other unit"
@@ -436,11 +644,23 @@
 	"riptide": [
 		"when its spell lands (40% chance): Knocked Down (1 turn) on the unit it landed on"
 	],
+	"roots_of_the_world": [
+		"target: your whole party",
+		"+25 armor (3 turns)",
+		"Resolute (3 turns)",
+		"costs nothing, once a fight"
+	],
 	"rousing_display": [
 		"when it comes on (around it, within 3 tiles): Roused (1 turn)"
 	],
 	"scattering_gust": [
 		"when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on"
+	],
+	"second_wind": [
+		"target: yourself",
+		"restores 30% of the target's max stamina",
+		"+10 armor (2 turns)",
+		"costs nothing, cooldown 3 turns"
 	],
 	"see_stars": [
 		"when it hits (25% chance): one of Knocked Down (1 turn), Blinded (1 turn), Stunned (1 turn), picked at random"
@@ -448,8 +668,30 @@
 	"sentinel": [
 		"when an enemy leaves its reach (within 1 tile): makes a free attack against the other unit"
 	],
+	"set_for_charge": [
+		"target: yourself",
+		"Set For Charge (1 turn)",
+		"costs nothing, ends the turn, needs its weapon in hand"
+	],
 	"shady_dealings": [
 		"ranged attacks and spells do not break stealth unless spotted"
+	],
+	"sharpened_aim": [
+		"target: yourself",
+		"+15 accuracy, +10 crit chance (2 turns)",
+		"costs nothing"
+	],
+	"shield_bash": [
+		"target: one enemy within 1 tile",
+		"strikes with its weapon",
+		"−10 accuracy (2 turns), when the blow lands",
+		"pushes the target 1 tile, when the blow lands",
+		"costs 3 stamina"
+	],
+	"shield_wall": [
+		"target: yourself",
+		"Shield Wall (1 turn)",
+		"costs nothing, ends the turn"
 	],
 	"shieldbreaker": [
 		"when it hits: Guard Broken (3 turns) on the unit it hit"
@@ -471,6 +713,22 @@
 	],
 	"spell_like_a_knife": [
 		"when its spell lands: Knife Ready (1 turn)"
+	],
+	"spring_step": [
+		"target: yourself",
+		"+2 movement (1 turn)",
+		"costs 3 stamina, a free action"
+	],
+	"stalwart_guardian": [
+		"target: one ally within 1 tile",
+		"a blow at it may strike whoever guards it instead (1 turn)",
+		"Guarding (1 turn)",
+		"costs nothing"
+	],
+	"stand_in_the_gap": [
+		"target: yourself",
+		"Guarding The Gap (1 turn)",
+		"costs nothing, ends the turn, needs its weapon in hand"
 	],
 	"static_edge": [
 		"when it hits: 10% of the damage dealt as lightning damage (at least 1) to the unit it hit"
@@ -498,6 +756,53 @@
 	"summoners_bond": [
 		"+5 dodge (with at least 1 summoned ally on the field)"
 	],
+	"summoners_command": [
+		"target: allies in the area",
+		"area: Circle (radius 8, caster-centered)",
+		"gives 1 extra action, even past its most to the nearest ally, not on itself, if it is a summon",
+		"costs nothing, a free action"
+	],
+	"taunt": [
+		"target: yourself",
+		"enemies go for it first (2 turns)",
+		"costs nothing"
+	],
+	"terms_of_engagement": [
+		"target: enemies in the area",
+		"area: Circle (radius 10, caster-centered)",
+		"save (Charm, normal): on a fail Pacified (3 turns) to enemies",
+		"costs nothing, once a fight"
+	],
+	"that_was_supposed_to_miss": [
+		"target: one enemy within 6 tiles",
+		"Force Miss (2 turns)",
+		"costs nothing, once a fight"
+	],
+	"the_laughter_turns": [
+		"target: enemies in the area",
+		"area: Circle (radius 6, caster-centered)",
+		"save (Focus, normal): on a fail Confused (2 turns) to enemies, if it counts as demoralized",
+		"costs nothing, once a fight"
+	],
+	"the_performance_of_a_lifetime": [
+		"target: everyone in the area",
+		"area: Circle (radius 99, caster-centered)",
+		"+25 damage (2 turns) to allies",
+		"save (Focus, normal): on a fail −25 accuracy (2 turns) to enemies",
+		"costs nothing, once a fight"
+	],
+	"the_river_has_no_shape": [
+		"target: yourself",
+		"Levitating (3 turns)",
+		"Resolute (3 turns)",
+		"costs nothing, once a fight"
+	],
+	"this_is_the_moment": [
+		"target: allies in the area",
+		"area: Circle (radius 6, caster-centered)",
+		"gives 1 extra action, even past its most to the 4 nearest allies, not on itself",
+		"costs nothing, once a fight"
+	],
 	"thunder_breaker": [
 		"when it hits: Silenced (1 turn) on the unit it hit"
 	],
@@ -514,11 +819,21 @@
 	"too_fast_to_count": [
 		"+1000 accuracy (with a dagger, on its first attack of a turn)"
 	],
+	"too_fast_to_react": [
+		"target: yourself",
+		"its next spell answers to no resistance (for its next spell)",
+		"costs nothing, once a fight"
+	],
 	"touch_of_gloom": [
 		"when its spell lands: Gloom Touched (2 turns) on the unit it landed on"
 	],
 	"tremor": [
 		"when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on"
+	],
+	"tumble": [
+		"target: yourself",
+		"Levitating (1 turn)",
+		"costs 2 stamina"
 	],
 	"unbroken": [
 		"+1 wound downgrade",
@@ -529,6 +844,12 @@
 	],
 	"undead_hunter": [
 		"immune to diseased (against a foe that is undead or that is diseased)"
+	],
+	"unraveling": [
+		"target: one enemy within 5 tiles",
+		"removes all positive effects",
+		"Cursed (2 turns), if it took anything off",
+		"costs nothing"
 	],
 	"walking_meditation": [
 		"+2 movement (while chanting)"

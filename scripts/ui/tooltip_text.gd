@@ -58,6 +58,9 @@ const FLAG_LABELS: Dictionary = {
 	"charm_chance_on_enemy_melee_approach": "May charm enemies that approach in melee",
 	"copies_absorb_attacks": "Its copies absorb attacks",
 	"counts_as_demoralized": "Counts as demoralized",
+	"taunting": "Enemies go for it first",
+	"guarded": "A blow at it may strike whoever guards it instead",
+	"spells_unresisted": "Its next spell answers to no resistance",
 	"crit_vulnerability": "Vulnerable to critical hits",
 	"damage_on_move_attempt": "Takes damage when it tries to move",
 	"death_resistance": "Resists death",
@@ -356,18 +359,40 @@ static func technique_as_spell(t: Dictionary) -> Dictionary:
 		if t.has(k):
 			spell[k] = t[k]
 	var target: Dictionary = (spell.get("target", {"type": "single", "eligible": "self"}) as Dictionary).duplicate()
-	if not target.has("range"):
+	# A reach only where it is aimed: not at the user, the party or an area
+	# round the user.
+	if not target.has("range") and str(target.get("type", "single")) in ["single", "ground"] \
+			and str(target.get("eligible", "")) != "self":
 		target["range"] = 1
 	spell["target"] = target
-	# No spellpower reaches a technique: its damage reads as plain damage.
+	# No spellpower reaches a technique: its damage reads as plain damage. Its
+	# own statuses ("technique:<id>.<key>") read as what they do.
+	var own: Dictionary = t.get("statuses", {})
 	var effects: Array = []
 	for e in spell.get("effects", []):
 		var copy: Dictionary = (e as Dictionary).duplicate()
 		if str(copy.get("op", "")) == "damage":
 			copy["plain"] = true
+		var named: String = str(copy.get("status", ""))
+		if str(copy.get("op", "")) == "status" and named.begins_with("technique:"):
+			var key: String = named.get_slice(".", named.get_slice_count(".") - 1)
+			if own.has(key):
+				copy["status"] = inline_status_label(own[key])
+				if str(own[key].get("duration", {}).get("kind", "")) == "casts":
+					copy["duration"] = "next_spell"
 		effects.append(copy)
 	spell["effects"] = effects
 	return spell
+
+
+## An inline status (a technique's own) as what it does: "+25 accuracy,
+## +20 damage".
+static func inline_status_label(def: Dictionary) -> String:
+	var parts: Array[String] = []
+	for group in [describe_effects(def.get("while_active", [])), describe_flags(def.get("flags", []))]:
+		for line in group:
+			parts.append(lowercase_first(line))
+	return ", ".join(parts) if not parts.is_empty() else "its own status"
 
 
 ## How a technique is used: "costs 3 stamina, cooldown 2 turns, a free action".
@@ -812,6 +837,8 @@ static func _status_sentence(effect: Dictionary, who: String) -> String:
 		turns_text = "permanently"
 	elif str(duration) == "until_destroyed":
 		turns_text = "until destroyed"
+	elif str(duration) == "next_spell":
+		turns_text = "for its next spell"
 	else:
 		turns_text = "the spell's duration"
 	var text: String = "%s (%s)" % [give, turns_text]
@@ -892,7 +919,10 @@ static func _pct_of_words(amount: Dictionary) -> String:
 		key = key.trim_prefix("sheet.")
 	var v = amount.get("value", 0)
 	var pct: String = _num(float(v)) if typeof(v) in [TYPE_INT, TYPE_FLOAT] else "a share"
-	return "%s%% of %s %s%s" % [pct, who, base, key.get_slice(".", key.get_slice_count(".") - 1).replace("_", " ")]
+	var text: String = "%s%% of %s %s%s" % [pct, who, base, key.get_slice(".", key.get_slice_count(".") - 1).replace("_", " ")]
+	if amount.has("min"):
+		text += " (at least %s)" % _num(float(amount["min"]))
+	return text
 
 
 ## The number a borrowed magnitude works out to, or what it is borrowed from.
@@ -953,6 +983,7 @@ const STAT_WORDS: Dictionary = {
 	"crit_chance": "crit chance", "spellpower": "spellpower",
 	"max_hp": "max HP", "range": "ranged weapon range",
 	"mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower",
+	"cast_burn_pct": "% of a spell's mana cost burns its caster as fire",
 	"roll_bonus": "to every save", "healing_taken": "healing received",
 	"damage_redirect_pct": "% of the damage it takes goes to its protector",
 	"teleport_block": "% chance a teleport fails",
@@ -1043,6 +1074,14 @@ static func condition_words(cond) -> String:
 			return "on " + str(arg).replace("_", " ")
 		"offhand_wielding":
 			return "with a %s in the off hand" % str(arg)
+		"blow_landed":
+			return "when the blow lands" if bool(arg) else "when the blow misses"
+		"removed_any":
+			return "if it took anything off" if bool(arg) else "if it took nothing off"
+		"target_is_self":
+			return "on itself only" if bool(arg) else "not on itself"
+		"target_has_flag":
+			return "if it %s" % lowercase_first(str(FLAG_LABELS.get(str(arg), str(arg).replace("_", " "))))
 	return "%s %s" % [key.replace("_", " "), str(arg)]
 
 
@@ -1738,7 +1777,8 @@ const SPELL_TARGET_WORDS: Dictionary = {
 const SELECT_TAG_WORDS: Dictionary = {
 	"all_negative": "negative effects", "negative": "negative effects",
 	"mental_negative": "mental negative effects", "magical": "magical effects",
-	"positive": "positive effects",
+	"positive": "positive effects", "any_positive": "positive effects",
+	"any_negative": "negative effects", "any_mental": "mental effects",
 }
 
 
@@ -2008,10 +2048,27 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 					text += ", and disperses clouds"
 		"corpse":
 			text = "leaves no body to raise"
+		"strike":
+			text = "strikes with its weapon"
+			if float(effect.get("power_pct", 100)) != 100.0:
+				text += " at %s%% power" % _num(float(effect["power_pct"]))
+		"mark":
+			text = "marks the target"
+		"action":
+			var n: int = int(effect.get("amount", 1))
+			text = "gives %d extra action%s" % [n, "" if n == 1 else "s"]
+			if bool(effect.get("beyond_max", false)):
+				text += ", even past its most"
 		_:
 			text = _effect_sentence(effect, {}, "", "")
 	if text == "":
 		return ""
+	if effect.has("nearest"):
+		var side: String = {"allies_in_area": "allies", "enemies_in_area": "enemies"}.get(
+			str(effect.get("to", "")), "units")
+		var n: int = int(effect["nearest"])
+		var one: String = "ally" if side == "allies" else side.trim_suffix("s")
+		text += (" to the nearest %s" % one) if n == 1 else " to the %d nearest %s" % [n, side]
 	if str(effect.get("to", "")) == "touched":
 		text += " to whatever it touches"
 	for condition in effect.get("if", []):
@@ -2026,6 +2083,13 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_side") \
 				and op == "status" and str(effect.get("action", "")) != "apply":
 			text += " from %s" % ("allies" if str(condition["target_side"]) == "ally" else "enemies")
+		# What a technique's effect waits on (perks P2).
+		if typeof(condition) == TYPE_DICTIONARY and (condition.has("blow_landed") \
+				or condition.has("removed_any") or condition.has("target_is_self") \
+				or condition.has("target_has_flag")):
+			text += ", " + condition_words(condition)
+		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_is") and op in ["action", "strike", "mark"]:
+			text += ", if it is a %s" % str(condition["target_is"]).replace("_", " ")
 	return text
 
 
@@ -2054,6 +2118,15 @@ static func _spell_status_action(effect: Dictionary) -> String:
 			return "moves %s from %s onto %s" % [what,
 				str(effect.get("from", "the target")).replace("_", " "),
 				str(effect.get("onto", "the target")).replace("_", " ")]
+		"share":
+			var lasting: String = ""
+			if effect.has("max_duration"):
+				var most: int = int(effect["max_duration"])
+				lasting = " (at most %d turn%s)" % [most, "" if most == 1 else "s"]
+			return "shares the caster's %s%s" % [what.trim_prefix("all "), lasting]
+		"amplify":
+			var factor: int = int(effect.get("factor", 2))
+			return ("doubles %s" % what) if factor == 2 else "multiplies %s by %d" % [what, factor]
 		"convert":
 			return "converts %s into %s %s damage each (within %d tiles)" % [what,
 				_num(float(effect.get("per_status", 0))),

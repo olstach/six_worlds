@@ -657,19 +657,26 @@
       "skill": "swords",
       "required_level": 5,
       "requires_perks": [],
-      "combat_data": {
-        "effect": "stance",
-        "targeting": "self",
-        "statuses": [
-          {
-            "status": "Guarding_The_Gap",
-            "duration": 1
-          }
-        ]
-      },
       "description": "Active. End your turn. Until your next turn, enemies moving past or attacking allies within 1 tile of you provoke a free sword attack.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "action": "ends_turn",
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Guarding_The_Gap",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
+      }
     },
     "found_the_rhythm": {
       "name": "Found the Rhythm",
@@ -685,22 +692,31 @@
       "skill": "swords",
       "required_level": 7,
       "requires_perks": [],
-      "combat_data": {
-        "effect": "stance",
-        "targeting": "self",
-        "stamina_cost": 6,
-        "cooldown": 3,
-        "ends_turn": false,
-        "statuses": [
-          {
-            "status": "Counterstance",
-            "duration": 1
-          }
-        ]
-      },
       "description": "Active (6 Stamina, 3-turn cooldown). Until your next turn, each melee attack against you triggers a counterattack (once per attacker per round).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "cost": {
+          "stamina": 6
+        },
+        "uses": {
+          "cooldown": 3
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Counterstance",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
+      }
     },
     "surgical": {
       "name": "Surgical",
@@ -934,15 +950,22 @@
       "description": "Active (3 Stamina). Move through enemies and difficult terrain this turn without penalty.",
       "flavor": "Two inches above the ground.",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_self",
-        "targeting": "self",
-        "stamina_cost": 3,
-        "buffs": [
+      "technique": {
+        "cost": {
+          "stamina": 3
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
           {
-            "stat": "movement_mode",
+            "op": "status",
+            "action": "apply",
             "status": "Levitating",
-            "duration": 1
+            "duration": 1,
+            "to": "caster"
           }
         ]
       }
@@ -970,17 +993,52 @@
       "description": "Active (4 Stamina). Make an unarmed or light-weapon attack. On hit, choose one: -15% Armor, -15% Focus, or -3 Initiative for 2 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_target",
-        "targeting": "single_enemy",
-        "stamina_cost": 4,
-        "range": 1,
-        "deals_damage": true,
-        "debuffs": [
+      "technique": {
+        "cost": {
+          "stamina": 4
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "statuses": {
+          "debuff": {
+            "polarity": "negative",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.armor",
+                "mode": "drain",
+                "amount": 15
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "armor",
-            "value": 15,
-            "duration": 2
+            "op": "strike"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:disrupting_palm.debuff",
+            "duration": 2,
+            "to": "target",
+            "if": [
+              {
+                "blow_landed": true
+              }
+            ]
           }
         ]
       }
@@ -1018,22 +1076,31 @@
       "skill": "martial_arts",
       "required_level": 10,
       "requires_perks": [],
-      "combat_data": {
-        "effect": "stance",
-        "targeting": "self",
-        "stamina_cost": 8,
-        "once_per_combat": true,
-        "ends_turn": false,
-        "statuses": [
-          {
-            "status": "Heavenly_Counterflow",
-            "duration": 1
-          }
-        ]
-      },
       "description": "Active (8 Stamina, once per combat). Until your next turn, the first melee attack against you is automatically Dodged, and you immediately reposition up to 2 tiles and counterattack with +30% damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "cost": {
+          "stamina": 8
+        },
+        "uses": {
+          "once_per_combat": true
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Heavenly_Counterflow",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
+      }
     },
     "the_voice_carries_the_mind": {
       "name": "The Voice Carries the Mind",
@@ -1291,21 +1358,48 @@
       "description": "Active (once per combat, 12 Mana). For 1 turn, all allies take 90% reduced damage and are immune to status effects.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_allies",
-        "targeting": "self",
-        "once_per_combat": true,
-        "buffs": [
-          {
-            "stat": "armor",
-            "value": 90,
-            "duration": 1
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "party"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.armor",
+                "mode": "fortify",
+                "amount": 90
+              }
+            ]
           }
-        ],
-        "statuses": [
+        },
+        "effects": [
           {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:breath_easy.buff",
+            "duration": 1,
+            "to": "target"
+          },
+          {
+            "op": "status",
+            "action": "apply",
             "status": "Mental_Immunity",
-            "duration": 1
+            "duration": 1,
+            "to": "target"
           }
         ]
       }
@@ -1706,14 +1800,19 @@
       "description": "Active. Attempt to control an enemy for 1 turn (Focus save negates). Costs 1 action.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_target",
-        "targeting": "single_enemy",
-        "range": 6,
-        "statuses": [
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 6
+        },
+        "effects": [
           {
+            "op": "status",
+            "action": "apply",
             "status": "Dominated",
-            "duration": 1
+            "duration": 1,
+            "to": "target"
           }
         ]
       }
@@ -1744,16 +1843,33 @@
       "description": "Active. Stun enemies in a 2-tile radius who fail a Focus save for 1 turn. Also functions as a blue option in intimidation dialogue events.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_enemies",
-        "targeting": "self",
-        "aoe_radius": 2,
-        "save_type": "focus",
-        "dc_stat": "charm",
-        "statuses": [
+      "technique": {
+        "target": {
+          "type": "aoe",
+          "eligible": "enemy"
+        },
+        "area": {
+          "shape": "circle",
+          "size": 2,
+          "origin": "caster"
+        },
+        "save": {
+          "stat": "focus",
+          "dc_stat": "charm"
+        },
+        "effects": [
           {
+            "op": "status",
+            "action": "apply",
             "status": "Stunned",
-            "duration": 1
+            "duration": 1,
+            "to": "target",
+            "on_save": "fail",
+            "if": [
+              {
+                "target_side": "enemy"
+              }
+            ]
           }
         ]
       }
@@ -1766,34 +1882,100 @@
       "description": "Active (once per combat). All allies gain +3 Initiative and +10% Armor. All enemies in line of sight who fail a Focus save suffer -3 Initiative and -10% Armor for 3 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_allies_debuff_enemies",
-        "targeting": "self",
-        "once_per_combat": true,
-        "enemy_save_type": "focus",
-        "dc_stat": "charm",
-        "ally_buffs": [
-          {
-            "stat": "initiative",
-            "value": 3,
-            "duration": 3
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "aoe",
+          "eligible": "all"
+        },
+        "area": {
+          "shape": "circle",
+          "size": 99,
+          "origin": "caster"
+        },
+        "save": {
+          "stat": "focus",
+          "dc_stat": "charm"
+        },
+        "statuses": {
+          "rally": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 3
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.initiative",
+                "mode": "fortify",
+                "amount": 3
+              },
+              {
+                "op": "modify",
+                "value": "stat.armor",
+                "mode": "fortify",
+                "amount": 10
+              }
+            ]
           },
-          {
-            "stat": "armor",
-            "value": 10,
-            "duration": 3
+          "rout": {
+            "polarity": "negative",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 3
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.initiative",
+                "mode": "drain",
+                "amount": 3
+              },
+              {
+                "op": "modify",
+                "value": "stat.armor",
+                "mode": "drain",
+                "amount": 10
+              }
+            ]
           }
-        ],
-        "enemy_debuffs": [
+        },
+        "effects": [
           {
-            "stat": "initiative",
-            "value": -3,
-            "duration": 3
+            "op": "status",
+            "action": "apply",
+            "status": "technique:crowd_influence.rally",
+            "duration": 3,
+            "to": "target",
+            "if": [
+              {
+                "target_side": "ally"
+              }
+            ]
           },
           {
-            "stat": "armor",
-            "value": -10,
-            "duration": 3
+            "op": "status",
+            "action": "apply",
+            "status": "technique:crowd_influence.rout",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail",
+            "if": [
+              {
+                "target_side": "enemy"
+              }
+            ]
           }
         ]
       }
@@ -1909,14 +2091,19 @@
       "description": "Active. Target enemy makes a Focus save. On failure, stops fighting for 2-4 turns. If combat ends during this time, the enemy does not re-engage. Full XP still granted.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_target",
-        "targeting": "single_enemy",
-        "range": 6,
-        "statuses": [
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 6
+        },
+        "effects": [
           {
+            "op": "status",
+            "action": "apply",
             "status": "Pacified",
-            "duration": 3
+            "duration": 3,
+            "to": "target"
           }
         ]
       }
@@ -2129,20 +2316,49 @@
       "description": "Active (4 Stamina). Gain +25% accuracy and +20% damage on your next ranged attack this turn.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_self",
-        "targeting": "self",
-        "stamina_cost": 4,
-        "buffs": [
+      "technique": {
+        "cost": {
+          "stamina": 4
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.accuracy",
+                "mode": "fortify",
+                "amount": 25
+              },
+              {
+                "op": "modify",
+                "value": "stat.damage",
+                "mode": "fortify",
+                "amount": 20
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "accuracy",
-            "value": 25,
-            "duration": 1
-          },
-          {
-            "stat": "damage",
-            "value": 20,
-            "duration": 1
+            "op": "status",
+            "action": "apply",
+            "status": "technique:aimed_shot.buff",
+            "duration": 1,
+            "to": "caster"
           }
         ]
       }
@@ -2155,16 +2371,31 @@
       "description": "Active (5 Stamina). Make a ranged attack. On hit, target's Movement is reduced to 0 for 1 turn (Constitution save negates the pin, damage still applies).",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_target",
-        "targeting": "single_enemy",
-        "stamina_cost": 5,
-        "range": 8,
-        "deals_damage": true,
-        "statuses": [
+      "technique": {
+        "cost": {
+          "stamina": 5
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 8
+        },
+        "effects": [
           {
+            "op": "strike"
+          },
+          {
+            "op": "status",
+            "action": "apply",
             "status": "Immobilized",
-            "duration": 1
+            "duration": 1,
+            "to": "target",
+            "if": [
+              {
+                "blow_landed": true
+              }
+            ]
           }
         ]
       }
@@ -2191,20 +2422,29 @@
       "skill": "ranged",
       "required_level": 6,
       "requires_perks": [],
-      "combat_data": {
-        "effect": "stance",
-        "targeting": "self",
-        "stamina_cost": 7,
-        "statuses": [
-          {
-            "status": "Kill_Zone",
-            "duration": 1
-          }
-        ]
-      },
       "description": "Active (7 Stamina). End your turn. Until your next turn, make a free ranged attack against each enemy that moves within your weapon range (max 3 attacks).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "cost": {
+          "stamina": 7
+        },
+        "action": "ends_turn",
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Kill_Zone",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
+      }
     },
     "hunters_eye": {
       "name": "Hunter's Eye",
@@ -2223,15 +2463,43 @@
       "description": "Active (once per combat). Your next ranged attack is a guaranteed critical hit.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_self",
-        "targeting": "self",
-        "once_per_combat": true,
-        "buffs": [
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.crit_chance",
+                "mode": "fortify",
+                "amount": 100
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "crit_chance",
-            "value": 100,
-            "duration": 1
+            "op": "status",
+            "action": "apply",
+            "status": "technique:no_safe_angle.buff",
+            "duration": 1,
+            "to": "caster"
           }
         ]
       }
@@ -2568,19 +2836,45 @@
       "description": "Active (3 Mana). Buff the caster's Attack by +15% and crit chance by +10% for 2 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_self",
-        "targeting": "self",
-        "buffs": [
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.accuracy",
+                "mode": "fortify",
+                "amount": 15
+              },
+              {
+                "op": "modify",
+                "value": "stat.crit_chance",
+                "mode": "fortify",
+                "amount": 10
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "accuracy",
-            "value": 15,
-            "duration": 2
-          },
-          {
-            "stat": "crit_chance",
-            "value": 10,
-            "duration": 2
+            "op": "status",
+            "action": "apply",
+            "status": "technique:sharpened_aim.buff",
+            "duration": 2,
+            "to": "caster"
           }
         ]
       }
@@ -2593,19 +2887,44 @@
       "description": "Active (8 Mana). Allies within 2 tiles gain +15% ranged Attack and +10% crit chance for 2 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_allies",
-        "targeting": "self",
-        "buffs": [
+      "technique": {
+        "target": {
+          "type": "party"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.accuracy",
+                "mode": "fortify",
+                "amount": 15
+              },
+              {
+                "op": "modify",
+                "value": "stat.crit_chance",
+                "mode": "fortify",
+                "amount": 10
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "accuracy",
-            "value": 15,
-            "duration": 2
-          },
-          {
-            "stat": "crit_chance",
-            "value": 10,
-            "duration": 2
+            "op": "status",
+            "action": "apply",
+            "status": "technique:perfect_volley.buff",
+            "duration": 2,
+            "to": "target"
           }
         ]
       }
@@ -2916,13 +3235,41 @@
       "description": "Active (must be in a ritual circle, 1 full turn of preparation). The next spell gains +100% Spellpower (additive with other overcast effects).",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "overcast",
-        "targeting": "self",
-        "requires": "ritual_circle",
-        "next_spell_bonus": {
-          "spellpower_bonus_pct": 100
-        }
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "overcast": {
+            "polarity": "positive",
+            "categories": [
+              "magical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "casts",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.spellpower_pct",
+                "mode": "fortify",
+                "amount": 100
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:grand_working.overcast",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
       }
     },
     "mantra_of_interdependent_arising": {
@@ -3045,15 +3392,46 @@
       "description": "Active (6 Mana, 3-turn duration). Grant an ally +2 to one of the caster's trained skills (caster must have at least 3 in that skill).",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_ally",
-        "targeting": "single_ally",
-        "range": 4,
-        "buffs": [
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "ally",
+          "range": 4
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 3
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.accuracy",
+                "mode": "fortify",
+                "amount": 10
+              },
+              {
+                "op": "modify",
+                "value": "stat.spellpower",
+                "mode": "fortify",
+                "amount": 4
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "skill_bonus",
-            "value": 2,
-            "duration": 3
+            "op": "status",
+            "action": "apply",
+            "status": "technique:crossdisciplinary_insight.buff",
+            "duration": 3,
+            "to": "target"
           }
         ]
       }
@@ -3270,11 +3648,24 @@
       "description": "Active (once per combat). Force an enemy's attack to miss. That enemy loses their remaining action for the turn.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "force_miss",
-        "targeting": "single_enemy",
-        "once_per_combat": true,
-        "range": 6
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 6
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Force_Miss",
+            "duration": 2,
+            "to": "target"
+          }
+        ]
       }
     },
     "smoke_and_mirrors": {
@@ -3406,10 +3797,36 @@
       "description": "Active. Force an enemy to focus attacks on you for 2 turns (Focus save negates).",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "aggro_aura",
-        "targeting": "self",
-        "duration": 2
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "taunt": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "flags": [
+              "taunting"
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:taunt.taunt",
+            "duration": 2,
+            "to": "caster"
+          }
+        ]
       }
     },
     "heckle": {
@@ -3899,16 +4316,31 @@
       "description": "Active (3 Stamina). A heavy strike that knocks an enemy prone for 1 turn (Constitution save negates).",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_target",
-        "targeting": "single_enemy",
-        "stamina_cost": 3,
-        "range": 1,
-        "deals_damage": true,
-        "statuses": [
+      "technique": {
+        "cost": {
+          "stamina": 3
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "effects": [
           {
+            "op": "strike"
+          },
+          {
+            "op": "status",
+            "action": "apply",
             "status": "Knocked_Down",
-            "duration": 1
+            "duration": 1,
+            "to": "target",
+            "if": [
+              {
+                "blow_landed": true
+              }
+            ]
           }
         ]
       }
@@ -4595,14 +5027,43 @@
       "skill": "sorcery",
       "required_level": 9,
       "requires_perks": [],
-      "combat_data": {
-        "effect": "ignore_resistances",
-        "targeting": "self",
-        "once_per_combat": true
-      },
       "description": "Active (once per combat). Your next Sorcery spell ignores all resistances.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "unresisted": {
+            "polarity": "positive",
+            "categories": [
+              "magical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "casts",
+              "base": 1
+            },
+            "flags": [
+              "spells_unresisted"
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:too_fast_to_react.unresisted",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
+      }
     },
     "push_the_words": {
       "name": "Push the Words",
@@ -4612,13 +5073,47 @@
       "description": "Active. The next spell gains +100% Spellpower but costs 50% more mana. (Additive with other overcast effects.)",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "overcast",
-        "targeting": "self",
-        "next_spell_bonus": {
-          "spellpower_bonus_pct": 100,
-          "mana_cost_multiplier": 1.5
-        }
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "overcast": {
+            "polarity": "positive",
+            "categories": [
+              "magical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "casts",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.spellpower_pct",
+                "mode": "fortify",
+                "amount": 100
+              },
+              {
+                "op": "modify",
+                "value": "stat.mana_cost_pct",
+                "mode": "fortify",
+                "amount": 50
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:push_the_words.overcast",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
       }
     },
     "calculated_intensity": {
@@ -4638,13 +5133,47 @@
       "description": "Active. The next spell gains +100% Spellpower, but you take damage equal to 25% of the mana cost as HP loss. (Additive with other overcast effects.)",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "overcast",
-        "targeting": "self",
-        "next_spell_bonus": {
-          "spellpower_bonus_pct": 100,
-          "self_damage_pct_of_mana": 25
-        }
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "overcast": {
+            "polarity": "positive",
+            "categories": [
+              "magical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "casts",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.spellpower_pct",
+                "mode": "fortify",
+                "amount": 100
+              },
+              {
+                "op": "modify",
+                "value": "stat.cast_burn_pct",
+                "mode": "fortify",
+                "amount": 25
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:burn_the_breath.overcast",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
       }
     },
     "say_it_louder": {
@@ -4669,14 +5198,50 @@
       "description": "Active (once per combat). The next spell gains +200% Spellpower and costs double mana. (Additive with other overcast effects.)",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "overcast",
-        "targeting": "self",
-        "once_per_combat": true,
-        "next_spell_bonus": {
-          "spellpower_bonus_pct": 200,
-          "mana_cost_multiplier": 2.0
-        }
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "overcast": {
+            "polarity": "positive",
+            "categories": [
+              "magical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "casts",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.spellpower_pct",
+                "mode": "fortify",
+                "amount": 200
+              },
+              {
+                "op": "modify",
+                "value": "stat.mana_cost_pct",
+                "mode": "fortify",
+                "amount": 100
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:one_perfect_sentence.overcast",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
       }
     },
     "blink_reflex": {
@@ -4905,15 +5470,42 @@
       "description": "Active (5 Stamina). Double the Strength bonus on your next melee attack.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_self",
-        "targeting": "self",
-        "stamina_cost": 5,
-        "buffs": [
+      "technique": {
+        "cost": {
+          "stamina": 5
+        },
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.damage",
+                "mode": "fortify",
+                "amount": 20
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "damage",
-            "value": 20,
-            "duration": 1
+            "op": "status",
+            "action": "apply",
+            "status": "technique:fullbody_strike.buff",
+            "duration": 1,
+            "to": "caster"
           }
         ]
       }
@@ -4935,17 +5527,53 @@
       "description": "Active (3-turn cooldown). Recover 30% of max Stamina and gain +10% damage resistance for 2 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "heal_self",
-        "targeting": "self",
-        "cooldown": 3,
-        "heal_value": 0,
-        "stamina_restore_pct": 30,
-        "buffs": [
+      "technique": {
+        "uses": {
+          "cooldown": 3
+        },
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.armor",
+                "mode": "fortify",
+                "amount": 10
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "armor",
-            "value": 10,
-            "duration": 2
+            "op": "modify",
+            "value": "resource.stamina",
+            "mode": "restore",
+            "amount": {
+              "pct_of": "target.max_stamina",
+              "value": 30,
+              "round": "down"
+            },
+            "to": "caster"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:second_wind.buff",
+            "duration": 2,
+            "to": "caster"
           }
         ]
       }
@@ -4985,15 +5613,21 @@
       "description": "Active (4 Stamina). Move through enemy-occupied tiles this turn, pushing enemies 1 tile to the side.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_self",
-        "targeting": "self",
-        "stamina_cost": 4,
-        "buffs": [
+      "technique": {
+        "cost": {
+          "stamina": 4
+        },
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
           {
-            "stat": "movement_mode",
+            "op": "status",
+            "action": "apply",
             "status": "Levitating",
-            "duration": 1
+            "duration": 1,
+            "to": "caster"
           }
         ]
       }
@@ -5154,12 +5788,21 @@
       "description": "Active (free action, once per turn). Mark an enemy. The first ally to attack that enemy gains +15% accuracy and +15% damage.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "mark_target",
-        "targeting": "single_enemy",
-        "free_action": true,
-        "once_per_turn": true,
-        "range": 6
+      "technique": {
+        "uses": {
+          "once_per_turn": true
+        },
+        "action": "free",
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 6
+        },
+        "effects": [
+          {
+            "op": "mark"
+          }
+        ]
       }
     },
     "roles_assigned": {
@@ -5203,20 +5846,46 @@
       "description": "Active (1 action). Grant one ally +1 Movement and +10% accuracy until end of their next turn.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_ally",
-        "targeting": "single_ally",
-        "range": 6,
-        "buffs": [
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "ally",
+          "range": 6
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.movement",
+                "mode": "fortify",
+                "amount": 1
+              },
+              {
+                "op": "modify",
+                "value": "stat.accuracy",
+                "mode": "fortify",
+                "amount": 10
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "movement",
-            "value": 1,
-            "duration": 2
-          },
-          {
-            "stat": "accuracy",
-            "value": 10,
-            "duration": 2
+            "op": "status",
+            "action": "apply",
+            "status": "technique:bark_orders.buff",
+            "duration": 2,
+            "to": "target"
           }
         ]
       }
@@ -5240,25 +5909,83 @@
       "description": "Active (1 action, 3-turn cooldown). Remove mental status effects and Stun from allies within 3 tiles. Grant +3 Initiative for 2 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "cleanse_and_buff",
-        "targeting": "self",
-        "cooldown": 3,
-        "aoe_radius": 3,
-        "cleanses": [
-          "mental",
-          "Stunned",
-          "Feared",
-          "Confused",
-          "Charmed",
-          "Dominated",
-          "Demoralized"
-        ],
-        "buffs": [
+      "technique": {
+        "uses": {
+          "cooldown": 3
+        },
+        "target": {
+          "type": "aoe",
+          "eligible": "ally"
+        },
+        "area": {
+          "shape": "circle",
+          "size": 3,
+          "origin": "caster"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.initiative",
+                "mode": "fortify",
+                "amount": 3
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "initiative",
-            "value": 3,
-            "duration": 2
+            "op": "status",
+            "action": "remove",
+            "if": [
+              {
+                "target_side": "ally"
+              }
+            ],
+            "select": {
+              "names": [
+                "Stunned",
+                "Feared",
+                "Confused",
+                "Charmed",
+                "Dominated",
+                "Demoralized"
+              ]
+            }
+          },
+          {
+            "op": "status",
+            "action": "remove",
+            "if": [
+              {
+                "target_side": "ally"
+              }
+            ],
+            "select": {
+              "tag": "any_mental"
+            }
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:rally_the_banner.buff",
+            "duration": 2,
+            "to": "target",
+            "if": [
+              {
+                "target_side": "ally"
+              }
+            ]
           }
         ]
       }
@@ -5332,12 +6059,33 @@
       "description": "Active (once per combat). Up to 4 allies immediately gain an extra action. That action cannot be interrupted, countered, or delayed.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "grant_extra_action",
-        "targeting": "self",
-        "once_per_combat": true,
-        "range": 6,
-        "max_targets": 4
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "aoe",
+          "eligible": "ally"
+        },
+        "area": {
+          "shape": "circle",
+          "size": 6,
+          "origin": "caster"
+        },
+        "effects": [
+          {
+            "op": "action",
+            "amount": 1,
+            "beyond_max": true,
+            "to": "allies_in_area",
+            "nearest": 4,
+            "if": [
+              {
+                "target_is_self": false
+              }
+            ]
+          }
+        ]
       }
     },
     "rousing_display": {
@@ -5399,21 +6147,47 @@
       "description": "Active (1 action). Inflict -10% morale and -10% accuracy on a visible enemy for 2 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_target",
-        "targeting": "single_enemy",
-        "range": 6,
-        "debuffs": [
-          {
-            "stat": "accuracy",
-            "value": 10,
-            "duration": 2
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 6
+        },
+        "statuses": {
+          "debuff": {
+            "polarity": "negative",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.accuracy",
+                "mode": "drain",
+                "amount": 10
+              }
+            ]
           }
-        ],
-        "statuses": [
+        },
+        "effects": [
           {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:cutting_remark.debuff",
+            "duration": 2,
+            "to": "target"
+          },
+          {
+            "op": "status",
+            "action": "apply",
             "status": "Demoralized",
-            "duration": 2
+            "duration": 2,
+            "to": "target"
           }
         ]
       }
@@ -5446,18 +6220,39 @@
       "description": "Active (once per combat). All demoralized enemies must make a Focus save or become Confused or Panicked for 2 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_enemies",
-        "targeting": "self",
-        "once_per_combat": true,
-        "aoe_radius": 6,
-        "save_type": "focus",
-        "dc_stat": "charm",
-        "requires_demoralized": true,
-        "statuses": [
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "aoe",
+          "eligible": "enemy"
+        },
+        "area": {
+          "shape": "circle",
+          "size": 6,
+          "origin": "caster"
+        },
+        "save": {
+          "stat": "focus",
+          "dc_stat": "charm"
+        },
+        "effects": [
           {
+            "op": "status",
+            "action": "apply",
             "status": "Confused",
-            "duration": 2
+            "duration": 2,
+            "to": "target",
+            "on_save": "fail",
+            "if": [
+              {
+                "target_side": "enemy"
+              },
+              {
+                "target_has_flag": "counts_as_demoralized"
+              }
+            ]
           }
         ]
       }
@@ -5470,10 +6265,36 @@
       "description": "Active (1 action). For 2 turns, enemies within 3 tiles have +25% chance to target you.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "aggro_aura",
-        "targeting": "self",
-        "duration": 2
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "taunt": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "flags": [
+              "taunting"
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:look_at_me.taunt",
+            "duration": 2,
+            "to": "caster"
+          }
+        ]
       }
     },
     "misdirection": {
@@ -5664,38 +6485,52 @@
       "skill": "spears",
       "required_level": 4,
       "requires_perks": [],
-      "combat_data": {
-        "effect": "stance",
-        "targeting": "self",
-        "statuses": [
-          {
-            "status": "Set_For_Charge",
-            "duration": 1
-          }
-        ]
-      },
       "description": "Active. End your turn. If an enemy moves into your reach before your next turn, your reaction attack deals double damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "action": "ends_turn",
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Set_For_Charge",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
+      }
     },
     "none_shall_pass": {
       "name": "None Shall Pass",
       "skill": "spears",
       "required_level": 9,
       "requires_perks": [],
-      "combat_data": {
-        "effect": "stance",
-        "targeting": "self",
-        "statuses": [
-          {
-            "status": "None_Shall_Pass",
-            "duration": 1
-          }
-        ]
-      },
       "description": "Active. End your turn. Until your next turn, enemies cannot move through your threatened area (2-tile reach) without taking a free attack and suffering -2 Movement for 1 turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "action": "ends_turn",
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "None_Shall_Pass",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
+      }
     },
     "wall_of_points": {
       "name": "Wall of Points",
@@ -5743,16 +6578,31 @@
       "description": "Active (5 Stamina). Make a spear attack. On hit, target's Movement is reduced to 0 for 2 turns (Constitution save negates the pin, damage still applies).",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_target",
-        "targeting": "single_enemy",
-        "stamina_cost": 5,
-        "range": 2,
-        "deals_damage": true,
-        "statuses": [
+      "technique": {
+        "cost": {
+          "stamina": 5
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 2
+        },
+        "effects": [
           {
+            "op": "strike"
+          },
+          {
+            "op": "status",
+            "action": "apply",
             "status": "Immobilized",
-            "duration": 2
+            "duration": 2,
+            "to": "target",
+            "if": [
+              {
+                "blow_landed": true
+              }
+            ]
           }
         ]
       }
@@ -6382,11 +7232,36 @@
       "description": "Active (once per combat). All your currently active buffs are applied to all allies at full strength for 2 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "share_buffs",
-        "targeting": "self",
-        "once_per_combat": true,
-        "duration": 2
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "aoe",
+          "eligible": "ally"
+        },
+        "area": {
+          "shape": "circle",
+          "size": 99,
+          "origin": "caster"
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "share",
+            "select": {
+              "tag": "any_positive"
+            },
+            "max_duration": 2,
+            "from": "caster",
+            "to": "allies_in_area",
+            "if": [
+              {
+                "target_is_self": false
+              }
+            ]
+          }
+        ]
       }
     },
     "weakening_gaze": {
@@ -6432,11 +7307,33 @@
       "description": "Active (4 Mana). Dispel one buff from an enemy. If successful, the buff's inverse is applied as a debuff for 2 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "dispel_and_invert",
-        "targeting": "single_enemy",
-        "range": 5,
-        "duration": 2
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 5
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "remove",
+            "select": {
+              "tag": "any_positive"
+            }
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Cursed",
+            "duration": 2,
+            "to": "target",
+            "if": [
+              {
+                "removed_any": true
+              }
+            ]
+          }
+        ]
       }
     },
     "efficient_enchanting": {
@@ -6476,11 +7373,25 @@
       "description": "Active (8 Mana, once per combat). Double the effectiveness of all active buffs on one ally for 3 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "double_buffs",
-        "targeting": "single_ally",
-        "once_per_combat": true,
-        "range": 4
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "single",
+          "eligible": "ally",
+          "range": 4
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "amplify",
+            "select": {
+              "tag": "any_positive"
+            },
+            "factor": 2
+          }
+        ]
       }
     },
     "reactive_shielding": {
@@ -6538,15 +7449,21 @@
       "description": "Active (2 Stamina). Move through enemy-occupied tiles without provoking reaction attacks this turn.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_self",
-        "targeting": "self",
-        "stamina_cost": 2,
-        "buffs": [
+      "technique": {
+        "cost": {
+          "stamina": 2
+        },
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
           {
-            "stat": "movement_mode",
+            "op": "status",
+            "action": "apply",
             "status": "Levitating",
-            "duration": 1
+            "duration": 1,
+            "to": "caster"
           }
         ]
       }
@@ -6568,12 +7485,45 @@
       "description": "Active (3 Stamina). After taking an action, immediately move up to 2 tiles (free action, does not provoke).",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "bonus_movement",
-        "targeting": "self",
-        "stamina_cost": 3,
-        "free_action": true,
-        "bonus_movement": 2
+      "technique": {
+        "cost": {
+          "stamina": 3
+        },
+        "action": "free",
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.movement",
+                "mode": "fortify",
+                "amount": 2
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:spring_step.buff",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
       }
     },
     "uncatchable": {
@@ -6620,21 +7570,51 @@
       "description": "Active (once per combat, 6 Stamina). For 1 turn, all attacks against you suffer -30% accuracy and you may move freely between your actions (total movement equal to 2x your Movement).",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_self",
-        "targeting": "self",
-        "stamina_cost": 6,
-        "once_per_combat": true,
-        "buffs": [
+      "technique": {
+        "cost": {
+          "stamina": 6
+        },
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.dodge",
+                "mode": "fortify",
+                "amount": 30
+              },
+              {
+                "op": "modify",
+                "value": "stat.movement",
+                "mode": "fortify",
+                "amount": 3
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "dodge",
-            "value": 30,
-            "duration": 1
-          },
-          {
-            "stat": "movement",
-            "value": 3,
-            "duration": 1
+            "op": "status",
+            "action": "apply",
+            "status": "technique:dance_of_the_river.buff",
+            "duration": 1,
+            "to": "caster"
           }
         ]
       }
@@ -6680,16 +7660,27 @@
       "skill": "medicine",
       "required_level": 1,
       "requires_perks": [],
-      "combat_data": {
-        "effect": "heal_ally",
-        "targeting": "single_ally",
-        "range": 1,
-        "scale_stat": "awareness",
-        "scale_pct": 25
-      },
       "description": "Active (1 action). Heal an adjacent ally for 25% of your Awareness as HP.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "ally",
+          "range": 1
+        },
+        "effects": [
+          {
+            "op": "heal",
+            "amount": {
+              "from": "caster.attribute.awareness",
+              "pct": 25,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "triage": {
       "name": "Triage",
@@ -6768,16 +7759,43 @@
       "description": "Active (4 Stamina). Grant an ally +25% resistance to the next status effect applied to them (lasts until triggered or 3 turns).",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_ally",
-        "targeting": "single_ally",
-        "stamina_cost": 4,
-        "range": 4,
-        "buffs": [
+      "technique": {
+        "cost": {
+          "stamina": 4
+        },
+        "target": {
+          "type": "single",
+          "eligible": "ally",
+          "range": 4
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 3
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.roll_bonus",
+                "mode": "fortify",
+                "amount": 5
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "status_resistance",
-            "value": 25,
-            "duration": 3
+            "op": "status",
+            "action": "apply",
+            "status": "technique:booster_shot.buff",
+            "duration": 3,
+            "to": "target"
           }
         ]
       }
@@ -7165,12 +8183,45 @@
       "description": "Active (free action, 3-turn cooldown). Move up to 3 tiles immediately, ignoring reaction attacks and terrain penalties.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "bonus_movement",
-        "targeting": "self",
-        "free_action": true,
-        "cooldown": 3,
-        "bonus_movement": 3
+      "technique": {
+        "uses": {
+          "cooldown": 3
+        },
+        "action": "free",
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.movement",
+                "mode": "fortify",
+                "amount": 3
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:quick_escape.buff",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
       }
     },
     "vanishing_act": {
@@ -7616,22 +8667,63 @@
       "description": "Active (3 Stamina). Requires shield. Push an enemy 1 tile and apply -10% accuracy for 1 turn.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_target",
-        "targeting": "single_enemy",
-        "stamina_cost": 3,
-        "range": 1,
-        "deals_damage": true,
-        "debuffs": [
-          {
-            "stat": "accuracy",
-            "value": 10,
-            "duration": 2
+      "technique": {
+        "cost": {
+          "stamina": 3
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "statuses": {
+          "debuff": {
+            "polarity": "negative",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.accuracy",
+                "mode": "drain",
+                "amount": 10
+              }
+            ]
           }
-        ],
-        "push": {
-          "tiles": 1
-        }
+        },
+        "effects": [
+          {
+            "op": "strike"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:shield_bash.debuff",
+            "duration": 2,
+            "to": "target",
+            "if": [
+              {
+                "blow_landed": true
+              }
+            ]
+          },
+          {
+            "op": "move",
+            "mode": "push",
+            "tiles": 1,
+            "if": [
+              {
+                "blow_landed": true
+              }
+            ]
+          }
+        ]
       }
     },
     "deflection": {
@@ -7664,13 +8756,19 @@
       "description": "Active. End your turn. Until next turn, gain +25% Armor and adjacent allies gain +10% Armor.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "stance",
-        "targeting": "self",
-        "statuses": [
+      "technique": {
+        "action": "ends_turn",
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
           {
+            "op": "status",
+            "action": "apply",
             "status": "Shield_Wall",
-            "duration": 1
+            "duration": 1,
+            "to": "caster"
           }
         ]
       }
@@ -7680,22 +8778,49 @@
       "skill": "armor",
       "required_level": 8,
       "requires_perks": [],
-      "combat_data": {
-        "effect": "guard_ally",
-        "targeting": "single_ally",
-        "range": 1,
-        "redirect_chance": 50,
-        "duration": 1,
-        "statuses": [
-          {
-            "status": "Guarding",
-            "duration": 1
-          }
-        ]
-      },
       "description": "Active (1 action). Choose an adjacent ally. Until your next turn, attacks targeting that ally have a 50% chance of targeting you instead. You gain +15% Armor while guarding.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "ally",
+          "range": 1
+        },
+        "statuses": {
+          "guarded": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 1
+            },
+            "flags": [
+              "guarded"
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:stalwart_guardian.guarded",
+            "duration": 1,
+            "to": "target",
+            "value": 50
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Guarding",
+            "duration": 1,
+            "to": "caster"
+          }
+        ]
+      }
     },
     "brace_for_impact": {
       "name": "Brace for Impact",
@@ -7705,16 +8830,43 @@
       "description": "Active (free action, 3-turn cooldown). Until your next turn, reduce the next incoming hit by 30%.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_self",
-        "targeting": "self",
-        "free_action": true,
-        "cooldown": 3,
-        "buffs": [
+      "technique": {
+        "uses": {
+          "cooldown": 3
+        },
+        "action": "free",
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.armor",
+                "mode": "fortify",
+                "amount": 30
+              }
+            ]
+          }
+        },
+        "effects": [
           {
-            "stat": "armor",
-            "value": 30,
-            "duration": 1
+            "op": "status",
+            "action": "apply",
+            "status": "technique:brace_for_impact.buff",
+            "duration": 1,
+            "to": "caster"
           }
         ]
       }
@@ -7935,15 +9087,22 @@
       "description": "Active (once per combat, 12 Mana). Target enemy must pass a Constitution save at -20% or be turned to stone for 3 turns (incapacitated, immune to damage, +50% Armor). On save, Slowed for 2 turns instead.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_target",
-        "targeting": "single_enemy",
-        "once_per_combat": true,
-        "range": 6,
-        "statuses": [
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 6
+        },
+        "effects": [
           {
+            "op": "status",
+            "action": "apply",
             "status": "Petrified",
-            "duration": 3
+            "duration": 3,
+            "to": "target"
           }
         ]
       }
@@ -8067,21 +9226,48 @@
       "description": "Active (once per combat, 15 Mana). All allies gain +25% Armor, +25% to all saves, and immunity to knockdown and knockback for 3 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_allies",
-        "targeting": "self",
-        "once_per_combat": true,
-        "buffs": [
-          {
-            "stat": "armor",
-            "value": 25,
-            "duration": 3
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "party"
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 3
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.armor",
+                "mode": "fortify",
+                "amount": 25
+              }
+            ]
           }
-        ],
-        "statuses": [
+        },
+        "effects": [
           {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:roots_of_the_world.buff",
+            "duration": 3,
+            "to": "target"
+          },
+          {
+            "op": "status",
+            "action": "apply",
             "status": "Resolute",
-            "duration": 3
+            "duration": 3,
+            "to": "target"
           }
         ]
       }
@@ -8234,13 +9420,34 @@
       "description": "Active (free action). Direct one summon to immediately move up to its full Movement and make one attack.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "grant_extra_action",
-        "targeting": "self",
-        "free_action": true,
-        "range": 8,
-        "max_targets": 1,
-        "summon_only": true
+      "technique": {
+        "action": "free",
+        "target": {
+          "type": "aoe",
+          "eligible": "ally"
+        },
+        "area": {
+          "shape": "circle",
+          "size": 8,
+          "origin": "caster"
+        },
+        "effects": [
+          {
+            "op": "action",
+            "amount": 1,
+            "beyond_max": true,
+            "to": "allies_in_area",
+            "nearest": 1,
+            "if": [
+              {
+                "target_is_self": false
+              },
+              {
+                "target_is": "summon"
+              }
+            ]
+          }
+        ]
       }
     },
     "guardian_instinct": {
@@ -8707,12 +9914,50 @@
       "description": "Active (1 action in combat, 3-turn cooldown). Restore 25% of an ally's Armor value, countering sunder effects.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "restore_armor",
-        "targeting": "single_ally",
-        "cooldown": 3,
-        "range": 2,
-        "armor_restore_pct": 25
+      "technique": {
+        "uses": {
+          "cooldown": 3
+        },
+        "target": {
+          "type": "single",
+          "eligible": "ally_or_self",
+          "range": 2
+        },
+        "statuses": {
+          "buff": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 3
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.armor",
+                "mode": "fortify",
+                "amount": {
+                  "pct_of": "target.sheet.armor",
+                  "value": 25,
+                  "round": "down",
+                  "min": 2
+                }
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:field_repair.buff",
+            "duration": 3,
+            "to": "target"
+          }
+        ]
       }
     },
     "improvised_barricade": {
@@ -9011,21 +10256,28 @@
       "description": "Active (once per combat, 15 Mana). For 3 turns you cannot be Immobilized, Rooted, Grappled or Knocked_Down, you move through occupied tiles freely, and every Water spell you cast costs half.",
       "flavor": "Ask the river to hold still and see how the conversation goes.",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_self",
-        "targeting": "self",
-        "once_per_combat": true,
-        "buffs": [
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
           {
-            "stat": "movement_mode",
+            "op": "status",
+            "action": "apply",
             "status": "Levitating",
-            "duration": 3
-          }
-        ],
-        "statuses": [
+            "duration": 3,
+            "to": "caster"
+          },
           {
+            "op": "status",
+            "action": "apply",
             "status": "Resolute",
-            "duration": 3
+            "duration": 3,
+            "to": "caster"
           }
         ]
       }
@@ -9155,24 +10407,88 @@
       "description": "Active (once per combat). Hold the field. All enemies who can see you must save or spend their turn watching; allies gain +25% damage and immunity to fear for 2 turns.",
       "flavor": "They came to kill you and they stayed to find out how it ends.",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "buff_allies_debuff_enemies",
-        "targeting": "self",
-        "once_per_combat": true,
-        "enemy_save_type": "focus",
-        "dc_stat": "charm",
-        "ally_buffs": [
-          {
-            "stat": "damage",
-            "value": 25,
-            "duration": 2
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "aoe",
+          "eligible": "all"
+        },
+        "area": {
+          "shape": "circle",
+          "size": 99,
+          "origin": "caster"
+        },
+        "save": {
+          "stat": "focus",
+          "dc_stat": "charm"
+        },
+        "statuses": {
+          "rally": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.damage",
+                "mode": "fortify",
+                "amount": 25
+              }
+            ]
+          },
+          "rout": {
+            "polarity": "negative",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.accuracy",
+                "mode": "drain",
+                "amount": 25
+              }
+            ]
           }
-        ],
-        "enemy_debuffs": [
+        },
+        "effects": [
           {
-            "stat": "accuracy",
-            "value": -25,
-            "duration": 2
+            "op": "status",
+            "action": "apply",
+            "status": "technique:the_performance_of_a_lifetime.rally",
+            "duration": 2,
+            "to": "target",
+            "if": [
+              {
+                "target_side": "ally"
+              }
+            ]
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:the_performance_of_a_lifetime.rout",
+            "duration": 2,
+            "to": "target",
+            "on_save": "fail",
+            "if": [
+              {
+                "target_side": "enemy"
+              }
+            ]
           }
         ]
       }
@@ -9287,17 +10603,36 @@
       "description": "Active (once per combat). Name terms before blood is drawn. Enemies below half HP must save or withdraw from the fight entirely; those who stay take −15% damage for 2 turns from having heard you out.",
       "flavor": "Most fights continue because nobody thought to offer an alternative.",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "debuff_enemies",
-        "targeting": "self",
-        "once_per_combat": true,
-        "aoe_radius": 10,
-        "save_type": "charm",
-        "dc_stat": "charm",
-        "statuses": [
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "aoe",
+          "eligible": "enemy"
+        },
+        "area": {
+          "shape": "circle",
+          "size": 10,
+          "origin": "caster"
+        },
+        "save": {
+          "stat": "charm",
+          "dc_stat": "charm"
+        },
+        "effects": [
           {
+            "op": "status",
+            "action": "apply",
             "status": "Pacified",
-            "duration": 3
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail",
+            "if": [
+              {
+                "target_side": "enemy"
+              }
+            ]
           }
         ]
       }
@@ -10082,10 +11417,35 @@
       "description": "Active (1 action). Tell a joke that restores 15% Stamina to all allies within earshot. Outside of combat, removes Fear and restores low morale.",
       "flavor": "\"We're not going to die here. I haven't finished my bit.\"",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "restore_stamina",
-        "targeting": "self",
-        "stamina_restore_pct": 15
+      "technique": {
+        "target": {
+          "type": "party"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.stamina",
+            "mode": "restore",
+            "amount": {
+              "pct_of": "target.max_stamina",
+              "value": 15,
+              "round": "down",
+              "min": 1
+            }
+          },
+          {
+            "op": "modify",
+            "value": "pressure.air",
+            "mode": "fortify",
+            "amount": 8
+          },
+          {
+            "op": "modify",
+            "value": "pressure.space",
+            "mode": "fortify",
+            "amount": 5
+          }
+        ]
       }
     },
     "healer_general": {

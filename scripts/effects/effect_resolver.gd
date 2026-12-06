@@ -50,7 +50,7 @@ static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 	# In a spell, the save is the spell's own (ctx.save_spec), so `on_save` is
 	# valid only when there is one, and an effect may carry no `save` itself.
 	var spell_ctx: int = EffectVocab.NOT_SPELL
-	if ctx.container_kind == "spell":
+	if ctx.is_cast():
 		spell_ctx = EffectVocab.SPELL_NO_SAVE if ctx.save_spec.is_empty() else EffectVocab.SPELL_SAVE
 	for i in effects.size():
 		var effect = effects[i]
@@ -91,8 +91,21 @@ static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 			var body: Node = ctx.source if str(effect.get("to", "target")) == "source" else ctx.target
 			out.append(_resolve_one(effect, ctx, body))
 			continue
-		for unit in recipients(str(effect.get("to", "target")), ctx):
+		var who: Array = recipients(str(effect.get("to", "target")), ctx)
+		# `nearest`: only the n closest to the caster that it lands on.
+		var limit: int = int(effect.get("nearest", 0))
+		if limit > 0 and ctx.caster != null and "grid_position" in ctx.caster:
+			var from: Vector2i = ctx.caster.grid_position
+			who = who.filter(func(u): return "grid_position" in u)
+			who.sort_custom(func(a, b): return CombatManager._grid_distance(from, a.grid_position) \
+				< CombatManager._grid_distance(from, b.grid_position))
+		var landed_on: int = 0
+		for unit in who:
+			if limit > 0 and landed_on >= limit:
+				break
 			var one: Dictionary = _resolve_one(effect, ctx, unit)
+			if bool(one.get("applied", false)):
+				landed_on += 1
 			out.append(one)
 			if effect.has("splash") and bool(one.get("applied", false)):
 				out.append_array(_splash(effect, ctx, unit))
@@ -175,7 +188,8 @@ static func _party_units(ctx: EffectContext) -> Array:
 ##   "full"                            the recipient's max_hp (heal)
 ##   {"base": 10, "per_spellpower": 0.5}   base + 0.5 x ctx.power
 ##   {"min": 5, "max": 10}             rolled; whole numbers if both are
-##   {"pct_of": "target.max_hp", "value": 25}   25% of that value
+##   {"pct_of": "target.max_hp", "value": 25}   25% of that value (`round`
+##                                     up / down, `min` a floor)
 ##   {"from": "caster.skill.leadership", "pct": 50}   a borrowed value: see
 ##                                     EffectVocab.BORROW_SOURCES and borrow()
 ## For pct_of, "target." means the recipient and "caster." the caster, each
@@ -207,6 +221,9 @@ static func magnitude(spec: Variant, ctx: EffectContext, recipient: Node) -> flo
 						share = ceilf(share)
 					"down":
 						share = floorf(share)
+				# `min`: never less than this (Field Repair's 2 Armor at least).
+				if spec.has("min"):
+					share = maxf(share, float(spec["min"]))
 				return share
 			if spec.has("from"):
 				return borrow(spec, ctx, recipient)
@@ -490,7 +507,7 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 
 	# 4. `save`: rolled once per recipient, then reused. In a spell the save is
 	# the spell's own, rolled by SpellPipeline.save on the first `on_save`.
-	if ctx.container_kind == "spell" and effect.has("on_save"):
+	if ctx.is_cast() and effect.has("on_save"):
 		var spell_roll: Dictionary = _unresisted(effect, ctx, SpellPipeline.save_roll(ctx, unit))
 		var spell_wanted: String = str(effect["on_save"])
 		if not save_outcome_wanted(spell_wanted, spell_roll):
@@ -544,6 +561,27 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 				if "marked_target" in other and other.marked_target == unit:
 					other.marked_target = null
 			return _entry("unmark", unit, true, "", 1.0)
+		"strike":
+			# The caster's weapon blow (perks P2: the old deals_damage).
+			if unit == null or ctx.caster == null:
+				return _entry("strike", unit, false, "nobody", 0.0)
+			var blow: Dictionary = CombatManager.technique_strike(ctx.caster, unit,
+				float(effect.get("power_pct", 100)))
+			ctx.blows[unit.get_instance_id()] = bool(blow.get("hit", false))
+			if not bool(blow.get("hit", false)):
+				return _entry("strike", unit, false, "missed", 0.0)
+			ctx.damage_dealt += float(blow.get("damage", 0))
+			return _entry("strike", unit, true, "", float(blow.get("damage", 0)))
+		"mark":
+			# The caster marks the recipient (Call the Shot): the first ally
+			# to hit it gets the mark's bonus.
+			if unit == null or ctx.caster == null or not "marked_target" in ctx.caster:
+				return _entry("mark", unit, false, "cannot mark", 0.0)
+			ctx.caster.marked_target = unit
+			if "is_marked" in unit:
+				unit.is_marked = true
+			CombatManager.combat_log.emit("%s calls the shot on %s!" % [ctx.caster.unit_name, unit.unit_name])
+			return _entry("mark", unit, true, "", 1.0)
 		"stealth":
 			if unit == null or not "is_stealthed" in unit:
 				return _entry("stealth", unit, false, "cannot hide", 0.0)
@@ -553,7 +591,9 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			if unit == null or not "actions_remaining" in unit:
 				return _entry("action", unit, false, "no actions", 0.0)
 			var before: int = unit.actions_remaining
-			unit.actions_remaining = mini(unit.actions_remaining + int(effect.get("amount", 1)), unit.max_actions)
+			# `beyond_max`: one more than a turn's actions (This Is the Moment).
+			var most: int = unit.max_actions + (1 if bool(effect.get("beyond_max", false)) else 0)
+			unit.actions_remaining = mini(unit.actions_remaining + int(effect.get("amount", 1)), most)
 			return _entry("action", unit, unit.actions_remaining > before, "", float(unit.actions_remaining - before))
 		"chant":
 			if unit == null or not "active_mantras" in unit or unit.active_mantras.is_empty():
@@ -966,6 +1006,8 @@ static func _do_status(effect: Dictionary, ctx: EffectContext, unit: Node) -> Di
 	else:
 		out = _entry("status", unit, true, "", float(done))
 	out["detail"] = {"action": action, "count": done}
+	if action == "remove":
+		ctx.removed += maxi(0, done)
 	return out
 
 
@@ -1095,7 +1137,7 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 	var results: Array = []
 	if str(effect.get("from", "")) == "corpses_in_area":
 		var area: Array = [at]
-		if ctx.container_kind == "spell" and ctx.spell.has("area"):
+		if ctx.is_cast() and ctx.spell.has("area"):
 			area = CombatManager.zone_footprint(ctx.spell, ctx.caster, at)
 		for body in CombatManager.all_units:
 			if not is_instance_valid(body) or _alive(body) or not body.grid_position in area:
@@ -1156,7 +1198,7 @@ static func _do_zone(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 	if at == EffectContext.NO_POS:
 		return _no_position("zone", what)
 	var shape_from: Dictionary = effect
-	if not effect.has("aoe") and ctx.container_kind == "spell" and ctx.spell.has("area"):
+	if not effect.has("aoe") and ctx.is_cast() and ctx.spell.has("area"):
 		shape_from = ctx.spell
 	var tiles: Array = CombatManager.zone_footprint(shape_from, ctx.caster, at)
 	if bool(effect.get("sinks", false)):
@@ -1197,7 +1239,7 @@ static func _do_terrain(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 		return _placed_entry("terrain", "break", broke > 0,
 			"" if broke > 0 else "no obstacles to break", float(broke))
 	var tiles: Array = [at]
-	if ctx.container_kind == "spell" and ctx.spell.has("area"):
+	if ctx.is_cast() and ctx.spell.has("area"):
 		tiles = CombatManager.zone_footprint(ctx.spell, ctx.caster, at)
 	if effect.has("place"):
 		var turns: int = int(effect["turns"]) if effect.has("turns") else CombatManager.zone_turns(ctx.spell, ctx.power)
@@ -1407,6 +1449,16 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 				if _condition_met(c, ctx, unit):
 					return false
 			return true
+		"blow_landed":
+			# This list's `strike` at the one judged hit (perks P2).
+			var landed: bool = bool(ctx.blows.get(unit.get_instance_id(), false))
+			return landed == bool(cond[key])
+		"removed_any":
+			return (ctx.removed > 0) == bool(cond[key])
+		"target_is_self":
+			return (unit == ctx.caster) == bool(cond[key])
+		"target_has_flag":
+			return StatusRules.has_flag(unit, arg)
 		"source_fell":
 			var fell: bool = ctx.source != null and is_instance_valid(ctx.source) \
 				and ctx.source.has_method("is_alive") and not ctx.source.is_alive()

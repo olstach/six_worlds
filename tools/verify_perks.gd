@@ -899,7 +899,7 @@ func _blow_run(case: Array, owned: bool, try_seed: int) -> Dictionary:
 			CombatManager.apply_damage(me, 10, "slashing", foe)
 			CombatManager.attack_unit(me, foe, true)
 		"missed":
-			foe.will_miss_next_attack = true
+			CombatManager._apply_status_effect(foe, "Force_Miss", 2)
 			foe.actions_remaining = 2
 			CombatManager.turn_order = [foe, me]
 			CombatManager.attack_unit(foe, me, true)

@@ -539,10 +539,13 @@ func _check_shield_wall() -> void:
 		u.character_data["derived"]["armor"] = 40
 		u.status_effects = []
 	var before: Array = [wall.get_armor(), ally.get_armor(), far_ally.get_armor(), foe.get_armor()]
-	var cd: Dictionary = PerkSystem.get_perk_data("shield_wall").get("combat_data", {})
-	if cd.has("buffs"):
-		_fail("shield_wall: still carries a flat armour buff %s" % [cd["buffs"]])
-	CombatManager._resolve_stance(wall, cd)
+	# Its technique (perks P2), cast as the arena casts it, minus the turn.
+	var spell: Dictionary = CombatManager.technique_spell("shield_wall")
+	if spell.is_empty():
+		_fail("shield_wall: has no technique")
+		return
+	var aimed: Array[Node] = [wall]
+	CombatManager._resolve_cast(wall, spell, aimed, wall.grid_position, 0, 0, false)
 	var after: Array = [wall.get_armor(), ally.get_armor(), far_ally.get_armor(), foe.get_armor()]
 	var gained: Array = []
 	for i in range(4):

@@ -701,6 +701,9 @@ for _sec in ("skill_perks", "cross_perks"):
     for _pk in _pf.get(_sec, {}).values():
         if isinstance(_pk, dict):
             _status_flags.update(str(f) for f in _pk.get("flags", []) if not str(f).startswith("immune:"))
+            # A technique's own statuses (perks P2).
+            for _ts in ((_pk.get("technique") or {}).get("statuses") or {}).values():
+                _status_flags.update(str(f) for f in _ts.get("flags", []) if not str(f).startswith("immune:"))
 # A talisman perk's worn flags (talisman_tables.json perks -> worn) too.
 for _pk in load("resources/data/talisman_tables.json").get("perks", []):
     _status_flags.update(str(f) for f in (_pk.get("worn") or {}).get("flags", [])

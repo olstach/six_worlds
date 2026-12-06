@@ -520,6 +520,44 @@ class EffectVocabTests(unittest.TestCase):
                     {"technique": {"requires_weapon": "yes"}}, {"technique": {"bogus": 1}}]:
             self.assertNotEqual(check_perk(bad, "p"), [], bad)
 
+    def test_technique_vocabulary_p2_task3(self):
+        # Perks P2 Task 3: what the buff and debuff techniques needed.
+        from effect_check import check_perk
+        ok = [{"op": "strike"}, {"op": "strike", "power_pct": 150}, {"op": "mark"},
+              {"op": "action", "amount": 1, "beyond_max": True, "to": "allies_in_area", "nearest": 4,
+               "if": [{"target_is_self": False}, {"target_is": "summon"}]},
+              {"op": "status", "action": "share", "select": {"tag": "any_positive"},
+               "max_duration": 2, "from": "caster"},
+              {"op": "status", "action": "amplify", "select": {"tag": "any_positive"}, "factor": 2},
+              {"op": "status", "action": "remove", "select": {"tag": "any_mental"}},
+              {"op": "status", "action": "apply", "status": "Cursed", "duration": 2,
+               "if": [{"removed_any": True}, {"blow_landed": True}]},
+              {"op": "status", "action": "apply", "status": "Confused", "duration": 2,
+               "if": [{"target_has_flag": "counts_as_demoralized"}]},
+              {"op": "heal", "amount": {"pct_of": "target.max_hp", "value": 7, "round": "down", "min": 2}},
+              {"op": "modify", "value": "stat.cast_burn_pct", "mode": "fortify", "amount": 25}]
+        for e in ok:
+            self.assertEqual(check_effect(e, "t"), [], e)
+        bad = [{"op": "strike", "power_pct": "lots"},
+               {"op": "status", "action": "steal", "select": {"tag": "any_positive"}, "max_duration": 2},
+               {"op": "status", "action": "remove", "select": {"tag": "any"}, "from": "caster"},
+               {"op": "status", "action": "apply", "status": "Cursed", "duration": 2,
+                "if": [{"target_has_flag": "not_a_flag"}]},
+               {"op": "heal", "amount": {"pct_of": "target.max_hp", "value": 7, "min": "two"}}]
+        for e in bad:
+            self.assertNotEqual(check_effect(e, "t"), [], e)
+        # A technique's own statuses are status definitions.
+        perk = {"name": "P", "technique": {"target": {"type": "single", "eligible": "self"},
+                "statuses": {"buff": {"polarity": "positive", "scope": "combat",
+                                      "duration": {"kind": "casts", "base": 1},
+                                      "while_active": [{"op": "modify", "value": "stat.spellpower_pct",
+                                                        "mode": "fortify", "amount": 100}]}},
+                "effects": [{"op": "status", "action": "apply", "status": "technique:p.buff",
+                             "duration": 1, "to": "caster"}]}}
+        self.assertEqual(check_perk(perk, "p"), [])
+        perk["technique"]["statuses"]["buff"]["polarity"] = "sideways"
+        self.assertNotEqual(check_perk(perk, "p"), [])
+
     def test_worn_vocabulary_stage4(self):
         # Stage 4 Task 6: what worn equipment needed, every piece universal.
         ok = [{"op": "modify", "value": "resist.Bleeding", "mode": "fortify", "amount": 50},

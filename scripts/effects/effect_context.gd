@@ -103,6 +103,13 @@ var dot_tick: bool = false
 ## reads, so a later heal in the same list can give back what was drawn.
 var damage_dealt: float = 0.0
 
+## Perks P2: each `strike` made in this list, instance id -> whether it
+## landed (the `blow_landed` condition reads it).
+var blows: Dictionary = {}
+
+## Perks P2: how many statuses this list's removals took off (`removed_any`).
+var removed: int = 0
+
 
 ## The tile a position op acts on: target_pos if set, else the target unit's
 ## tile, else NO_POS (the caller must refuse that loudly).
@@ -112,6 +119,12 @@ func position() -> Vector2i:
 	if target != null and "grid_position" in target:
 		return target.grid_position
 	return NO_POS
+
+
+## A spell or a technique (an active perk, cast through the same pipeline):
+## its save is the cast's own `save`, its area the cast's `area`.
+func is_cast() -> bool:
+	return container_kind == "spell" or container_kind == "technique"
 
 
 ## Every school of the container: `schools`, or [school] when only that was set.

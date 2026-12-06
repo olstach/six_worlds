@@ -73,6 +73,16 @@
 					"enemy_2.hp": -9.0
 				}
 			}
+		},
+		"task3_force_miss": {
+			"ruling": "That Was Supposed to Miss set a bare will_miss_next_attack field on the target that lasted until it attacked, however long. It now puts the Force_Miss status (flag next_attack_misses) on it for 2 turns: the target's next turn start ticks one away, so its attacks that turn miss once; an enemy that does not attack in that turn keeps nothing.",
+			"entries": {
+				"that_was_supposed_to_miss": {
+					"enemy.statuses": [
+						"Force_Miss"
+					]
+				}
+			}
 		}
 	}
 }

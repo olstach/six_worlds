@@ -106,6 +106,7 @@ WORLD_WORDS = {"food_use": "food eaten", "rest_recovery": "rest recovered",
                "travel_speed_pct": "% travel speed on the map"}
 STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged weapon range",
               "mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower",
+              "cast_burn_pct": "% of a spell's mana cost burns its caster as fire",
               "roll_bonus": "to every save", "healing_taken": "healing received",
               "damage_redirect_pct": "% of the damage it takes goes to its protector",
               "teleport_block": "% chance a teleport fails"}
@@ -188,7 +189,10 @@ def _amount(a) -> str:
                 key = key[len("sheet."):]
             v = a.get("value", 0)
             pct = _num(v) if isinstance(v, (int, float)) else "a share"
-            return f"{pct}% of {who} {base}{key.split('.')[-1].replace('_', ' ')}"
+            text = f"{pct}% of {who} {base}{key.split('.')[-1].replace('_', ' ')}"
+            if "min" in a:
+                text += f" (at least {_num(a['min'])})"
+            return text
         if a.get("from") in ("status.value", "status.stacks"):
             return _num(float(a.get("default", 0)) + float(a.get("add", 0)))
         if a.get("from") == "event.damage":
@@ -303,6 +307,14 @@ def condition_words(cond) -> str:
         return "on " + str(arg).replace("_", " ")
     if key == "offhand_wielding":
         return "with a %s in the off hand" % arg
+    if key == "blow_landed":
+        return "when the blow lands" if arg else "when the blow misses"
+    if key == "removed_any":
+        return "if it took anything off" if arg else "if it took nothing off"
+    if key == "target_is_self":
+        return "on itself only" if arg else "not on itself"
+    if key == "target_has_flag":
+        return "if it " + _lc(FLAG_LABELS.get(str(arg), str(arg).replace("_", " ")))
     return "%s %s" % (key.replace("_", " "), arg)
 
 
@@ -409,7 +421,8 @@ def _status_op(e: dict, who: str) -> str:
     else:
         turns = {"combat": "the whole fight", "until_save": "until it saves",
                  "permanent": "permanently",
-                 "until_destroyed": "until destroyed"}.get(d, "the spell's duration")
+                 "until_destroyed": "until destroyed",
+                 "next_spell": "for its next spell"}.get(d, "the spell's duration")
     name = "the spell's statuses" if e.get("status") == "event.statuses" \
         else str(e.get("status", "")).replace("_", " ")
     text = f"{name} ({turns})"
@@ -708,7 +721,8 @@ SPELL_TARGET_WORDS = {
 SELECT_TAG_WORDS = {
     "all_negative": "negative effects", "negative": "negative effects",
     "mental_negative": "mental negative effects", "magical": "magical effects",
-    "positive": "positive effects",
+    "positive": "positive effects", "any_positive": "positive effects",
+    "any_negative": "negative effects", "any_mental": "mental effects",
 }
 
 
@@ -791,6 +805,15 @@ def _status_action(e: dict) -> str:
         kind = DAMAGE_NAMES.get(str(e.get("damage_type", "physical")), str(e.get("damage_type", "physical")))
         return (f"converts {what} into {_num(e.get('per_status', 0))} {kind} damage each "
                 f"(within {int(e.get('radius', 1))} tiles)")
+    if action == "share":
+        lasting = ""
+        if "max_duration" in e:
+            most = int(e["max_duration"])
+            lasting = f" (at most {most} turn{'' if most == 1 else 's'})"
+        return f"shares the caster's {what.removeprefix('all ')}{lasting}"
+    if action == "amplify":
+        factor = int(e.get("factor", 2))
+        return f"doubles {what}" if factor == 2 else f"multiplies {what} by {factor}"
     return action
 
 
@@ -897,10 +920,26 @@ def spell_effect(e: dict) -> str:
                 text += ", and disperses clouds"
     elif op == "corpse":
         text = "leaves no body to raise"
+    elif op == "strike":
+        text = "strikes with its weapon"
+        if float(e.get("power_pct", 100)) != 100.0:
+            text += f" at {_num(e['power_pct'])}% power"
+    elif op == "mark":
+        text = "marks the target"
+    elif op == "action":
+        n = int(e.get("amount", 1))
+        text = f"gives {n} extra action{'' if n == 1 else 's'}"
+        if e.get("beyond_max"):
+            text += ", even past its most"
     else:
         text = _effect(e)
     if not text:
         return ""
+    if "nearest" in e:
+        side = {"allies_in_area": "allies", "enemies_in_area": "enemies"}.get(e.get("to", ""), "units")
+        n = int(e["nearest"])
+        text += f" to the nearest {side.removesuffix('ies') + 'y' if side == 'allies' else side.removesuffix('s')}" \
+            if n == 1 else f" to the {n} nearest {side}"
     if e.get("to") == "touched":
         text += " to whatever it touches"
     for cond in e.get("if") or []:
@@ -915,6 +954,12 @@ def spell_effect(e: dict) -> str:
         if isinstance(cond, dict) and "target_side" in cond \
                 and op == "status" and e.get("action") != "apply":
             text += f" from {'allies' if cond['target_side'] == 'ally' else 'enemies'}"
+        # What a technique's effect waits on (perks P2).
+        if isinstance(cond, dict) and any(k in cond for k in (
+                "blow_landed", "removed_any", "target_is_self", "target_has_flag")):
+            text += ", " + condition_words(cond)
+        if isinstance(cond, dict) and "target_is" in cond and op in ("action", "strike", "mark"):
+            text += f", if it is a {str(cond['target_is']).replace('_', ' ')}"
     return text
 
 
