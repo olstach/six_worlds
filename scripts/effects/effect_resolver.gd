@@ -545,6 +545,22 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			return _do_attack(effect, ctx, unit)
 		"pick_one":
 			return _do_pick_one(effect, ctx, unit)
+		"choose":
+			return _do_choose(effect, ctx, unit)
+		"examine":
+			var seen: bool = ctx.caster != null and CombatManager.examine_unit(ctx.caster, unit)
+			return _entry("examine", unit, seen, "" if seen else "nobody to study", 1.0 if seen else 0.0)
+		"attune":
+			var why: String = CombatManager.attune_charm(unit, str(effect.get("school", "")),
+				effect.get("adds", []))
+			return _entry("attune", unit, why == "", why, 1.0 if why == "" else 0.0)
+		"recruit":
+			var won: bool = ctx.caster != null and CombatManager.recruit_unit(ctx.caster, unit)
+			return _entry("recruit", unit, won, "" if won else "cannot be won over", 1.0 if won else 0.0)
+		"steal_item":
+			var taken: String = CombatManager.steal_item_from(ctx.caster, unit) if ctx.caster != null else ""
+			return _entry("steal_item", unit, taken != "", "" if taken != "" else "nothing to take",
+				1.0 if taken != "" else 0.0)
 		"terrain":
 			return _do_terrain(effect, ctx)
 		"corpse":
@@ -638,6 +654,19 @@ static func _falloff(ctx: EffectContext, unit: Node) -> float:
 ##              showed a natural 1
 static func save_outcome_wanted(wanted: String, roll: Dictionary) -> bool:
 	var passed: bool = bool(roll.get("success", false))
+	# A save rolled more than once (`rolls`): fail is every roll failed, pass
+	# every roll passed, mixed some of each.
+	if roll.has("fails"):
+		var fails: int = int(roll["fails"])
+		match wanted:
+			"fail":
+				return fails >= int(roll.get("rolls", 1))
+			"pass":
+				return fails == 0
+			"mixed":
+				return fails > 0 and fails < int(roll.get("rolls", 1))
+	if wanted == "mixed":
+		return false
 	match wanted:
 		"pass":
 			return passed
@@ -905,7 +934,20 @@ static func _do_modify(effect: Dictionary, ctx: EffectContext, unit: Node, m: fl
 			"restore":
 				return _entry("modify", unit, true, "", float(_resource_restore(unit, name, int(m))))
 			"drain":
-				return _entry("modify", unit, true, "", float(_resource_drain(unit, name, int(m))))
+				var drained: int = _resource_drain(unit, name, int(m))
+				# `overflow_to`: what the pool lacked comes out of another
+				# (hp as damage nothing reduces: the Chöd offering's flesh).
+				var short: int = int(m) - drained
+				if short > 0 and effect.has("overflow_to"):
+					var other: String = str(effect["overflow_to"])
+					if other == "hp":
+						CombatManager.apply_damage(unit, short, "sacrifice")
+						CombatManager.combat_log.emit("%s has no more %s to give — %d HP instead."
+							% [unit.unit_name, name, short])
+					else:
+						_resource_drain(unit, other, short)
+					drained += short
+				return _entry("modify", unit, true, "", float(drained))
 			"absorb":
 				if ctx.caster == null:
 					push_error("EffectResolver: absorb on %s has no caster to give it to" % value)
@@ -1358,6 +1400,25 @@ static func _do_pick_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 	var members: Array = effect["of"]
 	var chosen: Dictionary = members[CombatManager.pick_index(members.size())]
 	return _resolve_one(chosen, ctx, unit)
+
+
+## A `choose` group: the option its user picked (the cast's `chosen`, set by
+## CombatManager.use_technique), else its `default` (0), resolved on this
+## recipient. The AI, and a user who picks nothing, take the default.
+static func _do_choose(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dictionary:
+	var options: Array = effect["of"]
+	var index: int = int(effect.get("default", 0))
+	if typeof(ctx.spell) == TYPE_DICTIONARY and ctx.spell.has("chosen"):
+		index = int(ctx.spell["chosen"])
+	var option: Dictionary = options[clampi(index, 0, options.size() - 1)]
+	var any: bool = false
+	var total: float = 0.0
+	for e in option.get("effects", []):
+		var done: Dictionary = _resolve_one(e, ctx, unit)
+		if bool(done.get("applied", false)):
+			any = true
+			total += float(done.get("amount", 0.0))
+	return _entry("choose", unit, any, "" if any else "the choice did nothing", total)
 
 
 ## A free weapon attack by the caster at `victim` (the trigger's source), at

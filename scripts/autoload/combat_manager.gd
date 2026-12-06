@@ -31,6 +31,9 @@ signal unit_deployed(unit: Node, position: Vector2i)
 signal item_used_in_combat(user: Node, item: Dictionary, result: Dictionary)
 signal active_skill_used(user: Node, skill_data: Dictionary, result: Dictionary)
 signal combat_log(message: String)
+## Somebody studied a unit (op `examine`): the arena shows the player what
+## their own side learns.
+signal unit_examined(examiner: Node, target: Node)
 
 # Combat state
 var combat_active: bool = false
@@ -6807,125 +6810,6 @@ func _tick_decoys() -> void:
 		unit.queue_free()
 
 
-## A skill that offers several things and does one of them.
-##
-## The option is chosen by whoever called: the arena passes `chosen_option`
-## when a player picks, and an AI or a test can pass one too. With no choice
-## made it falls back to `default_option`, so the skill is usable before the
-## picker UI exists rather than wired to its first branch as a stopgap.
-##
-## Each option names an `effect` and carries its own data, which is dispatched
-## through the same table every other skill uses — a skill that offers three
-## things does not want a second copy of the code that knows how to do them.
-func _resolve_choose_one(user: Node, combat_data: Dictionary,
-		target_pos: Vector2i) -> Dictionary:
-	var options: Array = combat_data.get("options", [])
-	if options.is_empty():
-		return {"success": false, "reason": "Nothing to choose between"}
-
-	var index: int = int(combat_data.get("chosen_option",
-		combat_data.get("default_option", 0)))
-	index = clampi(index, 0, options.size() - 1)
-	var option: Dictionary = options[index]
-
-	# The option inherits the skill's own fields — range, targeting, costs —
-	# and overrides whatever it names itself.
-	var merged: Dictionary = combat_data.duplicate(true)
-	merged.erase("options")
-	for key in option:
-		merged[key] = option[key]
-
-	var chosen_effect: String = str(option.get("effect", ""))
-	if chosen_effect == "" or chosen_effect == "choose_one":
-		return {"success": false, "reason": "That choice does nothing"}
-	var result: Dictionary = _dispatch_skill_effect(user, chosen_effect, merged, target_pos)
-	if bool(result.get("success", false)):
-		combat_log.emit("%s chooses %s." % [user.unit_name,
-			str(option.get("label", chosen_effect.replace("_", " ")))])
-		result["chosen"] = index
-	return result
-
-
-## Spend a charm from the party's stores to empower the next spell of its
-## school.
-##
-## A charm is a status (item:<id>, stage 4) holding its school's discount; what Attune
-## Charm adds is a RITUAL reading of the same object — the charm is prepared
-## rather than merely used, so it grants what the perk names on top of the
-## charm's own mana discount.
-func _resolve_consume_charm(user: Node, combat_data: Dictionary) -> Dictionary:
-	var school: String = str(combat_data.get("school", ""))
-	var found: String = ""
-	for entry in ItemSystem.get_inventory():
-		var item_id: String = str(entry.get("item_id", ""))
-		var item: Dictionary = ItemSystem.get_item(item_id)
-		if str(item.get("type", "")) != "charm":
-			continue
-		if school != "" and ItemInfo.charm_school(item) != school:
-			continue
-		found = item_id
-		break
-	if found == "":
-		return {"success": false, "reason": "No charm to attune"}
-
-	var charm: Dictionary = ItemSystem.get_item(found)
-	ItemSystem.remove_from_inventory(found, 1)
-	# The charm's own status, and what the ritual adds on top: a spellpower %
-	# for the same school, on an attuned copy of the charm's status.
-	var def: Dictionary = (charm.get("status", {}) as Dictionary).duplicate(true)
-	var extra_pct: float = float(combat_data.get("spellpower_bonus", 0.0)) * 100.0
-	if extra_pct > 0.0:
-		var held: Array = def.get("while_active", [])
-		held.append({"op": "modify", "value": "stat.spellpower_pct", "mode": "fortify",
-			"amount": extra_pct, "applies_to": {"school": ItemInfo.charm_school(charm)}})
-		def["while_active"] = held
-	var attuned: String = "item:%s_attuned" % found
-	register_anonymous_status(attuned, def)
-	_end_statuses_of_category(user, "charm")
-	_apply_status_effect(user, attuned, 999, 0, user)
-	combat_log.emit("%s attunes %s." % [user.unit_name, charm.get("name", found)])
-	return {"success": true, "effects": [{"type": "charm",
-		"school": ItemInfo.charm_school(charm), "item": found}]}
-
-
-## Take something off an enemy without their noticing.
-##
-## Consumables first, because a stolen potion is a stolen potion and a stolen
-## breastplate is a fight. Does not break stealth: that is the whole point of
-## the perk, and the attack path is never entered.
-func _resolve_steal_item(user: Node, combat_data: Dictionary,
-		target_pos: Vector2i) -> Dictionary:
-	var mark: Node = get_unit_at(target_pos)
-	if mark == null or not mark.is_alive():
-		return {"success": false, "reason": "Nobody there"}
-	if not "team" in mark or mark.team == user.team:
-		return {"success": false, "reason": "Not a mark"}
-	if _grid_distance(user.grid_position, target_pos) > int(combat_data.get("range", 1)):
-		return {"success": false, "reason": "Too far to reach a pocket"}
-
-	var inventory: Array = mark.character_data.get("inventory", [])
-	var taken: String = ""
-	for i in range(inventory.size()):
-		var item_id: String = str(inventory[i])
-		var item: Dictionary = ItemSystem.get_item(item_id)
-		if item.is_empty():
-			continue
-		if str(item.get("type", "")) in ["potion", "bomb", "oil", "charm", "herb", "medicine"]:
-			taken = item_id
-			inventory.remove_at(i)
-			break
-	if taken == "" and not inventory.is_empty():
-		taken = str(inventory[0])
-		inventory.remove_at(0)
-	if taken == "":
-		return {"success": false, "reason": "Their pockets are empty"}
-
-	ItemSystem.add_to_inventory(taken, 1)
-	combat_log.emit("%s lifts %s off %s." % [user.unit_name,
-		ItemSystem.get_item(taken).get("name", taken), mark.unit_name])
-	return {"success": true, "effects": [{"type": "steal", "item": taken, "from": mark}]}
-
-
 ## The best single-target spell this unit knows and can pay for.
 func _best_imbuable_spell(user: Node) -> String:
 	var best: String = ""
@@ -6942,50 +6826,6 @@ func _best_imbuable_spell(user: Node) -> String:
 			best_level = int(spell.get("level", 1))
 			best = str(spell_id)
 	return best
-
-
-## Talk somebody out of the fight, or into your side of it.
-##
-## Two Charm saves, as the perk says: fail both and they join you, fail one and
-## they simply stop. Joining means changing sides for THIS fight — whether a
-## recruit stays afterwards is a companion question, and recorded as one.
-func _resolve_recruit_or_pacify(user: Node, combat_data: Dictionary,
-		target_pos: Vector2i) -> Dictionary:
-	var mark: Node = get_unit_at(target_pos)
-	if mark == null or not mark.is_alive():
-		return {"success": false, "reason": "Nobody there"}
-	if not "team" in mark or mark.team == user.team:
-		return {"success": false, "reason": "They are already yours"}
-	if _grid_distance(user.grid_position, target_pos) > int(combat_data.get("range", 4)):
-		return {"success": false, "reason": "Too far to be heard"}
-
-	var dc: int = int(combat_data.get("save_dc", 13))
-	var failed := 0
-	for _attempt in 2:
-		if not SaveSystem.roll(mark, "charm", dc).success:
-			failed += 1
-
-	if failed >= 2:
-		mark.team = user.team
-		mark.set_meta("recruited_by_magnetism", true)
-		# A recruit stops fighting for its old side immediately, which means
-		# dropping whatever was making it fight.
-		if "status_effects" in mark:
-			for entry in mark.status_effects.duplicate():
-				var def: Dictionary = _status_effects.get(str(entry.get("status", "")), {})
-				if def.get("polarity", "") == "negative":
-					_remove_status_by_name(mark, str(entry.get("status", "")))
-		combat_log.emit("%s talks %s round — they change sides."
-			% [user.unit_name, mark.unit_name])
-		return {"success": true, "effects": [{"type": "recruit", "target": mark}]}
-
-	if failed == 1:
-		_apply_status_effect(mark, "Pacified", int(combat_data.get("pacify_duration", 3)), 0, user)
-		combat_log.emit("%s gives %s pause." % [user.unit_name, mark.unit_name])
-		return {"success": true, "effects": [{"type": "pacify", "target": mark}]}
-
-	combat_log.emit("%s is unmoved." % mark.unit_name)
-	return {"success": true, "effects": [{"type": "no_effect"}]}
 
 
 ## Obstacles placed by a skill, which fall down again when their time runs out.
@@ -8287,25 +8127,6 @@ func _dispatch_skill_effect(user: Node, effect_type: String,
 			if target == null or not target.is_alive():
 				return {"success": false, "reason": "No target"}
 			result = {"success": true, "examine_target": target, "effects": []}
-		# --- Batch 2 resolvers ---
-		"revive":
-			result = _resolve_revive_ally(user, combat_data, target_pos)
-		"debuff_enemies":
-			result = _resolve_debuff_enemies_aoe(user, combat_data, target_pos)
-		"buff_allies":
-			result = _resolve_buff_allies_all(user, combat_data)
-		"choose_one":
-			result = _resolve_choose_one(user, combat_data, target_pos)
-		"consume_charm":
-			result = _resolve_consume_charm(user, combat_data)
-		"steal_item":
-			result = _resolve_steal_item(user, combat_data, target_pos)
-		"recruit_or_pacify":
-			result = _resolve_recruit_or_pacify(user, combat_data, target_pos)
-		"chod_offering":
-			result = _resolve_chod_offering(user, combat_data)
-		"throw_phurba":
-			result = _resolve_throw_phurba(user, combat_data, target_pos)
 		# --- Still deferred ---
 		"summon_aura":
 			return {"success": false, "reason": "Skill not yet implemented: " + effect_type}
@@ -8332,6 +8153,116 @@ func _emit_spell_cast(caster: Node, spell: Dictionary, targets: Array, results: 
 
 ## The perk's (or an item's, `source` given) technique as a spell-shaped
 ## dictionary, normalised as get_spell normalises a spell. {} if none.
+## Op `examine`: `examiner` studies `target`. The arena shows the player what
+## their side learns (unit_examined). False if there is nobody to study.
+func examine_unit(examiner: Node, target: Node) -> bool:
+	if target == null or not is_instance_valid(target) or not target.is_alive():
+		return false
+	combat_log.emit("%s studies %s." % [examiner.unit_name, target.unit_name])
+	unit_examined.emit(examiner, target)
+	return true
+
+
+## Op `recruit`: `unit` changes to `by`'s side for this fight, its negative
+## statuses dropped (it is no longer anybody's enemy to curse). False for a
+## unit already on that side.
+func recruit_unit(by: Node, unit: Node) -> bool:
+	if unit == null or not is_instance_valid(unit) or not unit.is_alive() \
+			or not "team" in unit or unit.team == by.team:
+		return false
+	unit.team = by.team
+	unit.set_meta("recruited_by", by.get_instance_id())
+	for entry in unit.status_effects.duplicate():
+		var def: Dictionary = _status_effects.get(str(entry.get("status", "")), {})
+		if def.get("polarity", "") == "negative":
+			_remove_status_by_name(unit, str(entry.get("status", "")))
+	combat_log.emit("%s talks %s round — they change sides." % [by.unit_name, unit.unit_name])
+	return true
+
+
+## The items a unit carries in a fight: the party's shared pack for the
+## player's side, its own `inventory` for anyone else.
+func carried_items(unit: Node) -> Array[String]:
+	var out: Array[String] = []
+	if "team" in unit and unit.team == 0:
+		for entry in ItemSystem.get_inventory():
+			out.append(str(entry.get("item_id", "")))
+	elif "character_data" in unit:
+		for id in unit.character_data.get("inventory", []):
+			out.append(str(id))
+	return out
+
+
+func _take_carried(unit: Node, item_id: String) -> void:
+	if "team" in unit and unit.team == 0:
+		ItemSystem.remove_from_inventory(item_id, 1)
+	elif "character_data" in unit:
+		unit.character_data.get("inventory", []).erase(item_id)
+
+
+func _give_carried(unit: Node, item_id: String) -> void:
+	if "team" in unit and unit.team == 0:
+		ItemSystem.add_to_inventory(item_id, 1)
+	elif "character_data" in unit:
+		if not unit.character_data.has("inventory"):
+			unit.character_data["inventory"] = []
+		unit.character_data["inventory"].append(item_id)
+
+
+## Op `steal_item`: `thief` takes one thing `mark` carries — a consumable if
+## it has one, else the first thing. Returns the item id, or "".
+func steal_item_from(thief: Node, mark: Node) -> String:
+	if mark == null or not is_instance_valid(mark) or not mark.is_alive():
+		return ""
+	var pockets: Array[String] = carried_items(mark)
+	var taken: String = ""
+	for item_id in pockets:
+		if str(ItemSystem.get_item(item_id).get("type", "")) in ["potion", "bomb", "oil", "charm", "herb", "medicine"]:
+			taken = item_id
+			break
+	if taken == "" and not pockets.is_empty():
+		taken = pockets[0]
+	if taken == "":
+		return ""
+	_take_carried(mark, taken)
+	_give_carried(thief, taken)
+	combat_log.emit("%s lifts %s off %s." % [thief.unit_name,
+		ItemSystem.get_item(taken).get("name", taken), mark.unit_name])
+	return taken
+
+
+## Op `attune`: `user` puts on a charm it carries (of `school`, if named): the
+## charm is spent, its status goes on (one charm at a time), with `adds` held
+## too, narrowed to the charm's school. Returns "" or why not.
+func attune_charm(user: Node, school: String, adds: Array) -> String:
+	var found: String = ""
+	for item_id in carried_items(user):
+		var item: Dictionary = ItemSystem.get_item(item_id)
+		if str(item.get("type", "")) != "charm":
+			continue
+		if school != "" and ItemInfo.charm_school(item) != school:
+			continue
+		found = item_id
+		break
+	if found == "":
+		return "No charm to attune"
+	var charm: Dictionary = ItemSystem.get_item(found)
+	_take_carried(user, found)
+	var def: Dictionary = (charm.get("status", {}) as Dictionary).duplicate(true)
+	var held: Array = def.get("while_active", [])
+	for add in adds:
+		var mine: Dictionary = (add as Dictionary).duplicate(true)
+		mine["applies_to"] = {"school": ItemInfo.charm_school(charm)}
+		held.append(mine)
+	def["while_active"] = held
+	var attuned: String = "item:%s_attuned" % found
+	register_anonymous_status(attuned, def)
+	_end_statuses_of_category(user, "charm")
+	_apply_status_effect(user, attuned, 999, 0, user)
+	combat_log.emit("%s attunes %s." % [user.unit_name, charm.get("name", found)])
+	return ""
+
+
 func technique_spell(technique_id: String, source: Dictionary = {}) -> Dictionary:
 	var owner: Dictionary = source if not source.is_empty() else PerkSystem.get_perk_data(technique_id)
 	var t: Dictionary = owner.get("technique", {})
@@ -8508,12 +8439,41 @@ func technique_refusal(user: Node, technique_id: String, source: Dictionary = {}
 				return "Needs: %s" % TooltipText.condition_words(cond)
 	# An effect that cannot act at all refuses the whole technique, so it
 	# spends nothing (an imbue with no spell to carry).
-	for effect in t.get("effects", []):
-		if typeof(effect) == TYPE_DICTIONARY and str(effect.get("op", "")) == "imbue":
-			var no: String = imbue_refusal(user, str(effect.get("spell", "")))
-			if no != "":
-				return no
+	for effect in _technique_effects_flat(t):
+		match str(effect.get("op", "")):
+			"imbue":
+				var no: String = imbue_refusal(user, str(effect.get("spell", "")))
+				if no != "":
+					return no
+			"attune":
+				# (an attune with no charm to put on: Attune Charm)
+				if not _carries_charm(user, str(effect.get("school", ""))):
+					return "No charm to attune"
 	return ""
+
+
+## A technique's effects, a `choose`'s options' effects among them.
+func _technique_effects_flat(t: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for effect in t.get("effects", []):
+		if typeof(effect) != TYPE_DICTIONARY:
+			continue
+		if str(effect.get("op", "")) == "choose":
+			for option in effect.get("of", []):
+				for e in option.get("effects", []):
+					if typeof(e) == TYPE_DICTIONARY:
+						out.append(e)
+		else:
+			out.append(effect)
+	return out
+
+
+func _carries_charm(unit: Node, school: String) -> bool:
+	for item_id in carried_items(unit):
+		var item: Dictionary = ItemSystem.get_item(item_id)
+		if str(item.get("type", "")) == "charm" and (school == "" or ItemInfo.charm_school(item) == school):
+			return true
+	return false
 
 
 ## Use a technique (an active perk's, or an item's with `source`): check it can
@@ -8521,13 +8481,20 @@ func technique_refusal(user: Node, technique_id: String, source: Dictionary = {}
 ## cost, the action (free / standard / ends_turn) and the uses. Nothing is
 ## spent when it does not go off.
 func use_technique(user: Node, technique_id: String, target_pos: Vector2i,
-		source: Dictionary = {}) -> Dictionary:
+		source: Dictionary = {}, choice: int = -1) -> Dictionary:
 	var why: String = technique_refusal(user, technique_id, source)
 	if why != "":
 		return {"success": false, "reason": why}
 	var owner: Dictionary = source if not source.is_empty() else PerkSystem.get_perk_data(technique_id)
 	var t: Dictionary = owner.get("technique", {})
 	var spell: Dictionary = technique_spell(technique_id, source)
+	# `choice`: the option of a `choose` its user picked (the default if
+	# none), clamped to the options there are, and reported in the result.
+	if choice >= 0:
+		for effect in t.get("effects", []):
+			if typeof(effect) == TYPE_DICTIONARY and str(effect.get("op", "")) == "choose":
+				choice = clampi(choice, 0, effect.get("of", []).size() - 1)
+		spell["chosen"] = choice
 	if needs_no_aim(spell):
 		target_pos = user.grid_position
 	elif not target_pos in spell_target_tiles(user, spell):
@@ -8535,6 +8502,11 @@ func use_technique(user: Node, technique_id: String, target_pos: Vector2i,
 	var targets: Array[Node] = _get_spell_targets(user, spell, target_pos)
 	if needs_no_aim(spell) and targets.is_empty():
 		targets.append(user)
+	# A steal at someone with nothing on them refuses, so it spends nothing.
+	for effect in _technique_effects_flat(t):
+		if str(effect.get("op", "")) == "steal_item" \
+				and not targets.any(func(u): return not carried_items(u).is_empty()):
+			return {"success": false, "reason": "Their pockets are empty"}
 	var result: Dictionary = _resolve_cast(user, spell, targets, target_pos, 0, 0, false)
 	if not result.get("success", false):
 		return result
@@ -8560,6 +8532,8 @@ func use_technique(user: Node, technique_id: String, target_pos: Vector2i,
 	if bool(uses.get("once_per_turn", false)) and "used_this_turn" in user:
 		user.used_this_turn[technique_id] = true
 	result["technique"] = technique_id
+	if choice >= 0:
+		result["chosen"] = choice
 	active_skill_used.emit(user, {"id": technique_id, "name": owner.get("name", technique_id),
 		"technique": t}, result)
 	return result
@@ -9234,211 +9208,6 @@ func _skill_save(user: Node, target: Node, combat_data: Dictionary,
 		String(combat_data.get("save_tier", "normal")),
 		int(combat_data.get("save_dc_modifier", 0)) + status_save_dc_bonus(user))
 	return SaveSystem.roll(target, save_type, dc)
-
-
-## Revive a bleeding-out or downed ally (miraculous_recovery).
-func _resolve_revive_ally(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var max_range = combat_data.get("range", 2)
-	if _grid_distance(user.grid_position, target_pos) > max_range:
-		return {"success": false, "reason": "Out of range"}
-
-	var target = get_unit_at(target_pos)
-	if target == null:
-		return {"success": false, "reason": "No target"}
-	if not (target.is_bleeding_out or target.is_dead):
-		return {"success": false, "reason": "Target is not downed"}
-	if target.team != user.team:
-		return {"success": false, "reason": "Can only revive allies"}
-
-	var heal_pct = combat_data.get("heal_pct", 30)
-	var heal_amount = maxi(1, int(target.max_hp * heal_pct / 100.0))
-
-	target.is_bleeding_out = false
-	target.is_dead = false
-	target.bleed_out_turns = 0
-	target.current_hp = mini(heal_amount, target.max_hp)
-
-	if combat_data.get("cleanse_all_debuffs", false):
-		for entry in target.status_effects.duplicate():
-			_end_status(target, entry, "cleansed")
-
-	unit_healed.emit(target, heal_amount)
-	if target.has_method("_update_visuals"):
-		target._update_visuals()
-	combat_log.emit("%s miraculously revives %s with %d HP!" % [user.unit_name, target.unit_name, heal_amount])
-	return {"success": true, "effects": [{"type": "revive", "target": target, "hp": heal_amount}]}
-
-
-## Debuff enemies in an AoE with a saving throw (intimidating_stance, the_laughter_turns).
-func _resolve_debuff_enemies_aoe(user: Node, combat_data: Dictionary, _target_pos: Vector2i) -> Dictionary:
-	var aoe_radius = combat_data.get("aoe_radius", 2)
-	var targeting = combat_data.get("targeting", "aoe_self")
-	var save_type = combat_data.get("save_type", "focus")
-	var requires_demoralized = combat_data.get("requires_demoralized", false)
-	var statuses_to_apply = combat_data.get("statuses", [])
-	var alt_status = combat_data.get("alternate_status", {})
-	var effects: Array = []
-
-	var enemy_team = 1 - (user.team if "team" in user else 0)
-	var candidates: Array = []
-	if targeting == "all_enemies":
-		for enemy in get_team_units(enemy_team):
-			if enemy.is_alive():
-				candidates.append(enemy)
-	else:
-		# Self-centred: the shape anchors on the user, not on a clicked tile.
-		var aoe: Dictionary = combat_data.get("aoe", {"type": "circle", "size": aoe_radius})
-		aoe = aoe.duplicate()
-		aoe["origin"] = "caster"
-		candidates = _units_in_skill_aoe(
-			user, {"aoe": aoe}, user.grid_position, enemy_team)
-
-	for enemy in candidates:
-		# the_laughter_turns: only targets demoralised enemies; uses alternate status otherwise
-		if requires_demoralized:
-			var is_demoralised = StatusRules.has_flag(enemy, "counts_as_demoralized")
-			if not is_demoralised:
-				if not alt_status.is_empty() and not _skill_save(user, enemy, combat_data, save_type).success:
-					_apply_status_effect(enemy, alt_status.get("status", "Confused"), alt_status.get("duration", 2), 0, user)
-					effects.append({"type": "status", "target": enemy, "status": alt_status.get("status", "")})
-				continue
-
-		if _skill_save(user, enemy, combat_data, save_type).success:
-			continue  # Resisted
-
-		for se in statuses_to_apply:
-			_apply_status_effect(enemy, se.get("status", ""), se.get("duration", 2), 0, user)
-			effects.append({"type": "status", "target": enemy, "status": se.get("status", "")})
-
-		# And stat penalties, which this resolver could not do while its buff
-		# twin (_resolve_buff_allies_all) always could — so a skill that wanted
-		# "-10% to everything nearby" had nothing to say it with.
-		for debuff in combat_data.get("debuffs", []):
-			var stat: String = str(debuff.get("stat", ""))
-			if stat == "":
-				continue
-			_apply_stat_modifier(enemy, stat, int(debuff.get("value", 0)),
-				int(debuff.get("duration", 2)))
-			effects.append({"type": "debuff", "target": enemy, "stat": stat,
-				"value": debuff.get("value", 0)})
-
-	combat_log.emit("%s uses an intimidating action on nearby enemies!" % user.unit_name)
-	return {"success": true, "effects": effects}
-
-
-## Buff all allies with stat modifiers and/or status effects (breath_easy, perfect_volley, roots_of_the_world).
-func _resolve_buff_allies_all(user: Node, combat_data: Dictionary) -> Dictionary:
-	var buffs = combat_data.get("buffs", [])
-	var statuses = combat_data.get("statuses", [])
-	var effects: Array = []
-
-	# A radius, when the skill names one. This resolver buffed the whole team
-	# whatever the skill said, so Improvised Masterpiece's "within 3 tiles"
-	# was decoration — and a bard three rooms away was inspiring.
-	var radius: int = int(combat_data.get("radius", 0))
-	for ally in get_team_units(user.team if "team" in user else 0):
-		if not ally.is_alive():
-			continue
-		if radius > 0 and "grid_position" in ally \
-				and _grid_distance(user.grid_position, ally.grid_position) > radius:
-			continue
-		for buff in buffs:
-			var stat = buff.get("stat", "")
-			var value = buff.get("value", 0)
-			var duration = buff.get("duration", 2)
-			if stat != "":
-				_apply_stat_modifier(ally, stat, value, duration)
-				effects.append({"type": "buff", "target": ally, "stat": stat, "value": value})
-		for se in statuses:
-			_apply_status_effect(ally, se.get("status", ""), se.get("duration", 2), 0, user)
-			effects.append({"type": "status", "target": ally, "status": se.get("status", "")})
-
-	combat_log.emit("%s buffs all allies!" % user.unit_name)
-	return {"success": true, "effects": effects}
-
-
-## Chöd Offering (Kangling): sacrifice 25% of max mana, or HP if mana insufficient.
-## Gain ceil(cost/2) Spellpower stacking until end of combat.
-func _resolve_chod_offering(user: Node, _combat_data: Dictionary) -> Dictionary:
-	var cost = int(floor(user.max_mana * 0.25))
-	if cost <= 0:
-		cost = 1  # minimum sacrifice
-
-	# Deduct from mana first, remainder from HP
-	var mana_used = mini(cost, user.current_mana)
-	var hp_used = cost - mana_used
-	user.current_mana -= mana_used
-	if "character_data" in user:
-		user.character_data.get("derived", {})["current_mana"] = user.current_mana
-
-	if hp_used > 0:
-		apply_damage(user, hp_used, "sacrifice")  # bypass armor — it's a ritual sacrifice
-		combat_log.emit("%s's Chöd cuts into flesh — mana depleted, spending %d HP!" % [user.unit_name, hp_used])
-	else:
-		combat_log.emit("%s performs Chöd Offering — sacrifices %d mana!" % [user.unit_name, mana_used])
-
-	# Gain accumulated Spellpower
-	var sp_gain = ceili(cost / 2.0)
-	user.chod_spellpower_bonus += sp_gain
-	combat_log.emit("%s gains +%d Spellpower from the offering (total +%d)." % [user.unit_name, sp_gain, user.chod_spellpower_bonus])
-
-	return {
-		"success": true,
-		"mana_sacrificed": mana_used,
-		"hp_sacrificed": hp_used,
-		"spellpower_gained": sp_gain,
-		"effects": [{"type": "chod_spellpower", "amount": sp_gain}]
-	}
-
-
-## Throw Phurba: ranged attack (any range), Sorcery-scaled damage.
-## Target makes DC 16 Focus save; failure = Subjugated 3 turns.
-func _resolve_throw_phurba(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var item_id = combat_data.get("item_id", "")
-	var item = ItemSystem.get_item(item_id) if item_id != "" else {}
-	var mana_cost = item.get("throw_mana_cost", 15)
-	var base_damage = item.get("throw_base_damage", 8)
-	var save_dc = item.get("throw_save_dc", 16)
-
-	if user.current_mana < mana_cost:
-		return {"success": false, "reason": "Not enough mana (%d/%d)" % [user.current_mana, mana_cost]}
-
-	var target = get_unit_at(target_pos)
-	if target == null or not target.is_alive():
-		return {"success": false, "reason": "No target"}
-	if target.team == user.team:
-		return {"success": false, "reason": "Cannot throw at allies"}
-
-	# Deduct mana
-	user.current_mana -= mana_cost
-	if "character_data" in user:
-		user.character_data.get("derived", {})["current_mana"] = user.current_mana
-
-	# Calculate damage: base + sorcery_skill_level * 2
-	var sorcery_level: int = unit_skill(user, "sorcery")
-	var total_damage = base_damage + sorcery_level * 2
-	apply_damage(target, total_damage, "physical")
-	combat_log.emit("%s hurls a Phurba at %s for %d damage!" % [user.unit_name, target.unit_name, total_damage])
-
-	# Focus save vs DC — defender's Focus attribute vs DC
-	var defender_focus: int = unit_attribute(target, "focus")
-	var save_roll = randi() % 20 + 1 + defender_focus  # d20 + Focus
-	var subjugated = false
-	if save_roll < save_dc:
-		_apply_status_effect(target, "Subjugated", 3, 0, user)
-		subjugated = true
-		combat_log.emit("%s fails the Focus save — Subjugated for 3 turns!" % target.unit_name)
-	else:
-		combat_log.emit("%s resists the Phurba's binding (save %d vs DC %d)." % [target.unit_name, save_roll, save_dc])
-
-	return {
-		"success": true,
-		"hit": true,
-		"damage": total_damage,
-		"target": target,
-		"subjugated": subjugated,
-		"effects": [{"type": "aoe_damage", "target": target, "damage": total_damage}]
-	}
 
 
 ## Get valid target tiles for an active skill based on its targeting type

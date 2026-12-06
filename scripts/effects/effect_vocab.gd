@@ -58,6 +58,13 @@ const OPS: Array[String] = [
 	"imbue",
 	# Perks P1: nobody marks the recipient any more (Call the Shot's marks).
 	"unmark",
+	# Perks P2 Task 6, each universal: the caster studies the recipient (the
+	# arena shows what it learns, `examine`); one option of `of`, as its user
+	# chooses (`choose`); the recipient puts on a charm it carries, with
+	# `adds` held for that charm's school too (`attune`); the recipient
+	# changes to the caster's side (`recruit`); the caster takes one item the
+	# recipient carries (`steal_item`).
+	"examine", "choose", "attune", "recruit", "steal_item",
 ]
 
 ## `travel` how: a tile on this map (aimed, within `range`), the nearest
@@ -425,7 +432,9 @@ const SELECTORS: Array[String] = [
 
 ## What `on_save` may say. `crit_fail` (leftovers): the save failed by 10 or
 ## more, or rolled a natural 1 (Red Lotus Lady's Deity Yoga dominates those).
-const ON_SAVE: Array[String] = ["fail", "pass", "crit_fail"]
+## `mixed` (perks P2): a save with `rolls` above 1 that failed some and
+## passed some (with rolls, `fail` is every roll failed, `pass` every passed).
+const ON_SAVE: Array[String] = ["fail", "pass", "crit_fail", "mixed"]
 ## How far below the DC a save must land to be a critical failure.
 const CRIT_FAIL_MARGIN: int = 10
 
@@ -889,7 +898,9 @@ const OP_FIELDS: Dictionary = {
 	# `drain`: the caster regains this % of the damage dealt as HP (Life Drain).
 	"damage": ["amount", "type", "plain", "drain"],
 	"heal": ["amount"],
-	"modify": ["value", "mode", "amount", "applies_to"],
+	# `overflow_to` (perks P2, a resource drain): what the pool lacks comes
+	# out of this resource instead ("hp": as damage, the Chöd offering).
+	"modify": ["value", "mode", "amount", "applies_to", "overflow_to"],
 	# `value` (leftovers): a magnitude put on the applied entry, what its
 	# effects borrow as status.value (a shield's pool, a burn's tick).
 	"status": ["action", "status", "duration", "stacks", "select", "count", "value",
@@ -935,6 +946,11 @@ const OP_FIELDS: Dictionary = {
 	# adds to the blow when the target has nowhere to go).
 	"strike": ["power_pct", "accuracy", "hit", "armor_ignore_pct", "resist_ignore_pct", "push"],
 	"imbue": ["spell"],
+	"examine": [],
+	"choose": ["of", "default"],
+	"attune": ["school", "adds"],
+	"recruit": [],
+	"steal_item": [],
 	"mark": [],
 	"chant": ["advance"],
 	"travel": ["how", "range", "steps"],
@@ -1014,7 +1030,7 @@ static func validate(effect: Dictionary, where: String, intercepting: bool = fal
 			errs.append("%s: unknown field '%s' on a %s effect" % [where, key, op])
 
 	_validate_shared(effect, where, errs, spell_ctx)
-	_validate_op(String(op), effect, where, errs)
+	_validate_op(String(op), effect, where, errs, spell_ctx)
 	return errs
 
 
@@ -1917,6 +1933,9 @@ const ITEM_BASE_FIELDS: Array[String] = [
 const ITEM_FIELDS: Array[String] = [
 	"targeting", "effects", "area", "range", "status", "while_equipped", "flags",
 	"triggers", "periodic", "aura", "grants_statuses",
+	# Perks P2: what using it in a fight does, as an active perk's (a
+	# Kangling's Chöd offering, a Phurba's throw): validate_technique.
+	"technique",
 ]
 ## The old fields each stage 4 task retires, still read until it does.
 const ITEM_PENDING_FIELDS: Array[String] = []
@@ -1946,6 +1965,11 @@ static func validate_item(item: Dictionary, where: String) -> Array[String]:
 			errs.append_array(validate_list(item["effects"], where + ".effects"))
 	if item.has("area"):
 		_validate_area(item["area"], where + ".area", errs)
+	if item.has("technique"):
+		if typeof(item["technique"]) != TYPE_DICTIONARY:
+			errs.append("%s: 'technique' must be an object" % where)
+		else:
+			errs.append_array(validate_technique(item["technique"], where + ".technique"))
 	if item.has("range") and not (_is_number(item["range"]) and item["range"] >= 0):
 		errs.append("%s: range must be a number of tiles" % where)
 	if item.has("status"):
@@ -1993,7 +2017,8 @@ static func _validate_spell_duration(d, where: String, errs: Array[String]) -> v
 ## caster's `dc_stat`, Focus when it is left out (SpellPipeline.save).
 ## `dc` (perks P2): a fixed DC instead (a technique's number as the code had
 ## it, Crumbling Avalanche's 13), still raised by Ritual when it gates a status.
-const SPELL_SAVE_FIELDS: Array[String] = ["stat", "tier", "dc_stat", "dc"]
+## `rolls`: how many times the recipient rolls it (Magnetism's two Charm saves).
+const SPELL_SAVE_FIELDS: Array[String] = ["stat", "tier", "dc_stat", "dc", "rolls"]
 static func _validate_spell_save(s, where: String, errs: Array[String]) -> void:
 	if typeof(s) != TYPE_DICTIONARY:
 		errs.append("%s: must be {stat, tier}" % where)
@@ -2009,6 +2034,8 @@ static func _validate_spell_save(s, where: String, errs: Array[String]) -> void:
 		errs.append("%s: save tier '%s' unknown (approved: %s)" % [where, s["tier"], ", ".join(SAVE_TIERS)])
 	if s.has("dc") and (not _is_number(s["dc"]) or s.has("tier") or s.has("dc_stat")):
 		errs.append("%s: save dc is a fixed number, instead of tier and dc_stat" % where)
+	if s.has("rolls") and not (_is_number(s["rolls"]) and s["rolls"] >= 1):
+		errs.append("%s: save rolls must be a number, 1 or more" % where)
 
 
 ## Validate one auras.json definition. Empty means valid.
@@ -2304,7 +2331,8 @@ static func _validate_cleared_by(list, where: String, errs: Array[String]) -> vo
 
 # ── Ops ──────────────────────────────────────────────────────────────────────
 
-static func _validate_op(op: String, effect: Dictionary, where: String, errs: Array[String]) -> void:
+static func _validate_op(op: String, effect: Dictionary, where: String, errs: Array[String],
+		spell_ctx: int = NOT_SPELL) -> void:
 	match op:
 		"damage":
 			_require(effect, ["amount", "type"], where, errs)
@@ -2321,6 +2349,9 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 		"modify":
 			_require(effect, ["value", "mode", "amount"], where, errs)
 			_validate_modify(effect, where, errs)
+			if effect.has("overflow_to") and not (str(effect.get("value", "")).begins_with("resource.")
+					and str(effect.get("mode", "")) == "drain" and str(effect["overflow_to"]) in ["hp", "mana", "stamina"]):
+				errs.append("%s: overflow_to is a resource drain's: hp, mana or stamina" % where)
 		"status":
 			_validate_status(effect, where, errs)
 			_validate_magnitude(effect, "value", false, where, errs)
@@ -2392,6 +2423,42 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 				errs.append("%s: resurrect cleanse must be true or false" % where)
 		"pick_one":
 			_validate_pick_one(effect, where, errs)
+		"choose":
+			var options = effect.get("of", null)
+			if typeof(options) != TYPE_ARRAY or options.is_empty():
+				errs.append("%s: choose needs 'of', a non-empty list of {label, effects}" % where)
+			else:
+				for i in options.size():
+					var o = options[i]
+					if typeof(o) != TYPE_DICTIONARY or typeof(o.get("label", null)) != TYPE_STRING \
+							or typeof(o.get("effects", null)) != TYPE_ARRAY:
+						errs.append("%s.of[%d]: an option is {label, effects}" % [where, i])
+						continue
+					for k in o:
+						if not k in ["label", "effects"]:
+							errs.append("%s.of[%d]: unknown option field '%s'" % [where, i, k])
+					# Each option sits where the choose does (a cast's save reaches it).
+					for j in o["effects"].size():
+						var e = o["effects"][j]
+						if typeof(e) != TYPE_DICTIONARY:
+							errs.append("%s.of[%d].effects[%d]: must be an effect object" % [where, i, j])
+						else:
+							errs.append_array(validate(e, "%s.of[%d].effects[%d]" % [where, i, j], false, spell_ctx))
+				if effect.has("default") and not (_is_number(effect["default"]) and effect["default"] >= 0
+						and effect["default"] < options.size()):
+					errs.append("%s: choose default must be the index of an option" % where)
+		"attune":
+			var adds = effect.get("adds", [])
+			if typeof(adds) != TYPE_ARRAY:
+				errs.append("%s: attune adds must be a list of modify effects" % where)
+			else:
+				for i in adds.size():
+					if typeof(adds[i]) != TYPE_DICTIONARY or str(adds[i].get("op", "")) != "modify":
+						errs.append("%s.adds[%d]: attune adds only modify effects" % [where, i])
+					else:
+						errs.append_array(validate(adds[i], "%s.adds[%d]" % [where, i]))
+			if effect.has("school") and typeof(effect["school"]) != TYPE_STRING:
+				errs.append("%s: attune school must be a school name" % where)
 		"terrain":
 			# One of four: lay a terrain, lift some (and the clouds), leave an
 			# obstacle, or break some.

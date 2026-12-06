@@ -162,6 +162,20 @@ static func save_roll(ctx: EffectContext, target: Node) -> Dictionary:
 			String(spec.get("tier", "normal")),
 			modifier)
 		roll = SaveSystem.roll(target, String(spec.get("stat", "constitution")).to_lower(), dc)
+		# `rolls`: the recipient rolls it that many times (Magnetism's two
+		# Charm saves); the result counts the fails, and EffectResolver.
+		# save_outcome_wanted reads them (fail: every roll, mixed: some).
+		var rolls: int = int(spec.get("rolls", 1))
+		if rolls > 1:
+			var fails: int = 0 if bool(roll.get("success", false)) else 1
+			for i in rolls - 1:
+				var again: Dictionary = SaveSystem.roll(target,
+					String(spec.get("stat", "constitution")).to_lower(), dc)
+				if not bool(again.get("success", false)):
+					fails += 1
+			roll["rolls"] = rolls
+			roll["fails"] = fails
+			roll["success"] = fails == 0
 	ctx.save_result[key] = roll
 	return roll
 
@@ -171,7 +185,16 @@ static func save_roll(ctx: EffectContext, target: Node) -> Dictionary:
 ## A `pick_one` group on the failed save counts when one of its members
 ## applies a status (Rain of Mud's blind / slow / disarm).
 static func save_gates_status(ctx: EffectContext) -> bool:
+	# A `choose` group's options count too (Improvised Masterpiece's
+	# Demoralize), whichever is picked.
+	var flat: Array = []
 	for effect in ctx.effects:
+		if typeof(effect) == TYPE_DICTIONARY and str(effect.get("op", "")) == "choose":
+			for option in effect.get("of", []):
+				flat.append_array(option.get("effects", []))
+		else:
+			flat.append(effect)
+	for effect in flat:
 		if typeof(effect) != TYPE_DICTIONARY or str(effect.get("on_save", "")) != "fail":
 			continue
 		var members: Array = effect.get("of", []) if str(effect.get("op", "")) == "pick_one" \

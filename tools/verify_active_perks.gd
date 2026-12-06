@@ -19,8 +19,10 @@ var failures: int = 0
 func _ready() -> void:
 	var wired := _collect_wired()
 	print("Active perks carrying combat_data: %d" % wired.size())
-	if wired.is_empty():
-		_fail("no perk carries combat_data — the wiring pass did not land")
+	# Perks P2: every active perk is a technique now (tools/verify_techniques
+	# checks those); one still on the old shape is a perk left behind.
+	for entry in wired:
+		_fail("%s: still carries combat_data, not a technique" % entry.id)
 
 	for entry in wired:
 		_check_effect(entry)

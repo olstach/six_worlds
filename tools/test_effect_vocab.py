@@ -614,6 +614,38 @@ class EffectVocabTests(unittest.TestCase):
         perk["technique"]["save"] = {"stat": "constitution", "dc": 13, "tier": "hard"}
         self.assertNotEqual(check_perk(perk, "p"), [])
 
+    def test_technique_vocabulary_p2_task6(self):
+        # Perks P2 Task 6: the odd ones and the item actions.
+        from effect_check import check_perk, check_item
+        ok = [{"op": "examine"}, {"op": "recruit"}, {"op": "steal_item"},
+              {"op": "attune", "adds": [{"op": "modify", "value": "stat.status_turns", "mode": "fortify", "amount": 1}]},
+              {"op": "choose", "default": 1, "of": [{"label": "a", "effects": [{"op": "examine"}]},
+                                                    {"label": "b", "effects": [{"op": "recruit"}]}]},
+              {"op": "modify", "value": "resource.mana", "mode": "drain", "amount": 5, "overflow_to": "hp"}]
+        for e in ok:
+            self.assertEqual(check_effect(e, "t"), [], e)
+        bad = [{"op": "choose", "of": []}, {"op": "choose", "default": 3, "of": [{"label": "a", "effects": []}]},
+               {"op": "choose", "of": [{"label": "a", "effects": [], "icon": "x"}]},
+               {"op": "attune", "adds": [{"op": "examine"}]},
+               {"op": "modify", "value": "stat.armor", "mode": "drain", "amount": 5, "overflow_to": "hp"},
+               {"op": "modify", "value": "resource.mana", "mode": "drain", "amount": 5, "overflow_to": "gold"}]
+        for e in bad:
+            self.assertNotEqual(check_effect(e, "t"), [], e)
+        perk = {"name": "P", "technique": {"target": {"type": "single", "eligible": "enemy", "range": 4},
+                "save": {"stat": "charm", "dc": 13, "rolls": 2},
+                "effects": [{"op": "recruit", "on_save": "fail"},
+                            {"op": "choose", "of": [{"label": "a", "effects": [
+                                {"op": "status", "action": "apply", "status": "Pacified", "duration": 3,
+                                 "on_save": "mixed"}]}]}]}}
+        self.assertEqual(check_perk(perk, "p"), [])
+        perk["technique"]["save"]["rolls"] = 0
+        self.assertNotEqual(check_perk(perk, "p"), [])
+        item = {"name": "K", "type": "focus", "technique": {"target": {"type": "single", "eligible": "self"},
+                "effects": [{"op": "examine"}]}}
+        self.assertEqual(check_item(item, "i"), [])
+        item["technique"]["uses"] = {"forever": True}
+        self.assertNotEqual(check_item(item, "i"), [])
+
     def test_worn_vocabulary_stage4(self):
         # Stage 4 Task 6: what worn equipment needed, every piece universal.
         ok = [{"op": "modify", "value": "resist.Bleeding", "mode": "fortify", "amount": 50},

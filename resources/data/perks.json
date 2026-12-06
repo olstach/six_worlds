@@ -1959,16 +1959,35 @@
       "requires_perks": [
         "compelling_proposal"
       ],
-      "combat_data": {
-        "effect": "recruit_or_pacify",
-        "targeting": "single_enemy",
-        "range": 4,
-        "save_dc": 13,
-        "pacify_duration": 3
-      },
       "description": "Active. Attempt to recruit an enemy. Target makes two Charm saves. Fail both: joins your party. Fail one: becomes Pacified for 3 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 4
+        },
+        "save": {
+          "stat": "charm",
+          "dc": 13,
+          "rolls": 2
+        },
+        "effects": [
+          {
+            "op": "recruit",
+            "on_save": "fail"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Pacified",
+            "duration": 3,
+            "to": "target",
+            "on_save": "mixed"
+          }
+        ]
+      }
     },
     "intimidating_stance": {
       "name": "Intimidating Stance",
@@ -3291,32 +3310,72 @@
       "skill": "ritual",
       "required_level": 1,
       "requires_perks": [],
-      "combat_data": {
-        "effect": "choose_one",
-        "targeting": "self",
-        "free_action": true,
-        "default_option": 0,
-        "options": [
-          {
-            "label": "power",
-            "effect": "consume_charm",
-            "spellpower_bonus": 0.2
-          },
-          {
-            "label": "duration",
-            "effect": "consume_charm",
-            "duration_bonus": 1
-          },
-          {
-            "label": "aim",
-            "effect": "consume_charm",
-            "accuracy_bonus": 0.1
-          }
-        ]
-      },
       "description": "Active. Consume a charm to empower the next spell from its school: +20% Spellpower, +1 turn duration, or +10% accuracy.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "action": "free",
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "choose",
+            "default": 0,
+            "of": [
+              {
+                "label": "power",
+                "effects": [
+                  {
+                    "op": "attune",
+                    "adds": [
+                      {
+                        "op": "modify",
+                        "value": "stat.spellpower_pct",
+                        "mode": "fortify",
+                        "amount": 20
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "duration",
+                "effects": [
+                  {
+                    "op": "attune",
+                    "adds": [
+                      {
+                        "op": "modify",
+                        "value": "stat.status_turns",
+                        "mode": "fortify",
+                        "amount": 1
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "aim",
+                "effects": [
+                  {
+                    "op": "attune",
+                    "adds": [
+                      {
+                        "op": "modify",
+                        "value": "stat.accuracy",
+                        "mode": "fortify",
+                        "amount": 10
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     "prepared_implements": {
       "name": "Prepared Implements",
@@ -3452,15 +3511,22 @@
       "description": "Active (free action). Examine an enemy to reveal basic stats (HP, Armor, top 2 resistances) and one weakness.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "examine",
-        "targeting": "single_enemy",
-        "free_action": true,
-        "range": 8
-      },
       "unlocks": [
         "examine:resistances"
-      ]
+      ],
+      "technique": {
+        "action": "free",
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 8
+        },
+        "effects": [
+          {
+            "op": "examine"
+          }
+        ]
+      }
     },
     "predictive_model": {
       "name": "Predictive Model",
@@ -6626,70 +6692,168 @@
       "skill": "performance",
       "required_level": 8,
       "requires_perks": [],
-      "combat_data": {
-        "effect": "choose_one",
-        "targeting": "self",
-        "default_option": 0,
-        "radius": 3,
-        "options": [
-          {
-            "label": "Inspire",
-            "effect": "buff_allies",
-            "buffs": [
+      "description": "Active (1 action). Choose one: Inspire (allies gain +10% all stats), Demoralize (enemies suffer -10% all stats), or Distract (enemies suffer -15% accuracy). Affects all valid targets within 3 tiles for 2 turns.",
+      "flavor": "",
+      "is_mantra": false,
+      "technique": {
+        "target": {
+          "type": "aoe",
+          "eligible": "all"
+        },
+        "area": {
+          "shape": "circle",
+          "size": 3,
+          "origin": "caster"
+        },
+        "save": {
+          "stat": "focus",
+          "dc_stat": "strength"
+        },
+        "statuses": {
+          "inspire": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
               {
-                "stat": "accuracy",
-                "value": 10,
-                "duration": 2
+                "op": "modify",
+                "value": "stat.accuracy",
+                "mode": "fortify",
+                "amount": 10
               },
               {
-                "stat": "dodge",
-                "value": 10,
-                "duration": 2
+                "op": "modify",
+                "value": "stat.dodge",
+                "mode": "fortify",
+                "amount": 10
               },
               {
-                "stat": "damage",
-                "value": 10,
-                "duration": 2
+                "op": "modify",
+                "value": "stat.damage",
+                "mode": "fortify",
+                "amount": 10
               }
             ]
           },
-          {
-            "label": "Demoralize",
-            "effect": "debuff_enemies",
-            "debuffs": [
+          "demoralize": {
+            "polarity": "negative",
+            "categories": [
+              "mental"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
               {
-                "stat": "accuracy",
-                "value": -10,
-                "duration": 2
+                "op": "modify",
+                "value": "stat.accuracy",
+                "mode": "drain",
+                "amount": 10
               },
               {
-                "stat": "dodge",
-                "value": -10,
-                "duration": 2
+                "op": "modify",
+                "value": "stat.dodge",
+                "mode": "drain",
+                "amount": 10
               },
               {
-                "stat": "damage",
-                "value": -10,
-                "duration": 2
+                "op": "modify",
+                "value": "stat.damage",
+                "mode": "drain",
+                "amount": 10
               }
             ]
           },
-          {
-            "label": "Distract",
-            "effect": "debuff_enemies",
-            "debuffs": [
+          "distract": {
+            "polarity": "negative",
+            "categories": [
+              "mental"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 2
+            },
+            "while_active": [
               {
-                "stat": "accuracy",
-                "value": -15,
-                "duration": 2
+                "op": "modify",
+                "value": "stat.accuracy",
+                "mode": "drain",
+                "amount": 15
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "choose",
+            "default": 0,
+            "of": [
+              {
+                "label": "Inspire",
+                "effects": [
+                  {
+                    "op": "status",
+                    "action": "apply",
+                    "status": "technique:improvised_masterpiece.inspire",
+                    "duration": 2,
+                    "to": "target",
+                    "if": [
+                      {
+                        "target_side": "ally"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Demoralize",
+                "effects": [
+                  {
+                    "op": "status",
+                    "action": "apply",
+                    "status": "technique:improvised_masterpiece.demoralize",
+                    "duration": 2,
+                    "to": "target",
+                    "on_save": "fail",
+                    "if": [
+                      {
+                        "target_side": "enemy"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "label": "Distract",
+                "effects": [
+                  {
+                    "op": "status",
+                    "action": "apply",
+                    "status": "technique:improvised_masterpiece.distract",
+                    "duration": 2,
+                    "to": "target",
+                    "on_save": "fail",
+                    "if": [
+                      {
+                        "target_side": "enemy"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
         ]
-      },
-      "description": "Active (1 action). Choose one: Inspire (allies gain +10% all stats), Demoralize (enemies suffer -10% all stats), or Distract (enemies suffer -15% accuracy). Affects all valid targets within 3 tiles for 2 turns.",
-      "flavor": "",
-      "is_mantra": false
+      }
     },
     "sustained_performance": {
       "name": "Sustained Performance",
@@ -8035,11 +8199,18 @@
       "description": "Active (free action). Examine an ally to reveal all active status effects and their remaining durations. Examining an enemy reveals their HP and any vulnerabilities.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "examine",
-        "targeting": "aoe_point",
-        "free_action": true,
-        "range": 6
+      "technique": {
+        "action": "free",
+        "target": {
+          "type": "single",
+          "eligible": "all",
+          "range": 6
+        },
+        "effects": [
+          {
+            "op": "examine"
+          }
+        ]
       }
     },
     "know_the_symptoms": {
@@ -8224,13 +8395,23 @@
       "description": "Active (once per combat). Revive a bleeding-out ally to 30% HP and cleanse all negative status effects.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "revive",
-        "targeting": "downed_ally",
-        "once_per_combat": true,
-        "range": 2,
-        "heal_pct": 30,
-        "cleanse_all_debuffs": true
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "single",
+          "eligible": "corpse",
+          "range": 2
+        },
+        "effects": [
+          {
+            "op": "resurrect",
+            "tier": "revive",
+            "hp_pct": 30,
+            "cleanse": true
+          }
+        ]
       }
     },
     "field_surgeon": {
@@ -8466,15 +8647,24 @@
       "requires_perks": [
         "sticky_fingers"
       ],
-      "combat_data": {
-        "effect": "steal_item",
-        "targeting": "single_enemy",
-        "range": 1,
-        "once_per_combat": true
-      },
       "description": "Active (once per combat). Steal one consumable item or minor piece of equipment from an enemy. Does not break stealth.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "effects": [
+          {
+            "op": "steal_item"
+          }
+        ]
+      }
     },
     "trap_sense": {
       "name": "Trap Sense",

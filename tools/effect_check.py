@@ -315,7 +315,7 @@ def check_effect(effect, where, intercepting=False, spell_ctx=NOT_SPELL):
             errs.append(f"{where}: unknown field '{key}' on a {op} effect")
 
     _validate_shared(effect, where, errs, spell_ctx)
-    _validate_op(op, effect, where, errs)
+    _validate_op(op, effect, where, errs, spell_ctx)
     return errs
 
 
@@ -759,7 +759,7 @@ def _require(effect, fields, where, errs):
             errs.append(f"{where}: {effect.get('op', '?')} effect needs '{f}'")
 
 
-def _validate_op(op, effect, where, errs):
+def _validate_op(op, effect, where, errs, spell_ctx=NOT_SPELL):
     if op == "damage":
         _require(effect, ["amount", "type"], where, errs)
         _validate_magnitude(effect, "amount", False, where, errs)
@@ -775,6 +775,9 @@ def _validate_op(op, effect, where, errs):
     elif op == "modify":
         _require(effect, ["value", "mode", "amount"], where, errs)
         _validate_modify(effect, where, errs)
+        if "overflow_to" in effect and not (str(effect.get("value", "")).startswith("resource.")
+                and effect.get("mode") == "drain" and str(effect["overflow_to"]) in ("hp", "mana", "stamina")):
+            errs.append(f"{where}: overflow_to is a resource drain's: hp, mana or stamina")
     elif op == "status":
         _validate_status(effect, where, errs)
         _validate_magnitude(effect, "value", False, where, errs)
@@ -845,6 +848,39 @@ def _validate_op(op, effect, where, errs):
             errs.append(f"{where}: resurrect cleanse must be true or false")
     elif op == "pick_one":
         _validate_pick_one(effect, where, errs)
+    elif op == "choose":
+        options = effect.get("of")
+        if not isinstance(options, list) or not options:
+            errs.append(f"{where}: choose needs 'of', a non-empty list of {{label, effects}}")
+        else:
+            for i, o in enumerate(options):
+                if not isinstance(o, dict) or not isinstance(o.get("label"), str) \
+                        or not isinstance(o.get("effects"), list):
+                    errs.append(f"{where}.of[{i}]: an option is {{label, effects}}")
+                    continue
+                for k in o:
+                    if k not in ("label", "effects"):
+                        errs.append(f"{where}.of[{i}]: unknown option field '{k}'")
+                # Each option sits where the choose does (a cast's save reaches it).
+                for j, e in enumerate(o["effects"]):
+                    if not isinstance(e, dict):
+                        errs.append(f"{where}.of[{i}].effects[{j}]: must be an effect object")
+                    else:
+                        errs.extend(check_effect(e, f"{where}.of[{i}].effects[{j}]", False, spell_ctx))
+            if "default" in effect and not (_is_number(effect["default"]) and 0 <= effect["default"] < len(options)):
+                errs.append(f"{where}: choose default must be the index of an option")
+    elif op == "attune":
+        adds = effect.get("adds", [])
+        if not isinstance(adds, list):
+            errs.append(f"{where}: attune adds must be a list of modify effects")
+        else:
+            for i, a in enumerate(adds):
+                if not isinstance(a, dict) or a.get("op") != "modify":
+                    errs.append(f"{where}.adds[{i}]: attune adds only modify effects")
+                else:
+                    errs.extend(check_effect(a, f"{where}.adds[{i}]"))
+        if "school" in effect and not isinstance(effect["school"], str):
+            errs.append(f"{where}: attune school must be a school name")
     elif op == "terrain":
         # One of four: lay a terrain, lift some (and the clouds), leave an
         # obstacle, or break some.
@@ -1514,6 +1550,11 @@ def check_item(item, where):
             errs.extend(check_effects(item["effects"], where + ".effects"))
     if "area" in item:
         _check_area(item["area"], where + ".area", errs)
+    if "technique" in item:
+        if not isinstance(item["technique"], dict):
+            errs.append(f"{where}: 'technique' must be an object")
+        else:
+            errs.extend(check_technique(item["technique"], where + ".technique"))
     if "range" in item and not (_is_number(item["range"]) and item["range"] >= 0):
         errs.append(f"{where}: range must be a number of tiles")
     if "status" in item:
@@ -1850,6 +1891,8 @@ def _check_spell_save(s, where, errs):
         errs.append(f"{where}: save tier '{s['tier']}' unknown (approved: {_j(VOCAB_SAVE_TIERS)})")
     if "dc" in s and (not _is_number(s["dc"]) or "tier" in s or "dc_stat" in s):
         errs.append(f"{where}: save dc is a fixed number, instead of tier and dc_stat")
+    if "rolls" in s and not (_is_number(s["rolls"]) and s["rolls"] >= 1):
+        errs.append(f"{where}: save rolls must be a number, 1 or more")
 
 
 def check_aura(d, where):

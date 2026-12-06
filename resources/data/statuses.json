@@ -9818,6 +9818,31 @@
 				}
 			],
 			"description": "A burning one here may set its neighbours alight."
+		},
+		{
+			"name": "Chod_Offering",
+			"icon": "🦴",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.spellpower",
+					"mode": "fortify",
+					"amount": {
+						"from": "status.value",
+						"pct": 50,
+						"round": "up"
+					}
+				}
+			],
+			"_comment": "A Kangling's offering: half the mana (or flesh) given, rounded up, as spellpower for the rest of the fight. Each offering is a stack."
 		}
 	]
 }

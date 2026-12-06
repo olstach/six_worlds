@@ -8,6 +8,10 @@ Consecration level = quality tier (all base stats scale)
 Outputs a JSON dict of item_id → item_data, ready to splice into items.json.
 """
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent))
+from migrate_perks_p2 import chod_technique, phurba_technique  # noqa: E402
 import json
 from pathlib import Path
 
@@ -420,11 +424,14 @@ def make_item(mat_key, mat, tier_idx, impl_key, impl):
     if impl["special"]:
         stype = impl["special"]["type"]
         sfields = impl["special"]["fields"]
+        # Perks P2: an item used in a fight carries a `technique`, built as
+        # tools/migrate_perks_p2.py builds it (the one place it is written).
         if stype == "throw_phurba":
-            entry["active_ability"] = sfields["active_ability"]
-            entry["throw_mana_cost"] = sfields["throw_mana_cost"]
-            entry["throw_base_damage"] = sfields["throw_base_damage_by_tier"][tier_idx]
-            entry["throw_save_dc"] = sfields["throw_save_dc"]
+            entry["technique"] = phurba_technique(sfields["throw_mana_cost"],
+                                                  sfields["throw_base_damage_by_tier"][tier_idx],
+                                                  sfields["throw_save_dc"])
+        elif stype == "chod_offering":
+            entry["technique"] = chod_technique(round(sfields["chod_cost_pct"] * 100, 2))
         else:
             for k, v in sfields.items():
                 entry[k] = v

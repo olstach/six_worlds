@@ -142,6 +142,11 @@
 		"lightning resistance +10% (in heavy armour)",
 		"space resistance +10% (in heavy armour)"
 	],
+	"attune_charm": [
+		"target: yourself",
+		"one of, as its user picks — power: puts on a charm it carries, with +20% spellpower for that charm's school; duration: puts on a charm it carries, with +1 status turns for that charm's school; aim: puts on a charm it carries, with +10 accuracy for that charm's school",
+		"costs nothing, a free action"
+	],
 	"avatar_of_the_storm": [
 		"aura: Avatar of the Storm"
 	],
@@ -334,6 +339,11 @@
 	"deep_freeze": [
 		"aura: Deep Freeze"
 	],
+	"diagnosis": [
+		"target: any one unit within 6 tiles",
+		"studies the target (you see its stats)",
+		"costs nothing, a free action"
+	],
 	"diamond_body": [
 		"immune to poisoned (unarmoured)",
 		"immune to diseased (unarmoured)",
@@ -515,6 +525,12 @@
 		"leaves a barricade where it struck for 3 turns (20 HP)",
 		"costs nothing"
 	],
+	"improvised_masterpiece": [
+		"target: everyone in the area",
+		"area: Circle (radius 3, caster-centered)",
+		"one of, as its user picks — Inspire: +10 accuracy, +10 dodge, +10 damage (2 turns) to allies; Demoralize: −10 accuracy, −10 dodge, −10 damage (2 turns) to enemies (on a failed save); Distract: −15 accuracy (2 turns) to enemies (on a failed save)",
+		"costs nothing"
+	],
 	"inscribed_circle": [
 		"target: yourself",
 		"lays an inscribed circle zone for 5 turns",
@@ -579,6 +595,11 @@
 		"strikes with its weapon at 125% damage",
 		"costs 4 stamina, needs its weapon in hand"
 	],
+	"magnetism": [
+		"target: one enemy within 4 tiles",
+		"save (Charm, DC 13, rolled 2 times): if every roll fails wins it over to the user's side; if some fail Pacified (3 turns)",
+		"costs nothing"
+	],
 	"masterwork": [
 		"target: one ally within 4 tiles",
 		"doubles all positive effects",
@@ -595,6 +616,11 @@
 	],
 	"mental_aftershock": [
 		"when its spell lands: Aftershocked (2 turns) on the unit it landed on"
+	],
+	"miraculous_recovery": [
+		"target: a fallen ally within 2 tiles",
+		"raises the fallen ally with 30% HP and cleanses them",
+		"costs nothing, once a fight"
 	],
 	"momentum": [
 		"when it hits: Momentum (1 turn), removes Momentum",
@@ -638,6 +664,11 @@
 	],
 	"now_you_see_me": [
 		"hides: removes statuses"
+	],
+	"observe_carefully": [
+		"target: one enemy within 8 tiles",
+		"studies the target (you see its stats)",
+		"costs nothing, a free action"
 	],
 	"offhand_jab": [
 		"+10 accuracy (with a dagger, with a dagger in the off hand)",
@@ -951,6 +982,11 @@
 		"target: any tile within 8 tiles",
 		"opens an open door gate between its tile and the aimed one for 3 turns",
 		"costs 15 mana, once a fight"
+	],
+	"the_invisible_hand": [
+		"target: one enemy within 1 tile",
+		"takes one thing it carries (a consumable first)",
+		"costs nothing, once a fight"
 	],
 	"the_laughter_turns": [
 		"target: enemies in the area",

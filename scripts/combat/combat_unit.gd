@@ -59,7 +59,6 @@ var is_dead: bool = false
 var corpse_destroyed: bool = false
 var moved_this_turn: bool = false  # Set when unit moves; cleared at turn start (used by open_the_gate perk)
 var damaru_charges: int = 0        # Spells cast while holding Damaru; at 3 → 40% mana discount on next spell, then reset
-var chod_spellpower_bonus: int = 0 # Accumulated Chöd Offering spellpower; stacks until end of combat
 var last_attacker: Node = null     # Last unit that dealt damage to this unit (used for risen_dead talisman perk)
 var dagger_attacks_this_turn: int = 0    # Dagger attacks made this turn; cleared at turn start (too_fast_to_count perk)
 var ranged_attacks_this_turn: int = 0    # Ranged attacks made this turn; cleared at turn start (one_breath_one_arrow perk)
@@ -1002,7 +1001,7 @@ func tick_mantras() -> void:
 func get_spellpower() -> int:
 	var derived = character_data.get("derived", {})
 	var weapon_sp = get_equipped_weapon().get("stats", {}).get("spellpower", 0)
-	var total: int = derived.get("spellpower", 0) + weapon_sp + CombatManager.get_continuous_stat_bonus(self, "spellpower") + _get_stat_modifier_bonus("spellpower") + chod_spellpower_bonus
+	var total: int = derived.get("spellpower", 0) + weapon_sp + CombatManager.get_continuous_stat_bonus(self, "spellpower") + _get_stat_modifier_bonus("spellpower")
 	return int(round(ValuePaths.apply_to(self, "stat.spellpower", total)))
 
 

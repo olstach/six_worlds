@@ -1,6 +1,8 @@
 """Perks: skill -> "Level N" -> perk, then a final "Cross-skill" group split by
 category. Name, description and flavor are writing; the requirements and the
 mantra flag are context. base_bonuses is plain numbers, so it is skipped."""
+import json
+
 from ..model import Entry, Field, Group
 from ._common import clean
 from ._effects_words import AURA_NAMES, _effect, _lc, condition_words, spell_parts
@@ -53,12 +55,20 @@ def technique_as_spell(t: dict) -> dict:
     spell["target"] = target
     # No spellpower reaches a technique: its damage reads as plain damage. Its
     # own statuses ("technique:<id>.<key>") read as what they do.
-    own = t.get("statuses") or {}
+    spell["effects"] = _words_ready(spell.get("effects", []), t.get("statuses") or {})
+    return spell
+
+
+def _words_ready(effects_in, own):
+    """TooltipText._technique_words_ready."""
     effects = []
-    for e in spell.get("effects", []):
-        copy = dict(e)
+    for e in effects_in:
+        copy = json.loads(json.dumps(e))
         if copy.get("op") == "damage":
             copy["plain"] = True
+        if copy.get("op") == "choose":
+            for option in copy.get("of") or []:
+                option["effects"] = _words_ready(option.get("effects") or [], own)
         named = str(copy.get("status", ""))
         if copy.get("op") == "status" and named.startswith("technique:"):
             key = named.split(".")[-1]
@@ -67,8 +77,7 @@ def technique_as_spell(t: dict) -> dict:
                 if (own[key].get("duration") or {}).get("kind") == "casts":
                     copy["duration"] = "next_spell"
         effects.append(copy)
-    spell["effects"] = effects
-    return spell
+    return effects
 
 
 def inline_status_label(d: dict) -> str:

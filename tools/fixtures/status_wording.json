@@ -145,6 +145,9 @@
 		"−1 movement",
 		"−2 initiative"
 	],
+	"Chod_Offering": [
+		"+0 spellpower (the spell's value)"
+	],
 	"Cleansed": [
 		"removes every debuff when applied",
 		"immune to negative"

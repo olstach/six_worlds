@@ -10182,11 +10182,41 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "copper",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "blessed_copper_kangling": {
       "name": "Blessed Copper Kangling",
@@ -10217,11 +10247,41 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "copper",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "empowered_copper_kangling": {
       "name": "Empowered Copper Kangling",
@@ -10252,11 +10312,41 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "copper",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "perfected_copper_kangling": {
       "name": "Perfected Copper Kangling",
@@ -10287,11 +10377,41 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "copper",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "legendary_copper_kangling": {
       "name": "Legendary Copper Kangling",
@@ -10322,11 +10442,41 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "copper",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "plain_silver_kangling": {
       "name": "Plain Silver Kangling",
@@ -10357,11 +10507,41 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "silver",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "blessed_silver_kangling": {
       "name": "Blessed Silver Kangling",
@@ -10392,11 +10572,41 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "silver",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "empowered_silver_kangling": {
       "name": "Empowered Silver Kangling",
@@ -10427,11 +10637,41 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "silver",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "perfected_silver_kangling": {
       "name": "Perfected Silver Kangling",
@@ -10462,11 +10702,41 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "silver",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "legendary_silver_kangling": {
       "name": "Legendary Silver Kangling",
@@ -10497,11 +10767,41 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "silver",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "plain_gold_kangling": {
       "name": "Plain Gold Kangling",
@@ -10532,11 +10832,41 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "blessed_gold_kangling": {
       "name": "Blessed Gold Kangling",
@@ -10567,11 +10897,41 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "empowered_gold_kangling": {
       "name": "Empowered Gold Kangling",
@@ -10602,11 +10962,41 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "perfected_gold_kangling": {
       "name": "Perfected Gold Kangling",
@@ -10637,11 +11027,41 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "legendary_gold_kangling": {
       "name": "Legendary Gold Kangling",
@@ -10672,11 +11092,41 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "plain_iron_kangling": {
       "name": "Plain Iron Kangling",
@@ -10707,11 +11157,41 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "blessed_iron_kangling": {
       "name": "Blessed Iron Kangling",
@@ -10742,11 +11222,41 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "empowered_iron_kangling": {
       "name": "Empowered Iron Kangling",
@@ -10777,11 +11287,41 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "perfected_iron_kangling": {
       "name": "Perfected Iron Kangling",
@@ -10812,11 +11352,41 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "legendary_iron_kangling": {
       "name": "Legendary Iron Kangling",
@@ -10847,11 +11417,41 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "plain_bronze_kangling": {
       "name": "Plain Bronze Kangling",
@@ -10882,11 +11482,41 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "blessed_bronze_kangling": {
       "name": "Blessed Bronze Kangling",
@@ -10917,11 +11547,41 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bronze",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "empowered_bronze_kangling": {
       "name": "Empowered Bronze Kangling",
@@ -10952,11 +11612,41 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bronze",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "perfected_sky_iron_kangling": {
       "name": "Perfected Sky-iron Kangling",
@@ -10987,11 +11677,41 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "sky_iron",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "legendary_sky_iron_kangling": {
       "name": "Legendary Sky-iron Kangling",
@@ -11022,11 +11742,41 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "sky_iron",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "plain_conch_kangling": {
       "name": "Plain Conch Kangling",
@@ -11057,11 +11807,41 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "conch",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "blessed_conch_kangling": {
       "name": "Blessed Conch Kangling",
@@ -11092,11 +11872,41 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "conch",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "empowered_conch_kangling": {
       "name": "Empowered Conch Kangling",
@@ -11127,11 +11937,41 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "conch",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "perfected_conch_kangling": {
       "name": "Perfected Conch Kangling",
@@ -11162,11 +12002,41 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "conch",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "legendary_conch_kangling": {
       "name": "Legendary Conch Kangling",
@@ -11197,11 +12067,41 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "conch",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "plain_bone_kangling": {
       "name": "Plain Bone Kangling",
@@ -11232,11 +12132,41 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "blessed_bone_kangling": {
       "name": "Blessed Bone Kangling",
@@ -11267,11 +12197,41 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "empowered_bone_kangling": {
       "name": "Empowered Bone Kangling",
@@ -11302,11 +12262,41 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "perfected_bone_kangling": {
       "name": "Perfected Bone Kangling",
@@ -11337,11 +12327,41 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "legendary_bone_kangling": {
       "name": "Legendary Bone Kangling",
@@ -11372,11 +12392,41 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "chod_offering",
-      "chod_cost_pct": 0.25,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "effects": [
+          {
+            "op": "modify",
+            "value": "resource.mana",
+            "mode": "drain",
+            "amount": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            },
+            "overflow_to": "hp"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Chod_Offering",
+            "duration": 999,
+            "value": {
+              "pct_of": "target.max_mana",
+              "value": 25.0,
+              "round": "down",
+              "min": 1
+            }
+          }
+        ]
+      }
     },
     "plain_copper_phurba": {
       "name": "Plain Copper Phurba",
@@ -11407,13 +12457,42 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 8,
-      "throw_save_dc": 16,
       "material": "copper",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 8
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "blessed_copper_phurba": {
       "name": "Blessed Copper Phurba",
@@ -11444,13 +12523,42 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 10,
-      "throw_save_dc": 16,
       "material": "copper",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 10
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "empowered_copper_phurba": {
       "name": "Empowered Copper Phurba",
@@ -11481,13 +12589,42 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 13,
-      "throw_save_dc": 16,
       "material": "copper",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 13
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "perfected_copper_phurba": {
       "name": "Perfected Copper Phurba",
@@ -11518,13 +12655,42 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 16,
-      "throw_save_dc": 16,
       "material": "copper",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 16
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "legendary_copper_phurba": {
       "name": "Legendary Copper Phurba",
@@ -11555,13 +12721,42 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 20,
-      "throw_save_dc": 16,
       "material": "copper",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 20
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "plain_silver_phurba": {
       "name": "Plain Silver Phurba",
@@ -11592,13 +12787,42 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 8,
-      "throw_save_dc": 16,
       "material": "silver",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 8
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "blessed_silver_phurba": {
       "name": "Blessed Silver Phurba",
@@ -11629,13 +12853,42 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 10,
-      "throw_save_dc": 16,
       "material": "silver",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 10
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "empowered_silver_phurba": {
       "name": "Empowered Silver Phurba",
@@ -11666,13 +12919,42 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 13,
-      "throw_save_dc": 16,
       "material": "silver",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 13
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "perfected_silver_phurba": {
       "name": "Perfected Silver Phurba",
@@ -11703,13 +12985,42 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 16,
-      "throw_save_dc": 16,
       "material": "silver",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 16
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "legendary_silver_phurba": {
       "name": "Legendary Silver Phurba",
@@ -11740,13 +13051,42 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 20,
-      "throw_save_dc": 16,
       "material": "silver",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 20
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "plain_gold_phurba": {
       "name": "Plain Gold Phurba",
@@ -11777,13 +13117,42 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 8,
-      "throw_save_dc": 16,
       "material": "gold",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 8
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "blessed_gold_phurba": {
       "name": "Blessed Gold Phurba",
@@ -11814,13 +13183,42 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 10,
-      "throw_save_dc": 16,
       "material": "gold",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 10
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "empowered_gold_phurba": {
       "name": "Empowered Gold Phurba",
@@ -11851,13 +13249,42 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 13,
-      "throw_save_dc": 16,
       "material": "gold",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 13
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "perfected_gold_phurba": {
       "name": "Perfected Gold Phurba",
@@ -11888,13 +13315,42 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 16,
-      "throw_save_dc": 16,
       "material": "gold",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 16
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "legendary_gold_phurba": {
       "name": "Legendary Gold Phurba",
@@ -11925,13 +13381,42 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 20,
-      "throw_save_dc": 16,
       "material": "gold",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 20
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "plain_iron_phurba": {
       "name": "Plain Iron Phurba",
@@ -11962,13 +13447,42 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 8,
-      "throw_save_dc": 16,
       "material": "iron",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 8
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "blessed_iron_phurba": {
       "name": "Blessed Iron Phurba",
@@ -11999,13 +13513,42 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 10,
-      "throw_save_dc": 16,
       "material": "iron",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 10
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "empowered_iron_phurba": {
       "name": "Empowered Iron Phurba",
@@ -12036,13 +13579,42 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 13,
-      "throw_save_dc": 16,
       "material": "iron",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 13
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "perfected_iron_phurba": {
       "name": "Perfected Iron Phurba",
@@ -12073,13 +13645,42 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 16,
-      "throw_save_dc": 16,
       "material": "iron",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 16
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "legendary_iron_phurba": {
       "name": "Legendary Iron Phurba",
@@ -12110,13 +13711,42 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 20,
-      "throw_save_dc": 16,
       "material": "iron",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 20
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "plain_bronze_phurba": {
       "name": "Plain Bronze Phurba",
@@ -12147,13 +13777,42 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 8,
-      "throw_save_dc": 16,
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 8
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "blessed_bronze_phurba": {
       "name": "Blessed Bronze Phurba",
@@ -12184,13 +13843,42 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 10,
-      "throw_save_dc": 16,
       "material": "bronze",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 10
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "empowered_bronze_phurba": {
       "name": "Empowered Bronze Phurba",
@@ -12221,13 +13909,42 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 13,
-      "throw_save_dc": 16,
       "material": "bronze",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 13
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "perfected_sky_iron_phurba": {
       "name": "Perfected Sky-iron Phurba",
@@ -12258,13 +13975,42 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 16,
-      "throw_save_dc": 16,
       "material": "sky_iron",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 16
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "legendary_sky_iron_phurba": {
       "name": "Legendary Sky-iron Phurba",
@@ -12295,13 +14041,42 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 20,
-      "throw_save_dc": 16,
       "material": "sky_iron",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 20
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "plain_conch_phurba": {
       "name": "Plain Conch Phurba",
@@ -12332,13 +14107,42 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 8,
-      "throw_save_dc": 16,
       "material": "conch",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 8
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "blessed_conch_phurba": {
       "name": "Blessed Conch Phurba",
@@ -12369,13 +14173,42 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 10,
-      "throw_save_dc": 16,
       "material": "conch",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 10
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "empowered_conch_phurba": {
       "name": "Empowered Conch Phurba",
@@ -12406,13 +14239,42 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 13,
-      "throw_save_dc": 16,
       "material": "conch",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 13
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "perfected_conch_phurba": {
       "name": "Perfected Conch Phurba",
@@ -12443,13 +14305,42 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 16,
-      "throw_save_dc": 16,
       "material": "conch",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 16
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "legendary_conch_phurba": {
       "name": "Legendary Conch Phurba",
@@ -12480,13 +14371,42 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 20,
-      "throw_save_dc": 16,
       "material": "conch",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 20
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "plain_bone_phurba": {
       "name": "Plain Bone Phurba",
@@ -12517,13 +14437,42 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 8,
-      "throw_save_dc": 16,
       "material": "bone",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 8
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "blessed_bone_phurba": {
       "name": "Blessed Bone Phurba",
@@ -12554,13 +14503,42 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 10,
-      "throw_save_dc": 16,
       "material": "bone",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 10
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "empowered_bone_phurba": {
       "name": "Empowered Bone Phurba",
@@ -12591,13 +14569,42 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 13,
-      "throw_save_dc": 16,
       "material": "bone",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 13
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "perfected_bone_phurba": {
       "name": "Perfected Bone Phurba",
@@ -12628,13 +14635,42 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 16,
-      "throw_save_dc": 16,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 16
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "legendary_bone_phurba": {
       "name": "Legendary Bone Phurba",
@@ -12665,13 +14701,42 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "active_ability": "throw_phurba",
-      "throw_mana_cost": 15,
-      "throw_base_damage": 20,
-      "throw_save_dc": 16,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "technique": {
+        "cost": {
+          "mana": 15
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "save": {
+          "stat": "focus",
+          "dc": 16
+        },
+        "effects": [
+          {
+            "op": "damage",
+            "amount": {
+              "from": "caster.skill.sorcery",
+              "pct": 200,
+              "add": 20
+            },
+            "type": "physical"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "Subjugated",
+            "duration": 3,
+            "to": "target",
+            "on_save": "fail"
+          }
+        ]
+      }
     },
     "plain_space_ngakpa_robe": {
       "name": "Plain Red-And-White Striped Ngakpa Robe",

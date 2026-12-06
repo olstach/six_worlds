@@ -178,6 +178,7 @@ func _ready() -> void:
 	CombatManager.turn_started.connect(_on_turn_started)
 	CombatManager.turn_ended.connect(_on_turn_ended)
 	CombatManager.unit_moved.connect(_on_unit_moved)
+	CombatManager.unit_examined.connect(_on_unit_examined)
 	CombatManager.unit_attacked.connect(_on_unit_attacked)
 	CombatManager.unit_damaged.connect(_on_unit_damaged)
 	CombatManager.unit_died.connect(_on_unit_died)
@@ -1209,6 +1210,16 @@ func _build_item_tooltip(item: Dictionary) -> String:
 			lines.append(line)
 		lines.append("")
 		lines.append("Target: Self (coats weapon)")
+
+	# An item usable in a fight (perks P2: a Kangling's offering, a Phurba's
+	# throw), worded as a technique is.
+	var t: Dictionary = item.get("technique", {})
+	if not t.is_empty():
+		lines.append("In a fight:")
+		for line in TooltipText.spell_body(TooltipText.technique_as_spell(t)):
+			lines.append("  " + line)
+		lines.append("  " + TooltipText.technique_use_words(t).capitalize().left(1) + TooltipText.technique_use_words(t).substr(1))
+		lines.append("")
 
 	var desc = item.get("description", "")
 	if desc != "":
@@ -4610,6 +4621,13 @@ func _create_examine_panel() -> void:
 
 
 ## Show the examine window for a unit
+## Op `examine` (Observe Carefully, Diagnosis): the player sees what their own
+## side studies.
+func _on_unit_examined(examiner: Node, target: Node) -> void:
+	if examiner != null and "team" in examiner and examiner.team == 0 and target is CombatUnit:
+		_show_examine_window(target)
+
+
 func _show_examine_window(unit: CombatUnit) -> void:
 	# Clear previous content
 	for child in examine_content.get_children():

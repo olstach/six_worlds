@@ -2645,7 +2645,9 @@ const PERK_STATUSES: Array[String] = ["Seized_Opening", "no_one_left_behind",
 	"Borrowed_Force", "Hit_Back", "Momentum", "Flurry", "Storm_Charged",
 	"Gloom_Touched", "Aftershocked", "Weighed_Down", "Crystallized", "Shaken_Focus", "Startled",
 	"Knife_Ready", "Patient", "Roused", "Frost_Watched", "Kindling",
-	"avatar_of_the_wind", "deep_freeze", "hungry_flames", "unbroken_circle"]
+	"avatar_of_the_wind", "deep_freeze", "hungry_flames", "unbroken_circle",
+	# Perks P2 (tools/migrate_perks_p2.py): a Kangling's offering.
+	"Chod_Offering"]
 
 
 ## The mantra descriptions' helper statuses (stage 4 leftovers,

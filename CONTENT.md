@@ -3044,7 +3044,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Magnetism** `magnetism` — after compelling_proposal
+- **Magnetism** `magnetism` — after compelling_proposal · target: one enemy within 4 tiles · save (Charm, DC 13, rolled 2 times): if every roll fails wins it over to the user's side; if some fail Pacified (3 turns) · costs nothing
   - desc: Active. Attempt to recruit an enemy. Target makes two Charm saves. Fail both: joins your party. Fail one: becomes Pacified for 3 turns.
   - flavor: (empty)
 
@@ -3395,7 +3395,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Residual Power** `residual_power`
   - desc: After casting a spell, regain 5-10% of the mana spent (random within range).
   - flavor: (empty)
-- **Attune Charm** `attune_charm`
+- **Attune Charm** `attune_charm` — target: yourself · one of, as its user picks — power: puts on a charm it carries, with +20% spellpower for that charm's school; duration: puts on a charm it carries, with +1 status turns for that charm's school; aim: puts on a charm it carries, with +10 accuracy for that charm's school · costs nothing, a free action
   - desc: Active. Consume a charm to empower the next spell from its school: +20% Spellpower, +1 turn duration, or +10% accuracy.
   - flavor: (empty)
 
@@ -3475,7 +3475,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Observe Carefully** `observe_carefully`
+- **Observe Carefully** `observe_carefully` — target: one enemy within 8 tiles · studies the target (you see its stats) · costs nothing, a free action
   - desc: Active (free action). Examine an enemy to reveal basic stats (HP, Armor, top 2 resistances) and one weakness.
   - flavor: (empty)
 
@@ -4314,7 +4314,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Improvised Masterpiece** `improvised_masterpiece`
+- **Improvised Masterpiece** `improvised_masterpiece` — target: everyone in the area · area: Circle (radius 3, caster-centered) · one of, as its user picks — Inspire: +10 accuracy, +10 dodge, +10 damage (2 turns) to allies; Demoralize: −10 accuracy, −10 dodge, −10 damage (2 turns) to enemies (on a failed save); Distract: −15 accuracy (2 turns) to enemies (on a failed save) · costs nothing
   - desc:
     > Active (1 action). Choose one: Inspire (allies gain +10% all stats), Demoralize (enemies suffer -10% all stats), or Distract (enemies suffer -15% accuracy). Affects all valid targets within 3 tiles for 2 turns.
   - flavor: (empty)
@@ -4677,7 +4677,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Diagnosis** `diagnosis`
+- **Diagnosis** `diagnosis` — target: any one unit within 6 tiles · studies the target (you see its stats) · costs nothing, a free action
   - desc:
     > Active (free action). Examine an ally to reveal all active status effects and their remaining durations. Examining an enemy reveals their HP and any vulnerabilities.
   - flavor: (empty)
@@ -4738,7 +4738,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **Miraculous Recovery** `miraculous_recovery`
+- **Miraculous Recovery** `miraculous_recovery` — target: a fallen ally within 2 tiles · raises the fallen ally with 30% HP and cleanses them · costs nothing, once a fight
   - desc: Active (once per combat). Revive a bleeding-out ally to 30% HP and cleanse all negative status effects.
   - flavor: (empty)
 
@@ -4897,7 +4897,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Nothing Is Locked** `nothing_is_locked` — after master_locksmith
   - desc: All locks below maximum difficulty are automatically opened. Maximum-difficulty locks gain +30% success.
   - flavor: (empty)
-- **The Invisible Hand** `the_invisible_hand` — after sticky_fingers
+- **The Invisible Hand** `the_invisible_hand` — after sticky_fingers · target: one enemy within 1 tile · takes one thing it carries (a consumable first) · costs nothing, once a fight
   - desc: Active (once per combat). Steal one consumable item or minor piece of equipment from an enemy. Does not break stealth.
   - flavor: (empty)
 
@@ -7391,6 +7391,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Knife_Ready** `Knife_Ready` — positive · casts 1 · +50% spellpower
   - desc: The last spell killed; the next cuts deeper.
+- **Chod_Offering** `Chod_Offering` — positive · permanent · +0 spellpower (the spell's value)
+  - desc: (empty)
 
 ## Stealth `stealth`
 

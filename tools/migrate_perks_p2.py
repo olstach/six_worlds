@@ -402,6 +402,74 @@ G5 = {
 }
 
 
+# Task 6: the odd ones.
+G6 = {
+    "observe_carefully": {"target": enemy(8), "effects": [{"op": "examine"}]},
+    "diagnosis": {"target": {"type": "single", "eligible": "all", "range": 6},
+        "effects": [{"op": "examine"}]},
+    "attune_charm": {"target": SELF, "effects": [{"op": "choose", "default": 0, "of": [
+        {"label": "power", "effects": [{"op": "attune", "adds": [mod("stat.spellpower_pct", 20)]}]},
+        {"label": "duration", "effects": [{"op": "attune", "adds": [mod("stat.status_turns", 1)]}]},
+        {"label": "aim", "effects": [{"op": "attune", "adds": [mod("stat.accuracy", 10)]}]}]}]},
+    "improvised_masterpiece": {"target": aoe("all"), "area": ring(3),
+        "save": {"stat": "focus", "dc_stat": "strength"},
+        "statuses": {
+            "inspire": held(mod("stat.accuracy", 10), mod("stat.dodge", 10), mod("stat.damage", 10), turns=2),
+            "demoralize": held(mod("stat.accuracy", 10, "drain"), mod("stat.dodge", 10, "drain"),
+                               mod("stat.damage", 10, "drain"), turns=2, polarity="negative", cats=["mental"]),
+            "distract": held(mod("stat.accuracy", 15, "drain"), turns=2, polarity="negative", cats=["mental"])},
+        "effects": [{"op": "choose", "default": 0, "of": [
+            {"label": "Inspire", "effects": [put(mine("improvised_masterpiece", "inspire"), 2, **{"if": [ALLY]})]},
+            {"label": "Demoralize", "effects": [put(mine("improvised_masterpiece", "demoralize"), 2,
+                                                    on_save="fail", **{"if": [ENEMY]})]},
+            {"label": "Distract", "effects": [put(mine("improvised_masterpiece", "distract"), 2,
+                                                  on_save="fail", **{"if": [ENEMY]})]}]}]},
+    "magnetism": {"target": enemy(4), "save": {"stat": "charm", "dc": 13, "rolls": 2},
+        "effects": [{"op": "recruit", "on_save": "fail"}, put("Pacified", 3, on_save="mixed")]},
+    "miraculous_recovery": {"target": {"type": "single", "eligible": "corpse", "range": 2},
+        "effects": [{"op": "resurrect", "tier": "revive", "hp_pct": 30, "cleanse": True}]},
+    "the_invisible_hand": {"target": enemy(1), "effects": [{"op": "steal_item"}]},
+}
+
+
+def chod_technique(cost_pct):
+    """A Kangling's Chöd offering: `cost_pct` of max mana (at least 1), what
+    mana lacks from HP; half of it, rounded up, as spellpower for the fight."""
+    paid = {"pct_of": "target.max_mana", "value": cost_pct, "round": "down", "min": 1}
+    return {"target": SELF, "effects": [
+        {"op": "modify", "value": "resource.mana", "mode": "drain", "amount": paid, "overflow_to": "hp"},
+        {"op": "status", "action": "apply", "status": "Chod_Offering", "duration": 999, "value": dict(paid)}]}
+
+
+def phurba_technique(mana, base, dc):
+    """A Phurba thrown: any range, base + 2 per Sorcery, Focus save or Subjugated."""
+    return {"cost": {"mana": mana}, "target": enemy(80), "save": {"stat": "focus", "dc": dc},
+            "effects": [{"op": "damage", "amount": {"from": "caster.skill.sorcery", "pct": 200, "add": base},
+                         "type": "physical"},
+                        put("Subjugated", 3, on_save="fail")]}
+
+
+def items_group():
+    """The item actions (Kangling, Phurba) become the item's `technique`."""
+    path = ROOT / "resources/data/items.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    n = 0
+    for iid, it in data["items"].items():
+        if not isinstance(it, dict):
+            continue
+        if it.get("special_mechanic") == "chod_offering":
+            it["technique"] = chod_technique(round(float(it.pop("chod_cost_pct", 0.25)) * 100, 2))
+            it.pop("special_mechanic")
+            n += 1
+        elif it.get("active_ability") == "throw_phurba":
+            it["technique"] = phurba_technique(int(it.pop("throw_mana_cost", 15)),
+                                               int(it.pop("throw_base_damage", 8)), int(it.pop("throw_save_dc", 16)))
+            it.pop("active_ability")
+            n += 1
+    print(f"item actions: {n} items")
+    return path, data
+
+
 def group3(perks):
     convert(perks, G3, "buffs and debuffs")
 
@@ -414,7 +482,11 @@ def group5(perks):
     convert(perks, G5, "ground and movement")
 
 
-GROUPS = [group3, group4, group5]
+def group6(perks):
+    convert(perks, G6, "the odd ones")
+
+
+GROUPS = [group3, group4, group5, group6]
 
 
 def _indent(path):
@@ -439,7 +511,9 @@ def main(write):
     for section in ("skill_perks", "cross_perks"):
         for p in perks[section].values():
             p.pop("_p2_combat_data", None)
+    item_path, items = items_group()
     if write:
+        item_path.write_text(json.dumps(items, indent=_indent(item_path), ensure_ascii=False) + "\n", encoding="utf-8")
         old.write_text(json.dumps(saved, indent="\t", sort_keys=True) + "\n", encoding="utf-8")
         PERKS.write_text(json.dumps(perks, indent=_indent(PERKS), ensure_ascii=False) + "\n", encoding="utf-8")
     else:

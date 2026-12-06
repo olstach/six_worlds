@@ -13,7 +13,7 @@ const TechniqueMeasure = preload("res://tools/technique_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/technique_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/technique_changes_p2.json"
 
-const EXPECTED_CHECKS: int = 5
+const EXPECTED_CHECKS: int = 6
 
 var failures: int = 0
 var checks_run: int = 0
@@ -40,6 +40,7 @@ func _ready() -> void:
 	_check_buffs_and_debuffs()
 	_check_attacks()
 	_check_ground()
+	_check_odd_ones()
 	await _check_techniques_match_baseline()
 
 	if checks_run != EXPECTED_CHECKS:
@@ -502,6 +503,122 @@ func _check_ground() -> void:
 	if stepper.grid_position != Vector2i(7, 5) or not _has(stepper, "technique:step_between_moments.after"):
 		_fail("step_between_moments: at %s, buff %s" % [stepper.grid_position,
 			_has(stepper, "technique:step_between_moments.after")])
+
+	SpellMeasure._clear_field(grid)
+	CombatManager.all_units = []
+	SpellMeasure._let_go(held)
+	_done()
+
+
+## Task 6: Magnetism recruits a foe who fails both Charm saves and leaves one
+## who passes both alone; Miraculous Recovery raises a bleeding ally at 30%,
+## cleansed; The Invisible Hand takes a potion; Attune Charm puts on the
+## charm the user picked the option for; Observe Carefully tells the arena;
+## a Kangling's offering pays mana then HP and stacks spellpower; a Phurba
+## costs 15 mana and hits for its base plus 2 per Sorcery.
+func _check_odd_ones() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)   # every save fails
+	SpellMeasure._clear_field(grid)
+	var talker := _unit(0, Vector2i(5, 5), ["magnetism", "miraculous_recovery", "the_invisible_hand",
+		"attune_charm", "observe_carefully"])
+	var foe := _unit(1, Vector2i(7, 5), [])
+	_turn(talker, [talker, foe])
+	_use(talker, "magnetism", foe.grid_position)
+	if foe.team != talker.team:
+		_fail("magnetism: a foe who failed both saves stayed on its side")
+	SpellMeasure._clear_field(grid)
+	CombatManager.forced_save = 1                         # every save passes
+	var stubborn := _unit(1, Vector2i(7, 5), [])
+	_turn(talker, [talker, stubborn])
+	talker.skill_cooldowns.clear()
+	_use(talker, "magnetism", stubborn.grid_position)
+	if stubborn.team == talker.team or _has(stubborn, "Pacified"):
+		_fail("magnetism: a foe who passed both saves was moved")
+	CombatManager.forced_save = 0
+
+	# Miraculous Recovery.
+	SpellMeasure._clear_field(grid)
+	var fallen := _unit(0, Vector2i(6, 5), [])
+	_turn(talker, [talker, fallen])
+	fallen.current_hp = 0
+	fallen.is_bleeding_out = true
+	CombatManager._apply_status_effect(fallen, "Burning", 3)
+	_use(talker, "miraculous_recovery", fallen.grid_position)
+	if fallen.is_bleeding_out or fallen.current_hp != int(fallen.max_hp * 0.3) or _has(fallen, "Burning"):
+		_fail("miraculous_recovery: bleeding %s, %d HP of %d, burning %s (wanted up at 30%%, cleansed)"
+			% [fallen.is_bleeding_out, fallen.current_hp, fallen.max_hp, _has(fallen, "Burning")])
+
+	# The Invisible Hand: a potion off an enemy, into the party's pack.
+	SpellMeasure._clear_field(grid)
+	var mark := _unit(1, Vector2i(6, 5), [])
+	mark.character_data["inventory"] = ["iron_sword", "health_potion"]
+	_turn(talker, [talker, mark])
+	var potions: int = ItemSystem.get_inventory_count("health_potion")
+	_use(talker, "the_invisible_hand", mark.grid_position)
+	if ItemSystem.get_inventory_count("health_potion") != potions + 1 or "health_potion" in mark.character_data["inventory"]:
+		_fail("the_invisible_hand: the potion did not change hands")
+	ItemSystem.remove_from_inventory("health_potion", 1)
+
+	# Attune Charm, the duration option.
+	SpellMeasure._clear_field(grid)
+	_turn(talker, [talker])
+	ItemSystem.add_to_inventory("fire_charm_common", 1)
+	var r: Dictionary = CombatManager.use_technique(talker, "attune_charm", talker.grid_position, {}, 1)
+	var holds_turns: bool = ValuePaths.flat_sum(talker, "stat.status_turns", CombatManager.get_spell("firebolt")) >= 1.0
+	if not r.get("success", false) or not _has(talker, "item:fire_charm_common_attuned") or not holds_turns:
+		_fail("attune_charm (duration): %s, attuned %s, +turns for fire %s" % [r.get("reason", "ok"),
+			_has(talker, "item:fire_charm_common_attuned"), holds_turns])
+	if ItemSystem.get_inventory_count("fire_charm_common") > 0:
+		ItemSystem.remove_from_inventory("fire_charm_common", ItemSystem.get_inventory_count("fire_charm_common"))
+		_fail("attune_charm: the charm was not spent")
+
+	# Observe Carefully: the arena hears of it.
+	SpellMeasure._clear_field(grid)
+	var watched := _unit(1, Vector2i(9, 5), [])
+	_turn(talker, [talker, watched])
+	var heard: Array = []
+	var listen := func(_who, whom): heard.append(whom)
+	CombatManager.unit_examined.connect(listen)
+	_use(talker, "observe_carefully", watched.grid_position)
+	CombatManager.unit_examined.disconnect(listen)
+	if heard != [watched]:
+		_fail("observe_carefully: unit_examined heard %s" % [heard])
+
+	# A Kangling: 25% of max mana, then from HP once mana runs dry.
+	SpellMeasure._clear_field(grid)
+	var bone := ItemSystem.get_item("plain_bone_kangling")
+	var monk := _unit(0, Vector2i(5, 5), [])
+	_turn(monk, [monk])
+	SpellMeasure._set_pools(monk, 1000, 40, 40)
+	var sp0: int = monk.get_spellpower()
+	var r1: Dictionary = CombatManager.use_technique(monk, "plain_bone_kangling", monk.grid_position, bone)
+	if not r1.get("success", false) or monk.current_mana != 30 or monk.get_spellpower() != sp0 + 5:
+		_fail("kangling: mana %d (wanted 30), spellpower +%d (wanted +5): %s"
+			% [monk.current_mana, monk.get_spellpower() - sp0, r1.get("reason", "ok")])
+	monk.current_mana = 3
+	var hp0: int = monk.current_hp
+	monk.actions_remaining = 2
+	CombatManager.use_technique(monk, "plain_bone_kangling", monk.grid_position, bone)
+	if monk.current_mana != 0 or hp0 - monk.current_hp != 7 or monk.get_spellpower() != sp0 + 10:
+		_fail("kangling, mana dry: mana %d, HP paid %d (wanted 7), spellpower +%d (wanted +10)"
+			% [monk.current_mana, hp0 - monk.current_hp, monk.get_spellpower() - sp0])
+
+	# A Phurba: 15 mana, base + 2 per Sorcery, from across the field.
+	SpellMeasure._clear_field(grid)
+	var pin := ItemSystem.get_item("plain_bone_phurba")
+	var thrower_sheet: Dictionary = CharacterSystem.create_blank_character()
+	thrower_sheet["skills"]["sorcery"] = 3
+	var thrower := _unit(0, Vector2i(1, 1), [], thrower_sheet)
+	var far_foe := _unit(1, Vector2i(14, 8), [])
+	_turn(thrower, [thrower, far_foe])
+	var mana0: int = thrower.current_mana
+	var foe_hp: int = far_foe.current_hp
+	var r2: Dictionary = CombatManager.use_technique(thrower, "plain_bone_phurba", far_foe.grid_position, pin)
+	var want: int = int(pin["technique"]["effects"][0]["amount"]["add"]) + 2 * CombatManager.unit_skill(thrower, "sorcery")
+	if not r2.get("success", false) or mana0 - thrower.current_mana != 15 or foe_hp - far_foe.current_hp != want \
+			or not _has(far_foe, "Subjugated"):
+		_fail("phurba: %s, mana paid %d, damage %d (wanted %d), subjugated %s" % [r2.get("reason", "ok"),
+			mana0 - thrower.current_mana, foe_hp - far_foe.current_hp, want, _has(far_foe, "Subjugated")])
 
 	SpellMeasure._clear_field(grid)
 	CombatManager.all_units = []

@@ -90,8 +90,6 @@ func _use(user: CombatUnit, perk_id: String, at: Vector2i, chosen: int = -1) -> 
 		return {}
 	var skill_data: Dictionary = data.duplicate(true)
 	skill_data["id"] = perk_id
-	if chosen >= 0:
-		skill_data["combat_data"]["chosen_option"] = chosen
 	user.actions_remaining = 9
 	user.current_stamina = 50
 	user.skill_cooldowns.clear()
@@ -99,12 +97,18 @@ func _use(user: CombatUnit, perk_id: String, at: Vector2i, chosen: int = -1) -> 
 	CombatManager.current_unit_index = 0
 	# A perk already made a technique (perks P2) is used as one.
 	if data.has("technique"):
-		return CombatManager.use_technique(user, perk_id, at)
+		return CombatManager.use_technique(user, perk_id, at, {}, chosen)
 	return CombatManager.use_active_skill(user, skill_data, at)
 
 
-## `choose_one` dispatches the option the caller picked, through the same table
-## every other skill uses.
+## How many of Improvised Masterpiece's statuses `u` carries (perks P2: its
+## options are the technique's own statuses).
+func _moved(u: CombatUnit) -> int:
+	return u.status_effects.filter(func(e): return str(e.get("status", "")).begins_with(
+		"technique:improvised_masterpiece.")).size()
+
+
+## A `choose` resolves the option the caller picked.
 func _check_choosing_an_option_does_that_option() -> void:
 	var performer := _make_unit(Vector2i(10, 10), 0)
 	# Three tiles out: within the SKILL's radius, outside the default an
@@ -121,14 +125,14 @@ func _check_choosing_an_option_does_that_option() -> void:
 		_fail("Inspire failed: %s" % str(inspire.get("reason", "?")))
 	if int(inspire.get("chosen", -1)) != 0:
 		_fail("the result does not report which option was taken")
-	var ally_modifiers: int = ally.stat_modifiers.size()
-	var foe_modifiers: int = foe.stat_modifiers.size()
+	var ally_modifiers: int = _moved(ally)
+	var foe_modifiers: int = _moved(foe)
 	if ally_modifiers == 0:
 		_fail("Inspire gave the ally three tiles away nothing — the option is "
 			+ "not inheriting the skill's radius")
 	if foe_modifiers != 0:
 		_fail("Inspire also touched the enemy")
-	if distant_ally.stat_modifiers.size() != 0:
+	if _moved(distant_ally) != 0:
 		_fail("Inspire reached an ally six tiles away, though the skill names "
 			+ "three — the radius is not being read")
 
@@ -138,19 +142,19 @@ func _check_choosing_an_option_does_that_option() -> void:
 	CharacterSystem.update_derived_stats(foe.character_data)
 	var landed := false
 	for _try in 12:
-		ally.stat_modifiers.clear()
-		foe.stat_modifiers.clear()
+		ally.status_effects.clear()
+		foe.status_effects.clear()
 		var demoralise: Dictionary = _use(performer, "improvised_masterpiece",
 			performer.grid_position, 1)
 		if not bool(demoralise.get("success", false)):
 			_fail("Demoralize failed: %s" % str(demoralise.get("reason", "?")))
 			break
-		if foe.stat_modifiers.size() > 0:
+		if _moved(foe) > 0:
 			landed = true
 			break
 	if not landed:
 		_fail("twelve Demoralizes and the enemy was never touched")
-	if ally.stat_modifiers.size() != 0:
+	if _moved(ally) != 0:
 		_fail("Demoralize also touched the ally")
 	_cleanup([performer, ally, distant_ally, foe])
 	_done()
@@ -173,15 +177,15 @@ func _check_an_option_out_of_range_is_clamped() -> void:
 ## The three branches are genuinely different, which is the point of choosing.
 func _check_a_masterpiece_can_inspire_or_demoralise() -> void:
 	var data: Dictionary = PerkSystem.get_perk_data("improvised_masterpiece")
-	var options: Array = data.get("combat_data", {}).get("options", [])
+	var options: Array = []
+	for e in data.get("technique", {}).get("effects", []):
+		if str(e.get("op", "")) == "choose":
+			options = e.get("of", [])
 	if options.size() < 3:
 		_fail("Improvised Masterpiece offers %d options, not three" % options.size())
 	var effects: Dictionary = {}
 	for option in options:
-		effects[str(option.get("effect", ""))] = true
-		if not CombatManager.is_active_skill_effect_implemented(str(option.get("effect", ""))):
-			_fail("option '%s' names effect '%s', which has no resolver"
-				% [str(option.get("label", "?")), str(option.get("effect", ""))])
+		effects[JSON.stringify(option.get("effects", []))] = true
 	if effects.size() < 2:
 		_fail("all three options do the same thing")
 	_done()

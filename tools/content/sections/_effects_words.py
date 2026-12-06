@@ -1006,6 +1006,32 @@ def spell_effect(e: dict) -> str:
         text += " (paid now)"
     elif op == "mark":
         text = "marks the target"
+    elif op == "examine":
+        text = "studies the target (you see its stats)"
+    elif op == "recruit":
+        text = "wins it over to the user's side"
+    elif op == "steal_item":
+        text = "takes one thing it carries (a consumable first)"
+    elif op == "attune":
+        text = "puts on a charm it carries" + (f" ({e['school']})" if "school" in e else "")
+        also = [_lc(_effect(a)) for a in e.get("adds") or []]
+        if also:
+            text += ", with " + ", ".join(also) + " for that charm's school"
+    elif op == "choose":
+        options = []
+        for option in e.get("of") or []:
+            said = []
+            for member in option.get("effects") or []:
+                words = spell_effect(member)
+                if not words:
+                    continue
+                if member.get("on_save") == "fail":
+                    words += " (on a failed save)"
+                elif member.get("on_save") == "pass":
+                    words += " (on a passed save)"
+                said.append(words)
+            options.append(f"{option.get('label', '?')}: " + ", ".join(said))
+        text = "one of, as its user picks — " + "; ".join(options)
     elif op == "action":
         n = int(e.get("amount", 1))
         text = f"gives {n} extra action{'' if n == 1 else 's'}"
@@ -1060,7 +1086,7 @@ def spell_body(sp: dict) -> list:
     area = sp.get("area")
     if isinstance(area, dict) and area:
         out.append("Area: " + _aoe_words(area))
-    fail, passed = [], []
+    fail, passed, mixed = [], [], []
     for e in sp.get("effects", []):
         if not isinstance(e, dict):
             continue
@@ -1072,17 +1098,23 @@ def spell_body(sp: dict) -> list:
             fail.append(text)
         elif side == "pass":
             passed.append(text)
+        elif side == "mixed":
+            mixed.append(text)
         else:
             out.append(_ucfirst(text))
-    if fail or passed:
+    if fail or passed or mixed:
         save = sp.get("save") or {}
+        rolls = int(save.get("rolls", 1))
         branches = []
         if fail:
-            branches.append("on a fail " + ", ".join(fail))
+            branches.append(("if every roll fails " if rolls > 1 else "on a fail ") + ", ".join(fail))
+        if mixed:
+            branches.append("if some fail " + ", ".join(mixed))
         if passed:
-            branches.append("on a pass " + ", ".join(passed))
+            branches.append(("if every roll passes " if rolls > 1 else "on a pass ") + ", ".join(passed))
         out.append(f"Save ({str(save.get('stat', '?')).capitalize()}, "
-                   + (f"DC {int(save['dc'])}" if "dc" in save else str(save.get("tier", "normal"))) + "): "
+                   + (f"DC {int(save['dc'])}" if "dc" in save else str(save.get("tier", "normal")))
+                   + (f", rolled {rolls} times" if rolls > 1 else "") + "): "
                    + "; ".join(branches))
     on_kill = sp.get("on_kill") or {}
     if "raise" in on_kill:

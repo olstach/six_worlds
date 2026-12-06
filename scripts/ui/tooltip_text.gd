@@ -367,12 +367,21 @@ static func technique_as_spell(t: Dictionary) -> Dictionary:
 	spell["target"] = target
 	# No spellpower reaches a technique: its damage reads as plain damage. Its
 	# own statuses ("technique:<id>.<key>") read as what they do.
-	var own: Dictionary = t.get("statuses", {})
+	spell["effects"] = _technique_words_ready(spell.get("effects", []), t.get("statuses", {}))
+	return spell
+
+
+## A technique's effects made ready to word (technique_as_spell), a `choose`'s
+## options too.
+static func _technique_words_ready(list: Array, own: Dictionary) -> Array:
 	var effects: Array = []
-	for e in spell.get("effects", []):
-		var copy: Dictionary = (e as Dictionary).duplicate()
+	for e in list:
+		var copy: Dictionary = (e as Dictionary).duplicate(true)
 		if str(copy.get("op", "")) == "damage":
 			copy["plain"] = true
+		if str(copy.get("op", "")) == "choose":
+			for option in copy.get("of", []):
+				option["effects"] = _technique_words_ready(option.get("effects", []), own)
 		var named: String = str(copy.get("status", ""))
 		if str(copy.get("op", "")) == "status" and named.begins_with("technique:"):
 			var key: String = named.get_slice(".", named.get_slice_count(".") - 1)
@@ -381,8 +390,7 @@ static func technique_as_spell(t: Dictionary) -> Dictionary:
 				if str(own[key].get("duration", {}).get("kind", "")) == "casts":
 					copy["duration"] = "next_spell"
 		effects.append(copy)
-	spell["effects"] = effects
-	return spell
+	return effects
 
 
 ## An inline status (a technique's own) as what it does: "+25 accuracy,
@@ -1831,6 +1839,7 @@ static func spell_body(spell: Dictionary, caster = null) -> PackedStringArray:
 		out.append("Area: " + AoEResolver.describe(area))
 	var fail_parts: Array[String] = []
 	var pass_parts: Array[String] = []
+	var mixed_parts: Array[String] = []
 	for effect in SpellInfo.effects_of(spell):
 		if typeof(effect) != TYPE_DICTIONARY:
 			continue
@@ -1842,17 +1851,23 @@ static func spell_body(spell: Dictionary, caster = null) -> PackedStringArray:
 				fail_parts.append(text)
 			"pass":
 				pass_parts.append(text)
+			"mixed":
+				mixed_parts.append(text)
 			_:
 				out.append(_ucfirst(text))
-	if not fail_parts.is_empty() or not pass_parts.is_empty():
+	if not fail_parts.is_empty() or not pass_parts.is_empty() or not mixed_parts.is_empty():
 		var save: Dictionary = spell.get("save", {})
-		var line: String = "Save (%s, %s): " % [str(save.get("stat", "?")).capitalize(),
-			"DC %d" % int(save["dc"]) if save.has("dc") else str(save.get("tier", "normal"))]
+		var rolls: int = int(save.get("rolls", 1))
+		var line: String = "Save (%s, %s%s): " % [str(save.get("stat", "?")).capitalize(),
+			"DC %d" % int(save["dc"]) if save.has("dc") else str(save.get("tier", "normal")),
+			(", rolled %d times" % rolls) if rolls > 1 else ""]
 		var branches: Array[String] = []
 		if not fail_parts.is_empty():
-			branches.append("on a fail " + ", ".join(fail_parts))
+			branches.append(("if every roll fails " if rolls > 1 else "on a fail ") + ", ".join(fail_parts))
+		if not mixed_parts.is_empty():
+			branches.append("if some fail " + ", ".join(mixed_parts))
 		if not pass_parts.is_empty():
-			branches.append("on a pass " + ", ".join(pass_parts))
+			branches.append(("if every roll passes " if rolls > 1 else "on a pass ") + ", ".join(pass_parts))
 		out.append(line + "; ".join(branches))
 	var on_kill: Dictionary = spell.get("on_kill", {})
 	if on_kill.has("raise"):
@@ -2092,6 +2107,35 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 			text += " (paid now)"
 		"mark":
 			text = "marks the target"
+		"examine":
+			text = "studies the target (you see its stats)"
+		"recruit":
+			text = "wins it over to the user's side"
+		"steal_item":
+			text = "takes one thing it carries (a consumable first)"
+		"attune":
+			text = "puts on a charm it carries" + ((" (%s)" % str(effect["school"])) if effect.has("school") else "")
+			var also: Array[String] = []
+			for add in effect.get("adds", []):
+				also.append(lowercase_first(_effect_sentence(add, {}, "", "")))
+			if not also.is_empty():
+				text += ", with %s for that charm's school" % ", ".join(also)
+		"choose":
+			var options: Array[String] = []
+			for option in effect.get("of", []):
+				var said: Array[String] = []
+				for member in option.get("effects", []):
+					var words: String = _spell_effect_text(member, spell, caster)
+					if words == "":
+						continue
+					match str(member.get("on_save", "")):
+						"fail":
+							words += " (on a failed save)"
+						"pass":
+							words += " (on a passed save)"
+					said.append(words)
+				options.append("%s: %s" % [str(option.get("label", "?")), ", ".join(said)])
+			text = "one of, as its user picks — " + "; ".join(options)
 		"action":
 			var n: int = int(effect.get("amount", 1))
 			text = "gives %d extra action%s" % [n, "" if n == 1 else "s"]

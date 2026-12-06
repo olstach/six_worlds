@@ -729,6 +729,20 @@ for _p in glob.glob(os.path.join(ROOT, "scripts/**/*.gd"), recursive=True):
         continue
     for _m in _flag_call.finditer(open(_p, encoding="utf-8").read()):
         _flag_readers.update(re.findall(r'"([^"]+)"', _m.group(1)))
+# A `target_has_flag` condition in the data asks for the flag at runtime
+# (EffectResolver reads it through StatusRules.has_flag): The Laughter Turns
+# finds the demoralized that way (perks P2).
+def _conditions_flags(node):
+    if isinstance(node, dict):
+        if "target_has_flag" in node:
+            yield str(node["target_has_flag"])
+        for _v in node.values():
+            yield from _conditions_flags(_v)
+    elif isinstance(node, list):
+        for _v in node:
+            yield from _conditions_flags(_v)
+for _datafile in ("perks.json", "statuses.json", "items.json", "spells.json"):
+    _flag_readers.update(_conditions_flags(load("resources/data/" + _datafile)))
 _vocab_flags = set(re.findall(r'"([a-z_0-9]+)"', re.search(
     r"const FLAGS\b[^=]*=\s*\[(.*?)\]", open(os.path.join(
         ROOT, "scripts/effects/effect_vocab.gd"), encoding="utf-8").read(), re.S).group(1)))
