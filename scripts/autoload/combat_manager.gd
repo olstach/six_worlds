@@ -2107,10 +2107,11 @@ func _apply_hit_damage(attacker: Node, defender: Node, result: Dictionary) -> vo
 
 ## apply_damage() for a combat-skill hit, flagging the target first so its
 ## floating number reads "12 crit!" like an ordinary weapon crit does.
-func _apply_damage_flagging_crit(target: Node, damage: int, dmg_type: String, crit: bool) -> void:
+func _apply_damage_flagging_crit(target: Node, damage: int, dmg_type: String, crit: bool,
+		source: Node = null) -> void:
 	if "next_damage_is_crit" in target:
 		target.next_damage_is_crit = crit
-	apply_damage(target, damage, dmg_type)
+	apply_damage(target, damage, dmg_type, source)
 	if "next_damage_is_crit" in target:
 		target.next_damage_is_crit = false
 
@@ -2964,7 +2965,11 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 				DamageType.display_name(damage_type).to_lower()])
 			if int(resisted.damage) <= 0:
 				return
-		damage = int(resisted.damage)
+		# A blow that ignores part of the resistance (strike resist_ignore_pct).
+		if _resist_pierce_pct > 0.0 and int(resisted.damage) < damage:
+			damage = int(resisted.damage) + int((damage - int(resisted.damage)) * _resist_pierce_pct / 100.0)
+		else:
+			damage = int(resisted.damage)
 		if damage <= 0:
 			unit_damaged.emit(unit, 0, damage_type)
 			return
@@ -6601,7 +6606,6 @@ var _reaction_depth: int = 0
 var _reaction_damage_mult: float = 1.0
 
 
-
 ## A trap is a zone that waits: nothing happens until somebody steps on it.
 ##
 ## Which is why it costs nothing new — zones already answer "who just walked
@@ -6657,7 +6661,6 @@ func _resolve_mass_teleport(user: Node, combat_data: Dictionary,
 	return {"success": true, "effects": [{"type": "mass_teleport", "count": moved.size()}]}
 
 
-
 ## Set while a spell that ignores resistance is resolving. A flag rather than a
 ## damage type, because the spell is ordinary in every other way — and cleared
 ## in the same breath it is set, so nothing can leak past one cast.
@@ -6691,7 +6694,6 @@ func redirect_target(defender: Node, attacker: Node = null) -> Node:
 			return null
 		return guard
 	return null
-
 
 
 ## A moving summon's turn (template `mover`: Ball Lightning, Searing Orb).
@@ -7007,31 +7009,6 @@ func _resolve_steal_item(user: Node, combat_data: Dictionary,
 	combat_log.emit("%s lifts %s off %s." % [user.unit_name,
 		ItemSystem.get_item(taken).get("name", taken), mark.unit_name])
 	return {"success": true, "effects": [{"type": "steal", "item": taken, "from": mark}]}
-
-
-## Put a spell on an arrow. The next ranged attack delivers it on hit.
-##
-## The spell is chosen by the caller where a picker exists; absent one, the
-## highest-level single-target spell the caster can afford, which is the
-## choice an archer would make anyway.
-func _resolve_imbued_attack(user: Node, combat_data: Dictionary) -> Dictionary:
-	if not user.is_ranged_weapon():
-		return {"success": false, "reason": "Needs a ranged weapon"}
-	var spell_id: String = str(combat_data.get("spell", ""))
-	if spell_id == "":
-		spell_id = _best_imbuable_spell(user)
-	if spell_id == "":
-		return {"success": false, "reason": "No single-target spell to imbue"}
-	var spell: Dictionary = get_spell(spell_id)
-	var cost: int = SpellInfo.mana_cost(spell)
-	if user.current_mana < cost:
-		return {"success": false, "reason": "Not enough mana for %s" % spell.get("name", spell_id)}
-
-	user.current_mana -= cost
-	user.set_meta("imbued_spell", spell_id)
-	combat_log.emit("%s draws with %s on the arrow."
-		% [user.unit_name, spell.get("name", spell_id)])
-	return {"success": true, "effects": [{"type": "imbue", "spell": spell_id}]}
 
 
 ## The best single-target spell this unit knows and can pay for.
@@ -8582,7 +8559,6 @@ func is_active_skill_effect_implemented(effect: String) -> bool:
 	return effect in IMPLEMENTED_SKILL_EFFECTS
 
 
-
 ## Dispatch one active-skill effect to its resolver.
 ##
 ## Pulled out of use_active_skill() so that `choose_one` can hand a chosen
@@ -8593,12 +8569,6 @@ func _dispatch_skill_effect(user: Node, effect_type: String,
 	var result: Dictionary = {"success": true, "effects": []}
 
 	match effect_type:
-		"attack_with_bonus":
-			result = _resolve_attack_skill(user, combat_data, target_pos)
-		"dash_attack":
-			result = _resolve_dash_attack(user, combat_data, target_pos)
-		"aoe_attack":
-			result = _resolve_aoe_skill(user, combat_data, target_pos)
 		"teleport":
 			result = _resolve_teleport(user, combat_data, target_pos)
 		"enter_stealth":
@@ -8618,12 +8588,8 @@ func _dispatch_skill_effect(user: Node, effect_type: String,
 			result = _resolve_buff_allies_all(user, combat_data)
 		"destroy_obstacle":
 			result = _resolve_destroy_obstacle(user, combat_data, target_pos)
-		"grapple":
-			result = _resolve_grapple(user, combat_data, target_pos)
 		"retreat":
 			result = _resolve_retreat(user, combat_data)
-		"aoe_damage_and_status":
-			result = _resolve_aoe_damage_and_status(user, combat_data, target_pos)
 		"create_terrain":
 			result = _resolve_create_terrain(user, combat_data, target_pos)
 		"collapse_terrain":
@@ -8642,8 +8608,6 @@ func _dispatch_skill_effect(user: Node, effect_type: String,
 			result = _resolve_create_images(user, combat_data)
 		"steal_item":
 			result = _resolve_steal_item(user, combat_data, target_pos)
-		"imbued_attack":
-			result = _resolve_imbued_attack(user, combat_data)
 		"recruit_or_pacify":
 			result = _resolve_recruit_or_pacify(user, combat_data, target_pos)
 		"chod_offering":
@@ -8701,21 +8665,108 @@ func technique_spell(technique_id: String, source: Dictionary = {}) -> Dictionar
 	return normalize_spell(spell)
 
 
-## A technique's weapon blow (op `strike`): the attacker's hit roll against
-## the defender, then its weapon's damage at `power_pct` %, its weapon's type.
-## No procs, no counters: those belong to an attack (op `attack`).
-## {hit, damage}.
-func technique_strike(attacker: Node, defender: Node, power_pct: float = 100.0) -> Dictionary:
+## A technique's weapon blow (op `strike`): the attacker's weapon damage at the
+## defender, as the effect's fields say (EffectVocab.OP_FIELDS strike):
+##   power_pct          % of the weapon's damage (100)
+##   accuracy           + to the hit chance
+##   hit                "roll" (default), "sure" (95% whatever the dodge),
+##                      "always" (no roll)
+##   armor_ignore_pct   that % of the defender's Armor added back on
+##   resist_ignore_pct  that % of what its resistance would take is not taken
+##   push               pushed first; blocked_damage_bonus_pct adds to the blow
+##                      when it had nowhere to go (Overwhelming Blow)
+## `falloff` multiplies the damage (an area's ring). No procs, no counters:
+## those belong to an attack (op `attack`). {hit, damage, killed}.
+func technique_strike(attacker: Node, defender: Node, spec: Dictionary = {},
+		falloff: float = 1.0) -> Dictionary:
 	if defender == null or not defender.is_alive():
-		return {"hit": false, "damage": 0}
-	if randf() * 100.0 > calculate_hit_chance(attacker, defender):
-		combat_log.emit("%s's blow misses %s." % [attacker.unit_name, defender.unit_name])
-		return {"hit": false, "damage": 0}
+		return {"hit": false, "damage": 0, "killed": false}
+	match str(spec.get("hit", "roll")):
+		"always":
+			pass
+		"sure":
+			if randf() * 100.0 > 95.0:
+				combat_log.emit("%s's blow misses %s." % [attacker.unit_name, defender.unit_name])
+				return {"hit": false, "damage": 0, "killed": false}
+		_:
+			var chance: float = calculate_hit_chance(attacker, defender) + float(spec.get("accuracy", 0))
+			if randf() * 100.0 > chance:
+				combat_log.emit("%s's blow misses %s." % [attacker.unit_name, defender.unit_name])
+				return {"hit": false, "damage": 0, "killed": false}
+	var power: float = float(spec.get("power_pct", 100))
+	if power <= 0.0:
+		# A touch that had to land and hurts nothing (a grapple's hold).
+		return {"hit": true, "damage": 0, "killed": false}
 	var dmg_type: String = attacker.get_weapon_damage_type()
-	var damage: int = int(calculate_physical_damage(attacker, defender, dmg_type).damage * power_pct / 100.0)
-	apply_damage(defender, damage, dmg_type, attacker)
+	var rolled: Dictionary = calculate_physical_damage(attacker, defender, dmg_type)
+	# The push comes first: its bonus depends on whether it found room.
+	if spec.has("push"):
+		power += float(_apply_push(attacker, defender, spec["push"]).get("damage_bonus_pct", 0))
+	var damage: int = int(int(rolled.damage * power / 100.0) * falloff)
+	var armor_pct: float = float(spec.get("armor_ignore_pct", 0))
+	if armor_pct > 0.0:
+		damage += int(defender.get_armor() * armor_pct / 100.0)
+	_resist_pierce_pct = float(spec.get("resist_ignore_pct", 0))
+	_apply_damage_flagging_crit(defender, damage, dmg_type, bool(rolled.crit), attacker)
+	_resist_pierce_pct = 0.0
 	_check_immediate_combat_end()
-	return {"hit": true, "damage": damage}
+	return {"hit": true, "damage": damage, "killed": not defender.is_alive()}
+
+
+## Set by technique_strike for its one apply_damage: that % of what
+## resistance would take off the blow is not taken (Final Cut).
+var _resist_pierce_pct: float = 0.0
+
+
+## Run up to `tiles` steps along the mover's own paths to the tile nearest
+## `target` within its weapon's reach (move mode `dash`: Lunge). It does not
+## move if it is already as close as its paths allow. {ok, moved, reason}.
+func dash_toward(mover: Node, target: Node, tiles: int) -> Dictionary:
+	if combat_grid == null or target == null:
+		return {"ok": false, "moved": 0, "reason": "nowhere to run"}
+	var reach: int = mover.get_attack_range()
+	var mode = mover.get_movement_mode() if mover.has_method("get_movement_mode") else 0
+	var best: Vector2i = mover.grid_position
+	var best_dist: int = _grid_distance(best, target.grid_position)
+	for tile in combat_grid.get_reachable_tiles(mover.grid_position, tiles, mode):
+		var d: int = _grid_distance(tile, target.grid_position)
+		if d > 0 and d <= reach and d < best_dist:
+			best_dist = d
+			best = tile
+	if best == mover.grid_position:
+		return {"ok": best_dist <= reach, "moved": 0, "reason": "" if best_dist <= reach else "cannot close in"}
+	var from: Vector2i = mover.grid_position
+	combat_grid.move_unit(mover, best)
+	unit_moved.emit(mover, from, best)
+	return {"ok": true, "moved": _grid_distance(from, best), "reason": ""}
+
+
+## The next ranged attack `user` makes carries a single-target spell it knows
+## (`spell_id`, or the best it can pay for), paid now (op `imbue`: Arcane
+## Archer). The attack delivers it (attack_unit, "imbued_spell"). {ok, reason}.
+func imbue_next_shot(user: Node, spell_id: String = "") -> Dictionary:
+	var why: String = imbue_refusal(user, spell_id)
+	if why != "":
+		return {"ok": false, "reason": why}
+	var id: String = spell_id if spell_id != "" else _best_imbuable_spell(user)
+	var spell: Dictionary = get_spell(id)
+	user.current_mana -= SpellInfo.mana_cost(spell)
+	user.set_meta("imbued_spell", id)
+	combat_log.emit("%s draws with %s on the arrow." % [user.unit_name, spell.get("name", id)])
+	return {"ok": true, "reason": ""}
+
+
+## Why `user` cannot imbue a shot now, or "".
+func imbue_refusal(user: Node, spell_id: String = "") -> String:
+	if not user.has_method("is_ranged_weapon") or not user.is_ranged_weapon():
+		return "Needs a ranged weapon"
+	var id: String = spell_id if spell_id != "" else _best_imbuable_spell(user)
+	if id == "":
+		return "No single-target spell to imbue"
+	var spell: Dictionary = get_spell(id)
+	if user.current_mana < SpellInfo.mana_cost(spell):
+		return "Not enough mana for %s" % spell.get("name", id)
+	return ""
 
 
 ## The tiles `user` may aim the technique at.
@@ -8755,6 +8806,21 @@ func technique_refusal(user: Node, technique_id: String, source: Dictionary = {}
 		return "Not enough HP"
 	if bool(t.get("requires_weapon", false)) and not unit_has_required_weapon(user, str(owner.get("skill", ""))):
 		return "Requires %s weapon equipped" % "/".join(get_required_weapon_types(str(owner.get("skill", ""))))
+	# What its user must be (`requires`: conditions judged on the user).
+	if t.has("requires"):
+		var judge := EffectContext.new()
+		judge.caster = user
+		judge.container_kind = "technique"
+		for cond in t["requires"]:
+			if not EffectResolver._condition_met(cond, judge, user):
+				return "Needs: %s" % TooltipText.condition_words(cond)
+	# An effect that cannot act at all refuses the whole technique, so it
+	# spends nothing (an imbue with no spell to carry).
+	for effect in t.get("effects", []):
+		if typeof(effect) == TYPE_DICTIONARY and str(effect.get("op", "")) == "imbue":
+			var no: String = imbue_refusal(user, str(effect.get("spell", "")))
+			if no != "":
+				return no
 	return ""
 
 
@@ -8987,160 +9053,6 @@ func _shady_dealings_detected(unit: Node) -> bool:
 	return _run_stealth_detection(unit)
 
 
-
-## Attack with accuracy/damage bonuses (Measured Strike, Aimed Shot, Final Cut, etc.)
-func _resolve_attack_skill(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var target = get_unit_at(target_pos)
-	if target == null or not target.is_alive():
-		return {"success": false, "reason": "No valid target"}
-	if target.team == user.team:
-		return {"success": false, "reason": "Cannot target allies"}
-
-	var distance = _grid_distance(user.grid_position, target_pos)
-	var max_range = combat_data.get("range", user.get_attack_range())
-	if distance > max_range:
-		return {"success": false, "reason": "Out of range"}
-
-	# Calculate hit with bonus accuracy
-	var accuracy_bonus = combat_data.get("accuracy_bonus", 0)
-	var damage_bonus_pct = combat_data.get("damage_bonus_pct", 0)
-	var armor_ignore_pct = combat_data.get("armor_ignore_pct", 0)
-	var resist_ignore_pct = combat_data.get("resist_ignore_pct", 0)
-	var ignore_dodge = combat_data.get("ignore_dodge", false)
-
-	# Roll to hit
-	var hit_chance = calculate_hit_chance(user, target) + accuracy_bonus
-	if ignore_dodge:
-		hit_chance = 95.0  # Near guaranteed but not immune to nat 1
-	var roll = randf() * 100.0
-	var hit = roll <= hit_chance
-
-	if not hit:
-		return {"success": true, "hit": false, "roll": roll, "hit_chance": hit_chance, "target": target, "effects": []}
-
-	# Calculate damage
-	var dmg_type = user.get_weapon_damage_type()
-	var dmg_result = calculate_physical_damage(user, target, dmg_type)
-	var damage = dmg_result.damage
-
-	# Forced movement, resolved before damage because an effect may make its
-	# bonus conditional on the push failing — Overwhelming Blow deals its extra
-	# 25% only when the target had nowhere to go.
-	var push_result: Dictionary = {}
-	if combat_data.has("push"):
-		push_result = _apply_push(user, target, combat_data["push"])
-		damage_bonus_pct += int(push_result.get("damage_bonus_pct", 0))
-
-	# Apply damage bonus
-	if damage_bonus_pct > 0:
-		damage = int(damage * (1.0 + damage_bonus_pct / 100.0))
-
-	# Apply armor/resist ignore
-	if armor_ignore_pct > 0:
-		# Recalculate without some armor
-		var armor = target.get_armor()
-		var armor_reduced = int(armor * armor_ignore_pct / 100.0)
-		damage += armor_reduced  # Add back the armor that was subtracted
-
-	# Apply damage
-	_apply_damage_flagging_crit(target, damage, dmg_type, bool(dmg_result.crit))
-	_check_immediate_combat_end()
-
-	var result = {
-		"success": true, "hit": true, "damage": damage, "target": target,
-		"roll": roll, "hit_chance": hit_chance, "crit": dmg_result.crit,
-		"effects": []
-	}
-
-	# Apply on-hit buff to self
-	var self_buff = combat_data.get("self_buff", {})
-	if not self_buff.is_empty():
-		var stat = self_buff.get("stat", "")
-		var value = self_buff.get("value", 0)
-		var duration = self_buff.get("duration", 1)
-		_apply_stat_modifier(user, stat, value, duration)
-		result.effects.append({"type": "self_buff", "stat": stat, "value": value, "duration": duration})
-
-	# Apply on-hit debuff to target
-	var target_debuff = combat_data.get("target_debuff", {})
-	if not target_debuff.is_empty() and target.is_alive():
-		var stat = target_debuff.get("stat", "")
-		var value = target_debuff.get("value", 0)
-		var duration = target_debuff.get("duration", 2)
-		_apply_stat_modifier(target, stat, -value, duration)
-		result.effects.append({"type": "target_debuff", "stat": stat, "value": value, "duration": duration})
-
-	if not push_result.is_empty():
-		result.effects.append({"type": "push", "target": target,
-			"moved": push_result.get("moved", 0), "lost": push_result.get("lost", 0)})
-
-	# Stamina refund on kill
-	var refund_on_kill = combat_data.get("refund_on_kill", 0)
-	if refund_on_kill > 0 and not target.is_alive():
-		user.restore_stamina(refund_on_kill)
-		result.effects.append({"type": "refund", "amount": refund_on_kill})
-
-	return result
-
-
-## Dash + Attack (Lunge, Whirling Advance, etc.)
-func _resolve_dash_attack(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var target = get_unit_at(target_pos)
-	if target == null or not target.is_alive():
-		return {"success": false, "reason": "No valid target"}
-	if target.team == user.team:
-		return {"success": false, "reason": "Cannot target allies"}
-
-	var dash_range = combat_data.get("dash_range", 2)
-	var distance = _grid_distance(user.grid_position, target_pos)
-	if distance > dash_range + user.get_attack_range():
-		return {"success": false, "reason": "Target too far to dash-attack"}
-
-	# Move toward target (find closest adjacent tile)
-	var best_tile = user.grid_position
-	var best_dist = 999
-	if combat_grid:
-		var movement_mode = user.get_movement_mode() if user.has_method("get_movement_mode") else 0
-		var reachable = combat_grid.get_reachable_tiles(user.grid_position, dash_range, movement_mode)
-		for tile in reachable:
-			var d = _grid_distance(tile, target_pos)
-			if d > 0 and d <= user.get_attack_range() and d < best_dist:
-				best_dist = d
-				best_tile = tile
-
-	# Move without using an action (it's part of the skill)
-	if best_tile != user.grid_position and combat_grid:
-		var from = user.grid_position
-		combat_grid.move_unit(user, best_tile)
-		unit_moved.emit(user, from, best_tile)
-
-	# Now attack
-	var damage_bonus_pct = combat_data.get("damage_bonus_pct", 0)
-	var hit_chance = calculate_hit_chance(user, target)
-	var roll = randf() * 100.0
-	var hit = roll <= hit_chance
-
-	if not hit:
-		return {"success": true, "hit": false, "roll": roll, "hit_chance": hit_chance,
-				"target": target, "moved_to": best_tile, "effects": []}
-
-	var dmg_type = user.get_weapon_damage_type()
-	var dmg_result = calculate_physical_damage(user, target, dmg_type)
-	var damage = int(dmg_result.damage * (1.0 + damage_bonus_pct / 100.0))
-
-	_apply_damage_flagging_crit(target, damage, dmg_type, bool(dmg_result.crit))
-	_check_immediate_combat_end()
-
-	return {
-		"success": true, "hit": true, "damage": damage, "target": target,
-		"moved_to": best_tile, "roll": roll, "hit_chance": hit_chance,
-		"crit": dmg_result.crit, "effects": []
-	}
-
-
-
-
-## AoE skill (Volley, Ground Slam, etc.)
 ## Units an active skill's area covers, using the same AoEResolver shapes spells
 ## use. Pass team = -1 for everyone, or a team id to filter.
 ##
@@ -9180,33 +9092,6 @@ func _units_in_skill_aoe(user: Node, combat_data: Dictionary, target_pos: Vector
 	return hit
 
 
-func _resolve_aoe_skill(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var max_range = combat_data.get("range", 4)
-	var distance = _grid_distance(user.grid_position, target_pos)
-	if distance > max_range:
-		return {"success": false, "reason": "Out of range"}
-
-	var damage_pct = combat_data.get("damage_pct", 60)  # % of normal damage
-
-	var enemy_team: int = 1 - (user.team if "team" in user else 0)
-	var hit_targets: Array = _units_in_skill_aoe(user, combat_data, target_pos, enemy_team)
-
-	var effects: Array = []
-	var aoe_block: Dictionary = _skill_aoe_block(combat_data)
-	for target in hit_targets:
-		var dmg_type = user.get_weapon_damage_type()
-		var dmg_result = calculate_physical_damage(user, target, dmg_type)
-		var damage = int(dmg_result.damage * damage_pct / 100.0)
-		# Opt-in per-ring falloff. Returns 1.0 unless the shape declares one.
-		damage = int(damage * AoEResolver.falloff_at(
-			aoe_block, user.grid_position, target_pos, target.grid_position))
-		apply_damage(target, damage, dmg_type)
-		effects.append({"type": "aoe_damage", "target": target, "damage": damage})
-
-	_check_immediate_combat_end()
-	return {"success": true, "hit_count": hit_targets.size(), "effects": effects}
-
-
 ## Teleport (Step Between Moments, etc.)
 func _resolve_teleport(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
 	var teleport_range = combat_data.get("teleport_range", 3)
@@ -9239,8 +9124,6 @@ func _resolve_teleport(user: Node, combat_data: Dictionary, target_pos: Vector2i
 		effects.append({"type": "buff", "stat": stat, "value": value, "duration": duration})
 
 	return {"success": true, "teleported_to": target_pos, "effects": effects}
-
-
 
 
 ## Get the targeting type for a skill's combat_data
@@ -9703,9 +9586,6 @@ func _skill_save(user: Node, target: Node, combat_data: Dictionary,
 	return SaveSystem.roll(target, save_type, dc)
 
 
-
-
-
 ## Revive a bleeding-out or downed ally (miraculous_recovery).
 func _resolve_revive_ally(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
 	var max_range = combat_data.get("range", 2)
@@ -9827,7 +9707,6 @@ func _resolve_buff_allies_all(user: Node, combat_data: Dictionary) -> Dictionary
 	return {"success": true, "effects": effects}
 
 
-
 ## Destroy an obstacle at the target tile (universal_solvent).
 func _resolve_destroy_obstacle(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
 	var max_range = combat_data.get("range", 3)
@@ -9844,37 +9723,6 @@ func _resolve_destroy_obstacle(user: Node, combat_data: Dictionary, target_pos: 
 	combat_grid.remove_obstacle(target_pos)
 	combat_log.emit("%s dissolves the obstacle!" % user.unit_name)
 	return {"success": true, "effects": [{"type": "destroy_obstacle", "pos": target_pos}]}
-
-
-
-
-
-## Grapple a melee target (brawlers_grapple): hit roll then apply Grappled status.
-func _resolve_grapple(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var max_range = combat_data.get("range", 1)
-	if _grid_distance(user.grid_position, target_pos) > max_range:
-		return {"success": false, "reason": "Out of range (grapple is melee only)"}
-
-	var target = get_unit_at(target_pos)
-	if target == null or not target.is_alive():
-		return {"success": false, "reason": "No target"}
-	if target.team == user.team:
-		return {"success": false, "reason": "Cannot grapple allies"}
-
-	# Accuracy roll (uses normal melee hit chance)
-	var hit_chance = calculate_hit_chance(user, target)
-	if randf() * 100.0 > hit_chance:
-		combat_log.emit("%s fails to grapple %s!" % [user.unit_name, target.unit_name])
-		return {"success": true, "hit": false, "effects": []}
-
-	# Apply statuses from combat_data (Grappled with duration 99 = until escaped)
-	var statuses = combat_data.get("statuses", [{"status": "Immobilized", "duration": 2}])
-	for se in statuses:
-		_apply_status_effect(target, se.get("status", "Immobilized"), se.get("duration", 2), 0, user)
-
-	combat_log.emit("%s grapples %s!" % [user.unit_name, target.unit_name])
-	return {"success": true, "hit": true, "target": target, "effects": [{"type": "grapple", "target": target}]}
-
 
 
 ## Teleport the unit to their deployment zone back row (strategic_withdrawal).
@@ -9906,44 +9754,6 @@ func _resolve_retreat(user: Node, _combat_data: Dictionary) -> Dictionary:
 	unit_moved.emit(user, from, dest)
 	combat_log.emit("%s makes a strategic withdrawal!" % user.unit_name)
 	return {"success": true, "effects": [{"type": "retreat", "destination": dest}]}
-
-
-## AoE spell-like damage + status with save (drowning_pressure).
-func _resolve_aoe_damage_and_status(user: Node, combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var max_range = combat_data.get("range", 5)
-	if _grid_distance(user.grid_position, target_pos) > max_range:
-		return {"success": false, "reason": "Out of range"}
-
-	var damage_pct = combat_data.get("damage_pct", 75)
-	var damage_element = combat_data.get("damage_element", "physical")
-	var save_type = combat_data.get("save_type", "focus")
-	var statuses = combat_data.get("statuses", [])
-	var effects: Array = []
-
-	var enemy_team: int = 1 - (user.team if "team" in user else 0)
-	for enemy in _units_in_skill_aoe(user, combat_data, target_pos, enemy_team):
-		# Spellpower-scaled damage, with opt-in per-ring falloff.
-		var base_dmg = int(user.get_spellpower() * damage_pct / 100.0)
-		base_dmg = int(base_dmg * AoEResolver.falloff_at(
-			_skill_aoe_block(combat_data), user.grid_position, target_pos,
-			enemy.grid_position))
-		apply_damage(enemy, base_dmg, damage_element)
-		effects.append({"type": "damage", "target": enemy, "damage": base_dmg})
-
-		# Status on failed save
-		if not _skill_save(user, enemy, combat_data, save_type).success and enemy.is_alive():
-			for se in statuses:
-				_apply_status_effect(enemy, se.get("status", ""), se.get("duration", 2), 0, user)
-				effects.append({"type": "status", "target": enemy, "status": se.get("status", "")})
-
-	_check_immediate_combat_end()
-	combat_log.emit("%s unleashes a devastating wave!" % user.unit_name)
-	return {"success": true, "effects": effects}
-
-
-
-
-
 
 
 ## Chöd Offering (Kangling): sacrifice 25% of max mana, or HP if mana insufficient.
@@ -10169,7 +9979,6 @@ func unit_has_required_weapon(unit: Node, skill_name: String) -> bool:
 func _unit_has_perk(unit: Node, perk_id: String) -> bool:
 	var char_data = unit.character_data if "character_data" in unit else {}
 	return PerkSystem.has_perk(char_data, perk_id)
-
 
 
 ## Returns true if the unit is tagged as biological (affected by anatomy_knowledge, pressure_points).

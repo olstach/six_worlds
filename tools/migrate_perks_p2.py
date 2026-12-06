@@ -227,6 +227,64 @@ G3 = {
 }
 
 
+
+def aimed(eligible, rng):
+    """An area aimed at a tile within `rng`."""
+    return {"type": "aoe", "eligible": eligible, "range": rng}
+
+
+KILLED = {"blow_killed": True}
+
+G4 = {
+    "measured_strike": {"target": enemy(1),
+        "statuses": {"guard": held(mod("stat.armor", 15))},
+        "effects": [strike(accuracy=20), put(mine("measured_strike", "guard"), 1, "caster", **{"if": [LANDED]})]},
+    "final_cut": {"target": enemy(1),
+        "effects": [strike(armor_ignore_pct=50, resist_ignore_pct=50),
+                    mod("resource.stamina", 4, "restore") | {"to": "caster", "if": [KILLED]}]},
+    "sundering_blow": {"target": enemy(1),
+        "statuses": {"sundered": held(mod("stat.armor", 30, "drain"), turns=3, polarity="negative")},
+        "effects": [strike(), put(mine("sundering_blow", "sundered"), 3, **{"if": [LANDED]})]},
+    "overhead_chop": {"target": enemy(1),
+        "statuses": {"open": held(mod("stat.dodge", 15, "drain"), polarity="negative")},
+        "effects": [strike(power_pct=130, armor_ignore_pct=15),
+                    put(mine("overhead_chop", "open"), 1, "caster", **{"if": [LANDED]})]},
+    "one_inch": {"target": enemy(1), "effects": [strike(power_pct=300, armor_ignore_pct=100, hit="sure")]},
+    "overwhelming_blow": {"target": enemy(1),
+        "effects": [strike(push={"tiles": 1, "blocked_damage_bonus_pct": 25})]},
+    "mountain_falls": {"target": enemy(1), "effects": [strike(power_pct=200)]},
+    "one_breath_one_kill": {"target": enemy(80), "effects": [strike(armor_ignore_pct=100, hit="sure")]},
+    "holy_smite": {"target": enemy(1), "effects": [strike(power_pct=130)]},
+    "lunge": {"target": enemy(3),
+        "effects": [{"op": "move", "mode": "dash", "tiles": 2}, strike(power_pct=125)]},
+    "whirling_advance": {"target": enemy(5),
+        "effects": [{"op": "move", "mode": "dash", "tiles": 4}, strike()]},
+    "volley": {"target": aimed("enemy", 6), "area": {"shape": "circle", "size": 1, "origin": "target"},
+        "effects": [strike(power_pct=60, hit="always")]},
+    "red_harvest": {"target": aimed("enemy", 1),
+        "area": {"shape": "arc", "size": 1, "width": 3, "origin": "caster"},
+        "effects": [strike(hit="always")]},
+    "sweeping_strike": {"target": aimed("enemy", 2),
+        "area": {"shape": "arc", "size": 2, "width": 3, "origin": "caster"},
+        "effects": [strike(power_pct=75, hit="always")]},
+    "impaling_strike": {"target": aimed("enemy", 2),
+        "area": {"shape": "line", "size": 2, "width": 1, "origin": "caster", "falloff": [100, 60]},
+        "effects": [strike(hit="always")]},
+    "ground_slam": {"target": aimed("enemy", 1), "area": {"shape": "circle", "size": 1, "origin": "target"},
+        "effects": [strike(power_pct=60, hit="always")]},
+    "the_mountain_answers": {"target": aimed("enemy", 2), "area": {"shape": "circle", "size": 2, "origin": "target"},
+        "effects": [strike(hit="always")]},
+    "drowning_pressure": {"target": aimed("enemy", 5), "area": {"shape": "circle", "size": 3, "origin": "target"},
+        "save": {"stat": "focus", "dc_stat": "focus"},
+        "effects": [{"op": "damage", "type": "crushing",
+                     "amount": {"from": "caster.stat.spellpower", "pct": 75, "round": "down"}},
+                    put("Silenced", 2, on_save="fail")]},
+    "brawlers_grapple": {"target": enemy(1),
+        "effects": [strike(power_pct=0), put("Grappled", 99, **{"if": [LANDED]})]},
+    "arcane_archer": {"target": SELF, "requires": ["wielding_ranged"], "effects": [{"op": "imbue"}]},
+}
+
+
 # The skills whose actives need their weapon in hand (CombatManager.
 # get_required_weapon_types): the old use_active_skill checked it for all.
 WEAPON_SKILLS = {"swords", "axes", "maces", "spears", "daggers", "ranged", "unarmed", "martial_arts"}
@@ -282,7 +340,11 @@ def group3(perks):
     convert(perks, G3, "buffs and debuffs")
 
 
-GROUPS = [group3]
+def group4(perks):
+    convert(perks, G4, "attacks")
+
+
+GROUPS = [group3, group4]
 
 
 def _indent(path):

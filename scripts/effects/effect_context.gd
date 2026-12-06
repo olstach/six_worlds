@@ -107,6 +107,9 @@ var damage_dealt: float = 0.0
 ## landed (the `blow_landed` condition reads it).
 var blows: Dictionary = {}
 
+## Perks P2: how many of this list's strikes brought their target down.
+var blow_kills: int = 0
+
 ## Perks P2: how many statuses this list's removals took off (`removed_any`).
 var removed: int = 0
 

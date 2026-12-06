@@ -3,7 +3,7 @@ category. Name, description and flavor are writing; the requirements and the
 mantra flag are context. base_bonuses is plain numbers, so it is skipped."""
 from ..model import Entry, Field, Group
 from ._common import clean
-from ._effects_words import AURA_NAMES, _effect, _lc, spell_parts
+from ._effects_words import AURA_NAMES, _effect, _lc, condition_words, spell_parts
 from .statuses import describe_flags, describe_triggers
 
 TITLE = "Perks"
@@ -100,6 +100,8 @@ def technique_use_words(t: dict) -> str:
         bits.append("ends the turn")
     if t.get("requires_weapon"):
         bits.append("needs its weapon in hand")
+    for cond in t.get("requires") or []:
+        bits.append("only " + condition_words(cond))
     return ", ".join(bits)
 
 

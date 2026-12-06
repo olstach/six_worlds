@@ -558,6 +558,30 @@ class EffectVocabTests(unittest.TestCase):
         perk["technique"]["statuses"]["buff"]["polarity"] = "sideways"
         self.assertNotEqual(check_perk(perk, "p"), [])
 
+    def test_technique_vocabulary_p2_task4(self):
+        # Perks P2 Task 4: what the attack techniques needed.
+        from effect_check import check_perk
+        ok = [{"op": "strike", "power_pct": 0}, {"op": "strike", "accuracy": 20, "hit": "sure",
+               "armor_ignore_pct": 50, "resist_ignore_pct": 50,
+               "push": {"tiles": 1, "blocked_damage_bonus_pct": 25}},
+              {"op": "strike", "hit": "always"}, {"op": "imbue"}, {"op": "imbue", "spell": "firebolt"},
+              {"op": "move", "mode": "dash", "tiles": 2},
+              {"op": "modify", "value": "resource.stamina", "mode": "restore", "amount": 4,
+               "to": "caster", "if": [{"blow_killed": True}]}]
+        for e in ok:
+            self.assertEqual(check_effect(e, "t"), [], e)
+        bad = [{"op": "strike", "hit": "maybe"}, {"op": "strike", "push": {"tiles": "far"}},
+               {"op": "strike", "push": {"tiles": 1, "spin": 2}}, {"op": "strike", "accuracy": "lots"},
+               {"op": "imbue", "spell": 3}, {"op": "move", "mode": "sprint", "tiles": 2}]
+        for e in bad:
+            self.assertNotEqual(check_effect(e, "t"), [], e)
+        perk = {"name": "P", "technique": {"target": {"type": "aoe", "eligible": "enemy", "range": 2},
+                "area": {"shape": "line", "size": 2, "origin": "caster", "falloff": [100, 60]},
+                "requires": ["wielding_ranged"], "effects": [{"op": "strike", "hit": "always"}]}}
+        self.assertEqual(check_perk(perk, "p"), [])
+        perk["technique"]["requires"] = ["wielding_a_banana"]
+        self.assertNotEqual(check_perk(perk, "p"), [])
+
     def test_worn_vocabulary_stage4(self):
         # Stage 4 Task 6: what worn equipment needed, every piece universal.
         ok = [{"op": "modify", "value": "resist.Bleeding", "mode": "fortify", "amount": 50},

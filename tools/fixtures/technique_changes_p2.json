@@ -83,6 +83,19 @@
 					]
 				}
 			}
+		},
+		"task4_dash": {
+			"ruling": "Lunge and Whirling Advance list their targets in the spell order (nearest first), so the measure aims at the adjacent enemy rather than the diagonal one; and the dash (move mode dash) does not step when the target is already within the weapon's reach (the old one always moved to 'the closest tile', even one no closer).",
+			"entries": {
+				"lunge": {
+					"aim": "(1, 0)",
+					"caster.moved": "(0, 0)"
+				},
+				"whirling_advance": {
+					"aim": "(1, 0)",
+					"caster.moved": "(0, 0)"
+				}
+			}
 		}
 	}
 }

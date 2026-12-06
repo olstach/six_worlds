@@ -131,6 +131,11 @@
 	"anatomy_knowledge": [
 		"blow power x1.1 (against a foe that is biological)"
 	],
+	"arcane_archer": [
+		"target: yourself",
+		"loads its next arrow with the best single-target spell it knows (paid now)",
+		"costs 4 stamina, only with a ranged weapon"
+	],
 	"armored_skin": [
 		"fire resistance +10% (in heavy armour)",
 		"ice resistance +10% (in heavy armour)",
@@ -189,6 +194,12 @@
 		"target: yourself",
 		"+30 armor (1 turn)",
 		"costs nothing, cooldown 3 turns, a free action"
+	],
+	"brawlers_grapple": [
+		"target: one enemy within 1 tile",
+		"grabs at the target (a hit roll, no damage)",
+		"Grappled (99 turns), when the blow lands",
+		"costs 5 stamina"
 	],
 	"break_through": [
 		"target: yourself",
@@ -324,6 +335,13 @@
 		"−15 armor (2 turns), when the blow lands",
 		"costs 4 stamina, needs its weapon in hand"
 	],
+	"drowning_pressure": [
+		"target: enemies in the area within 5 tiles",
+		"area: Circle (radius 3)",
+		"75% of the caster's Spellpower crushing damage",
+		"save (Focus, normal): on a fail Silenced (2 turns)",
+		"costs nothing, once a fight"
+	],
 	"efficient_enchanting": [
 		"−10% mana cost (for Enchantment spells)"
 	],
@@ -361,6 +379,12 @@
 	],
 	"field_surgeon": [
 		"its medical items may also treat a wound"
+	],
+	"final_cut": [
+		"target: one enemy within 1 tile",
+		"strikes with its weapon, ignores 50% of armor, ignores 50% of resistance",
+		"restores 4 stamina (when the blow kills)",
+		"costs 8 stamina, needs its weapon in hand"
 	],
 	"first_to_strike": [
 		"when an enemy comes within reach (within 2 tiles): makes a free attack against the other unit"
@@ -400,6 +424,12 @@
 		"+100% spellpower (for its next spell)",
 		"costs nothing"
 	],
+	"ground_slam": [
+		"target: enemies in the area within 1 tile",
+		"area: Circle (radius 1)",
+		"strikes with its weapon at 60% damage, no roll to hit",
+		"costs 5 stamina, needs its weapon in hand"
+	],
 	"grounded": [
 		"+15% of its base armor armor (when it has not moved this turn)"
 	],
@@ -426,11 +456,22 @@
 	"hit_back_harder": [
 		"when it takes damage: Hit Back (1 turn)"
 	],
+	"holy_smite": [
+		"target: one enemy within 1 tile",
+		"strikes with its weapon at 130% damage",
+		"costs 4 stamina"
+	],
 	"hungry_flames": [
 		"aura: Hungry Flames"
 	],
 	"immune_system": [
 		"aura: Immune System"
+	],
+	"impaling_strike": [
+		"target: enemies in the area within 2 tiles",
+		"area: Line (length 2), damage by ring 100/60%",
+		"strikes with its weapon, no roll to hit",
+		"costs 6 stamina, needs its weapon in hand"
 	],
 	"improved_parry": [
 		"+20% of its accuracy armor (with a sword)"
@@ -488,6 +529,12 @@
 	"lucid_rest": [
 		"+50 rest mantra pct"
 	],
+	"lunge": [
+		"target: one enemy within 3 tiles",
+		"runs up to 2 tiles to the target",
+		"strikes with its weapon at 125% damage",
+		"costs 4 stamina, needs its weapon in hand"
+	],
 	"masterwork": [
 		"target: one ally within 4 tiles",
 		"doubles all positive effects",
@@ -496,12 +543,23 @@
 	"measured_radiance": [
 		"when its spell lands (25% chance): Blinded (1 turn) on the unit it landed on"
 	],
+	"measured_strike": [
+		"target: one enemy within 1 tile",
+		"strikes with its weapon, +20 to hit",
+		"+15 armor (1 turn), when the blow lands",
+		"costs 3 stamina, needs its weapon in hand"
+	],
 	"mental_aftershock": [
 		"when its spell lands: Aftershocked (2 turns) on the unit it landed on"
 	],
 	"momentum": [
 		"when it hits: Momentum (1 turn), removes Momentum",
 		"when its attack misses: removes Momentum"
+	],
+	"mountain_falls": [
+		"target: one enemy within 1 tile",
+		"strikes with its weapon at 200% damage",
+		"costs 10 stamina, once a fight, needs its weapon in hand"
 	],
 	"mystic_healer": [
 		"when its spell lands: one of Strengthened (2 turns), Hastened (2 turns), Shielded (2 turns), Inspired (2 turns), picked at random"
@@ -545,6 +603,16 @@
 		"+15 accuracy (with a ranged weapon, on its first attack of a turn)",
 		"blow armor set to 0 (with a ranged weapon, on its first attack of a turn, on a critical hit)"
 	],
+	"one_breath_one_kill": [
+		"target: one enemy within 80 tiles",
+		"strikes with its weapon, a sure hit (95%), ignores 100% of armor",
+		"costs 6 stamina, once a fight, needs its weapon in hand"
+	],
+	"one_inch": [
+		"target: one enemy within 1 tile",
+		"strikes with its weapon at 300% damage, a sure hit (95%), ignores 100% of armor",
+		"costs 8 stamina, once a fight, needs its weapon in hand"
+	],
 	"one_perfect_sentence": [
 		"target: yourself",
 		"+200% spellpower, +100% mana cost (for its next spell)",
@@ -555,6 +623,17 @@
 	],
 	"opportunist": [
 		"when a melee blow misses it: makes a free attack against the other unit at 75% power"
+	],
+	"overhead_chop": [
+		"target: one enemy within 1 tile",
+		"strikes with its weapon at 130% damage, ignores 15% of armor",
+		"−15 dodge (1 turn), when the blow lands",
+		"costs 3 stamina, needs its weapon in hand"
+	],
+	"overwhelming_blow": [
+		"target: one enemy within 1 tile",
+		"strikes with its weapon, pushes it 1 tile first (+25% damage if it has nowhere to go)",
+		"costs 3 stamina, needs its weapon in hand"
 	],
 	"pacify_the_confused": [
 		"target: one enemy within 6 tiles",
@@ -631,6 +710,12 @@
 	],
 	"rattle_the_cage": [
 		"crit: Stunned (1 turn) on the other unit"
+	],
+	"red_harvest": [
+		"target: enemies in the area within 1 tile",
+		"area: Arc (3 tiles wide, reach 1)",
+		"strikes with its weapon, no roll to hit",
+		"costs 8 stamina, needs its weapon in hand"
 	],
 	"relentless": [
 		"crit: makes a free attack against the other unit"
@@ -762,6 +847,18 @@
 		"gives 1 extra action, even past its most to the nearest ally, not on itself, if it is a summon",
 		"costs nothing, a free action"
 	],
+	"sundering_blow": [
+		"target: one enemy within 1 tile",
+		"strikes with its weapon",
+		"−30 armor (3 turns), when the blow lands",
+		"costs 4 stamina, needs its weapon in hand"
+	],
+	"sweeping_strike": [
+		"target: enemies in the area within 2 tiles",
+		"area: Arc (3 tiles wide, reach 2)",
+		"strikes with its weapon at 75% damage, no roll to hit",
+		"costs 4 stamina, needs its weapon in hand"
+	],
 	"taunt": [
 		"target: yourself",
 		"enemies go for it first (2 turns)",
@@ -783,6 +880,12 @@
 		"area: Circle (radius 6, caster-centered)",
 		"save (Focus, normal): on a fail Confused (2 turns) to enemies, if it counts as demoralized",
 		"costs nothing, once a fight"
+	],
+	"the_mountain_answers": [
+		"target: enemies in the area within 2 tiles",
+		"area: Circle (radius 2)",
+		"strikes with its weapon, no roll to hit",
+		"costs 8 stamina, needs its weapon in hand"
 	],
 	"the_performance_of_a_lifetime": [
 		"target: everyone in the area",
@@ -851,6 +954,12 @@
 		"Cursed (2 turns), if it took anything off",
 		"costs nothing"
 	],
+	"volley": [
+		"target: enemies in the area within 6 tiles",
+		"area: Circle (radius 1)",
+		"strikes with its weapon at 60% damage, no roll to hit",
+		"costs 6 stamina, needs its weapon in hand"
+	],
 	"walking_meditation": [
 		"+2 movement (while chanting)"
 	],
@@ -872,6 +981,12 @@
 	],
 	"where_i_meant_to_be": [
 		"unhides: Inspired (1 turn), Dodge Buff (1 turn)"
+	],
+	"whirling_advance": [
+		"target: one enemy within 5 tiles",
+		"runs up to 4 tiles to the target",
+		"strikes with its weapon",
+		"costs 4 stamina, needs its weapon in hand"
 	],
 	"wide_arc": [
 		"when it hits (around it, within 1 tiles): 50% of the damage dealt as slashing damage (at least 1)"

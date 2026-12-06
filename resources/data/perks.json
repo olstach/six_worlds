@@ -564,17 +564,55 @@
       "description": "Active (3 Stamina). Make an attack with +20% accuracy. On hit, gain +15% Armor for 1 turn.",
       "flavor": "The sword teaches restraint before aggression.",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "attack_with_bonus",
-        "targeting": "single_enemy",
-        "range": 1,
-        "stamina_cost": 3,
-        "accuracy_bonus": 20,
-        "self_buff": {
-          "stat": "armor",
-          "value": 15,
-          "duration": 1
-        }
+      "technique": {
+        "cost": {
+          "stamina": 3
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "statuses": {
+          "guard": {
+            "polarity": "positive",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.armor",
+                "mode": "fortify",
+                "amount": 15
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "accuracy": 20
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:measured_strike.guard",
+            "duration": 1,
+            "to": "caster",
+            "if": [
+              {
+                "blow_landed": true
+              }
+            ]
+          }
+        ]
       }
     },
     "read_the_line": {
@@ -617,12 +655,27 @@
       "description": "Active (4 Stamina). Leap up to 2 tiles toward an enemy and make a sword attack with +25% damage.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "dash_attack",
-        "targeting": "dash_attack",
-        "stamina_cost": 4,
-        "dash_range": 2,
-        "damage_bonus_pct": 25
+      "technique": {
+        "cost": {
+          "stamina": 4
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 3
+        },
+        "effects": [
+          {
+            "op": "move",
+            "mode": "dash",
+            "tiles": 2
+          },
+          {
+            "op": "strike",
+            "power_pct": 125
+          }
+        ]
       }
     },
     "riposte": {
@@ -735,14 +788,35 @@
       "description": "Active (8 Stamina). A precise strike that ignores 50% of Armor and 50% of Resistances. If it kills the target, refund 4 Stamina.",
       "flavor": "Conflict ends when the line is drawn cleanly.",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "attack_with_bonus",
-        "targeting": "single_enemy",
-        "range": 1,
-        "stamina_cost": 8,
-        "armor_ignore_pct": 50,
-        "resist_ignore_pct": 50,
-        "refund_on_kill": 4
+      "technique": {
+        "cost": {
+          "stamina": 8
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "armor_ignore_pct": 50,
+            "resist_ignore_pct": 50
+          },
+          {
+            "op": "modify",
+            "value": "resource.stamina",
+            "mode": "restore",
+            "amount": 4,
+            "to": "caster",
+            "if": [
+              {
+                "blow_killed": true
+              }
+            ]
+          }
+        ]
       }
     },
     "centered_stance": {
@@ -978,11 +1052,26 @@
       "description": "Active (4 Stamina). Move up to your full Speed and make a melee attack at any point during the movement.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "dash_attack",
-        "targeting": "dash_attack",
-        "stamina_cost": 4,
-        "dash_range": 4
+      "technique": {
+        "cost": {
+          "stamina": 4
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 5
+        },
+        "effects": [
+          {
+            "op": "move",
+            "mode": "dash",
+            "tiles": 4
+          },
+          {
+            "op": "strike"
+          }
+        ]
       }
     },
     "disrupting_palm": {
@@ -2408,13 +2497,28 @@
       "description": "Active (6 Stamina). Attack all enemies in a 2-tile-wide, 3-tile-long cone at 60% damage.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "aoe_attack",
-        "targeting": "aoe_point",
-        "stamina_cost": 6,
-        "range": 6,
-        "aoe_radius": 1,
-        "damage_pct": 60
+      "technique": {
+        "cost": {
+          "stamina": 6
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "aoe",
+          "eligible": "enemy",
+          "range": 6
+        },
+        "area": {
+          "shape": "circle",
+          "size": 1,
+          "origin": "target"
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "power_pct": 60,
+            "hit": "always"
+          }
+        ]
       }
     },
     "kill_zone": {
@@ -4108,18 +4212,28 @@
       "description": "Active (8 Stamina). Attack all enemies in a 180-degree arc for full damage with +15% crit chance.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "aoe_attack",
-        "targeting": "aoe_point",
-        "stamina_cost": 8,
-        "range": 1,
-        "damage_pct": 100,
-        "aoe": {
-          "type": "arc",
+      "technique": {
+        "cost": {
+          "stamina": 8
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "aoe",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "area": {
+          "shape": "arc",
           "size": 1,
           "width": 3,
           "origin": "caster"
-        }
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "hit": "always"
+          }
+        ]
       }
     },
     "sundering_blow": {
@@ -4130,16 +4244,54 @@
       "description": "Active (4 Stamina). Make an attack that reduces target's Armor by 30% for 3 turns.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "attack_with_bonus",
-        "targeting": "single_enemy",
-        "range": 1,
-        "stamina_cost": 4,
-        "target_debuff": {
-          "stat": "armor",
-          "value": 30,
-          "duration": 3
-        }
+      "technique": {
+        "cost": {
+          "stamina": 4
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "statuses": {
+          "sundered": {
+            "polarity": "negative",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 3
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.armor",
+                "mode": "drain",
+                "amount": 30
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "strike"
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:sundering_blow.sundered",
+            "duration": 3,
+            "to": "target",
+            "if": [
+              {
+                "blow_landed": true
+              }
+            ]
+          }
+        ]
       }
     },
     "crack_the_line": {
@@ -4168,18 +4320,56 @@
       "description": "Active (3 Stamina). A slow attack with +30% damage and +15% armor penetration, but you suffer -15% Dodge until next turn.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "attack_with_bonus",
-        "targeting": "single_enemy",
-        "range": 1,
-        "stamina_cost": 3,
-        "damage_bonus_pct": 30,
-        "armor_ignore_pct": 15,
-        "self_buff": {
-          "stat": "dodge",
-          "value": -15,
-          "duration": 1
-        }
+      "technique": {
+        "cost": {
+          "stamina": 3
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "statuses": {
+          "open": {
+            "polarity": "negative",
+            "categories": [
+              "physical"
+            ],
+            "scope": "combat",
+            "duration": {
+              "kind": "turns",
+              "base": 1
+            },
+            "while_active": [
+              {
+                "op": "modify",
+                "value": "stat.dodge",
+                "mode": "drain",
+                "amount": 15
+              }
+            ]
+          }
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "power_pct": 130,
+            "armor_ignore_pct": 15
+          },
+          {
+            "op": "status",
+            "action": "apply",
+            "status": "technique:overhead_chop.open",
+            "duration": 1,
+            "to": "caster",
+            "if": [
+              {
+                "blow_landed": true
+              }
+            ]
+          }
+        ]
       }
     },
     "breaking_point": {
@@ -4634,15 +4824,27 @@
       "description": "Active (once per combat, 8 Stamina). Deal triple damage with an unarmed strike that cannot be Dodged or blocked by Armor.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "attack_with_bonus",
-        "targeting": "single_enemy",
-        "stamina_cost": 8,
-        "once_per_combat": true,
-        "range": 1,
-        "damage_bonus_pct": 200,
-        "armor_ignore_pct": 100,
-        "ignore_dodge": true
+      "technique": {
+        "cost": {
+          "stamina": 8
+        },
+        "uses": {
+          "once_per_combat": true
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "power_pct": 300,
+            "armor_ignore_pct": 100,
+            "hit": "sure"
+          }
+        ]
       }
     },
     "akimbo": {
@@ -6723,18 +6925,29 @@
       "description": "Active (4 Stamina). Attack all enemies within reach in a 180-degree arc at 75% damage.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "aoe_attack",
-        "targeting": "aoe_point",
-        "stamina_cost": 4,
-        "range": 2,
-        "damage_pct": 75,
-        "aoe": {
-          "type": "arc",
+      "technique": {
+        "cost": {
+          "stamina": 4
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "aoe",
+          "eligible": "enemy",
+          "range": 2
+        },
+        "area": {
+          "shape": "arc",
           "size": 2,
           "width": 3,
           "origin": "caster"
-        }
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "power_pct": 75,
+            "hit": "always"
+          }
+        ]
       }
     },
     "impaling_strike": {
@@ -6745,14 +6958,18 @@
       "description": "Active (6 Stamina). Attack in a line, hitting up to 2 enemies. Full damage to the first, 60% to the second.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "aoe_attack",
-        "targeting": "aoe_point",
-        "stamina_cost": 6,
-        "range": 2,
-        "damage_pct": 100,
-        "aoe": {
-          "type": "line",
+      "technique": {
+        "cost": {
+          "stamina": 6
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "aoe",
+          "eligible": "enemy",
+          "range": 2
+        },
+        "area": {
+          "shape": "line",
           "size": 2,
           "width": 1,
           "origin": "caster",
@@ -6760,7 +6977,13 @@
             100,
             60
           ]
-        }
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "hit": "always"
+          }
+        ]
       }
     },
     "water_finds_the_gap": {
@@ -7121,20 +7344,41 @@
       "description": "Active (once per combat, 15 Mana). All enemies in a 3-tile radius take crushing Water damage (75% Spellpower) and are Silenced for 2 turns (Focus save negates silence, damage still applies).",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "aoe_damage_and_status",
-        "targeting": "aoe_point",
-        "once_per_combat": true,
-        "range": 5,
-        "aoe_radius": 3,
-        "damage_pct": 75,
-        "damage_element": "crushing",
-        "save_type": "focus",
-        "dc_stat": "focus",
-        "statuses": [
+      "technique": {
+        "uses": {
+          "once_per_combat": true
+        },
+        "target": {
+          "type": "aoe",
+          "eligible": "enemy",
+          "range": 5
+        },
+        "area": {
+          "shape": "circle",
+          "size": 3,
+          "origin": "target"
+        },
+        "save": {
+          "stat": "focus",
+          "dc_stat": "focus"
+        },
+        "effects": [
           {
+            "op": "damage",
+            "type": "crushing",
+            "amount": {
+              "from": "caster.stat.spellpower",
+              "pct": 75,
+              "round": "down"
+            }
+          },
+          {
+            "op": "status",
+            "action": "apply",
             "status": "Silenced",
-            "duration": 2
+            "duration": 2,
+            "to": "target",
+            "on_save": "fail"
           }
         ]
       }
@@ -8419,15 +8663,25 @@
       "description": "Active (3 Stamina). Make an attack that pushes the enemy 1 tile. If they can't be pushed (wall, another unit), they take +25% damage instead.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "attack_with_bonus",
-        "targeting": "single_enemy",
-        "range": 1,
-        "stamina_cost": 3,
-        "push": {
-          "tiles": 1,
-          "blocked_damage_bonus_pct": 25
-        }
+      "technique": {
+        "cost": {
+          "stamina": 3
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "push": {
+              "tiles": 1,
+              "blocked_damage_bonus_pct": 25
+            }
+          }
+        ]
       }
     },
     "follow_through": {
@@ -8447,13 +8701,28 @@
       "description": "Active (5 Stamina). Strike the ground, dealing 60% damage to all enemies within 1 tile. Enemies must pass a Finesse save or be knocked prone.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "aoe_attack",
-        "targeting": "aoe_point",
-        "stamina_cost": 5,
-        "range": 1,
-        "aoe_radius": 1,
-        "damage_pct": 60
+      "technique": {
+        "cost": {
+          "stamina": 5
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "aoe",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "area": {
+          "shape": "circle",
+          "size": 1,
+          "origin": "target"
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "power_pct": 60,
+            "hit": "always"
+          }
+        ]
       }
     },
     "earthquake": {
@@ -8475,13 +8744,25 @@
       "description": "Active (10 Stamina, once per combat). Devastating overhead strike dealing 200% damage. Target must pass a Constitution save at -20% or be Stunned for 2 turns. All enemies within 1 tile take 50% damage.",
       "flavor": "",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "attack_with_bonus",
-        "targeting": "single_enemy",
-        "range": 1,
-        "stamina_cost": 10,
-        "once_per_combat": true,
-        "damage_bonus_pct": 100
+      "technique": {
+        "cost": {
+          "stamina": 10
+        },
+        "uses": {
+          "once_per_combat": true
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "power_pct": 200
+          }
+        ]
       }
     },
     "relentless_advance": {
@@ -10174,13 +10455,27 @@
       "description": "Active (8 Stamina). Strike the ground rather than a target. Every enemy within 2 tiles is Knocked_Down and takes crushing damage equal to your Strength; structures and obstacles in the radius are destroyed outright.",
       "flavor": "You do not argue with a mace. You are simply, eventually, agreed with.",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "aoe_attack",
-        "targeting": "aoe_point",
-        "stamina_cost": 8,
-        "range": 2,
-        "aoe_radius": 2,
-        "damage_pct": 100
+      "technique": {
+        "cost": {
+          "stamina": 8
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "aoe",
+          "eligible": "enemy",
+          "range": 2
+        },
+        "area": {
+          "shape": "circle",
+          "size": 2,
+          "origin": "target"
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "hit": "always"
+          }
+        ]
       }
     },
     "the_line_holds": {
@@ -10200,14 +10495,26 @@
       "description": "Active (once per combat, 6 Stamina). Spend your whole turn aiming. The shot ignores cover, line of sight, and Armor entirely, and critically hits if the target is below half HP.",
       "flavor": "The arrow was released a long time before it left the string.",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "attack_with_bonus",
-        "targeting": "single_enemy",
-        "stamina_cost": 6,
-        "once_per_combat": true,
-        "range": 80,
-        "armor_ignore_pct": 100,
-        "ignore_dodge": true
+      "technique": {
+        "cost": {
+          "stamina": 6
+        },
+        "uses": {
+          "once_per_combat": true
+        },
+        "requires_weapon": true,
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 80
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "armor_ignore_pct": 100,
+            "hit": "sure"
+          }
+        ]
       }
     },
     "empty_hand_full_world": {
@@ -10750,15 +11057,31 @@
       "description": "Active (5 Stamina). Grab an adjacent enemy. They cannot move or attack until they pass a Strength check (your Strength + Unarmed vs their Strength + 10). Your unarmed attacks against a grappled target have +30% accuracy and cannot be Dodged.",
       "flavor": "You're not going anywhere.",
       "is_mantra": false,
-      "combat_data": {
-        "effect": "grapple",
-        "targeting": "single_enemy",
-        "stamina_cost": 5,
-        "range": 1,
-        "statuses": [
+      "technique": {
+        "cost": {
+          "stamina": 5
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "effects": [
           {
+            "op": "strike",
+            "power_pct": 0
+          },
+          {
+            "op": "status",
+            "action": "apply",
             "status": "Grappled",
-            "duration": 99
+            "duration": 99,
+            "to": "target",
+            "if": [
+              {
+                "blow_landed": true
+              }
+            ]
           }
         ]
       }
@@ -10805,15 +11128,27 @@
       "requirements": {
         "ranged": 5
       },
-      "combat_data": {
-        "effect": "imbued_attack",
-        "targeting": "self",
-        "stamina_cost": 4
-      },
       "description": "Active (4 Stamina + spell mana cost). Imbue your next ranged attack with a known single-target spell. The arrow delivers the spell on hit, using your ranged accuracy instead of spell accuracy.",
       "flavor": "",
       "is_mantra": false,
-      "special_requirement": "any_elemental_magic_at_5"
+      "special_requirement": "any_elemental_magic_at_5",
+      "technique": {
+        "cost": {
+          "stamina": 4
+        },
+        "target": {
+          "type": "single",
+          "eligible": "self"
+        },
+        "requires": [
+          "wielding_ranged"
+        ],
+        "effects": [
+          {
+            "op": "imbue"
+          }
+        ]
+      }
     },
     "curseblade": {
       "name": "Curseblade",
@@ -10979,12 +11314,21 @@
       "flavor": "",
       "is_mantra": false,
       "special_requirement": "any_weapon_skill_at_5",
-      "combat_data": {
-        "effect": "attack_with_bonus",
-        "targeting": "single_enemy",
-        "range": 1,
-        "stamina_cost": 4,
-        "damage_bonus_pct": 30
+      "technique": {
+        "cost": {
+          "stamina": 4
+        },
+        "target": {
+          "type": "single",
+          "eligible": "enemy",
+          "range": 1
+        },
+        "effects": [
+          {
+            "op": "strike",
+            "power_pct": 130
+          }
+        ]
       }
     },
     "elementalist": {

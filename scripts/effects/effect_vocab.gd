@@ -53,6 +53,9 @@ const OPS: Array[String] = [
 	# tells the effects after it whether it landed (`blow_landed`). And the
 	# caster marks the recipient (Call the Shot's mark).
 	"strike", "mark",
+	# Perks P2 Task 4: the caster's next ranged attack carries a single-target
+	# spell it knows (`spell`, or the best it can pay for), paid now.
+	"imbue",
 	# Perks P1: nobody marks the recipient any more (Call the Shot's marks).
 	"unmark",
 ]
@@ -361,7 +364,14 @@ const AREA_SHAPES: Array[String] = [
 ]
 
 ## The keys of an `area` block.
-const AREA_FIELDS: Array[String] = ["shape", "size", "origin", "width", "safe_center"]
+## `falloff` (perks P2): % of the damage per ring of the shape, the first ring
+## first; the last value holds for every ring after it.
+const AREA_FIELDS: Array[String] = ["shape", "size", "origin", "width", "safe_center", "falloff"]
+
+## How sure a `strike` is: its roll; "sure" a 95% hit whatever the dodge (a
+## natural miss still misses); "always" no roll at all (a sweep that catches
+## whoever stands there).
+const STRIKE_HITS: Array[String] = ["roll", "sure", "always"]
 
 ## Where an area anchors (AoEResolver._resolve_origin). "ground" is "target".
 const AREA_ORIGINS: Array[String] = ["target", "caster", "ground"]
@@ -498,6 +508,8 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	#   target_is_self  true / false: the one judged is the caster
 	#   target_has_flag  a flag the one judged carries
 	"blow_landed", "removed_any", "target_is_self", "target_has_flag",
+	#   blow_killed  true: this cast's `strike` brought its target down
+	"blow_killed",
 	#   stat_at_most  {stat: n}: the one judged has at most n of that stat
 	#                 (its getter: movement, initiative ...)
 	"stat_at_most"]
@@ -906,7 +918,12 @@ const OP_FIELDS: Dictionary = {
 	"stealth": [],
 	"unmark": [],
 	"action": ["amount", "beyond_max"],
-	"strike": ["power_pct"],
+	# A strike's own fields: % of the weapon's damage, + to hit, how sure the
+	# hit is (STRIKE_HITS), % of armor and of resistance ignored, and a push
+	# made before the damage (a spell's push block; blocked_damage_bonus_pct
+	# adds to the blow when the target has nowhere to go).
+	"strike": ["power_pct", "accuracy", "hit", "armor_ignore_pct", "resist_ignore_pct", "push"],
+	"imbue": ["spell"],
 	"mark": [],
 	"chant": ["advance"],
 	"travel": ["how", "range", "steps"],
@@ -1765,10 +1782,12 @@ const PERK_FIGHT_FIELDS: Array[String] = ["while_active", "triggers", "flags", "
 ##   uses             {cooldown: turns | once_per_combat | once_per_turn}
 ##   action           standard (one action), free, or ends_turn
 ##   requires_weapon  true: a weapon of the perk's skill's type in hand
+##   requires         conditions its user must meet to use it (a condition
+##                    word or object, judged on the user): ["wielding_ranged"]
 ##   statuses         {key: a status definition}: the technique's own
 ##                    statuses, registered as "technique:<id>.<key>"
 const TECHNIQUE_FIELDS: Array[String] = ["cost", "target", "area", "save", "effects", "delivery",
-	"uses", "action", "requires_weapon", "statuses"]
+	"uses", "action", "requires_weapon", "statuses", "requires"]
 const TECHNIQUE_COSTS: Array[String] = ["stamina", "mana", "hp"]
 const TECHNIQUE_USES: Array[String] = ["cooldown", "once_per_combat", "once_per_turn"]
 const TECHNIQUE_ACTIONS: Array[String] = ["standard", "free", "ends_turn"]
@@ -1789,6 +1808,14 @@ static func validate_technique(t: Dictionary, where: String) -> Array[String]:
 		errs.append("%s: technique action '%s' unknown (%s)" % [where, t["action"], ", ".join(TECHNIQUE_ACTIONS)])
 	if t.has("requires_weapon") and typeof(t["requires_weapon"]) != TYPE_BOOL:
 		errs.append("%s: requires_weapon is true or false" % where)
+	if t.has("requires"):
+		if typeof(t["requires"]) != TYPE_ARRAY:
+			errs.append("%s: requires must be a list of conditions" % where)
+		else:
+			for cond in t["requires"]:
+				var bad: String = _condition_error(cond)
+				if bad != "":
+					errs.append("%s: requires: %s" % [where, bad])
 	for key in t.get("statuses", {}):
 		var def = t["statuses"][key]
 		if typeof(def) != TYPE_DICTIONARY:
@@ -2378,8 +2405,25 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 			if effect.has("beyond_max") and typeof(effect["beyond_max"]) != TYPE_BOOL:
 				errs.append("%s: action beyond_max must be true or false" % where)
 		"strike":
-			if effect.has("power_pct") and not (_is_number(effect["power_pct"]) and effect["power_pct"] > 0):
-				errs.append("%s: strike power_pct must be a number above 0" % where)
+			# 0 is a touch that has to land and hurts nothing (a grapple).
+			if effect.has("power_pct") and not (_is_number(effect["power_pct"]) and effect["power_pct"] >= 0):
+				errs.append("%s: strike power_pct must be a number, 0 or more" % where)
+			for k in ["accuracy", "armor_ignore_pct", "resist_ignore_pct"]:
+				if effect.has(k) and not _is_number(effect[k]):
+					errs.append("%s: strike %s must be a number" % [where, k])
+			if effect.has("hit") and not effect["hit"] in STRIKE_HITS:
+				errs.append("%s: strike hit '%s' unknown (%s)" % [where, effect["hit"], ", ".join(STRIKE_HITS)])
+			if effect.has("push"):
+				var push = effect["push"]
+				if typeof(push) != TYPE_DICTIONARY or not _is_number(push.get("tiles", null)):
+					errs.append("%s: strike push needs a number of tiles" % where)
+				else:
+					for k in push:
+						if not k in ["tiles", "blocked_damage_bonus_pct", "blocked_damage"]:
+							errs.append("%s: strike push field '%s' unknown" % [where, k])
+		"imbue":
+			if effect.has("spell") and typeof(effect["spell"]) != TYPE_STRING:
+				errs.append("%s: imbue spell must be a spell id" % where)
 		"chant":
 			if not (_is_number(effect.get("advance", null)) and effect["advance"] >= 1):
 				errs.append("%s: chant advance must be a number, 1 or more" % where)
@@ -2859,7 +2903,7 @@ static func _condition_error(cond) -> String:
 					if u.has(k) and not _is_number(u[k]):
 						return "units_near %s needs a number" % k
 				return ""
-			"source_fell", "spell_area", "blow_landed", "removed_any", "target_is_self":
+			"source_fell", "spell_area", "blow_landed", "removed_any", "target_is_self", "blow_killed":
 				if typeof(cond[key]) == TYPE_BOOL:
 					return ""
 				return "%s needs true or false" % key

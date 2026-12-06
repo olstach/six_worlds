@@ -35,6 +35,9 @@ const MODES: Array[String] = [
 	"swap",      # placed, exchanging with the unit at the aim tile
 	"behind",    # placed, to the far side of the target from the source
 	"adjacent",  # placed, to any free tile beside the target
+	"dash",      # the caster runs (its own paths, up to `tiles` steps) to the
+	             # tile nearest the target within its weapon's reach (perks P2:
+	             # Lunge). CombatManager.dash_toward moves it, not reposition().
 ]
 
 ## Modes that cross the ground between origin and destination, and so can be

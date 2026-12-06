@@ -122,6 +122,15 @@ static func get_tiles(aoe: Dictionary, caster_pos: Vector2i, target_pos: Vector2
 
 ## Returns a human-readable description of this AoE for UI tooltips and logs.
 static func describe(aoe: Dictionary) -> String:
+	var shape_text: String = _describe_shape(aoe)
+	# `falloff`: % of the damage per ring (perks P2: Impaling Strike).
+	var falloff: Array = aoe.get("falloff", [])
+	if not falloff.is_empty():
+		shape_text += ", damage by ring %s%%" % "/".join(PackedStringArray(falloff.map(func(v): return str(int(v)))))
+	return shape_text
+
+
+static func _describe_shape(aoe: Dictionary) -> String:
 	var shape:  String = shape_of(aoe)
 	var raw_size = aoe.get("size", aoe.get("base_size", aoe.get("radius", 2)))
 	if not (raw_size is int or raw_size is float):

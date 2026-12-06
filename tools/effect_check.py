@@ -172,6 +172,7 @@ TARGET_ELIGIBLE = _gd_list(_vocab_src, "TARGET_ELIGIBLE")
 TARGET_RANGE_WORDS = _gd_list(_vocab_src, "TARGET_RANGE_WORDS")
 AREA_SHAPES = _gd_list(_vocab_src, "AREA_SHAPES")
 AREA_FIELDS = _gd_list(_vocab_src, "AREA_FIELDS")
+STRIKE_HITS = _gd_list(_vocab_src, "STRIKE_HITS")
 AREA_ORIGINS = _gd_list(_vocab_src, "AREA_ORIGINS")
 AREA_SIZE_WORDS = _gd_list(_vocab_src, "AREA_SIZE_WORDS")
 VOCAB_SAVE_TIERS = _gd_list(_vocab_src, "SAVE_TIERS")   # == SAVE_TIERS below (tested)
@@ -873,8 +874,24 @@ def _validate_op(op, effect, where, errs):
         if "beyond_max" in effect and not isinstance(effect["beyond_max"], bool):
             errs.append(f"{where}: action beyond_max must be true or false")
     elif op == "strike":
-        if "power_pct" in effect and not (_is_number(effect["power_pct"]) and effect["power_pct"] > 0):
-            errs.append(f"{where}: strike power_pct must be a number above 0")
+        if "power_pct" in effect and not (_is_number(effect["power_pct"]) and effect["power_pct"] >= 0):
+            errs.append(f"{where}: strike power_pct must be a number, 0 or more")
+        for k in ("accuracy", "armor_ignore_pct", "resist_ignore_pct"):
+            if k in effect and not _is_number(effect[k]):
+                errs.append(f"{where}: strike {k} must be a number")
+        if "hit" in effect and effect["hit"] not in STRIKE_HITS:
+            errs.append(f"{where}: strike hit '{effect['hit']}' unknown ({_j(STRIKE_HITS)})")
+        if "push" in effect:
+            push = effect["push"]
+            if not isinstance(push, dict) or not _is_number(push.get("tiles")):
+                errs.append(f"{where}: strike push needs a number of tiles")
+            else:
+                for k in push:
+                    if k not in ("tiles", "blocked_damage_bonus_pct", "blocked_damage"):
+                        errs.append(f"{where}: strike push field '{k}' unknown")
+    elif op == "imbue":
+        if "spell" in effect and not isinstance(effect["spell"], str):
+            errs.append(f"{where}: imbue spell must be a spell id")
     elif op == "chant":
         if not (_is_number(effect.get("advance")) and effect["advance"] >= 1):
             errs.append(f"{where}: chant advance must be a number, 1 or more")
@@ -1322,7 +1339,7 @@ def _condition_error(cond):
             return ""
         if key == "target_has_flag":
             return "" if arg in FLAGS else f"target_has_flag '{arg}' is not a flag"
-        if key in ("source_fell", "spell_area", "blow_landed", "removed_any", "target_is_self"):
+        if key in ("source_fell", "spell_area", "blow_landed", "removed_any", "target_is_self", "blow_killed"):
             return "" if isinstance(cond[key], bool) else f"{key} needs true or false"
         if key == "stat_at_most":
             sm = cond[key]
@@ -1621,6 +1638,14 @@ def check_technique(t, where):
         errs.append(f"{where}: technique action '{t['action']}' unknown ({_j(TECHNIQUE_ACTIONS)})")
     if "requires_weapon" in t and not isinstance(t["requires_weapon"], bool):
         errs.append(f"{where}: requires_weapon is true or false")
+    if "requires" in t:
+        if not isinstance(t["requires"], list):
+            errs.append(f"{where}: requires must be a list of conditions")
+        else:
+            for cond in t["requires"]:
+                bad = _condition_error(cond)
+                if bad:
+                    errs.append(f"{where}: requires: {bad}")
     for key, d in (t.get("statuses") or {}).items():
         if not isinstance(d, dict):
             errs.append(f"{where}: statuses.{key} must be a status definition")

@@ -2616,7 +2616,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Measured Strike** `measured_strike`
+- **Measured Strike** `measured_strike` — target: one enemy within 1 tile · strikes with its weapon, +20 to hit · +15 armor (1 turn), when the blow lands · costs 3 stamina, needs its weapon in hand
   - desc: Active (3 Stamina). Make an attack with +20% accuracy. On hit, gain +15% Armor for 1 turn.
   - flavor: The sword teaches restraint before aggression.
 - **Read the Line** `read_the_line`
@@ -2629,7 +2629,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Lunge** `lunge`
+- **Lunge** `lunge` — target: one enemy within 3 tiles · runs up to 2 tiles to the target · strikes with its weapon at 125% damage · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Leap up to 2 tiles toward an enemy and make a sword attack with +25% damage.
   - flavor: (empty)
 
@@ -2690,7 +2690,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **Final Cut** `final_cut`
+- **Final Cut** `final_cut` — target: one enemy within 1 tile · strikes with its weapon, ignores 50% of armor, ignores 50% of resistance · restores 4 stamina (when the blow kills) · costs 8 stamina, needs its weapon in hand
   - desc: Active (8 Stamina). A precise strike that ignores 50% of Armor and 50% of Resistances. If it kills the target, refund 4 Stamina.
   - flavor: Conflict ends when the line is drawn cleanly.
 
@@ -2707,7 +2707,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Whirling Advance** `whirling_advance`
+- **Whirling Advance** `whirling_advance` — target: one enemy within 5 tiles · runs up to 4 tiles to the target · strikes with its weapon · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Move up to your full Speed and make a melee attack at any point during the movement.
   - flavor: (empty)
 
@@ -3188,7 +3188,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Pinning Shot** `pinning_shot` — target: one enemy within 8 tiles · strikes with its weapon · Immobilized (1 turn), when the blow lands · costs 5 stamina, needs its weapon in hand
   - desc: Active (5 Stamina). Make a ranged attack. On hit, target's Movement is reduced to 0 for 1 turn (Constitution save negates the pin, damage still applies).
   - flavor: (empty)
-- **Volley** `volley`
+- **Volley** `volley` — target: enemies in the area within 6 tiles · area: Circle (radius 1) · strikes with its weapon at 60% damage, no roll to hit · costs 6 stamina, needs its weapon in hand
   - desc: Active (6 Stamina). Attack all enemies in a 2-tile-wide, 3-tile-long cone at 60% damage.
   - flavor: (empty)
 
@@ -3221,7 +3221,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **One Breath, One Kill** `one_breath_one_kill`
+- **One Breath, One Kill** `one_breath_one_kill` — target: one enemy within 80 tiles · strikes with its weapon, a sure hit (95%), ignores 100% of armor · costs 6 stamina, once a fight, needs its weapon in hand
   - desc:
     > Active (once per combat, 6 Stamina). Spend your whole turn aiming. The shot ignores cover, line of sight, and Armor entirely, and critically hits if the target is below half HP.
   - flavor: The arrow was released a long time before it left the string.
@@ -3708,7 +3708,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Heavy Swing** `heavy_swing` — when it hits: Hewn (1 turn) on the unit it hit
   - desc: Successful axe hits reduce the target's Armor by 5% until end of turn (stacks with multiple hits).
   - flavor: (empty)
-- **Overhead Chop** `overhead_chop`
+- **Overhead Chop** `overhead_chop` — target: one enemy within 1 tile · strikes with its weapon at 130% damage, ignores 15% of armor · −15 dodge (1 turn), when the blow lands · costs 3 stamina, needs its weapon in hand
   - desc: Active (3 Stamina). A slow attack with +30% damage and +15% armor penetration, but you suffer -15% Dodge until next turn.
   - flavor: (empty)
 
@@ -3727,7 +3727,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Wide Arc** `wide_arc` — when it hits (around it, within 1 tiles): 50% of the damage dealt as slashing damage (at least 1)
   - desc: Axe attacks deal 50% damage to one adjacent enemy.
   - flavor: (empty)
-- **Sundering Blow** `sundering_blow`
+- **Sundering Blow** `sundering_blow` — target: one enemy within 1 tile · strikes with its weapon · −30 armor (3 turns), when the blow lands · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Make an attack that reduces target's Armor by 30% for 3 turns.
   - flavor: (empty)
 
@@ -3766,7 +3766,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Red Harvest** `red_harvest`
+- **Red Harvest** `red_harvest` — target: enemies in the area within 1 tile · area: Arc (3 tiles wide, reach 1) · strikes with its weapon, no roll to hit · costs 8 stamina, needs its weapon in hand
   - desc: Active (8 Stamina). Attack all enemies in a 180-degree arc for full damage with +15% crit chance.
   - flavor: (empty)
 
@@ -3851,7 +3851,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Perfect Pressure** `perfect_pressure`
   - desc: Passive. After hitting the same target 3 or more times in a combat, your attacks against them ignore 20% of their armor permanently for that fight.
   - flavor: Enough repetition and the shape of a thing becomes known.
-- **One Inch** `one_inch`
+- **One Inch** `one_inch` — target: one enemy within 1 tile · strikes with its weapon at 300% damage, a sure hit (95%), ignores 100% of armor · costs 8 stamina, once a fight, needs its weapon in hand
   - desc: Active (once per combat, 8 Stamina). Deal triple damage with an unarmed strike that cannot be Dodged or blocked by Armor.
   - flavor: (empty)
 
@@ -4361,7 +4361,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Wall of Points** `wall_of_points` — +10 dodge (with a spear, against a foe within 2 tiles)
   - desc: Enemies within your reach suffer -10% accuracy on their attacks.
   - flavor: (empty)
-- **Sweeping Strike** `sweeping_strike`
+- **Sweeping Strike** `sweeping_strike` — target: enemies in the area within 2 tiles · area: Arc (3 tiles wide, reach 2) · strikes with its weapon at 75% damage, no roll to hit · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Attack all enemies within reach in a 180-degree arc at 75% damage.
   - flavor: (empty)
 
@@ -4400,7 +4400,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Impaling Strike** `impaling_strike`
+- **Impaling Strike** `impaling_strike` — target: enemies in the area within 2 tiles · area: Line (length 2), damage by ring 100/60% · strikes with its weapon, no roll to hit · costs 6 stamina, needs its weapon in hand
   - desc: Active (6 Stamina). Attack in a line, hitting up to 2 enemies. Full damage to the first, 60% to the second.
   - flavor: (empty)
 
@@ -4492,7 +4492,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Frozen enemies take +30% damage from all sources. Shattering a Frozen enemy (killing them while Frozen) deals 25% of the kill damage to all enemies within 1 tile.
   - flavor: (empty)
-- **Drowning Pressure** `drowning_pressure`
+- **Drowning Pressure** `drowning_pressure` — target: enemies in the area within 5 tiles · area: Circle (radius 3) · 75% of the caster's Spellpower crushing damage · save (Focus, normal): on a fail Silenced (2 turns) · costs nothing, once a fight
   - desc:
     > Active (once per combat, 15 Mana). All enemies in a 3-tile radius take crushing Water damage (75% Spellpower) and are Silenced for 2 turns (Focus save negates silence, damage still applies).
   - flavor: (empty)
@@ -4918,7 +4918,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Overwhelming Blow** `overwhelming_blow`
+- **Overwhelming Blow** `overwhelming_blow` — target: one enemy within 1 tile · strikes with its weapon, pushes it 1 tile first (+25% damage if it has nowhere to go) · costs 3 stamina, needs its weapon in hand
   - desc: Active (3 Stamina). Make an attack that pushes the enemy 1 tile. If they can't be pushed (wall, another unit), they take +25% damage instead.
   - flavor: (empty)
 
@@ -4930,7 +4930,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Shieldbreaker** `shieldbreaker` — when it hits: Guard Broken (3 turns) on the unit it hit
   - desc: Mace attacks reduce target's Armor by 10% per hit (stacks, lasts 3 turns).
   - flavor: (empty)
-- **Ground Slam** `ground_slam`
+- **Ground Slam** `ground_slam` — target: enemies in the area within 1 tile · area: Circle (radius 1) · strikes with its weapon at 60% damage, no roll to hit · costs 5 stamina, needs its weapon in hand
   - desc: Active (5 Stamina). Strike the ground, dealing 60% damage to all enemies within 1 tile. Enemies must pass a Finesse save or be knocked prone.
   - flavor: (empty)
 
@@ -4966,7 +4966,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Mountain Falls** `mountain_falls`
+- **Mountain Falls** `mountain_falls` — target: one enemy within 1 tile · strikes with its weapon at 200% damage · costs 10 stamina, once a fight, needs its weapon in hand
   - desc:
     > Active (10 Stamina, once per combat). Devastating overhead strike dealing 200% damage. Target must pass a Constitution save at -20% or be Stunned for 2 turns. All enemies within 1 tile take 50% damage.
   - flavor: (empty)
@@ -4979,7 +4979,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **The Mountain Answers** `the_mountain_answers`
+- **The Mountain Answers** `the_mountain_answers` — target: enemies in the area within 2 tiles · area: Circle (radius 2) · strikes with its weapon, no roll to hit · costs 8 stamina, needs its weapon in hand
   - desc:
     > Active (8 Stamina). Strike the ground rather than a target. Every enemy within 2 tiles is Knocked_Down and takes crushing damage equal to your Strength; structures and obstacles in the radius are destroyed outright.
   - flavor: You do not argue with a mace. You are simply, eventually, agreed with.
@@ -5497,7 +5497,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Weapon Master** `weapon_master` — also: any_5_weapon_skills_at_5 · +10% of its base damage damage
   - desc: +10% damage with all weapons. Switching weapons is a free action. +1 action on the first turn of combat.
   - flavor: (empty)
-- **Brawler's Grapple** `brawlers_grapple` — needs unarmed 5, might 5
+- **Brawler's Grapple** `brawlers_grapple` — needs unarmed 5, might 5 · target: one enemy within 1 tile · grabs at the target (a hit roll, no damage) · Grappled (99 turns), when the blow lands · costs 5 stamina
   - desc:
     > Active (5 Stamina). Grab an adjacent enemy. They cannot move or attack until they pass a Strength check (your Strength + Unarmed vs their Strength + 10). Your unarmed attacks against a grappled target have +30% accuracy and cannot be Dodged.
   - flavor: You're not going anywhere.
@@ -5518,7 +5518,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > When you cast a self-targeting enchantment, your sword gains bonus elemental damage equal to 20% of your Spellpower for the buff's duration. Element matches the enchantment's school.
   - flavor: The blade remembers what the hand commands.
-- **Arcane Archer** `arcane_archer` — needs ranged 5 · also: any_elemental_magic_at_5
+- **Arcane Archer** `arcane_archer` — needs ranged 5 · also: any_elemental_magic_at_5 · target: yourself · loads its next arrow with the best single-target spell it knows (paid now) · costs 4 stamina, only with a ranged weapon
   - desc:
     > Active (4 Stamina + spell mana cost). Imbue your next ranged attack with a known single-target spell. The arrow delivers the spell on hit, using your ranged accuracy instead of spell accuracy.
   - flavor: (empty)
@@ -5535,7 +5535,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Frost Warden** `frost_warden` — needs spears 5, water_magic 3 · when an enemy comes within reach (within 3 tiles): Slowed (2 turns) on the enemy that came close · when an enemy comes within reach (within 2 tiles): Slowed (2 turns) on the enemy that came close
   - desc: Your zone-of-control reaction attacks Slow enemies for 1 turn. While you did not move this turn, your spear's reach extends by 1 tile.
   - flavor: (empty)
-- **Holy Smite** `holy_smite` — needs white_magic 3 · also: any_weapon_skill_at_5
+- **Holy Smite** `holy_smite` — needs white_magic 3 · also: any_weapon_skill_at_5 · target: one enemy within 1 tile · strikes with its weapon at 130% damage · costs 4 stamina
   - desc:
     > Active (4 Stamina + 8 Mana). Channel divine energy into a weapon strike: +30% damage as Holy. Heals you for 25% of damage dealt. Double damage vs undead and demons.
   - flavor: (empty)

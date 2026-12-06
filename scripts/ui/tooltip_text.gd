@@ -419,6 +419,8 @@ static func technique_use_words(t: Dictionary) -> String:
 			bits.append("ends the turn")
 	if bool(t.get("requires_weapon", false)):
 		bits.append("needs its weapon in hand")
+	for cond in t.get("requires", []):
+		bits.append("only " + condition_words(cond))
 	return ", ".join(bits)
 
 
@@ -1076,6 +1078,8 @@ static func condition_words(cond) -> String:
 			return "with a %s in the off hand" % str(arg)
 		"blow_landed":
 			return "when the blow lands" if bool(arg) else "when the blow misses"
+		"blow_killed":
+			return "when the blow kills" if bool(arg) else "unless the blow kills"
 		"removed_any":
 			return "if it took anything off" if bool(arg) else "if it took nothing off"
 		"target_is_self":
@@ -2049,9 +2053,11 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 		"corpse":
 			text = "leaves no body to raise"
 		"strike":
-			text = "strikes with its weapon"
-			if float(effect.get("power_pct", 100)) != 100.0:
-				text += " at %s%% power" % _num(float(effect["power_pct"]))
+			text = strike_words(effect)
+		"imbue":
+			text = "loads its next arrow with " + (str(effect["spell"]).replace("_", " ") \
+				if effect.has("spell") else "the best single-target spell it knows")
+			text += " (paid now)"
 		"mark":
 			text = "marks the target"
 		"action":
@@ -2084,12 +2090,46 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 				and op == "status" and str(effect.get("action", "")) != "apply":
 			text += " from %s" % ("allies" if str(condition["target_side"]) == "ally" else "enemies")
 		# What a technique's effect waits on (perks P2).
-		if typeof(condition) == TYPE_DICTIONARY and (condition.has("blow_landed") \
+		# (A modify words its own `if`.)
+		if typeof(condition) == TYPE_DICTIONARY and op != "modify" and (condition.has("blow_landed") or condition.has("blow_killed") \
 				or condition.has("removed_any") or condition.has("target_is_self") \
 				or condition.has("target_has_flag")):
 			text += ", " + condition_words(condition)
 		if typeof(condition) == TYPE_DICTIONARY and condition.has("target_is") and op in ["action", "strike", "mark"]:
 			text += ", if it is a %s" % str(condition["target_is"]).replace("_", " ")
+	return text
+
+
+## A technique's weapon blow (op `strike`) in words: "strikes with its weapon
+## at 130% damage, ignores 15% of armor".
+static func strike_words(effect: Dictionary) -> String:
+	var power: float = float(effect.get("power_pct", 100))
+	if power <= 0.0:
+		return "grabs at the target (a hit roll, no damage)"
+	var text: String = "strikes with its weapon"
+	if power != 100.0:
+		text += " at %s%% damage" % _num(power)
+	var bits: Array[String] = []
+	if effect.has("accuracy"):
+		bits.append("+%s to hit" % _num(float(effect["accuracy"])))
+	match str(effect.get("hit", "roll")):
+		"sure":
+			bits.append("a sure hit (95%)")
+		"always":
+			bits.append("no roll to hit")
+	if effect.has("armor_ignore_pct"):
+		bits.append("ignores %s%% of armor" % _num(float(effect["armor_ignore_pct"])))
+	if effect.has("resist_ignore_pct"):
+		bits.append("ignores %s%% of resistance" % _num(float(effect["resist_ignore_pct"])))
+	var push = effect.get("push", null)
+	if typeof(push) == TYPE_DICTIONARY:
+		var t: int = int(push.get("tiles", 1))
+		var p: String = "pushes it %d tile%s first" % [t, "" if t == 1 else "s"]
+		if push.has("blocked_damage_bonus_pct"):
+			p += " (+%s%% damage if it has nowhere to go)" % _num(float(push["blocked_damage_bonus_pct"]))
+		bits.append(p)
+	if not bits.is_empty():
+		text += ", " + ", ".join(bits)
 	return text
 
 
@@ -2153,6 +2193,8 @@ static func _spell_move_text(effect: Dictionary) -> String:
 			return "teleports behind the target"
 		"adjacent":
 			return "surfaces beside the target"
+		"dash":
+			return "runs up to " + tile_text + " to the target"
 	var text: String = "%s the target %s" % ["pulls" if mode == "pull" else "pushes", tile_text]
 	if str(effect.get("direction", "")) == "random":
 		text += " in a random direction"

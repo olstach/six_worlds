@@ -309,6 +309,8 @@ def condition_words(cond) -> str:
         return "with a %s in the off hand" % arg
     if key == "blow_landed":
         return "when the blow lands" if arg else "when the blow misses"
+    if key == "blow_killed":
+        return "when the blow kills" if arg else "unless the blow kills"
     if key == "removed_any":
         return "if it took anything off" if arg else "if it took nothing off"
     if key == "target_is_self":
@@ -736,6 +738,15 @@ def _is_number(v) -> bool:
 
 def _aoe_words(aoe: dict) -> str:
     """AoEResolver.describe."""
+    text = _shape_words(aoe)
+    falloff = aoe.get("falloff") or []
+    if falloff:
+        text += ", damage by ring " + "/".join(str(int(v)) for v in falloff) + "%"
+    return text
+
+
+def _shape_words(aoe: dict) -> str:
+    """AoEResolver._describe_shape."""
     shape = str(aoe.get("shape", aoe.get("type", "circle")))
     raw = aoe.get("size", aoe.get("base_size", aoe.get("radius", 2)))
     if not _is_number(raw):
@@ -831,6 +842,8 @@ def _move(e: dict) -> str:
         return "teleports behind the target"
     if mode == "adjacent":
         return "surfaces beside the target"
+    if mode == "dash":
+        return "runs up to " + tile_text + " to the target"
     text = f"{'pulls' if mode == 'pull' else 'pushes'} the target {tile_text}"
     if e.get("direction") == "random":
         text += " in a random direction"
@@ -840,6 +853,38 @@ def _move(e: dict) -> str:
         text += ", further with spellpower"
     if int(e.get("blocked_damage", 0)) > 0:
         text += f", and {int(e['blocked_damage'])} damage if it hits something"
+    return text
+
+
+def strike_words(e: dict) -> str:
+    """TooltipText.strike_words: a technique's weapon blow."""
+    power = float(e.get("power_pct", 100))
+    if power <= 0:
+        return "grabs at the target (a hit roll, no damage)"
+    text = "strikes with its weapon"
+    if power != 100:
+        text += f" at {_num(power)}% damage"
+    bits = []
+    if "accuracy" in e:
+        bits.append(f"+{_num(e['accuracy'])} to hit")
+    hit = e.get("hit", "roll")
+    if hit == "sure":
+        bits.append("a sure hit (95%)")
+    elif hit == "always":
+        bits.append("no roll to hit")
+    if "armor_ignore_pct" in e:
+        bits.append(f"ignores {_num(e['armor_ignore_pct'])}% of armor")
+    if "resist_ignore_pct" in e:
+        bits.append(f"ignores {_num(e['resist_ignore_pct'])}% of resistance")
+    push = e.get("push")
+    if isinstance(push, dict):
+        t = int(push.get("tiles", 1))
+        p = f"pushes it {t} tile{'' if t == 1 else 's'} first"
+        if "blocked_damage_bonus_pct" in push:
+            p += f" (+{_num(push['blocked_damage_bonus_pct'])}% damage if it has nowhere to go)"
+        bits.append(p)
+    if bits:
+        text += ", " + ", ".join(bits)
     return text
 
 
@@ -921,9 +966,11 @@ def spell_effect(e: dict) -> str:
     elif op == "corpse":
         text = "leaves no body to raise"
     elif op == "strike":
-        text = "strikes with its weapon"
-        if float(e.get("power_pct", 100)) != 100.0:
-            text += f" at {_num(e['power_pct'])}% power"
+        text = strike_words(e)
+    elif op == "imbue":
+        text = "loads its next arrow with " + (str(e["spell"]).replace("_", " ") if "spell" in e
+                                               else "the best single-target spell it knows")
+        text += " (paid now)"
     elif op == "mark":
         text = "marks the target"
     elif op == "action":
@@ -955,8 +1002,9 @@ def spell_effect(e: dict) -> str:
                 and op == "status" and e.get("action") != "apply":
             text += f" from {'allies' if cond['target_side'] == 'ally' else 'enemies'}"
         # What a technique's effect waits on (perks P2).
-        if isinstance(cond, dict) and any(k in cond for k in (
-                "blow_landed", "removed_any", "target_is_self", "target_has_flag")):
+        # (A modify words its own `if`.)
+        if isinstance(cond, dict) and op != "modify" and any(k in cond for k in (
+                "blow_landed", "blow_killed", "removed_any", "target_is_self", "target_has_flag")):
             text += ", " + condition_words(cond)
         if isinstance(cond, dict) and "target_is" in cond and op in ("action", "strike", "mark"):
             text += f", if it is a {str(cond['target_is']).replace('_', ' ')}"

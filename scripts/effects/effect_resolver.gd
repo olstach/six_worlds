@@ -524,7 +524,7 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 	# 6. The op.
 	match op:
 		"damage":
-			return _do_damage(effect, ctx, unit, m)
+			return _do_damage(effect, ctx, unit, m * _falloff(ctx, unit))
 		"heal":
 			return _do_heal(ctx, unit, m)
 		"modify":
@@ -565,13 +565,20 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			# The caster's weapon blow (perks P2: the old deals_damage).
 			if unit == null or ctx.caster == null:
 				return _entry("strike", unit, false, "nobody", 0.0)
-			var blow: Dictionary = CombatManager.technique_strike(ctx.caster, unit,
-				float(effect.get("power_pct", 100)))
+			var blow: Dictionary = CombatManager.technique_strike(ctx.caster, unit, effect,
+				_falloff(ctx, unit))
 			ctx.blows[unit.get_instance_id()] = bool(blow.get("hit", false))
+			if bool(blow.get("killed", false)):
+				ctx.blow_kills += 1
 			if not bool(blow.get("hit", false)):
 				return _entry("strike", unit, false, "missed", 0.0)
 			ctx.damage_dealt += float(blow.get("damage", 0))
 			return _entry("strike", unit, true, "", float(blow.get("damage", 0)))
+		"imbue":
+			if ctx.caster == null:
+				return _entry("imbue", unit, false, "nobody", 0.0)
+			var imbued: Dictionary = CombatManager.imbue_next_shot(ctx.caster, str(effect.get("spell", "")))
+			return _entry("imbue", ctx.caster, bool(imbued.ok), str(imbued.reason), 1.0 if imbued.ok else 0.0)
 		"mark":
 			# The caster marks the recipient (Call the Shot): the first ally
 			# to hit it gets the mark's bonus.
@@ -610,6 +617,18 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			return WorldOps.affect_mob(effect, ctx)
 	push_error("EffectResolver: op '%s' is not built yet" % op)
 	return _entry(op, unit, false, "op '%s' not built yet" % op, 0.0)
+
+
+## What an area's `falloff` leaves of the damage at `unit`'s ring (1.0 when
+## the cast's area has none).
+static func _falloff(ctx: EffectContext, unit: Node) -> float:
+	if unit == null or not ctx.is_cast() or not "grid_position" in unit:
+		return 1.0
+	var area: Dictionary = ctx.spell.get("area", {})
+	if not area.has("falloff") or ctx.caster == null:
+		return 1.0
+	var aim: Vector2i = ctx.target_pos if ctx.target_pos != EffectContext.NO_POS else unit.grid_position
+	return AoEResolver.falloff_at(area, ctx.caster.grid_position, aim, unit.grid_position)
 
 
 ## Does a save that came out as `roll` take the `on_save` branch `wanted`?
@@ -1055,6 +1074,10 @@ static func _do_move(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dict
 			detail["slam"] = slam
 			detail["slam_type"] = slam_type
 		detail["lost"] = int(moved.get("lost", 0))
+	elif mode == "dash":
+		if ctx.caster == null:
+			return _entry("move", unit, false, "no caster to move", 0.0)
+		moved = CombatManager.dash_toward(ctx.caster, unit, int(spec.get("tiles", 2)))
 	elif mode in CASTER_MOVES:
 		if ctx.caster == null:
 			return _entry("move", unit, false, "no caster to move", 0.0)
@@ -1450,9 +1473,13 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 					return false
 			return true
 		"blow_landed":
-			# This list's `strike` at the one judged hit (perks P2).
-			var landed: bool = bool(ctx.blows.get(unit.get_instance_id(), false))
+			# This list's `strike` at the one judged hit (perks P2); judged on
+			# somebody it did not strike (the user's own reward), any blow.
+			var landed: bool = bool(ctx.blows.get(unit.get_instance_id(), false)) \
+				if ctx.blows.has(unit.get_instance_id()) else ctx.blows.values().has(true)
 			return landed == bool(cond[key])
+		"blow_killed":
+			return (ctx.blow_kills > 0) == bool(cond[key])
 		"removed_any":
 			return (ctx.removed > 0) == bool(cond[key])
 		"target_is_self":

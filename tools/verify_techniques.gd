@@ -13,7 +13,7 @@ const TechniqueMeasure = preload("res://tools/technique_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/technique_baseline.json"
 const CHANGES_PATH: String = "res://tools/fixtures/technique_changes_p2.json"
 
-const EXPECTED_CHECKS: int = 3
+const EXPECTED_CHECKS: int = 4
 
 var failures: int = 0
 var checks_run: int = 0
@@ -38,6 +38,7 @@ func _ready() -> void:
 
 	_check_technique_cast()
 	_check_buffs_and_debuffs()
+	_check_attacks()
 	await _check_techniques_match_baseline()
 
 	if checks_run != EXPECTED_CHECKS:
@@ -324,6 +325,84 @@ func _check_buffs_and_debuffs() -> void:
 	_use(stranger, "unraveling", crowd[4].grid_position)
 	if _has(crowd[4], "Cursed"):
 		_fail("unraveling: cursed an ally with nothing to strip")
+
+	SpellMeasure._clear_field(grid)
+	CombatManager.all_units = []
+	SpellMeasure._let_go(held)
+	_done()
+
+
+## Task 4: Final Cut ignores half of a resistance and gives its stamina back
+## on a kill; Lunge runs up to its foe and strikes; Arcane Archer loads a
+## known spell onto the next arrow and pays for it, and without a bow is
+## refused and spends nothing.
+func _check_attacks() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	SpellMeasure._clear_field(grid)
+	var sword_sheet: Dictionary = CharacterSystem.create_blank_character()
+	sword_sheet["skills"]["swords"] = 10
+	ItemSystem._set_equipped_item(sword_sheet, "weapon_main", "iron_sword")
+	var blade := _unit(0, Vector2i(5, 5), ["final_cut", "lunge"], sword_sheet)
+	var wall := _unit(1, Vector2i(6, 5), [])
+	_turn(blade, [blade, wall])
+	CombatManager.register_anonymous_status("item:verify_stoneskin", {"polarity": "positive",
+		"categories": ["magical"], "scope": "combat", "duration": {"kind": "turns", "base": 9},
+		"while_active": [{"op": "modify", "value": "resist.physical", "mode": "fortify", "amount": 100}]})
+	CombatManager._apply_status_effect(wall, "item:verify_stoneskin", 9)
+	var through: int = 0
+	for i in 6:
+		blade.skill_cooldowns.clear()
+		_use(blade, "final_cut", wall.grid_position)
+		through = maxi(through, 1000 - wall.current_hp)
+	if through <= 0:
+		_fail("final_cut: no damage through full physical resistance (wanted half of it through)")
+	# A killing cut gives back 4 stamina: it costs 8, so 4 less in all.
+	wall.current_hp = 1
+	wall.status_effects.clear()
+	var before_cut: int = 0
+	for i in 6:
+		if not wall.is_alive():
+			break
+		blade.skill_cooldowns.clear()
+		blade.current_stamina = 20
+		before_cut = blade.current_stamina
+		_use(blade, "final_cut", wall.grid_position)
+	if wall.is_alive():
+		_fail("final_cut: six cuts did not finish a 1-HP foe")
+	elif blade.current_stamina != before_cut - 8 + 4:
+		_fail("final_cut: %d stamina after the killing cut from %d (wanted 8 paid, 4 back)"
+			% [blade.current_stamina, before_cut])
+
+	# Lunge: three tiles off, runs in and strikes.
+	SpellMeasure._clear_field(grid)
+	var runner := _unit(0, Vector2i(5, 5), ["lunge"], sword_sheet.duplicate(true))
+	var mark := _unit(1, Vector2i(8, 5), [])
+	_turn(runner, [runner, mark])
+	_use(runner, "lunge", mark.grid_position)
+	if CombatManager._grid_distance(runner.grid_position, mark.grid_position) != 1:
+		_fail("lunge: ended %d tiles from its foe (wanted beside it)"
+			% CombatManager._grid_distance(runner.grid_position, mark.grid_position))
+
+	# Arcane Archer.
+	SpellMeasure._clear_field(grid)
+	var bow_sheet: Dictionary = SpellMeasure.caster_sheet({"caster": "normal", "skill": "fire_magic", "level": 1})
+	bow_sheet["known_spells"] = ["firebolt"]
+	ItemSystem._set_equipped_item(bow_sheet, "weapon_main", "short_bow")
+	var archer := _unit(0, Vector2i(5, 5), ["arcane_archer"], bow_sheet)
+	_turn(archer, [archer])
+	var mana0: int = archer.current_mana
+	_use(archer, "arcane_archer", archer.grid_position)
+	if str(archer.get_meta("imbued_spell", "")) != "firebolt" or archer.current_mana >= mana0:
+		_fail("arcane_archer: imbued %s, mana %d -> %d (wanted firebolt, paid)"
+			% [archer.get_meta("imbued_spell", ""), mana0, archer.current_mana])
+	var plain_sheet: Dictionary = CharacterSystem.create_blank_character()
+	plain_sheet["known_spells"] = ["firebolt"]
+	var walker := _unit(0, Vector2i(9, 9), ["arcane_archer"], plain_sheet)
+	_turn(walker, [walker])
+	var st: int = walker.current_stamina
+	var r: Dictionary = CombatManager.use_technique(walker, "arcane_archer", walker.grid_position)
+	if r.get("success", false) or walker.current_stamina != st or walker.has_meta("imbued_spell"):
+		_fail("arcane_archer: used without a bow (%s), or spent something" % [r])
 
 	SpellMeasure._clear_field(grid)
 	CombatManager.all_units = []
