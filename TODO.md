@@ -1633,7 +1633,7 @@ Spec: `docs/superpowers/specs/2026-08-31-enemy-xp-generation-design.md`
 
 ---
 
-## 13a. Perk normalization — P1 built (2026-12-02); P2 and P3 next
+## 13a. Perk normalization — P1 built (2026-12-02), P2 built (2026-12-07); P3 next
 
 P1 (spec `docs/superpowers/specs/2026-12-01-perk-normalization-design.md`,
 plan `docs/superpowers/plans/2026-12-01-perk-normalization-p1.md`): every
@@ -1682,9 +1682,36 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
       both prepare_unit_for_combat and _begin_first_round, so a resisted aura
       status gets a second roll; `duration_at_most` is not validated;
       `derived.armor_penalty` is a dead key (ItemSystem reads static_modifies).
-- [ ] **P2 — techniques**: the 101 active perks (`combat_data`, the 40
-      `_dispatch_skill_effect` branches) become techniques run by the spell
-      pipeline; the arena and AI read them.
+- [x] **P2 — techniques** (built 2026-12-07; plan
+      `docs/superpowers/plans/2026-12-06-perk-normalization-p2.md`): the 101
+      active perks and every Kangling and Phurba are techniques run by the
+      spell pipeline; the arena and the AI read them. The behaviour changes,
+      for Olaf (each recorded in `tools/fixtures/technique_changes_p2.json`):
+      - **Now charged or checked:** mana costs (never read before), range
+        (The Door Stands Open is 8 tiles), a technique refuses and spends
+        nothing when it cannot act (Attune Charm with no charm, The
+        Invisible Hand at empty pockets).
+      - **Built where the code ignored it:** Final Cut's resist ignore;
+        Trap Maker's snare bites for 30% of Focus (it dealt 12); Attune
+        Charm's duration option (+1 status turn for the charm's school).
+      - **Question: Attune Charm's "aim" option** gives +10 accuracy to the
+        charm's school, but spells never roll to hit, so it does nothing
+        yet. Keep, change, or drop it?
+      - **Different numbers:** Lunge / Whirling Advance reach dash + 1 (a
+        reach-2 weapon loses a tile); Improvised Masterpiece's Demoralize and
+        Distract reach 3 tiles (they read radius 2); That Was Supposed to
+        Miss is Force_Miss for 2 turns (was: until the target attacked);
+        Ritual raises the DC of a save that applies a status (Phurba,
+        the debuff techniques); the Phurba's save is a real Focus save (was a
+        raw d20 + Focus); Booster Shot is +5 to rolls.
+      - **Same numbers, new shape:** stat buffs and debuffs are the
+        technique's own statuses (they stack by default), Masterwork doubles
+        stacks, Unraveling removes positive statuses, Chöd's spellpower is a
+        stacking `Chod_Offering` status, the area attacks never roll to hit
+        (as before).
+      - **Damaru rhythm never builds** (found during P2, not caused by it):
+        the items say `special_mechanic: rhythm_charge`, the code checks
+        `damaru_charges`.
 - [ ] **P3 — the 290 description-only perks** (middle way: small hooks built,
       big systems listed — §14).
 
@@ -2807,9 +2834,9 @@ Moving content onto one shared effect language. The design is at
       - [ ] The Axes perk's hard-coded cleave can become a
         `propagation.cleave` hold `applies_to: {weapon_type: axe}` in perk
         normalization.
-- [ ] **Perk normalization**: the ~175 hard-coded `has_perk` branches and the
-      ~101 `combat_data` active perks, moved onto the same vocabulary. Olaf asks
-      for this once effect normalization is finished; not before.
+- [x] **Perk normalization**: the hard-coded `has_perk` branches (P1) and the
+      101 `combat_data` active perks (P2) are on the same vocabulary; the
+      description-only perks are P3 (§13a).
 
 ## 16. Spell balance and cuts (review 2026-11-23)
 

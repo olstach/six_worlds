@@ -171,8 +171,13 @@ Perk mechanics are edited in `perks.json` directly. A passive perk is an
 effect container (perk normalization P1): `effects` (sheet modifies),
 `while_active` / `triggers` / `flags` / `aura` (its fight side, the
 `perk:<id>` status every owner — party or enemy — carries in a fight) and
-`unlocks` (a camp activity, a shop option, a map ability). Active perks still
-use `combat_data` until P2 makes them techniques. `validate_data.py` refuses
+`unlocks` (a camp activity, a shop option, a map ability). An active perk
+(and an item used in a fight: a Kangling, a Phurba) is a `technique` (perks
+P2): a spell-shaped container — `cost`, `target`, `area`, `save`, `effects`,
+`delivery`, `uses`, `action`, its own `statuses` — that
+`CombatManager.use_technique` resolves through the spell pipeline. The
+Skills panel and the enemy AI list a unit's techniques the same way for
+every side. `validate_data.py` refuses
 what the engine cannot consume and refuses a perk id quoted in a script;
 `verify_perks` measures every perk against `tools/fixtures/perk_baseline.json`
 and pins the ones the baseline could not reach.

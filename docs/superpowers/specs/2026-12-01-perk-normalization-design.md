@@ -228,3 +228,36 @@ differences are `tools/fixtures/perk_changes_p1.json`, each group with its
 ruling) and pins in real scenarios the perks no probe reached. The rulings
 are in the P1 ledger; what Olaf should look at is TODO §13a.
 
+
+## 10. As built — P2 (2026-12-07)
+
+Tasks 1-8 of the P2 plan. Every active perk is a `technique` (written by
+`tools/migrate_perks_p2.py`, groups 3-6 plus the items group): a
+spell-shaped container `{cost, target, area, save, effects, delivery, uses,
+action, requires_weapon, requires, statuses}` validated by
+`EffectVocab.validate_technique` (mirrored in `tools/effect_check.py`).
+`CombatManager.technique_spell` makes it a spell (`technique: true`, square
+reach), `technique_targets` lists its aims, `technique_refusal` says why it
+cannot be used now, and `use_technique(user, id, at, source, choice)` casts
+it through `_resolve_cast` and then pays its cost, action and uses. An item
+carries a technique the same way (`source` is the item): every Kangling's
+offering and Phurba's throw.
+
+The universal vocabulary added on the way: ops `strike`, `imbue`, `mark`,
+`action`, `examine`, `choose`, `attune`, `recruit`, `steal_item`; move modes
+`dash`, `withdraw`; area shape `wall` and a working `field_of_view`;
+`terrain` with `aoe`, `hp`, `value`, `topple`; target `aim_holds`; a save's
+fixed `dc` and `rolls` with on_save `mixed`; a drain's `overflow_to`; item
+field `technique`. Both renderers word all of it.
+
+The arena (`_techniques_of`) lists a unit's techniques — perks' and equipped
+items' — for the party and enemies alike; the AI scores them from their
+shape. Deleted: `use_active_skill`, `_dispatch_skill_effect` and its 40
+handlers, `get_active_skill_targets`, `_skill_save`, `_units_in_skill_aoe`,
+`CombatStats.TARGETING`, `CombatUnit.chod_spellpower_bonus` and the arena's
+`combat_data` builders; a perk may not carry `combat_data`.
+`verify_techniques` measures the techniques against
+`tools/fixtures/technique_baseline.json` (taken on the old code; the expected
+differences are `tools/fixtures/technique_changes_p2.json`, each with its
+ruling). What Olaf should look at is TODO §13a.
+

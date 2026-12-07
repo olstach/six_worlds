@@ -173,7 +173,13 @@ both are kept current; this section is only a summary.**
   category innate, on every owner at `prepare_unit_for_combat`) and `unlocks`
   (`camp:` / `shop:` / `rest:` / `examine:` / `movement:<ability>`), validated by
   `EffectVocab.validate_perk`. No perk id is quoted in a script
-  (`validate_data.py` perk-in-code). Active perks keep `combat_data` until P2
+  (`validate_data.py` perk-in-code). An active perk (perks P2) is a
+  `technique`: `cost`, `target`, `area`, `save`, `effects`, `delivery`,
+  `uses`, `action` (free / standard / ends_turn), `requires_weapon`,
+  `requires` and its own `statuses` (registered `technique:<id>.<key>`),
+  resolved through the spell pipeline by `CombatManager.use_technique`; an
+  item may carry one too (Kangling, Phurba). There is no `combat_data` any
+  more; the arena and AI read techniques (`_techniques_of`)
 - The crafting skill is `smithing` in code/data; races use `birth`
   terminology in UI code
 
