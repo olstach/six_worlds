@@ -5,7 +5,7 @@ extends Node
 ## enemy as a character from an XP budget. The budget is absolute per realm —
 ## it does NOT follow the player's strength — and is set by
 ## resources/data/enemies/encounter_budgets.json:
-##     realm_base * encounter tier * rolled band * fight difficulty
+##     realm_base * rolled band * fight difficulty (the ladder, Difficulty)
 ## Enemies use the same stat system as player characters (attributes,
 ## derived stats, skills, spells).
 ##
@@ -19,7 +19,7 @@ var encounters: Dictionary = {}   # encounter_id -> encounter template
 var name_parts: Dictionary = {}   # prefixes, roots, suffixes for procedural naming
 
 ## Encounter budget tables: realm bases, tier multipliers, rarity bands, reward
-## fraction. An encounter's party XP is realm_base * tier * band.
+## fraction. An encounter's party XP is realm_base * band * difficulty.
 var budgets: Dictionary = {}
 
 ## Party composition templates: member counts and relative XP shares.
@@ -487,74 +487,26 @@ func _band_multiplier(band_id: String) -> float:
 	return 1.0
 
 
-## Tier order, weakest first. Used to derive a tier for encounters that carry none.
-const TIER_ORDER: Array[String] = ["imp", "beast", "shade", "devil", "boss"]
-
-
-## The tier an encounter counts as.
-##
-## Only 48 of 117 encounters carry a top-level `tier`; every `fixed` and
-## `groups` one has none. Defaulting those to devil would silently flatten
-## every boss fight to ordinary difficulty, so the tier is derived from the
-## content instead — the strongest archetype or group in the encounter.
-func resolve_encounter_tier(template: Dictionary) -> String:
-	if template.has("tier"):
-		return String(template["tier"])
-
-	var best: int = -1
-	if template.get("fixed", false):
-		for entry in template.get("enemies", []):
-			var aid: String = entry.get("archetype", "")
-			var t: String = archetypes.get(aid, {}).get("tier", "devil")
-			best = maxi(best, TIER_ORDER.find(t))
-	for group in template.get("groups", []):
-		best = maxi(best, TIER_ORDER.find(String(group.get("tier", "devil"))))
-
-	if best < 0:
-		push_warning("EnemySystem: cannot derive a tier for an encounter, using devil")
-		return "devil"
-	return TIER_ORDER[best]
-
-
-## Turn whatever `difficulty` word a fight was written with into one of the
-## tiers in encounter_budgets.json's `difficulty` table.
-##
-## - "" (no difficulty given) is "normal", silently.
-## - A known tier is returned as it is.
-## - An alias (a skill-roll word like "difficult", see `difficulty_aliases`) is
-##   mapped onto its combat tier, with a warning so the data gets fixed.
-## - Anything else is "normal", with a warning.
-## tools/validate_data.py rejects the last two in data, so the warnings are for
-## old saves and hand-built calls.
+## The ladder word a fight's `difficulty` names (Difficulty.WORDS). "" is
+## medium, silently; anything else not on the ladder (an old save's word) is
+## mapped by Difficulty.from_old. tools/validate_data.py refuses any other word
+## in the data.
 func normalize_difficulty(difficulty: String) -> String:
-	var table: Dictionary = budgets.get("difficulty", {})
-	var key: String = difficulty.strip_edges().to_lower()
-	if key == "":
-		return "normal"
-	if table.has(key) and not key.begins_with("_"):
-		return key
-	var aliases: Dictionary = budgets.get("difficulty_aliases", {})
-	if aliases.has(key) and table.has(String(aliases[key])):
-		push_warning("EnemySystem: fight difficulty '%s' is a skill-roll word, using '%s'"
-			% [difficulty, aliases[key]])
-		return String(aliases[key])
-	push_warning("EnemySystem: unknown fight difficulty '%s', using 'normal'" % difficulty)
-	return "normal"
+	return Difficulty.from_old(difficulty.strip_edges().to_lower())
 
 
-## The knobs for one difficulty tier, from encounter_budgets.json. Always
-## returns a dictionary with an `xp_multiplier`, so a tier missing from the
-## file behaves like normal instead of crashing.
+## The knobs for one ladder word, from encounter_budgets.json. Always returns
+## a dictionary with an `xp_multiplier`.
 func difficulty_settings(difficulty: String) -> Dictionary:
-	var tier: String = normalize_difficulty(difficulty)
-	var settings: Dictionary = budgets.get("difficulty", {}).get(tier, {}).duplicate()
+	var word: String = normalize_difficulty(difficulty)
+	var settings: Dictionary = budgets.get("difficulty", {}).get(word, {}).duplicate()
 	if not settings.has("xp_multiplier"):
 		settings["xp_multiplier"] = 1.0
 	return settings
 
 
 ## Total XP the enemy party is built from:
-##     realm_base * tier * band * difficulty
+##     realm_base * band * difficulty
 ## Absolute per realm — it does not track the player's own XP.
 ##
 ## Difficulty works through this one number on purpose. Everything else about
@@ -565,27 +517,17 @@ func difficulty_settings(difficulty: String) -> Dictionary:
 ## stronger character is stronger, AND pays more for it. Multiplying HP after
 ## the build would do neither, and would quietly break the "XP is the only
 ## currency" rule the enemy builder rests on.
-func resolve_party_budget(encounter_id: String, realm: String, difficulty: String = "normal") -> Dictionary:
+func resolve_party_budget(encounter_id: String, realm: String, difficulty: String = "medium") -> Dictionary:
 	var template: Dictionary = encounters.get(encounter_id, {})
-	var tier: String = resolve_encounter_tier(template)
-	var diff_tier: String = normalize_difficulty(difficulty)
-	var settings: Dictionary = difficulty_settings(diff_tier)
-
-	# min_tier: a fight marked "boss" is priced as a boss even when its enemy
-	# list is ordinary. It never lowers a tier that is already higher.
-	var min_tier: String = String(settings.get("min_tier", ""))
-	if min_tier != "" and TIER_ORDER.find(min_tier) > TIER_ORDER.find(tier):
-		tier = min_tier
-
-	# band: a fixed band instead of the common/uncommon/rare roll.
-	var band: String = String(settings["band"]) if settings.has("band") else roll_band()
-
+	var word: String = normalize_difficulty(difficulty)
+	var settings: Dictionary = difficulty_settings(word)
+	# A boss encounter is predictable: always the common band, never a rolled
+	# rare one (its `boss` flag; the word alone sets its size).
+	var band: String = "common" if bool(template.get("boss", false)) else roll_band()
 	var base: float = float(budgets.get("realm_base", {}).get(realm, 200))
-	var tier_mult: float = float(budgets.get("tier_multipliers", {}).get(tier, 1.0))
 	var diff_mult: float = float(settings["xp_multiplier"])
-	var xp: int = maxi(1, int(round(base * tier_mult * _band_multiplier(band) * diff_mult)))
-
-	return {"xp": xp, "band": band, "tier": tier, "difficulty": diff_tier}
+	var xp: int = maxi(1, int(round(base * _band_multiplier(band) * diff_mult)))
+	return {"xp": xp, "band": band, "difficulty": word}
 
 
 func _ready() -> void:
@@ -782,10 +724,10 @@ func get_ai(character_data: Dictionary) -> Dictionary:
 ## encounter_id: matches enemy_group from events/mobs JSON
 ## region: "cold_hell", "fire_hell", or "" for any
 ## realm: which of the six worlds this encounter is in — used for name generation
-## difficulty: the fight's difficulty word from the event/mob ("easy", "normal",
-##   "hard", "very_hard", "boss"). What each one does lives in the `difficulty`
+## difficulty: the fight's ladder word from the event/mob (Difficulty.WORDS:
+##   trivial ... impossible). What each one does lives in the `difficulty`
 ##   table of encounter_budgets.json — see resolve_party_budget().
-func generate_encounter(encounter_id: String, region: String = "", realm: String = "hell", difficulty: String = "normal") -> Array[Dictionary]:
+func generate_encounter(encounter_id: String, region: String = "", realm: String = "hell", difficulty: String = "medium") -> Array[Dictionary]:
 	var template = encounters.get(encounter_id, {})
 	if template.is_empty():
 		push_warning("EnemySystem: Unknown encounter '%s', generating fallback" % encounter_id)
@@ -805,27 +747,24 @@ func generate_encounter(encounter_id: String, region: String = "", realm: String
 	var slots: Array[Dictionary] = []
 
 	if template.get("fixed", false):
-		# Authored exactly: the archetype list is the composition. Shares come
-		# from each archetype's own tier, so a boss is worth more than the
-		# honour guard standing beside it rather than an equal quarter.
+		# Authored exactly: the archetype list is the composition. Each entry's
+		# `share` weighs its part of the budget, so a boss is worth more than
+		# the honour guard standing beside it rather than an equal quarter.
 		for entry in template.get("enemies", []):
 			var aid: String = String(entry.get("archetype", ""))
-			var a_tier: String = String(archetypes.get(aid, {}).get("tier", "devil"))
-			var a_share: int = maxi(1, TIER_ORDER.find(a_tier) + 1)
+			var a_share: int = maxi(1, int(entry.get("share", 1)))
 			for i in range(int(entry.get("count", 1))):
 				slots.append({"archetype": aid, "share": a_share})
 
 	elif template.has("groups"):
-		# Authored shape: each group is a share tier, so a screen of chaff in
-		# front of heavies stays a screen of chaff in front of heavies. The
-		# group's tier rank is its share, which is what made the heavies heavy.
+		# Authored shape: each group has its `share`, so a screen of chaff in
+		# front of heavies stays a screen of chaff in front of heavies.
 		for group in template.get("groups", []):
-			var share: int = maxi(1, TIER_ORDER.find(String(group.get("tier", "devil"))) + 1)
+			var share: int = maxi(1, int(group.get("share", 1)))
 			var group_region: String = String(group.get("region", effective_region))
 			for role in group.get("roles", {}):
 				for i in range(int(group["roles"][role])):
-					slots.append({"role": String(role), "share": share,
-						"tier": String(group.get("tier", "devil")), "region": group_region})
+					slots.append({"role": String(role), "share": share, "region": group_region})
 
 	else:
 		# Plain role encounter: the party archetype decides size and shares.
@@ -855,8 +794,7 @@ func generate_encounter(encounter_id: String, region: String = "", realm: String
 	for slot in slots:
 		if not slot.has("archetype"):
 			slot["archetype"] = _pick_archetype_for_role(
-				String(slot["role"]), String(slot.get("region", effective_region)),
-				String(slot.get("tier", budget["tier"])), realm, family)
+				String(slot["role"]), String(slot.get("region", effective_region)), realm, family)
 
 	_mark_authored_hero(slots, template)
 
@@ -1434,10 +1372,9 @@ func generate_enemy_name(realm: String, tags: Array = [], region: String = "", r
 		return prefix + "-" + root + "-" + suffix
 
 
-## Pick a random archetype that matches a given role, region, tier, and realm.
+## Pick a random archetype that matches a given role, region and realm.
 ## Region "any" archetypes can appear in any region.
 ## Tier defaults to "devil" — use "shade" or "imp" for lower-power enemies.
-## Archetypes without an explicit tier field default to "devil".
 ## Archetypes without an explicit realm field default to "hell" (backwards compatibility).
 ## Words in an encounter id that name what the encounter is about.
 ##
@@ -1460,7 +1397,7 @@ func _encounter_family_tokens(encounter_id: String) -> Array[String]:
 	return out
 
 
-func _pick_archetype_for_role(role: String, region: String, tier: String = "devil",
+func _pick_archetype_for_role(role: String, region: String,
 		realm: String = "hell", family: Array[String] = []) -> String:
 	var candidates: Array[String] = []
 
@@ -1468,7 +1405,6 @@ func _pick_archetype_for_role(role: String, region: String, tier: String = "devi
 		var arch = archetypes[arch_id]
 		var arch_roles = arch.get("roles", [])
 		var arch_region = arch.get("region", "any")
-		var arch_tier = arch.get("tier", "devil")
 		var arch_realm = arch.get("realm", "hell")
 
 		# Check role match
@@ -1485,10 +1421,6 @@ func _pick_archetype_for_role(role: String, region: String, tier: String = "devi
 
 		# Don't pick bosses for regular role slots
 		if "boss" in arch_roles:
-			continue
-
-		# Filter by tier — shades and imps don't appear in devil encounters and vice-versa
-		if arch_tier != tier:
 			continue
 
 		# Filter by realm — don't mix hell demons into hungry ghost encounters, etc.
@@ -1521,7 +1453,7 @@ func _pick_archetype_for_role(role: String, region: String, tier: String = "devi
 ## to the realm rather than a hell demon, which used to be hardcoded here and
 ## put demons in the animal realm's forest whenever a lookup failed.
 ## The fight's difficulty still applies, so a broken "easy" stays easier.
-func _generate_fallback_encounter(realm: String = "hell", difficulty: String = "normal") -> Array[Dictionary]:
+func _generate_fallback_encounter(realm: String = "hell", difficulty: String = "medium") -> Array[Dictionary]:
 	var base: float = float(budgets.get("realm_base", {}).get(realm, 200)) \
 		* float(difficulty_settings(difficulty)["xp_multiplier"])
 

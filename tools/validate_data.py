@@ -59,6 +59,12 @@ for path in glob.glob(os.path.join(ROOT, "resources/data/enemies/*_encounters.js
 # to "normal" at runtime with a warning — so here it is an error instead.
 budgets_data = load("resources/data/enemies/encounter_budgets.json")
 FIGHT_DIFFICULTIES = {k for k in budgets_data.get("difficulty", {}) if not k.startswith("_")}
+# The one ladder (scripts/combat/difficulty.gd WORDS): fights, rolls and saves.
+_diff_src = open(os.path.join(ROOT, "scripts/combat/difficulty.gd"), encoding="utf-8").read()
+_words_block = re.search(r"const WORDS: Array\[String\] = \[(.*?)\]", _diff_src, re.S)
+LADDER_WORDS = re.findall(r'"(\w+)"', _words_block.group(1)) if _words_block else []
+if not LADDER_WORDS:
+    raise SystemExit("validate_data: could not read Difficulty.WORDS from difficulty.gd")
 
 events = {}
 for path in glob.glob(os.path.join(ROOT, "resources/data/events/*_events.json")):
@@ -186,11 +192,8 @@ def check_grant_ids(effects, ctx):
                 err("event->effects", qmsg)
 
 
-_em_src = open(os.path.join(ROOT, "scripts/autoload/event_manager.gd"), encoding="utf-8").read()
-_dc_block = re.search(r"const DC_TIER_MODIFIERS: Dictionary = \{(.*?)\n\}", _em_src, re.S)
-ROLL_DIFFICULTIES = set(re.findall(r'"(\w+)":', _dc_block.group(1))) if _dc_block else set()
-if not ROLL_DIFFICULTIES:
-    raise SystemExit("validate_data: could not read DC_TIER_MODIFIERS from event_manager.gd")
+# Roll words are the ladder's (EventManager.DC_TIER_MODIFIERS = Difficulty.ROLL_DC).
+ROLL_DIFFICULTIES = set(LADDER_WORDS)
 
 
 def check_requirements(reqs, ctx):
@@ -203,13 +206,13 @@ def check_requirements(reqs, ctx):
         if "difficulty" not in roll:
             err("event->roll_shape",
                 f"{ctx}: roll requirement has no 'difficulty' key (found {sorted(roll)})")
-        # A word must be one of EventManager.DC_TIER_MODIFIERS; an unknown word
-        # silently falls back to "normal". An integer is a legacy absolute DC.
+        # A word must be a ladder word (Difficulty.WORDS); an unknown word
+        # silently falls back to "medium". An integer is an absolute DC.
         _dw = roll.get("difficulty")
         if isinstance(_dw, str) and _dw not in ROLL_DIFFICULTIES:
             err("event->roll_difficulty",
                 f"{ctx}: roll difficulty {_dw!r} is not one of "
-                f"{sorted(ROLL_DIFFICULTIES)} (EventManager.DC_TIER_MODIFIERS)")
+                f"{sorted(ROLL_DIFFICULTIES)} (Difficulty.WORDS)")
         if "attribute" not in roll and "skill" not in roll:
             err("event->roll_shape",
                 f"{ctx}: roll requirement names neither 'attribute' nor 'skill'")
@@ -533,32 +536,36 @@ for path in sorted(glob.glob(os.path.join(ROOT, "resources/data/map_configs/*.js
                     f"{mob['difficulty']!r} is not one of {sorted(FIGHT_DIFFICULTIES)}")
 
 # ── fight difficulty table ───────────────────────────────────────────────────
-# The knobs themselves must point at things that exist, and "normal" must stay
-# the identity: every fight without a difficulty gets it, so changing it would
-# silently re-tune the whole game.
+# Exactly the ladder's six words (Difficulty.WORDS), each a positive
+# xp_multiplier, "medium" the identity (a fight without a word gets it), and
+# the tiers and aliases gone (normalization loose ends, Task 2).
 _diff_table = budgets_data.get("difficulty", {})
-_tier_ids = {k for k in budgets_data.get("tier_multipliers", {}) if not k.startswith("_")}
-_band_ids = {b.get("id") for b in budgets_data.get("bands", [])}
-if _diff_table.get("normal") != {"xp_multiplier": 1.0}:
-    err("budgets->difficulty", f"'normal' must be exactly {{'xp_multiplier': 1.0}}, found {_diff_table.get('normal')!r}")
+if FIGHT_DIFFICULTIES != set(LADDER_WORDS):
+    err("budgets->difficulty", f"the difficulty table is {sorted(FIGHT_DIFFICULTIES)}, "
+        f"not the ladder {LADDER_WORDS}")
+if _diff_table.get("medium") != {"xp_multiplier": 1.0}:
+    err("budgets->difficulty", f"'medium' must be exactly {{'xp_multiplier': 1.0}}, found {_diff_table.get('medium')!r}")
 for _dk in sorted(FIGHT_DIFFICULTIES):
     _dv = _diff_table[_dk]
     if not isinstance(_dv, dict):
         err("budgets->difficulty", f"'{_dk}' should be a dict of knobs")
         continue
     for _knob in _dv:
-        if _knob not in ("xp_multiplier", "min_tier", "band") and not _knob.startswith("_"):
+        if _knob != "xp_multiplier" and not _knob.startswith("_"):
             err("budgets->difficulty", f"'{_dk}': knob '{_knob}' is not read by EnemySystem")
     _mult = _dv.get("xp_multiplier")
     if not isinstance(_mult, (int, float)) or _mult <= 0:
         err("budgets->difficulty", f"'{_dk}': xp_multiplier must be a positive number, found {_mult!r}")
-    if "min_tier" in _dv and _dv["min_tier"] not in _tier_ids:
-        err("budgets->difficulty", f"'{_dk}': min_tier '{_dv['min_tier']}' is not in tier_multipliers")
-    if "band" in _dv and _dv["band"] not in _band_ids:
-        err("budgets->difficulty", f"'{_dk}': band '{_dv['band']}' is not one of the bands")
-for _alias, _target in budgets_data.get("difficulty_aliases", {}).items():
-    if not _alias.startswith("_") and _target not in FIGHT_DIFFICULTIES:
-        err("budgets->difficulty", f"alias '{_alias}' points at unknown tier '{_target}'")
+for _gone in ("tier_multipliers", "difficulty_aliases"):
+    if _gone in budgets_data:
+        err("budgets->difficulty", f"'{_gone}' is read by nothing since the ladder")
+for _ef in glob.glob(os.path.join(ROOT, "resources/data/enemies/*_encounters.json")) \
+        + glob.glob(os.path.join(ROOT, "resources/data/enemies/*_archetypes.json")):
+    _ed = json.load(open(_ef, encoding="utf-8"))
+    for _eid, _ev in _ed.get("encounters", _ed.get("archetypes", _ed)).items():
+        if isinstance(_ev, dict) and ("tier" in _ev or any("tier" in g for g in _ev.get("groups", []) if isinstance(g, dict))):
+            err("budgets->difficulty", f"{os.path.basename(_ef)} '{_eid}': 'tier' is read by nothing "
+                "since the ladder (a slot's `share` weighs it)")
 
 # ── code -> data ─────────────────────────────────────────────────────────────
 perks_data = load("resources/data/perks.json")
@@ -1352,8 +1359,7 @@ _cs_src = open(os.path.join(ROOT, "scripts/combat/combat_stats.gd"), encoding="u
 # are read from the code that consumes them, never restated.
 _ss_src = open(os.path.join(ROOT, "scripts/combat/save_system.gd"), encoding="utf-8").read()
 _save_attrs = _gd_list(_ss_src, "ATTRIBUTES")
-_m_tiers = re.search(r"const TIERS: Dictionary = \{(.*?)\n\}", _ss_src, re.S)
-_save_tiers = set(re.findall(r'"([^"]+)"', _m_tiers.group(1))) if _m_tiers else set()
+_save_tiers = set(LADDER_WORDS)   # SaveSystem.TIERS = Difficulty.SAVE_SHIFT
 _live_stats = _gd_list(_cs_src, "MODIFIABLE") | _gd_list(_cs_src, "DATA_KEYWORDS")
 _derived_stats = _gd_list(_cs_src, "DERIVED")
 _resist_types = {k for k, v in load("resources/data/damage_types.json").get("damage_types", {}).items()

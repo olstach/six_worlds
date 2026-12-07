@@ -545,7 +545,7 @@ func _on_event_combat_requested(enemy_group: String, outcome: Dictionary) -> voi
 	var combat_mob = {
 		"id": _current_event_object.get("id", "event_combat"),
 		"name": enemy_group.replace("_", " ").capitalize(),
-		"data": {"enemy_group": enemy_group, "difficulty": outcome.get("difficulty", "normal")}
+		"data": {"enemy_group": enemy_group, "difficulty": outcome.get("difficulty", "medium")}
 	}
 
 	# Use last_defeated_mob_id as victory flag (combat_arena clears it on defeat)

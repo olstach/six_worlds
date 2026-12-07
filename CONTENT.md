@@ -3025,7 +3025,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Intimidating Stance** `intimidating_stance` — target: enemies in the area · area: Circle (radius 2, caster-centered) · save (Focus, normal): on a fail Stunned (1 turn) to enemies · costs nothing
+- **Intimidating Stance** `intimidating_stance` — target: enemies in the area · area: Circle (radius 2, caster-centered) · save (Focus, medium): on a fail Stunned (1 turn) to enemies · costs nothing
   - desc: Active. Stun enemies in a 2-tile radius who fail a Focus save for 1 turn. Also functions as a blue option in intimidation dialogue events.
   - flavor: (empty)
 
@@ -3050,7 +3050,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Terms of Engagement** `terms_of_engagement` — after magnetism · target: enemies in the area · area: Circle (radius 10, caster-centered) · save (Charm, normal): on a fail Pacified (3 turns) to enemies · costs nothing, once a fight
+- **Terms of Engagement** `terms_of_engagement` — after magnetism · target: enemies in the area · area: Circle (radius 10, caster-centered) · save (Charm, medium): on a fail Pacified (3 turns) to enemies · costs nothing, once a fight
   - desc:
     > Active (once per combat). Name terms before blood is drawn. Enemies below half HP must save or withdraw from the fight entirely; those who stay take −15% damage for 2 turns from having heard you out.
   - flavor: Most fights continue because nobody thought to offer an alternative.
@@ -3060,7 +3060,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Web of Words** `web_of_words` — after master_orator
   - desc: The effective DC of Persuasion checks in dialogue is halved. Checks that would already be trivial become automatic successes.
   - flavor: (empty)
-- **Crowd Influence** `crowd_influence` — target: everyone in the area · area: Circle (radius 99, caster-centered) · +3 initiative, +10 armor (3 turns) to allies · save (Focus, normal): on a fail −3 initiative, −10 armor (3 turns) to enemies · costs nothing, once a fight
+- **Crowd Influence** `crowd_influence` — target: everyone in the area · area: Circle (radius 99, caster-centered) · +3 initiative, +10 armor (3 turns) to allies · save (Focus, medium): on a fail −3 initiative, −10 armor (3 turns) to enemies · costs nothing, once a fight
   - desc:
     > Active (once per combat). All allies gain +3 Initiative and +10% Armor. All enemies in line of sight who fail a Focus save suffer -3 Initiative and -10% Armor for 3 turns.
   - flavor: (empty)
@@ -4324,7 +4324,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **The Laughter Turns** `the_laughter_turns` — target: enemies in the area · area: Circle (radius 6, caster-centered) · save (Focus, normal): on a fail Confused (2 turns) to enemies, if it counts as demoralized · costs nothing, once a fight
+- **The Laughter Turns** `the_laughter_turns` — target: enemies in the area · area: Circle (radius 6, caster-centered) · save (Focus, medium): on a fail Confused (2 turns) to enemies, if it counts as demoralized · costs nothing, once a fight
   - desc: Active (once per combat). All demoralized enemies must make a Focus save or become Confused or Panicked for 2 turns.
   - flavor: (empty)
 - **Command the Narrative** `command_the_narrative`
@@ -4337,7 +4337,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **The Performance of a Lifetime** `the_performance_of_a_lifetime` — target: everyone in the area · area: Circle (radius 99, caster-centered) · +25 damage (2 turns) to allies · save (Focus, normal): on a fail −25 accuracy (2 turns) to enemies · costs nothing, once a fight
+- **The Performance of a Lifetime** `the_performance_of_a_lifetime` — target: everyone in the area · area: Circle (radius 99, caster-centered) · +25 damage (2 turns) to allies · save (Focus, medium): on a fail −25 accuracy (2 turns) to enemies · costs nothing, once a fight
   - desc:
     > Active (once per combat). Hold the field. All enemies who can see you must save or spend their turn watching; allies gain +25% damage and immunity to fear for 2 turns.
   - flavor: They came to kill you and they stayed to find out how it ends.
@@ -4492,7 +4492,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Frozen enemies take +30% damage from all sources. Shattering a Frozen enemy (killing them while Frozen) deals 25% of the kill damage to all enemies within 1 tile.
   - flavor: (empty)
-- **Drowning Pressure** `drowning_pressure` — target: enemies in the area within 5 tiles · area: Circle (radius 3) · 75% of the caster's Spellpower crushing damage · save (Focus, normal): on a fail Silenced (2 turns) · costs nothing, once a fight
+- **Drowning Pressure** `drowning_pressure` — target: enemies in the area within 5 tiles · area: Circle (radius 3) · 75% of the caster's Spellpower crushing damage · save (Focus, medium): on a fail Silenced (2 turns) · costs nothing, once a fight
   - desc:
     > Active (once per combat, 15 Mana). All enemies in a 3-tile radius take crushing Water damage (75% Spellpower) and are Silenced for 2 turns (Focus save negates silence, damage still applies).
   - flavor: (empty)
@@ -5714,7 +5714,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Crushing Hand** `crushing_hand` — Earth + Enchantment · L1 · 15 mana · target: one enemy in melee reach · 15 crushing damage (plus spellpower)
   - desc: Physical damage in melee range
   - theme: stone
-- **Tangleroot** `tangleroot` — Earth + Enchantment · L1 · 15 mana · target: one enemy · save (Finesse, normal): on a fail Rooted (the spell's duration)
+- **Tangleroot** `tangleroot` — Earth + Enchantment · L1 · 15 mana · target: one enemy · save (Finesse, medium): on a fail Rooted (the spell's duration)
   - desc: Root enemy, Finesse resist
   - theme: plant
 - **Dream Boar** `boar` — Earth + Summoning · L1 · 15 mana · target: a chosen tile · summons a Dream Boar
@@ -5790,7 +5790,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Mudling** `mudling` — Earth + Water + Summoning · L3 · 75 mana · target: a chosen tile · summons Mudling x3
   - desc: Summon 3 Mudlings. High HP, physical resistance, slow on hit. Low damage.
   - theme: mud
-- **Metal to Mud** `metal_to_mud` — Earth + Water + Enchantment · L3 · 75 mana · target: one enemy · save (Constitution, normal): on a fail Damage Debuff (the spell's duration), Armor Reduced (the spell's duration)
+- **Metal to Mud** `metal_to_mud` — Earth + Water + Enchantment · L3 · 75 mana · target: one enemy · save (Constitution, medium): on a fail Damage Debuff (the spell's duration), Armor Reduced (the spell's duration)
   - desc: Metal corrodes into useless mud. On failed Constitution save: reduces target's damage output and armor.
   - theme: mud
 - **Powdered Glass** `powdered_glass` — Earth + Air + Sorcery · L3 · 40 mana · target: enemies in the area · area: Cone (length 3) · Blinded (3 turns)
@@ -5803,7 +5803,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Glass Mine** `glass_mine` — Earth + Air + Summoning · L3 · 40 mana · target: a chosen tile · summons a Glass Mine
   - desc: Place an invisible glass mine on the ground. Explodes on enemy contact: moderate slashing damage + guaranteed Bleeding to all within 2 tiles.
   - theme: glass
-- **Scattered Light** `scattered_light` — Earth + Space + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 4) · 10 space damage (plus spellpower) · save (Awareness, normal): on a fail one of Blinded (1 turn), picked at random
+- **Scattered Light** `scattered_light` — Earth + Space + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 4) · 10 space damage (plus spellpower) · save (Awareness, medium): on a fail one of Blinded (1 turn), picked at random
   - desc: Shatter light into the eyes of all nearby enemies. Light space damage; 50% chance to Blind for 1 turn (Awareness save).
   - theme: crystal
 - **Burrow** `burrow` — Earth · L3 · 35 mana · target: one enemy · surfaces beside the target · makes a free attack against the target
@@ -5822,7 +5822,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Ground Flyers** `ground_flyers` — Earth + Enchantment · L5 · 75 mana · target: one enemy · Grounded (the spell's duration)
   - desc: Remove flight from target
   - theme: stone
-- **Earthen Pit** `earthen_pit` — Earth + Enchantment · L5 · 75 mana · target: one enemy · save (Finesse, normal): on a fail Trapped (the spell's duration)
+- **Earthen Pit** `earthen_pit` — Earth + Enchantment · L5 · 75 mana · target: one enemy · save (Finesse, medium): on a fail Trapped (the spell's duration)
   - desc: Trap enemy for turns based on spellpower
   - theme: stone
 - **Golden Armor** `golden_armor` — Earth + Enchantment · L5 · 75 mana · target: one ally · Golden Defense (the spell's duration)
@@ -5858,7 +5858,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Bone Spike** `bone_spike` — Earth + Black · L5 · 75 mana · target: one enemy · 50 piercing damage (x1.3 against living) (plus spellpower)
   - desc: Bone erupts from ground, physical damage, bonus vs living creatures
   - theme: undead
-- **Rain of Mud** `rain_of_mud` — Earth + Water + Sorcery · L5 · 225 mana · target: enemies in the area · area: Circle (radius 3) · lays a mud zone for the spell's duration · save (Finesse, normal): on a fail one of Blinded (the spell's duration), Slowed (the spell's duration), Disarmed (the spell's duration), picked at random
+- **Rain of Mud** `rain_of_mud` — Earth + Water + Sorcery · L5 · 225 mana · target: enemies in the area · area: Circle (radius 3) · lays a mud zone for the spell's duration · save (Finesse, medium): on a fail one of Blinded (the spell's duration), Slowed (the spell's duration), Disarmed (the spell's duration), picked at random
   - desc:
     > A torrent of mud. Each enemy failing a Finesse save is blinded or slowed, and the ground stays mud afterwards — for everyone, which is the interesting half of casting it.
   - theme: mud
@@ -5868,7 +5868,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Petrify** `petrify` — Earth + Enchantment · L7 · 135 mana · target: one enemy · save (Constitution, normal): on a fail Petrified (the spell's duration)
+- **Petrify** `petrify` — Earth + Enchantment · L7 · 135 mana · target: one enemy · save (Constitution, medium): on a fail Petrified (the spell's duration)
   - desc: Disable enemy, resistible, lower cost than Midas Touch
   - theme: stone
 - **Yaksha Strength** `yaksha_strength` — Earth + Enchantment · L7 · 135 mana · target: one ally · Yaksha Strength (the spell's duration)
@@ -5998,7 +5998,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Wave** `wave` — Water + Sorcery · L3 · 40 mana · target: enemies in the area · area: Line (length 3, width 3) · 10 crushing damage (plus spellpower) · pushes the target 1 tile, further with spellpower, and 25 damage if it hits something
   - desc: 3 tiles wide, push based on spellpower, minor damage
   - theme: water
-- **Flash Freeze** `flash_freeze` — Water + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 2) · save (Finesse, normal): on a fail Frozen (the spell's duration)
+- **Flash Freeze** `flash_freeze` — Water + Sorcery · L3 · 40 mana · target: enemies in the area · area: Circle (radius 2) · save (Finesse, medium): on a fail Frozen (the spell's duration)
   - desc:
     > A sudden snap of cold flash-freezes all enemies in the area. No damage — pure CC. Hard Finesse save to resist. Pairs with Permafrost and other freeze-damage synergies.
   - theme: ice
@@ -6066,7 +6066,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Vajra Strike** `vajra_strike` — Water + Space · L5 · 75 mana · target: one enemy · 55 crushing damage (plus spellpower) · Stunned (the spell's duration)
   - desc: A vajra falls like a meteor, water damage + stun
   - theme: vajra
-- **Vajra Binding** `vajra_binding` — Water + Space · L5 · 75 mana · target: one enemy · save (Strength, normal): on a fail Rooted (the spell's duration), Silenced (the spell's duration)
+- **Vajra Binding** `vajra_binding` — Water + Space · L5 · 75 mana · target: one enemy · save (Strength, medium): on a fail Rooted (the spell's duration), Silenced (the spell's duration)
   - desc: Target bound by vajra chains, rooted + silenced
   - theme: vajra
 
@@ -6090,7 +6090,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Rain of Revival** `rain_of_revival` — Water + White · L7 · 135 mana · target: allies in the area · area: Circle (radius 3) · heals 60 HP (plus half of spellpower) · Initiative Buff (the spell's duration) · Extra Action (the spell's duration)
   - desc: Moderate heal, buff initiative, add one action in AoE
   - theme: water
-- **Hands of the Drowned** `hands_of_the_drowned` — Water + Black · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 25 black damage (plus spellpower) · save (Strength, normal): on a fail Held (until it saves), Drowning (3 turns); on a pass Slowed After Escape (2 turns)
+- **Hands of the Drowned** `hands_of_the_drowned` — Water + Black · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 25 black damage (plus spellpower) · save (Strength, medium): on a fail Held (until it saves), Drowning (3 turns); on a pass Slowed After Escape (2 turns)
   - desc: Hold enemies in AoE, water damage per turn, Strength save to escape, slowed after escape
   - theme: water
 - **Miasma** `miasma` — Water + Black · L7 · 135 mana · target: a chosen tile · area: Circle (radius 3) · 25 poison damage (plus spellpower) · Poisoned (the spell's duration) · Slowed (the spell's duration) · lays a poison cloud zone for the spell's duration, sinking to low ground
@@ -6121,7 +6121,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Open a gate through the clouds. Teleports the entire party to the last teahouse, temple, or town visited. Works in and out of combat — a last resort as much as a convenience.
   - theme: cloud
-- **Coil of the Naga** `coil_of_the_naga` — Water + Black · L7 · 135 mana · target: one enemy · 20 poison damage (plus spellpower) · save (Constitution, normal): on a fail Festering (the spell's duration), Weakened (the spell's duration); on a pass Poisoned (the spell's duration)
+- **Coil of the Naga** `coil_of_the_naga` — Water + Black · L7 · 135 mana · target: one enemy · 20 poison damage (plus spellpower) · save (Constitution, medium): on a fail Festering (the spell's duration), Weakened (the spell's duration); on a pass Poisoned (the spell's duration)
   - desc:
     > A naga's coil closes on one body. The offended water spirits answer as Tibetan medicine says they do — with illness, and with the strength gone out of your limbs.
   - theme: poison
@@ -6143,7 +6143,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Amrita** `amrita` — Water + White · L9 · 225 mana · target: one ally · heals 60 HP (plus half of spellpower) · Death Immunity (3 turns)
   - desc: Heal comparable to Greater Heal, death immunity for a few turns
   - theme: water
-- **Wilting Curse** `wilting_curse` — Water + Black · L9 · 225 mana · target: all living enemies · save (Constitution, normal): on a fail 150 black damage (x2 against water) (plus spellpower)
+- **Wilting Curse** `wilting_curse` — Water + Black · L9 · 225 mana · target: all living enemies · save (Constitution, medium): on a fail 150 black damage (x2 against water) (plus spellpower)
   - desc:
     > Major damage on failed Constitution save to all living enemies by evaporating water; 2x damage to water creatures, no damage to fire elementals/undead/constructs
   - theme: water
@@ -6190,7 +6190,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Soothing Presence** `soothing_presence` — White + Enchantment · L3 · 40 mana · target: yourself · heals 5 HP (plus half of spellpower) · Soothing Presence (the spell's duration)
   - desc: Aura that heals allies each turn
   - theme: heal
-- **Pacify** `pacify` — White + Enchantment · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Pacified (the spell's duration)
+- **Pacify** `pacify` — White + Enchantment · L3 · 40 mana · target: one enemy · save (Focus, medium): on a fail Pacified (the spell's duration)
   - desc: Chance to make enemy disengage from combat
   - theme: buff
 - **Auspicious Mudra** `bless` — White + Enchantment · L3 · 40 mana · target: one ally · Blessed (the spell's duration)
@@ -6199,7 +6199,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Kinnara** `kinnara` — White + Summoning · L3 · 40 mana · target: a chosen tile · summons a Kinnara
   - desc: Summon a kinnara - man-bird hybrid, fast, defensive, support
   - theme: support
-- **Turn Undead** `turn_undead` — White + Sorcery · L3 · 40 mana · target: undead enemies in the area · area: Circle (radius 3, caster-centered) · kills it outright if it has 30 (+2 per spellpower) HP or less · 50 white damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
+- **Turn Undead** `turn_undead` — White + Sorcery · L3 · 40 mana · target: undead enemies in the area · area: Circle (radius 3, caster-centered) · kills it outright if it has 30 (+2 per spellpower) HP or less · 50 white damage (plus spellpower) · save (Focus, medium): on a fail Feared (the spell's duration)
   - desc: Destroy weak undead, cause fear in strong undead (Focus save). Does not affect undead allies.
   - theme: damage
 - **Dispel** `dispel` — White + Sorcery · L3 · 40 mana · target: any one unit · removes all magical effects
@@ -6260,7 +6260,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Cleanse** `cleanse` — White + Sorcery · L7 · 135 mana · target: one ally · removes all negative effects
   - desc: Remove all negative effects
   - theme: heal
-- **Song of Peace** `song_of_peace` — White + Enchantment · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4, caster-centered) · save (Focus, normal): on a fail Pacified (the spell's duration)
+- **Song of Peace** `song_of_peace` — White + Enchantment · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4, caster-centered) · save (Focus, medium): on a fail Pacified (the spell's duration)
   - desc: Strong pacify effect on all enemies in range
   - theme: buff
 - **Divine Inspiration** `divine_inspiration` — White + Enchantment · L7 · 135 mana · target: one ally · Divinely Inspired (the spell's duration)
@@ -6351,7 +6351,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fan the Flames** `fan_the_flames` — Fire + Enchantment · L3 · 40 mana · target: one ally · Fan the Flames (the spell's duration)
   - desc: Increase burning damage dealt by target's attacks
   - theme: fire
-- **Charm** `charm` — Fire + Enchantment · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Enthralled (the whole fight)
+- **Charm** `charm` — Fire + Enchantment · L3 · 40 mana · target: one enemy · save (Focus, medium): on a fail Enthralled (the whole fight)
   - desc: The target fights on your side until the battle ends.
   - theme: mental
 - **Agnideva** `agnideva` — Fire + Summoning · L3 · 40 mana · target: a chosen tile · summons a Agnideva
@@ -6387,7 +6387,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Heat Transfer** `heat_transfer` — Fire + Air + Sorcery · L3 · 75 mana · target: yourself · moves Burning from all allies onto all enemies
   - desc: Transfer all burning stacks from all allies to enemies, distributed evenly. No stacks are lost.
   - theme: tummo
-- **Flash of Radiance** `flash_of_radiance` — Fire + Air + White · L3 · 75 mana · target: yourself · converts all negative effects into 12 white damage each (within 2 tiles) · save (Constitution, normal): on a fail Blinded (the spell's duration)
+- **Flash of Radiance** `flash_of_radiance` — Fire + Air + White · L3 · 75 mana · target: yourself · converts all negative effects into 12 white damage each (within 2 tiles) · save (Constitution, medium): on a fail Blinded (the spell's duration)
   - desc:
     > Remove all debuffs from self. Each debuff removed becomes a bolt of white radiance striking all enemies in a 2-tile radius for light white damage. CON save or blinded 1 turn.
   - theme: tummo
@@ -6448,7 +6448,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Unleash 2–5 tongues of flame (count scales with spellpower). Each tongue is aimed separately at any enemy in range, dealing fire damage and applying Burning. Concentrate on one target or spread the pain.
   - theme: fire
-- **Berserk** `berserk` — Fire + Space + Enchantment · L7 · 135 mana · target: one enemy · save (Focus, normal): on a fail Berserk (the spell's duration)
+- **Berserk** `berserk` — Fire + Space + Enchantment · L7 · 135 mana · target: one enemy · save (Focus, medium): on a fail Berserk (the spell's duration)
   - desc: Target attacks closest creature indiscriminately
   - theme: mental
 - **Magnetizing Aura** `magnetizing_aura` — Fire + Enchantment · L7 · 135 mana · target: one ally · Magnetizing Aura (the spell's duration)
@@ -6496,7 +6496,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Solar Form** `solar_form` — Fire + White + Enchantment · L9 · 225 mana · target: yourself · Solar Form (the spell's duration) · Fire Immune (the spell's duration) · Water Vulnerable (the spell's duration)
   - desc: Blind and damage close enemies, fire immunity, water vulnerability
   - theme: solar
-- **Dominate** `dominate` — Fire + Enchantment · L9 · 225 mana · target: one enemy · save (Focus, normal): on a fail Dominated (permanently)
+- **Dominate** `dominate` — Fire + Enchantment · L9 · 225 mana · target: one enemy · save (Focus, medium): on a fail Dominated (permanently)
   - desc: If successful, the target fights on your side, and joins the party for good if it lives through the battle.
   - theme: mental
 - **Agnideva Lord** `agnideva_lord` — Fire + Summoning · L9 · 225 mana · target: a chosen tile · summons a Agnideva Lord
@@ -6590,7 +6590,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Eerie Dirge** `eerie_dirge` — Air + Space + Enchantment · L3 · 75 mana · target: one enemy · Constitution Down (the spell's duration) · Focus Down (the spell's duration)
   - desc: -2 CON and -2 FCS for spellpower-based duration. A low, sourceless tone that unsettles the body and mind.
   - theme: sound
-- **Sonic Boom** `sonic_boom` — Air + Space + Sorcery · L3 · 75 mana · target: a chosen tile · area: Circle (radius 2, caster-centered) · 35 physical damage (plus spellpower) · save (Constitution, normal): on a fail Stunned (the spell's duration)
+- **Sonic Boom** `sonic_boom` — Air + Space + Sorcery · L3 · 75 mana · target: a chosen tile · area: Circle (radius 2, caster-centered) · 35 physical damage (plus spellpower) · save (Constitution, medium): on a fail Stunned (the spell's duration)
   - desc: Moderate space damage in a 2-tile radius around the caster. CON save or stunned 1 turn.
   - theme: sound
 - **Sense Danger** `sense_danger` — Air + Sorcery · L3 · 40 mana · target: yourself
@@ -6663,7 +6663,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Second Wind** `second_wind` — Air + White · L7 · 135 mana · target: one ally · Extra Action (the spell's duration)
   - desc: Grant one additional action this turn
   - theme: wind
-- **Suffocate** `suffocate` — Air + Black · L7 · 135 mana · target: one enemy · 30 physical damage (plus spellpower) · save (Constitution, normal): on a fail Silenced (the spell's duration), Suffocating (the spell's duration)
+- **Suffocate** `suffocate` — Air + Black · L7 · 135 mana · target: one enemy · 30 physical damage (plus spellpower) · save (Constitution, medium): on a fail Silenced (the spell's duration), Suffocating (the spell's duration)
   - desc: Silence + physical damage over time, Constitution save
   - theme: wind
 - **Up to Eleven** `up_to_eleven` — Air + Space + Sorcery · L7 · 135 mana · target: every other unit on the battlefield · Disoriented (the spell's duration) to allies · save (Constitution, hard): on a fail Stunned (the spell's duration) to enemies
@@ -6694,7 +6694,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Breath of Heaven** `breath_of_heaven` — Air + White · L9 · 225 mana · target: all fallen allies · raises every fallen ally with 30% HP
   - desc: Resurrect all fallen allies with partial HP
   - theme: wind
-- **Deathfog** `deathfog` — Air + Black · L9 · 225 mana · target: a chosen tile · area: Circle (radius 4) · 100 poison damage (plus spellpower) · save (Constitution, normal): on a fail kills it outright (immune: boss); on a pass 25% of max HP as poison damage
+- **Deathfog** `deathfog` — Air + Black · L9 · 225 mana · target: a chosen tile · area: Circle (radius 4) · 100 poison damage (plus spellpower) · save (Constitution, medium): on a fail kills it outright (immune: boss); on a pass 25% of max HP as poison damage
   - desc: Cloud that instantly kills on failed Constitution save, damage otherwise
   - theme: wind
 
@@ -6728,7 +6728,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Shimmer** `shimmer` — Space + White · L1 · 15 mana · target: one ally · Shimmering (the spell's duration)
   - desc: Minor dodge buff, attackers are briefly dazzled (accuracy penalty on next attack)
   - theme: illusion
-- **Void Stare** `void_stare` — Space + Black · L1 · 15 mana · target: one enemy · 15 space damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
+- **Void Stare** `void_stare` — Space + Black · L1 · 15 mana · target: one enemy · 15 space damage (plus spellpower) · save (Focus, medium): on a fail Feared (the spell's duration)
   - desc: Space damage, chance of fear
   - theme: space
 
@@ -6758,10 +6758,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Freedom** `freedom` — Space + White · L3 · 40 mana · target: one ally · removes Rooted, Slowed, Held, Paralyzed, Immobilized, Grounded, Petrified, Shadow Pinned, Caged, Entangled, Trapped, Pinned, Subjugated
   - desc: Remove paralysis, slow, root, and earthbound effects
   - theme: space
-- **Confusion** `confusion` — Space + Black · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Confused (the spell's duration)
+- **Confusion** `confusion` — Space + Black · L3 · 40 mana · target: one enemy · save (Focus, medium): on a fail Confused (the spell's duration)
   - desc: Target moves randomly, can't act intentionally
   - theme: space
-- **Forgetfulness** `forgetfulness` — Space + Black · L3 · 40 mana · target: one enemy · save (Focus, normal): on a fail Forgetful (1 turn)
+- **Forgetfulness** `forgetfulness` — Space + Black · L3 · 40 mana · target: one enemy · save (Focus, medium): on a fail Forgetful (1 turn)
   - desc: Enemy can move but can't attack or cast for 1 turn
   - theme: space
 - **Rainbow Orb** `rainbow_orb` — Space + White + Sorcery · L3 · 40 mana · target: one enemy · 35 random element damage (25% chance) (plus spellpower) · 25% chance of Blinded (the spell's duration) · 25% chance of Confused (the spell's duration) · 25% chance of Charmed (the spell's duration)
@@ -6796,7 +6796,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Psychic Blast** `psychic_blast` — Space + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 2) · 45 space damage (plus spellpower)
   - desc: Space damage in AoE
   - theme: space
-- **Phantasm** `phantasm` — Space + Sorcery · L5 · 75 mana · target: one enemy · 40 space damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
+- **Phantasm** `phantasm` — Space + Sorcery · L5 · 75 mana · target: one enemy · 40 space damage (plus spellpower) · save (Focus, medium): on a fail Feared (the spell's duration)
   - desc: Illusion of enemy's fear, space damage + fear
   - theme: illusion
 - **Banishing Stake** `banishing_stake` — Space + Sorcery · L5 · 75 mana · target: one enemy · 50 space damage (x1.5 against incorporeal, devil, demon) (plus spellpower) · kills it outright if it is a summon
@@ -6853,10 +6853,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > The party falls sideways out of this world into another — any other, including ones they have no right to be in — and is pulled back after thirty steps. A way to see somewhere, or to stop being where you are.
   - theme: space
-- **Chaos** `chaos` — Space + Black · L7 · 135 mana · target: one enemy · save (Focus, normal): on a fail Chaotic (the spell's duration)
+- **Chaos** `chaos` — Space + Black · L7 · 135 mana · target: one enemy · save (Focus, medium): on a fail Chaotic (the spell's duration)
   - desc: Target moves AND attacks/casts randomly - dangerous to everyone
   - theme: space
-- **Dread** `dread` — Space + Black · L7 · 135 mana · target: one enemy · save (Focus, normal): on a fail Paralyzed (the spell's duration)
+- **Dread** `dread` — Space + Black · L7 · 135 mana · target: one enemy · save (Focus, medium): on a fail Paralyzed (the spell's duration)
   - desc: Paralyze target with dread
   - theme: space
 - **Mamo** `mamo` — Space + Black · L7 · 135 mana · target: a chosen tile · summons a Mamo
@@ -6901,7 +6901,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Invulnerability** `invulnerability` — Space + White · L9 · 225 mana · target: one ally · Invulnerable (3 turns)
   - desc: Complete immunity to damage for short duration
   - theme: space
-- **Liberate** `liberate` — Space + Black · L9 · 225 mana · target: one enemy · 50% of max HP as space damage if it has more than 100 (+5 per spellpower) HP (plus spellpower) · save (Focus, normal): on a fail kills it outright (immune: boss) if it has 100 (+5 per spellpower) HP or less; on a pass 50% of max HP as space damage if it has 100 (+5 per spellpower) HP or less (plus spellpower)
+- **Liberate** `liberate` — Space + Black · L9 · 225 mana · target: one enemy · 50% of max HP as space damage if it has more than 100 (+5 per spellpower) HP (plus spellpower) · save (Focus, medium): on a fail kills it outright (immune: boss) if it has 100 (+5 per spellpower) HP or less; on a pass 50% of max HP as space damage if it has 100 (+5 per spellpower) HP or less (plus spellpower)
   - desc: Instant death on failed Focus save if below HP threshold (scales with spellpower), 50% max HP damage on passed save
   - theme: space
 
@@ -6929,7 +6929,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Voidbolt** `voidbolt` — Black + Sorcery · L1 · 15 mana · target: one enemy (a bolt: the first unit or wall in its way stops it) · 15 black damage (plus spellpower)
   - desc: Fire a bolt of void-darkness at the target. Reliable single-target black damage.
   - theme: void
-- **Bitter Word** `bitter_word` — Black + Sorcery · L1 · 15 mana · target: one enemy · 12 black damage (plus spellpower) · save (Focus, normal): on a fail Silenced (the spell's duration)
+- **Bitter Word** `bitter_word` — Black + Sorcery · L1 · 15 mana · target: one enemy · 12 black damage (plus spellpower) · save (Focus, medium): on a fail Silenced (the spell's duration)
   - desc:
     > Speak a syllable of pure negation. Minor black damage; 50% chance to Silence for 1 turn (Focus save to resist). Against casters, this is harassment. Against mantras already in progress, it may be devastating.
   - theme: void
@@ -6982,7 +6982,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Swarm of Imps** `swarm_of_imps` — Black + Summoning · L5 · 75 mana · target: a chosen tile · summons a Swarm of Imps
   - desc: Summon a swarm of imps
   - theme: demon
-- **Hands of the Damned** `hands_of_the_damned` — Black + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 3) · 40 black damage (plus spellpower) · save (Focus, normal): on a fail Feared (the spell's duration)
+- **Hands of the Damned** `hands_of_the_damned` — Black + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 3) · 40 black damage (plus spellpower) · save (Focus, medium): on a fail Feared (the spell's duration)
   - desc: Black damage and fear in AoE
   - theme: undead
 - **Steal Blessings** `steal_blessings` — Black + Sorcery · L5 · 75 mana · target: one enemy · steals all positive effects
@@ -10309,45 +10309,45 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 #### Archetypes `archetypes`
 
-- **Demon Warrior** `hell_demon_warrior` — devil · frontline · biological
-- **Demon Brute** `hell_demon_brute` — devil · frontline · biological
-- **Tormented Shade** `hell_tormented_shade` — shade · frontline · undead, incorporeal
+- **Demon Warrior** `hell_demon_warrior` — frontline · biological
+- **Demon Brute** `hell_demon_brute` — frontline · biological
+- **Tormented Shade** `hell_tormented_shade` — frontline · undead, incorporeal
   - design: Reworked: now a true shade-tier enemy (was formerly a devil-tier caster)
-- **Demon Archer** `hell_demon_archer` — devil · ranged · biological
-- **Demon Elite** `hell_demon_elite` — devil · frontline · biological
-- **Shade Whisperer** `hell_shade_whisperer` — shade · caster/support · undead, incorporeal
-- **Static Imp** `hell_static_imp` — imp · ranged/caster · flying, imp, biological
-- **Gravel Imp** `hell_gravel_imp` — imp · ranged/caster · flying, imp, biological
-- **Tinnitus Imp** `hell_tinnitus_imp` — imp · ranged/caster · flying, imp, biological
-- **Ash Imp** `hell_ash_imp` — imp · ranged/caster · flying, imp, biological
-- **Sloth Imp** `hell_sloth_imp` — imp · support · flying, imp, biological
-- **Yellow Devil Caravan Guard** `hell_yellow_devil_caravan_guard` — devil · frontline · biological, devil
-- **Yellow Devil Extortionist** `hell_yellow_devil_extortionist` — devil · frontline · biological, devil
-- **Yellow Devil Transmuter** `hell_yellow_devil_transmuter` — devil · caster/support · biological, devil
-- **Yellow Devil Grenadier** `hell_yellow_devil_grenadier` — devil · ranged · biological, devil
+- **Demon Archer** `hell_demon_archer` — ranged · biological
+- **Demon Elite** `hell_demon_elite` — frontline · biological
+- **Shade Whisperer** `hell_shade_whisperer` — caster/support · undead, incorporeal
+- **Static Imp** `hell_static_imp` — ranged/caster · flying, imp, biological
+- **Gravel Imp** `hell_gravel_imp` — ranged/caster · flying, imp, biological
+- **Tinnitus Imp** `hell_tinnitus_imp` — ranged/caster · flying, imp, biological
+- **Ash Imp** `hell_ash_imp` — ranged/caster · flying, imp, biological
+- **Sloth Imp** `hell_sloth_imp` — support · flying, imp, biological
+- **Yellow Devil Caravan Guard** `hell_yellow_devil_caravan_guard` — frontline · biological, devil
+- **Yellow Devil Extortionist** `hell_yellow_devil_extortionist` — frontline · biological, devil
+- **Yellow Devil Transmuter** `hell_yellow_devil_transmuter` — caster/support · biological, devil
+- **Yellow Devil Grenadier** `hell_yellow_devil_grenadier` — ranged · biological, devil
   - design:
     > Yellow devils trade in everything, powder included. Spends over half its kit on bombs (consumable_share) instead of armour; its 'grenadier' AI template throws them before anything else, even at a lone target, and two a turn. Hell kits are small (realm_base 200), so the list starts with the cheap bombs (ghost pepper, bone dust) and only reaches fire bombs on harder fights.
-- **Green Devil Hunter** `hell_green_devil_hunter` — devil · ranged · biological, devil
-- **Green Devil Sniper** `hell_green_devil_sniper` — devil · ranged · biological, devil
-- **Green Devil Backstabber** `hell_green_devil_backstabber` — devil · frontline · biological, devil
-- **Black Devil Sorcerer** `hell_black_devil_sorcerer` — devil · caster · biological, devil
-- **Black Devil Mindbender** `hell_black_devil_mindbender` — devil · caster/support · biological, devil
-- **Black Devil Lifedrinker** `hell_black_devil_lifedrinker` — devil · frontline · biological, devil
-- **White Devil Tempter** `hell_white_devil_tempter` — devil · support/caster · biological, devil
-- **White Devil Medicus** `hell_white_devil_medicus` — devil · support · biological, devil
-- **White Devil Illusionist** `hell_white_devil_illusionist` — devil · caster/support · biological, devil
-- **Lava Guardian** `hell_mountain_guardian` — boss · boss
+- **Green Devil Hunter** `hell_green_devil_hunter` — ranged · biological, devil
+- **Green Devil Sniper** `hell_green_devil_sniper` — ranged · biological, devil
+- **Green Devil Backstabber** `hell_green_devil_backstabber` — frontline · biological, devil
+- **Black Devil Sorcerer** `hell_black_devil_sorcerer` — caster · biological, devil
+- **Black Devil Mindbender** `hell_black_devil_mindbender` — caster/support · biological, devil
+- **Black Devil Lifedrinker** `hell_black_devil_lifedrinker` — frontline · biological, devil
+- **White Devil Tempter** `hell_white_devil_tempter` — support/caster · biological, devil
+- **White Devil Medicus** `hell_white_devil_medicus` — support · biological, devil
+- **White Devil Illusionist** `hell_white_devil_illusionist` — caster/support · biological, devil
+- **Lava Guardian** `hell_mountain_guardian` — boss
 
 #### Encounters `encounters`
 
-- **Demon patrol** `demon_patrol` — devil · 2 frontline, 1 ranged
+- **Demon patrol** `demon_patrol` — 2 frontline, 1 ranged
 - **Lava guardian** `lava_guardian` — hell_mountain_guardian x1
-- **Shade ambush** `shade_ambush` — shade · 3 frontline
-- **Shade coven** `shade_coven` — shade · 2 caster, 1 support
-- **Shade and devil** `shade_and_devil` — mixed: devil 1 frontline; shade 2 frontline
+- **Shade ambush** `shade_ambush` — 3 frontline
+- **Shade coven** `shade_coven` — 2 caster, 1 support
+- **Shade and devil** `shade_and_devil` — mixed: None 1 frontline; None 2 frontline
   - design: A devil commanding a pair of shades — mixed encounter
-- **Imp scouts** `imp_scouts` — imp · 2 ranged, 1 caster
-- **Imp court** `imp_court` — mixed: devil 1 frontline/1 support; imp 2 ranged/1 caster
+- **Imp scouts** `imp_scouts` — 2 ranged, 1 caster
+- **Imp court** `imp_court` — mixed: None 1 frontline/1 support; None 2 ranged/1 caster
   - design: A devil with imp escorts — classic mixed encounter
 - **Black devil ritual** `black_devil_ritual` — hell_black_devil_sorcerer x1, hell_black_devil_mindbender x1
 - **White devil court** `white_devil_court` — hell_white_devil_tempter x1, hell_white_devil_medicus x1, hell_white_devil_illusionist x1
@@ -10355,16 +10355,16 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Yellow devil powder train** `yellow_devil_powder_train` — hell_yellow_devil_grenadier x2, hell_yellow_devil_caravan_guard x1
   - design: The caravan's powder cart: two grenadiers behind one guard
 - **Green devil hunters** `green_devil_hunters` — hell_green_devil_sniper x1, hell_green_devil_hunter x1, hell_green_devil_backstabber x1
-- **Demon sentinel** `demon_sentinel` — devil · 2 frontline
-- **Lost souls** `lost_souls` — shade · 1 caster, 1 support
-- **Hell hound** `hell_hound` — devil · 2 frontline, 1 ranged
+- **Demon sentinel** `demon_sentinel` — 2 frontline
+- **Lost souls** `lost_souls` — 1 caster, 1 support
+- **Hell hound** `hell_hound` — 2 frontline, 1 ranged
 - **Oni brute** `oni_brute` — hell_demon_brute x1, hell_demon_warrior x2
-- **Shadow stalker** `shadow_stalker` — devil · 1 frontline, 1 ranged
-- **Shade wanderers** `shade_wanderers` — shade · 2 frontline, 1 caster
-- **Imp swarm** `imp_swarm` — imp · 3 ranged, 1 caster
-- **Devil with imps** `devil_with_imps` — mixed: devil 1 frontline; imp 2 ranged
+- **Shadow stalker** `shadow_stalker` — 1 frontline, 1 ranged
+- **Shade wanderers** `shade_wanderers` — 2 frontline, 1 caster
+- **Imp swarm** `imp_swarm` — 3 ranged, 1 caster
+- **Devil with imps** `devil_with_imps` — mixed: None 1 frontline; None 2 ranged
   - design: Tough devil flanked by flying imps
-- **Caster and shades** `caster_and_shades` — mixed: devil 1 caster; shade 3 frontline
+- **Caster and shades** `caster_and_shades` — mixed: None 1 caster; None 3 frontline
   - design: A devil caster raising shades
 - **Demon elite** `demon_elite` — hell_demon_elite x1, hell_demon_warrior x2
   - design: Bone arena champion — a hardened hell_demon_elite with warrior escort
@@ -10373,48 +10373,48 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 #### Archetypes `archetypes`
 
-- **Frozen Shade** `hell_frozen_shade` — shade · frontline · undead, incorporeal
-- **Sleet Imp** `hell_frost_imp` — imp · ranged/caster · flying, imp, biological
-- **Ice Sorcerer** `hell_ice_mage` — devil · caster · biological
-- **Frost Guardian** `hell_frost_guardian` — devil · frontline
-- **Frozen Revenant** `hell_frozen_revenant` — devil · frontline
-- **Ice Archer** `hell_ice_archer` — devil · ranged · biological
-- **Ice Priest** `hell_ice_priest` — devil · support · biological
-- **Blue Devil Guardian** `hell_blue_devil_guardian` — devil · frontline · biological, devil
-- **Blue Devil Ice Mage** `hell_blue_devil_ice_mage` — devil · caster · biological, devil
-- **Blue Devil Ambusher** `hell_blue_devil_ambusher` — devil · ranged · biological, devil
+- **Frozen Shade** `hell_frozen_shade` — frontline · undead, incorporeal
+- **Sleet Imp** `hell_frost_imp` — ranged/caster · flying, imp, biological
+- **Ice Sorcerer** `hell_ice_mage` — caster · biological
+- **Frost Guardian** `hell_frost_guardian` — frontline
+- **Frozen Revenant** `hell_frozen_revenant` — frontline
+- **Ice Archer** `hell_ice_archer` — ranged · biological
+- **Ice Priest** `hell_ice_priest` — support · biological
+- **Blue Devil Guardian** `hell_blue_devil_guardian` — frontline · biological, devil
+- **Blue Devil Ice Mage** `hell_blue_devil_ice_mage` — caster · biological, devil
+- **Blue Devil Ambusher** `hell_blue_devil_ambusher` — ranged · biological, devil
 
 #### Encounters `encounters`
 
-- **Ice spirits** `ice_spirits` — devil · 2 caster, 1 support
+- **Ice spirits** `ice_spirits` — 2 caster, 1 support
 - **Blue devil ambush** `blue_devil_ambush` — hell_blue_devil_guardian x1, hell_blue_devil_ambusher x2
-- **Ice wraith** `ice_wraith` — devil · 1 caster, 1 frontline
-- **Frost imp** `frost_imp` — imp · 2 caster
-- **Blizzard patrol** `blizzard_patrol` — mixed: devil 1 frontline/1 ranged; imp 2 caster
+- **Ice wraith** `ice_wraith` — 1 caster, 1 frontline
+- **Frost imp** `frost_imp` — 2 caster
+- **Blizzard patrol** `blizzard_patrol` — mixed: None 1 frontline/1 ranged; None 2 caster
   - design: Cold_hell mixed: blue devils with sleet imps harassing ranged
 
 ### Fire hell `fire_hell`
 
 #### Archetypes `archetypes`
 
-- **Burning Shade** `hell_burning_shade` — shade · frontline · undead, incorporeal
-- **Smoke Imp** `hell_flame_imp` — imp · ranged/caster · flying, imp, biological
-- **Lava Golem** `hell_lava_golem` — devil · frontline
-- **Fire Sorcerer** `hell_fire_sorcerer` — devil · caster · biological
-- **Infernal Archer** `hell_infernal_archer` — devil · ranged · biological
-- **Ember Priest** `hell_ember_priest` — devil · support · biological
-- **Red Devil Berserker** `hell_red_devil_berserker` — devil · frontline · biological, devil
-- **Red Devil Warrior** `hell_red_devil_warrior` — devil · frontline · biological, devil
-- **Red Devil Firestarter** `hell_red_devil_firestarter` — devil · caster · biological, devil
-- **Chitragupta, Yama's Lieutenant** `hell_yama_lieutenant` — boss · boss · biological
-- **Chitragupta (Diminished)** `hell_yama_lieutenant_weakened` — boss · boss · biological
+- **Burning Shade** `hell_burning_shade` — frontline · undead, incorporeal
+- **Smoke Imp** `hell_flame_imp` — ranged/caster · flying, imp, biological
+- **Lava Golem** `hell_lava_golem` — frontline
+- **Fire Sorcerer** `hell_fire_sorcerer` — caster · biological
+- **Infernal Archer** `hell_infernal_archer` — ranged · biological
+- **Ember Priest** `hell_ember_priest` — support · biological
+- **Red Devil Berserker** `hell_red_devil_berserker` — frontline · biological, devil
+- **Red Devil Warrior** `hell_red_devil_warrior` — frontline · biological, devil
+- **Red Devil Firestarter** `hell_red_devil_firestarter` — caster · biological, devil
+- **Chitragupta, Yama's Lieutenant** `hell_yama_lieutenant` — boss · biological
+- **Chitragupta (Diminished)** `hell_yama_lieutenant_weakened` — boss · biological
 
 #### Encounters `encounters`
 
 - **Yama lieutenant** `yama_lieutenant` — hell_yama_lieutenant x1, hell_demon_elite x2
 - **Yama lieutenant weakened** `yama_lieutenant_weakened` — hell_yama_lieutenant_weakened x1
 - **Red devil warband** `red_devil_warband` — hell_red_devil_berserker x1, hell_red_devil_warrior x2
-- **Fire brigade** `fire_brigade` — mixed: devil 2 frontline/1 caster; imp 2 ranged
+- **Fire brigade** `fire_brigade` — mixed: None 2 frontline/1 caster; None 2 ranged
   - design: Fire_hell mixed: red devils plus smoke imps
 
 ## Hungry ghost `hungry_ghost`
@@ -10427,75 +10427,75 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 #### Archetypes `archetypes`
 
-- **Rolang Shambler** `hg_rolang_shambler` — devil · frontline · undead, biological
-- **Rolang Ancient** `hg_rolang_ancient` — devil · support/caster · undead, biological
+- **Rolang Shambler** `hg_rolang_shambler` — frontline · undead, biological
+- **Rolang Ancient** `hg_rolang_ancient` — support/caster · undead, biological
   - design: The rare preserved rolang - alchemical or yogic arts kept the body intact. Rot caster and support.
-- **Centipede** `hg_centipede` — shade · skirmisher · biological
-- **Carrion Worm** `hg_carrion_worm` — imp · frontline · biological, explodes_on_death
+- **Centipede** `hg_centipede` — skirmisher · biological
+- **Carrion Worm** `hg_carrion_worm` — frontline · biological, explodes_on_death
   - design: Slow bloated tank. Explodes on death dealing rot/disease damage in an area. Needs explodes_on_death behavior in combat AI.
-- **Skeleton Warrior** `hg_skeleton_warrior` — devil · frontline · undead
-- **Skeleton Archer** `hg_skeleton_archer` — devil · ranged · undead
-- **Skeleton Mage** `hg_skeleton_mage` — devil · caster · undead
-- **Skelepuppy** `hg_skelepuppy` — shade · skirmisher · undead
-- **Bone Horror** `hg_bone_horror` — imp · frontline · undead, construct
+- **Skeleton Warrior** `hg_skeleton_warrior` — frontline · undead
+- **Skeleton Archer** `hg_skeleton_archer` — ranged · undead
+- **Skeleton Mage** `hg_skeleton_mage` — caster · undead
+- **Skelepuppy** `hg_skelepuppy` — skirmisher · undead
+- **Bone Horror** `hg_bone_horror` — frontline · undead, construct
   - design: Heavy construct assembled from many skeletons. Reassembles once after death, returning at 50% HP after one turn. Needs 'reassemble' perk implementation.
-- **Harpy** `hg_harpy` — imp · skirmisher/ranged · flying, biological
-- **Vetala Blooddrinker** `hg_vetala_blooddrinker` — devil · frontline/skirmisher · undead, biological
-- **Vetala Sorcerer** `hg_vetala_sorcerer` — devil · caster · undead, biological
-- **Vetala Elder** `hg_vetala_elder` — devil · support/caster · undead, biological
-- **Vulture** `hg_vulture` — imp · skirmisher · flying, biological
+- **Harpy** `hg_harpy` — skirmisher/ranged · flying, biological
+- **Vetala Blooddrinker** `hg_vetala_blooddrinker` — frontline/skirmisher · undead, biological
+- **Vetala Sorcerer** `hg_vetala_sorcerer` — caster · undead, biological
+- **Vetala Elder** `hg_vetala_elder` — support/caster · undead, biological
+- **Vulture** `hg_vulture` — skirmisher · flying, biological
   - design: Prioritizes low-HP or downed targets. Needs scavenger targeting behavior in combat AI.
-- **Carrion Dog** `hg_carrion_dog` — shade · skirmisher · biological
-- **Vampire Bat** `hg_vampire_bat` — shade · skirmisher · flying, biological, life_steal
+- **Carrion Dog** `hg_carrion_dog` — skirmisher · biological
+- **Vampire Bat** `hg_vampire_bat` — skirmisher · flying, biological, life_steal
   - design: Life drain on hit; in mixed encounters, healing feeds the paired vetala. Needs life_steal behavior in combat AI.
-- **Lost Preta** `hg_lost_preta` — shade · frontline/caster · undead, incorporeal
+- **Lost Preta** `hg_lost_preta` — frontline/caster · undead, incorporeal
   - design: Dissolving consciousnesses barely present in the physical world. Analogous to hell's tormented shade. Appear in all three zones.
 
 #### Encounters `encounters`
 
-- **Lost preta** `lost_preta` — shade · 2 frontline, 1 caster
+- **Lost preta** `lost_preta` — 2 frontline, 1 caster
   - design: Dissolving spirits drifting through all zones — early/filler encounter
-- **Rolang mob** `rolang_mob` — devil · 3 frontline
-- **Skeleton patrol** `skeleton_patrol` — devil · 1 frontline, 1 ranged, 1 caster
-- **Vetala hunting party** `vetala_hunting_party` — devil · 1 frontline, 1 skirmisher, 1 caster
-- **Carrion flock** `carrion_flock` — mixed: imp 2 skirmisher; shade 2 skirmisher
+- **Rolang mob** `rolang_mob` — 3 frontline
+- **Skeleton patrol** `skeleton_patrol` — 1 frontline, 1 ranged, 1 caster
+- **Vetala hunting party** `vetala_hunting_party` — 1 frontline, 1 skirmisher, 1 caster
+- **Carrion flock** `carrion_flock` — mixed: None 2 skirmisher; None 2 skirmisher
   - design: Vultures and carrion dogs — opportunistic scavengers with no vetala leader
-- **Bat swarm** `bat_swarm` — shade · 4 skirmisher
-- **Undead convergence** `undead_convergence` — mixed: devil 1 frontline/1 caster; imp 1 frontline/1 skirmisher
+- **Bat swarm** `bat_swarm` — 4 skirmisher
+- **Undead convergence** `undead_convergence` — mixed: None 1 frontline/1 caster; None 1 frontline/1 skirmisher
   - design: All three factions present — rare encounter where territories overlap
 
 ### Swamp `swamp`
 
 #### Archetypes `archetypes`
 
-- **Rolang Drowned** `hg_rolang_drowned` — devil · frontline/skirmisher · undead, biological
-- **Swamp Leech** `hg_swamp_leech` — shade · support · biological, water
+- **Rolang Drowned** `hg_rolang_drowned` — frontline/skirmisher · undead, biological
+- **Swamp Leech** `hg_swamp_leech` — support · biological, water
   - design: Attaches to a target and drains HP/stamina per turn until removed. Needs attach behavior in combat AI.
 
 ### Charnel grounds `charnel_grounds`
 
 #### Archetypes `archetypes`
 
-- **Charnel Wraith** `hg_charnel_wraith` — shade · caster/support · undead, incorporeal
+- **Charnel Wraith** `hg_charnel_wraith` — caster/support · undead, incorporeal
   - design: Stronger incorporeal from the charnel grounds — more focused and more dangerous than a lost preta.
-- **The Insatiable King** `hg_insatiable_king` — boss · boss · undead
-- **The Insatiable King (Sated)** `hg_insatiable_king_weakened` — boss · boss · undead
+- **The Insatiable King** `hg_insatiable_king` — boss · undead
+- **The Insatiable King (Sated)** `hg_insatiable_king_weakened` — boss · undead
 
 #### Encounters `encounters`
 
-- **Vetala scout** `vetala_scout` — devil · 2 skirmisher
-- **Vetala pack** `vetala_pack` — devil · 2 frontline, 1 skirmisher
-- **Charnel wraith** `charnel_wraith` — shade · 2 caster, 1 support
+- **Vetala scout** `vetala_scout` — 2 skirmisher
+- **Vetala pack** `vetala_pack` — 2 frontline, 1 skirmisher
+- **Charnel wraith** `charnel_wraith` — 2 caster, 1 support
   - design: Stronger incorporeal haunt of the charnel grounds
 - **Corpse sorcerer** `corpse_sorcerer` — hg_vetala_sorcerer x1, hg_vampire_bat x3
-- **Hungry wraith** `hungry_wraith` — shade · 2 frontline, 2 caster
+- **Hungry wraith** `hungry_wraith` — 2 frontline, 2 caster
   - design: Dense cluster of lost pretas drawn to the charnel grounds by the smell of blood
 - **Vetala noble** `vetala_noble` — hg_vetala_elder x1, hg_vetala_blooddrinker x2, hg_vulture x2
   - design: Hard encounter — vetala elder holding court
 - **Vetala with bats** `vetala_with_bats` — hg_vetala_blooddrinker x2, hg_vampire_bat x3
 - **Vetala sorcerer with dogs** `vetala_sorcerer_with_dogs` — hg_vetala_sorcerer x1, hg_carrion_dog x3
 - **Vetala elder court** `vetala_elder_court` — hg_vetala_elder x1, hg_vetala_blooddrinker x2, hg_vulture x2
-- **Vetala with minions** `vetala_with_minions` — mixed: devil 1 frontline/1 caster; shade 3 skirmisher
+- **Vetala with minions** `vetala_with_minions` — mixed: None 1 frontline/1 caster; None 3 skirmisher
   - design: Vetala with bats and dogs — air and ground pressure
 - **Insatiable king** `insatiable_king` — hg_insatiable_king x1, hg_charnel_wraith x2
   - design: Realm boss — the Insatiable King with two charnel wraith courtiers
@@ -10506,13 +10506,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 #### Archetypes `archetypes`
 
-- **Skeleton King** `hg_skeleton_king` — boss · boss · undead
+- **Skeleton King** `hg_skeleton_king` — boss · undead
 
 #### Encounters `encounters`
 
-- **Skeleton warrior** `skeleton_warrior` — devil · 2 frontline
-- **Bone archer** `bone_archer` — devil · 2 ranged, 1 frontline
-- **Grave hound** `grave_hound` — shade · 4 skirmisher
+- **Skeleton warrior** `skeleton_warrior` — 2 frontline
+- **Bone archer** `bone_archer` — 2 ranged, 1 frontline
+- **Grave hound** `grave_hound` — 4 skirmisher
   - design: Skelepuppy packs that roam the graveyard
 - **Skeleton mage** `skeleton_mage` — hg_skeleton_mage x1, hg_skeleton_warrior x2
 - **Skeleton elite** `skeleton_elite` — hg_skeleton_warrior x2, hg_skeleton_archer x1, hg_bone_horror x1
@@ -10523,9 +10523,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - design: A mage animating a bone horror as bodyguard
 - **Skeleton harpy nest** `skeleton_harpy_nest` — hg_skeleton_warrior x1, hg_skeleton_archer x1, hg_harpy x2
   - design: Skeletons roosting with harpies in the upper graveyard reaches
-- **Skeleton mage with puppies** `skeleton_mage_with_puppies` — mixed: devil 1 caster/1 ranged; shade 3 skirmisher
+- **Skeleton mage with puppies** `skeleton_mage_with_puppies` — mixed: None 1 caster/1 ranged; None 3 skirmisher
   - design: Casters sheltering behind a skelepuppy screen
-- **Bone pack** `bone_pack` — mixed: imp 1 frontline; shade 3 skirmisher
+- **Bone pack** `bone_pack` — mixed: None 1 frontline; None 3 skirmisher
   - design: Skelepuppies with a bone horror keeping them in line
 - **Skeleton king duel** `skeleton_king_duel` — hg_skeleton_king x1
   - design: Boss duel — fight stops when skeleton king drops to 10% HP (special win condition)
@@ -10540,21 +10540,21 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 #### Encounters `encounters`
 
-- **Bog zombie** `bog_zombie` — devil · 1 frontline
-- **Zombie pack** `zombie_pack` — devil · 3 frontline
+- **Bog zombie** `bog_zombie` — 1 frontline
+- **Zombie pack** `zombie_pack` — 3 frontline
 - **Swamp wraith** `swamp_wraith` — hg_rolang_drowned x2, hg_swamp_leech x3
   - design: Hard swamp encounter — drowned rolang with leech swarm
 - **Rotting sentinel** `rotting_sentinel` — hg_rolang_ancient x1, hg_carrion_worm x2
   - design: Hard stationary — a preserved ancient with worm bodyguards
-- **Mud golem** `mud_golem` — imp · 2 frontline
+- **Mud golem** `mud_golem` — 2 frontline
   - design: A mass of rot and earth animated by the swamp — carrion worms packed into a shambling form
-- **Rolang with vermin** `rolang_with_vermin` — mixed: devil 2 frontline; shade 2 skirmisher
+- **Rolang with vermin** `rolang_with_vermin` — mixed: None 2 frontline; None 2 skirmisher
   - design: Shamblers advancing behind a screen of centipedes
 - **Rolang with worms** `rolang_with_worms` — hg_rolang_shambler x2, hg_carrion_worm x2
   - design: Shamblers using carrion worms as living siege weapons
 - **Rolang ancient ritual** `rolang_ancient_ritual` — hg_rolang_ancient x1, hg_rolang_shambler x2, hg_centipede x2
   - design: A preserved ancient directing newly-risen dead
-- **Swamp vermin** `swamp_vermin` — shade · 2 skirmisher, 1 support
+- **Swamp vermin** `swamp_vermin` — 2 skirmisher, 1 support
   - design: Early encounter — pure support-tier creatures, no faction leader
 
 ## Animal `animal`
@@ -10563,81 +10563,81 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 #### Archetypes `archetypes`
 
-- **Naga Warrior** `animal_naga_warrior` — devil · frontline · biological, animal, water
-- **Naga Sorcerer** `animal_naga_sorcerer` — devil · caster · biological, animal, water
-- **Karka Guardian** `animal_karka_guardian` — devil · frontline · biological, animal
-- **Karka Crusher** `animal_karka_crusher` — shade · frontline · biological, animal
-- **Matsya Hunter** `animal_matsya_hunter` — shade · skirmisher · biological, animal
-- **Matsya Shoal** `animal_matsya_shoal` — imp · frontline · biological, animal
+- **Naga Warrior** `animal_naga_warrior` — frontline · biological, animal, water
+- **Naga Sorcerer** `animal_naga_sorcerer` — caster · biological, animal, water
+- **Karka Guardian** `animal_karka_guardian` — frontline · biological, animal
+- **Karka Crusher** `animal_karka_crusher` — frontline · biological, animal
+- **Matsya Hunter** `animal_matsya_hunter` — skirmisher · biological, animal
+- **Matsya Shoal** `animal_matsya_shoal` — frontline · biological, animal
   - design: Weak individually; pack bonus applies when 3+ present in encounter
-- **Makara Titan** `animal_makara_titan` — devil · frontline · biological, animal, water
-- **Makara Currentmaster** `animal_makara_current` — devil · caster/support · biological, animal, water
+- **Makara Titan** `animal_makara_titan` — frontline · biological, animal, water
+- **Makara Currentmaster** `animal_makara_current` — caster/support · biological, animal, water
 
 #### Encounters `encounters`
 
-- **Animal naga patrol** `animal_naga_patrol` — devil · 2 frontline
+- **Animal naga patrol** `animal_naga_patrol` — 2 frontline
 - **Animal naga sorcerer** `animal_naga_sorcerer` — animal_naga_sorcerer x1, animal_naga_warrior x1
   - design: Lone caster — opens with water/space magic, retreats behind the warrior
 - **Animal naga court** `animal_naga_court` — animal_naga_sorcerer x1, animal_naga_warrior x2
   - design: Hard ocean encounter — full naga formation
-- **Animal karka pair** `animal_karka_pair` — devil · 2 frontline
+- **Animal karka pair** `animal_karka_pair` — 2 frontline
 - **Animal karka vent** `animal_karka_vent` — animal_karka_guardian x1, animal_karka_crusher x1
   - design: Karka guarding a thermal vent — one heavy frontliner, one support crusher
-- **Animal matsya school** `animal_matsya_school` — shade · 4 skirmisher
+- **Animal matsya school** `animal_matsya_school` — 4 skirmisher
   - design: Fast, numerous — skirmisher swarm from below
 - **Animal matsya ambush** `animal_matsya_ambush` — animal_matsya_hunter x2, animal_matsya_shoal x2
   - design: Matsya with a current-rider laying down water suppression
-- **Animal makara titan** `animal_makara_titan` — imp · 1 frontline
+- **Animal makara titan** `animal_makara_titan` — 1 frontline
   - design: Solo boss-tier — slow, enormous, devastating. Rare encounter.
 - **Animal makara with guard** `animal_makara_with_guard` — animal_makara_titan x1, animal_makara_current x1
   - design: A makara escorted by matsya — the current-rider positions the attack
-- **Animal ocean mixed** `animal_ocean_mixed` — mixed: devil 1 frontline/1 caster; shade 3 skirmisher
+- **Animal ocean mixed** `animal_ocean_mixed` — mixed: None 1 frontline/1 caster; None 3 skirmisher
   - design: Cross-zone ocean patrol — naga leading a matsya screen
 
 ### Meadow `meadow`
 
 #### Archetypes `archetypes`
 
-- **Yaksha Guardian** `animal_yaksha_guardian` — devil · frontline · biological, animal
-- **Yaksha Shaman** `animal_yaksha_shaman` — devil · caster · biological, animal
-- **Dura Soldier** `animal_dura_soldier` — shade · frontline · biological, animal
-- **Dura Burrower** `animal_dura_burrower` — shade · skirmisher · biological, animal
+- **Yaksha Guardian** `animal_yaksha_guardian` — frontline · biological, animal
+- **Yaksha Shaman** `animal_yaksha_shaman` — caster · biological, animal
+- **Dura Soldier** `animal_dura_soldier` — frontline · biological, animal
+- **Dura Burrower** `animal_dura_burrower` — skirmisher · biological, animal
   - design: Burrows underground and erupts adjacent to its target for a melee strike.
-- **Khadga Blade** `animal_khadga_blade` — devil · frontline · biological, animal
+- **Khadga Blade** `animal_khadga_blade` — frontline · biological, animal
   - design: Natural mantis blades; very high crit chance from high finesse + unarmed crit perks
-- **Khadga Ambusher** `animal_khadga_ambusher` — shade · skirmisher · biological, animal
+- **Khadga Ambusher** `animal_khadga_ambusher` — skirmisher · biological, animal
   - design: Arrives from concealment; guile perks grant blend_in/cheap_shot; first-strike opening
-- **Bhramara Soldier** `animal_bhramara_soldier` — shade · frontline · biological, animal, flying
-- **Bhramara Drone** `animal_bhramara_drone` — imp · support · biological, animal, flying
+- **Bhramara Soldier** `animal_bhramara_soldier` — frontline · biological, animal, flying
+- **Bhramara Drone** `animal_bhramara_drone` — support · biological, animal, flying
   - design: Support caster that calls reinforcements; weak alone but dangerous when it completes a summon
-- **Bhramara Honey-Keeper** `animal_bhramara_honey_keeper` — shade · support · biological, animal, flying
+- **Bhramara Honey-Keeper** `animal_bhramara_honey_keeper` — support · biological, animal, flying
   - design: Honey-Keeper background. Heals allies with spells and carries potions/flasks (consumable_share); poison bomb is the 'poisoned batch'.
-- **Patanga Ascetic** `animal_patanga_ascetic` — shade · support/caster · biological, animal, flying
-- **Patanga Flame Seeker** `animal_patanga_seeker` — shade · frontline · biological, animal, flying
+- **Patanga Ascetic** `animal_patanga_ascetic` — support/caster · biological, animal, flying
+- **Patanga Flame Seeker** `animal_patanga_seeker` — frontline · biological, animal, flying
   - design: Moves unpredictably before striking — impossible to anticipate.
 
 #### Encounters `encounters`
 
-- **Animal yaksha patrol** `animal_yaksha_patrol` — devil · 1 frontline, 1 support
+- **Animal yaksha patrol** `animal_yaksha_patrol` — 1 frontline, 1 support
 - **Animal yaksha circle** `animal_yaksha_circle` — animal_yaksha_guardian x2, animal_yaksha_shaman x1
   - design: Yaksha shaman directing a guardian — territorial challenge
-- **Animal dura soldiers** `animal_dura_soldiers` — devil · 2 frontline, 1 skirmisher
+- **Animal dura soldiers** `animal_dura_soldiers` — 2 frontline, 1 skirmisher
 - **Animal dura burrower encounter** `animal_dura_burrower_encounter` — animal_dura_soldier x2, animal_dura_burrower x1
   - design: Hard — burrower teleports to flank while soldiers hold the line
-- **Animal khadga lone** `animal_khadga_lone` — imp · 1 frontline
+- **Animal khadga lone** `animal_khadga_lone` — 1 frontline
 - **Animal khadga pair** `animal_khadga_pair` — animal_khadga_blade x1, animal_khadga_ambusher x1
   - design: Two khadga — rare but devastating charge encounter
-- **Animal bhramara cloud** `animal_bhramara_cloud` — shade · 3 skirmisher, 1 support
-- **Animal bhramara with soldier** `animal_bhramara_with_soldier` — mixed: devil 1 frontline; shade 3 skirmisher
+- **Animal bhramara cloud** `animal_bhramara_cloud` — 3 skirmisher, 1 support
+- **Animal bhramara with soldier** `animal_bhramara_with_soldier` — mixed: None 1 frontline; None 3 skirmisher
   - design: Soldier anchors while drones swarm
 - **Animal bhramara honeycomb** `animal_bhramara_honeycomb` — animal_bhramara_honey_keeper x1, animal_bhramara_soldier x1, animal_bhramara_drone x2
   - design: A honey-keeper behind a soldier and drones: heals and throws flasks while the soldier anchors
-- **Animal patanga flock** `animal_patanga_flock` — shade · 3 skirmisher, 1 caster
+- **Animal patanga flock** `animal_patanga_flock` — 3 skirmisher, 1 caster
 - **Animal patanga ascetic encounter** `animal_patanga_ascetic_encounter` — animal_patanga_ascetic x1, animal_patanga_seeker x2
   - design: Ascetic with a seeker escort — the ascetic may be neutral depending on approach
-- **Animal meadow mixed** `animal_meadow_mixed` — mixed: devil 1 frontline/1 support; shade 2 skirmisher
+- **Animal meadow mixed** `animal_meadow_mixed` — mixed: None 1 frontline/1 support; None 2 skirmisher
   - design: Cross-zone meadow encounter — yaksha-led mixed force
-- **Animal shyena lord** `animal_shyena_lord` — imp · 1 frontline
+- **Animal shyena lord** `animal_shyena_lord` — 1 frontline
   - design: Shyena lord alone — stationary on a height, attacks if approached
 - **Animal shyena with stooper** `animal_shyena_with_stooper` — animal_shyena_lord x1, animal_shyena_stooper x2
   - design: Lord and two stoopers — aerial formation, attacks in sequence
@@ -10648,76 +10648,76 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 #### Archetypes `archetypes`
 
-- **Rakshasa Hunter** `animal_rakshasa_hunter` — devil · frontline · biological, animal
-- **The Young One** `animal_rakshasa_young` — shade · skirmisher · biological, animal
+- **Rakshasa Hunter** `animal_rakshasa_hunter` — frontline · biological, animal
+- **The Young One** `animal_rakshasa_young` — skirmisher · biological, animal
   - design: Not yet named. Rakshasa are named at their first successful hunt; before that they are simply 'the young one'. Dangerous, and aware it has something to prove.
-- **Rakshasa Maneater** `animal_rakshasa_maneater` — boss · frontline · biological, animal
+- **Rakshasa Maneater** `animal_rakshasa_maneater` — frontline · biological, animal
   - design: Boss-tier lone predator; singles out the weakest and most isolated party member.
-- **Varaha Charger** `animal_varaha_charger` — shade · frontline · biological, animal
+- **Varaha Charger** `animal_varaha_charger` — frontline · biological, animal
   - design: Tusk charge; maces perk concussive_force gives knockback on crits
-- **Varaha Elder** `animal_varaha_elder` — devil · support · biological, animal
+- **Varaha Elder** `animal_varaha_elder` — support · biological, animal
   - design: Sounder tactician; heals allies via medicine perks; raises aggression when sounder-mates are wounded
-- **Marjara Stalker** `animal_marjara_stalker` — devil · skirmisher · biological, animal
+- **Marjara Stalker** `animal_marjara_stalker` — skirmisher · biological, animal
   - design: Flanking predator; grace perks give evasion while repositioning; attacks from unexpected angles
-- **Marjara Ambusher** `animal_marjara_ambusher` — shade · skirmisher · biological, animal
+- **Marjara Ambusher** `animal_marjara_ambusher` — skirmisher · biological, animal
   - design: Drops from canopy; guile perks give first-strike advantage; retreats after opening hit
-- **Mriga Stag** `animal_mriga_stag` — devil · frontline · biological, animal
+- **Mriga Stag** `animal_mriga_stag` — frontline · biological, animal
   - design: Rutting-season buck; charges anything that does not concede the ground. Antlers count as unarmed.
-- **Mriga Sentinel** `animal_mriga_sentinel` — shade · skirmisher · biological, animal
+- **Mriga Sentinel** `animal_mriga_sentinel` — skirmisher · biological, animal
   - design: Watches the edge and calls the alarm. Hard to hit, hard to corner, and never fights alone by choice.
-- **Mriga Herd** `animal_mriga_herd` — imp · frontline · biological, animal
+- **Mriga Herd** `animal_mriga_herd` — frontline · biological, animal
   - design: Individually harmless. A stampede is not a fight, it is weather.
-- **Gana Pack Runner** `animal_gana_runner` — shade · frontline · biological, animal
+- **Gana Pack Runner** `animal_gana_runner` — frontline · biological, animal
   - design: Pack hunter; grows sharper and harder to hit as more of the pack closes in.
-- **Gana Runt** `animal_gana_runt` — imp · skirmisher · biological, animal
+- **Gana Runt** `animal_gana_runt` — skirmisher · biological, animal
   - design: Last of the litter and last to the kill. Harries the edges and runs from anything that turns.
-- **Gana Stalker** `animal_gana_stalker` — shade · skirmisher · biological, animal
+- **Gana Stalker** `animal_gana_stalker` — skirmisher · biological, animal
   - design: Works the flanks while the pack holds the front. Goes for the straggler, never the strongest.
-- **Gana Hunter** `animal_gana_hunter` — devil · skirmisher · biological, animal
+- **Gana Hunter** `animal_gana_hunter` — skirmisher · biological, animal
   - design: A full-grown wolf that has done this many times. Closes only when the throat is already open.
-- **Gana Alpha** `animal_gana_alpha` — devil · frontline · biological, animal
+- **Gana Alpha** `animal_gana_alpha` — frontline · biological, animal
   - design: Not the fastest and not the strongest. The one the pack has already tested every alternative to.
-- **Gana Elder** `animal_gana_elder` — devil · support · biological, animal
+- **Gana Elder** `animal_gana_elder` — support · biological, animal
   - design: Sings the hunt rather than joining it. What the pack hears from her, it does.
-- **Gana Howler** `animal_gana_howler` — shade · support · biological, animal
+- **Gana Howler** `animal_gana_howler` — support · biological, animal
   - design: Pack support; enchantment perks buff allies and weaken party members
-- **Vanara Skirmisher** `animal_vanara_skirmisher` — shade · ranged · biological, animal
+- **Vanara Skirmisher** `animal_vanara_skirmisher` — ranged · biological, animal
   - design: Throws rocks and alchemical bombs; taunt forces party member to attack it; TODO: confuse special attack
-- **Vanara Tinkerer** `animal_vanara_tinkerer` — shade · support · biological, animal
+- **Vanara Tinkerer** `animal_vanara_tinkerer` — support · biological, animal
   - design: Jugaad background. items.json has no gadget/trap consumables, so the tinkerer carries improvised bombs and oils; smithing/guile stand for the tools.
-- **Vanara Elder** `animal_vanara_elder` — shade · support · biological, animal
+- **Vanara Elder** `animal_vanara_elder` — support · biological, animal
   - design: Troop director; leadership perks give formation bonuses to nearby vanara
 
 #### Encounters `encounters`
 
-- **Animal rakshasa lone** `animal_rakshasa_lone` — devil · 1 skirmisher
+- **Animal rakshasa lone** `animal_rakshasa_lone` — 1 skirmisher
   - design: Solitary hunter — high threat multiplier, acts alone
 - **Animal rakshasa maneater encounter** `animal_rakshasa_maneater_encounter` — animal_rakshasa_maneater x1
   - design: Boss-tier rakshasa alone — the maneater does not need help
-- **Animal varaha sounder** `animal_varaha_sounder` — devil · 2 frontline, 1 support
+- **Animal varaha sounder** `animal_varaha_sounder` — 2 frontline, 1 support
 - **Animal varaha elder encounter** `animal_varaha_elder_encounter` — animal_varaha_elder x1, animal_varaha_charger x2
   - design: Varaha elder leads a sounder — elder uses earth magic support
 - **Animal marjara ambush** `animal_marjara_ambush` — animal_marjara_stalker x1, animal_marjara_ambusher x1
   - design: Marjara ambush — both start hidden, ambusher flanks
-- **Animal marjara lone** `animal_marjara_lone` — devil · 1 skirmisher
-- **Animal gana wolves** `animal_gana_wolves` — devil · 1 frontline, 2 skirmisher, 1 support
-- **Animal mriga herd** `animal_mriga_herd` — shade · neutral · 4 frontline
+- **Animal marjara lone** `animal_marjara_lone` — 1 skirmisher
+- **Animal gana wolves** `animal_gana_wolves` — 1 frontline, 2 skirmisher, 1 support
+- **Animal mriga herd** `animal_mriga_herd` — neutral · 4 frontline
   - design: Grazing herd — usually neutral, dangerous only if pressed
-- **Animal mriga stags** `animal_mriga_stags` — devil · 2 frontline, 2 skirmisher
+- **Animal mriga stags** `animal_mriga_stags` — 2 frontline, 2 skirmisher
   - design: Rutting bucks holding a clearing; sentinels on the edge
 - **Animal gana full pack** `animal_gana_full_pack` — animal_gana_howler x1, animal_gana_runner x2
   - design: Runner leads, howler provides enchantment cover
-- **Animal vanara troop** `animal_vanara_troop` — shade · 3 skirmisher, 1 support
+- **Animal vanara troop** `animal_vanara_troop` — 3 skirmisher, 1 support
 - **Animal vanara elder encounter** `animal_vanara_elder_encounter` — animal_vanara_elder x1, animal_vanara_skirmisher x2
   - design: Elder holds back, skirmishers pressure — elder uses white/earth magic if engaged
 - **Animal vanara workshop** `animal_vanara_workshop` — animal_vanara_tinkerer x2, animal_vanara_skirmisher x1
   - design: Two tinkerers and a skirmisher: bombs and oils on a cobbled-together ambush
-- **Animal forest mixed** `animal_forest_mixed` — mixed: devil 1 skirmisher; devil 1 skirmisher
+- **Animal forest mixed** `animal_forest_mixed` — mixed: None 1 skirmisher; None 1 skirmisher
   - design: Cross-zone predator encounter — rakshasa and marjara sharing territory briefly
 - **Animal shyena dive** `animal_shyena_dive` — animal_shyena_stooper x2
   - design: Fast pair attack from above — high initiative, dive on the first turn
-- **Animal uluka watch** `animal_uluka_watch` — devil · 1 caster, 1 support
-- **Animal kapota flock** `animal_kapota_flock` — shade · neutral · 4 skirmisher
+- **Animal uluka watch** `animal_uluka_watch` — 1 caster, 1 support
+- **Animal kapota flock** `animal_kapota_flock` — neutral · 4 skirmisher
   - design: Large flock — primarily defensive, skirmishes if threatened. Usually neutral.
 - **Animal boss simha king** `animal_boss_simha_king` — animal_rakshasa_maneater x1, animal_varaha_elder x2
   - design: The King of Beasts — boss encounter guarding the portal. Solo but with two varaha honour guard.
@@ -10726,28 +10726,28 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 #### Archetypes `archetypes`
 
-- **Shyena Stooper** `animal_shyena_stooper` — devil · skirmisher · biological, animal, flying
+- **Shyena Stooper** `animal_shyena_stooper` — skirmisher · biological, animal, flying
   - design: Aerial dive attacker; flying tag; martial_arts perks give first-strike on initial dive
-- **Shyena Sky Lord** `animal_shyena_lord` — boss · frontline · biological, animal, flying
+- **Shyena Sky Lord** `animal_shyena_lord` — frontline · biological, animal, flying
   - design: Territorial boss; might perks give enrage-style bonuses when below 50% HP
-- **Kapota Messenger** `animal_kapota_messenger` — imp · support · biological, animal, flying
+- **Kapota Messenger** `animal_kapota_messenger` — support · biological, animal, flying
   - design: Fast support; disrupts party formation; grace perks make it very hard to pin down
-- **Kapota Flock** `animal_kapota_flock` — shade · frontline · biological, animal, flying
+- **Kapota Flock** `animal_kapota_flock` — frontline · biological, animal, flying
   - design: Flying mob; individually weak but overwhelming in numbers; grace perks give evasion bonus
-- **Uluka Nightwatcher** `animal_uluka_nightwatcher` — shade · ranged/caster · biological, animal, flying
+- **Uluka Nightwatcher** `animal_uluka_nightwatcher` — ranged/caster · biological, animal, flying
   - design: Fires black magic from range in darkness; high awareness gives initiative advantage
-- **Uluka Ill Omen** `animal_uluka_omen` — devil · caster · biological, animal, flying
+- **Uluka Ill Omen** `animal_uluka_omen` — caster · biological, animal, flying
   - design: Ill omen debuffer; performance perks like heckle_the_will and stage_fright lower party morale/stats
 
 ### Any `any`
 
 #### Encounters `encounters`
 
-- **Animal any predator** `animal_any_predator` — devil · 1 skirmisher
+- **Animal any predator** `animal_any_predator` — 1 skirmisher
   - design: Generic predator encounter — one devil-tier hunter, region-appropriate
-- **Animal any swarm** `animal_any_swarm` — shade · 3 skirmisher
+- **Animal any swarm** `animal_any_swarm` — 3 skirmisher
   - design: Generic swarm — shade-tier insects or small creatures
-- **Animal convergence** `animal_convergence` — mixed: devil 1 frontline/1 skirmisher; shade 2 skirmisher
+- **Animal convergence** `animal_convergence` — mixed: None 1 frontline/1 skirmisher; None 2 skirmisher
   - design: Rare multi-faction encounter at zone borders — predator plus prey in uneasy company
 
 ## Domain `domain`
@@ -10760,9 +10760,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 #### Archetypes `archetypes`
 
-- **Smoke Imp** `domain_smoke_imp` — imp · ranged/caster · demon, smoke, domain_smoke
-- **Smoking Mirror** `domain_smoking_mirror` — boss · boss · construct, smoke, domain_smoke, boss
-- **Mudling** `domain_mudling` — beast · frontline · construct, mud, domain_mud
+- **Smoke Imp** `domain_smoke_imp` — ranged/caster · demon, smoke, domain_smoke
+- **Smoking Mirror** `domain_smoking_mirror` — boss · construct, smoke, domain_smoke, boss
+- **Mudling** `domain_mudling` — frontline · construct, mud, domain_mud
 
 #### Encounters `encounters`
 
@@ -11166,7 +11166,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: (empty)
     - [blue] Convince them you serve the Warden `negotiate` — requires charm 15 · result: +8 XP · karma: Hungry ghost +2 · karma: Human +3
       - result: "Well, if you say so."
-    - [yellow] Throw a bag of gold and slip past while they argue amongst themselves `sneak` — requires roll finesse vs normal · success: +6 XP · karma: Animal +3 · karma: Human +2 · failure: karma: Hell +5
+    - [yellow] Throw a bag of gold and slip past while they argue amongst themselves `sneak` — requires roll finesse vs medium · success: +6 XP · karma: Animal +3 · karma: Human +2 · failure: karma: Hell +5
       - success: Maybe sometimes it's true that greed is good.
       - failure: They look on you with confused pity and draw their weapons.
     - [grey] Offer them gold to look the other way `bribe` — result: +3 XP · karma: Hungry ghost +5 · karma: Human +2
@@ -11240,7 +11240,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: (empty)
     - [blue] Challenge it to an honorable single combat `duel` — requires martial_arts 3 · result: karma: Asura +5 · karma: Human +2
       - result: It fights fairly, with reduced ferocity.
-    - [yellow] Search for an alternate route `find_path` — requires roll awareness vs normal · success: +10 XP · an item: Fire resistance talisman · karma: Animal +3 · karma: Human +2 · failure: karma: Hell +3
+    - [yellow] Search for an alternate route `find_path` — requires roll awareness vs medium · success: +10 XP · an item: Fire resistance talisman · karma: Animal +3 · karma: Human +2 · failure: karma: Hell +3
       - success: You find a hidden passage and discover a talisman left by a previous traveler.
       - failure: Spotted! The guardian attacks.
     - [blue] Sit before it in meditation `meditate` — requires yoga 3 · result: +15 XP · karma: God +5 · karma: Human +5 · karma: Hell −5
@@ -11263,7 +11263,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - text:
     > A dark cave rimmed with glittering ice crystals yawns in the hillside like a great mouth. From deep within comes a faint glow and the distant sound of dripping water — warm water, impossibly, in this frozen waste.
   - choices:
-    - [yellow] Enter the cave carefully `enter` — requires roll awareness vs normal · success: +8 XP · an item: Health potion · an item: Mana potion · karma: Human +2 · failure: +4 XP · an item: Health potion · karma: Animal +2
+    - [yellow] Enter the cave carefully `enter` — requires roll awareness vs medium · success: +8 XP · an item: Health potion · an item: Mana potion · karma: Human +2 · failure: +4 XP · an item: Health potion · karma: Animal +2
       - success: You spot the trap and walk around it. Soon you find a hidden chamber and leave with a couple potions.
       - failure: You fall into a lower chamber, find a cache but take a knock.
     - [blue] Study the entrance carefully before entering `study` — requires learning 2 · result: +8 XP · an item: Health potion · an item: Mana potion · karma: Human +3
@@ -11342,7 +11342,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > Three of them face the road. One faces away.
         >
         > You do not know what that means, but you know it means something, and you arrange your own offering to match the three. Nothing happens, which is exactly what you wanted.
-    - [yellow] Focus on the oldest inscription — worn deep enough to survive centuries of snow `old_inscription` — requires roll awareness vs normal · success: +10 XP · karma: Human +3 · failure: +3 XP
+    - [yellow] Focus on the oldest inscription — worn deep enough to survive centuries of snow `old_inscription` — requires roll awareness vs medium · success: +10 XP · karma: Human +3 · failure: +3 XP
       - success:
         > The characters resolve slowly into a specific protective glyph — not decorative but functional, a ward against a category of hell demon you've encountered before. You trace it carefully into memory.
       - failure:
@@ -11462,7 +11462,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > 'This side of Naraka? Fire, brimstone, the usual.' The merchant waves a hand dismissively. 'The Oni Brute in the western ruins is trouble — stays clear of him unless you're looking for a fight. The Trial of Flames to the south is where demons test their warriors.'
         >
         > They lower their voice. 'Yama's lieutenant guards the realm gate to the southeast. Chitragupta, they call him. Four arms, four weapons. Make sure you're ready before you go that way.'
-    - [yellow] Pocket something while the merchant is talking `steal` — requires roll finesse vs normal · success: an item: Fire bomb · an item: Flame oil · karma: Hungry ghost +5 · failure: karma: Hungry ghost +3
+    - [yellow] Pocket something while the merchant is talking `steal` — requires roll finesse vs medium · success: an item: Fire bomb · an item: Flame oil · karma: Hungry ghost +5 · failure: karma: Hungry ghost +3
       - success:
         > Demons talk with their hands. You use their hands against them — the fire-bomb slips into your pack right as they gesture dramatically about lava. They never notice.
       - failure:
@@ -11544,7 +11544,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > The heat is nearly unbearable, but you can see the glint of valuables deeper inside.
   - choices:
-    - [yellow] Brave the heat and explore the cave `enter` — requires roll constitution vs normal · success: +10 XP · an item: Health potion · an item: Fire resistance potion · karma: Human +2 · failure: +4 XP · karma: Animal +2
+    - [yellow] Brave the heat and explore the cave `enter` — requires roll constitution vs medium · success: +10 XP · an item: Health potion · an item: Fire resistance potion · karma: Human +2 · failure: +4 XP · karma: Animal +2
       - success:
         > You push through the searing heat, your body screaming in protest. The cave opens into a magma chamber where ancient demon forges still glow with purpose.
         >
@@ -11571,7 +11571,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Then you notice: the flow pulses. There are moments when it thins, gaps between surges...
   - choices:
-    - [yellow] Time the surges and dash across during a gap `time_it` — requires roll finesse vs normal · success: +8 XP · karma: Human +2 · karma: Animal +2 · failure: +3 XP · karma: Hell +1
+    - [yellow] Time the surges and dash across during a gap `time_it` — requires roll finesse vs medium · success: +8 XP · karma: Human +2 · karma: Animal +2 · failure: +3 XP · karma: Hell +1
       - success:
         > You watch the rhythm of the flow, counting between surges. Three... two... one... NOW!
         >
@@ -11694,7 +11694,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You get all of it, including the parts she probably did not mean as prophecy.
         >
         > For the next several days you will be interpreting ordinary events as fulfilments, which is exhausting, and once — just once — extremely useful.
-    - [yellow] Pose it a riddle in return — meet its strangeness with your own `riddle_exchange` — requires roll awareness vs normal · success: +15 XP · karma: Human +3 · karma: Asura +2 · failure: +4 XP
+    - [yellow] Pose it a riddle in return — meet its strangeness with your own `riddle_exchange` — requires roll awareness vs medium · success: +15 XP · karma: Human +3 · karma: Asura +2 · failure: +4 XP
       - success:
         > The oracle is silent for long enough you think you've failed. Then, with something that sounds like appreciation: 'That one I have not heard.' It answers your original question fully and adds something you hadn't thought to ask.
       - failure: 'I knew this one before your realm existed,' the oracle says without cruelty, and falls silent again. There is nothing further to be gotten from it today.
@@ -11785,7 +11785,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > It surfaces on a count. Not a regular one — it is hunting the vents, not the surface — but a count, and once you have it you know where it will not be for about eleven seconds at a time.
         >
         > Eleven seconds is enough.
-    - [yellow] Study its movements carefully — enormous things have patterns `study_rhythm` — requires roll awareness vs normal · success: +10 XP · karma: Animal +3 · karma: Human +2 · failure: +3 XP · 10% of max HP as true damage · karma: Animal +1
+    - [yellow] Study its movements carefully — enormous things have patterns `study_rhythm` — requires roll awareness vs medium · success: +10 XP · karma: Animal +3 · karma: Human +2 · failure: +3 XP · 10% of max HP as true damage · karma: Animal +1
       - success:
         > There is a rhythm. Surface, breathe, submerge — every fourteen seconds, always returning to the same channel. You watch long enough to see something you hadn't expected: shapes on its back, almost like writing. Whoever or whatever this creature was before hell, it was marked.
       - failure:
@@ -11895,7 +11895,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > A pause in the prayer, then: 'I have been walking since then. I will walk until I understand, truly understand, what was in those books. What was lost. Who was harmed.' Another step. 'I don't know how long that will take.'
     - [grey] Let them continue their journey `leave`
       - result: You step aside to let them pass. Their prayers continue without acknowledgment of your presence or your departure. This journey belongs entirely to them.
-    - [yellow] Lower yourself to your knees and walk the fire path alongside them for a while `walk_the_path` — requires roll finesse vs normal · success: +15 XP · karma: Human +5 · karma: God +3 · failure: +6 XP · 5% of max HP as true damage · karma: Human +2
+    - [yellow] Lower yourself to your knees and walk the fire path alongside them for a while `walk_the_path` — requires roll finesse vs medium · success: +15 XP · karma: Human +5 · karma: God +3 · failure: +6 XP · 5% of max HP as true damage · karma: Human +2
       - success:
         > The fire hurts, but you find the pilgrim's rhythm and hold it. When you eventually rise, they turn for the first time and look at you — really look. They press their hands together and bow. No words. You understand anyway.
       - failure:
@@ -11948,7 +11948,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: "I was here when the realm was still young. The first being who entered was a judge convinced he attained true justice. He was here for a very long time."
     - [grey] Leave them to their vigil `leave` — result: karma: Human +1
       - result: Their eyes close again.
-    - [yellow] Press forward and place your hand on the ice encasing them `touch_the_ice` — requires roll awareness vs difficult · success: +20 XP · 25% of max HP as true damage · karma: Human +6 · karma: God +4 · failure: +5 XP · karma: Human +1
+    - [yellow] Press forward and place your hand on the ice encasing them `touch_the_ice` — requires roll awareness vs hard · success: +20 XP · 25% of max HP as true damage · karma: Human +6 · karma: God +4 · failure: +5 XP · karma: Human +1
       - success:
         > The cold is immense. But through it — something transmits directly, bypassing language: the sage's full experiential understanding of suffering as ground rather than obstacle. Your hand burns. The teaching lands intact. You will be finding its edges for a long time.
       - failure:
@@ -12402,7 +12402,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You shove past the imps and grab armfuls of food and medicine — but as your hands close around them, they dissolve like mist. The clearing shimmers. The bodhisattva regards you with an expression that is not disappointment but something closer to recognition.
         >
         > The scene vanishes as if it was never there.
-    - [yellow] Open yourself precisely — ask without words for what your situation most needs `specific_teaching` — requires roll awareness vs normal · success: +15 XP · gains the trait Touched by grace · karma: Human +5 · karma: God +4 · failure: +6 XP · karma: Human +3 · karma: God +1
+    - [yellow] Open yourself precisely — ask without words for what your situation most needs `specific_teaching` — requires roll awareness vs medium · success: +15 XP · gains the trait Touched by grace · karma: Human +5 · karma: God +4 · failure: +6 XP · karma: Human +3 · karma: God +1
       - success:
         > The Bodhisattva's attention focuses on you directly, gently, like sunlight through a small window. Nothing is said — but something specific passes, fitted exactly to the shape of what you carry. You know what it is without being able to say it.
       - failure:
@@ -12553,7 +12553,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Center yourself and send an inner request — the way the tradition demands `inner_request` — requires yoga 2 · result: +15 XP · karma: Human +5 · karma: God +3
       - result:
         > Before you can knock, the door opens. A monk with ancient eyes looks at you for a long moment. 'You know the language. Come in.' The interior is impossibly quiet — the hell realm's noise cut off as if by thick stone. You sit, breathe, and receive something wordless that nevertheless settles into your bones.
-    - [yellow] Appeal to the monks — you have come a long way, and you are learning `ask_teaching` — requires roll charm vs normal · success: +12 XP · karma: Human +4 · karma: God +2 · failure: +4 XP · karma: Human +2
+    - [yellow] Appeal to the monks — you have come a long way, and you are learning `ask_teaching` — requires roll charm vs medium · success: +12 XP · karma: Human +4 · karma: God +2 · failure: +4 XP · karma: Human +2
       - success:
         > One of the monks regards you with genuine warmth. 'You ask well,' he says. 'That is already something.' He gives you a brief teaching on the nature of suffering as a teacher rather than an enemy. You leave quieter than you arrived.
       - failure:
@@ -12569,7 +12569,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Clear your mind completely and look without craving — see what is actually there `clear_sight` — requires yoga 1 · result: +10 XP · karma: Human +3 · karma: God +2
       - result:
         > The lake's mirages still flicker, but you see through them — not with effort but with stillness. Beneath the illusions the surface is perfectly clear, reflecting something real: a glimpse of a path you had not considered. The Goddess's followers notice your clarity and nod.
-    - [yellow] Stare into the surface and attempt to see through to what is real `pierce_illusion` — requires roll awareness vs normal · success: +12 XP · karma: Human +3 · karma: God +2 · failure: +3 XP · karma: Hungry ghost +1
+    - [yellow] Stare into the surface and attempt to see through to what is real `pierce_illusion` — requires roll awareness vs medium · success: +12 XP · karma: Human +3 · karma: God +2 · failure: +3 XP · karma: Hungry ghost +1
       - success:
         > The mirages dissolve. For a moment the lake shows something true — a vision specific to you, something you needed to see. You don't fully understand it yet. But it stays with you.
       - failure:
@@ -12593,7 +12593,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Perform the correct entry rites — approach the circle as it demands `correct_rites` — requires ritual 2 · result: +15 XP · an item: Space charm common · karma: God +4 · karma: Human +3
       - result:
         > You move clockwise, make the right offerings at the right points, and step through the gap with the correct orientation. The carved faces seem to relax. The circle activates around you in spiraling light. One Yogini's form peels slightly from the stone and places something cold in your hand — a small charm of compressed power.
-    - [yellow] Sit at the center and meditate — open yourself to whatever the circle holds `circle_meditation` — requires roll awareness vs normal · success: +12 XP · karma: God +3 · karma: Human +2 · failure: +4 XP · karma: Hell +1
+    - [yellow] Sit at the center and meditate — open yourself to whatever the circle holds `circle_meditation` — requires roll awareness vs medium · success: +12 XP · karma: God +3 · karma: Human +2 · failure: +4 XP · karma: Hell +1
       - success:
         > The sixty-four faces hold your attention without pulling it apart. Something passes through you — not comfortable, but clarifying. The energies here are immense and indifferent, but they don't consume you. You emerge with a clean, bright quality to your awareness.
       - failure:
@@ -12677,7 +12677,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: The demon nods once. You are allowed to look.
     - [blue] Ask to be trained in axe techniques `training` — requires axes 1
       - result: The demon sets down the hammer. "You know which end to hold. Good. Cost you extra for the rest."
-    - [yellow] Pocket a blade while the smith has their back turned `steal` — requires roll finesse vs normal · success: an item: Iron axe · karma: Hungry ghost +5 · failure: karma: Hungry ghost +3
+    - [yellow] Pocket a blade while the smith has their back turned `steal` — requires roll finesse vs medium · success: an item: Iron axe · karma: Hungry ghost +5 · failure: karma: Hungry ghost +3
       - success:
         > A demon at an anvil is completely absorbed in their work. You lift a finished blade from the cooling rack, tuck it under your arm, and walk out at a deliberate pace. The hammering does not stop.
       - failure: The hammering stops. The demon turns around, still holding the hammer. They do not speak. They do not need to.
@@ -12702,7 +12702,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: The skeleton gestures at the racks of weapons with one bony hand.
     - [blue] Ask one of the archers to teach you `training` — requires ranged 1 · result: karma: Hell +1
       - result: One of the archers tilts its skull at you, considering. Then it nocks an arrow and gestures for you to do the same.
-    - [yellow] Lift something from the rack while no one is looking `steal` — requires roll finesse vs normal · success: an item: Hunting bow · an item: Throwing knife · karma: Hungry ghost +5 · failure: karma: Hungry ghost +3
+    - [yellow] Lift something from the rack while no one is looking `steal` — requires roll finesse vs medium · success: an item: Hunting bow · an item: Throwing knife · karma: Hungry ghost +5 · failure: karma: Hungry ghost +3
       - success:
         > Skeletons don't blink. What they do have is peripheral vision — but yours is better. You slip a bow from the rack while the trader skeleton is occupied. You are forty paces gone before anyone counts the inventory.
       - failure: Forty hollow eye sockets turn toward you simultaneously. The trader skeleton says nothing. It simply nocks an arrow. So do the others.
@@ -12775,7 +12775,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: She jerks her chin toward the supply depot.
     - [blue] Request combat training `training` — requires spears 1 · result: karma: Hell +2
       - result: She looks you over slowly. "You know how to hold a spear. The rest is discipline. Discipline costs coin."
-    - [yellow] Slip into the supply depot while everyone is drilling `steal` — requires roll finesse vs normal · success: an item: Wooden spear · an item: Leather vest · karma: Hungry ghost +5 · failure: karma: Hell +4
+    - [yellow] Slip into the supply depot while everyone is drilling `steal` — requires roll finesse vs medium · success: an item: Wooden spear · an item: Leather vest · karma: Hungry ghost +5 · failure: karma: Hell +4
       - success:
         > The drilling formations create a predictable rhythm. You match it — moving only when boots hit the ground, stopping when they stop. The supply depot yields a spear and some armor before the rotation changes. You are back outside before anyone notices the count is off.
       - failure: The warden's voice carries across the entire pit: "I SAW THAT." She has not moved from the parapet. She does not need to.
@@ -12808,7 +12808,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > "You know the difference," he says.
         >
         > You do. So does he. That turns out to be enough.
-    - [yellow] His stillness isn't threat — read what it actually is, and act on it. `read_the_stillness` — requires roll awareness vs normal · success: gains the trait Clear eyed · karma: Human +3 · karma: God +2 · failure: karma: Hell +3
+    - [yellow] His stillness isn't threat — read what it actually is, and act on it. `read_the_stillness` — requires roll awareness vs medium · success: gains the trait Clear eyed · karma: Human +3 · karma: God +2 · failure: karma: Hell +3
       - success:
         > You see it — the absolute composure of someone who is tired. Not of violence. Of the point of it.
         >
@@ -12846,7 +12846,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > "Yes."
         >
         > She does not ask why. She seems to already understand. When you stand to leave, she stands with you.
-    - [yellow] Say something to her — something real, not reassurance. `speak_plainly` — requires roll charm vs normal · success: karma: Human +3
+    - [yellow] Say something to her — something real, not reassurance. `speak_plainly` — requires roll charm vs medium · success: karma: Human +3
       - success:
         > What you say is simple. Honest. Not an offer to fix anything — just acknowledgment of what she is looking at and why.
         >
@@ -12883,7 +12883,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > "The gym stopped meaning anything when I got to the top of it," he says. "What you're describing hasn't got a top."
         >
         > He uncrosses his arms. "Alright."
-    - [yellow] Ask him why he still watches, if he's done with it. `ask_why_he_still_watches` — requires roll charm vs normal · success: karma: Human +3
+    - [yellow] Ask him why he still watches, if he's done with it. `ask_why_he_still_watches` — requires roll charm vs medium · success: karma: Human +3
       - success:
         > He's quiet for a long moment. Then: "Habit. No other reason."
         >
@@ -12921,7 +12921,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > "Me."
         >
         > He stares at you through the smoke and flame for a moment. Then: "Wait there. I'm coming out."
-    - [yellow] Hold your ground in the heat until he notices. Don't flinch. `hold_your_ground` — requires roll focus vs normal · success: karma: Human +2
+    - [yellow] Hold your ground in the heat until he notices. Don't flinch. `hold_your_ground` — requires roll focus vs medium · success: karma: Human +2
       - success:
         > You plant your feet and stay. The heat is punishing. You don't move.
         >
@@ -12959,7 +12959,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > "That is not a thing I have encountered," it says slowly. "Twelve names and none of them knew that."
         >
         > The form that solidifies is almost gentle. "Show me more of that."
-    - [yellow] Let it read you — and don't come apart while it does. `hold_yourself_together` — requires roll focus vs difficult · success: karma: God +3 · karma: Human +2 · failure: karma: Hell +2
+    - [yellow] Let it read you — and don't come apart while it does. `hold_yourself_together` — requires roll focus vs hard · success: karma: God +3 · karma: Human +2 · failure: karma: Hell +2
       - success:
         > The scrutiny is total. Every surface of yourself is turned over and examined. Most people fragment under that kind of attention — become something easier to absorb.
         >
@@ -13077,7 +13077,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > "Yes."
         >
         > "Most people can't. Or won't." She glances at the retreating footprints. "Their loss, honestly. The spirits I know are very good company." She turns. "Are you going somewhere?"
-    - [yellow] Hold her gaze and say something true to the person behind the face. `dont_look_away` — requires roll charm vs normal · success: karma: Human +4 · failure: karma: Human +1
+    - [yellow] Hold her gaze and say something true to the person behind the face. `dont_look_away` — requires roll charm vs medium · success: karma: Human +4 · failure: karma: Human +1
       - success:
         > You don't flinch. You don't make a point of not flinching. You just look at her the way you'd look at anyone, and say something that belongs to the conversation rather than to her face.
         >
@@ -13117,7 +13117,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > "I know."
         >
         > Another pause. "Do you want a job? I mean — I assume you have a job. Can I have a job? The perimeter here is clearly inadequate."
-    - [yellow] Invite him to redirect all this preparation into something that actually makes sense. `make_it_useful` — requires roll charm vs normal · success: karma: Human +2
+    - [yellow] Invite him to redirect all this preparation into something that actually makes sense. `make_it_useful` — requires roll charm vs medium · success: karma: Human +2
       - success:
         > "You've put all this work into defending a ruin that no one was going to attack anyway," you say. "Travel with me and I can promise you: the threats will be real."
         >
@@ -13160,7 +13160,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > The seal touches the collar and the ice goes out of the pillar all at once, like a held breath. He falls forward into your arms — thin, freezing, four hundred years into a ninety-day sentence — and the first thing he does, before anything else, is finish the number he was on.
         >
         > Then he stops counting. You get the impression that took more effort than standing up.
-    - [yellow] Break the pillar open by force `break_ice` — requires roll strength vs difficult · success: +20 XP · sets the flag cold_prisoner_freed · karma: Human +5 · karma: God +3 · failure: +5 XP · 10% of max HP as true damage · karma: Human +2
+    - [yellow] Break the pillar open by force `break_ice` — requires roll strength vs hard · success: +20 XP · sets the flag cold_prisoner_freed · karma: Human +5 · karma: God +3 · failure: +5 XP · 10% of max HP as true damage · karma: Human +2
       - success:
         > It takes an hour of hammering and the ice comes away in plates. The collar stays locked — you cannot do anything about the collar — but he can walk, and he goes, wearing it, which he seems to consider an enormous improvement.
       - failure:
@@ -13363,7 +13363,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - text:
     > A wide stretch of black, stinking water blocks the path. Shapes move beneath the surface — too large to be debris, too slow to be fish. The only bridge is half-rotted wood on crumbling stone. It might hold. Might.
   - choices:
-    - [yellow] Cross the bridge quickly `use_bridge` — requires roll finesse vs normal · success: +5 XP
+    - [yellow] Cross the bridge quickly `use_bridge` — requires roll finesse vs medium · success: +5 XP
       - success:
         > You move fast and light, skipping over the worst boards. The bridge shudders but holds. On the far bank, you look back — a plank falls into the water the moment your foot leaves it.
       - failure: The board snaps. You go in. The water is cold and thick as tar — and something in it is already moving toward you.
@@ -13399,7 +13399,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Ask about the hungry ghost realm `ask_about_realm` — result: +5 XP · karma: Human +2
       - result:
         > "This realm is the shape of want," it says. "Every being here is caught in the moment they decided their craving was more important than everything else. They are still in that moment. They will be until they aren't." It resumes its stillness.
-    - [yellow] Take the prayer beads while it's distracted `steal_beads` — requires roll finesse vs normal · success: an item: Prayer beads · karma: Hungry ghost +4 · karma: God −3 · failure: karma: God −4 · karma: Hungry ghost +3
+    - [yellow] Take the prayer beads while it's distracted `steal_beads` — requires roll finesse vs medium · success: an item: Prayer beads · karma: Hungry ghost +4 · karma: God −3 · failure: karma: God −4 · karma: Hungry ghost +3
       - success: Your hand moves. The beads slide free. The skeleton sits perfectly still. Maybe it didn't notice. Maybe it chose not to.
       - failure:
         > "Well," the skeleton says softly, without opening its eyes, "what can I expect from beings in this realm if not demented hijinks like that?" It sounds more tired than angry. You retreat with your dignity in tatters.
@@ -13410,7 +13410,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Share your supplies `share_supplies` — result: +6 XP · karma: God +5 · karma: Human +3
       - result:
         > The food vanishes in their hands — the curse takes it before it reaches their mouths. But the act itself seems to do something. The desperate reaching slows. They let you pass.
-    - [yellow] Drive them back with presence and force of will `intimidate` — requires roll strength vs normal · success: +4 XP · karma: Hell +3 · failure: karma: Hell +4
+    - [yellow] Drive them back with presence and force of will `intimidate` — requires roll strength vs medium · success: +4 XP · karma: Hell +3 · failure: karma: Hell +4
       - success: You spread your arms wide and roar. For a moment, the part of them that remembers fear overrides the hunger. They scatter into the grey mist.
       - failure: The hunger is stronger than the fear. They surge forward.
     - [blue] Lead them toward a water source `lead_to_water` — requires persuasion 3 · result: +12 XP · karma: God +5 · karma: Human +3
@@ -13464,7 +13464,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Ask about the other patrons `ask_patrons` — result: +4 XP · karma: Human +2
       - result:
         > The teamaster pours without looking up. "The one by the window was a judge. That one a merchant. The two arguing in the corner have been arguing about a land dispute for two hundred years. The tea helps. Not much, but some."
-    - [yellow] Perform for the patrons `perform` — requires roll performance vs normal · success: +10 XP · +(small) gold · karma: Human +4
+    - [yellow] Perform for the patrons `perform` — requires roll performance vs medium · success: +10 XP · +(small) gold · karma: Human +4
       - success:
         > The dead crowd goes quiet as you begin. Then something stirs in them — the memory of being moved by something beautiful. Coins appear on tables. The teamaster nods at you with something like approval.
       - failure: Silence. Then an awkward clicking of bones. The teamaster sets a cup of tea gently in front of you. "Sit," they say. "Drink. We all have bad days."
@@ -13495,7 +13495,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - text:
     > A stone well stands alone in a dead field. No village, no path to it — it was simply placed here and has been here a long time. Wailing rises from its depths. Not wind. Voices, dozens of them, calling from somewhere far below. Something glints at the bottom.
   - choices:
-    - [yellow] Lower yourself down on a rope `lower_down` — requires roll finesse vs normal · success: +6 XP · +(moderate) gold · a random item
+    - [yellow] Lower yourself down on a rope `lower_down` — requires roll finesse vs medium · success: +6 XP · +(moderate) gold · a random item
       - success:
         > Hand over hand in the dark, the voices growing louder. Your feet touch the bottom — wet stone, a narrow chamber. And there: a cache, sealed in oilcloth. Someone threw it in a long time ago.
       - failure: The rope slips at the worst moment. You take the fall hard on cold stone and have to drag yourself back up, bruised and empty-handed.
@@ -13516,7 +13516,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > "Answer my riddle, traveler, and I'll let you pass with a gift. Fail, and I take something of yours."
   - choices:
-    - [yellow] Accept the challenge `accept` — requires roll awareness vs normal · success: +12 XP · a random item · karma: Human +3 · failure: karma: Hungry ghost +3
+    - [yellow] Accept the challenge `accept` — requires roll awareness vs medium · success: +12 XP · a random item · karma: Human +3 · failure: karma: Hungry ghost +3
       - success:
         > "What is it — a shoal of silver fish jumps up and down in a blue net?" You think. Then: "The stars in the night sky." The vetala blinks, rights itself, and drops to the ground. "Hm. Correct. I haven't heard that from someone in decades." It tosses you something valuable.
       - failure: You guess wrong. The vetala drops to the ground with a long, satisfied smile. "Mine, I think." Your coin purse is lighter when you walk away.
@@ -13535,7 +13535,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You heard the riddle and it has gone, entirely, in the time it took to start thinking about it.
         >
         > The vetala repeats it once, with visible enjoyment, and then declines to repeat it again.
-    - [yellow] Try to steal its treasure without engaging the riddle at all `trick` — requires roll guile vs difficult · success: +10 XP · a random item · karma: Hungry ghost +3
+    - [yellow] Try to steal its treasure without engaging the riddle at all `trick` — requires roll guile vs hard · success: +10 XP · a random item · karma: Hungry ghost +3
       - success:
         > While the vetala is busy posing dramatically, you've already located the cache behind the tree roots and lifted it. You wave cheerfully as you leave. The vetala is still explaining the rules.
       - failure: The vetala's smile disappears. It drops to the ground and three more drop from the branches. "Let's try a different game."
@@ -13563,7 +13563,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Harvest it for reagents `harvest` — requires alchemy 2 · result: +8 XP · a random item
       - result:
         > You cut carefully, taking the useful parts without triggering the aromatic glands. The reagents are worth having — the flower's strange chemistry has properties you've never seen elsewhere.
-    - [yellow] Walk past without being drawn in `resist` — requires roll constitution vs normal · success: +4 XP
+    - [yellow] Walk past without being drawn in `resist` — requires roll constitution vs medium · success: +4 XP
       - success: The smell hooks something in you and pulls. You keep moving. It takes more will than you expected.
       - failure: The scent overwhelms you — you stumble, and the stumbling draws things from the mire.
     - [blue] Study it from a safe distance `study` — requires medicine 3 · result: +10 XP · an item: Herb bundle
@@ -13605,13 +13605,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Guide her gently toward understanding her condition `teach_gently` — requires yoga 3 · result: +14 XP · karma: God +6 · karma: Human +3
       - result:
         > You speak softly about attachment, about the nature of what she holds. She listens with the partial attention of someone dreaming. A long pause. She looks at the bundle. "There's nothing here, is there." It isn't a question. She sets it down. Her hands are empty.
-    - [yellow] Tell her plainly that her child is gone `tell_truth` — requires roll charm vs difficult · success: +12 XP · karma: God +4 · karma: Human +3 · failure: karma: Hell +2
+    - [yellow] Tell her plainly that her child is gone `tell_truth` — requires roll charm vs hard · success: +12 XP · karma: God +4 · karma: Human +3 · failure: karma: Hell +2
       - success:
         > You choose your words with great care. She goes still. Looks at you. Looks at the bundle. "I know," she says, very quietly. After a long moment: "I know." She rocks more slowly. She seems, in some way, relieved.
       - failure: The words come out wrong. Something in her breaks in the wrong direction. The grief becomes rage and the rage becomes something else entirely.
     - [grey] Leave quietly `leave_quietly` — result: karma: Animal +2
       - result: You back away without disturbing her. She doesn't notice you leave. She was somewhere else already.
-    - [yellow] Try to wake her from the dream entirely `wake_up` — requires yoga 3, roll charm vs difficult · success: +25 XP · karma: God +10 · failure: +4 XP · karma: God +2
+    - [yellow] Try to wake her from the dream entirely `wake_up` — requires yoga 3, roll charm vs hard · success: +25 XP · karma: God +10 · failure: +4 XP · karma: God +2
       - success:
         > "If there is no child, how can there be a mother?" She looks at you with sudden, piercing clarity. Her eyes sharpen. Then, very slowly, the clarity passes into something like peace. Her form grows transparent. She smiles — genuinely — and fades. She is not here anymore.
       - failure: She looks through you and resumes rocking, babbling softly to the empty rags. The dream is too strong.
@@ -13624,7 +13624,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Check the notice board `notice_board` — result: +4 XP · karma: Human +1
       - result:
         > Wanted: rolang herders to redirect a mob from the eastern fields. Reward posted by the Skeleton King's chamberlain. Two other notices offer bounties on a rogue dré that's been impersonating officials. The third is just a skeleton complaining about a debt.
-    - [yellow] Challenge a mercenary to a practice spar `spar` — requires roll strength vs normal · success: +10 XP · karma: Asura +2 · karma: Human +3
+    - [yellow] Challenge a mercenary to a practice spar `spar` — requires roll strength vs medium · success: +10 XP · karma: Asura +2 · karma: Human +3
       - success:
         > You hold your own — better than hold your own. The watching mercenaries go quiet in a way that means something. The sparring partner extends a hand. "Not bad for a warmie. We'll call it a draw."
       - failure: You lose solidly. The mercenary is professional about it. "Not bad. Keep practicing. Costs you a round though." You pay for drinks you cannot drink.
@@ -13644,7 +13644,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - text:
     > Green mist clings to the surface of a bubbling swamp, hanging low and still. The water hisses faintly where it touches exposed stone. The smell is thick enough to feel.
   - choices:
-    - [yellow] Move fast and hold your breath `push_through` — requires roll constitution vs normal · success: +4 XP
+    - [yellow] Move fast and hold your breath `push_through` — requires roll constitution vs medium · success: +4 XP
       - success: You cross at a run, holding your breath until your lungs burn. On the far bank you spit twice and keep moving.
       - failure: The mist gets into you. By the time you reach the other side your hands are shaking and your vision has gone green at the edges.
     - [blue] Look for a path above the mist line `find_safe_path` — requires awareness 14 · result: +7 XP
@@ -13727,7 +13727,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > It leads you cheerfully around a corner, down a path, through a narrow gap — and straight into three of its friends. The smile is back. "I DID say thank the gods."
     - [grey] Challenge it directly — no games `fight_directly` — result: karma: Asura +3
       - result: (empty)
-    - [yellow] Play along — and out-trick it `out_trick` — requires roll guile vs normal · success: +14 XP · karma: Human +2
+    - [yellow] Play along — and out-trick it `out_trick` — requires roll guile vs medium · success: +14 XP · karma: Human +2
       - success:
         > You match its performance beat for beat, leading it along a route that ends with its own ambush companions confused and its stash located and emptied. It stares at you. "I... you..." A long pause. "I respect that enormously."
       - failure: Your counter-play is good but not quite good enough. The smile widens into something real and dangerous.
@@ -13740,7 +13740,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - text:
     > Half-sunken in the black swamp, a temple's upper spire still rises above the waterline. Faded murals of bodhisattvas peer out from beneath the surface, their serene faces distorted by the water. From inside comes a sound that should not survive in this realm: the turning of a prayer wheel, still spinning after all this time.
   - choices:
-    - [yellow] Swim inside `swim_inside` — requires roll constitution vs normal · success: +10 XP · a random spell · karma: Human +3
+    - [yellow] Swim inside `swim_inside` — requires roll constitution vs medium · success: +10 XP · a random spell · karma: Human +3
       - success:
         > You find a chamber still half above water. The prayer wheel turns in a current you cannot feel. The murals inside are extraordinary — preserved perfectly by the dark water. You study them until you understand something new.
       - failure: In the tight darkness under the water, something cold wraps around your arm.
@@ -13764,7 +13764,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Show your trader's credentials `trade_pass` — requires trade 3 · result: +5 XP · karma: Human +2
       - result:
         > Merchants of standing move freely in the Skeleton King's domain. The sergeant examines your credentials with unexpected care, nods, and waves you on. "Nearest market town is north. The road is clear today."
-    - [yellow] "Who truly knows their business in this world of dreams?" `yogic_riddle` — requires yoga 3, roll charm vs normal · success: +10 XP · karma: Human +4 · failure: karma: Asura +2
+    - [yellow] "Who truly knows their business in this world of dreams?" `yogic_riddle` — requires yoga 3, roll charm vs medium · success: +10 XP · karma: Human +4 · failure: karma: Asura +2
       - success: The sergeant goes still. The others exchange glances. A long pause. "Go on your way, yogi." They step aside.
       - failure: "Don't try messing with my head, stranger."
     - [grey] Attack the patrol `fight` — result: karma: Asura +4
@@ -13827,12 +13827,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Step into the pit `accept` — result: +10 XP · +(moderate) gold · karma: Asura +2
       - result: The crowd clacks with approval.
-    - [yellow] Bet on a fight instead `bet` — requires roll luck vs normal · success: +(moderate) gold · failure: karma: Hungry ghost +2
+    - [yellow] Bet on a fight instead `bet` — requires roll luck vs medium · success: +(moderate) gold · failure: karma: Hungry ghost +2
       - success: The underdog wins in a way no one predicted. You collect double.
       - failure: The favorite wins. Of course it does.
     - [blue] Demand to fight the champion directly `fight_champion` — requires strength 15 · result: +18 XP · +(large) gold · a random item · karma: Asura +3
       - result: The announcer's wig falls off from excitement. The crowd goes silent.
-    - [yellow] Work the crowd as an entertainer instead `work_crowd` — requires roll performance vs normal · success: +8 XP · +(small) gold · karma: Human +3
+    - [yellow] Work the crowd as an entertainer instead `work_crowd` — requires roll performance vs medium · success: +8 XP · +(small) gold · karma: Human +3
       - success: You become the entertainment. The skeletons appreciate variety. Tips rain down from the stands — mostly coins, occasionally something that used to be a coin.
       - failure: Booing. A rib bone bounces off your head. The announcer wags a finger: "Not what they came for, friend."
     - [blue] There is money moving in those tiers. `gambler_finds_odds` — requires trait: gambler · result: +(small) gold · +15 XP
@@ -13856,7 +13856,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - text:
     > Pale blue flames dance above the swamp surface, drifting slowly deeper into the mire. They're beautiful, and clearly a trap. Yet they seem to be leading somewhere specific, with unusual purpose.
   - choices:
-    - [yellow] Follow them carefully `follow` — requires roll awareness vs normal · success: +6 XP · +(moderate) gold · a random item
+    - [yellow] Follow them carefully `follow` — requires roll awareness vs medium · success: +6 XP · +(moderate) gold · a random item
       - success:
         > The lights lead you on a winding path through the mire and stop above a half-sunken object — a cache, wrapped in oilcloth, wedged between the roots of a dead tree.
       - failure: The lights lead you off solid ground. You sink to your waist in mire before managing to haul yourself free, filthy, somewhat injured, and deeply unimpressed.
@@ -13882,7 +13882,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Share news from the living world `share_news` — result: +5 XP · karma: Human +4
       - result:
         > They gather around you. You tell them about roads and cities and the way the light looks in the morning. They listen with the complete attention of beings who have been starved of new information for a very long time.
-    - [yellow] Challenge their best fighter `challenge_fighter` — requires roll strength vs normal · success: +16 XP · a random item · karma: Asura +3 · karma: Human +2 · failure: +5 XP · karma: Human +3
+    - [yellow] Challenge their best fighter `challenge_fighter` — requires roll strength vs medium · success: +16 XP · a random item · karma: Asura +3 · karma: Human +2 · failure: +5 XP · karma: Human +3
       - success: You win. Narrowly. The grizzled skeleton nods once — the highest praise available in this camp — and hands you a weapon from its own collection.
       - failure: You lose solidly. The camp watches in respectful silence. The grizzled skeleton helps you up. "Come back when you're ready."
     - [blue] Assert field command — suggest a redeployment `command_assertion` — requires leadership 3 · result: +16 XP · a random item · karma: Asura +2 · karma: Human +4
@@ -13900,7 +13900,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Pay for passage `pay_passage`
       - result: The ferryman accepts without looking at you and poles across in silence. The faces in the water follow your progress with eyes that remember hope.
-    - [yellow] Swim across — save the gold `swim` — requires roll constitution vs normal · success: +4 XP
+    - [yellow] Swim across — save the gold `swim` — requires roll constitution vs medium · success: +4 XP
       - success: The current is strong and the water thick. You make it across with teeth clenched and nothing left.
       - failure: The faces pull at you, curious or desperate. You go under twice before the current spits you out downstream, bruised and shaking.
     - [blue] Speak to the faces in the water `speak_faces` — requires black_magic 3 · result: +16 XP · gains the trait Grief struck · karma: God +4
@@ -13991,7 +13991,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Speak their names aloud — give them voice `speak_names` — requires black_magic 3 · result: +12 XP · a random item · +(small) gold · karma: God +3
       - result:
         > As you speak each name, something answers. The bones whisper back differently — with direction, with purpose. There is something hidden nearby that they want you to find.
-    - [yellow] Call them back — all of them at once `summon_horror` — requires black_magic 3, roll focus vs normal · success: karma: Asura +3 · failure: karma: Hell +3
+    - [yellow] Call them back — all of them at once `summon_horror` — requires black_magic 3, roll focus vs medium · success: karma: Asura +3 · failure: karma: Hell +3
       - success:
         > The bones rise and coalesce — dozens of fragments assembling into something massive. It looks at you with eyes made of hollow sockets and memory. Then, slowly, it kneels.
       - failure: The bones rise. But whatever you called, it is not taking orders.
@@ -14030,7 +14030,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Look into the pool `look_in` — result: +8 XP
       - result:
         > The vision comes without asking for it. You see the realms ordered by what you've built — the highest first, the lowest last. No numbers. Just the weight of things.
-    - [yellow] Drink from it `drink` — requires roll constitution vs normal · success: +6 XP · gains the trait Haunted
+    - [yellow] Drink from it `drink` — requires roll constitution vs medium · success: +6 XP · gains the trait Haunted
       - success: The water tastes like memory. Something sharpens in you.
       - failure: The visions come faster than you can process them. You sit by the pool for a long time before you can stand again.
     - [blue] Meditate beside it `meditate` — requires yoga 3 · result: +20 XP · gains the trait Clear eyed · karma: God +7
@@ -14051,11 +14051,11 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: (empty)
     - [blue] Lure them into a kill zone `set_trap` — requires guile 3 · result: +6 XP · karma: Asura +2
       - result: You choose your ground carefully, then let them come to you on your terms.
-    - [yellow] Get above them — high ground `climb` — requires roll finesse vs difficult · success: +6 XP
+    - [yellow] Get above them — high ground `climb` — requires roll finesse vs hard · success: +6 XP
       - success:
         > You scramble up a bone-pile before they close the distance. From up here you're outside their preferred engagement range. They mill about below, and eventually give up.
       - failure: Not fast enough. They hit you from behind as you climb.
-    - [yellow] Play dead `play_dead` — requires roll guile vs normal · success: +8 XP · gains the trait Harrowed
+    - [yellow] Play dead `play_dead` — requires roll guile vs medium · success: +8 XP · gains the trait Harrowed
       - success:
         > You go down convincingly and stay down. They sniff around you, confused. Their hunger is for living flesh — and yours, for the moment, doesn't smell like it. They drift on.
       - failure: They're not fooled. And they go for you first because you're already on the ground.
@@ -14081,7 +14081,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Listen to the song `listen` — result: +6 XP · karma: Human +4
       - result: It's actually beautiful. The skull has had a long time to get the ending right. Something about the melody lingers with you long after you leave.
-    - [yellow] Sing along `sing_along` — requires roll performance vs normal · success: +14 XP · karma: Human +4 · karma: God +2 · failure: +3 XP · karma: Human +2
+    - [yellow] Sing along `sing_along` — requires roll performance vs medium · success: +14 XP · karma: Human +4 · karma: God +2 · failure: +3 XP · karma: Human +2
       - success:
         > You find the harmony. The skull stops mid-phrase and stares. "Oh," it says softly. "Oh, that's exactly it. That's exactly what was missing." The duet locks together and the song completes. Something resonates.
       - failure: Off-key. The skull is politely disappointed but thanks you for trying. "Not everyone has it. That's what makes it special."
@@ -14101,7 +14101,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Leave immediately `leave`
       - result: Some places don't want to be investigated. You respect that.
-    - [yellow] Investigate carefully `investigate` — requires roll awareness vs normal · success: +8 XP · +(moderate) gold · a random item
+    - [yellow] Investigate carefully `investigate` — requires roll awareness vs medium · success: +8 XP · +(moderate) gold · a random item
       - success:
         > You move slowly, reading the ground. There — a corner of something preserved, protected by the sheer density of death around it. Burial goods from someone important.
       - failure: Your foot goes through the soil into something that moves. Then several things move.
@@ -14204,7 +14204,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Find the logical flaw in its oath `outthink` — requires learning 3 · result: +14 XP · karma: Human +4
       - result:
         > You point out the ambiguity in the oath's wording — technically, the requirement is already fulfilled by the act of being challenged. The skeleton freezes mid-reach for its sword. You can hear it processing. You walk past at a measured pace.
-    - [yellow] Persuade it that the oath no longer serves `persuade_oath` — requires roll persuasion vs normal · success: +16 XP · karma: Human +5 · failure: karma: Asura +2
+    - [yellow] Persuade it that the oath no longer serves `persuade_oath` — requires roll persuasion vs medium · success: +16 XP · karma: Human +5 · failure: karma: Asura +2
       - success:
         > You speak to it about the nature of oaths — not their letter but their purpose. What was it protecting? Is the thing it was protecting still here? The iron skeleton stands for a long time. Then it lowers its sword. Something releases in its posture.
       - failure: "My oath is not a matter for debate." It draws.
@@ -14231,7 +14231,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > "Most can't bear it," the skeleton says, without looking up. "Can you?"
   - choices:
-    - [yellow] Look into the mirror `look_in` — requires roll awareness vs difficult · success: +16 XP · karma: God +6
+    - [yellow] Look into the mirror `look_in` — requires roll awareness vs hard · success: +16 XP · karma: God +6
       - success: You look. What you see is not flattering and not damning — it is accurate. You stand with it until the accuracy becomes useful.
       - failure: You look. What you see is too much. You look away after a moment, unsettled in a way that takes time to settle back.
     - [grey] Ask the skeleton about itself `ask_skeleton` — result: +4 XP · karma: Human +3
@@ -14277,7 +14277,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: (empty)
     - [blue] Look for the binding spell `find_weakness` — requires awareness 15 · result: +8 XP
       - result: There — the keystone bone, the one the spell anchors to. If that goes, the rest follows.
-    - [yellow] Collapse the bridge behind you and leap `collapse_leap` — requires roll finesse vs difficult · success: +12 XP
+    - [yellow] Collapse the bridge behind you and leap `collapse_leap` — requires roll finesse vs hard · success: +12 XP
       - success:
         > You trigger the collapse and run. The bridge drops away beneath you and you catch the far edge with both hands, hauling yourself over as the horror falls into the dark below.
       - failure: You both go over. You catch the edge. It does not.
@@ -14325,7 +14325,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: The ceremony takes time and every word must be right. When the pyre catches, the dré's keening softens and then stops. It drifts upward and is gone.
     - [blue] Pray for the dead — what you can offer `pray` — requires yoga 1 · result: +5 XP · karma: God +3
       - result: You cannot complete the rites, but you can witness. You sit and pray for a while. The dré calms, marginally. It is not enough but it is something.
-    - [yellow] Take the funeral offerings `take_offerings` — requires thievery 2, roll finesse vs normal · success: +(small) gold · a random item · gains the trait Covetous · karma: Hungry ghost +5 · failure: karma: Hell +3
+    - [yellow] Take the funeral offerings `take_offerings` — requires thievery 2, roll finesse vs medium · success: +(small) gold · a random item · gains the trait Covetous · karma: Hungry ghost +5 · failure: karma: Hell +3
       - success: You work quickly and quietly. The dré doesn't notice.
       - failure: The dré notices. Its keening changes pitch.
     - [blue] Build a proper pyre from what's available `build_pyre` — requires smithing 3 · result: +12 XP · gains the trait Mourner · karma: God +5 · karma: Human +3
@@ -14360,7 +14360,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You sit down in front of it, which nobody does, and you do not offer it anything, which everybody does and which has never once worked.
         >
         > What you offer instead is the observation that the wanting does not have to be obeyed. It is not cured. It is, for the first time in a very long while, spoken to.
-    - [yellow] Help it let go `put_to_misery` — requires roll charm vs normal · success: +14 XP · karma: God +6
+    - [yellow] Help it let go `put_to_misery` — requires roll charm vs medium · success: +14 XP · karma: God +6
       - success:
         > "There is nothing to drink here. There has never been anything to drink here. You can stop." It looks at you for a long time. Then, very slowly, it loosens its grip on existing. It dissolves, quietly.
       - failure: The suggestion that it could stop triggers something desperate. It attacks.
@@ -14391,11 +14391,11 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Join the procession — carry a lantern `join_procession` — requires ritual 2 · result: +16 XP · karma: God +6
       - result:
         > A lantern drifts into your hands. As you carry it, visions come — fragments of the honored dead's life, their work, their love for whatever is being mourned here. The procession ends at a marker stone. The lanterns settle. A long peace.
-    - [yellow] Try to end the eternal repetition `break_cycle` — requires white_magic 3, roll focus vs difficult · success: +24 XP · karma: God +8 · failure: +4 XP · karma: Human +2
+    - [yellow] Try to end the eternal repetition `break_cycle` — requires white_magic 3, roll focus vs hard · success: +24 XP · karma: God +8 · failure: +4 XP · karma: Human +2
       - success:
         > You reach into the pattern of it and find where the loop closes. You open it. The lanterns flicker, then go still. The procession ends — truly ends. The darkness is darker for a moment, then easier.
       - failure: The pattern resists you. The procession blurs and stutters for a moment, then resumes its course as if nothing happened.
-    - [yellow] Take one of the lanterns `steal_lantern` — requires roll finesse vs normal · success: a random item · karma: Hungry ghost +4
+    - [yellow] Take one of the lanterns `steal_lantern` — requires roll finesse vs medium · success: a random item · karma: Hungry ghost +4
       - success: The lantern comes away in your hands, warm and surprisingly heavy.
       - failure: The invisible hand does not let go. What was carrying the lantern turns its attention to you.
     - [blue] It is the middle of the night and you are wide awake. `night_owl_falls_in` — requires trait: night_owl · result: +12 XP
@@ -14448,7 +14448,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Offer a book from the living world `offer_book` — result: +10 XP · a random spell · karma: God +4 · karma: Human +3
       - result:
         > The librarian takes it with both hands, holding it carefully away from the bone shelves as if it might be infectious in the best possible way. "I have nothing like this. Nothing written after the living left." It opens the rare section.
-    - [yellow] Steal a rare scroll `steal_scroll` — requires roll finesse vs difficult · success: a random spell · karma: Hungry ghost +4 · failure: karma: God −4
+    - [yellow] Steal a rare scroll `steal_scroll` — requires roll finesse vs hard · success: a random spell · karma: Hungry ghost +4 · failure: karma: God −4
       - success: You find what you want and leave with it. The librarian doesn't notice.
       - failure: The librarian looks at you. Then at the scroll. Then at you again — not angry, just deeply, genuinely sad. You put it back.
     - [blue] You are not leaving a library. Be reasonable. `curious_stays` — requires trait: curious · result: +8 XP
@@ -14562,7 +14562,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Ask about the prophecy — you have enough to read what she was reading `read_the_signs` — requires space_magic 3 · result: karma: Human +2
       - result:
         > Her good eye narrows. The gold one does not move. 'That is the first intelligent question anyone has asked me in a very long time.' A pause. 'Come. Walk with me while I explain what it actually said.'
-    - [yellow] Speak to her as an equal — not with reverence, not with wariness `speak_as_equal` — requires roll charm vs normal · success: karma: Human +3
+    - [yellow] Speak to her as an equal — not with reverence, not with wariness `speak_as_equal` — requires roll charm vs medium · success: karma: Human +3
       - success:
         > She studies you for a long moment. 'You have the manner of someone who has survived things,' she says. 'I find that more persuasive than credentials.' She wades toward you.
       - failure: She looks at you the way she must have looked at the court before they threw her in the tar pit. 'I have heard every manner of introduction,' she says. 'Go.'
@@ -14578,7 +14578,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Ask her what she was gathering when the flood came `ask_what_she_gathered` — requires logistics 3 · result: karma: Human +4
       - result:
         > She finally looks up. Something in the question — the specificity of it, the acknowledgment of what she was doing when she left — gets through where comfort never would. She tells you everything she was carrying. She asks if you need a guide.
-    - [yellow] Sit beside her without speaking — wait for her to acknowledge you `sit_in_silence` — requires roll awareness vs normal · success: karma: Human +3 · karma: Animal +2
+    - [yellow] Sit beside her without speaking — wait for her to acknowledge you `sit_in_silence` — requires roll awareness vs medium · success: karma: Human +3 · karma: Animal +2
       - success:
         > The silence stretches to an hour. Then two. Then she says: 'You're still here.' After another long while: 'Most people leave.' She looks at you sideways. 'Where are you going?'
       - failure: She doesn't acknowledge you. The waiting becomes its own kind of grief. You eventually stand and go.
@@ -14594,7 +14594,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Reach toward him through space — make contact with the part of him that is still here `reach_through_space` — requires space_magic 3 · result: karma: God +2
       - result:
         > For a moment, genuine contact. He startles. Looks at his hands as if seeing them for the first time in a while. 'Oh,' he says. 'I have been quite far away.' He looks at you with new attention. 'Would you stay nearby? I find I concentrate better when someone is present.'
-    - [yellow] Follow the argument — interrupt at the right moment `follow_the_argument` — requires roll focus vs normal · success: karma: Human +2
+    - [yellow] Follow the argument — interrupt at the right moment `follow_the_argument` — requires roll focus vs medium · success: karma: Human +2
       - success:
         > You catch the flaw and name it. He stops mid-gesture. 'Say that again.' You do. He is silent for a full minute. Then: 'I hadn't considered that approach.' A longer silence. 'Come with me while I think it through. I need a sounding board.'
       - failure: Your interjection breaks his concentration entirely. He dissipates for a moment, then reforms, looking confused and irritated. You have cost him hours of work.
@@ -14610,7 +14610,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Tell it a joke instead of answering `tell_a_joke` — requires comedy 3 · result: karma: Human +3
       - result:
         > It blinks. Then, despite itself, makes a sound. Then another. 'That is — oh, that is terrible. That is genuinely terrible.' Its head is listing sideways with laughter. 'Come, I'll show you something better. I promise.'
-    - [yellow] Answer the riddle `answer_the_riddle` — requires roll awareness vs normal · success: karma: Human +2
+    - [yellow] Answer the riddle `answer_the_riddle` — requires roll awareness vs medium · success: karma: Human +2
       - success:
         > It tilts its head. Then further. Then further still, nearly upside down. 'Hmm.' A long pause. 'That is either a very good answer or a very bad one, and I cannot immediately tell which.' It straightens. 'I need to follow this further. Come with me.'
       - failure: 'No. That is the obvious answer. Everyone says that.' It gestures dismissively. 'Go away. Come back when you have thought more carefully.'
@@ -14626,7 +14626,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Sit in meditation nearby — make yourself a point of stillness in this place `meditate_nearby` — requires yoga 3 · result: karma: God +4
       - result:
         > She completes her round and comes back to where you are sitting. Waits. When you open your eyes, she is very close. 'You practice,' she says. It is not a question. A pause. 'I will walk with you for a while.'
-    - [yellow] Ask her directly: will you travel with us? `ask_directly` — requires roll charm vs difficult · success: karma: God +4 · karma: Human +2
+    - [yellow] Ask her directly: will you travel with us? `ask_directly` — requires roll charm vs hard · success: karma: God +4 · karma: Human +2
       - success:
         > She pauses in her work. Studies you with empty eye sockets that somehow convey careful attention. 'You are going further than here,' she says. 'There will be beings who need tending there too.' She finishes with her current patient, then stands. 'I will come.'
       - failure: 'I am needed here.' She returns to her work without hostility. It is simply true.
@@ -14642,7 +14642,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Examine his preserved state — make a technical observation `examine_preservation` — requires alchemy 3
       - result:
         > 'Copper oxide as the fixative?' He looks up sharply. 'How did you—' He examines his own hand, then back at you. 'What else can you tell?' The conversation goes on for some time. By the end he is standing. 'I should like to continue this. If you're traveling, I'll accompany you as far as convenient.'
-    - [yellow] Wait for him to complete his count — do not interrupt `wait_for_the_count` — requires roll focus vs normal · success: karma: Human +2
+    - [yellow] Wait for him to complete his count — do not interrupt `wait_for_the_count` — requires roll focus vs medium · success: karma: Human +2
       - success:
         > Three hours. Four. He reaches the end of his calculation, opens his eyes, and finds you there. 'You waited.' A pause. 'Most don't.' He consults his tallies. 'This is inconvenient. I will need to adjust for your presence in the calculation. Sit down. What is your birth star?'
       - failure: You shift at the wrong moment. He loses count, closes his eyes, and begins again from the beginning without acknowledging you.
@@ -14674,7 +14674,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Perform a proper reversal — unmake the binding through ceremony `perform_reversal` — requires ritual 3 · result: karma: Human +3
       - result:
         > The curse unwrites itself, step by step. He exhales for the first time in what sounds like a very long time. 'Thorough,' he says. 'Methodical. I appreciate methodical.' He stands slowly. 'Whoever taught you that taught you well. I find myself without current employment. Are you taking work?'
-    - [yellow] Try to read the binding — understand what you are dealing with `read_the_binding` — requires roll focus vs normal · success: karma: Human +2
+    - [yellow] Try to read the binding — understand what you are dealing with `read_the_binding` — requires roll focus vs medium · success: karma: Human +2
       - success:
         > A death-curse, reflected and internalized. He has been holding it in containment since it returned to him. 'How long?' you ask. He answers. You do not ask again. You sit across from him and begin talking through options. By the time the sigils fade, you are colleagues.
       - failure:
@@ -14696,7 +14696,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You take one obligation off the web — the smallest, and even the smallest is heavier than it looks — and the gomchen watches you accept it with an expression that has not been used in a long time.
         >
         > You will keep it. That was never in question, which is precisely why it could be offered.
-    - [yellow] Study the contract web — try to find the obligation everything else depends on `find_the_keystone` — requires roll awareness vs difficult · success: karma: Human +2
+    - [yellow] Study the contract web — try to find the obligation everything else depends on `find_the_keystone` — requires roll awareness vs hard · success: karma: Human +2
       - success:
         > You find it — a debt of precedence, buried under thirty layers of mutual obligation. You point to it without speaking. His eyes focus for the first time. 'You see it,' he says. 'No one has seen it.' A long pause. 'Then you are someone worth traveling with. Come.'
       - failure: The web is too complex. Everything connects to everything else. He watches you fail to find the thread without expression.
@@ -14729,7 +14729,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Haggle — this is salvage, not retail `trade_haggle` — requires trade 3 · result: +6 XP · +20 gold · karma: Human +1
       - result:
         > You explain the theory of salvage pricing. The merchant listens with professional attention and adjusts its margins. "Fair. You know the trade." The discount is modest but genuine.
-    - [yellow] Pocket something while it looks away `rob` — requires roll finesse vs normal · success: a random item · karma: Hungry ghost +4 · failure: karma: Hungry ghost +3
+    - [yellow] Pocket something while it looks away `rob` — requires roll finesse vs medium · success: a random item · karma: Hungry ghost +4 · failure: karma: Hungry ghost +3
       - success:
         > The merchant turns to re-tie a bundle. In the gap, your hand moves. You're three paces gone before it straightens up. It doesn't seem to notice — or doesn't care. Possibly both.
       - failure: The merchant doesn't turn around. "I can smell the living," it says. "I can smell them reaching." It produces a heavy implement from the cart.
@@ -14889,7 +14889,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Turn away quickly `turn_away`
       - result: The right call.
-    - [yellow] Eat anyway — you're hungry, and it looks real enough `eat_anyway` — requires roll constitution vs normal · success: restores 30% of max HP · +2 food · gains the trait Haunted · failure: 25% of max HP as true damage · Map Boon Constitution (1 turn)
+    - [yellow] Eat anyway — you're hungry, and it looks real enough `eat_anyway` — requires roll constitution vs medium · success: restores 30% of max HP · +2 food · gains the trait Haunted · failure: 25% of max HP as true damage · Map Boon Constitution (1 turn)
       - success: It's real enough. Strange but real. It sits wrong for an hour, then doesn't.
       - failure: You understand, briefly and completely, what it is like to need something and have it provide nothing at all.
     - [blue] Sit with the nature of what you're seeing `yoga_observe` — requires yoga 3 · result: +55 XP · Map Boon Focus (1 turn) · gains the trait Clear eyed · karma: Human +3 · karma: Hungry ghost −3
@@ -15098,7 +15098,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Perform the rites that should have been spoken over this corpse `last_rites` — requires ritual 3 · result: +15 XP · karma: God +5 · karma: Human +3 · karma: Hungry ghost −3
       - result:
         > You speak the old words and the warden goes very still. The worms leave it, one by one, sliding into the water. What remains is only a dead man, finally allowed to be dead, toppling softly into the reeds. The crossing is yours.
-    - [yellow] Wade through the deep mire, out of its reach `wade` — requires roll constitution vs difficult · success: +8 XP · karma: Animal +3 · failure: karma: Hungry ghost +2
+    - [yellow] Wade through the deep mire, out of its reach `wade` — requires roll constitution vs hard · success: +8 XP · karma: Animal +3 · failure: karma: Hungry ghost +2
       - success: Chest-deep in rot, leeches at your ankles, you haul yourselves through the mire and up the far bank, shaking but past.
       - failure: The mud holds you fast — and the warden comes wading.
 - **Bone Gate Keeper** `hg_bone_gate_keeper` — realm: hungry_ghost
@@ -15126,7 +15126,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Cut a path through `fight` — result: karma: Asura +3 · karma: Hungry ghost +2
       - result: (empty)
-    - [yellow] Go low into the reeds and let them pass over you `reeds` — requires roll constitution vs difficult · success: +14 XP · karma: Animal +3 · failure: karma: Hungry ghost +2
+    - [yellow] Go low into the reeds and let them pass over you `reeds` — requires roll constitution vs hard · success: +14 XP · karma: Animal +3 · failure: karma: Hungry ghost +2
       - success:
         > Face-down in black water breathing through a reed while a hundred waterlogged feet go past inches from your ribs. It takes forty minutes. Nobody coughs. That is the whole achievement and it is enormous.
       - failure: Somebody's lungs give out. A head turns. Then all of them turn.
@@ -15164,7 +15164,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Someone has scratched a warning into the post. The scratching is also rotten.
   - choices:
-    - [yellow] Cross one at a time, testing every board `cross` — requires roll finesse vs normal · success: +10 XP · karma: Human +2 · failure: 10% of max HP as true damage · karma: Hungry ghost +2
+    - [yellow] Cross one at a time, testing every board `cross` — requires roll finesse vs medium · success: +10 XP · karma: Human +2 · failure: 10% of max HP as true damage · karma: Hungry ghost +2
       - success: Four crossings, four held breaths, one plank that goes into the water without you. Everyone across.
       - failure: The board does not creak first. One moment there is a bridge and the next there is black water and a great deal of movement in it.
     - [blue] Rebuild the span properly before anyone sets foot on it `repair` — requires smithing 3 · result: +20 XP · karma: Human +6 · karma: God +3
@@ -15207,7 +15207,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: The roof-ridges are still visible a long way down the road, whenever you look back.
     - [grey] Work the shallow houses `salvage` — result: +10 XP · +80 gold · +8 scrap · karma: Hungry ghost +3
       - result: Waist-deep through what used to be doorways. Cookware, tools, a strongbox nobody had time for.
-    - [yellow] Dive the headman's house at the centre `deep_house` — requires roll constitution vs difficult · success: +16 XP · +180 gold · a random item · karma: Hungry ghost +3 · karma: Animal +2 · failure: karma: Hungry ghost +2
+    - [yellow] Dive the headman's house at the centre `deep_house` — requires roll constitution vs hard · success: +16 XP · +180 gold · a random item · karma: Hungry ghost +3 · karma: Animal +2 · failure: karma: Hungry ghost +2
       - success: Three dives. The third one gets the box out of the rafters where somebody put it when the water was already at the door.
       - failure: Something in the rafters is not a rafter, and it has been waiting in the dark of that room for a very long time.
     - [blue] Say the water-rites over the whole village `rites` — requires ritual 3 · result: +22 XP · +140 gold · a random item · karma: God +6 · karma: Human +3
@@ -15221,7 +15221,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Some doors stay shut `leave`
       - result: You go back up into the grey daylight, which is not much, but is more than what is down there.
-    - [yellow] Wade in with torches `wade` — requires roll constitution vs difficult · success: +18 XP · +160 gold · a random item · karma: Hungry ghost +3 · failure: karma: Hungry ghost +2
+    - [yellow] Wade in with torches `wade` — requires roll constitution vs hard · success: +18 XP · +160 gold · a random item · karma: Hungry ghost +3 · failure: karma: Hungry ghost +2
       - success:
         > Chest-deep, torch held over your head, through three chambers of grave-goods that nobody has been able to reach since the water came. Cold beyond describing. Worth it.
       - failure: The torch goes out in the second chamber. In the dark, something that has been standing in this water for four hundred years turns to face the sound of you.
@@ -15361,7 +15361,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] It will fall on someone. Not you. `leave`
       - result: You give it a wide berth. Behind you, a stone comes off the parapet and lands where nobody is standing.
-    - [yellow] Get in, get what is reachable, get out `loot` — requires roll finesse vs difficult · success: +16 XP · +150 gold · a random item · karma: Hungry ghost +3 · failure: +5 XP · 25% of max HP as true damage · a wound: Broken rib · karma: Hungry ghost +2
+    - [yellow] Get in, get what is reachable, get out `loot` — requires roll finesse vs hard · success: +16 XP · +150 gold · a random item · karma: Hungry ghost +3 · failure: +5 XP · 25% of max HP as true damage · a wound: Broken rib · karma: Hungry ghost +2
       - success:
         > In through the gap in the bowed wall, two sarcophagi levered open, out before the dust settles. The roof comes down about ten minutes later. Nobody was under it.
       - failure: The lid you are levering is load-bearing, which is not a sentence anyone wants to discover from underneath. You get out. Most of the building does not.
@@ -15460,7 +15460,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Add your own offering to an empty socket `offer` — result: +12 XP · Map Boon Armor (2 turns) · karma: God +5
       - result:
         > There is exactly one empty socket, at the centre of the spiral, and it takes your coin as though it had been waiting for that specific denomination. The air over the cairn goes briefly warm.
-    - [yellow] Empty the sockets `rob` — requires roll finesse vs difficult · success: +12 XP · +190 gold · karma: Hungry ghost +8 · karma: Hell +3 · failure: karma: Hungry ghost +4
+    - [yellow] Empty the sockets `rob` — requires roll finesse vs hard · success: +12 XP · +190 gold · karma: Hungry ghost +8 · karma: Hell +3 · failure: karma: Hungry ghost +4
       - success: Forty-odd offerings, some of them very old and one of them gold. You are three miles away before you stop feeling watched, and you never entirely stop.
       - failure: The spiral is a ward and the offerings are what holds it closed. The third socket you empty opens it.
     - [blue] Read the spiral `read_spiral` — requires ritual 3 · result: +22 XP · karma: God +7 · karma: Human +3
@@ -15684,7 +15684,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Leave it standing `leave`
       - result: It is visible from a very long way off, in every direction, for the rest of the day.
-    - [yellow] Climb it `climb` — requires roll finesse vs difficult · success: +22 XP · a random item · karma: Human +3 · karma: God +3 · failure: +6 XP · 10% of max HP as true damage · karma: Animal +2
+    - [yellow] Climb it `climb` — requires roll finesse vs hard · success: +22 XP · a random item · karma: Human +3 · karma: God +3 · failure: +6 XP · 10% of max HP as true damage · karma: Animal +2
       - success:
         > Nine storeys of no rail. At the top there is a flat platform, a stone bench, and a view of the entire charnel grounds — every fire, every court, every road — laid out like a map somebody drew for you. You sit on the bench for an hour and learn more about this realm than in all the walking that got you here.
       - failure:
@@ -16522,7 +16522,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Greet her in the old water-tongue `water_speech` — requires water_magic 3 · result: +14 XP · an item: Water charm common · karma: Animal +4 · karma: God +2
       - result:
         > You shape the greeting the way the current shapes stone — slowly, with the vowels drowned. Her whole posture changes. "You were taught properly. By whom?" You do not answer, and she decides not to press. She gives you the safe line through the reef and the name of a tidal pool worth visiting.
-    - [yellow] Wait for the current to turn and slip through behind them `slip_past` — requires roll finesse vs difficult · success: +10 XP · karma: Animal +3 · failure: karma: Animal +2
+    - [yellow] Wait for the current to turn and slip through behind them `slip_past` — requires roll finesse vs hard · success: +10 XP · karma: Animal +3 · failure: karma: Animal +2
       - success: The tide changes and their formation drifts three lengths downstream to compensate. You are across the open water before it closes.
       - failure: The lead's head turns before you have taken four steps. "They always try the tide," she says, almost bored.
 - **Reef Guardian** `animal_ocean_karka_standoff` — realm: animal
@@ -16539,7 +16539,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Read the growth on its shell and speak to its age `read_shell` — requires learning 3 · result: +16 XP · a random item · +4 scrap · karma: Animal +5 · karma: Human +3
       - result:
         > You count the coral bands aloud — the lean years, the warm years, the year something tore a notch from its left claw. By the time you finish it has lowered itself flat to the rock, which you understand is not submission but welcome. Behind it, in a hollow it has clearly been guarding, are things the sea brought and it never ate.
-    - [yellow] Climb the reef wall over the top of it `squeeze` — requires roll strength vs normal · success: +8 XP · 10% of max HP as true damage · karma: Animal +2 · failure: karma: Animal +2
+    - [yellow] Climb the reef wall over the top of it `squeeze` — requires roll strength vs medium · success: +8 XP · 10% of max HP as true damage · karma: Animal +2 · failure: karma: Animal +2
       - success: Coral opens your palms in a dozen places but the karka never looks up. You come down on the far side bleeding and past it.
       - failure: A handhold gives. You land badly, directly in front of it, and the claw is already opening.
 - **Matsya Hunters** `animal_ocean_matsya_ambush` — realm: animal
@@ -16556,7 +16556,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Compliment the ambush — the placement, the patience, the silence `hunter_respect` — requires guile 3 · result: +16 XP · karma: Animal +4 · karma: Asura +2
       - result:
         > You describe their own trap back to them: the two swimmers who went wide an hour ago, the deliberate noise upstream, the way they let you commit to the bar before closing. The ring loosens. Professionals recognising a professional. They let you go and, unprompted, tell you where the next three ambushes are set.
-    - [yellow] Pick the weakest point in the ring and charge it `break_ring` — requires roll strength vs difficult · success: +12 XP · karma: Asura +3 · karma: Animal +2 · failure: karma: Animal +2
+    - [yellow] Pick the weakest point in the ring and charge it `break_ring` — requires roll strength vs hard · success: +12 XP · karma: Asura +3 · karma: Animal +2 · failure: karma: Animal +2
       - success: You go through the youngest of them shoulder-first and are in deep water before the ring can turn. They do not follow past the drop-off.
       - failure: The young one you chose is not the weak point. He was bait.
 - **Makara Feeding** `animal_ocean_makara_feeding` — realm: animal
@@ -16573,7 +16573,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Read the water and time your crossing between its passes `read_current` — requires water_magic 4 · result: +18 XP · karma: Animal +4 · karma: God +3
       - result:
         > The makara's rhythm is written in the current as clearly as a heartbeat. You cross in the trough of each pass, four paces at a time, and are on the far shore before it lifts its head. It never knew you were there — which, you reflect, is the only victory available here.
-    - [yellow] Dart in and take what it has driven ashore `scavenge` — requires roll finesse vs difficult · success: +12 XP · +8 food · a random item · karma: Animal +3 · karma: Hungry ghost +2 · failure: karma: Animal +3
+    - [yellow] Dart in and take what it has driven ashore `scavenge` — requires roll finesse vs hard · success: +12 XP · +8 food · a random item · karma: Animal +3 · karma: Hungry ghost +2 · failure: karma: Animal +3
       - success: You work the tideline while it works the deep, and you are gone with an armload before the arc of its back turns your way.
       - failure: The arc of its back does turn your way. It has been aware of you for some time and simply had not finished eating.
 - **Makara's Toll** `animal_ocean_makara_tribute` — realm: animal
@@ -16592,7 +16592,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > They do, and the poles record them — the makara's terms are carved on the landward side of the third post, which nobody reads because nobody thinks of a makara as an institution.
         >
         > It turns out you have already overpaid by walking this far, and you say so.
-    - [yellow] Take from the poles instead of adding to them `steal_tribute` — requires roll finesse vs very_difficult · success: +14 XP · +120 gold · karma: Hungry ghost +8 · karma: Animal +4 · failure: karma: Hungry ghost +5
+    - [yellow] Take from the poles instead of adding to them `steal_tribute` — requires roll finesse vs very_hard · success: +14 XP · +120 gold · karma: Hungry ghost +8 · karma: Animal +4 · failure: karma: Hungry ghost +5
       - success:
         > You lift the bronze bell and three purses without disturbing the line, and are across and gone. Somewhere behind you the coil sleeps on. You have gotten away with it. That is not the same as it not counting.
       - failure: The bell rings. Of course the bell rings. That is what the bell is for.
@@ -16641,7 +16641,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You go through the stock stone by stone, noting the flaws out loud in a tone of mild regret.
         >
         > By the end she has halved two prices to stop you doing it to the rest, which is exactly the mechanism you were relying on.
-    - [yellow] Ask which bed the good ones come from, and go get your own `dive_for_own` — requires roll constitution vs difficult · success: +16 XP · +70 gold · a random item · karma: Animal +3 · karma: Asura +2 · failure: +5 XP · 10% of max HP as true damage · karma: Animal +2
+    - [yellow] Ask which bed the good ones come from, and go get your own `dive_for_own` — requires roll constitution vs hard · success: +16 XP · +70 gold · a random item · karma: Animal +3 · karma: Asura +2 · failure: +5 XP · 10% of max HP as true damage · karma: Animal +2
       - success:
         > She tells you, laughing, certain the depth will beat you. It nearly does. You come up grey-lipped and shaking with three good ones in your fist, and she buys two on the spot at a price that suggests she has revised her opinion.
       - failure:
@@ -16672,7 +16672,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: You walk the shoreline past her. At the low point of the tide the rail shows for a moment, like something surfacing to look.
     - [grey] Work the accessible upper decks `salvage` — result: +8 XP · +8 scrap · +30 gold · gains the trait Covetous · karma: Hungry ghost +2
       - result: The upper cabins are stripped — someone has been here — but the deck fittings are bronze and nobody bothered with them.
-    - [yellow] Dive the flooded hold `hold_dive` — requires roll constitution vs difficult · success: +16 XP · +140 gold · a random item · karma: Hungry ghost +2 · karma: Animal +2 · failure: +5 XP · 25% of max HP as true damage · karma: Animal +2
+    - [yellow] Dive the flooded hold `hold_dive` — requires roll constitution vs hard · success: +16 XP · +140 gold · a random item · karma: Hungry ghost +2 · karma: Animal +2 · failure: +5 XP · 25% of max HP as true damage · karma: Animal +2
       - success:
         > Three trips down, lungs burning each time. The hold's manifest was accurate: bolts of oiled cloth still dry inside their wrapping, a strongbox, and a case of somebody's carefully packed instruments.
       - failure:
@@ -16719,7 +16719,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Work the hot vents properly, with a chemist's care `alchemy_read` — requires alchemy 4 · result: +18 XP · +16 reagents · +6 herbs · a random item · karma: Human +3 · karma: Animal +2
       - result:
         > You take from the seam where the boiling water meets the cold, which is where the interesting compounds precipitate and where a careless hand gets scalded to the bone. It takes hours. What you bring up is worth the hours.
-    - [yellow] Dive between the chimneys to reach the deep seam `vent_dive` — requires roll awareness vs difficult · success: +16 XP · +12 reagents · +60 gold · karma: Animal +3 · failure: +5 XP · 25% of max HP as true damage · a wound: Deep cut · karma: Animal +2
+    - [yellow] Dive between the chimneys to reach the deep seam `vent_dive` — requires roll awareness vs hard · success: +16 XP · +12 reagents · +60 gold · karma: Animal +3 · failure: +5 XP · 25% of max HP as true damage · a wound: Deep cut · karma: Animal +2
       - success:
         > You read the plumes — which vent is steady, which is about to surge — and thread between them to the seam floor, where the good material has been collecting since before anyone was counting.
       - failure: A vent you had judged steady surges as you pass. The water is instantly, unsurvivably hot for about a second and a half, and you are only at the edge of it.
@@ -16729,7 +16729,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Take the long way around `long_way` — result: +3 XP · karma: Human +2
       - result: Half a day of walking and no drama whatsoever. There is something to be said for it.
-    - [yellow] Rope together and wade it `wade` — requires roll strength vs normal · success: +10 XP · karma: Human +3 · failure: +4 XP · karma: Animal +2
+    - [yellow] Rope together and wade it `wade` — requires roll strength vs medium · success: +10 XP · karma: Human +3 · failure: +4 XP · karma: Animal +2
       - success:
         > Four in a line, each holding the next, moving on the count. Halfway across the current takes the smallest of you off their feet and the rope does exactly what rope is for.
       - failure: The rope holds. The packs do not. You reach the far shelf intact and noticeably lighter.
@@ -16784,7 +16784,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You stopped with them, which is why the party is already off the trail and in cover when the rakshasa commits to a charge at where you were going to be.
         >
         > It is very fast. It is not faster than being somewhere else.
-    - [yellow] He is too relaxed — look for the other one `spot_the_second` — requires roll awareness vs difficult · success: +16 XP · +10 food · a random item · karma: Animal +4 · karma: Asura +2 · failure: karma: Animal +3
+    - [yellow] He is too relaxed — look for the other one `spot_the_second` — requires roll awareness vs hard · success: +16 XP · +10 food · a random item · karma: Animal +4 · karma: Asura +2 · failure: karma: Animal +3
       - success:
         > There. Above and behind, flattened along a branch, the actual ambush. You point at her without looking away from him, and the whole shape of the encounter collapses. Caught out, they withdraw with what dignity they can — and leave the kill they had been guarding.
       - failure: You are still looking for the second one when she lands behind you.
@@ -16823,7 +16823,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > It is the shape you would use yourself, if you had six people and needed them to arrive around something at once.
         >
         > You say so, out loud, with the technical terms. The gana stop what they are doing and reconsider you from the beginning.
-    - [yellow] Stand absolutely still and let them lose interest `hold_ground` — requires roll constitution vs difficult · success: +12 XP · karma: Animal +4 · failure: karma: Animal +2
+    - [yellow] Stand absolutely still and let them lose interest `hold_ground` — requires roll constitution vs hard · success: +12 XP · karma: Animal +4 · failure: karma: Animal +2
       - success: Twenty minutes. Nobody moves; nobody blinks first, exactly, but the pack's attention frays the way attention does, and one by one they are simply elsewhere.
       - failure: Someone's nerve goes. A foot shifts. That is all it takes.
 - **Varaha Charge** `animal_forest_varaha_charge` — realm: animal
@@ -16946,7 +16946,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Call up and ask what she can see `call_up` — result: +8 XP · karma: Animal +2 · karma: Human +2
       - result:
         > "Everything," she calls back, unhelpfully. Then, relenting: the smoke to the north-east, the migration two days out, the gap in the ridge that the maps do not have. She gives it freely and goes back to watching.
-    - [yellow] Climb up and join her `climb` — requires roll finesse vs difficult · success: +18 XP · karma: Animal +4 · karma: God +3 · failure: +5 XP · 25% of max HP as true damage · karma: Animal +2
+    - [yellow] Climb up and join her `climb` — requires roll finesse vs hard · success: +18 XP · karma: Animal +4 · karma: God +3 · failure: +5 XP · 25% of max HP as true damage · karma: Animal +2
       - success:
         > Forty minutes of climbing to sit beside something that got there in nine seconds. She says nothing about it, which is its own kind of courtesy. From up here the forest is not trees; it is one continuous green surface with weather moving over it, and you can see the ridge, the meadow, the sea. You stay until the light goes.
       - failure:
@@ -16996,7 +16996,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Stay the night `stay` — result: +8 XP · restores 40% of max HP · restores 60% of max stamina · gains the trait Gourmand · karma: Animal +5 · karma: Hungry ghost +3
       - result:
         > It is a very good night. It is a considerably less good morning. You lose most of a day and some indeterminate amount of money, and the party is in a better mood than it has been in weeks.
-    - [yellow] Match him gourd for gourd `out_drink` — requires roll constitution vs very_difficult · success: +16 XP · a random item · +6 reagents · gains the trait Night drinker · karma: Animal +4 · karma: Asura +3 · failure: +5 XP · karma: Hungry ghost +4 · karma: Animal +2
+    - [yellow] Match him gourd for gourd `out_drink` — requires roll constitution vs very_hard · success: +16 XP · a random item · +6 reagents · gains the trait Night drinker · karma: Animal +4 · karma: Asura +3 · failure: +5 XP · karma: Hungry ghost +4 · karma: Animal +2
       - success:
         > At some point around the fourth gourd he stops treating it as a joke. At the sixth he concedes with enormous grace, declares you a person of substance, and gives you the good stuff — the sealed one he had not been intending to open for anybody.
       - failure: You do not remember the end of the contest. He does, and tells everyone in the forest about it for the next several years.
@@ -17047,7 +17047,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: You are a quarter-mile away before you let yourself breathe properly. It is, on reflection, the best decision you have made today.
     - [grey] Take what you can and go `loot` — result: +10 XP · +110 gold · a random item · gains the trait Covetous · karma: Animal +3 · karma: Asura +2
       - result: You grab from the nearest stack and are out in ninety seconds. Something calls, far off and unhurried, and you do not stop moving for an hour.
-    - [yellow] Search it properly — the good things will be buried `thorough` — requires roll awareness vs very_difficult · success: +20 XP · +200 gold · a random item · karma: Animal +3 · karma: Hungry ghost +3 · failure: karma: Animal +4
+    - [yellow] Search it properly — the good things will be buried `thorough` — requires roll awareness vs very_hard · success: +20 XP · +200 gold · a random item · karma: Animal +3 · karma: Hungry ghost +3 · failure: karma: Animal +4
       - success:
         > Under the sand at the back, where the sweeping is most careful, there is a hollow lined with cloth. What is in it has nothing to do with hunting and everything to do with whatever this rakshasa was before it came out here to be a predator.
       - failure: You are elbow-deep in the sand at the back of the cave when the light from the entrance changes shape.
@@ -17062,7 +17062,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Retrace your steps and go around `backtrack` — result: +5 XP · karma: Human +2
       - result: It takes an unnerving amount of time to find the edge again, but you find it. The party is quiet for a while afterwards.
-    - [yellow] Push on and trust your sense of direction `push_through` — requires roll awareness vs difficult · success: +14 XP · +10 reagents · +6 herbs · karma: Animal +3 · failure: +6 XP · 10% of max HP as true damage · karma: Animal +2
+    - [yellow] Push on and trust your sense of direction `push_through` — requires roll awareness vs hard · success: +14 XP · +10 reagents · +6 herbs · karma: Animal +3 · failure: +6 XP · 10% of max HP as true damage · karma: Animal +2
       - success:
         > You keep the slope on your left and refuse to be argued out of it, and the corridors eventually run out of ways to disagree with you. You come out the far side having crossed in a third of the time the detour would have taken — and having gathered a great deal on the way.
       - failure:
@@ -17107,7 +17107,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Leave the aerie alone `leave`
       - result: You are a mile off when two shapes cross the sun on their way home. Good timing, you reflect.
-    - [yellow] Climb and take what the nest has collected `climb_raid` — requires roll finesse vs very_difficult · success: +20 XP · +190 gold · a random item · karma: Animal +4 · karma: Asura +3 · failure: karma: Animal +3
+    - [yellow] Climb and take what the nest has collected `climb_raid` — requires roll finesse vs very_hard · success: +20 XP · +190 gold · a random item · karma: Animal +4 · karma: Asura +3 · failure: karma: Animal +3
       - success:
         > Two hundred feet of limestone and then a nest full of two generations of shiny things nobody has ever come to reclaim. You are down and gone before the adults return. Your hands will not stop shaking for an hour.
       - failure: You are eighty feet up and fully committed when the shadow crosses you, and shyena do not need to land to fight.
@@ -17187,7 +17187,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Scatter — it can only follow one of you `scatter` — result: +8 XP · karma: Animal +3
       - result:
         > The party breaks in five directions. It commits to one, misses, ploughs a hundred paces of grass, and by the time it has turned everyone is somewhere else. You regroup a mile on, minus one pack and most of your composure.
-    - [yellow] Hold until the last moment, then step off the line `sidestep` — requires roll finesse vs difficult · success: +14 XP · karma: Animal +4 · karma: Asura +2 · failure: karma: Animal +2
+    - [yellow] Hold until the last moment, then step off the line `sidestep` — requires roll finesse vs hard · success: +14 XP · karma: Animal +4 · karma: Asura +2 · failure: karma: Animal +2
       - success:
         > You wait until you can see the individual hairs on its horn and then take one long pace left. It goes past close enough to knock you flat with the wind of it, and keeps going, because that is what a committed khadga does.
       - failure: You step the wrong way. It adjusts. They can adjust, it turns out, right at the end.
@@ -17330,7 +17330,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: The warm air follows you for the first hundred paces, like a held breath.
     - [grey] Explore only the upper galleries `shallow` — result: +10 XP · +10 food · +8 scrap · karma: Animal +2 · karma: Hungry ghost +2
       - result: Storage. Rank on rank of it, meticulously sorted, and nobody in this section to object to a modest withdrawal.
-    - [yellow] Go deep, toward the sound `deep` — requires roll awareness vs very_difficult · success: +22 XP · +25 scrap · +150 gold · a random item · karma: Animal +4 · karma: Hungry ghost +4 · failure: karma: Animal +3
+    - [yellow] Go deep, toward the sound `deep` — requires roll awareness vs very_hard · success: +22 XP · +25 scrap · +150 gold · a random item · karma: Animal +4 · karma: Hungry ghost +4 · failure: karma: Animal +3
       - success:
         > Four levels down you find the treasury — not gold; *metal*, worked and stockpiled over generations, the colony's entire strategic reserve. You take what two people can carry and navigate back out by the draught, and nothing ever knows you were there.
       - failure: You take a wrong branch and come out into a gallery that is not storage. The soldiers here are bigger.
@@ -17361,7 +17361,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > Nobody asks. The hive-mind takes some time over the answer, which is itself interesting, and the answer is: some, but not much, and less than you would think, and thank you for asking.
         >
         > You are given more than the traders get.
-    - [yellow] Take from the outer stores at night `raid` — requires roll finesse vs very_difficult · success: +18 XP · +160 gold · +14 reagents · gains the trait Covetous · karma: Hungry ghost +5 · karma: Animal +3 · failure: karma: Hungry ghost +3
+    - [yellow] Take from the outer stores at night `raid` — requires roll finesse vs very_hard · success: +18 XP · +160 gold · +14 reagents · gains the trait Covetous · karma: Hungry ghost +5 · karma: Animal +3 · failure: karma: Hungry ghost +3
       - success:
         > Cold night, slow hive, and a clean cut through the papery outer wall into a store gallery. You are away with a fortune in worked honey and wax before the temperature comes back up.
       - failure: The wall is not as cold as you judged, and the hum coming through it is rising.
@@ -17407,7 +17407,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Go around — the long way `around` — result: +4 XP · karma: Human +2
       - result: Four extra hours and total safety. Nobody complains, which tells you something about the party's opinion of khadga.
-    - [yellow] Walk straight through at grazing pace `through` — requires roll charm vs difficult · success: +14 XP · karma: Animal +5 · failure: +5 XP · 10% of max HP as true damage · karma: Animal +2
+    - [yellow] Walk straight through at grazing pace `through` — requires roll charm vs hard · success: +14 XP · karma: Animal +5 · failure: +5 XP · 10% of max HP as true damage · karma: Animal +2
       - success:
         > The trick, it turns out, is to move exactly as slowly as they do and never once change direction. It takes ninety minutes to cross a mile. Two calves follow you for part of it out of curiosity. Nothing else happens at all, which is a triumph.
       - failure:
@@ -17438,7 +17438,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Camp and wait it out `wait` — result: +8 XP · +12 food · karma: Human +2 · karma: Animal +2
       - result: Another day and a half. You spend it watching, and eat well — the migration sheds food the way a cart sheds straw.
-    - [yellow] Cross through the flow `cross` — requires roll finesse vs difficult · success: +14 XP · karma: Animal +4 · failure: +5 XP · 25% of max HP as true damage · karma: Animal +2
+    - [yellow] Cross through the flow `cross` — requires roll finesse vs hard · success: +14 XP · karma: Animal +4 · failure: +5 XP · 25% of max HP as true damage · karma: Animal +2
       - success:
         > You go with the current at an angle, never against it, the way you would ford a river. Forty minutes inside a moving wall of animals that mostly ignore you. You come out a mile north of where you meant to and entirely intact.
       - failure: Somebody stumbles and the party fragments. You spend the rest of the day being carried north by a river of grazers and the following morning walking back south.
@@ -17570,7 +17570,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > At the summit, something moves.
   - choices:
-    - [yellow] Attempt to scale the glass face. `scale` — requires roll finesse vs difficult · success: karma: God +3 · karma: Human +3 · failure: 25% of max HP as true damage · karma: Human +1
+    - [yellow] Attempt to scale the glass face. `scale` — requires roll finesse vs hard · success: karma: God +3 · karma: Human +3 · failure: 25% of max HP as true damage · karma: Human +1
       - success:
         > Your fingers find edges too fine to see, your weight shifts by instinct rather than thought. Slowly, impossibly, you climb. At the summit: glass spirits drifting in slow, glitching arcs — each movement a fraction out of time with the last, refracting light into cascades that should not be possible. They do not speak. They seem to notice you the way light notices a prism. Something passes between you.
       - failure: You slip. The glass offers nothing to hold and less to forgive — you slide and tumble, cutting yourself on the way down. The mountain stands unchanged.
@@ -17602,7 +17602,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > The surface does not reflect. It smokes. Slow dark coils rise from the glass and dissipate without smell or warmth. Where your reflection should be, there is only depth — and somewhere in that depth, something moves.
   - choices:
-    - [yellow] Look into the mirror. `look` — requires roll focus vs normal · success: gains the trait Harrowed · karma: Human +3 · karma: God +2 · failure: −1 a random attribute · karma: Human +2 · karma: Hell +2
+    - [yellow] Look into the mirror. `look` — requires roll focus vs medium · success: gains the trait Harrowed · karma: Human +3 · karma: God +2 · failure: −1 a random attribute · karma: Human +2 · karma: Hell +2
       - success:
         > You hold its gaze. The smoke parts. You see yourself — but wrong: every flaw given a face, every hidden thing laid bare. You do not flinch. Something dissolves, and something else rises in its place. When you look away you understand smoke in a way you did not before. The mirror has nothing more to show you.
       - failure:
@@ -17657,7 +17657,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You speak carefully and at length. The nagas listen with the patience of creatures that measure time in rainstorms. The large one's tail shifts — once, then again. At last it makes a sound like distant thunder and the others settle.
         >
         > "Ssso. You have a tongue worth hearing." They are willing to teach.
-    - [yellow] Smile, open your hands, and try to win them over on pure charm. `charm_roll` — requires roll charm vs difficult · success: karma: Human +4 · karma: God +1 · failure: Map Boon Constitution (2 turns)
+    - [yellow] Smile, open your hands, and try to win them over on pure charm. `charm_roll` — requires roll charm vs hard · success: karma: Human +4 · karma: God +1 · failure: Map Boon Constitution (2 turns)
       - success:
         > You have spent years learning how to walk into rooms that do not want you and leave them differently. The large naga blinks — a slow, contemplative gesture — and something shifts in its posture.
         >
@@ -17740,7 +17740,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > 'The fire is there,' he says. 'But it needs tending before it can burn steadily. The doors of this hermitage will be open to you when you return, more mature in your practice, young sadhaka.'
         >
         > Something in his words leaves a warmth in you that your technique could not produce.
-    - [yellow] Challenge them to a contest of cold resistance. They seem so untouchable — surely it cannot hurt to test them. `water_challenge` — requires water_magic 5, roll focus vs difficult · success: karma: Asura +3 · karma: Human −1 · sets the flag event_shop_price_multiplier · failure: karma: Asura +2 · karma: Human −1
+    - [yellow] Challenge them to a contest of cold resistance. They seem so untouchable — surely it cannot hurt to test them. `water_challenge` — requires water_magic 5, roll focus vs hard · success: karma: Asura +3 · karma: Human −1 · sets the flag event_shop_price_multiplier · failure: karma: Asura +2 · karma: Human −1
       - success:
         > Your mastery of water is formidable — the cold bends to your will, and the youngest yogi has gone very still watching you. The eldest meets your eyes throughout, unshaken.
         >
@@ -17749,7 +17749,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > The cold defeats you well before it touches them. The eldest yogi says nothing for a long time. When he speaks, there is no cruelty in it.
         >
         > 'You are not ready for the dharma taught in this place. Return once your merit grows.'
-    - [yellow] Say nothing. Sit down in the snow beside them and see how long you last. `sit_in_snow` — requires roll constitution vs normal · success: karma: Human +5 · karma: God +2 · failure: Map Boon Constitution (2 turns) · karma: Human +1
+    - [yellow] Say nothing. Sit down in the snow beside them and see how long you last. `sit_in_snow` — requires roll constitution vs medium · success: karma: Human +5 · karma: God +2 · failure: Map Boon Constitution (2 turns) · karma: Human +1
       - success:
         > You have no technique. You have only stubbornness and the refusal to move. Minutes pass. The cold becomes a presence, then a voice, then a kind of silence. When you open your eyes, the eldest is looking at you.
         >
@@ -18028,7 +18028,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Let {a} play, but set a limit before they go. `play_it_safe` — requires persuasion 3 · result: +(small) gold · +15 XP
       - result:
         > {a} agrees to the limit with the easy sincerity of someone who has agreed to limits before. This time, remarkably, they keep it — and come back with more than they left with, and with the name of a man who buys things quietly.
-    - [yellow] Let it run. {a} knows what they are doing. `play_deep` — requires roll luck vs normal · success: +(moderate) gold · +20 XP
+    - [yellow] Let it run. {a} knows what they are doing. `play_deep` — requires roll luck vs medium · success: +(moderate) gold · +20 XP
       - success:
         > It goes late. It goes badly, and then very well, and then the other fire goes quiet in the way fires do when the stranger is winning.
         >
@@ -18082,7 +18082,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Pretend not to have heard. `let_it_go`
       - result: You let it lie. {a} is grateful in the particular way of someone who has just been spared, and sits a little closer to the fire afterwards.
-    - [yellow] Ask gently. Some things want carrying together. `draw_it_out` — requires roll charm vs normal · success: +25 XP
+    - [yellow] Ask gently. Some things want carrying together. `draw_it_out` — requires roll charm vs medium · success: +25 XP
       - success:
         > It takes an hour and it costs them something.
         >

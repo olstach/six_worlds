@@ -231,14 +231,14 @@ class RulesRoundTrip(unittest.TestCase):
         a save no effect answers to is still not claimed."""
         rows = jsonio.DataSet.load(ROOT).get(spells.FILE)["spells"]
         body = " ".join(spell_body(rows["berserk"]))
-        self.assertIn("Save (Focus, normal): on a fail Berserk", body)
+        self.assertIn("Save (Focus, medium): on a fail Berserk", body)
         unrolled = {"target": {"type": "single", "eligible": "enemy"}, "save": {"stat": "focus"},
                     "effects": [{"op": "status", "action": "apply", "status": "Berserk"}]}
         body = " ".join(spell_body(unrolled))
         self.assertNotIn("Save", body)
         self.assertNotIn("on a fail", body)
         deathfog = " ".join(spell_body(rows["deathfog"]))
-        self.assertIn("Save (Constitution, normal): on a fail kills it outright", deathfog)
+        self.assertIn("Save (Constitution, medium): on a fail kills it outright", deathfog)
 
     def test_every_spell_says_what_it_does(self):
         rows = jsonio.DataSet.load(ROOT).get(spells.FILE)["spells"]

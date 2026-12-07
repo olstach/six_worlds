@@ -393,17 +393,11 @@ func evaluate_choice_availability(choice: Dictionary) -> Dictionary:
 # DC tier modifiers — actual DC = best_party_stat + modifier, so success when d20 >= modifier.
 # P(success) = (21 - modifier) / 20: trivial 95%, easy 80%, normal 60%, difficult 40%,
 # very_difficult 20%, almost_impossible 5% (nat-20 only).
-const DC_TIER_MODIFIERS: Dictionary = {
-	"trivial":           2,
-	"easy":              5,
-	"normal":            9,
-	"difficult":         13,
-	"very_difficult":    17,
-	"almost_impossible": 20,
-}
+## The roll DC words: the ladder's (Difficulty.ROLL_DC).
+const DC_TIER_MODIFIERS: Dictionary = Difficulty.ROLL_DC
 
 ## Resolve a roll difficulty to an absolute DC.
-## Accepts a tier string ("normal", "difficult", …) or a legacy integer DC.
+## Accepts a ladder word ("medium", "hard", …; Difficulty.WORDS) or an integer DC.
 ## Tier: DC = best_party_stat + modifier, keeping difficulty constant regardless of power level.
 ## What kind of check a roll is.
 ##
@@ -475,7 +469,7 @@ func get_party_roll_bonus() -> int:
 
 func _resolve_roll_dc(raw_difficulty, best_value: int) -> int:
 	if raw_difficulty is String:
-		var modifier: int = DC_TIER_MODIFIERS.get(raw_difficulty, DC_TIER_MODIFIERS["normal"])
+		var modifier: int = DC_TIER_MODIFIERS.get(Difficulty.from_old(raw_difficulty), DC_TIER_MODIFIERS["medium"])
 		return best_value + modifier
 	return int(raw_difficulty)
 

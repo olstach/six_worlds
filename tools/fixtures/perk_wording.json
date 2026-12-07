@@ -305,7 +305,7 @@
 		"target: everyone in the area",
 		"area: Circle (radius 99, caster-centered)",
 		"+3 initiative, +10 armor (3 turns) to allies",
-		"save (Focus, normal): on a fail −3 initiative, −10 armor (3 turns) to enemies",
+		"save (Focus, medium): on a fail −3 initiative, −10 armor (3 turns) to enemies",
 		"costs nothing, once a fight"
 	],
 	"crumbling_avalanche": [
@@ -364,7 +364,7 @@
 		"target: enemies in the area within 5 tiles",
 		"area: Circle (radius 3)",
 		"75% of the caster's Spellpower crushing damage",
-		"save (Focus, normal): on a fail Silenced (2 turns)",
+		"save (Focus, medium): on a fail Silenced (2 turns)",
 		"costs nothing, once a fight"
 	],
 	"efficient_enchanting": [
@@ -539,7 +539,7 @@
 	"intimidating_stance": [
 		"target: enemies in the area",
 		"area: Circle (radius 2, caster-centered)",
-		"save (Focus, normal): on a fail Stunned (1 turn) to enemies",
+		"save (Focus, medium): on a fail Stunned (1 turn) to enemies",
 		"costs nothing"
 	],
 	"iron_cortex": [
@@ -970,7 +970,7 @@
 	"terms_of_engagement": [
 		"target: enemies in the area",
 		"area: Circle (radius 10, caster-centered)",
-		"save (Charm, normal): on a fail Pacified (3 turns) to enemies",
+		"save (Charm, medium): on a fail Pacified (3 turns) to enemies",
 		"costs nothing, once a fight"
 	],
 	"that_was_supposed_to_miss": [
@@ -991,7 +991,7 @@
 	"the_laughter_turns": [
 		"target: enemies in the area",
 		"area: Circle (radius 6, caster-centered)",
-		"save (Focus, normal): on a fail Confused (2 turns) to enemies, if it counts as demoralized",
+		"save (Focus, medium): on a fail Confused (2 turns) to enemies, if it counts as demoralized",
 		"costs nothing, once a fight"
 	],
 	"the_mountain_answers": [
@@ -1004,7 +1004,7 @@
 		"target: everyone in the area",
 		"area: Circle (radius 99, caster-centered)",
 		"+25 damage (2 turns) to allies",
-		"save (Focus, normal): on a fail −25 accuracy (2 turns) to enemies",
+		"save (Focus, medium): on a fail −25 accuracy (2 turns) to enemies",
 		"costs nothing, once a fight"
 	],
 	"the_river_has_no_shape": [

@@ -1,0 +1,1453 @@
+{
+	"_comment": "Every fight's old size (tier x difficulty) and the ladder word it became (tools/migrate_difficulty.py; nearest, ties harder).",
+	"boss_encounters": [
+		"animal_boss_simha_king",
+		"insatiable_king",
+		"skeleton_king_duel",
+		"yama_lieutenant"
+	],
+	"fights": [
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_karka_reef_warden/choices[2]/outcome",
+			"encounter": "animal_karka_vent",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_ridge_predator/choices[4]/outcome",
+			"encounter": "animal_marjara_lone",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_boss_simha_king/choices[2]/outcome",
+			"encounter": "animal_boss_simha_king",
+			"old_word": "boss",
+			"old_mult": 2.0,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_ocean_naga_patrol/choices[0]/outcome",
+			"encounter": "animal_naga_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_ocean_naga_patrol/choices[3]/outcome_failure",
+			"encounter": "animal_naga_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_ocean_karka_standoff/choices[0]/outcome",
+			"encounter": "animal_karka_vent",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_ocean_karka_standoff/choices[3]/outcome_failure",
+			"encounter": "animal_karka_vent",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_ocean_matsya_ambush/choices[0]/outcome",
+			"encounter": "animal_matsya_ambush",
+			"old_word": "hard",
+			"old_mult": 0.96,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_ocean_matsya_ambush/choices[3]/outcome_failure",
+			"encounter": "animal_matsya_ambush",
+			"old_word": "hard",
+			"old_mult": 0.96,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_ocean_makara_feeding/choices[0]/outcome",
+			"encounter": "animal_makara_titan",
+			"old_word": "very_hard",
+			"old_mult": 0.7,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_ocean_makara_feeding/choices[3]/outcome_failure",
+			"encounter": "animal_makara_titan",
+			"old_word": "very_hard",
+			"old_mult": 0.7,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_ocean_makara_tribute/choices[1]/outcome",
+			"encounter": "animal_makara_with_guard",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_ocean_makara_tribute/choices[4]/outcome_failure",
+			"encounter": "animal_makara_with_guard",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_forest_rakshasa_ambush/choices[0]/outcome",
+			"encounter": "animal_rakshasa_lone",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_forest_rakshasa_ambush/choices[4]/outcome_failure",
+			"encounter": "animal_rakshasa_maneater_encounter",
+			"old_word": "hard",
+			"old_mult": 2.4,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_forest_marjara_territory/choices[0]/outcome",
+			"encounter": "animal_marjara_lone",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_forest_gana_pack/choices[0]/outcome",
+			"encounter": "animal_gana_wolves",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_forest_gana_pack/choices[4]/outcome_failure",
+			"encounter": "animal_gana_wolves",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_forest_varaha_charge/choices[0]/outcome",
+			"encounter": "animal_varaha_sounder",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_forest_vanara_toll/choices[0]/outcome",
+			"encounter": "animal_vanara_troop",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_forest_rakshasa_den/choices[2]/outcome_failure",
+			"encounter": "animal_rakshasa_maneater_encounter",
+			"old_word": "very_hard",
+			"old_mult": 2.8,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_forest_cliff_aerie/choices[1]/outcome_failure",
+			"encounter": "animal_shyena_dive",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_meadow_yaksha_challenge/choices[0]/outcome",
+			"encounter": "animal_yaksha_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_meadow_dura_patrol/choices[0]/outcome",
+			"encounter": "animal_dura_soldiers",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_meadow_khadga_charge/choices[0]/outcome",
+			"encounter": "animal_khadga_lone",
+			"old_word": "hard",
+			"old_mult": 0.6,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_meadow_khadga_charge/choices[2]/outcome_failure",
+			"encounter": "animal_khadga_lone",
+			"old_word": "hard",
+			"old_mult": 0.6,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_meadow_bhramara_swarm/choices[0]/outcome",
+			"encounter": "animal_bhramara_cloud",
+			"old_word": "hard",
+			"old_mult": 0.96,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_meadow_dura_warren/choices[2]/outcome_failure",
+			"encounter": "animal_dura_burrower_encounter",
+			"old_word": "very_hard",
+			"old_mult": 1.12,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/animal_events.json:/events/animal_meadow_bhramara_hive/choices[5]/outcome_failure",
+			"encounter": "animal_bhramara_with_soldier",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/domain_events.json:/events/the_pit/choices[0]/outcome",
+			"encounter": "mudling_colony",
+			"old_word": "hard",
+			"old_mult": 0.96,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/domain_events.json:/events/the_smoking_mirror/choices[3]/outcome",
+			"encounter": "smoking_mirror_combat",
+			"old_word": "hard",
+			"old_mult": 2.4,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/domain_events.json:/events/cloud_palace/choices[3]/outcome",
+			"encounter": "cloud_naga_pack",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/domain_events.json:/events/cloud_palace/choices[4]/outcome",
+			"encounter": "cloud_naga_pack",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_demon_patrol/choices[0]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_demon_patrol/choices[2]/outcome_failure",
+			"encounter": "demon_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_demon_patrol/choices[4]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_ice_spirits/choices[0]/outcome",
+			"encounter": "ice_spirits",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_frozen_merchant/choices[3]/outcome_failure",
+			"encounter": "demon_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_lava_guardian/choices[0]/outcome",
+			"encounter": "lava_guardian",
+			"old_word": "hard",
+			"old_mult": 2.4,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_lava_guardian/choices[1]/outcome",
+			"encounter": "lava_guardian",
+			"old_word": "normal",
+			"old_mult": 2.0,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_lava_guardian/choices[2]/outcome_failure",
+			"encounter": "lava_guardian",
+			"old_word": "hard",
+			"old_mult": 2.4,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_boss_yama_lt/choices[0]/outcome",
+			"encounter": "yama_lieutenant",
+			"old_word": "boss",
+			"old_mult": 2.0,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_boss_yama_lt/choices[1]/outcome",
+			"encounter": "yama_lieutenant_weakened",
+			"old_word": "normal",
+			"old_mult": 2.0,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_boss_yama_lt/choices[2]/outcome",
+			"encounter": "yama_lieutenant_weakened",
+			"old_word": "normal",
+			"old_mult": 2.0,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_wandering_peddler/choices[3]/outcome",
+			"encounter": "lost_souls",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_ember_merchant/choices[3]/outcome_failure",
+			"encounter": "demon_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_ember_merchant/choices[4]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_fire_trial/choices[0]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_demon_checkpoint/choices[0]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_lava_swimmer/choices[4]/outcome",
+			"encounter": "lava_guardian",
+			"old_word": "hard",
+			"old_mult": 2.4,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_bone_arena/choices[0]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_bone_arena/choices[1]/outcome",
+			"encounter": "demon_elite",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_bone_arena/choices[4]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_bone_arena/choices[5]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_bone_arena/choices[9]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_ice_demon_toll/choices[0]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_pyromancer_duel/choices[0]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_infernal_forge/choices[2]/outcome_failure",
+			"encounter": "demon_sentinel",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_bone_archer_camp/choices[2]/outcome_failure",
+			"encounter": "demon_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_bone_archer_camp/choices[3]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_wardens_pit/choices[2]/outcome_failure",
+			"encounter": "demon_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_wardens_pit/choices[3]/outcome",
+			"encounter": "demon_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_angulimala_pursuit/choices[3]/outcome_failure",
+			"encounter": "demon_elite",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hell_events.json:/events/hell_blisterfang/choices[1]/outcome",
+			"encounter": "red_devil_warband",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_starving_preta/choices[6]/outcome",
+			"encounter": "lost_preta",
+			"old_word": "easy",
+			"old_mult": 0.6,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_bone_merchant_event/choices[2]/outcome_failure",
+			"encounter": "skeleton_warrior",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_restless_grave/choices[0]/outcome_failure",
+			"encounter": "bog_zombie",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_swamp_crossing/choices[0]/outcome_failure",
+			"encounter": "swamp_vermin",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_swamp_crossing/choices[5]/outcome",
+			"encounter": "bog_zombie",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_preta_pack/choices[1]/outcome_failure",
+			"encounter": "rolang_mob",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_preta_pack/choices[3]/outcome",
+			"encounter": "rolang_mob",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_charnel_ground_entrance/choices[1]/outcome",
+			"encounter": "vetala_scout",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_grave_robbers/choices[1]/outcome",
+			"encounter": "skeleton_warrior_pair",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_grave_robbers/choices[3]/outcome_failure",
+			"encounter": "skeleton_warrior_pair",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_undead_caravan/choices[2]/outcome",
+			"encounter": "rolang_mob",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_undead_caravan/choices[3]/outcome",
+			"encounter": "skeleton_warband",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_vetala_riddler/choices[1]/outcome",
+			"encounter": "vetala_scout",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_vetala_riddler/choices[5]/outcome_failure",
+			"encounter": "vetala_pack",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_burial_mound/choices[0]/outcome",
+			"encounter": "rotting_sentinel",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_corpse_flower/choices[1]/outcome_failure",
+			"encounter": "swamp_vermin",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_skeleton_king_herald/choices[1]/outcome",
+			"encounter": "skeleton_elite",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_skeleton_king_herald/choices[3]/outcome",
+			"encounter": "rolang_mob",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_desperate_mother/choices[2]/outcome_failure",
+			"encounter": "swamp_wraith",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_mercenary_lodge/choices[4]/outcome",
+			"encounter": "rolang_mob",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_ancient_battlefield/choices[0]/outcome",
+			"encounter": "bone_pack",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_vetala_trickster/choices[1]/outcome",
+			"encounter": "vetala_pack",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_vetala_trickster/choices[2]/outcome",
+			"encounter": "vetala_scout",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_vetala_trickster/choices[3]/outcome_failure",
+			"encounter": "vetala_pack",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_drowned_temple/choices[0]/outcome_failure",
+			"encounter": "bog_zombie",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_skeleton_patrol/choices[1]/outcome_failure",
+			"encounter": "skeleton_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_skeleton_patrol/choices[3]/outcome_failure",
+			"encounter": "skeleton_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_skeleton_patrol/choices[4]/outcome",
+			"encounter": "skeleton_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_rolang_horde/choices[2]/outcome",
+			"encounter": "rolang_mob",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_alchemist_camp/choices[3]/outcome",
+			"encounter": "charnel_wraith",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_bone_arena_event/choices[0]/outcome",
+			"encounter": "skeleton_warrior",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_bone_arena_event/choices[2]/outcome",
+			"encounter": "skeleton_elite",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_gyelpo_court/choices[2]/outcome",
+			"encounter": "corpse_sorcerer",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_dralha_warband/choices[0]/outcome",
+			"encounter": "rolang_mob",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_dralha_warband/choices[2]/outcome",
+			"encounter": "skeleton_elite",
+			"old_word": "very_hard",
+			"old_mult": 1.4,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_dralha_warband/choices[5]/outcome",
+			"encounter": "rolang_mob",
+			"old_word": "easy",
+			"old_mult": 0.75,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_whispering_bones/choices[4]/outcome_failure",
+			"encounter": "bone_horror",
+			"old_word": "hard",
+			"old_mult": 0.6,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_charnel_sorcerer_event/choices[3]/outcome",
+			"encounter": "corpse_sorcerer",
+			"old_word": "very_hard",
+			"old_mult": 1.4,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_lost_caravan/choices[2]/outcome",
+			"encounter": "carrion_flock",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_shaza_ambush/choices[0]/outcome",
+			"encounter": "undead_convergence",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_shaza_ambush/choices[1]/outcome",
+			"encounter": "undead_convergence",
+			"old_word": "easy",
+			"old_mult": 0.75,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_shaza_ambush/choices[2]/outcome_failure",
+			"encounter": "undead_convergence",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_shaza_ambush/choices[3]/outcome_failure",
+			"encounter": "undead_convergence",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_mass_grave/choices[1]/outcome_failure",
+			"encounter": "rolang_mob",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_skeleton_king/choices[0]/outcome",
+			"encounter": "rolang_mob",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_skeleton_king/choices[1]/outcome",
+			"encounter": "skeleton_king_duel",
+			"old_word": "boss",
+			"old_mult": 2.0,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_vetala_elder/choices[5]/outcome",
+			"encounter": "vetala_elder_court",
+			"old_word": "very_hard",
+			"old_mult": 1.4,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_iron_skeleton_duel/choices[0]/outcome",
+			"encounter": "skeleton_elite",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_iron_skeleton_duel/choices[2]/outcome_failure",
+			"encounter": "skeleton_elite",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_iron_skeleton_duel/choices[4]/outcome",
+			"encounter": "skeleton_elite",
+			"old_word": "easy",
+			"old_mult": 0.75,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_iron_skeleton_duel/choices[5]/outcome",
+			"encounter": "skeleton_elite",
+			"old_word": "easy",
+			"old_mult": 0.75,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_iron_skeleton_duel/choices[7]/outcome",
+			"encounter": "skeleton_elite",
+			"old_word": "easy",
+			"old_mult": 0.75,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_copper_mirror/choices[2]/outcome",
+			"encounter": "skeleton_warrior",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_bone_bridge/choices[0]/outcome",
+			"encounter": "bone_horror",
+			"old_word": "hard",
+			"old_mult": 0.6,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_bone_bridge/choices[1]/outcome",
+			"encounter": "bone_horror",
+			"old_word": "easy",
+			"old_mult": 0.375,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_bone_bridge/choices[2]/outcome_failure",
+			"encounter": "bone_horror",
+			"old_word": "hard",
+			"old_mult": 0.6,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_grave_hound_pack/choices[1]/outcome_failure",
+			"encounter": "grave_hound_pack",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_last_rites/choices[2]/outcome_failure",
+			"encounter": "charnel_wraith",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_yidag_encounter/choices[4]/outcome_failure",
+			"encounter": "lost_preta",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_smuggler_tunnel/choices[1]/outcome_failure",
+			"encounter": "skeleton_warband",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_spirit_lanterns/choices[3]/outcome_failure",
+			"encounter": "charnel_wraith",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_wandering_preta_event/choices[3]/outcome_failure",
+			"encounter": "rolang_mob",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_corpse_merchant/choices[3]/outcome_failure",
+			"encounter": "demon_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_boss_insatiable_king/choices[0]/outcome",
+			"encounter": "insatiable_king",
+			"old_word": "boss",
+			"old_mult": 2.0,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_boss_insatiable_king/choices[1]/outcome",
+			"encounter": "insatiable_king_weakened",
+			"old_word": "normal",
+			"old_mult": 2.0,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_boss_insatiable_king/choices[2]/outcome",
+			"encounter": "insatiable_king_weakened",
+			"old_word": "normal",
+			"old_mult": 2.0,
+			"new": "impossible"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_swamp_warden/choices[0]/outcome",
+			"encounter": "rotting_sentinel",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_swamp_warden/choices[3]/outcome_failure",
+			"encounter": "rotting_sentinel",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_bone_gate_keeper/choices[0]/outcome",
+			"encounter": "skeleton_elite",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_bone_gate_keeper/choices[3]/outcome",
+			"encounter": "bone_horror",
+			"old_word": "normal",
+			"old_mult": 0.5,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_zombie_horde/choices[0]/outcome",
+			"encounter": "zombie_pack",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_zombie_horde/choices[1]/outcome_failure",
+			"encounter": "zombie_pack",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_swamp_toll/choices[0]/outcome",
+			"encounter": "bog_zombie",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_rotting_bridge/choices[0]/outcome_failure",
+			"encounter": "swamp_vermin",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_sunken_village/choices[2]/outcome_failure",
+			"encounter": "bog_zombie",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_flooded_crypt/choices[1]/outcome_failure",
+			"encounter": "rotting_sentinel",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_cursed_well/choices[1]/outcome",
+			"encounter": "swamp_wraith",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_graveyard_dog/choices[0]/outcome",
+			"encounter": "grave_hound",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_skeleton_army/choices[1]/outcome",
+			"encounter": "skeleton_warband",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_ancient_crypt/choices[1]/outcome",
+			"encounter": "skeleton_warrior_pair",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_forgotten_king/choices[1]/outcome",
+			"encounter": "skeleton_elite",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_bone_shrine/choices[2]/outcome_failure",
+			"encounter": "bone_pack",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_vetala_court/choices[0]/outcome",
+			"encounter": "vetala_elder_court",
+			"old_word": "very_hard",
+			"old_mult": 1.4,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_illusory_palace/choices[1]/outcome",
+			"encounter": "vetala_with_minions",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_illusory_treasure/choices[1]/outcome",
+			"encounter": "hungry_wraith",
+			"old_word": "hard",
+			"old_mult": 0.96,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_feasting_hall_trap/choices[1]/outcome",
+			"encounter": "vetala_noble",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_body_possession/choices[0]/outcome",
+			"encounter": "charnel_wraith",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_sorcerer_of_corpses/choices[1]/outcome",
+			"encounter": "corpse_sorcerer",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_king_messenger/choices[2]/outcome",
+			"encounter": "skeleton_patrol",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/events/hungry_ghost_events.json:/events/hg_vetala_arena/choices[0]/outcome",
+			"encounter": "vetala_pack",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/ocean[0]",
+			"encounter": "animal_naga_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/ocean[1]",
+			"encounter": "animal_matsya_school",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/ocean[2]",
+			"encounter": "animal_karka_pair",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/ocean[3]",
+			"encounter": "animal_makara_titan",
+			"old_word": "hard",
+			"old_mult": 0.6,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/ocean[4]",
+			"encounter": "animal_naga_sorcerer",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/forest[0]",
+			"encounter": "animal_rakshasa_lone",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/forest[1]",
+			"encounter": "animal_marjara_ambush",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/forest[2]",
+			"encounter": "animal_varaha_sounder",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/forest[3]",
+			"encounter": "animal_gana_wolves",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/forest[4]",
+			"encounter": "animal_vanara_troop",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/forest[5]",
+			"encounter": "animal_shyena_dive",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/forest[9]",
+			"encounter": "animal_vanara_workshop",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/meadow[0]",
+			"encounter": "animal_yaksha_patrol",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/meadow[1]",
+			"encounter": "animal_dura_soldiers",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/meadow[2]",
+			"encounter": "animal_khadga_lone",
+			"old_word": "hard",
+			"old_mult": 0.6,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/meadow[3]",
+			"encounter": "animal_bhramara_cloud",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/meadow[4]",
+			"encounter": "animal_patanga_flock",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/meadow[5]",
+			"encounter": "animal_shyena_lord",
+			"old_word": "hard",
+			"old_mult": 0.6,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/meadow[6]",
+			"encounter": "animal_uluka_watch",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/animal.json:/mob_pools/meadow[9]",
+			"encounter": "animal_bhramara_honeycomb",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/cold_hell[0]",
+			"encounter": "ice_wraith",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/cold_hell[1]",
+			"encounter": "demon_sentinel",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/cold_hell[2]",
+			"encounter": "frost_imp",
+			"old_word": "normal",
+			"old_mult": 0.5,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/cold_hell[3]",
+			"encounter": "lost_souls",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/cold_hell[4]",
+			"encounter": "shadow_stalker",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/cold_hell[7]",
+			"encounter": "lost_souls",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/fire_hell[0]",
+			"encounter": "hell_hound",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/fire_hell[1]",
+			"encounter": "oni_brute",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/fire_hell[2]",
+			"encounter": "frost_imp",
+			"old_word": "normal",
+			"old_mult": 0.5,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/fire_hell[3]",
+			"encounter": "lost_souls",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/fire_hell[4]",
+			"encounter": "demon_sentinel",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/fire_hell[5]",
+			"encounter": "lost_souls",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/hell.json:/mob_pools/fire_hell[7]",
+			"encounter": "yellow_devil_powder_train",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/fetid_swamps[0]",
+			"encounter": "bog_zombie",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/fetid_swamps[1]",
+			"encounter": "zombie_pack",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/fetid_swamps[2]",
+			"encounter": "swamp_wraith",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/fetid_swamps[3]",
+			"encounter": "rotting_sentinel",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/fetid_swamps[4]",
+			"encounter": "lost_preta",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/fetid_swamps[7]",
+			"encounter": "mud_golem",
+			"old_word": "hard",
+			"old_mult": 0.6,
+			"new": "trivial"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/dry_graveyards[0]",
+			"encounter": "skeleton_warrior",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/dry_graveyards[1]",
+			"encounter": "bone_archer",
+			"old_word": "normal",
+			"old_mult": 1.0,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/dry_graveyards[2]",
+			"encounter": "grave_hound",
+			"old_word": "hard",
+			"old_mult": 0.96,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/dry_graveyards[3]",
+			"encounter": "skeleton_mage",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/dry_graveyards[4]",
+			"encounter": "lost_preta",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/dry_graveyards[7]",
+			"encounter": "skeleton_elite",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/charnel_grounds[0]",
+			"encounter": "vetala_scout",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/charnel_grounds[1]",
+			"encounter": "vetala_pack",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/charnel_grounds[2]",
+			"encounter": "charnel_wraith",
+			"old_word": "hard",
+			"old_mult": 0.96,
+			"new": "medium"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/charnel_grounds[3]",
+			"encounter": "corpse_sorcerer",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/charnel_grounds[4]",
+			"encounter": "lost_preta",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/charnel_grounds[5]",
+			"encounter": "hungry_wraith",
+			"old_word": "normal",
+			"old_mult": 0.8,
+			"new": "easy"
+		},
+		{
+			"where": "resources/data/map_configs/hungry_ghost.json:/mob_pools/charnel_grounds[7]",
+			"encounter": "vetala_noble",
+			"old_word": "hard",
+			"old_mult": 1.2,
+			"new": "hard"
+		}
+	]
+}

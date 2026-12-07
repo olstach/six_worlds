@@ -164,7 +164,7 @@ static func save_roll(ctx: EffectContext, target: Node) -> Dictionary:
 		var dc: int = int(spec["dc"]) + modifier if spec.has("dc") else SaveSystem.dc_for(
 			ctx.caster,
 			String(spec.get("dc_stat", "focus")).to_lower(),
-			String(spec.get("tier", "normal")),
+			String(spec.get("tier", "medium")),
 			modifier)
 		roll = SaveSystem.roll(target, String(spec.get("stat", "constitution")).to_lower(), dc)
 		# `rolls`: the recipient rolls it that many times (Magnetism's two

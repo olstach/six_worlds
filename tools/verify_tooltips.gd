@@ -788,12 +788,12 @@ func _check_spell_tooltip_from_effects() -> void:
 	var cases: Array = [
 		["fireball", ["45 fire damage (plus spellpower)", "Burning (the spell's duration)",
 			"Area: Circle (radius 2)", "Target: enemies in the area", "Cost: 75 mana"]],
-		["deathfog", ["Save (Constitution, normal): on a fail kills it outright (immune: boss); on a pass 25% of max HP as poison damage",
+		["deathfog", ["Save (Constitution, medium): on a fail kills it outright (immune: boss); on a pass 25% of max HP as poison damage",
 			"100 poison damage (plus spellpower)"]],
 		["yaksha", ["Summons a Yaksha"]],
 		["grave_soil", ["Lays a grave soil zone for the spell's duration"]],
 		["herbal_remedy", ["Heals 15 HP (plus half of spellpower)", "Removes Bleeding, Poisoned"]],
-		["rain_of_mud", ["Save (Finesse, normal): on a fail one of Blinded", "Area: Circle (radius 3)",
+		["rain_of_mud", ["Save (Finesse, medium): on a fail one of Blinded", "Area: Circle (radius 3)",
 			"Lays a mud zone"]],
 	]
 	for case in cases:
@@ -810,7 +810,7 @@ func _check_spell_tooltip_from_effects() -> void:
 
 
 ## Since 3b every spell with a `save` rolls it (an effect answers with
-## `on_save`), and its tooltip says so: "Save (Focus, normal): on a fail
+## `on_save`), and its tooltip says so: "Save (Focus, medium): on a fail
 ## Berserk". A save nothing answers to is still not claimed: a made-up spell
 ## shows the renderer keeps that rule.
 func _check_an_unrolled_save_is_not_claimed() -> void:
@@ -825,7 +825,7 @@ func _check_an_unrolled_save_is_not_claimed() -> void:
 		if not answered:
 			_fail("%s carries a save that no effect answers to" % spell_id)
 	var berserk: String = TooltipText.spell(spells.get("berserk", {}))
-	if berserk.find("Save (Focus, normal): on a fail Berserk") == -1:
+	if berserk.find("Save (Focus, medium): on a fail Berserk") == -1:
 		_fail("the berserk tooltip does not state its save:\n%s" % berserk)
 	var unrolled := {"name": "Probe", "schools": ["Fire"], "level": 1, "cost": {"mana": 1},
 		"target": {"type": "single", "eligible": "enemy"}, "save": {"stat": "focus"},

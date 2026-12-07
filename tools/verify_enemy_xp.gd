@@ -72,14 +72,13 @@ func _check_budgets() -> void:
 	expect(b.get("realm_base", {}).has("animal"), "realm_base missing animal")
 	expect(float(b.get("reward_fraction", 0.0)) > 0.0, "reward_fraction not loaded")
 
-	# Every tier used by any archetype must have a multiplier, or budgets
-	# silently collapse to 1.0 for it.
-	var tiers: Dictionary = b.get("tier_multipliers", {})
+	# No tiers since the difficulty ladder: an archetype is picked by role,
+	# realm and region, and its size comes from the budget alone.
+	expect(not b.has("tier_multipliers"), "encounter_budgets.json still has tier_multipliers")
 	for aid in EnemySystem.archetypes:
 		if aid.begins_with("_"):
 			continue
-		var t: String = EnemySystem.archetypes[aid].get("tier", "")
-		expect(tiers.has(t), "archetype '%s' has tier '%s' with no multiplier" % [aid, t])
+		expect(not EnemySystem.archetypes[aid].has("tier"), "archetype '%s' still names a tier" % aid)
 
 
 func _check_resolution() -> void:
@@ -90,7 +89,7 @@ func _check_resolution() -> void:
 	for band in EnemySystem.budgets.get("bands", []):
 		band_ids.append(String(band.get("id", "")))
 
-	# every encounter must resolve to a positive budget, a known band and a tier
+	# every encounter must resolve to a positive budget, a known band and a ladder word
 	var realms := {}
 	for eid in EnemySystem.encounters:
 		if eid.begins_with("_"):
@@ -101,7 +100,7 @@ func _check_resolution() -> void:
 		var r: Dictionary = EnemySystem.resolve_party_budget(eid, realm)
 		expect(int(r["xp"]) > 0, "encounter '%s' resolved to xp %s" % [eid, r["xp"]])
 		expect(band_ids.has(String(r["band"])), "encounter '%s' rolled unknown band" % eid)
-		expect(String(r["tier"]) != "", "encounter '%s' resolved an empty tier" % eid)
+		expect(String(r["difficulty"]) == "medium", "encounter '%s' defaulted to %s, not medium" % [eid, r["difficulty"]])
 	print("   encounters per realm: %s" % [realms])
 
 	# band distribution must match the configured weights
@@ -120,17 +119,13 @@ func _check_resolution() -> void:
 		expect(absf(got - want) < 0.02, "band '%s' rolled %.3f, expected %.3f" % [id, got, want])
 	print("   band distribution ok: %s" % [counts])
 
-	# the derived tier must actually rescue boss fights, which was the whole
-	# reason for deriving rather than defaulting to devil
+	# The old boss fights kept their predictability: a `boss` flag.
 	var boss_found := 0
 	for eid in EnemySystem.encounters:
-		if eid.begins_with("_"):
-			continue
-		var t: String = EnemySystem.resolve_encounter_tier(EnemySystem.encounters[eid])
-		if t == "boss":
+		if not eid.begins_with("_") and bool(EnemySystem.encounters[eid].get("boss", false)):
 			boss_found += 1
-	expect(boss_found > 0, "no encounter derived a boss tier — derivation is not working")
-	print("   encounters resolving to boss tier: %d" % boss_found)
+	expect(boss_found > 0, "no encounter carries boss: true")
+	print("   boss encounters: %d" % boss_found)
 
 
 func _check_composition() -> void:
@@ -275,14 +270,13 @@ func _check_enemies() -> void:
 		if family.is_empty():
 			continue
 		# Only meaningful when a family archetype exists that COULD have filled a
-		# slot — same realm, same tier, compatible region. Where the family has
-		# nothing at that tier the fallback to the general pool is correct.
+		# slot — same realm, compatible region. Where the family has nothing
+		# there the fallback to the general pool is correct.
 		var family_exists := false
 		var region: String = String(e.get("region", "any"))
-		var tier: String = String(e.get("tier", "devil"))
 		for aid in EnemySystem.archetypes:
 			var a: Dictionary = EnemySystem.archetypes[aid]
-			if a.get("realm", "") != realm_of(e) or String(a.get("tier", "")) != tier:
+			if a.get("realm", "") != realm_of(e):
 				continue
 			var a_region: String = String(a.get("region", "any"))
 			if region != "any" and region != "" and a_region != "any" and a_region != region:
@@ -343,7 +337,7 @@ func _check_enemies() -> void:
 	print("   dispositions: %s" % [disp_counts])
 
 	# Role slots no archetype can fill. Not a code fault — the content simply
-	# lacks an archetype at that region/tier/role — but it silently drops the
+	# lacks an archetype at that region/role — but it silently drops the
 	# encounter to a generic fallback, so it should stay visible.
 	var unfillable: Array[String] = []
 	for eid in EnemySystem.encounters:
@@ -354,10 +348,9 @@ func _check_enemies() -> void:
 			continue
 		var realm: String = e.get("realm", "")
 		var region: String = String(e.get("region", "any"))
-		var tier: String = String(e.get("tier", "devil"))
 		for role in e.get("roles", {}):
-			if EnemySystem._pick_archetype_for_role(String(role), region, tier, realm) == "":
-				unfillable.append("%s (%s/%s/%s)" % [eid, region, tier, role])
+			if EnemySystem._pick_archetype_for_role(String(role), region, realm) == "":
+				unfillable.append("%s (%s/%s)" % [eid, region, role])
 	if not unfillable.is_empty():
 		print("   %d role slots no archetype can fill:" % unfillable.size())
 		for u in unfillable:
@@ -384,7 +377,7 @@ func _check_enemies() -> void:
 			"authored group encounter '%s' varied in size: %s" % [grouped, sizes.keys()])
 		xps.sort()
 		expect(xps.size() > 1 and xps[0] != xps[-1],
-			"authored group encounter '%s' split its budget evenly — tiers were not honoured" % grouped)
+			"authored group encounter '%s' split its budget evenly — shares were not honoured" % grouped)
 		print("   authored groups preserved (%s: fixed size, uneven shares %s)" % [grouped, xps])
 
 
@@ -655,43 +648,43 @@ func _dearest_possible_item() -> int:
 var _dearest_cache: int = 0
 
 
-## Fight difficulty (encounter_budgets.json `difficulty`). Until 2026-10-15
-## generate_encounter took a difficulty and never read it, so "easy" and
-## "hard" fights were the same fight. Every comparison below re-seeds before
-## each tier, so the band roll and composition are identical and the ONLY
-## thing that differs between two tiers is the difficulty itself.
+## Fight difficulty: the one ladder (Difficulty.WORDS, encounter_budgets.json
+## `difficulty`). Until 2026-10-15 generate_encounter took a difficulty and
+## never read it, so "easy" and "hard" fights were the same fight. Every
+## comparison below re-seeds before each word, so the band roll and
+## composition are identical and the ONLY thing that differs between two words
+## is the difficulty itself.
+const LADDER: Array[String] = ["trivial", "easy", "medium", "hard", "very_hard", "impossible"]
+
 func _check_difficulty() -> void:
 	print("-- fight difficulty --")
-	if not EnemySystem.has_method("normalize_difficulty"):
-		fail("EnemySystem has no normalize_difficulty()")
-		return
 	var table: Dictionary = EnemySystem.budgets.get("difficulty", {})
-	for t in ["easy", "normal", "hard", "very_hard", "boss"]:
-		expect(table.has(t), "difficulty table has no '%s' tier" % t)
-	if not table.has("normal"):
+	for t in LADDER:
+		expect(table.has(t), "difficulty table has no '%s'" % t)
+	if not table.has("medium"):
 		return
+	expect(not EnemySystem.budgets.has("difficulty_aliases"), "difficulty_aliases is still in the budgets")
 
-	# The table itself points the intended way: easy below 1, hard and
-	# very_hard above, each harder than the last. Read from the file so a
-	# re-tune passes as long as it keeps the order.
+	# Each word harder than the last, medium the identity. Read from the file
+	# so a re-tune passes as long as it keeps the order.
 	var mult := func(t: String) -> float:
 		return float(table.get(t, {}).get("xp_multiplier", 1.0))
-	expect(is_equal_approx(mult.call("normal"), 1.0), "normal xp_multiplier is not 1.0")
-	expect(mult.call("easy") < 1.0, "easy is not easier than normal")
-	expect(mult.call("hard") > 1.0, "hard is not harder than normal")
-	expect(mult.call("very_hard") > mult.call("hard"), "very_hard is not harder than hard")
+	expect(is_equal_approx(mult.call("medium"), 1.0), "medium xp_multiplier is not 1.0")
+	for i in range(LADDER.size() - 1):
+		expect(mult.call(LADDER[i + 1]) > mult.call(LADDER[i]),
+			"%s is not harder than %s" % [LADDER[i + 1], LADDER[i]])
 
-	# Vocabulary: blank is normal, a skill-roll word maps across, junk is normal.
-	expect(EnemySystem.normalize_difficulty("") == "normal", "blank difficulty is not normal")
+	# Vocabulary: blank is medium, case does not matter, an old save's word
+	# maps onto the ladder, junk is medium.
+	expect(EnemySystem.normalize_difficulty("") == "medium", "blank difficulty is not medium")
 	expect(EnemySystem.normalize_difficulty("HARD") == "hard", "difficulty is case-sensitive")
-	expect(EnemySystem.normalize_difficulty("difficult") == "hard",
-		"roll word 'difficult' did not map to hard")
-	expect(EnemySystem.normalize_difficulty("no_such_tier") == "normal",
-		"unknown difficulty did not fall back to normal")
+	expect(EnemySystem.normalize_difficulty("normal") == "medium", "an old save's 'normal' is not medium")
+	expect(EnemySystem.normalize_difficulty("boss") == "impossible", "an old save's 'boss' is not impossible")
+	expect(EnemySystem.normalize_difficulty("no_such_word") == "medium",
+		"unknown difficulty did not fall back to medium")
 
-	# Budget, per encounter: normal is exactly the pre-difficulty formula
-	# (realm_base * tier * band), the default argument is normal, and every
-	# other tier is that number times its multiplier.
+	# Budget, per encounter: medium is realm_base * band, the default argument
+	# is medium, and every other word is that number times its multiplier.
 	var bands := {}
 	for band in EnemySystem.budgets.get("bands", []):
 		bands[String(band.get("id", ""))] = float(band.get("multiplier", 1.0))
@@ -703,33 +696,30 @@ func _check_difficulty() -> void:
 		seed(RNG_SEED + checked)
 		var plain: Dictionary = EnemySystem.resolve_party_budget(eid, realm)
 		seed(RNG_SEED + checked)
-		var normal: Dictionary = EnemySystem.resolve_party_budget(eid, realm, "normal")
-		var tier: String = EnemySystem.resolve_encounter_tier(EnemySystem.encounters[eid])
-		var old_formula: int = maxi(1, int(round(
+		var medium: Dictionary = EnemySystem.resolve_party_budget(eid, realm, "medium")
+		var base_formula: int = maxi(1, int(round(
 			float(EnemySystem.budgets["realm_base"].get(realm, 200))
-			* float(EnemySystem.budgets["tier_multipliers"].get(tier, 1.0))
-			* float(bands.get(String(normal["band"]), 1.0)))))
-		expect(plain == normal, "%s: default difficulty differs from 'normal'" % eid)
-		expect(int(normal["xp"]) == old_formula,
-			"%s: normal budget %d is not the unchanged formula %d" % [eid, normal["xp"], old_formula])
-		for t in ["easy", "hard", "very_hard"]:
+			* float(bands.get(String(medium["band"]), 1.0)))))
+		expect(plain == medium, "%s: default difficulty differs from 'medium'" % eid)
+		expect(int(medium["xp"]) == base_formula,
+			"%s: medium budget %d is not realm x band %d" % [eid, medium["xp"], base_formula])
+		for t in LADDER:
 			seed(RNG_SEED + checked)
 			var r: Dictionary = EnemySystem.resolve_party_budget(eid, realm, t)
-			var want: int = maxi(1, int(round(float(old_formula) * mult.call(t))))
-			# Rounding happens once on the product, not on the normal number,
-			# so allow one XP either way.
+			var want: int = maxi(1, int(round(float(base_formula) * mult.call(t))))
+			# Rounding happens once on the product, so allow one XP either way.
 			expect(absi(int(r["xp"]) - want) <= 1,
 				"%s: %s budget %d, expected ~%d" % [eid, t, r["xp"], want])
-			expect(String(r["band"]) == String(normal["band"]),
+			expect(String(r["band"]) == String(medium["band"]),
 				"%s: %s rolled a different band — the comparison is not like for like" % [eid, t])
 		checked += 1
-	print("   %d encounters: normal unchanged, easy/hard/very_hard scale the budget" % checked)
+	print("   %d encounters: medium is realm x band, each word scales it" % checked)
 
 	# Built enemies, not just budgets: across every encounter in the game,
-	# seeded identically per tier, a harder tier is built from more XP and
+	# seeded identically per word, a harder word is built from more XP and
 	# comes out with more HP, more attribute points and more skill levels.
 	var totals := {}
-	for t in ["easy", "normal", "hard", "very_hard"]:
+	for t in LADDER:
 		var xp := 0
 		var hp := 0
 		var attrs := 0
@@ -739,8 +729,6 @@ func _check_difficulty() -> void:
 			if eid.begins_with("_"):
 				continue
 			var realm: String = EnemySystem.encounters[eid].get("realm", "hell")
-			# Same seed per encounter in every tier: same band, same party
-			# shape, same first birth roll.
 			seed(RNG_SEED + idx)
 			idx += 1
 			for e in EnemySystem.generate_encounter(eid, "", realm, t):
@@ -751,50 +739,34 @@ func _check_difficulty() -> void:
 				for s in e.get("skills", {}).values():
 					skill_levels += int(s)
 		totals[t] = {"xp": xp, "hp": hp, "attrs": attrs, "skills": skill_levels}
-	print("   built totals per tier: %s" % [totals])
-	var order := ["easy", "normal", "hard", "very_hard"]
-	for i in range(order.size() - 1):
-		var lo: Dictionary = totals[order[i]]
-		var hi: Dictionary = totals[order[i + 1]]
+	print("   built totals per word: %s" % [totals])
+	for i in range(LADDER.size() - 1):
+		var lo: Dictionary = totals[LADDER[i]]
+		var hi: Dictionary = totals[LADDER[i + 1]]
 		for stat in ["xp", "hp", "attrs", "skills"]:
 			expect(int(hi[stat]) > int(lo[stat]),
-				"%s %s (%d) is not above %s (%d)" % [order[i + 1], stat, hi[stat], order[i], lo[stat]])
+				"%s %s (%d) is not above %s (%d)" % [LADDER[i + 1], stat, hi[stat], LADDER[i], lo[stat]])
 
 	# The reward follows on its own: it is a fraction of the enemy party's XP.
 	var fraction: float = float(EnemySystem.budgets.get("reward_fraction", 0.12))
-	expect(int(round(totals["hard"]["xp"] * fraction)) > int(round(totals["normal"]["xp"] * fraction)),
-		"a hard fight does not pay more than a normal one")
+	expect(int(round(totals["hard"]["xp"] * fraction)) > int(round(totals["medium"]["xp"] * fraction)),
+		"a hard fight does not pay more than a medium one")
 
-	# Boss: boss-priced and never a rolled band, so a realm gate cannot come
-	# out 2.3x by luck — and it must not count "boss" twice on an encounter
-	# whose enemies are already boss tier.
+	# Boss: an encounter with `boss: true` never rolls a band, so a realm gate
+	# cannot come out 2.3x by luck; its word alone sets its size.
 	if EnemySystem.encounters.has("skeleton_king_duel"):
 		var want_boss: int = int(round(
 			float(EnemySystem.budgets["realm_base"]["hungry_ghost"])
-			* float(EnemySystem.budgets["tier_multipliers"]["boss"])
-			* float(bands.get(String(table["boss"].get("band", "common")), 1.0))
-			* mult.call("boss")))
+			* float(bands.get("common", 1.0)) * mult.call("impossible")))
 		var seen := {}
 		for i in range(40):
 			seed(RNG_SEED + i)
 			var r: Dictionary = EnemySystem.resolve_party_budget(
-				"skeleton_king_duel", "hungry_ghost", "boss")
+				"skeleton_king_duel", "hungry_ghost", "impossible")
 			seen[int(r["xp"])] = true
-			expect(String(r["tier"]) == "boss", "boss fight priced at tier %s" % r["tier"])
 		expect(seen.size() == 1 and seen.has(want_boss),
 			"boss duel budget varied or missed %d: %s" % [want_boss, seen.keys()])
-	# min_tier lifts an ordinary encounter marked "boss" to boss pricing.
-	var ordinary := ""
-	for eid in EnemySystem.encounters:
-		if not eid.begins_with("_") \
-				and EnemySystem.resolve_encounter_tier(EnemySystem.encounters[eid]) == "devil":
-			ordinary = eid
-			break
-	if ordinary != "" and table["boss"].has("min_tier"):
-		var r: Dictionary = EnemySystem.resolve_party_budget(ordinary, "hell", "boss")
-		expect(String(r["tier"]) == String(table["boss"]["min_tier"]),
-			"'boss' on devil encounter %s priced at tier %s" % [ordinary, r["tier"]])
-	print("   boss fights: fixed band, boss tier, priced once")
+	print("   boss fights: common band always, priced by their word")
 
 
 func _dump_table() -> void:

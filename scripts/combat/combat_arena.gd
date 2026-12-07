@@ -404,7 +404,7 @@ func _start_overworld_combat(mob_data: Dictionary) -> void:
 	# event fights both put it in the inner data). str() so a null in a save
 	# cannot crash the typed call; EnemySystem turns anything unknown into
 	# "normal" with a warning. What each tier does: encounter_budgets.json.
-	var difficulty: String = str(mob_data.get("difficulty", mob_inner.get("difficulty", "normal")))
+	var difficulty: String = str(mob_data.get("difficulty", mob_inner.get("difficulty", "medium")))
 
 	# Build the enemies from the realm's XP budget, scaled by the difficulty
 	var enemy_defs = EnemySystem.generate_encounter(enemy_group, region, GameState.current_world, difficulty)

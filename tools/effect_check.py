@@ -176,7 +176,9 @@ AREA_FIELDS = _gd_list(_vocab_src, "AREA_FIELDS")
 STRIKE_HITS = _gd_list(_vocab_src, "STRIKE_HITS")
 AREA_ORIGINS = _gd_list(_vocab_src, "AREA_ORIGINS")
 AREA_SIZE_WORDS = _gd_list(_vocab_src, "AREA_SIZE_WORDS")
-VOCAB_SAVE_TIERS = _gd_list(_vocab_src, "SAVE_TIERS")   # == SAVE_TIERS below (tested)
+# The one difficulty ladder (scripts/combat/difficulty.gd): save tiers are its words.
+DIFFICULTY_WORDS = _gd_list(_read("scripts/combat/difficulty.gd"), "WORDS")
+VOCAB_SAVE_TIERS = DIFFICULTY_WORDS   # EffectVocab.SAVE_TIERS = Difficulty.WORDS
 SAVE_STATS = _gd_list(_vocab_src, "SAVE_STATS")
 SPELL_SAVE_FIELDS = _gd_list(_vocab_src, "SPELL_SAVE_FIELDS")
 DURATION_WORDS = _gd_list(_vocab_src, "DURATION_WORDS")
@@ -198,7 +200,7 @@ TERRAIN_CONDITION_PREFIX = _gd_string(_cs_src, "TERRAIN_CONDITION_PREFIX")
 DERIVED = _gd_list(_cs_src, "DERIVED")                     # CombatStats.DERIVED
 _save_src = _read("scripts/combat/save_system.gd")
 SAVE_ATTRIBUTES = _gd_list(_save_src, "ATTRIBUTES")        # SaveSystem.ATTRIBUTES
-SAVE_TIERS = _gd_dict_keys(_save_src, "TIERS")             # SaveSystem.TIERS keys
+SAVE_TIERS = DIFFICULTY_WORDS                               # SaveSystem.TIERS = Difficulty.SAVE_SHIFT
 STATUS_OPS = _gd_list(_read("scripts/combat/status_ops.gd"), "OPS")
 STATUS_TAGS = _gd_list(_read("scripts/combat/status_ops.gd"), "TAGS")
 REPOSITION_MODES = _gd_list(_read("scripts/combat/repositioning.gd"), "MODES")

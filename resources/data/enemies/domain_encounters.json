@@ -1,44 +1,49 @@
 {
-  "comment": "Fixed encounters for domain events. Realm-agnostic — these spawn regardless of which realm the party is currently in.",
-  "encounters": {
-    "smoking_mirror_combat": {
-      "region": "any",
-      "fixed": true,
-      "enemies": [
-        {
-          "archetype": "domain_smoking_mirror",
-          "count": 1
-        },
-        {
-          "archetype": "domain_smoke_imp",
-          "count": 2
-        }
-      ]
-    },
-    "mudling_colony": {
-      "region": "any",
-      "fixed": true,
-      "enemies": [
-        {
-          "archetype": "domain_mudling",
-          "count": 5
-        }
-      ]
-    },
-    "cloud_naga_pack": {
-      "_comment": "Naga courtiers of the Cloud Palace — aerial-adapted warriors and sorcerers",
-      "region": "any",
-      "fixed": true,
-      "enemies": [
-        {
-          "archetype": "animal_naga_sorcerer",
-          "count": 1
-        },
-        {
-          "archetype": "animal_naga_warrior",
-          "count": 2
-        }
-      ]
-    }
-  }
+	"comment": "Fixed encounters for domain events. Realm-agnostic — these spawn regardless of which realm the party is currently in.",
+	"encounters": {
+		"smoking_mirror_combat": {
+			"region": "any",
+			"fixed": true,
+			"enemies": [
+				{
+					"archetype": "domain_smoking_mirror",
+					"count": 1,
+					"share": 5
+				},
+				{
+					"archetype": "domain_smoke_imp",
+					"count": 2,
+					"share": 1
+				}
+			]
+		},
+		"mudling_colony": {
+			"region": "any",
+			"fixed": true,
+			"enemies": [
+				{
+					"archetype": "domain_mudling",
+					"count": 5,
+					"share": 2
+				}
+			]
+		},
+		"cloud_naga_pack": {
+			"_comment": "Naga courtiers of the Cloud Palace — aerial-adapted warriors and sorcerers",
+			"region": "any",
+			"fixed": true,
+			"enemies": [
+				{
+					"archetype": "animal_naga_sorcerer",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "animal_naga_warrior",
+					"count": 2,
+					"share": 4
+				}
+			]
+		}
+	}
 }

@@ -63,20 +63,20 @@ func _unit(attrs: Dictionary) -> CombatUnit:
 ## there so a stronger caster is genuinely harder to resist.
 func _check_dc_construction() -> void:
 	var caster := _unit({"focus": 12})
-	if SaveSystem.dc_for(caster, "focus", "normal") != 22:
-		_fail("dc_for(focus 12, normal) = %d, expected 22"
-			% SaveSystem.dc_for(caster, "focus", "normal"))
+	if SaveSystem.dc_for(caster, "focus", "medium") != 22:
+		_fail("dc_for(focus 12, medium) = %d, expected 22"
+			% SaveSystem.dc_for(caster, "focus", "medium"))
 	# "Constitution save at -20%" is four points of d20.
-	if SaveSystem.dc_for(caster, "focus", "normal", -4) != 18:
+	if SaveSystem.dc_for(caster, "focus", "medium", -4) != 18:
 		_fail("dc_for with a -4 modifier = %d, expected 18"
-			% SaveSystem.dc_for(caster, "focus", "normal", -4))
+			% SaveSystem.dc_for(caster, "focus", "medium", -4))
 	caster.free()
 	_done()
 
 
 func _check_tier_modifiers() -> void:
 	var caster := _unit({"focus": 10})
-	var expected := {"easy": 16, "normal": 20, "hard": 24, "brutal": 28}
+	var expected := {"trivial": 12, "easy": 16, "medium": 20, "hard": 24, "very_hard": 28, "impossible": 32}
 	for tier in expected:
 		var dc: int = SaveSystem.dc_for(caster, "focus", tier)
 		if dc != expected[tier]:

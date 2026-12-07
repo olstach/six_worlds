@@ -571,6 +571,9 @@ func _check_techniques_listed_and_used() -> void:
 		"the techniques the arena lists for an enemy")
 	_give_turn(brute)
 	var before_hp: int = foe.current_hp
+	# Seeded: the foe may resist a technique's save, and a resisted one can
+	# leave it untouched (a flake seen once in verify_all).
+	seed(4242)
 	var used: bool = arena._ai_try_use_active_skill(brute, _opponents([foe]), foe)
 	if not used:
 		_fail("the AI used none of its three techniques with a foe beside it")

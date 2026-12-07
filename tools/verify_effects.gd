@@ -970,7 +970,7 @@ func _check_resolver_modify_needs_hold_source() -> void:
 func _check_save_rolled_once_for_both_branches() -> void:
 	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
 	var foe := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
-	var save := {"stat": "constitution", "tier": "normal"}
+	var save := {"stat": "constitution", "tier": "medium"}
 	var effects := [
 		{"op": "damage", "amount": 10, "type": "fire", "save": save, "on_save": "fail"},
 		{"op": "damage", "amount": 5, "type": "fire", "save": save, "on_save": "pass"},
@@ -4285,7 +4285,7 @@ func _check_one_roll_two_branches() -> void:
 	var foe := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
 	var foe2 := _make_unit(Vector2i(6, 5), CombatManager.Team.ENEMY)
 	var spell := {"schools": ["Black"], "level": 1,
-		"save": {"stat": "constitution", "tier": "normal"},
+		"save": {"stat": "constitution", "tier": "medium"},
 		"effects": [
 			{"op": "status", "action": "apply", "status": "Slowed", "duration": 2,
 				"on_save": "fail", "to": "enemies_in_area"},
@@ -4346,17 +4346,17 @@ func _check_ritual_dc_on_tier_saves() -> void:
 	var bonus: int = CombatManager.status_save_dc_bonus(caster)
 	if bonus <= 0:
 		_fail("fixture: Ritual 5 gives no status save DC bonus")
-	var plain: int = SaveSystem.dc_for(caster, "focus", "normal", 0)
+	var plain: int = SaveSystem.dc_for(caster, "focus", "medium", 0)
 	var own: int = _dc_of(caster, foe, [{"op": "status", "action": "apply", "status": "Slowed",
-		"duration": 2, "save": {"stat": "constitution", "tier": "normal"}}], {})
+		"duration": 2, "save": {"stat": "constitution", "tier": "medium"}}], {})
 	if own != plain + bonus:
 		_fail("an effect's tier save with Ritual 5: DC %d, wanted %d" % [own, plain + bonus])
 	# Only damage rides on it: no status lands, so Ritual stays out (ruling M6).
 	var own_hurt: int = _dc_of(caster, foe, [{"op": "damage", "amount": 1, "type": "fire",
-		"save": {"stat": "constitution", "tier": "normal"}}], {})
+		"save": {"stat": "constitution", "tier": "medium"}}], {})
 	if own_hurt != plain:
 		_fail("an effect's tier save guarding only damage: DC %d, wanted %d (no Ritual)" % [own_hurt, plain])
-	var spell_save := {"stat": "constitution", "tier": "normal"}
+	var spell_save := {"stat": "constitution", "tier": "medium"}
 	var gated: int = _dc_of(caster, foe, [{"op": "status", "action": "apply", "status": "Slowed",
 		"duration": 2, "on_save": "fail"}], spell_save)
 	if gated != plain + bonus:
@@ -4377,14 +4377,14 @@ func _check_spell_save_dc_stat() -> void:
 	CharacterSystem.update_derived_stats(caster.character_data)
 	var foe := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)
 	var hurt := [{"op": "damage", "amount": 1, "type": "fire", "on_save": "fail"}]
-	var by_focus: int = _dc_of(caster, foe, hurt, {"stat": "focus", "tier": "normal"})
-	var by_charm: int = _dc_of(caster, foe, hurt, {"stat": "focus", "tier": "normal", "dc_stat": "charm"})
-	if by_focus != SaveSystem.dc_for(caster, "focus", "normal", 0):
+	var by_focus: int = _dc_of(caster, foe, hurt, {"stat": "focus", "tier": "medium"})
+	var by_charm: int = _dc_of(caster, foe, hurt, {"stat": "focus", "tier": "medium", "dc_stat": "charm"})
+	if by_focus != SaveSystem.dc_for(caster, "focus", "medium", 0):
 		_fail("spell save DC defaults to Focus: %d" % by_focus)
-	if by_charm != SaveSystem.dc_for(caster, "charm", "normal", 0) or by_charm == by_focus:
+	if by_charm != SaveSystem.dc_for(caster, "charm", "medium", 0) or by_charm == by_focus:
 		_fail("dc_stat charm: DC %d (focus DC %d)" % [by_charm, by_focus])
 	if not EffectVocab.validate_spell({"name": "x", "schools": ["Air"], "level": 1,
-			"save": {"stat": "focus", "tier": "normal", "dc_stat": "charm"}}, "s").is_empty():
+			"save": {"stat": "focus", "tier": "medium", "dc_stat": "charm"}}, "s").is_empty():
 		_fail("a spell save with dc_stat is refused")
 	if EffectVocab.validate_spell({"name": "x", "schools": ["Air"], "level": 1,
 			"save": {"stat": "focus", "dc_stat": "wisdom"}}, "s").is_empty():
@@ -4447,7 +4447,7 @@ func _check_kill_gives_reward_and_finishes_bleeding_out() -> void:
 	CombatManager._spell_database["__verify_gilding"] = {"name": "Gilding",
 		"schools": ["Earth"], "level": 1, "cost": {"mana": 0},
 		"target": {"type": "single", "eligible": "enemy", "range": 3},
-		"save": {"stat": "constitution", "tier": "normal"},
+		"save": {"stat": "constitution", "tier": "medium"},
 		"on_kill": {"gold": {"pct_of_xp_worth": 25}},
 		"effects": [{"op": "kill", "on_save": "fail"}]}
 	caster.actions_remaining = 2
@@ -4609,7 +4609,7 @@ func _check_one_context_per_cast() -> void:
 		"schools": ["Earth"], "level": 1, "cost": {"mana": 0},
 		"target": {"type": "single", "eligible": "enemy", "range": 5},
 		"area": {"shape": "circle", "size": 2, "origin": "target"},
-		"save": {"stat": "constitution", "tier": "normal"},
+		"save": {"stat": "constitution", "tier": "medium"},
 		"effects": [
 			{"op": "status", "action": "apply", "status": "Slowed", "duration": 2, "on_save": "fail"},
 			{"op": "damage", "amount": 1, "type": "ice", "to": "enemies_in_area", "on_save": "pass"},

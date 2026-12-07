@@ -34,13 +34,9 @@ class_name SaveSystem
 ## that happen to share a die.
 
 
-## How much harder than even the effect is to resist.
-const TIERS: Dictionary = {
-	"easy":   -4,
-	"normal":  0,
-	"hard":    4,
-	"brutal":  8,
-}
+## How much harder than even the effect is to resist: the ladder's save
+## shifts (Difficulty.SAVE_SHIFT; trivial -8 ... impossible +12).
+const TIERS: Dictionary = Difficulty.SAVE_SHIFT
 
 ## Attributes a save or a DC may be built on.
 const ATTRIBUTES: Array[String] = [
@@ -76,16 +72,20 @@ static func is_valid_save_type(save_type: String) -> bool:
 ## The number a defender must reach. `dc_stat` is the attacker's attribute:
 ## `focus` for spells and mental effects, `strength` for weapon and
 ## forced-movement ones. `modifier` carries text like "at -20%", which is -4.
-static func dc_for(attacker: Node, dc_stat: String, tier: String = "normal",
+static func dc_for(attacker: Node, dc_stat: String, tier: String = "medium",
 		modifier: int = 0) -> int:
 	if not is_valid_save_type(dc_stat):
 		push_error("SaveSystem: '%s' is not an attribute, so no DC can be built from it"
 			% dc_stat)
 		return BASE_DC + modifier
+	# An old saved game's item may still name a pre-ladder word ("normal",
+	# "brutal"): the ladder's name for it.
+	if not TIERS.has(tier) and Difficulty.OLD_WORDS.has(tier):
+		tier = str(Difficulty.OLD_WORDS[tier])
 	if not TIERS.has(tier):
 		push_error("SaveSystem: unknown save tier '%s' — expected one of %s"
 			% [tier, ", ".join(TIERS.keys())])
-		tier = "normal"
+		tier = "medium"
 	var dc: int = BASE_DC + _attribute_of(attacker, _norm(dc_stat)) + int(TIERS[tier]) + modifier
 	# A measuring tool records what the DC was built from (no-op in play).
 	CombatManager.measure_note(["dc", _norm(dc_stat), tier, modifier, dc])

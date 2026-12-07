@@ -1680,7 +1680,7 @@ static func _save_roll(save: Dictionary, ctx: EffectContext, unit: Node) -> Dict
 			var ritual: int = CombatManager.status_save_dc_bonus(ctx.caster) \
 				if _tier_save_gates_status(ctx) else 0
 			var dc: int = SaveSystem.dc_for(ctx.caster, str(save.get("dc_stat", "focus")).to_lower(),
-				str(save.get("tier", "normal")), ritual)
+				str(save.get("tier", "medium")), ritual)
 			ctx.save_result[key] = SaveSystem.roll(unit, stat, dc)
 	return ctx.save_result[key]
 

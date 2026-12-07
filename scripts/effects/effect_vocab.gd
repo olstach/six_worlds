@@ -393,7 +393,7 @@ const AREA_ORIGINS: Array[String] = ["target", "caster", "ground"]
 const AREA_SIZE_WORDS: Array[String] = ["battlefield"]
 
 ## The save tiers (SaveSystem.TIERS keys, which _spell_save reads).
-const SAVE_TIERS: Array[String] = ["easy", "normal", "hard", "brutal"]
+const SAVE_TIERS: Array[String] = Difficulty.WORDS
 
 ## The attributes a save may be rolled on (SaveSystem.ATTRIBUTES).
 const SAVE_STATS: Array[String] = [

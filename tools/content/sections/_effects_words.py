@@ -606,7 +606,7 @@ def _save_words(e: dict) -> str:
     if not isinstance(sv, dict):
         return ""
     what = f"{str(sv.get('stat', '')).capitalize()} save"
-    dc = f"DC {int(sv['dc'])}" if "dc" in sv else str(sv.get("tier", "normal"))
+    dc = f"DC {int(sv['dc'])}" if "dc" in sv else str(sv.get("tier", "medium"))
     if "dc_per_stack" in sv:
         dc += f", +{int(sv['dc_per_stack'])} a stack"
     on = e.get("on_save", "fail")
@@ -1113,7 +1113,7 @@ def spell_body(sp: dict) -> list:
         if passed:
             branches.append(("if every roll passes " if rolls > 1 else "on a pass ") + ", ".join(passed))
         out.append(f"Save ({str(save.get('stat', '?')).capitalize()}, "
-                   + (f"DC {int(save['dc'])}" if "dc" in save else str(save.get("tier", "normal")))
+                   + (f"DC {int(save['dc'])}" if "dc" in save else str(save.get("tier", "medium")))
                    + (f", rolled {rolls} times" if rolls > 1 else "") + "): "
                    + "; ".join(branches))
     on_kill = sp.get("on_kill") or {}

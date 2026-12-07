@@ -1280,7 +1280,7 @@ func _place_zone_mobs(zone: Dictionary, pool: Array, density: Dictionary) -> voi
 			mob_dict["data"] = {
 				"enemy_group": template.get("enemy_group", ""),
 				"region": zone_id,
-				"difficulty": template.get("difficulty", "normal"),
+				"difficulty": template.get("difficulty", "medium"),
 				"description": template.get("description", "A creature blocks your path.")
 			}
 		elif template.has("event_id"):

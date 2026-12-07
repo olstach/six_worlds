@@ -270,7 +270,7 @@ func _check_ritual_raises_status_save_dc() -> void:
 ## `caster` at `target`, the way a cast rolls it (SpellPipeline.save_roll).
 func _spell_save_dc(caster: Node, target: Node, effects: Array) -> int:
 	var spell: Dictionary = {"id": "verify_ritual_save", "schools": [],
-		"save": {"stat": "focus", "tier": "normal"}, "effects": effects}
+		"save": {"stat": "focus", "tier": "medium"}, "effects": effects}
 	var ctx: EffectContext = CombatManager.spell_effects_context(caster, spell, 0)
 	return int(SpellPipeline.save_roll(ctx, target).dc)
 
@@ -278,7 +278,7 @@ func _spell_save_dc(caster: Node, target: Node, effects: Array) -> int:
 ## Whether a spell with `effects` lets Ritual raise its save's DC.
 func _save_gates(effects: Array) -> bool:
 	var spell: Dictionary = {"id": "verify_ritual_save", "schools": [],
-		"save": {"stat": "focus", "tier": "normal"}, "effects": effects}
+		"save": {"stat": "focus", "tier": "medium"}, "effects": effects}
 	return SpellPipeline.save_gates_status(CombatManager.spell_effects_context(null, spell, 0))
 
 

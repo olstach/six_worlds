@@ -614,6 +614,12 @@ class EffectVocabTests(unittest.TestCase):
         perk["technique"]["save"] = {"stat": "constitution", "dc": 13, "tier": "hard"}
         self.assertNotEqual(check_perk(perk, "p"), [])
 
+    def test_difficulty_words(self):
+        # Loose ends Task 2: one ladder; a save tier is a ladder word.
+        from effect_check import SAVE_TIERS
+        self.assertEqual(sorted(SAVE_TIERS), sorted(["trivial", "easy", "medium", "hard", "very_hard", "impossible"]))
+        self.assertNotIn("normal", SAVE_TIERS)
+
     def test_technique_vocabulary_p2_task6(self):
         # Perks P2 Task 6: the odd ones and the item actions.
         from effect_check import check_perk, check_item
