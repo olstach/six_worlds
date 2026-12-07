@@ -343,6 +343,11 @@ def _units_near_words(u: dict) -> str:
 
 def _modify(e: dict) -> str:
     value, mode, amt = str(e.get("value", "")), str(e.get("mode", "")), e.get("amount", 0)
+    # A hold for every summon its holder owns (loose ends): the change itself,
+    # said of them.
+    if value.startswith("summons."):
+        inner = _modify({**e, "value": value[len("summons."):]})
+        return f"your summons: {inner}" if inner else ""
     ns, _, name = value.partition(".")
     shown, note = _amount(amt), _note(amt)
     num = isinstance(amt, (int, float))

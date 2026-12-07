@@ -937,12 +937,21 @@ func _calculate_combat_rewards() -> Dictionary:
 	# The enemy party's XP is what it cost to build, so it is the honest measure
 	# of what was just defeated. The player party earns a fraction of it, which
 	# CompanionSystem then DIVIDES among its members.
+	# A summon (anything with a summoner) is worth half what it was built
+	# from, pays no gold and drops nothing (normalization loose ends): it was
+	# called up for the fight, not someone with a purse.
 	var enemy_count := 0
 	var enemy_party_xp := 0
+	var gold_worth_xp := 0
 	for unit in all_units:
 		if unit.team == Team.ENEMY:
+			var worth: int = int(unit.character_data.get("xp_earned", 0))
+			if is_summon(unit):
+				enemy_party_xp += worth / 2
+				continue
 			enemy_count += 1
-			enemy_party_xp += int(unit.character_data.get("xp_earned", 0))
+			enemy_party_xp += worth
+			gold_worth_xp += worth
 
 	# --- XP REWARD ---
 	# A harder group pays more with no separate rule, because it cost more to
@@ -952,7 +961,7 @@ func _calculate_combat_rewards() -> Dictionary:
 
 	# --- GOLD REWARD ---
 	# Gold tracks the same number rather than a second difficulty measure.
-	var gold_reward := maxi(1, int(round(float(enemy_party_xp) * fraction * 0.5)))
+	var gold_reward := maxi(1, int(round(float(gold_worth_xp) * fraction * 0.5)))
 
 	# Trade skill bonus: best Trade in party adds 10% per level
 	var best_trade := 0
@@ -996,6 +1005,7 @@ func _calculate_combat_rewards() -> Dictionary:
 		"items": item_drops,
 		"enemy_count": enemy_count,
 		"enemy_party_xp": enemy_party_xp,
+		"gold_worth_xp": gold_worth_xp,
 		"jackpot_triggered": jackpot_triggered,
 		"jackpot_amount": jackpot_amount,
 		"trade_bonus": best_trade,
@@ -1147,9 +1157,10 @@ func _collect_enemy_loot() -> Dictionary:
 	var consumable_drops: Array[String] = []
 	var bonus_gold: int = 0
 
-	# Walk every dead enemy unit's combat_inventory
+	# Walk every dead enemy unit's combat_inventory (a summon carries nothing
+	# that drops: its gear is its body)
 	for unit in all_units:
-		if unit.team != Team.ENEMY:
+		if unit.team != Team.ENEMY or is_summon(unit):
 			continue
 		for entry in unit.combat_inventory:
 			var item_id: String = entry.get("item_id", "")
@@ -5119,6 +5130,9 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 	# Image's Ghostly, a Smoking Mirror's spawning (its template's `innate`).
 	# What its sheet owns does its work, as for everyone at a fight's start.
 	prepare_unit_for_combat(summon_unit)
+	# What its summoner's `summons.` holds lend it (+10 max HP for all my
+	# summons), from the start.
+	ValuePaths.take_lent_holds(summon_unit)
 	# A summon that moves on its own (Ball Lightning, Searing Orb): its turn
 	# is _mover_turn, with the power it was cast with.
 	if template.has("mover"):
@@ -8968,8 +8982,9 @@ func _grant_kill_reward(killer: Node, victim: Node, on_kill: Dictionary,
 				victim.corpse_destroyed = true
 			combat_log.emit("%s rises again, for %s." % [victim.unit_name, killer.unit_name])
 			result.effects_applied.append({"type": "raise", "as": str(on_kill["raise"])})
-	# Gold is the party's purse: only a party killer fills it.
-	if not "team" in killer or killer.team != Team.PLAYER:
+	# Gold is the party's purse: only a party killer fills it, and a summon
+	# has none to give.
+	if not "team" in killer or killer.team != Team.PLAYER or is_summon(victim):
 		return
 	var gold_spec: Dictionary = on_kill.get("gold", {})
 	if gold_spec.is_empty():
@@ -9647,6 +9662,11 @@ func _check_zoc_reactions(mover: Node, old_pos: Vector2i, new_pos: Vector2i) -> 
 
 
 ## Return all live units whose summoner_id matches caster.get_instance_id()
+## Is `unit` a summon (made by someone, its `summoner_id` set)?
+func is_summon(unit: Node) -> bool:
+	return unit != null and "summoner_id" in unit and int(unit.summoner_id) != 0
+
+
 func _get_owned_summons(caster: Node) -> Array:
 	var caster_id = caster.get_instance_id()
 	var result: Array = []

@@ -179,6 +179,13 @@ const SKILL_GROUP_CATEGORIES: Array[String] = ["magic", "combat", "general"]
 const NAMESPACES: Array[String] = ["attribute", "skill", "resource", "stat", "resist",
 	"skills", "attributes", "affinity", "pressure", "propagation", "world"]
 
+## `summons.<path>` (normalization loose ends): a hold its holder keeps for
+## every summon it owns (ValuePaths reads it on each one, live) — "+10 max HP
+## for all my summons". Only a held value can be lent so, and only by a hold.
+const SUMMONS_PREFIX: String = "summons."
+const SUMMONS_NAMESPACES: Array[String] = ["stat", "resist", "attribute", "skill", "attributes", "skills"]
+const SUMMONS_MODES: Array[String] = ["fortify", "drain", "set", "multiply"]
+
 ## The `world.` values (stage 5): numbers about life off the battlefield,
 ## held like stats (a trait's `effects`, a status's holds) and read through
 ## CharacterSystem.world_value.
@@ -2551,11 +2558,17 @@ static func _validate_modify(effect: Dictionary, where: String, errs: Array[Stri
 		if not msg.is_empty():
 			errs.append("%s: %s" % [where, msg])
 		elif mode in MODES:
-			var ns: String = String(effect["value"]).get_slice(".", 0)
+			var path: String = String(effect["value"])
+			if path.begins_with(SUMMONS_PREFIX):
+				path = path.substr(SUMMONS_PREFIX.length())
+				if not mode in SUMMONS_MODES:
+					errs.append("%s: a summons. value is held: mode '%s' is not one of %s"
+						% [where, mode, ", ".join(SUMMONS_MODES)])
+			var ns: String = path.get_slice(".", 0)
 			if not mode in MODES_BY_NAMESPACE[ns]:
 				errs.append("%s: mode '%s' is not allowed on %s. values (allowed: %s)"
 					% [where, mode, ns, ", ".join(MODES_BY_NAMESPACE[ns])])
-			elif ns == "stat" and String(effect["value"]).get_slice(".", 1) in FLAT_ONLY_STATS \
+			elif ns == "stat" and path.get_slice(".", 1) in FLAT_ONLY_STATS \
 					and not mode in ["fortify", "drain"]:
 				errs.append("%s: %s is a number of points; only fortify and drain change it"
 					% [where, effect["value"]])
@@ -2824,6 +2837,11 @@ static func _validate_damage_type(t, where: String, errs: Array[String]) -> void
 
 ## Empty string when `path` is a valid value path, otherwise the reason.
 static func _value_path_error(path: String) -> String:
+	if path.begins_with(SUMMONS_PREFIX):
+		var inner: String = path.substr(SUMMONS_PREFIX.length())
+		if not inner.get_slice(".", 0) in SUMMONS_NAMESPACES:
+			return "'%s': summons. takes a %s value" % [path, ", ".join(SUMMONS_NAMESPACES)]
+		return _value_path_error(inner)
 	var parts := path.split(".")
 	# The one 3-word path: skills.element.<element>.
 	if parts.size() == 3 and parts[0] == "skills" and parts[1] == "element":

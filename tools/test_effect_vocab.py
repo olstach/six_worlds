@@ -614,6 +614,22 @@ class EffectVocabTests(unittest.TestCase):
         perk["technique"]["save"] = {"stat": "constitution", "dc": 13, "tier": "hard"}
         self.assertNotEqual(check_perk(perk, "p"), [])
 
+    def test_summons_namespace(self):
+        # Loose ends Task 4: a summoner's hold for all its summons.
+        from effect_check import check_effect
+        ok = {"op": "modify", "value": "summons.stat.max_hp", "mode": "fortify", "amount": 10}
+        self.assertEqual(check_effect(ok, "x"), [])
+        self.assertEqual(check_effect({"op": "modify", "value": "summons.attribute.strength",
+                                       "mode": "fortify", "amount": 2}, "x"), [])
+        self.assertTrue(check_effect({"op": "modify", "value": "summons.summons.stat.max_hp",
+                                      "mode": "multiply", "amount": 1.1}, "x"))
+        self.assertTrue(check_effect({"op": "modify", "value": "summons.resource.hp",
+                                      "mode": "restore", "amount": 5}, "x"))
+        self.assertTrue(check_effect({"op": "modify", "value": "summons.attribute.strength",
+                                      "mode": "damage", "amount": 2}, "x"))
+        from content.sections._effects_words import _modify
+        self.assertEqual(_modify(ok), "your summons: +10 max HP")
+
     def test_summon_level(self):
         # Loose ends Task 3: a summon outside a spell names its own level 1-9.
         from effect_check import check_effect, SPELL_NO_SAVE

@@ -77,11 +77,13 @@ static func total(unit: Node, damage_type: String) -> float:
 ## and may reach the absorption cap. Of several sets that reach this type
 ## (resist.fire, resist.all_elemental, resist.all ...) the last one added wins.
 static func _apply_holds(unit: Node, damage_type: String, base: float) -> float:
-	if unit == null or not "effect_holds" in unit or unit.effect_holds.is_empty():
+	# Its own holds and, for a summon, its summoner's summons.resist. ones.
+	var holds: Array = ValuePaths._holds_of(unit)
+	if holds.is_empty():
 		return base
 	var has_set: bool = false
 	var set_to: float = 0.0
-	for hold in unit.effect_holds:
+	for hold in holds:
 		if str(hold.mode) != "set":
 			continue
 		var value: String = str(hold.value)
@@ -299,7 +301,7 @@ static func _gather(unit: Node, damage_type: String) -> Dictionary:
 	#    until 2026-11-26, and with twenty named effect strings before that.
 	#    They are `while_active` modifies now, held under the status's id.
 	if "effect_holds" in unit:
-		for hold in unit.effect_holds:
+		for hold in ValuePaths._holds_of(unit):
 			var value: String = str(hold.value)
 			if not value.begins_with("resist.") \
 					or not hold_covers(value.trim_prefix("resist."), damage_type):

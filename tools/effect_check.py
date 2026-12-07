@@ -85,6 +85,9 @@ OBSTACLE_NAMES = _gd_list(_vocab_src, "OBSTACLE_NAMES")
 MODES_PY = _gd_list(_vocab_src, "MODES")
 MODES_BY_NAMESPACE = _gd_dict_of_lists(_vocab_src, "MODES_BY_NAMESPACE")
 NAMESPACES = _gd_list(_vocab_src, "NAMESPACES")
+SUMMONS_NAMESPACES = _gd_list(_vocab_src, "SUMMONS_NAMESPACES")
+SUMMONS_MODES = _gd_list(_vocab_src, "SUMMONS_MODES")
+SUMMONS_PREFIX = "summons."   # EffectVocab.SUMMONS_PREFIX
 ATTRIBUTES = _gd_list(_vocab_src, "ATTRIBUTES")
 SKILL_GROUP_CATEGORIES = _gd_list(_vocab_src, "SKILL_GROUP_CATEGORIES")
 UNREADABLE_NAMESPACES = _gd_list(_vocab_src, "UNREADABLE_NAMESPACES")
@@ -991,11 +994,17 @@ def _validate_modify(effect, where, errs):
         if msg:
             errs.append(f"{where}: {msg}")
         elif mode in MODES_PY:
-            ns = str(effect["value"]).split(".")[0]
+            path = str(effect["value"])
+            if path.startswith(SUMMONS_PREFIX):
+                path = path[len(SUMMONS_PREFIX):]
+                if mode not in SUMMONS_MODES:
+                    errs.append(f"{where}: a summons. value is held: mode '{mode}' is not one of "
+                                f"{_j(SUMMONS_MODES)}")
+            ns = path.split(".")[0]
             if mode not in MODES_BY_NAMESPACE[ns]:
                 errs.append(f"{where}: mode '{mode}' is not allowed on {ns}. values "
                             f"(allowed: {_j(MODES_BY_NAMESPACE[ns])})")
-            elif ns == "stat" and str(effect["value"]).split(".")[1] in FLAT_ONLY_STATS \
+            elif ns == "stat" and path.split(".")[1] in FLAT_ONLY_STATS \
                     and mode not in ("fortify", "drain"):
                 errs.append(f"{where}: {effect['value']} is a number of points; only fortify "
                             "and drain change it")
@@ -1232,6 +1241,11 @@ def _validate_damage_type(t, where, errs):
 # ── Names ───────────────────────────────────────────────────────────────────
 def _value_path_error(path):
     """Empty string when `path` is a valid value path, otherwise the reason."""
+    if path.startswith(SUMMONS_PREFIX):
+        inner = path[len(SUMMONS_PREFIX):]
+        if inner.split(".")[0] not in SUMMONS_NAMESPACES:
+            return f"'{path}': summons. takes a {_j(SUMMONS_NAMESPACES)} value"
+        return _value_path_error(inner)
     parts = path.split(".")
     # The one 3-word path: skills.element.<element>.
     if len(parts) == 3 and parts[0] == "skills" and parts[1] == "element":

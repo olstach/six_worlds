@@ -1120,6 +1120,13 @@ static func _units_near_words(u: Dictionary) -> String:
 
 static func _modify_sentence(effect: Dictionary, entry: Dictionary, note: String) -> String:
 	var value: String = str(effect.get("value", ""))
+	# A hold for every summon its holder owns (loose ends): the change itself,
+	# said of them.
+	if value.begins_with(EffectVocab.SUMMONS_PREFIX):
+		var lent: Dictionary = effect.duplicate()
+		lent["value"] = value.substr(EffectVocab.SUMMONS_PREFIX.length())
+		var inner: String = _modify_sentence(lent, entry, note)
+		return "your summons: " + inner if inner != "" else ""
 	var mode: String = str(effect.get("mode", ""))
 	var amount_raw = effect.get("amount", 0)
 	var ns: String = value.get_slice(".", 0)

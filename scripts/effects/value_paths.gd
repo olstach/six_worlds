@@ -56,6 +56,13 @@ static func add_hold(unit: Node, value: String, mode: String, amount: float,
 		push_error("ValuePaths.add_hold: unknown value path '%s'" % value)
 		return
 	var namespace_name: String = value.get_slice(".", 0)
+	# `summons.<path>`: held here for every summon this unit owns (_holds_of
+	# hands it to each of them as <path>). Only hold modes.
+	if namespace_name == "summons":
+		if not mode in EffectVocab.SUMMONS_MODES:
+			push_error("ValuePaths.add_hold: mode '%s' on '%s' is not a hold" % [mode, value])
+			return
+		namespace_name = value.get_slice(".", 1)
 	if namespace_name == "pressure":
 		push_error("ValuePaths.add_hold: pressure is instant and keeps no hold")
 		return
@@ -101,6 +108,10 @@ static func add_hold(unit: Node, value: String, mode: String, amount: float,
 ## path lists itself.
 static func expand(value: String) -> Array[String]:
 	var out: Array[String] = []
+	if value.begins_with(EffectVocab.SUMMONS_PREFIX):
+		for member in expand(value.substr(EffectVocab.SUMMONS_PREFIX.length())):
+			out.append(EffectVocab.SUMMONS_PREFIX + member)
+		return out
 	var parts: PackedStringArray = value.split(".")
 	if parts[0] == "attributes" and parts.size() == 2:
 		for attr in EffectVocab.ATTRIBUTES:
@@ -230,7 +241,7 @@ static func flat_sum(unit: Node, value: String, spell: Dictionary = {}) -> float
 	var sum: float = AuraSystem.flat_total(unit, value)
 	if not "effect_holds" in unit:
 		return sum
-	for hold in unit.effect_holds:
+	for hold in _holds_of(unit):
 		if hold.value != value or not _hold_counts(hold, spell, unit):
 			continue
 		match str(hold.mode):
@@ -258,11 +269,12 @@ static func apply_scaling(unit: Node, value: String, base: float, spell: Diction
 	if unit == null:
 		return base
 	var factor: float = AuraSystem.factor(unit, value)
-	if not "effect_holds" in unit or unit.effect_holds.is_empty():
+	var holds: Array = _holds_of(unit)
+	if holds.is_empty():
 		return base * factor
 	var has_set: bool = false
 	var set_to: float = 0.0
-	for hold in unit.effect_holds:
+	for hold in holds:
 		if hold.value != value or not _hold_counts(hold, spell, unit):
 			continue
 		match str(hold.mode):
@@ -280,10 +292,52 @@ static func holds_on(unit: Node, value: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if unit == null or not "effect_holds" in unit:
 		return out
-	for hold in unit.effect_holds:
+	for hold in _holds_of(unit):
 		if hold.value == value:
 			out.append(hold.duplicate())
 	return out
+
+
+## The holds that count on `unit`: its own, and for a summon, each
+## `summons.<path>` hold its summoner keeps, as a hold on <path> (normalization
+## loose ends: "+10 max HP for all my summons" is one hold on the summoner).
+static func _holds_of(unit: Node) -> Array:
+	if unit == null or not "effect_holds" in unit:
+		return []
+	var owner: Node = summoner_of(unit)
+	if owner == null or not "effect_holds" in owner:
+		return unit.effect_holds
+	var out: Array = unit.effect_holds.duplicate()
+	for hold in owner.effect_holds:
+		var v: String = str(hold.value)
+		if v.begins_with(EffectVocab.SUMMONS_PREFIX):
+			var lent: Dictionary = hold.duplicate()
+			lent["value"] = v.substr(EffectVocab.SUMMONS_PREFIX.length())
+			out.append(lent)
+	return out
+
+
+## A summon just made takes what its summoner's `summons.` holds lend it
+## (CombatManager._spawn_summoned_unit), as if they had just been placed.
+static func take_lent_holds(summon: Node) -> void:
+	var owner: Node = summoner_of(summon)
+	if owner == null or not "effect_holds" in owner:
+		return
+	var lent: Array = []
+	for hold in owner.effect_holds:
+		var v: String = str(hold.value)
+		if v.begins_with(EffectVocab.SUMMONS_PREFIX):
+			lent.append(v.substr(EffectVocab.SUMMONS_PREFIX.length()))
+	if not lent.is_empty():
+		_after_change(summon, lent)
+
+
+## The unit that summoned `unit`, while it is still about; else null.
+static func summoner_of(unit: Node) -> Node:
+	if unit == null or not "summoner_id" in unit or int(unit.summoner_id) == 0:
+		return null
+	var owner: Object = instance_from_id(int(unit.summoner_id))
+	return owner as Node if owner != null and is_instance_valid(owner) else null
 
 
 ## The hold `source_id` keeps on `value` goes (one with a different `if`, a
@@ -323,7 +377,7 @@ static func _write_hold_total(unit: Node, bonus_key: String, prefix: String,
 	var data: Dictionary = unit.character_data
 	var total: int = 0
 	var value: String = prefix + name
-	for hold in unit.effect_holds:
+	for hold in _holds_of(unit):
 		if hold.value != value:
 			continue
 		var amount: int = int(round(float(hold.amount)))
@@ -400,6 +454,15 @@ static func refresh_character(unit: Node) -> void:
 ## After holds on `values` changed, write their totals onto the character and
 ## refresh the derived stats ONCE, however many values changed together.
 static func _after_change(unit: Node, values: Array) -> void:
+	# A summoner's `summons.` holds changed: each summon it owns takes the
+	# change as its own value.
+	var lent: Array = []
+	for value in values:
+		if str(value).begins_with(EffectVocab.SUMMONS_PREFIX):
+			lent.append(str(value).substr(EffectVocab.SUMMONS_PREFIX.length()))
+	if not lent.is_empty() and CombatManager != null:
+		for summon in CombatManager._get_owned_summons(unit):
+			_after_change(summon, lent)
 	var changed: bool = false
 	var done: Array[String] = []
 	for value in values:

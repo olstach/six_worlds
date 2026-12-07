@@ -10,7 +10,7 @@ extends Node
 
 const LooseEndsMeasure = preload("res://tools/loose_ends_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/loose_ends_baseline.json"
-const EXPECTED_CHECKS: int = 3
+const EXPECTED_CHECKS: int = 5
 
 var failures: int = 0
 var checks_run: int = 0
@@ -53,6 +53,8 @@ func _ready() -> void:
 	_check_baseline_present()
 	_check_difficulty_ladder()
 	_check_summons_are_built()
+	_check_summons_follow_summoner()
+	_check_summon_rewards()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway" % [checks_run, EXPECTED_CHECKS])
@@ -307,3 +309,83 @@ func _check_summons_are_built() -> void:
 			if absf(new_mean - old_mean) > 0.25 * old_mean:
 				_fail("level %d summons' mean %s %.0f, was %.0f (more than 25%% off)" % [lv, pair[2], new_mean, old_mean])
 	_done()
+
+
+## Task 4: a summoner's `summons.` holds reach every summon it owns, live, and
+## no one else's; a hold placed or released after the summon came works too.
+func _check_summons_follow_summoner() -> void:
+	var caster: CombatUnit = LooseEndsMeasure._caster(self, grid)
+	var other: CombatUnit = LooseEndsMeasure._caster(self, grid)
+	LooseEndsMeasure.StatusMeasure._place(other, grid, Vector2i(3, 3))
+	var mine: CombatUnit = CombatManager._spawn_summoned_unit(caster, "Zombie", Vector2i(12, 10), 3, 40).get("unit")
+	var theirs: CombatUnit = CombatManager._spawn_summoned_unit(other, "Zombie", Vector2i(4, 3), 3, 40).get("unit")
+	if mine == null or theirs == null:
+		_fail("the summons for the summoner check were not made")
+		_done()
+		return
+	var mine_hp: int = mine.max_hp
+	var theirs_hp: int = theirs.max_hp
+	var own_hp: int = caster.max_hp
+	var mine_str: int = CharacterSystem.get_effective_attribute(mine.character_data, "strength")
+	ValuePaths.add_hold(caster, "summons.stat.max_hp", "fortify", 10.0, "loose_test")
+	ValuePaths.add_hold(caster, "summons.attribute.strength", "fortify", 3.0, "loose_test")
+	if mine.max_hp != mine_hp + 10:
+		_fail("a summons.stat.max_hp +10 hold left my summon at %d HP (was %d)" % [mine.max_hp, mine_hp])
+	if theirs.max_hp != theirs_hp:
+		_fail("another summoner's summon moved to %d HP (was %d)" % [theirs.max_hp, theirs_hp])
+	if caster.max_hp != own_hp:
+		_fail("the summoner's own max HP moved (%d -> %d)" % [own_hp, caster.max_hp])
+	if CharacterSystem.get_effective_attribute(mine.character_data, "strength") != mine_str + 3:
+		_fail("a summons.attribute.strength +3 hold left my summon's Strength at %d (was %d)"
+			% [CharacterSystem.get_effective_attribute(mine.character_data, "strength"), mine_str])
+	var later: CombatUnit = CombatManager._spawn_summoned_unit(caster, "Zombie", Vector2i(13, 10), 3, 40).get("unit")
+	if later != null and later.max_hp != mine_hp + 10:
+		_fail("a summon made while the hold stands has %d HP, want %d" % [later.max_hp, mine_hp + 10])
+	ValuePaths.release(caster, "loose_test")
+	if mine.max_hp != mine_hp or CharacterSystem.get_effective_attribute(mine.character_data, "strength") != mine_str:
+		_fail("releasing the summons. holds left my summon at %d HP, Strength %d" % [mine.max_hp,
+			CharacterSystem.get_effective_attribute(mine.character_data, "strength")])
+	var words: PackedStringArray = TooltipText.describe_effects([{"op": "modify",
+		"value": "summons.stat.max_hp", "mode": "fortify", "amount": 10}])
+	if words.is_empty() or words[0].find("your summons: +10 max HP") == -1:
+		_fail("the tooltip says %s for summons.stat.max_hp +10" % str(words))
+	for u in [mine, theirs, later, caster, other]:
+		if u != null:
+			LooseEndsMeasure._remove(u, grid)
+	_done()
+
+
+## Task 4: an enemy's summon pays half its XP, no gold (end of fight or a
+## kill's on_kill gold), and drops nothing.
+func _check_summon_rewards() -> void:
+	var boss: CombatUnit = LooseEndsMeasure._caster(self, grid)
+	boss.team = CombatManager.Team.ENEMY
+	boss.character_data["xp_earned"] = 400
+	var pet: CombatUnit = CombatManager._spawn_summoned_unit(boss, "Zombie", Vector2i(12, 10), 3, 40).get("unit")
+	if pet == null:
+		_fail("the enemy summon for the reward check was not made")
+		_done()
+		return
+	pet.character_data["xp_earned"] = 300
+	pet.combat_inventory = [{"item_id": "iron_sword", "quantity": 1}]
+	boss.combat_inventory = []
+	var saved_units: Array = CombatManager.all_units.duplicate()
+	CombatManager.all_units = [boss, pet]
+	var r: Dictionary = CombatManager._calculate_combat_rewards()
+	if int(r.get("enemy_party_xp", -1)) != 400 + 150:
+		_fail("an enemy party of 400 XP and a 300-XP summon counted %d XP, want 550" % int(r.get("enemy_party_xp", -1)))
+	if int(r.get("gold_worth_xp", -1)) != 400:
+		_fail("the gold was worked from %d XP, want 400 (no summon)" % int(r.get("gold_worth_xp", -1)))
+	if "iron_sword" in r.get("items", []):
+		_fail("the summon's carried sword dropped as loot")
+	CombatManager.all_units = saved_units
+	var killer: CombatUnit = LooseEndsMeasure._caster(self, grid)
+	var gold_before: int = GameState.gold
+	CombatManager._grant_kill_reward(killer, pet, {"gold": {"flat": 10, "pct_of_xp_worth": 50}},
+		{"effects_applied": []})
+	if GameState.gold != gold_before:
+		_fail("killing a summon paid %d gold" % (GameState.gold - gold_before))
+	for u in [pet, boss, killer]:
+		LooseEndsMeasure._remove(u, grid)
+	_done()
+
