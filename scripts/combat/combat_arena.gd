@@ -1624,7 +1624,8 @@ func _on_active_skill_selected(skill_data: Dictionary, choice: int = -1) -> void
 		_cancel_action_mode()
 		return
 	# Show full range area (dim) plus valid targets (bright), same as spell targeting
-	var skill_range: int = int(spell.get("target", {}).get("range", 1))
+	# (Its reach as the engine reads it: Blinded shortens it, as a spell's.)
+	var skill_range: int = CombatManager.spell_reach(unit, spell)
 	var range_area = combat_grid.get_spell_range_tiles(unit.grid_position, 0, skill_range)
 	combat_grid.highlight_spell_range_and_area(range_area, valid_targets)
 	_log_message("Select target for %s..." % skill_data.get("name", "???"))
@@ -2562,6 +2563,8 @@ func _log_cast_results(caster: Node, results: Array) -> void:
 				"effect":
 					# What the effect resolver did (a technique's blow, a heal ...)
 					var who: String = str(effect.get("to", ""))
+					if who == "" and target != null:
+						who = target.unit_name
 					match str(effect.get("op", "")):
 						"strike", "damage":
 							if effect.get("applied", false) and float(effect.get("amount", 0)) > 0:
@@ -4054,6 +4057,22 @@ func _ai_score_technique(unit: CombatUnit, entry: Dictionary, opponents: Array[N
 	# Studying a foe tells the AI nothing it uses.
 	if ops.keys() == ["examine"]:
 		return none
+	# What it puts on its own user: not again while it still carries it (a
+	# Chöd offering every turn would bleed it dry), and spellpower is no use
+	# to a unit with no spell to cast.
+	for effect in CombatManager._technique_effects_flat(t):
+		if str(effect.get("op", "")) != "status" or not str(effect.get("to", "target")) in ["caster", "target"]:
+			continue
+		var sname: String = str(effect.get("status", ""))
+		var on_self: bool = str(effect.get("to", "")) == "caster" or CombatManager.needs_no_aim(spell)
+		if not on_self:
+			continue
+		if unit.has_status(sname):
+			return none
+		var def: Dictionary = CombatManager.get_all_status_definitions().get(sname, {})
+		if JSON.stringify(def.get("while_active", [])).contains("spellpower") \
+				and CombatManager.get_castable_spells(unit).is_empty():
+			return none
 	var hurts: bool = ops.has("strike") or ops.has("damage")
 	var dist: int = _grid_distance(unit.grid_position, nearest.grid_position)
 	var hp_pct: float = float(unit.current_hp) / maxf(1.0, float(unit.max_hp))

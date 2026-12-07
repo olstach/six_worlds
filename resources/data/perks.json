@@ -3310,7 +3310,7 @@
       "skill": "ritual",
       "required_level": 1,
       "requires_perks": [],
-      "description": "Active. Consume a charm to empower the next spell from its school: +20% Spellpower, +1 turn duration, or +10% accuracy.",
+      "description": "Active. Consume a charm to empower the next spell from its school: +20% Spellpower, +1 turn duration, or +10% Spellpower.",
       "flavor": "",
       "is_mantra": false,
       "technique": {
@@ -3364,7 +3364,7 @@
                     "adds": [
                       {
                         "op": "modify",
-                        "value": "stat.accuracy",
+                        "value": "stat.spellpower_pct",
                         "mode": "fortify",
                         "amount": 10
                       }

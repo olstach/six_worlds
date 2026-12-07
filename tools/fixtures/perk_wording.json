@@ -144,7 +144,7 @@
 	],
 	"attune_charm": [
 		"target: yourself",
-		"one of, as its user picks — power: puts on a charm it carries, with +20% spellpower for that charm's school; duration: puts on a charm it carries, with +1 status turns for that charm's school; aim: puts on a charm it carries, with +10 accuracy for that charm's school",
+		"one of, as its user picks — power: puts on a charm it carries, with +20% spellpower for that charm's school; duration: puts on a charm it carries, with +1 status turns for that charm's school; aim: puts on a charm it carries, with +10% spellpower for that charm's school",
 		"costs nothing, a free action"
 	],
 	"avatar_of_the_storm": [

@@ -865,6 +865,9 @@ def _validate_op(op, effect, where, errs, spell_ctx=NOT_SPELL):
                 for j, e in enumerate(o["effects"]):
                     if not isinstance(e, dict):
                         errs.append(f"{where}.of[{i}].effects[{j}]: must be an effect object")
+                    elif str(e.get("to", "target")) != "target":
+                        # (an option reaches whoever the choose reaches)
+                        errs.append(f"{where}.of[{i}].effects[{j}]: an option's effect reaches the choose's target ('to' may only be target)")
                     else:
                         errs.extend(check_effect(e, f"{where}.of[{i}].effects[{j}]", False, spell_ctx))
             if "default" in effect and not (_is_number(effect["default"]) and 0 <= effect["default"] < len(options)):

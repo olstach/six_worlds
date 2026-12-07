@@ -1694,9 +1694,9 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
       - **Built where the code ignored it:** Final Cut's resist ignore;
         Trap Maker's snare bites for 30% of Focus (it dealt 12); Attune
         Charm's duration option (+1 status turn for the charm's school).
-      - **Question: Attune Charm's "aim" option** gives +10 accuracy to the
-        charm's school, but spells never roll to hit, so it does nothing
-        yet. Keep, change, or drop it?
+      - **Attune Charm's "aim" option** gave +10 accuracy, which spells never
+        roll; Olaf's ruling (2026-12-07): +10% spellpower for the charm's
+        school instead.
       - **Different numbers:** Lunge / Whirling Advance reach dash + 1 (a
         reach-2 weapon loses a tile); Improvised Masterpiece's Demoralize and
         Distract reach 3 tiles (they read radius 2); That Was Supposed to
@@ -1709,9 +1709,13 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
         stacks, Unraveling removes positive statuses, Chöd's spellpower is a
         stacking `Chod_Offering` status, the area attacks never roll to hit
         (as before).
-      - **Damaru rhythm never builds** (found during P2, not caused by it):
-        the items say `special_mechanic: rhythm_charge`, the code checks
-        `damaru_charges`.
+- [ ] **Damaru rhythm never builds** (found during P2, not caused by it;
+      Olaf 2026-12-07: fix it). The 35 Damaru items say `special_mechanic:
+      rhythm_charge`, but `combat_manager.gd` (after a spell lands) checks for
+      `damaru_charges`, so the charge never counts up and its discount never
+      fires. Normalize it with the rest: the rhythm as a stacking status the
+      item's `triggers` add on `spell_lands`, the discount a hold on that
+      status, `special_mechanic` and `CombatUnit.damaru_charges` gone.
 - [ ] **P3 — the 290 description-only perks** (middle way: small hooks built,
       big systems listed — §14).
 

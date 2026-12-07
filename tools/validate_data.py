@@ -1325,7 +1325,7 @@ for _aid in sorted(_aura_ids - _named):
         "unit declares it — it can never fire")
 
 
-# AoE shape names, across both spells and perk combat_data. An unknown shape
+# AoE shape names, across spells and techniques (perks P2). An unknown shape
 # falls back to a circle inside AoEResolver with only a push_warning, which
 # turns a sweep into a burst without anything going red.
 _shapes = set()
@@ -1336,21 +1336,10 @@ for _section in ("skill_perks", "cross_perks"):
     for _pk in perks_data.get(_section, {}).values():
         if not isinstance(_pk, dict):
             continue
-        _aoe = _pk.get("combat_data", {}).get("aoe")
+        _aoe = (_pk.get("technique") or {}).get("area")
         if isinstance(_aoe, dict):
-            _shapes.add(str(_aoe.get("type", "circle")))
+            _shapes.add(str(_aoe.get("shape", "circle")))
 check_vocabulary("aoe shape", _shapes)
-
-# Effect types dispatched by use_active_skill (P2 makes them techniques).
-_effect_types = set()
-for _section in ("skill_perks", "cross_perks"):
-    for _pk in perks_data.get(_section, {}).values():
-        if not isinstance(_pk, dict):
-            continue
-        _cd = _pk.get("combat_data", {})
-        if _cd.get("effect"):
-            _effect_types.add(str(_cd["effect"]))
-check_vocabulary("active skill effect", _effect_types)
 
 _cs_src = open(os.path.join(ROOT, "scripts/combat/combat_stats.gd"), encoding="utf-8").read()
 # (Perks P1: a perk's conditions are `if` words in its effect lists, checked by

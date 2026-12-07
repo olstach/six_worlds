@@ -2440,6 +2440,9 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 						var e = o["effects"][j]
 						if typeof(e) != TYPE_DICTIONARY:
 							errs.append("%s.of[%d].effects[%d]: must be an effect object" % [where, i, j])
+						elif str(e.get("to", "target")) != "target":
+							# (an option reaches whoever the choose reaches)
+							errs.append("%s.of[%d].effects[%d]: an option's effect reaches the choose's target ('to' may only be target)" % [where, i, j])
 						else:
 							errs.append_array(validate(e, "%s.of[%d].effects[%d]" % [where, i, j], false, spell_ctx))
 				if effect.has("default") and not (_is_number(effect["default"]) and effect["default"] >= 0

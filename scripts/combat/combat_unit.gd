@@ -90,7 +90,6 @@ var selected_ammo_id: String = ""  # Which ammo is loaded; "" = default (bone ar
 var enemies_hit_this_combat: Array = []  # Tracks enemies hit for cheap_shot (first-attack crit bonus)
 var marked_target: Node = null             # Target marked by call_the_shot; first ally to attack gets bonus
 var is_marked: bool = false               # Set on the defender by call_the_shot; cleared on first hit or defender's turn start
-var call_the_shot_used_this_turn: bool = false  # Prevents call_the_shot from being used twice per turn
 var is_stealthed: bool = false             # Whether this unit is in stealth (shadow_strike system)
 var status_effects: Array = []  # Active status effects on this unit
 

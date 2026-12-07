@@ -328,6 +328,22 @@ func _check_buffs_and_debuffs() -> void:
 	if _has(crowd[4], "Cursed"):
 		_fail("unraveling: cursed an ally with nothing to strip")
 
+	# A stance (action ends_turn) spends the turn through use_action, so
+	# action_used reports 0 left and the arena ends the player's turn.
+	SpellMeasure._clear_field(grid)
+	var stander := _unit(0, Vector2i(5, 5), ["shield_wall"])
+	_turn(stander, [stander])
+	var reported: Array = [-1]
+	var listen := func(_u, left): reported[0] = left
+	CombatManager.action_used.connect(listen)
+	var stance: Dictionary = CombatManager.use_technique(stander, "shield_wall", stander.grid_position)
+	CombatManager.action_used.disconnect(listen)
+	if not stance.get("success", false):
+		_fail("shield_wall: could not be used: %s" % stance.get("reason", ""))
+	elif int(reported[0]) != 0 or stander.actions_remaining != 0:
+		_fail("shield_wall: the stance left the turn open (action_used said %d, %d left)"
+			% [int(reported[0]), stander.actions_remaining])
+
 	SpellMeasure._clear_field(grid)
 	CombatManager.all_units = []
 	SpellMeasure._let_go(held)

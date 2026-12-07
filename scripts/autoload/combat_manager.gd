@@ -4276,6 +4276,13 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		target_pos: Vector2i, spellpower_bonus: int, mana_cost: int,
 		spend_action: bool) -> Dictionary:
 	var targeting = spell.get("targeting", "single")
+	# Too Fast to React, if it is queued: a spell spends it whichever way it
+	# resolves (a summon, a zone, a step); a technique leaves it for the next
+	# spell.
+	var unresisted_now: bool = false
+	if not bool(spell.get("technique", false)):
+		unresisted_now = _next_cast_unresisted
+		_next_cast_unresisted = false
 	# How it travels (SpellInfo.delivery_kind). A bolt hits the first unit on
 	# its way, or the wall that stops it; a beam stops at the first wall.
 	var impact_pos: Vector2i = target_pos
@@ -4420,7 +4427,6 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 		var ground_result = {"effect": "terrain", "effects_applied": _resolver_log_entries(ground_entries)}
 		_emit_spell_cast(caster, spell, [], [ground_result])
 		_process_spell_cast_perks(caster, null, spell, ground_result)
-		_next_cast_unresisted = false
 		return {"success": true, "spell": spell, "targets": [], "results": [ground_result], "mana_cost": mana_cost}
 
 	# Apply effects to each target
@@ -4428,8 +4434,7 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 	# Too Fast to React, if it is queued: held across every target of this one
 	# cast and dropped afterwards, so a spell that hits five people ignores
 	# resistance on all five and the next spell is ordinary again.
-	_ignoring_resistance = _next_cast_unresisted
-	_next_cast_unresisted = false
+	_ignoring_resistance = unresisted_now
 	if _ignoring_resistance:
 		combat_log.emit("%s's spell answers to nothing." % caster.unit_name)
 
@@ -4477,7 +4482,7 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 	# Create ground effects for AoE spells that deal damage (or slam into
 	# walls, SpellInfo.ground_damage_type): over the spell's area size (2 for
 	# a size that is not a number of tiles, such as "battlefield", as before).
-	if targeting == "aoe":
+	if targeting == "aoe" and not bool(spell.get("technique", false)):
 		var spell_damage_type: String = SpellInfo.ground_damage_type(spell)
 		if spell_damage_type != "":
 			var raw_size = spell.get("area", {}).get("size", 2)
@@ -4852,7 +4857,9 @@ func _apply_spell_effects(caster: Node, target: Node, spell: Dictionary, bonus: 
 	# Magic_Mirror's (50%) reflects it back at the caster; target == caster
 	# afterwards, so a mirrored caster can't bounce it again. The reflected
 	# spell keeps the cast's context: its power and the tile it was aimed at.
-	if target != caster and SpellInfo.is_offensive(spell):
+	# (A technique is not a spell: Magic Mirror and the spell negates do not
+	# catch a sword technique or a thrown Phurba, as before P2.)
+	if target != caster and SpellInfo.is_offensive(spell) and not bool(spell.get("technique", false)):
 		var seen: Dictionary = _intercept(target, caster, "incoming_spell", false, [])
 		if seen.reflect:
 			combat_log.emit("%s's magic mirror hurls the spell back at %s!" % [target.unit_name, caster.unit_name])
@@ -8479,7 +8486,9 @@ func use_technique(user: Node, technique_id: String, target_pos: Vector2i,
 		"free":
 			pass
 		"ends_turn":
-			user.actions_remaining = 0
+			# Through use_action, so action_used fires and the arena ends the
+			# player's turn as it does after any last action.
+			use_action(maxi(1, user.actions_remaining))
 		_:
 			use_action(1)
 	var uses: Dictionary = t.get("uses", {})
@@ -9468,7 +9477,6 @@ func _process_turn_start_perks(unit: Node) -> void:
 	unit.dagger_attacks_this_turn = 0
 	unit.ranged_attacks_this_turn = 0
 	unit.attacks_this_turn = 0
-	unit.call_the_shot_used_this_turn = false
 	if "used_this_turn" in unit:
 		unit.used_this_turn.clear()
 	# Call the Shot: mark on defender expires at the start of their own turn

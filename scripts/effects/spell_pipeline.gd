@@ -39,11 +39,15 @@ static func damage(ctx: EffectContext, target: Node, amount: float, type) -> int
 	var caster: Node = ctx.caster
 	var element: String = primary_type(type)
 	var total_damage: int = int(amount) + ctx.power
+	# A technique's damage (a Phurba's throw, Drowning Pressure) is not a
+	# spell's: no spell-damage holds, variance, spell shields or Lord of
+	# Death, as before P2 (the old handlers dealt it straight).
+	var spell_made: bool = not (typeof(ctx.spell) == TYPE_DICTIONARY and bool(ctx.spell.get("technique", false)))
 
 	# The caster's stat.spell_damage multiplies (Chains of Suffering on black
 	# against the afflicted, Elementalist against a weakness): aimed at this
 	# target, dealing this type, while they are read.
-	if caster != null and "effect_holds" in caster and ctx.container_kind == "spell":
+	if spell_made and caster != null and "effect_holds" in caster and ctx.container_kind == "spell":
 		var prev_aim: Node = CombatManager._aim_perks_at(caster, target)
 		var prev_type: String = caster.dealing_type if "dealing_type" in caster else ""
 		if "dealing_type" in caster:
@@ -57,18 +61,19 @@ static func damage(ctx: EffectContext, target: Node, amount: float, type) -> int
 			caster.dealing_type = prev_type
 
 	# Variance ±15% (exactly 1.0 in measure mode)
-	total_damage = int(total_damage * CombatManager.variance(0.15))
+	if spell_made:
+		total_damage = int(total_damage * CombatManager.variance(0.15))
 
 	# A chain's later jumps are weaker (delivery.propagation.chain.falloff).
 	if ctx.damage_mult != 1.0:
 		total_damage = int(total_damage * ctx.damage_mult)
 
 	# Magic_Shield / Golden_Defense: 25% spell damage reduction
-	if StatusRules.has_flag(target, "spell_damage_reduction"):
+	if spell_made and StatusRules.has_flag(target, "spell_damage_reduction"):
 		total_damage = int(total_damage * 0.75)
 
 	# Lord of Death DY: empowered summons deal 30% bonus spell damage
-	if caster != null and "lord_of_death_empowered" in caster and caster.lord_of_death_empowered:
+	if spell_made and caster != null and "lord_of_death_empowered" in caster and caster.lord_of_death_empowered:
 		total_damage = int(total_damage * 1.3)
 
 	if typeof(type) == TYPE_DICTIONARY:

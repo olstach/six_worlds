@@ -689,6 +689,10 @@ static func _unresisted(effect: Dictionary, ctx: EffectContext, roll: Dictionary
 		var forced: Dictionary = roll.duplicate()
 		forced["success"] = false
 		forced["margin"] = mini(int(roll.get("margin", -1)), -1)
+		# A save rolled several times (`rolls`) fails at least once: the
+		# least failure, as a single save's margin is.
+		if forced.has("fails"):
+			forced["fails"] = maxi(int(forced["fails"]), 1)
 		return forced
 	return roll
 

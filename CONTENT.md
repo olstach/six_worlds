@@ -3395,8 +3395,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Residual Power** `residual_power`
   - desc: After casting a spell, regain 5-10% of the mana spent (random within range).
   - flavor: (empty)
-- **Attune Charm** `attune_charm` — target: yourself · one of, as its user picks — power: puts on a charm it carries, with +20% spellpower for that charm's school; duration: puts on a charm it carries, with +1 status turns for that charm's school; aim: puts on a charm it carries, with +10 accuracy for that charm's school · costs nothing, a free action
-  - desc: Active. Consume a charm to empower the next spell from its school: +20% Spellpower, +1 turn duration, or +10% accuracy.
+- **Attune Charm** `attune_charm` — target: yourself · one of, as its user picks — power: puts on a charm it carries, with +20% spellpower for that charm's school; duration: puts on a charm it carries, with +1 status turns for that charm's school; aim: puts on a charm it carries, with +10% spellpower for that charm's school · costs nothing, a free action
+  - desc: Active. Consume a charm to empower the next spell from its school: +20% Spellpower, +1 turn duration, or +10% Spellpower.
   - flavor: (empty)
 
 ### Level 2 `2`

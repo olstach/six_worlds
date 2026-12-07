@@ -410,7 +410,7 @@ G6 = {
     "attune_charm": {"target": SELF, "effects": [{"op": "choose", "default": 0, "of": [
         {"label": "power", "effects": [{"op": "attune", "adds": [mod("stat.spellpower_pct", 20)]}]},
         {"label": "duration", "effects": [{"op": "attune", "adds": [mod("stat.status_turns", 1)]}]},
-        {"label": "aim", "effects": [{"op": "attune", "adds": [mod("stat.accuracy", 10)]}]}]}]},
+        {"label": "aim", "effects": [{"op": "attune", "adds": [mod("stat.spellpower_pct", 10)]}]}  # Olaf 2026-12-07: spells never roll to hit]}]},
     "improvised_masterpiece": {"target": aoe("all"), "area": ring(3),
         "save": {"stat": "focus", "dc_stat": "strength"},
         "statuses": {
