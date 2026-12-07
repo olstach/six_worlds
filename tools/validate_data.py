@@ -1031,6 +1031,23 @@ for _section in ("skill_perks", "cross_perks"):
 # ── Expiry summons ──────────────────────────────────────────────────────────
 _summon_templates = load("resources/data/summon_templates.json")["templates"]
 
+# A summon template is an archetype (loose ends, Task 3): a spending plan
+# EnemySystem.build_summon reads. The old hand-scaled numbers are gone.
+_SUMMON_KEYS = {"name", "summoned", "attribute_weights", "skill_priorities", "guaranteed_spells",
+                "guaranteed_perks", "equipment_template", "resistances", "tags", "actions",
+                "ai_template", "innate", "auras", "movement_mode", "mover", "fixed_hp", "species"}
+for _sid, _tpl in _summon_templates.items():
+    if _sid.startswith("_") or not isinstance(_tpl, dict):
+        continue
+    for _k in _tpl:
+        if not _k.startswith("_") and _k not in _SUMMON_KEYS:
+            err("summon->shape", f"summon template '{_sid}': '{_k}' is not read (keys: {sorted(_SUMMON_KEYS)})")
+    for _k in ("name", "attribute_weights"):
+        if _k not in _tpl:
+            err("summon->shape", f"summon template '{_sid}' has no '{_k}'")
+    if _tpl.get("ai_template", "default") not in ai_templates:
+        err("summon->shape", f"summon template '{_sid}': ai_template '{_tpl.get('ai_template')}' is not in ai_templates.json")
+
 # (A status that hatches something when it runs out says so with an `expire`
 # trigger's `summon` effect, which check_status() checks against the templates.)
 

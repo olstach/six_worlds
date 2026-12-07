@@ -1,6 +1,6 @@
 {
   "base_bonuses": {
-    "_comment": "Per-level stat payouts per skill. NAMING: a `_pct` suffix means a percentage; a `party_` prefix means one member's skill pays the whole party, best member only (see PartyBonuses); a bare name is flat/absolute. A key here must match the derived stat it lands on exactly — one vocabulary, declared in scripts/combat/combat_stats.gd. Keys no code reads are listed in tools/vocabulary_baseline.json with the reason; validate_data.py fails on any new one. RESCALING: values authored before a consumer existed were never balanced against anything. When wiring one, keep the authored curve shape and move only the L10 ceiling — new = old * (target / old_L10). Ceilings chosen 2026-09-12: mental_resistance_pct 40 (=+8 on a d20 save, where 125 was an auto-pass at any DC), magic_resistance_pct 30, party_poison_disease_resistance_pct 30, party_healing_pct 50, movement_pct 50, summon_hp_pct 50.",
+    "_comment": "Per-level stat payouts per skill. NAMING: a `_pct` suffix means a percentage; a `party_` prefix means one member's skill pays the whole party, best member only (see PartyBonuses); a bare name is flat/absolute. A key here must match the derived stat it lands on exactly — one vocabulary, declared in scripts/combat/combat_stats.gd. Keys no code reads are listed in tools/vocabulary_baseline.json with the reason; validate_data.py fails on any new one. RESCALING: values authored before a consumer existed were never balanced against anything. When wiring one, keep the authored curve shape and move only the L10 ceiling — new = old * (target / old_L10). Ceilings chosen 2026-09-12: mental_resistance_pct 40 (=+8 on a d20 save, where 125 was an auto-pass at any DC), magic_resistance_pct 30, party_poison_disease_resistance_pct 30, party_healing_pct 50, movement_pct 50, summon_budget_pct 50.",
     "swords": {
       "stats": {
         "accuracy": {
@@ -444,7 +444,7 @@
           "at_5": 75,
           "at_10": 130
         },
-        "summon_hp_pct": {
+        "summon_budget_pct": {
           "curve": "climb",
           "at_5": 35.3,
           "at_10": 50
@@ -3910,7 +3910,8 @@
               "min": 1,
               "max": 3
             },
-            "duration": 3
+            "duration": 3,
+            "level": 6
           }
         ]
       }

@@ -401,7 +401,8 @@
 						{
 							"op": "summon",
 							"as": "Fungal_Spawn",
-							"owner": "caster"
+							"owner": "caster",
+							"level": 3
 						}
 					]
 				}
@@ -6004,7 +6005,8 @@
 					"radius": 4,
 					"on": "applied"
 				}
-			]
+			],
+			"summon_level": 5
 		},
 		{
 			"name": "Mantra_White_Saviouress",
@@ -6414,7 +6416,8 @@
 							"count": 2,
 							"max_owned": 6,
 							"acts_now": true,
-							"to": "caster"
+							"to": "caster",
+							"level": 7
 						}
 					],
 					"on": "applied"
@@ -6427,7 +6430,8 @@
 							"count": 2,
 							"max_owned": 6,
 							"acts_now": true,
-							"to": "caster"
+							"to": "caster",
+							"level": 7
 						}
 					],
 					"on": "turn_start"
@@ -7745,7 +7749,8 @@
 							"op": "summon",
 							"as": "crystal_formation",
 							"max_owned": 5,
-							"to": "caster"
+							"to": "caster",
+							"level": 7
 						}
 					],
 					"on": "turn_start"
@@ -7863,7 +7868,8 @@
 							"op": "summon",
 							"as": "spirit_guardian",
 							"max_owned": 4,
-							"to": "caster"
+							"to": "caster",
+							"level": 3
 						}
 					],
 					"on": "turn_start"
@@ -7912,25 +7918,29 @@
 							"op": "summon",
 							"as": "guardian_king_north",
 							"count": 1,
-							"to": "caster"
+							"to": "caster",
+							"level": 5
 						},
 						{
 							"op": "summon",
 							"as": "guardian_king_south",
 							"count": 1,
-							"to": "caster"
+							"to": "caster",
+							"level": 5
 						},
 						{
 							"op": "summon",
 							"as": "guardian_king_east",
 							"count": 1,
-							"to": "caster"
+							"to": "caster",
+							"level": 5
 						},
 						{
 							"op": "summon",
 							"as": "guardian_king_west",
 							"count": 1,
-							"to": "caster"
+							"to": "caster",
+							"level": 5
 						}
 					],
 					"on": "applied"
@@ -8005,7 +8015,16 @@
 			},
 			"flags": [
 				"empowers_next_summon"
-			]
+			],
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.summon_budget_pct",
+					"mode": "fortify",
+					"amount": 200
+				}
+			],
+			"description": "The next creature called is built from three times the budget; the call spends the blessing."
 		},
 		{
 			"name": "Binding_Bane_Dodge",
@@ -8488,7 +8507,8 @@
 							"op": "summon",
 							"as": "Smoke_Imp",
 							"count": 2,
-							"to": "caster"
+							"to": "caster",
+							"level": 5
 						}
 					]
 				}
@@ -9843,6 +9863,27 @@
 				}
 			],
 			"_comment": "A Kangling's offering: half the mana (or flesh) given, rounded up, as spellpower for the rest of the fight. Each offering is a stack."
+		},
+		{
+			"name": "Illusory",
+			"icon": "🪞",
+			"polarity": "positive",
+			"categories": [
+				"innate"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "fortify",
+					"amount": 50
+				}
+			],
+			"description": "Half a reflection: blows meant for it mostly find air."
 		}
 	]
 }

@@ -1134,6 +1134,71 @@ func _build_enemy(archetype_id: String, xp_budget: int, realm: String = "hell",
 	return enemy
 
 
+## Build a summon (normalization loose ends, Task 3): a summon template from
+## summon_templates.json is an archetype — a spending plan — and the summon
+## is a character sheet built from `xp_budget` like an enemy, with what a
+## summon is not given: no birth, no background, no kit or loot. Its weapon
+## is its body's (the template's equipment_template.natural_weapon), so
+## nothing it carries drops. CombatManager._spawn_summoned_unit turns the sheet
+## into a unit; CombatManager.summon_budget works out `xp_budget`.
+func build_summon(template_id: String, xp_budget: int) -> Dictionary:
+	var template: Dictionary = CombatManager._summon_templates.get(template_id, {})
+	if template.is_empty():
+		push_warning("EnemySystem: no summon template '%s'" % template_id)
+		return {}
+	var built: Dictionary = CharacterSystem.create_blank_character()
+	# A summon is what it was called as: it trains only its template's
+	# skills, never a few on the side (an enemy's `breadth`), and a template
+	# with none (an object: a wall, an image) puts it all into attributes.
+	var priorities: Array = template.get("skill_priorities", [])
+	var attr_share: float = float(budgets.get("summons", {}).get("attr_share", 0.6)) \
+		if not priorities.is_empty() else 1.0
+	var spent: int = CharacterSystem.spend_xp_budget(
+		built, maxi(0, xp_budget), template.get("attribute_weights", {}), priorities,
+		attr_share, 0.0)
+	var skills: Dictionary = built["skills"]
+	var base_resists: Dictionary = built.get("base_resistances", {})
+	for key in template.get("resistances", {}):
+		base_resists[key] = base_resists.get(key, 0) + template["resistances"][key]
+	built["base_resistances"] = base_resists
+	var summon: Dictionary = built
+	summon.merge({
+		"name": template.get("name", template_id.replace("_", " ")),
+		"archetype_name": "Summon",
+		"archetype_id": template_id,
+		# Not the party's: map buffs and party-wide payouts stay off it.
+		"allegiance": "summon",
+		"summoned": true,
+		"tags": (template.get("tags", []) as Array).duplicate(),
+		"actions": int(template.get("actions", 2)),
+		"known_spells": _pick_spells(skills, template.get("guaranteed_spells", [])),
+		"perks": _build_perks(template.get("guaranteed_perks", []), skills),
+		"inventory": [],
+		"body_plan": {"species": str(template.get("species", "human")),
+			"missing_parts": [], "prosthetics": {}},
+		"wounds": [],
+		"xp_earned": spent,
+		"innate": (template.get("innate", []) as Array).duplicate(),
+	}, true)
+	var natural: Dictionary = template.get("equipment_template", {}).get("natural_weapon", {})
+	if not natural.is_empty():
+		summon["equipped_weapon"] = natural.duplicate()
+	# An image or a trinket has the HP it says, however it was made (a Mirror
+	# Image dies to the first blow): the sheet's `fixed_hp`, which
+	# update_derived_stats honours for anyone.
+	if template.has("fixed_hp"):
+		summon["fixed_hp"] = int(template["fixed_hp"])
+	CharacterSystem.update_derived_stats(summon)
+	var derived: Dictionary = summon["derived"]
+	derived["current_hp"] = derived["max_hp"]
+	derived["current_mana"] = derived["max_mana"]
+	derived["current_stamina"] = derived["max_stamina"]
+	summon["max_hp"] = derived["max_hp"]
+	summon["max_mana"] = derived["max_mana"]
+	summon["ai"] = resolve_ai(template)
+	return summon
+
+
 ## Read the archetype's equipment template: the weapon type it prefers (when
 ## its skills do not pick one) and its armour category. The real weapon and
 ## armour come from ItemSystem at a rarity set by the kit budget.

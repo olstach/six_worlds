@@ -10577,6 +10577,2555 @@
           "units.caster.hp_delta": 72.0
         }
       }
+    },
+    "summons_built_like_enemies": {
+      "why": "Normalization loose ends Task 3: a summon is built from a budget (summons.level_base by the spell's level x the spell bonus) like an enemy, so its HP is its sheet's, not the old base x Summoning scale + 2 x spell bonus. Strong casters' summons are far weaker than the old formula made them (it added 2 HP per point of spell bonus).",
+      "entries": {
+        "agnideva_host|normal": {
+          "spawned": [
+            [
+              "Agnideva Host",
+              0.0,
+              1.0,
+              359.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "agnideva_host|strong": {
+          "spawned": [
+            [
+              "Agnideva Host",
+              0.0,
+              1.0,
+              1025.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "agnideva_lord|normal": {
+          "spawned": [
+            [
+              "Agnideva Lord",
+              0.0,
+              1.0,
+              456.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "agnideva_lord|strong": {
+          "spawned": [
+            [
+              "Agnideva Lord",
+              0.0,
+              1.0,
+              1250.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "agnideva|normal": {
+          "spawned": [
+            [
+              "Agnideva",
+              0.0,
+              1.0,
+              260.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "agnideva|strong": {
+          "spawned": [
+            [
+              "Agnideva",
+              0.0,
+              1.0,
+              780.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ancestral_guardian|normal": {
+          "spawned": [
+            [
+              "Ancestral Guardian",
+              0.0,
+              1.0,
+              359.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ancestral_guardian|strong": {
+          "spawned": [
+            [
+              "Ancestral Guardian",
+              0.0,
+              1.0,
+              975.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ancestral_spirit|normal": {
+          "spawned": [
+            [
+              "Ancestral Spirit",
+              0.0,
+              1.0,
+              240.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ancestral_spirit|strong": {
+          "spawned": [
+            [
+              "Ancestral Spirit",
+              0.0,
+              1.0,
+              670.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "apsara|normal": {
+          "spawned": [
+            [
+              "Apsara",
+              0.0,
+              1.0,
+              280.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "apsara|strong": {
+          "spawned": [
+            [
+              "Apsara",
+              0.0,
+              1.0,
+              750.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ash_imp|normal": {
+          "spawned": [
+            [
+              "Ash Imp",
+              0.0,
+              1.0,
+              210.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ash_imp|strong": {
+          "spawned": [
+            [
+              "Ash Imp",
+              0.0,
+              1.0,
+              590.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "avenger|normal": {
+          "spawned": [
+            [
+              "Avenger",
+              0.0,
+              1.0,
+              436.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "avenger|strong": {
+          "spawned": [
+            [
+              "Avenger",
+              0.0,
+              1.0,
+              1160.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "bear|normal": {
+          "spawned": [
+            [
+              "Mountain Hermit",
+              0.0,
+              1.0,
+              346.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "bear|strong": {
+          "spawned": [
+            [
+              "Mountain Hermit",
+              0.0,
+              1.0,
+              970.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "boar|normal": {
+          "spawned": [
+            [
+              "Dream Boar",
+              0.0,
+              1.0,
+              250.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "boar|strong": {
+          "spawned": [
+            [
+              "Dream Boar",
+              0.0,
+              1.0,
+              790.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "cloud_serpent|normal": {
+          "spawned": [
+            [
+              "Cloud Serpent",
+              0.0,
+              1.0,
+              320.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "cloud_serpent|strong": {
+          "spawned": [
+            [
+              "Cloud Serpent",
+              0.0,
+              1.0,
+              830.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "crustacean_knight|normal": {
+          "spawned": [
+            [
+              "Crustacean Knight",
+              0.0,
+              1.0,
+              356.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "crustacean_knight|strong": {
+          "spawned": [
+            [
+              "Crustacean Knight",
+              0.0,
+              1.0,
+              990.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "crystal_guardian|normal": {
+          "spawned": [
+            [
+              "Crystal Guardian",
+              0.0,
+              1.0,
+              349.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "crystal_guardian|strong": {
+          "spawned": [
+            [
+              "Crystal Guardian",
+              0.0,
+              1.0,
+              935.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "dagger_swarm|normal": {
+          "spawned": [
+            [
+              "Dagger Swarm",
+              0.0,
+              1.0,
+              310.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "dagger_swarm|strong": {
+          "spawned": [
+            [
+              "Dagger Swarm",
+              0.0,
+              1.0,
+              820.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "daughter_of_mara|normal": {
+          "spawned": [
+            [
+              "Daughter of Mara",
+              0.0,
+              1.0,
+              349.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "daughter_of_mara|strong": {
+          "spawned": [
+            [
+              "Daughter of Mara",
+              0.0,
+              1.0,
+              955.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "decoy|normal": {
+          "spawned": [
+            [
+              "Decoy",
+              0.0,
+              1.0,
+              280.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "decoy|strong": {
+          "spawned": [
+            [
+              "Decoy",
+              0.0,
+              1.0,
+              920.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "eagle|normal": {
+          "spawned": [
+            [
+              "Eagle",
+              0.0,
+              1.0,
+              230.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "eagle|strong": {
+          "spawned": [
+            [
+              "Eagle",
+              0.0,
+              1.0,
+              630.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "eldritch_guardian|normal": {
+          "spawned": [
+            [
+              "Eldritch Guardian",
+              0.0,
+              1.0,
+              436.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "eldritch_guardian|strong": {
+          "spawned": [
+            [
+              "Eldritch Guardian",
+              0.0,
+              1.0,
+              1160.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "eldritch_spawn|normal": {
+          "spawned": [
+            [
+              "Eldritch Spawn",
+              0.0,
+              1.0,
+              310.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "eldritch_spawn|strong": {
+          "spawned": [
+            [
+              "Eldritch Spawn",
+              0.0,
+              1.0,
+              840.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "fire_devil|normal": {
+          "spawned": [
+            [
+              "Fire Devil",
+              0.0,
+              1.0,
+              369.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "fire_devil|strong": {
+          "spawned": [
+            [
+              "Fire Devil",
+              0.0,
+              1.0,
+              1055.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "flock_of_eagles|normal": {
+          "spawned": [
+            [
+              "Eagle Flock",
+              0.0,
+              1.0,
+              320.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "flock_of_eagles|strong": {
+          "spawned": [
+            [
+              "Eagle Flock",
+              0.0,
+              1.0,
+              830.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "fools_gold|strong": {
+          "spawned": [
+            [
+              "Fool's Gold",
+              0.0,
+              1.0,
+              10.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "frog|normal": {
+          "spawned": [
+            [
+              "Nagaraja's Attendant",
+              0.0,
+              1.0,
+              200.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "frog|strong": {
+          "spawned": [
+            [
+              "Nagaraja's Attendant",
+              0.0,
+              1.0,
+              550.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "fungal_zombie|normal": {
+          "spawned": [
+            [
+              "Fungal Zombie",
+              0.0,
+              1.0,
+              376.0,
+              [
+                [
+                  18.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "fungal_zombie|strong": {
+          "spawned": [
+            [
+              "Fungal Zombie",
+              0.0,
+              1.0,
+              1030.0,
+              [
+                [
+                  18.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "gandharva_host|normal": {
+          "spawned": [
+            [
+              "Gandharva Host",
+              0.0,
+              1.0,
+              349.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "gandharva_host|strong": {
+          "spawned": [
+            [
+              "Gandharva Host",
+              0.0,
+              1.0,
+              955.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "garuda|normal": {
+          "spawned": [
+            [
+              "Garuda",
+              0.0,
+              1.0,
+              456.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "garuda|strong": {
+          "spawned": [
+            [
+              "Garuda",
+              0.0,
+              1.0,
+              1260.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "glass_mine|normal": {
+          "spawned": [
+            [
+              "Glass Mine",
+              0.0,
+              1.0,
+              310.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "glass_mine|strong": {
+          "spawned": [
+            [
+              "Glass Mine",
+              0.0,
+              1.0,
+              960.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "godling|normal": {
+          "spawned": [
+            [
+              "Godling",
+              0.0,
+              1.0,
+              299.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "godling|strong": {
+          "spawned": [
+            [
+              "Godling",
+              0.0,
+              1.0,
+              820.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "guiding_light|normal": {
+          "spawned": [
+            [
+              "Guiding Light",
+              0.0,
+              1.0,
+              280.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "guiding_light|strong": {
+          "spawned": [
+            [
+              "Guiding Light",
+              0.0,
+              1.0,
+              920.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "hellhound|normal": {
+          "spawned": [
+            [
+              "Hellhound",
+              0.0,
+              1.0,
+              300.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "hellhound|strong": {
+          "spawned": [
+            [
+              "Hellhound",
+              0.0,
+              1.0,
+              860.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "honored_dead|normal": {
+          "spawned": [
+            [
+              "Honored Dead",
+              0.0,
+              1.0,
+              454.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "honored_dead|strong": {
+          "spawned": [
+            [
+              "Honored Dead",
+              0.0,
+              1.0,
+              1195.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "host_of_kinnaras|normal": {
+          "spawned": [
+            [
+              "Kinnara Host",
+              0.0,
+              1.0,
+              349.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "host_of_kinnaras|strong": {
+          "spawned": [
+            [
+              "Kinnara Host",
+              0.0,
+              1.0,
+              955.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ice_devil|normal": {
+          "spawned": [
+            [
+              "Ice Devil",
+              0.0,
+              1.0,
+              329.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ice_devil|strong": {
+          "spawned": [
+            [
+              "Ice Devil",
+              0.0,
+              1.0,
+              920.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ice_totem|normal": {
+          "spawned": [
+            [
+              "Ice Totem",
+              0.0,
+              1.0,
+              339.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ice_totem|strong": {
+          "spawned": [
+            [
+              "Ice Totem",
+              0.0,
+              1.0,
+              960.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ice_wall|normal": {
+          "spawned": [
+            [
+              "Ice Wall",
+              0.0,
+              1.0,
+              310.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "ice_wall|strong": {
+          "spawned": [
+            [
+              "Ice Wall",
+              0.0,
+              1.0,
+              960.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "imp_collector|normal": {
+          "spawned": [
+            [
+              "Imp Collector",
+              0.0,
+              1.0,
+              436.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "imp_collector|strong": {
+          "spawned": [
+            [
+              "Imp Collector",
+              0.0,
+              1.0,
+              1160.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "imp|normal": {
+          "spawned": [
+            [
+              "Imp",
+              0.0,
+              1.0,
+              210.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "imp|strong": {
+          "spawned": [
+            [
+              "Imp",
+              0.0,
+              1.0,
+              620.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "kinnara|normal": {
+          "spawned": [
+            [
+              "Kinnara",
+              0.0,
+              1.0,
+              240.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "kinnara|strong": {
+          "spawned": [
+            [
+              "Kinnara",
+              0.0,
+              1.0,
+              670.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "living_armor|normal": {
+          "spawned": [
+            [
+              "Living Armor",
+              0.0,
+              1.0,
+              346.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "living_armor|strong": {
+          "spawned": [
+            [
+              "Living Armor",
+              0.0,
+              1.0,
+              980.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "living_hedge|normal": {
+          "spawned": [
+            [
+              "Living Hedge",
+              0.0,
+              1.0,
+              280.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "living_hedge|strong": {
+          "spawned": [
+            [
+              "Living Hedge",
+              0.0,
+              1.0,
+              920.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "lord_of_the_wind|normal": {
+          "spawned": [
+            [
+              "Lord of the Wind",
+              0.0,
+              1.0,
+              436.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "lord_of_the_wind|strong": {
+          "spawned": [
+            [
+              "Lord of the Wind",
+              0.0,
+              1.0,
+              1160.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "mamo|normal": {
+          "spawned": [
+            [
+              "Mamo",
+              0.0,
+              1.0,
+              359.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "mamo|strong": {
+          "spawned": [
+            [
+              "Mamo",
+              0.0,
+              1.0,
+              975.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "mara|normal": {
+          "spawned": [
+            [
+              "Mara",
+              0.0,
+              1.0,
+              329.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "mara|strong": {
+          "spawned": [
+            [
+              "Mara",
+              0.0,
+              1.0,
+              920.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "mass_of_masks|normal": {
+          "spawned": [
+            [
+              "Mass of Masks",
+              0.0,
+              1.0,
+              300.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "mass_of_masks|strong": {
+          "spawned": [
+            [
+              "Mass of Masks",
+              0.0,
+              1.0,
+              820.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "mudling|normal": {
+          "spawned": [
+            [
+              "Mudling",
+              0.0,
+              3.0,
+              299.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ],
+                [
+                  19.0,
+                  13.0
+                ],
+                [
+                  19.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "mudling|strong": {
+          "spawned": [
+            [
+              "Mudling",
+              0.0,
+              3.0,
+              945.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ],
+                [
+                  19.0,
+                  13.0
+                ],
+                [
+                  19.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "naga_host|normal": {
+          "spawned": [
+            [
+              "Naga Host",
+              0.0,
+              1.0,
+              366.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "naga_host|strong": {
+          "spawned": [
+            [
+              "Naga Host",
+              0.0,
+              1.0,
+              980.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "naga_prince|normal": {
+          "spawned": [
+            [
+              "Naga Prince",
+              0.0,
+              1.0,
+              444.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "naga_prince|strong": {
+          "spawned": [
+            [
+              "Naga Prince",
+              0.0,
+              1.0,
+              1165.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "naga|normal": {
+          "spawned": [
+            [
+              "Naga",
+              0.0,
+              1.0,
+              269.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "naga|strong": {
+          "spawned": [
+            [
+              "Naga",
+              0.0,
+              1.0,
+              815.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "nailing_dagger|normal": {
+          "spawned": [
+            [
+              "Nailing Dagger",
+              0.0,
+              1.0,
+              210.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "nailing_dagger|strong": {
+          "spawned": [
+            [
+              "Nailing Dagger",
+              0.0,
+              1.0,
+              550.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "puppet|normal": {
+          "spawned": [
+            [
+              "Puppet",
+              0.0,
+              1.0,
+              269.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "puppet|strong": {
+          "spawned": [
+            [
+              "Puppet",
+              0.0,
+              1.0,
+              815.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "rudra|normal": {
+          "spawned": [
+            [
+              "Rudra",
+              0.0,
+              1.0,
+              329.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "rudra|strong": {
+          "spawned": [
+            [
+              "Rudra",
+              0.0,
+              1.0,
+              920.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "sheets_of_ice|normal": {
+          "spawned": [
+            [
+              "Ice Formation",
+              0.0,
+              3.0,
+              280.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ],
+                [
+                  19.0,
+                  13.0
+                ],
+                [
+                  19.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "sheets_of_ice|strong": {
+          "spawned": [
+            [
+              "Ice Formation",
+              0.0,
+              3.0,
+              920.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ],
+                [
+                  19.0,
+                  13.0
+                ],
+                [
+                  19.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "singing_birds|normal": {
+          "spawned": [
+            [
+              "Singing Birds",
+              0.0,
+              1.0,
+              210.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "singing_birds|strong": {
+          "spawned": [
+            [
+              "Singing Birds",
+              0.0,
+              1.0,
+              550.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "skeleton_troop|normal": {
+          "spawned": [
+            [
+              "Skeleton Troop",
+              0.0,
+              1.0,
+              376.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "skeleton_troop|strong": {
+          "spawned": [
+            [
+              "Skeleton Troop",
+              0.0,
+              1.0,
+              1000.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "skeleton|normal": {
+          "spawned": [
+            [
+              "Skeleton",
+              0.0,
+              1.0,
+              260.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "skeleton|strong": {
+          "spawned": [
+            [
+              "Skeleton",
+              0.0,
+              1.0,
+              770.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "smoke_imp|normal": {
+          "spawned": [
+            [
+              "Smoke Imp",
+              0.0,
+              1.0,
+              250.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "smoke_imp|strong": {
+          "spawned": [
+            [
+              "Smoke Imp",
+              0.0,
+              1.0,
+              640.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "solar_guardian|normal": {
+          "spawned": [
+            [
+              "Solar Guardian",
+              0.0,
+              1.0,
+              369.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "solar_guardian|strong": {
+          "spawned": [
+            [
+              "Solar Guardian",
+              0.0,
+              1.0,
+              1055.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "spore_explosion|normal": {
+          "spawned": [
+            [
+              "Fungal Zombie",
+              0.0,
+              1.0,
+              464.0,
+              [
+                [
+                  18.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "spore_explosion|strong": {
+          "spawned": [
+            [
+              "Fungal Zombie",
+              0.0,
+              1.0,
+              1225.0,
+              [
+                [
+                  18.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "stone_guardian|normal": {
+          "spawned": [
+            [
+              "Stone Guardian",
+              0.0,
+              1.0,
+              356.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "stone_guardian|strong": {
+          "spawned": [
+            [
+              "Stone Guardian",
+              0.0,
+              1.0,
+              990.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "stone_wall|normal": {
+          "spawned": [
+            [
+              "Stone Wall",
+              0.0,
+              1.0,
+              310.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "stone_wall|strong": {
+          "spawned": [
+            [
+              "Stone Wall",
+              0.0,
+              1.0,
+              960.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "swarm_of_imps|normal": {
+          "spawned": [
+            [
+              "Imp Swarm",
+              0.0,
+              1.0,
+              310.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "swarm_of_imps|strong": {
+          "spawned": [
+            [
+              "Imp Swarm",
+              0.0,
+              1.0,
+              840.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "swarm_of_maras|normal": {
+          "spawned": [
+            [
+              "Mara Swarm",
+              0.0,
+              1.0,
+              436.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "swarm_of_maras|strong": {
+          "spawned": [
+            [
+              "Mara Swarm",
+              0.0,
+              1.0,
+              1160.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "symbol_of_healing|normal": {
+          "spawned": [
+            [
+              "Symbol of Healing",
+              0.0,
+              1.0,
+              350.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "symbol_of_healing|strong": {
+          "spawned": [
+            [
+              "Symbol of Healing",
+              0.0,
+              1.0,
+              990.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "trickster_mask|normal": {
+          "spawned": [
+            [
+              "Trickster Mask",
+              0.0,
+              1.0,
+              200.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "trickster_mask|strong": {
+          "spawned": [
+            [
+              "Trickster Mask",
+              0.0,
+              1.0,
+              530.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "troupe_of_puppets|normal": {
+          "spawned": [
+            [
+              "Puppet Troupe",
+              0.0,
+              1.0,
+              366.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "troupe_of_puppets|strong": {
+          "spawned": [
+            [
+              "Puppet Troupe",
+              0.0,
+              1.0,
+              980.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "undead_host|normal": {
+          "spawned": [
+            [
+              "Undead Host",
+              0.0,
+              1.0,
+              464.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "undead_host|strong": {
+          "spawned": [
+            [
+              "Undead Host",
+              0.0,
+              1.0,
+              1225.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "undead_yogi|normal": {
+          "spawned": [
+            [
+              "Undead Yogi",
+              0.0,
+              1.0,
+              349.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "undead_yogi|strong": {
+          "spawned": [
+            [
+              "Undead Yogi",
+              0.0,
+              1.0,
+              955.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "unseen_servant|normal": {
+          "spawned": [
+            [
+              "Unseen Servant",
+              0.0,
+              1.0,
+              200.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "unseen_servant|strong": {
+          "spawned": [
+            [
+              "Unseen Servant",
+              0.0,
+              1.0,
+              570.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "vampire_bats|normal": {
+          "spawned": [
+            [
+              "Vampire Bats",
+              0.0,
+              1.0,
+              230.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "vampire_bats|strong": {
+          "spawned": [
+            [
+              "Vampire Bats",
+              0.0,
+              1.0,
+              650.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "venus_flytrap|normal": {
+          "spawned": [
+            [
+              "Venus Flytrap",
+              0.0,
+              1.0,
+              326.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "venus_flytrap|strong": {
+          "spawned": [
+            [
+              "Venus Flytrap",
+              0.0,
+              1.0,
+              910.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "vetala|normal": {
+          "spawned": [
+            [
+              "Vetala",
+              0.0,
+              1.0,
+              300.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "vetala|strong": {
+          "spawned": [
+            [
+              "Vetala",
+              0.0,
+              1.0,
+              800.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "wild_host|normal": {
+          "spawned": [
+            [
+              "Rudragana",
+              0.0,
+              1.0,
+              436.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "wild_host|strong": {
+          "spawned": [
+            [
+              "Rudragana",
+              0.0,
+              1.0,
+              1160.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "will_o_wisp|normal": {
+          "spawned": [
+            [
+              "Will-o'-Wisp",
+              0.0,
+              1.0,
+              170.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "will_o_wisp|strong": {
+          "spawned": [
+            [
+              "Will-o'-Wisp",
+              0.0,
+              1.0,
+              450.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "yaksha_host|normal": {
+          "spawned": [
+            [
+              "Yaksha Host",
+              0.0,
+              1.0,
+              366.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "yaksha_host|strong": {
+          "spawned": [
+            [
+              "Yaksha Host",
+              0.0,
+              1.0,
+              980.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "yaksha_lord|normal": {
+          "spawned": [
+            [
+              "Yaksha Lord",
+              0.0,
+              1.0,
+              444.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "yaksha_lord|strong": {
+          "spawned": [
+            [
+              "Yaksha Lord",
+              0.0,
+              1.0,
+              1165.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "yaksha|normal": {
+          "spawned": [
+            [
+              "Yaksha",
+              0.0,
+              1.0,
+              269.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "yaksha|strong": {
+          "spawned": [
+            [
+              "Yaksha",
+              0.0,
+              1.0,
+              815.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "yakshini|normal": {
+          "spawned": [
+            [
+              "Yakshini",
+              0.0,
+              1.0,
+              250.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "yakshini|strong": {
+          "spawned": [
+            [
+              "Yakshini",
+              0.0,
+              1.0,
+              740.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "zombie_horde|normal": {
+          "spawned": [
+            [
+              "Zombie Horde",
+              0.0,
+              1.0,
+              340.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "zombie_horde|strong": {
+          "spawned": [
+            [
+              "Zombie Horde",
+              0.0,
+              1.0,
+              950.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "zombie|normal": {
+          "spawned": [
+            [
+              "Zombie",
+              0.0,
+              1.0,
+              260.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        },
+        "zombie|strong": {
+          "spawned": [
+            [
+              "Zombie",
+              0.0,
+              1.0,
+              860.0,
+              [
+                [
+                  20.0,
+                  14.0
+                ]
+              ]
+            ]
+          ]
+        }
+      }
     }
   }
 }

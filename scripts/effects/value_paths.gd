@@ -350,9 +350,8 @@ static func _write_hold_total(unit: Node, bonus_key: String, prefix: String,
 ## Every character — party member, companion or enemy — has the same sheet, so
 ## every one goes through CharacterSystem.update_derived_stats, the one formula
 ## (per-level skill bonuses, affinity, equipment, perks, wounds...).
-## A unit with no sheet at all (no `attributes`: summons and illusions, which
-## are not on the sheet yet, see TODO 17) has nothing to derive from and is
-## left as it is.
+## Summons are built sheets too (normalization loose ends), so there is no
+## exception: a unit with no `attributes` is a bug, refused loudly.
 ## The unit's max_hp / max_mana / max_stamina move by the CHANGE in the derived
 ## maxima rather than being overwritten, because auras and statuses also shift
 ## them in place during a fight. Current HP, mana and stamina are never raised
@@ -364,6 +363,7 @@ static func refresh_character(unit: Node) -> void:
 		return
 	var data: Dictionary = unit.character_data
 	if not data.has("attributes"):
+		push_error("ValuePaths: %s has no sheet to derive from" % str(unit.get("unit_name")))
 		return
 	if not data.has("derived"):
 		data["derived"] = {}

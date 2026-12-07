@@ -3198,6 +3198,12 @@ func _do_enemy_turn(unit: CombatUnit) -> void:
 	if CombatManager.get_current_unit() != unit:
 		return
 
+	# An object (its AI template's `acts` is false: a wall, a decoy) does
+	# nothing on its turn.
+	if not bool(EnemySystem.get_ai(unit.character_data).get("acts", true)):
+		CombatManager.end_turn()
+		return
+
 	# Summons on the player's team target enemies; true enemies target the player team
 	var opposing_team: int = CombatManager.Team.ENEMY if unit.team == CombatManager.Team.PLAYER \
 		else CombatManager.Team.PLAYER

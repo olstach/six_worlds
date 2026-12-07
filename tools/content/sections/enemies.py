@@ -96,12 +96,14 @@ def _realm_group(ds, realm: str, heading: str) -> Group:
 def _summons_group(ds) -> Group:
     g = Group("Summon templates", 2, "summons")
     for sid, s in real_items(ds.get(SUMMONS)["templates"]):
-        has = "display_name" in s
+        has = "name" in s
+        weights = s.get("attribute_weights", {})
+        leaning = ", ".join(a for a, w in sorted(weights.items(), key=lambda kv: -kv[1]) if w > 0)
         g.entries.append(Entry(
-            key=f"enemies:summon:{sid}", title=s["display_name"] if has else pretty(sid),
-            ident=sid, title_path=(SUMMONS, "templates", sid, "display_name") if has else (),
-            context=join([f"hp {s['base_hp']}" if "base_hp" in s else "",
-                          f"damage {s['base_damage']}" if "base_damage" in s else "",
+            key=f"enemies:summon:{sid}", title=s["name"] if has else pretty(sid),
+            ident=sid, title_path=(SUMMONS, "templates", sid, "name") if has else (),
+            context=join([f"leans on {leaning}" if leaning else "",
+                          "an object" if s.get("ai_template") == "inert" else "",
                           ", ".join(s.get("tags", []))])))
     return g
 

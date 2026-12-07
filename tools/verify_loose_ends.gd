@@ -10,7 +10,7 @@ extends Node
 
 const LooseEndsMeasure = preload("res://tools/loose_ends_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/loose_ends_baseline.json"
-const EXPECTED_CHECKS: int = 2
+const EXPECTED_CHECKS: int = 3
 
 var failures: int = 0
 var checks_run: int = 0
@@ -21,6 +21,19 @@ func _ready() -> void:
 	grid = CombatGrid.new()
 	add_child(grid)
 	CombatManager.combat_grid = grid
+	if "--summon-balance" in OS.get_cmdline_user_args():
+		var was: Dictionary = _baseline().get("summons", {})
+		var now: Dictionary = LooseEndsMeasure.summons(self, grid)
+		for id in now:
+			var w: Dictionary = was.get(id, {})
+			print("BAL %s | L%d | HP %d -> %d | dmg %d -> %d" % [id, int(w.get("level", 0)),
+				int(w.get("max_hp", 0)), int(now[id].get("max_hp", 0)), int(w.get("damage", 0)), int(now[id].get("damage", 0))])
+		get_tree().quit(0)
+		return
+	if "--fit-summons" in OS.get_cmdline_user_args():
+		LooseEndsMeasure.fit_level_base(self, grid, _baseline())
+		get_tree().quit(0)
+		return
 	if "--write-baseline" in OS.get_cmdline_user_args():
 		var snapshot: Dictionary = {
 			"summons": LooseEndsMeasure.summons(self, grid),
@@ -39,6 +52,7 @@ func _ready() -> void:
 
 	_check_baseline_present()
 	_check_difficulty_ladder()
+	_check_summons_are_built()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway" % [checks_run, EXPECTED_CHECKS])
@@ -192,3 +206,104 @@ func _walk_fights(x, where: String, out: Dictionary) -> void:
 	elif x is Array:
 		for v in x:
 			_walk_fights(v, where, out)
+
+
+## Task 3: a summon is built like an enemy — a sheet derived by
+## update_derived_stats from a budget of level_base[level] x (1 + bonus/100)
+## x budget_pct/100 x (1 + stat.summon_budget_pct/100); objects have no
+## skills and do nothing on their turn; each level's summons come out near
+## their old HP and damage on average.
+func _check_summons_are_built() -> void:
+	if not CombatManager.has_method("summon_budget") or not EnemySystem.has_method("build_summon"):
+		_fail("there is no CombatManager.summon_budget or EnemySystem.build_summon")
+		_done()
+		return
+	var caster: CombatUnit = LooseEndsMeasure._caster(self, grid)
+	var bases: Array = EnemySystem.budgets.get("summons", {}).get("level_base", [])
+	if bases.size() < 10:
+		_fail("encounter_budgets.json summons.level_base has no levels 1-9: %s" % str(bases))
+		_done()
+		return
+	# The summoner's own summon_budget_pct: its Summoning skill's row (no holds here).
+	var sbp: float = float(caster.character_data.get("derived", {}).get("summon_budget_pct", 0.0))
+	if CombatManager.summon_budget(caster, 9, 50) <= CombatManager.summon_budget(caster, 1, 50):
+		_fail("a level-9 summon's budget is not above a level-1's")
+	for b in [20, 40]:
+		var want: int = int(round(float(bases[3]) * (1.0 + b / 100.0) * (1.0 + sbp / 100.0)))
+		if CombatManager.summon_budget(caster, 3, b) != want:
+			_fail("summon_budget(level 3, bonus %d) = %d, want %d" % [b, CombatManager.summon_budget(caster, 3, b), want])
+	if CombatManager.summon_budget(caster, 3, 40, 50.0) != int(round(float(bases[3]) * 1.4 * 0.5 * (1.0 + sbp / 100.0))):
+		_fail("budget_pct 50 does not halve the budget")
+	# Every template spawns as a built sheet that belongs to its summoner.
+	var templates: Dictionary = CombatManager._summon_templates
+	for id in templates:
+		if str(id).begins_with("_"):
+			continue
+		var made: Dictionary = CombatManager._spawn_summoned_unit(caster, str(id), Vector2i(12, 10), 3, 40)
+		if not made.get("success", false):
+			_fail("%s did not spawn: %s" % [id, made.get("reason", "?")])
+			continue
+		var u: CombatUnit = made["unit"]
+		var data: Dictionary = u.character_data
+		if not data.has("attributes") or not data.has("skills"):
+			_fail("%s has no sheet (attributes, skills)" % id)
+		elif u.summoner_id != caster.get_instance_id():
+			_fail("%s does not name its summoner" % id)
+		elif bool(templates[id].get("fixed_hp", 0)) == false \
+				and int(data.get("derived", {}).get("max_hp", -1)) != u.max_hp:
+			_fail("%s: derived max_hp %d is not the unit's %d" % [id, int(data.get("derived", {}).get("max_hp", -1)), u.max_hp])
+		if str(templates[id].get("ai_template", "")) == "inert":
+			var levels: int = 0
+			for sk in data.get("skills", {}).values():
+				levels += int(sk)
+			if levels != 0 or str(data.get("ai", {}).get("template", "")) != "inert":
+				_fail("object %s has %d skill levels / AI %s" % [id, levels, data.get("ai", {}).get("template", "")])
+		LooseEndsMeasure._remove(u, grid)
+	# A hold on a summon's attribute moves its derived stats, as anyone's.
+	var zombie: Dictionary = CombatManager._spawn_summoned_unit(caster, "Zombie", Vector2i(12, 10), 3, 40)
+	if zombie.get("success", false):
+		var z: CombatUnit = zombie["unit"]
+		var hp_before: int = z.max_hp
+		ValuePaths.add_hold(z, "attribute.constitution", "fortify", 10.0, "test")
+		ValuePaths.refresh_character(z)
+		if z.max_hp <= hp_before:
+			_fail("a Constitution hold on a summon left its max HP at %d" % z.max_hp)
+		LooseEndsMeasure._remove(z, grid)
+	# A summon outside a spell (a status trigger) at its own level 3: the
+	# budget is level_base[3] x (1 + its owner's spellpower/100).
+	var ctx := EffectContext.new()
+	ctx.caster = caster
+	ctx.container_kind = "status"
+	ctx.target_pos = Vector2i(12, 10)
+	var out: Array = EffectResolver.resolve([{"op": "summon", "as": "Zombie", "level": 3}], ctx)
+	var spawned: Array = out[0].get("detail", {}).get("spawned", []) if not out.is_empty() else []
+	if spawned.is_empty() or not spawned[0].get("success", false):
+		_fail("a status's level-3 summon spawned nothing: %s" % str(out))
+	else:
+		var su: CombatUnit = spawned[0]["unit"]
+		var want_b: int = CombatManager.summon_budget(caster, 3, CombatManager._calculate_spell_bonus(caster, {}))
+		if int(su.get_meta("summon_budget", -1)) != want_b:
+			_fail("a status's level-3 summon was built from %d, want %d" % [int(su.get_meta("summon_budget", -1)), want_b])
+		LooseEndsMeasure._remove(su, grid)
+	LooseEndsMeasure._remove(caster, grid)
+	# Each level's summons, on average, near their old HP and damage.
+	var was: Dictionary = _baseline().get("summons", {})
+	var now: Dictionary = LooseEndsMeasure.summons(self, grid)
+	var by_level: Dictionary = {}
+	for id in was:
+		var w: Dictionary = was[id]
+		if int(w.get("level", 0)) <= 0 or not now.has(id) or now[id].has("failed") \
+				or str(templates.get(id, {}).get("ai_template", "")) == "inert":
+			continue
+		var row: Array = by_level.get(int(w.level), [0.0, 0.0, 0.0, 0.0, 0])
+		row[0] += float(w.max_hp); row[1] += float(w.damage)
+		row[2] += float(now[id].max_hp); row[3] += float(now[id].damage); row[4] += 1
+		by_level[int(w.level)] = row
+	for lv in by_level:
+		var r: Array = by_level[lv]
+		for pair in [[0, 2, "max HP"], [1, 3, "damage"]]:
+			var old_mean: float = r[pair[0]] / r[4]
+			var new_mean: float = r[pair[1]] / r[4]
+			if absf(new_mean - old_mean) > 0.25 * old_mean:
+				_fail("level %d summons' mean %s %.0f, was %.0f (more than 25%% off)" % [lv, pair[2], new_mean, old_mean])
+	_done()

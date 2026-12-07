@@ -260,12 +260,15 @@ const STATS: Array[String] = [
 	# Perks P2: % of a spell's mana cost its caster takes as fire damage
 	# (Burn the Breath's overcast).
 	"cast_burn_pct",
+	# Loose ends: % added to the budget its summons are built from
+	# (CombatManager.summon_budget; the Jeweled Pagoda's empowered summon).
+	"summon_budget_pct",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
 ## total a getter can scale: only fortify and drain mean anything on them.
 const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "wound_ward_pct",
-	"status_turns", "stealth_dc", "cast_burn_pct",
+	"status_turns", "stealth_dc", "cast_burn_pct", "summon_budget_pct",
 	"damage_redirect_pct", "teleport_block", "xp_gain_pct", "loot_chance_pct"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
@@ -852,6 +855,8 @@ const STATUS_FIELDS: Array[String] = [
 	"name", "icon", "polarity", "categories", "scope", "duration", "stacking",
 	"flags", "while_active", "periodic", "triggers", "save", "aura", "spread",
 	"cleared_by", "upkeep", "link", "description", "notes", "cured_by",
+	# The level the summons its flag makes come at (commands_the_dead).
+	"summon_level",
 ]
 
 ## A status's `cured_by`: what ends it in the fight (stage 3b, the old
@@ -918,7 +923,7 @@ const OP_FIELDS: Dictionary = {
 	# at once; the summon makes up the difference (the Four Guardian Kings).
 	# `acts_now` (leftovers, true): each creature takes a turn at once (the
 	# Roaring One's Rudras).
-	"summon": ["as", "count", "owner", "from", "duration", "max_owned", "acts_now"],
+	"summon": ["as", "count", "owner", "from", "duration", "max_owned", "acts_now", "level", "budget_pct"],
 	# `sinks`: a heavy cloud keeps to the low ground (Miasma): it leaves the
 	# tiles above the aimed one and pours into the lower tiles round its edge.
 	"zone": ["zone", "aoe", "duration", "gate", "sinks"],
@@ -2394,6 +2399,15 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 				errs.append("%s: summon owner '%s' unknown (%s)" % [where, effect["owner"], ", ".join(SUMMON_OWNERS)])
 			if effect.has("from") and not effect["from"] in SUMMON_FROM:
 				errs.append("%s: summon from '%s' unknown (%s)" % [where, effect["from"], ", ".join(SUMMON_FROM)])
+			# A summon's budget follows a level (CombatManager.summon_budget): a
+			# spell's own, else one the effect names (loose ends, Task 3).
+			if effect.has("level") and not (_is_number(effect["level"]) and int(effect["level"]) >= 1
+					and int(effect["level"]) <= 9):
+				errs.append("%s: summon level must be 1-9" % where)
+			elif not effect.has("level") and spell_ctx == NOT_SPELL:
+				errs.append("%s: a summon outside a spell names its level (1-9)" % where)
+			if effect.has("budget_pct") and not (_is_number(effect["budget_pct"]) and float(effect["budget_pct"]) > 0):
+				errs.append("%s: summon budget_pct must be a number above 0" % where)
 		"attack":
 			if not effect.get("target", "source") in ATTACK_TARGETS:
 				errs.append("%s: attack target '%s' unknown (%s)"

@@ -107,6 +107,7 @@ WORLD_WORDS = {"food_use": "food eaten", "rest_recovery": "rest recovered",
 STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged weapon range",
               "mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower",
               "cast_burn_pct": "% of a spell's mana cost burns its caster as fire",
+              "summon_budget_pct": "% to the budget its summons are built from",
               "roll_bonus": "to every save", "healing_taken": "healing received",
               "damage_redirect_pct": "% of the damage it takes goes to its protector",
               "teleport_block": "% chance a teleport fails"}

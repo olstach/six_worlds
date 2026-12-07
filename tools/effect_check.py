@@ -824,6 +824,14 @@ def _validate_op(op, effect, where, errs, spell_ctx=NOT_SPELL):
             errs.append(f"{where}: summon owner '{effect['owner']}' unknown ({_j(SUMMON_OWNERS)})")
         if "from" in effect and effect["from"] not in SUMMON_FROM:
             errs.append(f"{where}: summon from '{effect['from']}' unknown ({_j(SUMMON_FROM)})")
+        # A summon's budget follows a level (CombatManager.summon_budget): a
+        # spell's own, else one the effect names (loose ends, Task 3).
+        if "level" in effect and not (_is_number(effect["level"]) and 1 <= int(effect["level"]) <= 9):
+            errs.append(f"{where}: summon level must be 1-9")
+        elif "level" not in effect and spell_ctx == NOT_SPELL:
+            errs.append(f"{where}: a summon outside a spell names its level (1-9)")
+        if "budget_pct" in effect and not (_is_number(effect["budget_pct"]) and effect["budget_pct"] > 0):
+            errs.append(f"{where}: summon budget_pct must be a number above 0")
     elif op == "attack":
         if effect.get("target", "source") not in ATTACK_TARGETS:
             errs.append(f"{where}: attack target '{effect.get('target', '')}' unknown ({_j(ATTACK_TARGETS)})")

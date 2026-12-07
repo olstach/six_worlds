@@ -18,7 +18,8 @@ const SUMMONING_LEVEL: int = 5
 ## Per summon template: what a spawn makes for the reference caster, cast by
 ## the first spell that summons it (its level and the cast's spell bonus), or
 ## with no spell (level 0, bonus 0) for a template only statuses, zones or
-## raising reach.
+## raising reach. Since Task 3 a summon is built at a level (1 for those) and
+## its natural weapon rolls, so `damage` is the mean of 30 seeded blows.
 static func summons(host: Node, grid: CombatGrid) -> Dictionary:
 	var by_template: Dictionary = _summoning_spells()
 	var out: Dictionary = {}
@@ -32,19 +33,82 @@ static func summons(host: Node, grid: CombatGrid) -> Dictionary:
 		var spell_id: String = str(by_template.get(id, ""))
 		var spell: Dictionary = CombatManager.get_spell(spell_id) if spell_id != "" else {}
 		var bonus: int = CombatManager._calculate_spell_bonus(caster, spell) if not spell.is_empty() else 0
-		var made: Dictionary = CombatManager._spawn_summoned_unit(caster, str(id), Vector2i(12, 10), bonus)
-		var row: Dictionary = {"spell": spell_id, "level": int(spell.get("level", 0)), "bonus": bonus}
-		if made.get("success", false):
-			var u: CombatUnit = made["unit"]
-			row.merge({"max_hp": u.max_hp, "damage": u.get_attack_damage(), "armor": u.get_armor(),
-				"dodge": u.get_dodge(), "accuracy": u.get_accuracy(), "initiative": u.get_initiative(),
-				"movement": u.get_movement(), "max_mana": u.max_mana, "actions": u.max_actions})
-			_remove(u, grid)
-		else:
-			row["failed"] = str(made.get("reason", "?"))
-		out[str(id)] = row
+		var level: int = int(spell.get("level", 0))
+		out[str(id)] = _spawn_row(caster, str(id), maxi(1, level), bonus, grid)
+		out[str(id)].merge({"spell": spell_id, "level": level, "bonus": bonus}, true)
 	_remove(caster, grid)
 	return out
+
+
+## One template spawned for `caster`: its numbers, or {"failed": reason}.
+static func _spawn_row(caster: CombatUnit, id: String, level: int, bonus: int, grid: CombatGrid) -> Dictionary:
+	var made: Dictionary = CombatManager._spawn_summoned_unit(caster, id, Vector2i(12, 10), level, bonus)
+	if not made.get("success", false):
+		return {"failed": str(made.get("reason", "?"))}
+	var u: CombatUnit = made["unit"]
+	seed(1)
+	var total: int = 0
+	for i in 30:
+		total += u.get_attack_damage()
+	var row: Dictionary = {"max_hp": u.max_hp, "damage": int(round(total / 30.0)), "armor": u.get_armor(),
+		"dodge": u.get_dodge(), "accuracy": u.get_accuracy(), "initiative": u.get_initiative(),
+		"movement": u.get_movement(), "max_mana": u.max_mana, "actions": u.max_actions}
+	_remove(u, grid)
+	return row
+
+
+## Task 3's calibration: for each spell level, the summons.level_base that
+## brings that level's summons (objects aside) nearest their baseline HP and
+## damage on average — least squares on the two relative errors. Prints the
+## table; the numbers go into encounter_budgets.json by hand.
+static func fit_level_base(host: Node, grid: CombatGrid, baseline: Dictionary) -> void:
+	var was: Dictionary = baseline.get("summons", {})
+	var templates: Dictionary = CombatManager._summon_templates
+	var caster := _caster(host, grid)
+	var bases: Array = EnemySystem.budgets["summons"]["level_base"]
+	var fitted: Array = [0]
+	for lv in range(1, 10):
+		var ids: Array = []
+		for id in was:
+			if int(was[id].get("level", 0)) == lv and templates.has(id) \
+					and str(templates[id].get("ai_template", "")) != "inert":
+				ids.append(id)
+		if ids.is_empty():
+			fitted.append(int(bases[lv]))
+			continue
+		var hp0: float = 0.0
+		var dmg0: float = 0.0
+		for id in ids:
+			hp0 += float(was[id].max_hp)
+			dmg0 += float(was[id].damage)
+		hp0 /= ids.size()
+		dmg0 /= ids.size()
+		var best_b: float = 0.0
+		var best_err: float = INF
+		var best_means: Array = []
+		var b: float = 20.0
+		while b < 20000.0:
+			bases[lv] = b
+			var hp: float = 0.0
+			var dmg: float = 0.0
+			for id in ids:
+				var row: Dictionary = _spawn_row(caster, id, lv, int(was[id].bonus), grid)
+				hp += float(row.get("max_hp", 0))
+				dmg += float(row.get("damage", 0))
+			hp /= ids.size()
+			dmg /= ids.size()
+			var e: float = pow(hp / hp0 - 1.0, 2) + pow(dmg / dmg0 - 1.0, 2)
+			if e < best_err:
+				best_err = e
+				best_b = b
+				best_means = [hp, dmg]
+			b *= 1.08
+		bases[lv] = int(round(best_b))
+		fitted.append(int(round(best_b)))
+		print("  level %d (%d summons): base %d -> mean HP %.0f (was %.0f), damage %.0f (was %.0f)"
+			% [lv, ids.size(), int(round(best_b)), best_means[0], hp0, best_means[1], dmg0])
+	print("  level_base: %s" % str(fitted))
+	_remove(caster, grid)
 
 
 ## Per encounter: its tier (as today's code derives it), that tier's budget

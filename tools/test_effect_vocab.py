@@ -206,8 +206,8 @@ class EffectVocabTests(unittest.TestCase):
                     {"stat": "focus", "tier": "hard", "dc_drop_per_pass": 2},
                     {"stat": "focus", "dc": "high"}, {"stat": "focus", "dc": 3, "bonus": 1}]:
             self.assertNotEqual(check_effect(dict(ok, save=bad), "t"), [], bad)
-        self.assertEqual(check_effect({"op": "summon", "as": "Zombie", "from": "corpse"}, "t"), [])
-        self.assertNotEqual(check_effect({"op": "summon", "as": "Zombie", "from": "grave"}, "t"), [])
+        self.assertEqual(check_effect({"op": "summon", "as": "Zombie", "level": 3, "from": "corpse"}, "t"), [])
+        self.assertNotEqual(check_effect({"op": "summon", "as": "Zombie", "level": 3, "from": "grave"}, "t"), [])
 
     def test_aura_shape(self):
         ok = {"name": "A", "radius": 1, "affects": "allies", "while_inside": [
@@ -236,14 +236,14 @@ class EffectVocabTests(unittest.TestCase):
               "turn_start_inside": [{"op": "damage", "amount": 7, "type": "piercing"}],
               "on_enter": [{"op": "status", "action": "apply", "status": "Slowed", "duration": 2,
                             "to": "all_in_area"}],
-              "on_death_inside": [{"op": "summon", "as": "Zombie", "from": "corpse"}]}
+              "on_death_inside": [{"op": "summon", "as": "Zombie", "level": 3, "from": "corpse"}]}
         self.assertEqual(check_zone(ok, "z"), [])
         bad = {
             "lasting modify on enter": {"on_enter": [{"op": "modify", "value": "stat.dodge",
                                                       "mode": "fortify", "amount": 3}]},
-            "summon with to": {"on_death_inside": [{"op": "summon", "as": "Zombie",
+            "summon with to": {"on_death_inside": [{"op": "summon", "as": "Zombie", "level": 3,
                                                     "from": "corpse", "to": "enemies_in_area"}]},
-            "corpse outside death": {"on_enter": [{"op": "summon", "as": "Zombie", "from": "corpse"}]},
+            "corpse outside death": {"on_enter": [{"op": "summon", "as": "Zombie", "level": 3, "from": "corpse"}]},
             "old payload": {"on_enter": [{"kind": "damage", "amount": 3, "element": "fire"}]},
             "bad to": {"on_enter": [{"op": "damage", "amount": 3, "type": "fire", "to": "party"}]},
             "unknown trigger": {"on_exit": []},
@@ -452,7 +452,7 @@ class EffectVocabTests(unittest.TestCase):
                   {"op": "heal", "amount": 5, "to": "weakest_ally"},
                   {"op": "heal", "amount": 5, "to": "allies_in_area",
                    "if": [{"target_summoned_by_caster": True}]},
-                  {"op": "summon", "as": "spirit_guardian", "max_owned": 4, "to": "caster"}]}]}
+                  {"op": "summon", "as": "spirit_guardian", "level": 3, "max_owned": 4, "to": "caster"}]}]}
         self.assertEqual(check_status(st, "m"), [])
         aura = {"name": "A", "radius": 4, "affects": "own_summons",
                 "while_inside": [{"op": "heal", "amount": 3, "if": [{"target_is": "black"}]}]}
@@ -593,7 +593,7 @@ class EffectVocabTests(unittest.TestCase):
               {"op": "terrain", "place": "blessed", "turns": 6, "value": 5,
                "aoe": {"shape": "circle", "size": 1}},
               {"op": "move", "mode": "withdraw", "to": "caster"},
-              {"op": "summon", "as": "False_Image", "count": {"min": 1, "max": 3}}]
+              {"op": "summon", "as": "False_Image", "level": 3, "count": {"min": 1, "max": 3}}]
         for e in ok:
             self.assertEqual(check_effect(e, "t"), [], e)
         bad = [{"op": "terrain", "topple": False}, {"op": "terrain", "place": "smoke", "hp": 5},
@@ -601,7 +601,7 @@ class EffectVocabTests(unittest.TestCase):
                {"op": "terrain", "obstacle": "rock", "hp": 0},
                {"op": "terrain", "obstacle": "rock", "topple": True},
                {"op": "terrain", "place": "ice", "aoe": {"shape": "blob"}},
-               {"op": "summon", "as": "False_Image", "count": {"min": 1}}]
+               {"op": "summon", "as": "False_Image", "level": 3, "count": {"min": 1}}]
         for e in bad:
             self.assertNotEqual(check_effect(e, "t"), [], e)
         perk = {"name": "P", "technique": {"target": {"type": "aoe", "range": 6, "aim_holds": "own_obstacle"},
@@ -613,6 +613,16 @@ class EffectVocabTests(unittest.TestCase):
         perk["technique"]["target"]["aim_holds"] = "obstacle"
         perk["technique"]["save"] = {"stat": "constitution", "dc": 13, "tier": "hard"}
         self.assertNotEqual(check_perk(perk, "p"), [])
+
+    def test_summon_level(self):
+        # Loose ends Task 3: a summon outside a spell names its own level 1-9.
+        from effect_check import check_effect, SPELL_NO_SAVE
+        self.assertTrue(check_effect({"op": "summon", "as": "Zombie"}, "x"))
+        self.assertEqual(check_effect({"op": "summon", "as": "Zombie", "level": 3}, "x"), [])
+        self.assertTrue(check_effect({"op": "summon", "as": "Zombie", "level": 10}, "x"))
+        self.assertEqual(check_effect({"op": "summon", "as": "Zombie"}, "x", False, SPELL_NO_SAVE), [])
+        self.assertEqual(check_effect({"op": "summon", "as": "Zombie", "budget_pct": 50}, "x", False, SPELL_NO_SAVE), [])
+        self.assertTrue(check_effect({"op": "summon", "as": "Zombie", "budget_pct": 0}, "x", False, SPELL_NO_SAVE))
 
     def test_difficulty_words(self):
         # Loose ends Task 2: one ladder; a save tier is a ladder word.
@@ -890,7 +900,7 @@ class LeftoverVocabulary(unittest.TestCase):
         st = {"op": "status", "action": "apply", "status": "Burning", "duration": 2,
               "value": {"from": "caster.stat.spellpower", "pct": 50}}
         self.assertEqual(check_effect(st, "x"), [])
-        self.assertEqual(check_effect({"op": "summon", "as": "rudra", "acts_now": True}, "x"), [])
+        self.assertEqual(check_effect({"op": "summon", "as": "rudra", "level": 3, "acts_now": True}, "x"), [])
 
     def test_raise_to_and_new_stats(self):
         hold = dict(STATUS_MINIMAL, while_active=[

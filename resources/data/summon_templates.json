@@ -1,2380 +1,3575 @@
 {
-  "comment": "Summon templates for all summoning school spells. Stats are BASE values before scaling by caster's Summoning skill level and Spellpower. Scale: hp/damage/stamina multiplied by (0.5 + summoning_skill / 10.0). Spellpower adds flat bonuses.",
-  "templates": {
-    "Unseen_Servant": {
-      "display_name": "Unseen Servant",
-      "base_hp": 20,
-      "base_mana": 0,
-      "base_stamina": 30,
-      "actions": 1,
-      "base_damage": 3,
-      "damage_type": "physical",
-      "base_initiative": 14,
-      "base_movement": 5,
-      "base_dodge": 20,
-      "base_armor": 0,
-      "base_crit": 5,
-      "base_accuracy": 0,
-      "resistances": {},
-      "tags": [
-        "air",
-        "spirit",
-        "utility"
-      ]
-    },
-    "Nagarajas_Attendant": {
-      "display_name": "Nagaraja's Attendant",
-      "base_hp": 18,
-      "base_mana": 0,
-      "base_stamina": 30,
-      "actions": 2,
-      "base_damage": 4,
-      "damage_type": "piercing",
-      "base_initiative": 12,
-      "base_movement": 4,
-      "base_dodge": 18,
-      "base_armor": 0,
-      "base_crit": 8,
-      "base_accuracy": 0,
-      "resistances": {
-        "ice": 20
-      },
-      "tags": [
-        "water",
-        "beast"
-      ]
-    },
-    "Guiding_Light": {
-      "display_name": "Guiding Light",
-      "base_hp": 22,
-      "base_mana": 20,
-      "base_stamina": 40,
-      "actions": 1,
-      "base_damage": 0,
-      "damage_type": "white",
-      "base_initiative": 16,
-      "base_movement": 4,
-      "base_dodge": 15,
-      "base_armor": 0,
-      "base_crit": 5,
-      "base_accuracy": 5,
-      "resistances": {
-        "white": 50
-      },
-      "tags": [
-        "white",
-        "spirit",
-        "support"
-      ],
-      "auras": [
-        "guiding_light"
-      ],
-      "innate": [
-        "Healing_Presence"
-      ]
-    },
-    "Ice_Sheet": {
-      "display_name": "Ice Formation",
-      "base_hp": 35,
-      "base_mana": 0,
-      "base_stamina": 20,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "ice",
-      "base_initiative": 1,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 10,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {
-        "ice": 100,
-        "fire": -50
-      },
-      "tags": [
-        "water",
-        "construct",
-        "obstacle"
-      ]
-    },
-    "Imp": {
-      "display_name": "Imp",
-      "base_hp": 24,
-      "base_mana": 10,
-      "base_stamina": 35,
-      "actions": 2,
-      "base_damage": 6,
-      "damage_type": "piercing",
-      "base_initiative": 14,
-      "base_movement": 4,
-      "base_dodge": 18,
-      "base_armor": 0,
-      "base_crit": 10,
-      "base_accuracy": 0,
-      "resistances": {
-        "fire": 25
-      },
-      "tags": [
-        "fire",
-        "demon"
-      ]
-    },
-    "Living_Hedge": {
-      "display_name": "Living Hedge",
-      "base_hp": 40,
-      "base_mana": 0,
-      "base_stamina": 30,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "piercing",
-      "base_initiative": 1,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 8,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {
-        "crushing": 25,
-        "fire": -25
-      },
-      "tags": [
-        "earth",
-        "plant",
-        "obstacle"
-      ]
-    },
-    "Trickster_Mask": {
-      "display_name": "Trickster Mask",
-      "base_hp": 20,
-      "base_mana": 15,
-      "base_stamina": 35,
-      "actions": 2,
-      "base_damage": 5,
-      "damage_type": "physical",
-      "base_initiative": 16,
-      "base_movement": 5,
-      "base_dodge": 22,
-      "base_armor": 0,
-      "base_crit": 12,
-      "base_accuracy": 5,
-      "resistances": {},
-      "tags": [
-        "air",
-        "illusion",
-        "spirit"
-      ]
-    },
-    "Will_o_wisp": {
-      "display_name": "Will-o'-Wisp",
-      "base_hp": 18,
-      "base_mana": 20,
-      "base_stamina": 30,
-      "actions": 2,
-      "base_damage": 8,
-      "damage_type": "fire",
-      "base_initiative": 18,
-      "base_movement": 6,
-      "base_dodge": 25,
-      "base_armor": 0,
-      "base_crit": 8,
-      "base_accuracy": 5,
-      "resistances": {
-        "fire": 50,
-        "lightning": 25
-      },
-      "tags": [
-        "fire",
-        "spirit"
-      ]
-    },
-    "Zombie": {
-      "display_name": "Zombie",
-      "base_hp": 35,
-      "base_mana": 0,
-      "base_stamina": 40,
-      "actions": 2,
-      "base_damage": 7,
-      "damage_type": "crushing",
-      "base_initiative": 6,
-      "base_movement": 2,
-      "base_dodge": 5,
-      "base_armor": 2,
-      "base_crit": 5,
-      "base_accuracy": -5,
-      "resistances": {
-        "physical": 15,
-        "ice": 25
-      },
-      "tags": [
-        "black",
-        "undead"
-      ]
-    },
-    "Dream_Boar": {
-      "display_name": "Dream Boar",
-      "base_hp": 38,
-      "base_mana": 0,
-      "base_stamina": 45,
-      "actions": 2,
-      "base_damage": 9,
-      "damage_type": "piercing",
-      "base_initiative": 12,
-      "base_movement": 4,
-      "base_dodge": 10,
-      "base_armor": 5,
-      "base_crit": 8,
-      "base_accuracy": 0,
-      "resistances": {},
-      "tags": [
-        "earth",
-        "beast"
-      ]
-    },
-    "Agnideva": {
-      "display_name": "Agnideva",
-      "base_hp": 42,
-      "base_mana": 30,
-      "base_stamina": 40,
-      "actions": 2,
-      "base_damage": 12,
-      "damage_type": "fire",
-      "base_initiative": 14,
-      "base_movement": 4,
-      "base_dodge": 12,
-      "base_armor": 5,
-      "base_crit": 10,
-      "base_accuracy": 5,
-      "resistances": {
-        "fire": 50,
-        "ice": -25
-      },
-      "tags": [
-        "fire",
-        "spirit",
-        "elemental"
-      ]
-    },
-    "Ancestral_Spirit": {
-      "display_name": "Ancestral Spirit",
-      "base_hp": 36,
-      "base_mana": 25,
-      "base_stamina": 40,
-      "actions": 2,
-      "base_damage": 10,
-      "damage_type": "space",
-      "base_initiative": 13,
-      "base_movement": 4,
-      "base_dodge": 18,
-      "base_armor": 0,
-      "base_crit": 8,
-      "base_accuracy": 5,
-      "resistances": {
-        "physical": 25,
-        "space": 25
-      },
-      "tags": [
-        "space",
-        "spirit",
-        "white"
-      ]
-    },
-    "Ash_Imp": {
-      "display_name": "Ash Imp",
-      "base_hp": 18,
-      "base_mana": 0,
-      "base_stamina": 30,
-      "actions": 2,
-      "base_damage": 8,
-      "damage_type": "fire",
-      "base_initiative": 15,
-      "base_movement": 5,
-      "base_dodge": 20,
-      "base_armor": 0,
-      "base_crit": 8,
-      "base_accuracy": 0,
-      "resistances": {
-        "fire": 25
-      },
-      "tags": [
-        "fire",
-        "earth",
-        "demon",
-        "domain_smoke"
-      ]
-    },
-    "Eagle": {
-      "display_name": "Eagle",
-      "base_hp": 30,
-      "base_mana": 0,
-      "base_stamina": 45,
-      "actions": 2,
-      "base_damage": 10,
-      "damage_type": "piercing",
-      "base_initiative": 17,
-      "base_movement": 5,
-      "base_dodge": 22,
-      "base_armor": 0,
-      "base_crit": 15,
-      "base_accuracy": 10,
-      "resistances": {
-        "lightning": 25
-      },
-      "tags": [
-        "air",
-        "beast"
-      ],
-      "movement_mode": "flying"
-    },
-    "Ice_Wall": {
-      "display_name": "Ice Wall",
-      "base_hp": 55,
-      "base_mana": 0,
-      "base_stamina": 20,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "ice",
-      "base_initiative": 1,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 15,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {
-        "ice": 100,
-        "fire": -50
-      },
-      "tags": [
-        "water",
-        "construct",
-        "obstacle"
-      ]
-    },
-    "Kinnara": {
-      "display_name": "Kinnara",
-      "base_hp": 40,
-      "base_mana": 30,
-      "base_stamina": 45,
-      "actions": 2,
-      "base_damage": 11,
-      "damage_type": "space",
-      "base_initiative": 15,
-      "base_movement": 5,
-      "base_dodge": 18,
-      "base_armor": 5,
-      "base_crit": 10,
-      "base_accuracy": 5,
-      "resistances": {
-        "lightning": 30
-      },
-      "tags": [
-        "air",
-        "spirit",
-        "celestial"
-      ]
-    },
-    "Naga": {
-      "display_name": "Naga",
-      "base_hp": 45,
-      "base_mana": 20,
-      "base_stamina": 45,
-      "actions": 2,
-      "base_damage": 12,
-      "damage_type": "piercing",
-      "base_initiative": 13,
-      "base_movement": 4,
-      "base_dodge": 15,
-      "base_armor": 8,
-      "base_crit": 8,
-      "base_accuracy": 5,
-      "resistances": {
-        "ice": 30,
-        "poison": 50
-      },
-      "tags": [
-        "water",
-        "spirit",
-        "serpent"
-      ]
-    },
-    "Nailing_Dagger": {
-      "display_name": "Nailing Dagger",
-      "base_hp": 28,
-      "base_mana": 0,
-      "base_stamina": 40,
-      "actions": 2,
-      "base_damage": 13,
-      "damage_type": "piercing",
-      "base_initiative": 18,
-      "base_movement": 5,
-      "base_dodge": 25,
-      "base_armor": 0,
-      "base_crit": 18,
-      "base_accuracy": 5,
-      "resistances": {
-        "lightning": 20
-      },
-      "tags": [
-        "air",
-        "construct",
-        "weapon"
-      ]
-    },
-    "Puppet": {
-      "display_name": "Puppet",
-      "base_hp": 38,
-      "base_mana": 0,
-      "base_stamina": 40,
-      "actions": 2,
-      "base_damage": 10,
-      "damage_type": "crushing",
-      "base_initiative": 10,
-      "base_movement": 3,
-      "base_dodge": 10,
-      "base_armor": 8,
-      "base_crit": 5,
-      "base_accuracy": 0,
-      "resistances": {
-        "physical": 10
-      },
-      "tags": [
-        "space",
-        "construct",
-        "illusion"
-      ]
-    },
-    "Singing_Birds": {
-      "display_name": "Singing Birds",
-      "base_hp": 24,
-      "base_mana": 20,
-      "base_stamina": 35,
-      "actions": 1,
-      "base_damage": 4,
-      "damage_type": "space",
-      "base_initiative": 16,
-      "base_movement": 6,
-      "base_dodge": 22,
-      "base_armor": 0,
-      "base_crit": 8,
-      "base_accuracy": 5,
-      "resistances": {
-        "lightning": 25
-      },
-      "tags": [
-        "air",
-        "beast",
-        "support"
-      ],
-      "auras": [
-        "singing_birds"
-      ]
-    },
-    "Skeleton": {
-      "display_name": "Skeleton",
-      "base_hp": 32,
-      "base_mana": 0,
-      "base_stamina": 40,
-      "actions": 2,
-      "base_damage": 10,
-      "damage_type": "slashing",
-      "base_initiative": 10,
-      "base_movement": 3,
-      "base_dodge": 8,
-      "base_armor": 5,
-      "base_crit": 8,
-      "base_accuracy": 0,
-      "resistances": {
-        "physical": 10,
-        "ice": 25,
-        "poison": 100
-      },
-      "tags": [
-        "black",
-        "undead"
-      ]
-    },
-    "Stone_Wall": {
-      "display_name": "Stone Wall",
-      "base_hp": 70,
-      "base_mana": 0,
-      "base_stamina": 20,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "physical",
-      "base_initiative": 1,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 20,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {
-        "crushing": 50,
-        "physical": 25
-      },
-      "tags": [
-        "earth",
-        "construct",
-        "obstacle"
-      ]
-    },
-    "Vampire_Bats": {
-      "display_name": "Vampire Bats",
-      "base_hp": 28,
-      "base_mana": 0,
-      "base_stamina": 40,
-      "actions": 2,
-      "base_damage": 9,
-      "damage_type": "piercing",
-      "base_initiative": 16,
-      "base_movement": 5,
-      "base_dodge": 22,
-      "base_armor": 0,
-      "base_crit": 12,
-      "base_accuracy": 0,
-      "resistances": {
-        "black": 25
-      },
-      "tags": [
-        "black",
-        "beast",
-        "undead"
-      ],
-      "movement_mode": "flying"
-    },
-    "Yaksha": {
-      "display_name": "Yaksha",
-      "base_hp": 48,
-      "base_mana": 20,
-      "base_stamina": 50,
-      "actions": 2,
-      "base_damage": 13,
-      "damage_type": "crushing",
-      "base_initiative": 12,
-      "base_movement": 4,
-      "base_dodge": 12,
-      "base_armor": 10,
-      "base_crit": 8,
-      "base_accuracy": 0,
-      "resistances": {
-        "crushing": 25
-      },
-      "tags": [
-        "earth",
-        "spirit"
-      ]
-    },
-    "Yakshini": {
-      "display_name": "Yakshini",
-      "base_hp": 40,
-      "base_mana": 30,
-      "base_stamina": 45,
-      "actions": 2,
-      "base_damage": 11,
-      "damage_type": "crushing",
-      "base_initiative": 14,
-      "base_movement": 4,
-      "base_dodge": 18,
-      "base_armor": 5,
-      "base_crit": 10,
-      "base_accuracy": 5,
-      "resistances": {
-        "crushing": 20,
-        "poison": 25
-      },
-      "tags": [
-        "earth",
-        "spirit",
-        "enchantment"
-      ]
-    },
-    "Apsara": {
-      "display_name": "Apsara",
-      "base_hp": 55,
-      "base_mana": 40,
-      "base_stamina": 50,
-      "actions": 2,
-      "base_damage": 14,
-      "damage_type": "white",
-      "base_initiative": 16,
-      "base_movement": 5,
-      "base_dodge": 20,
-      "base_armor": 5,
-      "base_crit": 12,
-      "base_accuracy": 10,
-      "resistances": {
-        "white": 50,
-        "lightning": 25
-      },
-      "tags": [
-        "air",
-        "spirit",
-        "celestial"
-      ],
-      "auras": [
-        "apsara_grace",
-        "apsara_charm"
-      ]
-    },
-    "Mountain_Hermit": {
-      "display_name": "Mountain Hermit",
-      "base_hp": 70,
-      "base_mana": 0,
-      "base_stamina": 60,
-      "actions": 2,
-      "base_damage": 16,
-      "damage_type": "slashing",
-      "base_initiative": 10,
-      "base_movement": 3,
-      "base_dodge": 8,
-      "base_armor": 8,
-      "base_crit": 10,
-      "base_accuracy": 0,
-      "resistances": {
-        "physical": 10
-      },
-      "tags": [
-        "earth",
-        "beast"
-      ]
-    },
-    "Crustacean_Knight": {
-      "display_name": "Crustacean Knight",
-      "base_hp": 75,
-      "base_mana": 0,
-      "base_stamina": 55,
-      "actions": 2,
-      "base_damage": 15,
-      "damage_type": "crushing",
-      "base_initiative": 8,
-      "base_movement": 3,
-      "base_dodge": 5,
-      "base_armor": 18,
-      "base_crit": 5,
-      "base_accuracy": 0,
-      "resistances": {
-        "ice": 30,
-        "physical": 20
-      },
-      "tags": [
-        "water",
-        "beast",
-        "construct"
-      ]
-    },
-    "Eldritch_Spawn": {
-      "display_name": "Eldritch Spawn",
-      "base_hp": 60,
-      "base_mana": 25,
-      "base_stamina": 50,
-      "actions": 2,
-      "base_damage": 15,
-      "damage_type": "space",
-      "base_initiative": 12,
-      "base_movement": 4,
-      "base_dodge": 15,
-      "base_armor": 5,
-      "base_crit": 10,
-      "base_accuracy": 5,
-      "resistances": {
-        "space": 30,
-        "physical": 10
-      },
-      "tags": [
-        "space",
-        "spirit",
-        "chaos"
-      ]
-    },
-    "Godling": {
-      "display_name": "Godling",
-      "base_hp": 65,
-      "base_mana": 50,
-      "base_stamina": 55,
-      "actions": 2,
-      "base_damage": 16,
-      "damage_type": "white",
-      "base_initiative": 15,
-      "base_movement": 4,
-      "base_dodge": 18,
-      "base_armor": 8,
-      "base_crit": 12,
-      "base_accuracy": 10,
-      "resistances": {
-        "white": 50,
-        "fire": 25
-      },
-      "tags": [
-        "fire",
-        "spirit",
-        "divine"
-      ]
-    },
-    "Hellhound": {
-      "display_name": "Hellhound",
-      "base_hp": 58,
-      "base_mana": 0,
-      "base_stamina": 60,
-      "actions": 2,
-      "base_damage": 15,
-      "damage_type": "fire",
-      "base_initiative": 16,
-      "base_movement": 5,
-      "base_dodge": 15,
-      "base_armor": 3,
-      "base_crit": 14,
-      "base_accuracy": 0,
-      "resistances": {
-        "fire": 50
-      },
-      "tags": [
-        "fire",
-        "beast",
-        "demon"
-      ]
-    },
-    "Ice_Devil": {
-      "display_name": "Ice Devil",
-      "base_hp": 68,
-      "base_mana": 35,
-      "base_stamina": 55,
-      "actions": 2,
-      "base_damage": 16,
-      "damage_type": "ice",
-      "base_initiative": 12,
-      "base_movement": 4,
-      "base_dodge": 12,
-      "base_armor": 10,
-      "base_crit": 8,
-      "base_accuracy": 5,
-      "resistances": {
-        "ice": 50,
-        "fire": -25
-      },
-      "tags": [
-        "water",
-        "demon"
-      ]
-    },
-    "Ice_Totem": {
-      "display_name": "Ice Totem",
-      "base_hp": 60,
-      "base_mana": 30,
-      "base_stamina": 40,
-      "actions": 1,
-      "base_damage": 12,
-      "damage_type": "ice",
-      "base_initiative": 8,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 12,
-      "base_crit": 5,
-      "base_accuracy": 10,
-      "resistances": {
-        "ice": 75,
-        "fire": -50
-      },
-      "tags": [
-        "water",
-        "construct",
-        "obstacle"
-      ]
-    },
-    "Living_Armor": {
-      "display_name": "Living Armor",
-      "base_hp": 70,
-      "base_mana": 0,
-      "base_stamina": 55,
-      "actions": 2,
-      "base_damage": 14,
-      "damage_type": "crushing",
-      "base_initiative": 9,
-      "base_movement": 3,
-      "base_dodge": 5,
-      "base_armor": 20,
-      "base_crit": 5,
-      "base_accuracy": 0,
-      "resistances": {
-        "physical": 25,
-        "crushing": 15
-      },
-      "tags": [
-        "earth",
-        "construct"
-      ]
-    },
-    "Mara": {
-      "display_name": "Mara",
-      "base_hp": 72,
-      "base_mana": 45,
-      "base_stamina": 55,
-      "actions": 2,
-      "base_damage": 17,
-      "damage_type": "black",
-      "base_initiative": 13,
-      "base_movement": 4,
-      "base_dodge": 15,
-      "base_armor": 8,
-      "base_crit": 12,
-      "base_accuracy": 10,
-      "resistances": {
-        "black": 35,
-        "fire": 20
-      },
-      "tags": [
-        "black",
-        "demon",
-        "spirit"
-      ]
-    },
-    "Mass_of_Masks": {
-      "display_name": "Mass of Masks",
-      "base_hp": 55,
-      "base_mana": 30,
-      "base_stamina": 50,
-      "actions": 2,
-      "base_damage": 13,
-      "damage_type": "space",
-      "base_initiative": 14,
-      "base_movement": 4,
-      "base_dodge": 20,
-      "base_armor": 0,
-      "base_crit": 10,
-      "base_accuracy": 5,
-      "resistances": {
-        "space": 20
-      },
-      "tags": [
-        "space",
-        "illusion",
-        "construct"
-      ]
-    },
-    "Rudra": {
-      "display_name": "Rudra",
-      "base_hp": 75,
-      "base_mana": 50,
-      "base_stamina": 60,
-      "actions": 2,
-      "base_damage": 18,
-      "damage_type": "lightning",
-      "base_initiative": 16,
-      "base_movement": 5,
-      "base_dodge": 18,
-      "base_armor": 10,
-      "base_crit": 15,
-      "base_accuracy": 10,
-      "resistances": {
-        "lightning": 50,
-        "fire": 25
-      },
-      "tags": [
-        "fire",
-        "air",
-        "spirit",
-        "divine"
-      ]
-    },
-    "Smoke_Imp": {
-      "display_name": "Smoke Imp",
-      "base_hp": 22,
-      "base_mana": 5,
-      "base_stamina": 32,
-      "actions": 2,
-      "base_damage": 7,
-      "damage_type": "fire",
-      "base_initiative": 16,
-      "base_movement": 5,
-      "base_dodge": 22,
-      "base_armor": 0,
-      "base_crit": 8,
-      "base_accuracy": 0,
-      "resistances": {
-        "fire": 35
-      },
-      "tags": [
-        "fire",
-        "earth",
-        "demon",
-        "smoke",
-        "domain_smoke"
-      ],
-      "innate": [
-        "Smoke_Imp_Blinding",
-        "Smoke_Sight"
-      ]
-    },
-    "Stone_Guardian": {
-      "display_name": "Stone Guardian",
-      "base_hp": 80,
-      "base_mana": 0,
-      "base_stamina": 55,
-      "actions": 2,
-      "base_damage": 15,
-      "damage_type": "crushing",
-      "base_initiative": 8,
-      "base_movement": 3,
-      "base_dodge": 5,
-      "base_armor": 18,
-      "base_crit": 5,
-      "base_accuracy": 0,
-      "resistances": {
-        "crushing": 50,
-        "physical": 15
-      },
-      "tags": [
-        "earth",
-        "construct",
-        "spirit"
-      ]
-    },
-    "Stone_Shell": {
-      "display_name": "Stone Shell",
-      "base_hp": 65,
-      "base_mana": 0,
-      "base_stamina": 50,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "crushing",
-      "base_initiative": 1,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 25,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {
-        "crushing": 50,
-        "physical": 30
-      },
-      "tags": [
-        "earth",
-        "construct",
-        "obstacle"
-      ]
-    },
-    "Swarm_of_Imps": {
-      "display_name": "Imp Swarm",
-      "base_hp": 48,
-      "base_mana": 0,
-      "base_stamina": 50,
-      "actions": 2,
-      "base_damage": 11,
-      "damage_type": "fire",
-      "base_initiative": 14,
-      "base_movement": 5,
-      "base_dodge": 18,
-      "base_armor": 0,
-      "base_crit": 10,
-      "base_accuracy": 0,
-      "resistances": {
-        "fire": 30
-      },
-      "tags": [
-        "fire",
-        "demon",
-        "swarm"
-      ]
-    },
-    "Symbol_of_Healing": {
-      "display_name": "Symbol of Healing",
-      "base_hp": 45,
-      "base_mana": 60,
-      "base_stamina": 40,
-      "actions": 1,
-      "base_damage": 0,
-      "damage_type": "white",
-      "base_initiative": 10,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 5,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {
-        "white": 75
-      },
-      "tags": [
-        "white",
-        "construct",
-        "support"
-      ],
-      "innate": [
-        "Greater_Healing_Presence"
-      ]
-    },
-    "Venus_Flytrap": {
-      "display_name": "Venus Flytrap",
-      "base_hp": 65,
-      "base_mana": 0,
-      "base_stamina": 50,
-      "actions": 1,
-      "base_damage": 18,
-      "damage_type": "piercing",
-      "base_initiative": 8,
-      "base_movement": 1,
-      "base_dodge": 5,
-      "base_armor": 8,
-      "base_crit": 15,
-      "base_accuracy": 5,
-      "resistances": {
-        "crushing": 25,
-        "fire": -25
-      },
-      "tags": [
-        "earth",
-        "plant",
-        "beast"
-      ]
-    },
-    "Vetala": {
-      "display_name": "Vetala",
-      "base_hp": 62,
-      "base_mana": 30,
-      "base_stamina": 55,
-      "actions": 2,
-      "base_damage": 16,
-      "damage_type": "black",
-      "base_initiative": 15,
-      "base_movement": 5,
-      "base_dodge": 18,
-      "base_armor": 5,
-      "base_crit": 14,
-      "base_accuracy": 5,
-      "resistances": {
-        "black": 30,
-        "physical": 15
-      },
-      "tags": [
-        "black",
-        "undead",
-        "spirit"
-      ]
-    },
-    "Zombie_Horde": {
-      "display_name": "Zombie Horde",
-      "base_hp": 72,
-      "base_mana": 0,
-      "base_stamina": 55,
-      "actions": 2,
-      "base_damage": 14,
-      "damage_type": "crushing",
-      "base_initiative": 5,
-      "base_movement": 2,
-      "base_dodge": 3,
-      "base_armor": 5,
-      "base_crit": 5,
-      "base_accuracy": -5,
-      "resistances": {
-        "physical": 20,
-        "ice": 30,
-        "poison": 100
-      },
-      "tags": [
-        "black",
-        "undead",
-        "swarm"
-      ]
-    },
-    "Agnideva_Host": {
-      "display_name": "Agnideva Host",
-      "base_hp": 95,
-      "base_mana": 50,
-      "base_stamina": 65,
-      "actions": 2,
-      "base_damage": 20,
-      "damage_type": "fire",
-      "base_initiative": 15,
-      "base_movement": 4,
-      "base_dodge": 12,
-      "base_armor": 8,
-      "base_crit": 12,
-      "base_accuracy": 10,
-      "resistances": {
-        "fire": 75,
-        "ice": -30
-      },
-      "tags": [
-        "fire",
-        "spirit",
-        "elemental",
-        "host"
-      ]
-    },
-    "Ancestral_Guardian": {
-      "display_name": "Ancestral Guardian",
-      "base_hp": 100,
-      "base_mana": 40,
-      "base_stamina": 65,
-      "actions": 2,
-      "base_damage": 20,
-      "damage_type": "space",
-      "base_initiative": 13,
-      "base_movement": 4,
-      "base_dodge": 15,
-      "base_armor": 12,
-      "base_crit": 10,
-      "base_accuracy": 10,
-      "resistances": {
-        "physical": 30,
-        "space": 30
-      },
-      "tags": [
-        "space",
-        "spirit",
-        "white"
-      ]
-    },
-    "Dagger_Swarm": {
-      "display_name": "Dagger Swarm",
-      "base_hp": 72,
-      "base_mana": 0,
-      "base_stamina": 60,
-      "actions": 2,
-      "base_damage": 22,
-      "damage_type": "piercing",
-      "base_initiative": 18,
-      "base_movement": 5,
-      "base_dodge": 25,
-      "base_armor": 0,
-      "base_crit": 20,
-      "base_accuracy": 10,
-      "resistances": {
-        "lightning": 30
-      },
-      "tags": [
-        "air",
-        "construct",
-        "weapon",
-        "swarm"
-      ]
-    },
-    "Daughter_of_Mara": {
-      "display_name": "Daughter of Mara",
-      "base_hp": 100,
-      "base_mana": 55,
-      "base_stamina": 65,
-      "actions": 2,
-      "base_damage": 22,
-      "damage_type": "black",
-      "base_initiative": 14,
-      "base_movement": 4,
-      "base_dodge": 18,
-      "base_armor": 8,
-      "base_crit": 14,
-      "base_accuracy": 10,
-      "resistances": {
-        "black": 40,
-        "fire": 20
-      },
-      "tags": [
-        "black",
-        "demon",
-        "spirit"
-      ]
-    },
-    "Fire_Devil": {
-      "display_name": "Fire Devil",
-      "base_hp": 105,
-      "base_mana": 40,
-      "base_stamina": 65,
-      "actions": 2,
-      "base_damage": 23,
-      "damage_type": "fire",
-      "base_initiative": 14,
-      "base_movement": 4,
-      "base_dodge": 12,
-      "base_armor": 12,
-      "base_crit": 10,
-      "base_accuracy": 5,
-      "resistances": {
-        "fire": 75,
-        "ice": -30
-      },
-      "tags": [
-        "fire",
-        "demon"
-      ]
-    },
-    "Flock_of_Eagles": {
-      "display_name": "Eagle Flock",
-      "base_hp": 80,
-      "base_mana": 0,
-      "base_stamina": 65,
-      "actions": 2,
-      "base_damage": 20,
-      "damage_type": "piercing",
-      "base_initiative": 18,
-      "base_movement": 6,
-      "base_dodge": 24,
-      "base_armor": 0,
-      "base_crit": 18,
-      "base_accuracy": 15,
-      "resistances": {
-        "lightning": 30
-      },
-      "tags": [
-        "air",
-        "beast",
-        "swarm"
-      ],
-      "movement_mode": "flying"
-    },
-    "Fungal_Zombie": {
-      "display_name": "Fungal Zombie",
-      "base_hp": 90,
-      "base_mana": 0,
-      "base_stamina": 60,
-      "actions": 2,
-      "base_damage": 18,
-      "damage_type": "crushing",
-      "base_initiative": 6,
-      "base_movement": 2,
-      "base_dodge": 5,
-      "base_armor": 8,
-      "base_crit": 5,
-      "base_accuracy": -5,
-      "resistances": {
-        "crushing": 25,
-        "physical": 15,
-        "poison": 100
-      },
-      "tags": [
-        "earth",
-        "black",
-        "undead"
-      ]
-    },
-    "Gandharva_Host": {
-      "display_name": "Gandharva Host",
-      "base_hp": 85,
-      "base_mana": 55,
-      "base_stamina": 65,
-      "actions": 2,
-      "base_damage": 19,
-      "damage_type": "space",
-      "base_initiative": 16,
-      "base_movement": 5,
-      "base_dodge": 18,
-      "base_armor": 8,
-      "base_crit": 12,
-      "base_accuracy": 10,
-      "resistances": {
-        "lightning": 40,
-        "fire": 15
-      },
-      "tags": [
-        "air",
-        "spirit",
-        "celestial",
-        "host"
-      ],
-      "auras": [
-        "gandharva_song"
-      ]
-    },
-    "Host_of_Kinnaras": {
-      "display_name": "Kinnara Host",
-      "base_hp": 90,
-      "base_mana": 55,
-      "base_stamina": 65,
-      "actions": 2,
-      "base_damage": 20,
-      "damage_type": "space",
-      "base_initiative": 16,
-      "base_movement": 5,
-      "base_dodge": 18,
-      "base_armor": 8,
-      "base_crit": 12,
-      "base_accuracy": 10,
-      "resistances": {
-        "lightning": 40
-      },
-      "tags": [
-        "air",
-        "spirit",
-        "celestial",
-        "host"
-      ]
-    },
-    "Mamo": {
-      "display_name": "Mamo",
-      "base_hp": 100,
-      "base_mana": 40,
-      "base_stamina": 65,
-      "actions": 2,
-      "base_damage": 22,
-      "damage_type": "black",
-      "base_initiative": 13,
-      "base_movement": 4,
-      "base_dodge": 14,
-      "base_armor": 10,
-      "base_crit": 12,
-      "base_accuracy": 5,
-      "resistances": {
-        "black": 40,
-        "crushing": 20
-      },
-      "tags": [
-        "black",
-        "earth",
-        "spirit",
-        "demon"
-      ]
-    },
-    "Naga_Host": {
-      "display_name": "Naga Host",
-      "base_hp": 105,
-      "base_mana": 40,
-      "base_stamina": 65,
-      "actions": 2,
-      "base_damage": 22,
-      "damage_type": "piercing",
-      "base_initiative": 14,
-      "base_movement": 4,
-      "base_dodge": 14,
-      "base_armor": 12,
-      "base_crit": 10,
-      "base_accuracy": 5,
-      "resistances": {
-        "ice": 40,
-        "poison": 75
-      },
-      "tags": [
-        "water",
-        "spirit",
-        "serpent",
-        "host"
-      ]
-    },
-    "Skeleton_Troop": {
-      "display_name": "Skeleton Troop",
-      "base_hp": 95,
-      "base_mana": 0,
-      "base_stamina": 60,
-      "actions": 2,
-      "base_damage": 20,
-      "damage_type": "slashing",
-      "base_initiative": 10,
-      "base_movement": 3,
-      "base_dodge": 8,
-      "base_armor": 10,
-      "base_crit": 8,
-      "base_accuracy": 0,
-      "resistances": {
-        "physical": 15,
-        "ice": 30,
-        "poison": 100
-      },
-      "tags": [
-        "black",
-        "undead",
-        "host"
-      ]
-    },
-    "Solar_Guardian": {
-      "display_name": "Solar Guardian",
-      "base_hp": 108,
-      "base_mana": 50,
-      "base_stamina": 65,
-      "actions": 2,
-      "base_damage": 22,
-      "damage_type": "fire",
-      "base_initiative": 14,
-      "base_movement": 4,
-      "base_dodge": 14,
-      "base_armor": 12,
-      "base_crit": 12,
-      "base_accuracy": 10,
-      "resistances": {
-        "fire": 50,
-        "white": 50
-      },
-      "tags": [
-        "fire",
-        "spirit",
-        "divine"
-      ]
-    },
-    "Stone_Prison": {
-      "display_name": "Stone Prison",
-      "base_hp": 90,
-      "base_mana": 0,
-      "base_stamina": 30,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "crushing",
-      "base_initiative": 1,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 22,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {
-        "crushing": 75,
-        "physical": 30
-      },
-      "tags": [
-        "earth",
-        "construct",
-        "obstacle"
-      ]
-    },
-    "Troupe_of_Puppets": {
-      "display_name": "Puppet Troupe",
-      "base_hp": 80,
-      "base_mana": 20,
-      "base_stamina": 60,
-      "actions": 2,
-      "base_damage": 18,
-      "damage_type": "slashing",
-      "base_initiative": 12,
-      "base_movement": 4,
-      "base_dodge": 14,
-      "base_armor": 8,
-      "base_crit": 8,
-      "base_accuracy": 0,
-      "resistances": {
-        "space": 20
-      },
-      "tags": [
-        "space",
-        "construct",
-        "illusion",
-        "host"
-      ]
-    },
-    "Undead_Yogi": {
-      "display_name": "Undead Yogi",
-      "base_hp": 85,
-      "base_mana": 50,
-      "base_stamina": 60,
-      "actions": 2,
-      "base_damage": 15,
-      "damage_type": "black",
-      "base_initiative": 11,
-      "base_movement": 3,
-      "base_dodge": 10,
-      "base_armor": 8,
-      "base_crit": 8,
-      "base_accuracy": 10,
-      "resistances": {
-        "black": 30,
-        "poison": 100,
-        "physical": 10
-      },
-      "tags": [
-        "black",
-        "undead",
-        "spirit"
-      ]
-    },
-    "Yaksha_Host": {
-      "display_name": "Yaksha Host",
-      "base_hp": 110,
-      "base_mana": 35,
-      "base_stamina": 70,
-      "actions": 2,
-      "base_damage": 23,
-      "damage_type": "crushing",
-      "base_initiative": 12,
-      "base_movement": 4,
-      "base_dodge": 12,
-      "base_armor": 14,
-      "base_crit": 8,
-      "base_accuracy": 0,
-      "resistances": {
-        "crushing": 35
-      },
-      "tags": [
-        "earth",
-        "spirit",
-        "host"
-      ]
-    },
-    "Agnideva_Lord": {
-      "display_name": "Agnideva Lord",
-      "base_hp": 145,
-      "base_mana": 70,
-      "base_stamina": 80,
-      "actions": 2,
-      "base_damage": 28,
-      "damage_type": "fire",
-      "base_initiative": 16,
-      "base_movement": 5,
-      "base_dodge": 14,
-      "base_armor": 12,
-      "base_crit": 14,
-      "base_accuracy": 10,
-      "resistances": {
-        "fire": 100,
-        "ice": -50
-      },
-      "tags": [
-        "fire",
-        "spirit",
-        "elemental",
-        "lord"
-      ]
-    },
-    "Avenger": {
-      "display_name": "Avenger",
-      "base_hp": 135,
-      "base_mana": 40,
-      "base_stamina": 80,
-      "actions": 2,
-      "base_damage": 28,
-      "damage_type": "space",
-      "base_initiative": 15,
-      "base_movement": 5,
-      "base_dodge": 18,
-      "base_armor": 12,
-      "base_crit": 15,
-      "base_accuracy": 10,
-      "resistances": {
-        "physical": 20,
-        "space": 30
-      },
-      "tags": [
-        "space",
-        "spirit"
-      ]
-    },
-    "Eldritch_Guardian": {
-      "display_name": "Eldritch Guardian",
-      "base_hp": 150,
-      "base_mana": 60,
-      "base_stamina": 80,
-      "actions": 2,
-      "base_damage": 28,
-      "damage_type": "space",
-      "base_initiative": 13,
-      "base_movement": 4,
-      "base_dodge": 16,
-      "base_armor": 15,
-      "base_crit": 12,
-      "base_accuracy": 10,
-      "resistances": {
-        "space": 50,
-        "physical": 20
-      },
-      "tags": [
-        "space",
-        "spirit",
-        "chaos"
-      ]
-    },
-    "Garuda": {
-      "display_name": "Garuda",
-      "base_hp": 148,
-      "base_mana": 50,
-      "base_stamina": 85,
-      "actions": 2,
-      "base_damage": 29,
-      "damage_type": "lightning",
-      "base_initiative": 20,
-      "base_movement": 7,
-      "base_dodge": 22,
-      "base_armor": 10,
-      "base_crit": 18,
-      "base_accuracy": 15,
-      "resistances": {
-        "lightning": 75,
-        "fire": 25
-      },
-      "tags": [
-        "air",
-        "spirit",
-        "celestial",
-        "beast"
-      ],
-      "movement_mode": "flying"
-    },
-    "Honored_Dead": {
-      "display_name": "Honored Dead",
-      "base_hp": 138,
-      "base_mana": 30,
-      "base_stamina": 75,
-      "actions": 2,
-      "base_damage": 26,
-      "damage_type": "slashing",
-      "base_initiative": 12,
-      "base_movement": 4,
-      "base_dodge": 12,
-      "base_armor": 14,
-      "base_crit": 10,
-      "base_accuracy": 5,
-      "resistances": {
-        "physical": 25,
-        "ice": 40,
-        "poison": 100
-      },
-      "tags": [
-        "black",
-        "undead",
-        "white",
-        "spirit"
-      ]
-    },
-    "Imp_Collector": {
-      "display_name": "Imp Collector",
-      "base_hp": 130,
-      "base_mana": 50,
-      "base_stamina": 75,
-      "actions": 2,
-      "base_damage": 25,
-      "damage_type": "fire",
-      "base_initiative": 14,
-      "base_movement": 4,
-      "base_dodge": 14,
-      "base_armor": 10,
-      "base_crit": 12,
-      "base_accuracy": 5,
-      "resistances": {
-        "fire": 60
-      },
-      "tags": [
-        "fire",
-        "demon",
-        "lord"
-      ]
-    },
-    "Lord_of_the_Wind": {
-      "display_name": "Lord of the Wind",
-      "base_hp": 140,
-      "base_mana": 65,
-      "base_stamina": 80,
-      "actions": 2,
-      "base_damage": 27,
-      "damage_type": "lightning",
-      "base_initiative": 18,
-      "base_movement": 6,
-      "base_dodge": 22,
-      "base_armor": 8,
-      "base_crit": 16,
-      "base_accuracy": 15,
-      "resistances": {
-        "lightning": 75
-      },
-      "tags": [
-        "air",
-        "spirit",
-        "elemental",
-        "lord"
-      ],
-      "movement_mode": "flying"
-    },
-    "Naga_Prince": {
-      "display_name": "Naga Prince",
-      "base_hp": 142,
-      "base_mana": 55,
-      "base_stamina": 80,
-      "actions": 2,
-      "base_damage": 27,
-      "damage_type": "piercing",
-      "base_initiative": 15,
-      "base_movement": 5,
-      "base_dodge": 16,
-      "base_armor": 14,
-      "base_crit": 12,
-      "base_accuracy": 10,
-      "resistances": {
-        "ice": 50,
-        "poison": 100
-      },
-      "tags": [
-        "water",
-        "spirit",
-        "serpent",
-        "lord"
-      ]
-    },
-    "Rudragana": {
-      "display_name": "Rudragana",
-      "base_hp": 155,
-      "base_mana": 60,
-      "base_stamina": 85,
-      "actions": 2,
-      "base_damage": 30,
-      "damage_type": "fire",
-      "base_initiative": 17,
-      "base_movement": 5,
-      "base_dodge": 16,
-      "base_armor": 12,
-      "base_crit": 16,
-      "base_accuracy": 10,
-      "resistances": {
-        "fire": 75,
-        "lightning": 40
-      },
-      "tags": [
-        "fire",
-        "air",
-        "spirit",
-        "divine",
-        "host"
-      ]
-    },
-    "Swarm_of_Maras": {
-      "display_name": "Mara Swarm",
-      "base_hp": 130,
-      "base_mana": 55,
-      "base_stamina": 80,
-      "actions": 2,
-      "base_damage": 25,
-      "damage_type": "black",
-      "base_initiative": 15,
-      "base_movement": 5,
-      "base_dodge": 20,
-      "base_armor": 8,
-      "base_crit": 14,
-      "base_accuracy": 10,
-      "resistances": {
-        "black": 50,
-        "fire": 20
-      },
-      "tags": [
-        "black",
-        "demon",
-        "spirit",
-        "swarm"
-      ]
-    },
-    "Undead_Host": {
-      "display_name": "Undead Host",
-      "base_hp": 145,
-      "base_mana": 0,
-      "base_stamina": 80,
-      "actions": 2,
-      "base_damage": 26,
-      "damage_type": "crushing",
-      "base_initiative": 7,
-      "base_movement": 2,
-      "base_dodge": 5,
-      "base_armor": 12,
-      "base_crit": 5,
-      "base_accuracy": -5,
-      "resistances": {
-        "physical": 25,
-        "ice": 40,
-        "poison": 100
-      },
-      "tags": [
-        "black",
-        "undead",
-        "host"
-      ]
-    },
-    "Yaksha_Lord": {
-      "display_name": "Yaksha Lord",
-      "base_hp": 155,
-      "base_mana": 50,
-      "base_stamina": 85,
-      "actions": 2,
-      "base_damage": 30,
-      "damage_type": "crushing",
-      "base_initiative": 13,
-      "base_movement": 4,
-      "base_dodge": 13,
-      "base_armor": 18,
-      "base_crit": 10,
-      "base_accuracy": 5,
-      "resistances": {
-        "crushing": 50,
-        "physical": 15
-      },
-      "tags": [
-        "earth",
-        "spirit",
-        "lord"
-      ]
-    },
-    "spirit_guardian": {
-      "display_name": "Spirit Guardian",
-      "base_hp": 1,
-      "base_mana": 0,
-      "base_stamina": 0,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "physical",
-      "base_initiative": 5,
-      "base_movement": 0,
-      "base_dodge": 25,
-      "base_armor": 0,
-      "base_crit": 0,
-      "base_accuracy": 80,
-      "resistances": {},
-      "tags": [
-        "guardian_spirit",
-        "construct"
-      ],
-      "auras": [
-        "guardian_spirit_ward"
-      ]
-    },
-    "rudra": {
-      "display_name": "Rudra",
-      "base_hp": 28,
-      "base_mana": 0,
-      "base_stamina": 30,
-      "actions": 2,
-      "base_damage": 14,
-      "damage_type": "lightning",
-      "base_initiative": 16,
-      "base_movement": 4,
-      "base_dodge": 18,
-      "base_armor": 2,
-      "base_crit": 12,
-      "base_accuracy": 85,
-      "resistances": {
-        "lightning": 30
-      },
-      "tags": [
-        "air",
-        "spirit",
-        "elemental"
-      ]
-    },
-    "stone_guardian": {
-      "display_name": "Guardian King",
-      "base_hp": 80,
-      "base_mana": 0,
-      "base_stamina": 50,
-      "actions": 2,
-      "base_damage": 15,
-      "damage_type": "crushing",
-      "base_initiative": 8,
-      "base_movement": 2,
-      "base_dodge": 5,
-      "base_armor": 18,
-      "base_crit": 5,
-      "base_accuracy": 80,
-      "resistances": {
-        "crushing": 25,
-        "physical": 15
-      },
-      "tags": [
-        "earth",
-        "construct",
-        "guardian"
-      ]
-    },
-    "zombie": {
-      "display_name": "Risen Dead",
-      "base_hp": 22,
-      "base_mana": 0,
-      "base_stamina": 20,
-      "actions": 1,
-      "base_damage": 8,
-      "damage_type": "physical",
-      "base_initiative": 4,
-      "base_movement": 2,
-      "base_dodge": 5,
-      "base_armor": 4,
-      "base_crit": 3,
-      "base_accuracy": 70,
-      "resistances": {
-        "black": 50,
-        "poison": 50
-      },
-      "tags": [
-        "black",
-        "undead"
-      ]
-    },
-    "skeleton": {
-      "display_name": "Skeleton",
-      "base_hp": 18,
-      "base_mana": 0,
-      "base_stamina": 15,
-      "actions": 2,
-      "base_damage": 10,
-      "damage_type": "piercing",
-      "base_initiative": 8,
-      "base_movement": 3,
-      "base_dodge": 10,
-      "base_armor": 6,
-      "base_crit": 5,
-      "base_accuracy": 78,
-      "resistances": {
-        "black": 50,
-        "physical": 20
-      },
-      "tags": [
-        "black",
-        "undead"
-      ]
-    },
-    "Smoking_Mirror": {
-      "display_name": "Smoking Mirror",
-      "base_hp": 90,
-      "base_mana": 0,
-      "base_stamina": 999,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "none",
-      "base_initiative": 1,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 20,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {
-        "fire": 100,
-        "ice": -50
-      },
-      "tags": [
-        "construct",
-        "smoke",
-        "domain_smoke",
-        "boss"
-      ],
-      "innate": [
-        "Immovable",
-        "Smoke_Imp_Spawner"
-      ]
-    },
-    "Crystal_Guardian": {
-      "display_name": "Crystal Guardian",
-      "base_hp": 55,
-      "base_mana": 0,
-      "base_stamina": 999,
-      "actions": 1,
-      "base_damage": 20,
-      "damage_type": "space",
-      "base_initiative": 8,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 15,
-      "base_crit": 0,
-      "base_accuracy": 10,
-      "resistances": {
-        "physical": 40,
-        "slashing": 40,
-        "piercing": 40,
-        "fire": 35,
-        "ice": 35,
-        "lightning": 35,
-        "space": 25,
-        "crushing": -40
-      },
-      "tags": [
-        "earth",
-        "space",
-        "construct",
-        "crystal",
-        "domain_crystal"
-      ],
-      "innate": [
-        "Immovable"
-      ]
-    },
-    "Glass_Mine": {
-      "display_name": "Glass Mine",
-      "base_hp": 10,
-      "base_mana": 0,
-      "base_stamina": 0,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "slashing",
-      "base_initiative": 1,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 0,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {},
-      "tags": [
-        "earth",
-        "air",
-        "construct",
-        "trap",
-        "domain_glass"
-      ],
-      "innate": [
-        "Immovable",
-        "Hidden_Mine"
-      ]
-    },
-    "Mudling": {
-      "display_name": "Mudling",
-      "base_hp": 50,
-      "base_mana": 0,
-      "base_stamina": 40,
-      "actions": 1,
-      "base_damage": 5,
-      "damage_type": "physical",
-      "base_initiative": 6,
-      "base_movement": 3,
-      "base_dodge": 8,
-      "base_armor": 15,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {
-        "physical": 40
-      },
-      "tags": [
-        "earth",
-        "water",
-        "mud",
-        "construct",
-        "domain_mud"
-      ],
-      "innate": [
-        "Mudling_Grip"
-      ]
-    },
-    "Fungal_Spawn": {
-      "display_name": "Fungal Spawn",
-      "base_hp": 25,
-      "base_mana": 0,
-      "base_stamina": 30,
-      "actions": 1,
-      "base_damage": 6,
-      "damage_type": "poison",
-      "base_initiative": 6,
-      "base_movement": 3,
-      "base_dodge": 5,
-      "base_armor": 2,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {
-        "poison": 100,
-        "black": 25
-      },
-      "tags": [
-        "earth",
-        "fungal",
-        "undead"
-      ]
-    },
-    "Cloud_Serpent": {
-      "display_name": "Cloud Serpent",
-      "base_hp": 30,
-      "base_mana": 0,
-      "base_stamina": 40,
-      "actions": 2,
-      "base_damage": 8,
-      "damage_type": "physical",
-      "base_initiative": 10,
-      "base_movement": 3,
-      "base_dodge": 10,
-      "base_armor": 0,
-      "base_crit": 5,
-      "base_accuracy": 0,
-      "resistances": {}
-    },
-    "Decoy": {
-      "display_name": "Decoy",
-      "base_hp": 5,
-      "base_mana": 0,
-      "base_stamina": 10,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "physical",
-      "base_initiative": 0,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 0,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {},
-      "tags": [
-        "illusion",
-        "decoy"
-      ]
-    },
-    "Mirror_Image": {
-      "base_mana": 0,
-      "base_stamina": 10,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "physical",
-      "base_initiative": 0,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 0,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {},
-      "display_name": "Mirror Image",
-      "base_hp": 1,
-      "fixed_hp": true,
-      "tags": [
-        "illusion",
-        "decoy"
-      ],
-      "auras": [
-        "mirror_lure"
-      ],
-      "innate": [
-        "Ghostly"
-      ]
-    },
-    "Fools_Gold": {
-      "base_mana": 0,
-      "base_stamina": 10,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "physical",
-      "base_initiative": 0,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 0,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {},
-      "display_name": "Fool's Gold",
-      "base_hp": 10,
-      "fixed_hp": true,
-      "tags": [
-        "illusion",
-        "object"
-      ],
-      "auras": [
-        "gold_lure"
-      ]
-    },
-    "Illusory_Wall": {
-      "base_mana": 0,
-      "base_stamina": 10,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "physical",
-      "base_initiative": 0,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 0,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {},
-      "display_name": "Illusory Wall",
-      "base_hp": 1,
-      "fixed_hp": true,
-      "tags": [
-        "illusion",
-        "obstacle"
-      ]
-    },
-    "Ball_Lightning": {
-      "base_mana": 0,
-      "base_stamina": 10,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "physical",
-      "base_initiative": 12,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 0,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {},
-      "display_name": "Ball Lightning",
-      "base_hp": 1,
-      "fixed_hp": true,
-      "tags": [
-        "construct",
-        "object"
-      ],
-      "mover": {
-        "tiles": 3,
-        "hits": "path",
-        "burst_radius": 2
-      },
-      "innate": [
-        "Intangible"
-      ]
-    },
-    "Searing_Orb": {
-      "base_mana": 0,
-      "base_stamina": 10,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "physical",
-      "base_initiative": 6,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 0,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {},
-      "display_name": "Searing Orb",
-      "base_hp": 1,
-      "fixed_hp": true,
-      "tags": [
-        "construct",
-        "object"
-      ],
-      "mover": {
-        "tiles": 1,
-        "hits": "around",
-        "radius": 2
-      },
-      "innate": [
-        "Intangible"
-      ]
-    },
-    "crystal_formation": {
-      "display_name": "Crystal Formation",
-      "base_hp": 30,
-      "base_mana": 0,
-      "base_stamina": 0,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "crushing",
-      "base_initiative": 1,
-      "base_movement": 0,
-      "base_dodge": 0,
-      "base_armor": 10,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {
-        "crushing": -25
-      },
-      "tags": [
-        "earth",
-        "construct",
-        "crystal"
-      ],
-      "auras": [
-        "crystal_resonance"
-      ]
-    },
-    "guardian_king_north": {
-      "display_name": "Guardian King of the North",
-      "base_hp": 80,
-      "base_mana": 0,
-      "base_stamina": 50,
-      "actions": 2,
-      "base_damage": 15,
-      "damage_type": "crushing",
-      "base_initiative": 8,
-      "base_movement": 2,
-      "base_dodge": 5,
-      "base_armor": 18,
-      "base_crit": 5,
-      "base_accuracy": 80,
-      "resistances": {
-        "crushing": 25,
-        "physical": 15,
-        "ice": 25
-      },
-      "tags": [
-        "earth",
-        "construct",
-        "guardian"
-      ],
-      "auras": [
-        "guardian_king_north"
-      ]
-    },
-    "guardian_king_south": {
-      "display_name": "Guardian King of the South",
-      "base_hp": 80,
-      "base_mana": 0,
-      "base_stamina": 50,
-      "actions": 2,
-      "base_damage": 15,
-      "damage_type": "crushing",
-      "base_initiative": 8,
-      "base_movement": 2,
-      "base_dodge": 5,
-      "base_armor": 18,
-      "base_crit": 5,
-      "base_accuracy": 80,
-      "resistances": {
-        "crushing": 25,
-        "physical": 15,
-        "fire": 25
-      },
-      "tags": [
-        "earth",
-        "construct",
-        "guardian"
-      ],
-      "auras": [
-        "guardian_king_south"
-      ]
-    },
-    "guardian_king_east": {
-      "display_name": "Guardian King of the East",
-      "base_hp": 80,
-      "base_mana": 0,
-      "base_stamina": 50,
-      "actions": 2,
-      "base_damage": 15,
-      "damage_type": "crushing",
-      "base_initiative": 8,
-      "base_movement": 2,
-      "base_dodge": 5,
-      "base_armor": 18,
-      "base_crit": 5,
-      "base_accuracy": 80,
-      "resistances": {
-        "crushing": 25,
-        "physical": 15,
-        "lightning": 25
-      },
-      "tags": [
-        "earth",
-        "construct",
-        "guardian"
-      ],
-      "auras": [
-        "guardian_king_east"
-      ]
-    },
-    "guardian_king_west": {
-      "display_name": "Guardian King of the West",
-      "base_hp": 80,
-      "base_mana": 0,
-      "base_stamina": 50,
-      "actions": 2,
-      "base_damage": 15,
-      "damage_type": "crushing",
-      "base_initiative": 8,
-      "base_movement": 2,
-      "base_dodge": 5,
-      "base_armor": 18,
-      "base_crit": 5,
-      "base_accuracy": 80,
-      "resistances": {
-        "crushing": 25,
-        "physical": 15,
-        "space": 25
-      },
-      "tags": [
-        "earth",
-        "construct",
-        "guardian"
-      ],
-      "auras": [
-        "guardian_king_west"
-      ]
-    },
-    "False_Image": {
-      "base_mana": 0,
-      "base_stamina": 10,
-      "actions": 0,
-      "base_damage": 0,
-      "damage_type": "physical",
-      "base_initiative": 0,
-      "base_movement": 0,
-      "base_dodge": 60,
-      "base_armor": 0,
-      "base_crit": 0,
-      "base_accuracy": 0,
-      "resistances": {},
-      "display_name": "False Image",
-      "base_hp": 1,
-      "fixed_hp": true,
-      "tags": [
-        "illusion",
-        "decoy"
-      ],
-      "innate": [
-        "Ghostly"
-      ],
-      "auras": [
-        "mirror_lure"
-      ],
-      "_comment": "Smoke and Mirrors: a Mirror Image that is hard to hit (60 Dodge)."
-    }
-  }
+	"comment": "Summons, built like enemies (EnemySystem.build_summon): each is a spending plan for an XP budget, CombatManager.summon_budget = summons.level_base[level] x (1 + spell bonus/100) x budget_pct/100 x (1 + stat.summon_budget_pct/100). No birth, no background, no loot; natural weapon only.",
+	"templates": {
+		"Unseen_Servant": {
+			"name": "Unseen Servant",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 3,
+				"finesse": 4,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 1,
+					"damage_max": 3,
+					"damage_type": "physical",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {},
+			"tags": [
+				"air",
+				"spirit",
+				"utility"
+			],
+			"actions": 1
+		},
+		"Nagarajas_Attendant": {
+			"name": "Nagaraja's Attendant",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 3,
+				"finesse": 4,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 1
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 2,
+					"damage_max": 4,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"ice": 20
+			},
+			"tags": [
+				"water",
+				"beast"
+			],
+			"actions": 2
+		},
+		"Guiding_Light": {
+			"name": "Guiding Light",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {
+				"white": 50
+			},
+			"tags": [
+				"white",
+				"spirit",
+				"support"
+			],
+			"actions": 1,
+			"ai_template": "inert",
+			"innate": [
+				"Healing_Presence"
+			],
+			"auras": [
+				"guiding_light"
+			]
+		},
+		"Ice_Sheet": {
+			"name": "Ice Formation",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {
+				"ice": 100,
+				"fire": -50
+			},
+			"tags": [
+				"water",
+				"construct",
+				"obstacle"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable"
+			]
+		},
+		"Imp": {
+			"name": "Imp",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 4,
+				"awareness": 2,
+				"focus": 0,
+				"charm": 0,
+				"luck": 1
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 3,
+					"damage_max": 6,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 25
+			},
+			"tags": [
+				"fire",
+				"demon"
+			],
+			"actions": 2
+		},
+		"Living_Hedge": {
+			"name": "Living Hedge",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {
+				"crushing": 25,
+				"fire": -25
+			},
+			"tags": [
+				"earth",
+				"plant",
+				"obstacle"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable"
+			]
+		},
+		"Trickster_Mask": {
+			"name": "Trickster Mask",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 3,
+				"finesse": 4,
+				"awareness": 2,
+				"focus": 0,
+				"charm": 0,
+				"luck": 1
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 2,
+					"damage_max": 5,
+					"damage_type": "physical",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {},
+			"tags": [
+				"air",
+				"illusion",
+				"spirit"
+			],
+			"actions": 2
+		},
+		"Will_o_wisp": {
+			"name": "Will-o'-Wisp",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 2,
+				"finesse": 4,
+				"awareness": 2,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 4,
+					"damage_max": 8,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 50,
+				"lightning": 25
+			},
+			"tags": [
+				"fire",
+				"spirit"
+			],
+			"actions": 2
+		},
+		"Zombie": {
+			"name": "Zombie",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 3,
+					"damage_max": 7,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 15,
+				"ice": 25
+			},
+			"tags": [
+				"black",
+				"undead"
+			],
+			"actions": 2
+		},
+		"Dream_Boar": {
+			"name": "Dream Boar",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 4,
+					"damage_max": 9,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {},
+			"tags": [
+				"earth",
+				"beast"
+			],
+			"actions": 2
+		},
+		"Agnideva": {
+			"name": "Agnideva",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 2,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 6,
+					"damage_max": 12,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 50,
+				"ice": -25
+			},
+			"tags": [
+				"fire",
+				"spirit",
+				"elemental"
+			],
+			"actions": 2
+		},
+		"Ancestral_Spirit": {
+			"name": "Ancestral Spirit",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 3,
+				"awareness": 2,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"space_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 5,
+					"damage_max": 10,
+					"damage_type": "space",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 25,
+				"space": 25
+			},
+			"tags": [
+				"space",
+				"spirit",
+				"white"
+			],
+			"actions": 2
+		},
+		"Ash_Imp": {
+			"name": "Ash Imp",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 3,
+				"finesse": 4,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 1
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 4,
+					"damage_max": 8,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 25
+			},
+			"tags": [
+				"fire",
+				"earth",
+				"demon",
+				"domain_smoke"
+			],
+			"actions": 2
+		},
+		"Eagle": {
+			"name": "Eagle",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 4,
+				"awareness": 2,
+				"focus": 0,
+				"charm": 0,
+				"luck": 1
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 5,
+					"damage_max": 10,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 25
+			},
+			"tags": [
+				"air",
+				"beast"
+			],
+			"actions": 2,
+			"movement_mode": "flying"
+		},
+		"Ice_Wall": {
+			"name": "Ice Wall",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {
+				"ice": 100,
+				"fire": -50
+			},
+			"tags": [
+				"water",
+				"construct",
+				"obstacle"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable"
+			]
+		},
+		"Kinnara": {
+			"name": "Kinnara",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 3,
+				"awareness": 2,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"space_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 5,
+					"damage_max": 11,
+					"damage_type": "space",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 30
+			},
+			"tags": [
+				"air",
+				"spirit",
+				"celestial"
+			],
+			"actions": 2
+		},
+		"Naga": {
+			"name": "Naga",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 6,
+					"damage_max": 12,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"ice": 30,
+				"poison": 50
+			},
+			"tags": [
+				"water",
+				"spirit",
+				"serpent"
+			],
+			"actions": 2
+		},
+		"Nailing_Dagger": {
+			"name": "Nailing Dagger",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 3,
+				"finesse": 4,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 1
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 6,
+					"damage_max": 13,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 20
+			},
+			"tags": [
+				"air",
+				"construct",
+				"weapon"
+			],
+			"actions": 2
+		},
+		"Puppet": {
+			"name": "Puppet",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 5,
+					"damage_max": 10,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 10
+			},
+			"tags": [
+				"space",
+				"construct",
+				"illusion"
+			],
+			"actions": 2
+		},
+		"Singing_Birds": {
+			"name": "Singing Birds",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 3,
+				"finesse": 4,
+				"awareness": 2,
+				"focus": 1,
+				"charm": 0,
+				"luck": 1
+			},
+			"skill_priorities": [
+				"space_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 2,
+					"damage_max": 4,
+					"damage_type": "space",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 25
+			},
+			"tags": [
+				"air",
+				"beast",
+				"support"
+			],
+			"actions": 1,
+			"auras": [
+				"singing_birds"
+			]
+		},
+		"Skeleton": {
+			"name": "Skeleton",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 5,
+					"damage_max": 10,
+					"damage_type": "slashing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 10,
+				"ice": 25,
+				"poison": 100
+			},
+			"tags": [
+				"black",
+				"undead"
+			],
+			"actions": 2
+		},
+		"Stone_Wall": {
+			"name": "Stone Wall",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {
+				"crushing": 50,
+				"physical": 25
+			},
+			"tags": [
+				"earth",
+				"construct",
+				"obstacle"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable"
+			]
+		},
+		"Vampire_Bats": {
+			"name": "Vampire Bats",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 4,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 1
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 4,
+					"damage_max": 9,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"black": 25
+			},
+			"tags": [
+				"black",
+				"beast",
+				"undead"
+			],
+			"actions": 2,
+			"movement_mode": "flying"
+		},
+		"Yaksha": {
+			"name": "Yaksha",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 6,
+					"damage_max": 13,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 25
+			},
+			"tags": [
+				"earth",
+				"spirit"
+			],
+			"actions": 2
+		},
+		"Yakshini": {
+			"name": "Yakshini",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 2,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 5,
+					"damage_max": 11,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 20,
+				"poison": 25
+			},
+			"tags": [
+				"earth",
+				"spirit",
+				"enchantment"
+			],
+			"actions": 2
+		},
+		"Apsara": {
+			"name": "Apsara",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 2,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"white_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 14,
+					"damage_type": "white",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"white": 50,
+				"lightning": 25
+			},
+			"tags": [
+				"air",
+				"spirit",
+				"celestial"
+			],
+			"actions": 2,
+			"auras": [
+				"apsara_grace",
+				"apsara_charm"
+			]
+		},
+		"Mountain_Hermit": {
+			"name": "Mountain Hermit",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 8,
+					"damage_max": 16,
+					"damage_type": "slashing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 10
+			},
+			"tags": [
+				"earth",
+				"beast"
+			],
+			"actions": 2
+		},
+		"Crustacean_Knight": {
+			"name": "Crustacean Knight",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 15,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"ice": 30,
+				"physical": 20
+			},
+			"tags": [
+				"water",
+				"beast",
+				"construct"
+			],
+			"actions": 2
+		},
+		"Eldritch_Spawn": {
+			"name": "Eldritch Spawn",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"space_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 15,
+					"damage_type": "space",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"space": 30,
+				"physical": 10
+			},
+			"tags": [
+				"space",
+				"spirit",
+				"chaos"
+			],
+			"actions": 2
+		},
+		"Godling": {
+			"name": "Godling",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 2,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"white_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 8,
+					"damage_max": 16,
+					"damage_type": "white",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"white": 50,
+				"fire": 25
+			},
+			"tags": [
+				"fire",
+				"spirit",
+				"divine"
+			],
+			"actions": 2
+		},
+		"Hellhound": {
+			"name": "Hellhound",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 15,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 50
+			},
+			"tags": [
+				"fire",
+				"beast",
+				"demon"
+			],
+			"actions": 2
+		},
+		"Ice_Devil": {
+			"name": "Ice Devil",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"water_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 8,
+					"damage_max": 16,
+					"damage_type": "ice",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"ice": 50,
+				"fire": -25
+			},
+			"tags": [
+				"water",
+				"demon"
+			],
+			"actions": 2
+		},
+		"Ice_Totem": {
+			"name": "Ice Totem",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"water_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 6,
+					"damage_max": 12,
+					"damage_type": "ice",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"ice": 75,
+				"fire": -50
+			},
+			"tags": [
+				"water",
+				"construct",
+				"obstacle"
+			],
+			"actions": 1,
+			"innate": [
+				"Immovable"
+			]
+		},
+		"Living_Armor": {
+			"name": "Living Armor",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 14,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 25,
+				"crushing": 15
+			},
+			"tags": [
+				"earth",
+				"construct"
+			],
+			"actions": 2
+		},
+		"Mara": {
+			"name": "Mara",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"black_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 8,
+					"damage_max": 17,
+					"damage_type": "black",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"black": 35,
+				"fire": 20
+			},
+			"tags": [
+				"black",
+				"demon",
+				"spirit"
+			],
+			"actions": 2
+		},
+		"Mass_of_Masks": {
+			"name": "Mass of Masks",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"space_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 6,
+					"damage_max": 13,
+					"damage_type": "space",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"space": 20
+			},
+			"tags": [
+				"space",
+				"illusion",
+				"construct"
+			],
+			"actions": 2
+		},
+		"Rudra": {
+			"name": "Rudra",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"air_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 9,
+					"damage_max": 18,
+					"damage_type": "lightning",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 50,
+				"fire": 25
+			},
+			"tags": [
+				"fire",
+				"air",
+				"spirit",
+				"divine"
+			],
+			"actions": 2
+		},
+		"Smoke_Imp": {
+			"name": "Smoke Imp",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 3,
+				"finesse": 4,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 1
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 3,
+					"damage_max": 7,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 35
+			},
+			"tags": [
+				"fire",
+				"earth",
+				"demon",
+				"smoke",
+				"domain_smoke"
+			],
+			"actions": 2,
+			"innate": [
+				"Smoke_Imp_Blinding",
+				"Smoke_Sight"
+			]
+		},
+		"Stone_Guardian": {
+			"name": "Stone Guardian",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 15,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 50,
+				"physical": 15
+			},
+			"tags": [
+				"earth",
+				"construct",
+				"spirit"
+			],
+			"actions": 2
+		},
+		"Stone_Shell": {
+			"name": "Stone Shell",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {
+				"crushing": 50,
+				"physical": 30
+			},
+			"tags": [
+				"earth",
+				"construct",
+				"obstacle"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable"
+			]
+		},
+		"Swarm_of_Imps": {
+			"name": "Imp Swarm",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 5,
+					"damage_max": 11,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 30
+			},
+			"tags": [
+				"fire",
+				"demon",
+				"swarm"
+			],
+			"actions": 2
+		},
+		"Symbol_of_Healing": {
+			"name": "Symbol of Healing",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {
+				"white": 75
+			},
+			"tags": [
+				"white",
+				"construct",
+				"support"
+			],
+			"actions": 1,
+			"ai_template": "inert",
+			"innate": [
+				"Greater_Healing_Presence",
+				"Immovable"
+			]
+		},
+		"Venus_Flytrap": {
+			"name": "Venus Flytrap",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 9,
+					"damage_max": 18,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 25,
+				"fire": -25
+			},
+			"tags": [
+				"earth",
+				"plant",
+				"beast"
+			],
+			"actions": 1
+		},
+		"Vetala": {
+			"name": "Vetala",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"black_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 8,
+					"damage_max": 16,
+					"damage_type": "black",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"black": 30,
+				"physical": 15
+			},
+			"tags": [
+				"black",
+				"undead",
+				"spirit"
+			],
+			"actions": 2
+		},
+		"Zombie_Horde": {
+			"name": "Zombie Horde",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 14,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 20,
+				"ice": 30,
+				"poison": 100
+			},
+			"tags": [
+				"black",
+				"undead",
+				"swarm"
+			],
+			"actions": 2
+		},
+		"Agnideva_Host": {
+			"name": "Agnideva Host",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 10,
+					"damage_max": 20,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 75,
+				"ice": -30
+			},
+			"tags": [
+				"fire",
+				"spirit",
+				"elemental",
+				"host"
+			],
+			"actions": 2
+		},
+		"Ancestral_Guardian": {
+			"name": "Ancestral Guardian",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"space_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 10,
+					"damage_max": 20,
+					"damage_type": "space",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 30,
+				"space": 30
+			},
+			"tags": [
+				"space",
+				"spirit",
+				"white"
+			],
+			"actions": 2
+		},
+		"Dagger_Swarm": {
+			"name": "Dagger Swarm",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 1
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 11,
+					"damage_max": 22,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 30
+			},
+			"tags": [
+				"air",
+				"construct",
+				"weapon",
+				"swarm"
+			],
+			"actions": 2
+		},
+		"Daughter_of_Mara": {
+			"name": "Daughter of Mara",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"black_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 11,
+					"damage_max": 22,
+					"damage_type": "black",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"black": 40,
+				"fire": 20
+			},
+			"tags": [
+				"black",
+				"demon",
+				"spirit"
+			],
+			"actions": 2
+		},
+		"Fire_Devil": {
+			"name": "Fire Devil",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 11,
+					"damage_max": 23,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 75,
+				"ice": -30
+			},
+			"tags": [
+				"fire",
+				"demon"
+			],
+			"actions": 2
+		},
+		"Flock_of_Eagles": {
+			"name": "Eagle Flock",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 10,
+					"damage_max": 20,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 30
+			},
+			"tags": [
+				"air",
+				"beast",
+				"swarm"
+			],
+			"actions": 2,
+			"movement_mode": "flying"
+		},
+		"Fungal_Zombie": {
+			"name": "Fungal Zombie",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 9,
+					"damage_max": 18,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 25,
+				"physical": 15,
+				"poison": 100
+			},
+			"tags": [
+				"earth",
+				"black",
+				"undead"
+			],
+			"actions": 2
+		},
+		"Gandharva_Host": {
+			"name": "Gandharva Host",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"space_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 9,
+					"damage_max": 19,
+					"damage_type": "space",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 40,
+				"fire": 15
+			},
+			"tags": [
+				"air",
+				"spirit",
+				"celestial",
+				"host"
+			],
+			"actions": 2,
+			"auras": [
+				"gandharva_song"
+			]
+		},
+		"Host_of_Kinnaras": {
+			"name": "Kinnara Host",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"space_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 10,
+					"damage_max": 20,
+					"damage_type": "space",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 40
+			},
+			"tags": [
+				"air",
+				"spirit",
+				"celestial",
+				"host"
+			],
+			"actions": 2
+		},
+		"Mamo": {
+			"name": "Mamo",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"black_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 11,
+					"damage_max": 22,
+					"damage_type": "black",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"black": 40,
+				"crushing": 20
+			},
+			"tags": [
+				"black",
+				"earth",
+				"spirit",
+				"demon"
+			],
+			"actions": 2
+		},
+		"Naga_Host": {
+			"name": "Naga Host",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 11,
+					"damage_max": 22,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"ice": 40,
+				"poison": 75
+			},
+			"tags": [
+				"water",
+				"spirit",
+				"serpent",
+				"host"
+			],
+			"actions": 2
+		},
+		"Skeleton_Troop": {
+			"name": "Skeleton Troop",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 10,
+					"damage_max": 20,
+					"damage_type": "slashing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 15,
+				"ice": 30,
+				"poison": 100
+			},
+			"tags": [
+				"black",
+				"undead",
+				"host"
+			],
+			"actions": 2
+		},
+		"Solar_Guardian": {
+			"name": "Solar Guardian",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 11,
+					"damage_max": 22,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 50,
+				"white": 50
+			},
+			"tags": [
+				"fire",
+				"spirit",
+				"divine"
+			],
+			"actions": 2
+		},
+		"Stone_Prison": {
+			"name": "Stone Prison",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {
+				"crushing": 75,
+				"physical": 30
+			},
+			"tags": [
+				"earth",
+				"construct",
+				"obstacle"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable"
+			]
+		},
+		"Troupe_of_Puppets": {
+			"name": "Puppet Troupe",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 9,
+					"damage_max": 18,
+					"damage_type": "slashing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"space": 20
+			},
+			"tags": [
+				"space",
+				"construct",
+				"illusion",
+				"host"
+			],
+			"actions": 2
+		},
+		"Undead_Yogi": {
+			"name": "Undead Yogi",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 1,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"black_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 15,
+					"damage_type": "black",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"black": 30,
+				"poison": 100,
+				"physical": 10
+			},
+			"tags": [
+				"black",
+				"undead",
+				"spirit"
+			],
+			"actions": 2
+		},
+		"Yaksha_Host": {
+			"name": "Yaksha Host",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 11,
+					"damage_max": 23,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 35
+			},
+			"tags": [
+				"earth",
+				"spirit",
+				"host"
+			],
+			"actions": 2
+		},
+		"Agnideva_Lord": {
+			"name": "Agnideva Lord",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 14,
+					"damage_max": 28,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 100,
+				"ice": -50
+			},
+			"tags": [
+				"fire",
+				"spirit",
+				"elemental",
+				"lord"
+			],
+			"actions": 2
+		},
+		"Avenger": {
+			"name": "Avenger",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"space_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 14,
+					"damage_max": 28,
+					"damage_type": "space",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 20,
+				"space": 30
+			},
+			"tags": [
+				"space",
+				"spirit"
+			],
+			"actions": 2
+		},
+		"Eldritch_Guardian": {
+			"name": "Eldritch Guardian",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"space_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 14,
+					"damage_max": 28,
+					"damage_type": "space",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"space": 50,
+				"physical": 20
+			},
+			"tags": [
+				"space",
+				"spirit",
+				"chaos"
+			],
+			"actions": 2
+		},
+		"Garuda": {
+			"name": "Garuda",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"air_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 14,
+					"damage_max": 29,
+					"damage_type": "lightning",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 75,
+				"fire": 25
+			},
+			"tags": [
+				"air",
+				"spirit",
+				"celestial",
+				"beast"
+			],
+			"actions": 2,
+			"movement_mode": "flying"
+		},
+		"Honored_Dead": {
+			"name": "Honored Dead",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 13,
+					"damage_max": 26,
+					"damage_type": "slashing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 25,
+				"ice": 40,
+				"poison": 100
+			},
+			"tags": [
+				"black",
+				"undead",
+				"white",
+				"spirit"
+			],
+			"actions": 2
+		},
+		"Imp_Collector": {
+			"name": "Imp Collector",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 12,
+					"damage_max": 25,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 60
+			},
+			"tags": [
+				"fire",
+				"demon",
+				"lord"
+			],
+			"actions": 2
+		},
+		"Lord_of_the_Wind": {
+			"name": "Lord of the Wind",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"air_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 13,
+					"damage_max": 27,
+					"damage_type": "lightning",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 75
+			},
+			"tags": [
+				"air",
+				"spirit",
+				"elemental",
+				"lord"
+			],
+			"actions": 2,
+			"movement_mode": "flying"
+		},
+		"Naga_Prince": {
+			"name": "Naga Prince",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 13,
+					"damage_max": 27,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"ice": 50,
+				"poison": 100
+			},
+			"tags": [
+				"water",
+				"spirit",
+				"serpent",
+				"lord"
+			],
+			"actions": 2
+		},
+		"Rudragana": {
+			"name": "Rudragana",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"fire_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 15,
+					"damage_max": 30,
+					"damage_type": "fire",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"fire": 75,
+				"lightning": 40
+			},
+			"tags": [
+				"fire",
+				"air",
+				"spirit",
+				"divine",
+				"host"
+			],
+			"actions": 2
+		},
+		"Swarm_of_Maras": {
+			"name": "Mara Swarm",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"black_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 12,
+					"damage_max": 25,
+					"damage_type": "black",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"black": 50,
+				"fire": 20
+			},
+			"tags": [
+				"black",
+				"demon",
+				"spirit",
+				"swarm"
+			],
+			"actions": 2
+		},
+		"Undead_Host": {
+			"name": "Undead Host",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 13,
+					"damage_max": 26,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 25,
+				"ice": 40,
+				"poison": 100
+			},
+			"tags": [
+				"black",
+				"undead",
+				"host"
+			],
+			"actions": 2
+		},
+		"Yaksha_Lord": {
+			"name": "Yaksha Lord",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 15,
+					"damage_max": 30,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 50,
+				"physical": 15
+			},
+			"tags": [
+				"earth",
+				"spirit",
+				"lord"
+			],
+			"actions": 2
+		},
+		"spirit_guardian": {
+			"name": "Spirit Guardian",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {},
+			"tags": [
+				"guardian_spirit",
+				"construct"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable"
+			],
+			"auras": [
+				"guardian_spirit_ward"
+			]
+		},
+		"rudra": {
+			"name": "Rudra",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 2,
+				"finesse": 2,
+				"awareness": 4,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"air_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 14,
+					"damage_type": "lightning",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"lightning": 30
+			},
+			"tags": [
+				"air",
+				"spirit",
+				"elemental"
+			],
+			"actions": 2
+		},
+		"stone_guardian": {
+			"name": "Guardian King",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 2,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 15,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 25,
+				"physical": 15
+			},
+			"tags": [
+				"earth",
+				"construct",
+				"guardian"
+			],
+			"actions": 2
+		},
+		"zombie": {
+			"name": "Risen Dead",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 2,
+				"finesse": 1,
+				"awareness": 4,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 4,
+					"damage_max": 8,
+					"damage_type": "physical",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"black": 50,
+				"poison": 50
+			},
+			"tags": [
+				"black",
+				"undead"
+			],
+			"actions": 1
+		},
+		"skeleton": {
+			"name": "Skeleton",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 2,
+				"finesse": 1,
+				"awareness": 4,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 5,
+					"damage_max": 10,
+					"damage_type": "piercing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"black": 50,
+				"physical": 20
+			},
+			"tags": [
+				"black",
+				"undead"
+			],
+			"actions": 2
+		},
+		"Smoking_Mirror": {
+			"name": "Smoking Mirror",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {
+				"fire": 100,
+				"ice": -50
+			},
+			"tags": [
+				"construct",
+				"smoke",
+				"domain_smoke",
+				"boss"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable",
+				"Smoke_Imp_Spawner"
+			]
+		},
+		"Crystal_Guardian": {
+			"name": "Crystal Guardian",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"space_magic",
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 10,
+					"damage_max": 20,
+					"damage_type": "space",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 40,
+				"slashing": 40,
+				"piercing": 40,
+				"fire": 35,
+				"ice": 35,
+				"lightning": 35,
+				"space": 25,
+				"crushing": -40
+			},
+			"tags": [
+				"earth",
+				"space",
+				"construct",
+				"crystal",
+				"domain_crystal"
+			],
+			"actions": 1,
+			"innate": [
+				"Immovable"
+			]
+		},
+		"Glass_Mine": {
+			"name": "Glass Mine",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {},
+			"tags": [
+				"earth",
+				"air",
+				"construct",
+				"trap",
+				"domain_glass"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable",
+				"Hidden_Mine"
+			]
+		},
+		"Mudling": {
+			"name": "Mudling",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 2,
+					"damage_max": 5,
+					"damage_type": "physical",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"physical": 40
+			},
+			"tags": [
+				"earth",
+				"water",
+				"mud",
+				"construct",
+				"domain_mud"
+			],
+			"actions": 1,
+			"innate": [
+				"Mudling_Grip"
+			]
+		},
+		"Fungal_Spawn": {
+			"name": "Fungal Spawn",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 1,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"black_magic",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 3,
+					"damage_max": 6,
+					"damage_type": "poison",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"poison": 100,
+				"black": 25
+			},
+			"tags": [
+				"earth",
+				"fungal",
+				"undead"
+			],
+			"actions": 1
+		},
+		"Cloud_Serpent": {
+			"name": "Cloud Serpent",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 2,
+				"constitution": 4,
+				"finesse": 2,
+				"awareness": 1,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 4,
+					"damage_max": 8,
+					"damage_type": "physical",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {},
+			"tags": [],
+			"actions": 2
+		},
+		"Decoy": {
+			"name": "Decoy",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {},
+			"tags": [
+				"illusion",
+				"decoy"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable"
+			]
+		},
+		"Mirror_Image": {
+			"name": "Mirror Image",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {},
+			"tags": [
+				"illusion",
+				"decoy"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Ghostly",
+				"Immovable"
+			],
+			"auras": [
+				"mirror_lure"
+			],
+			"fixed_hp": 1
+		},
+		"Fools_Gold": {
+			"name": "Fool's Gold",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {},
+			"tags": [
+				"illusion",
+				"object"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable"
+			],
+			"auras": [
+				"gold_lure"
+			],
+			"fixed_hp": 10
+		},
+		"Illusory_Wall": {
+			"name": "Illusory Wall",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {},
+			"tags": [
+				"illusion",
+				"obstacle"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable"
+			],
+			"fixed_hp": 1
+		},
+		"Ball_Lightning": {
+			"name": "Ball Lightning",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {},
+			"tags": [
+				"construct",
+				"object"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Intangible"
+			],
+			"mover": {
+				"tiles": 3,
+				"hits": "path",
+				"burst_radius": 2
+			},
+			"fixed_hp": 1
+		},
+		"Searing_Orb": {
+			"name": "Searing Orb",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {},
+			"tags": [
+				"construct",
+				"object"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Intangible"
+			],
+			"mover": {
+				"tiles": 1,
+				"hits": "around",
+				"radius": 2
+			},
+			"fixed_hp": 1
+		},
+		"crystal_formation": {
+			"name": "Crystal Formation",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {
+				"crushing": -25
+			},
+			"tags": [
+				"earth",
+				"construct",
+				"crystal"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Immovable"
+			],
+			"auras": [
+				"crystal_resonance"
+			]
+		},
+		"guardian_king_north": {
+			"name": "Guardian King of the North",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 2,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 15,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 25,
+				"physical": 15,
+				"ice": 25
+			},
+			"tags": [
+				"earth",
+				"construct",
+				"guardian"
+			],
+			"actions": 2,
+			"auras": [
+				"guardian_king_north"
+			]
+		},
+		"guardian_king_south": {
+			"name": "Guardian King of the South",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 2,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 15,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 25,
+				"physical": 15,
+				"fire": 25
+			},
+			"tags": [
+				"earth",
+				"construct",
+				"guardian"
+			],
+			"actions": 2,
+			"auras": [
+				"guardian_king_south"
+			]
+		},
+		"guardian_king_east": {
+			"name": "Guardian King of the East",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 2,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 15,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 25,
+				"physical": 15,
+				"lightning": 25
+			},
+			"tags": [
+				"earth",
+				"construct",
+				"guardian"
+			],
+			"actions": 2,
+			"auras": [
+				"guardian_king_east"
+			]
+		},
+		"guardian_king_west": {
+			"name": "Guardian King of the West",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 1,
+				"constitution": 4,
+				"finesse": 0,
+				"awareness": 2,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [
+				"armor",
+				"unarmed"
+			],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"equipment_template": {
+				"natural_weapon": {
+					"name": "Strike",
+					"damage_min": 7,
+					"damage_max": 15,
+					"damage_type": "crushing",
+					"skill_tag": "unarmed"
+				}
+			},
+			"resistances": {
+				"crushing": 25,
+				"physical": 15,
+				"space": 25
+			},
+			"tags": [
+				"earth",
+				"construct",
+				"guardian"
+			],
+			"actions": 2,
+			"auras": [
+				"guardian_king_west"
+			]
+		},
+		"False_Image": {
+			"name": "False Image",
+			"summoned": true,
+			"attribute_weights": {
+				"strength": 0,
+				"constitution": 1,
+				"finesse": 0,
+				"awareness": 0,
+				"focus": 0,
+				"charm": 0,
+				"luck": 0
+			},
+			"skill_priorities": [],
+			"guaranteed_spells": [],
+			"guaranteed_perks": [],
+			"resistances": {},
+			"tags": [
+				"illusion",
+				"decoy"
+			],
+			"actions": 0,
+			"ai_template": "inert",
+			"innate": [
+				"Ghostly",
+				"Immovable",
+				"Illusory"
+			],
+			"auras": [
+				"mirror_lure"
+			],
+			"fixed_hp": 1
+		}
+	}
 }

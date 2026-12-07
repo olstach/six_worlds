@@ -1978,9 +1978,9 @@ const SPELL_CHANGED_NUMBERS: Dictionary = {
 	"rejuvenate|normal": {"log": ["ally:heal", "ally:cleanse"], "units.ally.hp_delta": 500000},
 	"rejuvenate|strong": {"log": ["ally:heal", "ally:cleanse"], "units.ally.hp_delta": 500000},
 	"mudling|normal": {"log": ["caster:summon", "caster:summon", "caster:summon"],
-		"spawned": [["Mudling", 0, 3, 121, [[20, 14], [19, 13], [19, 14]]]]},
+		"spawned": [["Mudling", 0, 3, 299, [[20, 14], [19, 13], [19, 14]]]]},  # 299: loose ends Task 3 (built summons)
 	"mudling|strong": {"log": ["caster:summon", "caster:summon", "caster:summon"],
-		"spawned": [["Mudling", 0, 3, 4687, [[20, 14], [19, 13], [19, 14]]]]},
+		"spawned": [["Mudling", 0, 3, 945, [[20, 14], [19, 13], [19, 14]]]]},  # 945: loose ends Task 3
 	"mana_drain|normal": {"log": ["enemy:transfer", "enemy:transfer"]},
 	"mana_drain|strong": {"log": ["enemy:transfer", "enemy:transfer"]},
 	"spontaneous_combustion|normal": {"log": ["enemy:damage", "enemy:cleanse", "enemy_2:no_effect"]},

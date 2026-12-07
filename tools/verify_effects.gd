@@ -1218,7 +1218,7 @@ func _check_kill_immune_override() -> void:
 func _check_summon_count() -> void:
 	var caster := _make_unit(Vector2i(5, 5), CombatManager.Team.PLAYER)
 	var before: Array = CombatManager.all_units.duplicate()
-	EffectResolver.resolve([{"op": "summon", "as": "Imp", "count": 2}], _ctx(caster, caster))
+	EffectResolver.resolve([{"op": "summon", "as": "Imp", "count": 2, "level": 3}], _ctx(caster, caster))
 	var made: Array = []
 	for unit in CombatManager.all_units:
 		if not unit in before:
@@ -1290,7 +1290,7 @@ func _check_summon_once_for_area_recipients() -> void:
 	ctx.area_units = [e1, e2]
 	var before: Array = CombatManager.all_units.duplicate()
 	var log := EffectResolver.resolve(
-		[{"op": "summon", "as": "Imp", "count": 2, "to": "enemies_in_area"}], ctx)
+		[{"op": "summon", "as": "Imp", "count": 2, "level": 3, "to": "enemies_in_area"}], ctx)
 	var made := _new_units_since(before)
 	if made.size() != 2 or log.size() != 1:
 		_fail("area summon: %d units, %d log entries (wanted 2 and 1)" % [made.size(), log.size()])
@@ -1307,7 +1307,7 @@ func _check_summon_from_target_pos_only() -> void:
 	var ctx := _ctx(caster, null)
 	ctx.target_pos = Vector2i(9, 5)
 	var before: Array = CombatManager.all_units.duplicate()
-	EffectResolver.resolve([{"op": "summon", "as": "Imp"}], ctx)
+	EffectResolver.resolve([{"op": "summon", "as": "Imp", "level": 3}], ctx)
 	var made := _new_units_since(before)
 	if made.size() != 1 or made[0].grid_position != Vector2i(9, 5):
 		_fail("target_pos summon: %s" % [made])
@@ -2636,7 +2636,15 @@ const FLAG_FOR_WORD: Dictionary = {
 func _added_after_baseline(name: String) -> bool:
 	return name in ADDED_AFTER_BASELINE or name.begins_with("Mantra_") or name.begins_with("mantra_") \
 		or name.begins_with("Jewel_Boon_") or name in LEFTOVER_STATUSES \
-		or name.begins_with("Map_Boon_") or name in PERK_STATUSES
+		or name.begins_with("Map_Boon_") or name in PERK_STATUSES \
+		or name.begins_with("perk:") or name in LOOSE_ENDS_STATUSES
+
+
+## Statuses the normalization loose ends added: what an object summon is by
+## nature (Immovable) and an image's dodge (Illusory). (A `perk:<id>` status is
+## registered when a unit carrying the perk is readied, so which exist depends
+## on what fought; since summons carry the perks of their skills, any may.)
+const LOOSE_ENDS_STATUSES: Array[String] = ["Immovable", "Illusory"]
 
 
 ## Statuses the perk normalization added (tools/migrate_perks_p1.py).

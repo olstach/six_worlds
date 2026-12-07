@@ -7670,8 +7670,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Mantra_Jeweled_Pagoda** `Mantra_Jeweled_Pagoda` — positive · permanent · +5 spellpower · at the start of its turn (at 5 stacks, once a fight): Mantra Jeweled Pagoda Deity (999 turns) · aura: Jeweled Pagoda
   - desc: (empty)
-- **Mantra_Jeweled_Pagoda_Deity** `Mantra_Jeweled_Pagoda_Deity` — positive · permanent · its next summon comes at triple HP and double damage
-  - desc: (empty)
+- **Mantra_Jeweled_Pagoda_Deity** `Mantra_Jeweled_Pagoda_Deity` — positive · permanent · +200% to the budget its summons are built from · its next summon spends this (the status ends)
+  - desc: The next creature called is built from three times the budget; the call spends the blessing.
 - **Binding_Bane_Dodge** `Binding_Bane_Dodge` — negative · permanent · −5 dodge
   - desc: (empty)
 - **Binding_Bane_Armor** `Binding_Bane_Armor` — negative · permanent · −5 armor
@@ -7703,6 +7703,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Hidden_Mine** `Hidden_Mine` — positive · permanent · when an enemy comes within reach (within 1 tile, around it, within 2 tiles, once a fight): 25 slashing damage, Bleeding (3 turns), it is destroyed · hidden from sight · cannot be targeted
   - desc: (empty)
+- **Illusory** `Illusory` — positive · permanent · +50 dodge
+  - desc: Half a reflection: blows meant for it mostly find air.
 
 ## Physical `physical`
 
@@ -10773,103 +10775,103 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ## Summon templates `summons`
 
-- **Unseen Servant** `Unseen_Servant` — hp 20 · damage 3 · air, spirit, utility
-- **Nagaraja's Attendant** `Nagarajas_Attendant` — hp 18 · damage 4 · water, beast
-- **Guiding Light** `Guiding_Light` — hp 22 · damage 0 · white, spirit, support
-- **Ice Formation** `Ice_Sheet` — hp 35 · damage 0 · water, construct, obstacle
-- **Imp** `Imp` — hp 24 · damage 6 · fire, demon
-- **Living Hedge** `Living_Hedge` — hp 40 · damage 0 · earth, plant, obstacle
-- **Trickster Mask** `Trickster_Mask` — hp 20 · damage 5 · air, illusion, spirit
-- **Will-o'-Wisp** `Will_o_wisp` — hp 18 · damage 8 · fire, spirit
-- **Zombie** `Zombie` — hp 35 · damage 7 · black, undead
-- **Dream Boar** `Dream_Boar` — hp 38 · damage 9 · earth, beast
-- **Agnideva** `Agnideva` — hp 42 · damage 12 · fire, spirit, elemental
-- **Ancestral Spirit** `Ancestral_Spirit` — hp 36 · damage 10 · space, spirit, white
-- **Ash Imp** `Ash_Imp` — hp 18 · damage 8 · fire, earth, demon, domain_smoke
-- **Eagle** `Eagle` — hp 30 · damage 10 · air, beast
-- **Ice Wall** `Ice_Wall` — hp 55 · damage 0 · water, construct, obstacle
-- **Kinnara** `Kinnara` — hp 40 · damage 11 · air, spirit, celestial
-- **Naga** `Naga` — hp 45 · damage 12 · water, spirit, serpent
-- **Nailing Dagger** `Nailing_Dagger` — hp 28 · damage 13 · air, construct, weapon
-- **Puppet** `Puppet` — hp 38 · damage 10 · space, construct, illusion
-- **Singing Birds** `Singing_Birds` — hp 24 · damage 4 · air, beast, support
-- **Skeleton** `Skeleton` — hp 32 · damage 10 · black, undead
-- **Stone Wall** `Stone_Wall` — hp 70 · damage 0 · earth, construct, obstacle
-- **Vampire Bats** `Vampire_Bats` — hp 28 · damage 9 · black, beast, undead
-- **Yaksha** `Yaksha` — hp 48 · damage 13 · earth, spirit
-- **Yakshini** `Yakshini` — hp 40 · damage 11 · earth, spirit, enchantment
-- **Apsara** `Apsara` — hp 55 · damage 14 · air, spirit, celestial
-- **Mountain Hermit** `Mountain_Hermit` — hp 70 · damage 16 · earth, beast
-- **Crustacean Knight** `Crustacean_Knight` — hp 75 · damage 15 · water, beast, construct
-- **Eldritch Spawn** `Eldritch_Spawn` — hp 60 · damage 15 · space, spirit, chaos
-- **Godling** `Godling` — hp 65 · damage 16 · fire, spirit, divine
-- **Hellhound** `Hellhound` — hp 58 · damage 15 · fire, beast, demon
-- **Ice Devil** `Ice_Devil` — hp 68 · damage 16 · water, demon
-- **Ice Totem** `Ice_Totem` — hp 60 · damage 12 · water, construct, obstacle
-- **Living Armor** `Living_Armor` — hp 70 · damage 14 · earth, construct
-- **Mara** `Mara` — hp 72 · damage 17 · black, demon, spirit
-- **Mass of Masks** `Mass_of_Masks` — hp 55 · damage 13 · space, illusion, construct
-- **Rudra** `Rudra` — hp 75 · damage 18 · fire, air, spirit, divine
-- **Smoke Imp** `Smoke_Imp` — hp 22 · damage 7 · fire, earth, demon, smoke, domain_smoke
-- **Stone Guardian** `Stone_Guardian` — hp 80 · damage 15 · earth, construct, spirit
-- **Stone Shell** `Stone_Shell` — hp 65 · damage 0 · earth, construct, obstacle
-- **Imp Swarm** `Swarm_of_Imps` — hp 48 · damage 11 · fire, demon, swarm
-- **Symbol of Healing** `Symbol_of_Healing` — hp 45 · damage 0 · white, construct, support
-- **Venus Flytrap** `Venus_Flytrap` — hp 65 · damage 18 · earth, plant, beast
-- **Vetala** `Vetala` — hp 62 · damage 16 · black, undead, spirit
-- **Zombie Horde** `Zombie_Horde` — hp 72 · damage 14 · black, undead, swarm
-- **Agnideva Host** `Agnideva_Host` — hp 95 · damage 20 · fire, spirit, elemental, host
-- **Ancestral Guardian** `Ancestral_Guardian` — hp 100 · damage 20 · space, spirit, white
-- **Dagger Swarm** `Dagger_Swarm` — hp 72 · damage 22 · air, construct, weapon, swarm
-- **Daughter of Mara** `Daughter_of_Mara` — hp 100 · damage 22 · black, demon, spirit
-- **Fire Devil** `Fire_Devil` — hp 105 · damage 23 · fire, demon
-- **Eagle Flock** `Flock_of_Eagles` — hp 80 · damage 20 · air, beast, swarm
-- **Fungal Zombie** `Fungal_Zombie` — hp 90 · damage 18 · earth, black, undead
-- **Gandharva Host** `Gandharva_Host` — hp 85 · damage 19 · air, spirit, celestial, host
-- **Kinnara Host** `Host_of_Kinnaras` — hp 90 · damage 20 · air, spirit, celestial, host
-- **Mamo** `Mamo` — hp 100 · damage 22 · black, earth, spirit, demon
-- **Naga Host** `Naga_Host` — hp 105 · damage 22 · water, spirit, serpent, host
-- **Skeleton Troop** `Skeleton_Troop` — hp 95 · damage 20 · black, undead, host
-- **Solar Guardian** `Solar_Guardian` — hp 108 · damage 22 · fire, spirit, divine
-- **Stone Prison** `Stone_Prison` — hp 90 · damage 0 · earth, construct, obstacle
-- **Puppet Troupe** `Troupe_of_Puppets` — hp 80 · damage 18 · space, construct, illusion, host
-- **Undead Yogi** `Undead_Yogi` — hp 85 · damage 15 · black, undead, spirit
-- **Yaksha Host** `Yaksha_Host` — hp 110 · damage 23 · earth, spirit, host
-- **Agnideva Lord** `Agnideva_Lord` — hp 145 · damage 28 · fire, spirit, elemental, lord
-- **Avenger** `Avenger` — hp 135 · damage 28 · space, spirit
-- **Eldritch Guardian** `Eldritch_Guardian` — hp 150 · damage 28 · space, spirit, chaos
-- **Garuda** `Garuda` — hp 148 · damage 29 · air, spirit, celestial, beast
-- **Honored Dead** `Honored_Dead` — hp 138 · damage 26 · black, undead, white, spirit
-- **Imp Collector** `Imp_Collector` — hp 130 · damage 25 · fire, demon, lord
-- **Lord of the Wind** `Lord_of_the_Wind` — hp 140 · damage 27 · air, spirit, elemental, lord
-- **Naga Prince** `Naga_Prince` — hp 142 · damage 27 · water, spirit, serpent, lord
-- **Rudragana** `Rudragana` — hp 155 · damage 30 · fire, air, spirit, divine, host
-- **Mara Swarm** `Swarm_of_Maras` — hp 130 · damage 25 · black, demon, spirit, swarm
-- **Undead Host** `Undead_Host` — hp 145 · damage 26 · black, undead, host
-- **Yaksha Lord** `Yaksha_Lord` — hp 155 · damage 30 · earth, spirit, lord
-- **Spirit Guardian** `spirit_guardian` — hp 1 · damage 0 · guardian_spirit, construct
-- **Rudra** `rudra` — hp 28 · damage 14 · air, spirit, elemental
-- **Guardian King** `stone_guardian` — hp 80 · damage 15 · earth, construct, guardian
-- **Risen Dead** `zombie` — hp 22 · damage 8 · black, undead
-- **Skeleton** `skeleton` — hp 18 · damage 10 · black, undead
-- **Smoking Mirror** `Smoking_Mirror` — hp 90 · damage 0 · construct, smoke, domain_smoke, boss
-- **Crystal Guardian** `Crystal_Guardian` — hp 55 · damage 20 · earth, space, construct, crystal, domain_crystal
-- **Glass Mine** `Glass_Mine` — hp 10 · damage 0 · earth, air, construct, trap, domain_glass
-- **Mudling** `Mudling` — hp 50 · damage 5 · earth, water, mud, construct, domain_mud
-- **Fungal Spawn** `Fungal_Spawn` — hp 25 · damage 6 · earth, fungal, undead
-- **Cloud Serpent** `Cloud_Serpent` — hp 30 · damage 8
-- **Decoy** `Decoy` — hp 5 · damage 0 · illusion, decoy
-- **Mirror Image** `Mirror_Image` — hp 1 · damage 0 · illusion, decoy
-- **Fool's Gold** `Fools_Gold` — hp 10 · damage 0 · illusion, object
-- **Illusory Wall** `Illusory_Wall` — hp 1 · damage 0 · illusion, obstacle
-- **Ball Lightning** `Ball_Lightning` — hp 1 · damage 0 · construct, object
-- **Searing Orb** `Searing_Orb` — hp 1 · damage 0 · construct, object
-- **Crystal Formation** `crystal_formation` — hp 30 · damage 0 · earth, construct, crystal
-- **Guardian King of the North** `guardian_king_north` — hp 80 · damage 15 · earth, construct, guardian
-- **Guardian King of the South** `guardian_king_south` — hp 80 · damage 15 · earth, construct, guardian
-- **Guardian King of the East** `guardian_king_east` — hp 80 · damage 15 · earth, construct, guardian
-- **Guardian King of the West** `guardian_king_west` — hp 80 · damage 15 · earth, construct, guardian
-- **False Image** `False_Image` — hp 1 · damage 0 · illusion, decoy
+- **Unseen Servant** `Unseen_Servant` — leans on finesse, constitution, strength, awareness · air, spirit, utility
+- **Nagaraja's Attendant** `Nagarajas_Attendant` — leans on finesse, constitution, strength, awareness, luck · water, beast
+- **Guiding Light** `Guiding_Light` — leans on constitution · an object · white, spirit, support
+- **Ice Formation** `Ice_Sheet` — leans on constitution · an object · water, construct, obstacle
+- **Imp** `Imp` — leans on constitution, finesse, awareness, strength, luck · fire, demon
+- **Living Hedge** `Living_Hedge` — leans on constitution · an object · earth, plant, obstacle
+- **Trickster Mask** `Trickster_Mask` — leans on finesse, constitution, awareness, strength, luck · air, illusion, spirit
+- **Will-o'-Wisp** `Will_o_wisp` — leans on finesse, constitution, awareness, strength, focus · fire, spirit
+- **Zombie** `Zombie` — leans on constitution, strength, finesse · black, undead
+- **Dream Boar** `Dream_Boar` — leans on constitution, finesse, strength, awareness · earth, beast
+- **Agnideva** `Agnideva` — leans on constitution, strength, finesse, awareness, focus · fire, spirit, elemental
+- **Ancestral Spirit** `Ancestral_Spirit` — leans on constitution, finesse, strength, awareness, focus · space, spirit, white
+- **Ash Imp** `Ash_Imp` — leans on finesse, constitution, strength, awareness, luck · fire, earth, demon, domain_smoke
+- **Eagle** `Eagle` — leans on constitution, finesse, strength, awareness, luck · air, beast
+- **Ice Wall** `Ice_Wall` — leans on constitution · an object · water, construct, obstacle
+- **Kinnara** `Kinnara` — leans on constitution, finesse, strength, awareness, focus · air, spirit, celestial
+- **Naga** `Naga` — leans on constitution, strength, finesse, awareness · water, spirit, serpent
+- **Nailing Dagger** `Nailing_Dagger` — leans on finesse, constitution, strength, awareness, luck · air, construct, weapon
+- **Puppet** `Puppet` — leans on constitution, strength, finesse, awareness · space, construct, illusion
+- **Singing Birds** `Singing_Birds` — leans on finesse, constitution, awareness, strength, focus, luck · air, beast, support
+- **Skeleton** `Skeleton` — leans on constitution, strength, finesse, awareness · black, undead
+- **Stone Wall** `Stone_Wall` — leans on constitution · an object · earth, construct, obstacle
+- **Vampire Bats** `Vampire_Bats` — leans on constitution, finesse, strength, awareness, luck · black, beast, undead
+- **Yaksha** `Yaksha` — leans on constitution, strength, finesse, awareness · earth, spirit
+- **Yakshini** `Yakshini` — leans on constitution, strength, finesse, awareness · earth, spirit, enchantment
+- **Apsara** `Apsara` — leans on constitution, strength, finesse, awareness, focus · air, spirit, celestial
+- **Mountain Hermit** `Mountain_Hermit` — leans on constitution, strength, finesse · earth, beast
+- **Crustacean Knight** `Crustacean_Knight` — leans on constitution, strength · water, beast, construct
+- **Eldritch Spawn** `Eldritch_Spawn` — leans on constitution, strength, finesse, awareness · space, spirit, chaos
+- **Godling** `Godling` — leans on constitution, finesse, awareness, strength, focus · fire, spirit, divine
+- **Hellhound** `Hellhound` — leans on constitution, strength, finesse, awareness · fire, beast, demon
+- **Ice Devil** `Ice_Devil` — leans on constitution, strength, finesse, awareness, focus · water, demon
+- **Ice Totem** `Ice_Totem` — leans on constitution, strength, awareness · water, construct, obstacle
+- **Living Armor** `Living_Armor` — leans on constitution, strength, finesse · earth, construct
+- **Mara** `Mara` — leans on constitution, strength, finesse, awareness, focus · black, demon, spirit
+- **Mass of Masks** `Mass_of_Masks` — leans on constitution, finesse, strength, awareness, focus · space, illusion, construct
+- **Rudra** `Rudra` — leans on constitution, strength, finesse, awareness, focus · fire, air, spirit, divine
+- **Smoke Imp** `Smoke_Imp` — leans on finesse, constitution, strength, awareness, luck · fire, earth, demon, smoke, domain_smoke
+- **Stone Guardian** `Stone_Guardian` — leans on constitution, strength · earth, construct, spirit
+- **Stone Shell** `Stone_Shell` — leans on constitution · an object · earth, construct, obstacle
+- **Imp Swarm** `Swarm_of_Imps` — leans on constitution, finesse, strength, awareness · fire, demon, swarm
+- **Symbol of Healing** `Symbol_of_Healing` — leans on constitution · an object · white, construct, support
+- **Venus Flytrap** `Venus_Flytrap` — leans on constitution, strength, finesse · earth, plant, beast
+- **Vetala** `Vetala` — leans on constitution, strength, finesse, awareness · black, undead, spirit
+- **Zombie Horde** `Zombie_Horde` — leans on constitution, strength · black, undead, swarm
+- **Agnideva Host** `Agnideva_Host` — leans on constitution, strength, finesse, awareness, focus · fire, spirit, elemental, host
+- **Ancestral Guardian** `Ancestral_Guardian` — leans on constitution, strength, finesse, awareness · space, spirit, white
+- **Dagger Swarm** `Dagger_Swarm` — leans on constitution, strength, finesse, awareness, luck · air, construct, weapon, swarm
+- **Daughter of Mara** `Daughter_of_Mara` — leans on constitution, strength, finesse, awareness, focus · black, demon, spirit
+- **Fire Devil** `Fire_Devil` — leans on constitution, strength, finesse, awareness · fire, demon
+- **Eagle Flock** `Flock_of_Eagles` — leans on constitution, strength, finesse, awareness · air, beast, swarm
+- **Fungal Zombie** `Fungal_Zombie` — leans on constitution, strength · earth, black, undead
+- **Gandharva Host** `Gandharva_Host` — leans on constitution, strength, finesse, awareness, focus · air, spirit, celestial, host
+- **Kinnara Host** `Host_of_Kinnaras` — leans on constitution, strength, finesse, awareness, focus · air, spirit, celestial, host
+- **Mamo** `Mamo` — leans on constitution, strength, finesse, awareness · black, earth, spirit, demon
+- **Naga Host** `Naga_Host` — leans on constitution, strength, finesse, awareness · water, spirit, serpent, host
+- **Skeleton Troop** `Skeleton_Troop` — leans on constitution, strength, finesse · black, undead, host
+- **Solar Guardian** `Solar_Guardian` — leans on constitution, strength, finesse, awareness · fire, spirit, divine
+- **Stone Prison** `Stone_Prison` — leans on constitution · an object · earth, construct, obstacle
+- **Puppet Troupe** `Troupe_of_Puppets` — leans on constitution, strength, finesse, awareness · space, construct, illusion, host
+- **Undead Yogi** `Undead_Yogi` — leans on constitution, strength, finesse, awareness, focus · black, undead, spirit
+- **Yaksha Host** `Yaksha_Host` — leans on constitution, strength, finesse, awareness · earth, spirit, host
+- **Agnideva Lord** `Agnideva_Lord` — leans on constitution, strength, finesse, awareness · fire, spirit, elemental, lord
+- **Avenger** `Avenger` — leans on constitution, strength, finesse, awareness · space, spirit
+- **Eldritch Guardian** `Eldritch_Guardian` — leans on constitution, strength, finesse, awareness · space, spirit, chaos
+- **Garuda** `Garuda` — leans on constitution, strength, finesse, awareness · air, spirit, celestial, beast
+- **Honored Dead** `Honored_Dead` — leans on constitution, strength, finesse · black, undead, white, spirit
+- **Imp Collector** `Imp_Collector` — leans on constitution, strength, finesse, awareness · fire, demon, lord
+- **Lord of the Wind** `Lord_of_the_Wind` — leans on constitution, strength, finesse, awareness · air, spirit, elemental, lord
+- **Naga Prince** `Naga_Prince` — leans on constitution, strength, finesse, awareness · water, spirit, serpent, lord
+- **Rudragana** `Rudragana` — leans on constitution, strength, finesse, awareness · fire, air, spirit, divine, host
+- **Mara Swarm** `Swarm_of_Maras` — leans on constitution, strength, finesse, awareness · black, demon, spirit, swarm
+- **Undead Host** `Undead_Host` — leans on constitution, strength · black, undead, host
+- **Yaksha Lord** `Yaksha_Lord` — leans on constitution, strength, finesse, awareness · earth, spirit, lord
+- **Spirit Guardian** `spirit_guardian` — leans on constitution · an object · guardian_spirit, construct
+- **Rudra** `rudra` — leans on awareness, strength, constitution, finesse · air, spirit, elemental
+- **Guardian King** `stone_guardian` — leans on constitution, awareness, strength · earth, construct, guardian
+- **Risen Dead** `zombie` — leans on awareness, constitution, strength, finesse · black, undead
+- **Skeleton** `skeleton` — leans on awareness, constitution, strength, finesse · black, undead
+- **Smoking Mirror** `Smoking_Mirror` — leans on constitution · an object · construct, smoke, domain_smoke, boss
+- **Crystal Guardian** `Crystal_Guardian` — leans on constitution, strength, awareness · earth, space, construct, crystal, domain_crystal
+- **Glass Mine** `Glass_Mine` — leans on constitution · an object · earth, air, construct, trap, domain_glass
+- **Mudling** `Mudling` — leans on constitution, strength, finesse · earth, water, mud, construct, domain_mud
+- **Fungal Spawn** `Fungal_Spawn` — leans on constitution, strength, finesse · earth, fungal, undead
+- **Cloud Serpent** `Cloud_Serpent` — leans on constitution, strength, finesse, awareness
+- **Decoy** `Decoy` — leans on constitution · an object · illusion, decoy
+- **Mirror Image** `Mirror_Image` — leans on constitution · an object · illusion, decoy
+- **Fool's Gold** `Fools_Gold` — leans on constitution · an object · illusion, object
+- **Illusory Wall** `Illusory_Wall` — leans on constitution · an object · illusion, obstacle
+- **Ball Lightning** `Ball_Lightning` — leans on constitution · an object · construct, object
+- **Searing Orb** `Searing_Orb` — leans on constitution · an object · construct, object
+- **Crystal Formation** `crystal_formation` — leans on constitution · an object · earth, construct, crystal
+- **Guardian King of the North** `guardian_king_north` — leans on constitution, awareness, strength · earth, construct, guardian
+- **Guardian King of the South** `guardian_king_south` — leans on constitution, awareness, strength · earth, construct, guardian
+- **Guardian King of the East** `guardian_king_east` — leans on constitution, awareness, strength · earth, construct, guardian
+- **Guardian King of the West** `guardian_king_west` — leans on constitution, awareness, strength · earth, construct, guardian
+- **False Image** `False_Image` — leans on constitution · an object · illusion, decoy
 
 ## Name parts `name_parts`
 

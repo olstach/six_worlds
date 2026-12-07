@@ -1185,7 +1185,10 @@ static func _no_position(op: String, what: String) -> Dictionary:
 
 
 ## Summon `count` of template `as` for the caster at the context's position
-## (the spawner finds the nearest free tile when it is taken). Power is ctx.power.
+## (the spawner finds the nearest free tile when it is taken). Built from
+## CombatManager.summon_budget: in a spell, the spell's level and ctx.power;
+## anywhere else, the effect's own `level` and its owner's spell bonus
+## without a school term. `budget_pct` (default 100) scales the budget.
 ## `from: corpse` stands it on the tile of the unit the effect is aimed at
 ## (ctx.target), which must be dead: Grave Soil raising what fell on it.
 static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
@@ -1202,6 +1205,13 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 	if owner == null:
 		push_error("EffectResolver: summon '%s' has no %s to fight for" % [what, effect.get("owner", "caster")])
 		return _placed_entry("summon", what, false, "no owner", 0.0)
+	var level: int = int(effect.get("level", ctx.level if ctx.is_cast() else 0))
+	if level <= 0:
+		push_warning("EffectResolver: summon '%s' outside a spell names no level, using 1" % what)
+		level = 1
+	var bonus: int = ctx.power if ctx.container_kind == "spell" \
+		else CombatManager._calculate_spell_bonus(owner, {})
+	var budget_pct: float = float(effect.get("budget_pct", 100.0))
 	var made: int = 0
 	var results: Array = []
 	if str(effect.get("from", "")) == "corpses_in_area":
@@ -1213,7 +1223,8 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 				continue
 			if "corpse_destroyed" in body and body.corpse_destroyed:
 				continue
-			var risen: Dictionary = CombatManager._spawn_summoned_unit(owner, what, body.grid_position, ctx.power)
+			var risen: Dictionary = CombatManager._spawn_summoned_unit(owner, what, body.grid_position,
+				level, bonus, budget_pct)
 			results.append(risen)
 			if risen.get("success", false):
 				made += 1
@@ -1234,7 +1245,7 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 			return _placed_entry("summon", what, false, "already %d serving" % serving, 0.0)
 	for i in count:
 		var spawned: Dictionary = CombatManager._spawn_summoned_unit(
-			owner, what, at, ctx.power)
+			owner, what, at, level, bonus, budget_pct)
 		results.append(spawned)
 		if spawned.get("success", false):
 			made += 1

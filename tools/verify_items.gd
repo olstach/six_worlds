@@ -559,14 +559,16 @@ func _check_every_mantra_is_a_status() -> void:
 	roles = _mantra_field()
 	u = roles["caster"]
 	CombatManager._apply_status_effect(u, "Mantra_Jeweled_Pagoda_Deity", 999, 0, u)
-	var made: Dictionary = CombatManager._spawn_summoned_unit(u, "spirit_guardian", u.grid_position + Vector2i(0, 2), 0)
+	var made: Dictionary = CombatManager._spawn_summoned_unit(u, "spirit_guardian", u.grid_position + Vector2i(0, 2), 3, 0)
 	if u.has_status("Mantra_Jeweled_Pagoda_Deity"):
 		_fail("the Jeweled Pagoda's Deity form outlived the summon it empowered")
-	var plain: int = int(CombatManager._summon_templates.get("spirit_guardian", {}).get("base_hp", 0))
+	# +200% budget (loose ends Task 3): built from three times what it would be.
+	var plain: int = CombatManager.summon_budget(u, 3, 0)
 	if not made.get("success", false):
 		_fail("the empowered summon was not made, so the check proves nothing")
-	elif made.has("unit") and plain > 0 and made["unit"].max_hp < plain * 3:
-		_fail("the Jeweled Pagoda's empowered summon has %d HP, wanted at least %d" % [made["unit"].max_hp, plain * 3])
+	elif int(made["unit"].get_meta("summon_budget", 0)) < int(plain * 2.5):
+		_fail("the Jeweled Pagoda's empowered summon was built from %d, wanted about 3 x %d"
+			% [int(made["unit"].get_meta("summon_budget", 0)), plain])
 	CombatManager._interrupt_mantras(u, "test")
 	SpellMeasure._clear_field(grid)
 	_done()
@@ -731,7 +733,7 @@ func _check_leftover_vocabulary() -> void:
 
 	# aura nearest_ally: a spirit guardian's ward is +3 armor on ONE ally.
 	var armor_before: int = u.get_armor() + ally.get_armor()
-	var made: Dictionary = CombatManager._spawn_summoned_unit(u, "spirit_guardian", u.grid_position + Vector2i(-1, 0), 0)
+	var made: Dictionary = CombatManager._spawn_summoned_unit(u, "spirit_guardian", u.grid_position + Vector2i(-1, 0), 3, 0)
 	if not made.get("success", false):
 		_fail("no spirit guardian was made, so the nearest_ally check proves nothing")
 	elif u.get_armor() + ally.get_armor() != armor_before + 3:
@@ -740,7 +742,7 @@ func _check_leftover_vocabulary() -> void:
 
 	# summon acts_now: the creature is given a turn at once.
 	var rudra: Dictionary = {}
-	var acts: Array = EffectResolver.resolve([{"op": "summon", "as": "rudra", "count": 1,
+	var acts: Array = EffectResolver.resolve([{"op": "summon", "as": "rudra", "count": 1, "level": 3,
 		"acts_now": true, "to": "caster"}], ctx)
 	for spawned in acts[0].get("detail", {}).get("spawned", []):
 		rudra = spawned

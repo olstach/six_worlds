@@ -496,7 +496,7 @@ func _check_status_can_carry_several_auras() -> void:
 func _check_summon_template_auras_reach_the_creature() -> void:
 	var caster := _make_unit(Vector2i(5, 5), 0)
 	var result: Dictionary = CombatManager._spawn_summoned_unit(
-		caster, "Singing_Birds", Vector2i(7, 5), 0)
+		caster, "Singing_Birds", Vector2i(7, 5), 3, 0)
 	if not result.get("success", false):
 		_fail("could not summon Singing_Birds: %s" % str(result.get("reason", "?")))
 		_cleanup([caster])

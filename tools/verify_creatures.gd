@@ -86,7 +86,7 @@ func _owner(at: Vector2i) -> CombatUnit:
 
 
 func _summon(owner: CombatUnit, template: String, at: Vector2i) -> CombatUnit:
-	var made: Dictionary = CombatManager._spawn_summoned_unit(owner, template, at, 0)
+	var made: Dictionary = CombatManager._spawn_summoned_unit(owner, template, at, 3, 0)
 	if not made.get("success", false) or made.get("unit", null) == null:
 		_fail("summon %s was not made" % template)
 		return null

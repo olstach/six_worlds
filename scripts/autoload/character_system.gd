@@ -1374,7 +1374,7 @@ func update_derived_stats(character: Dictionary) -> void:
 	# change, spells were getting monotonically cheaper until they were free.
 	for accumulated in ["damage_reduction_pct", "mana_cost_reduction",
 			"mental_resistance_pct", "healing_pct", "damage_pct",
-			"magic_resistance_pct", "movement_pct", "summon_hp_pct",
+			"magic_resistance_pct", "movement_pct", "summon_budget_pct",
 			"xp_gain_pct", "loot_chance_pct", "spellpower_fire",
 			"consumable_power_pct", "repair_efficiency_pct",
 			"effect_duration_turns", "burning_damage_pct", "poison_damage_pct",
@@ -1427,8 +1427,8 @@ func update_derived_stats(character: Dictionary) -> void:
 				+ float(bonus.get("magic_resistance_pct", 0.0))
 			derived["movement_pct"] = derived.get("movement_pct", 0.0) \
 				+ float(bonus.get("movement_pct", 0.0))
-			derived["summon_hp_pct"] = derived.get("summon_hp_pct", 0.0) \
-				+ float(bonus.get("summon_hp_pct", 0.0))
+			derived["summon_budget_pct"] = derived.get("summon_budget_pct", 0.0) \
+				+ float(bonus.get("summon_budget_pct", 0.0))
 			derived["consumable_power_pct"] = derived.get("consumable_power_pct", 0.0) \
 				+ float(bonus.get("consumable_power_pct", 0.0))
 			derived["repair_efficiency_pct"] = derived.get("repair_efficiency_pct", 0.0) \
@@ -1567,6 +1567,11 @@ func update_derived_stats(character: Dictionary) -> void:
 		for stat in limb_penalties:
 			if stat in derived:
 				derived[stat] = maxi(0, derived[stat] + limb_penalties[stat])
+
+	# `fixed_hp` on the sheet: the maximum HP is that, whatever else would
+	# say (an image or a trinket summon dies to the first blow that lands).
+	if character.has("fixed_hp"):
+		derived["max_hp"] = maxi(1, int(character["fixed_hp"]))
 
 	# The pools: a current value rises with a real rise of its maximum since
 	# the last call, and never exceeds it. A new sheet starts full.

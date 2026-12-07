@@ -3335,7 +3335,11 @@ func _kill_unit(unit: Node) -> void:
 		# Was randf() < 0.40; the same except on an exact float tie.
 		if roll_under(40.0):
 			var undead_template = ["zombie", "skeleton"][pick_index(2)]
-			_spawn_summoned_unit(lod_caster, undead_template, dead_pos, 0)
+			# The status names the level its dead rise at (`summon_level`).
+			var lod: Dictionary = StatusRules.entry_with_flag(lod_caster, "commands_the_dead")
+			var lod_level: int = int(get_status_definition(str(lod.get("status", ""))).get("summon_level", 1))
+			_spawn_summoned_unit(lod_caster, undead_template, dead_pos, lod_level,
+				_calculate_spell_bonus(lod_caster, {}))
 			combat_log.emit("The Lord of Death claims %s's soul!" % unit.unit_name)
 			break  # Only one resurrection per death event
 
@@ -5008,90 +5012,48 @@ func _spell_log_entries(effects: Array, entries: Array[Dictionary], ctx: EffectC
 	return out
 
 
-## Spawn a summoned unit at or near target_pos on the caster's team.
-## Called by cast_spell() when the spell has a "summon" key and "ground" targeting.
-## Stats scale with the caster's Summoning skill level and spellpower bonus.
-## Template data lives in resources/data/summon_templates.json (75 templates).
-func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i, spellpower_bonus: int) -> Dictionary:
-	var template = _summon_templates.get(summon_id, {})
+## A summon's XP budget (normalization loose ends, Task 3):
+##     summons.level_base[level] x (1 + spell_bonus/100) x budget_pct/100
+##       x (1 + the summoner's summon_budget_pct/100)
+## `level` is the summoning spell's level (or the level a status, zone or
+## technique names), `spell_bonus` the cast's spell bonus
+## (_calculate_spell_bonus), `budget_pct` the summon effect's own share (a
+## spell that calls several weaker creatures). summon_budget_pct is the
+## Summoning skill's row on the sheet plus any stat.summon_budget_pct holds
+## (the Jeweled Pagoda's empowered summon).
+func summon_budget(caster: Node, level: int, spell_bonus: int, budget_pct: float = 100.0) -> int:
+	var bases: Array = EnemySystem.budgets.get("summons", {}).get("level_base", [])
+	var base: float = 100.0
+	if bases.size() > 1:
+		base = float(bases[clampi(level, 1, bases.size() - 1)])
+	var pct: float = 0.0
+	if caster != null and "character_data" in caster:
+		pct = float(caster.character_data.get("derived", {}).get("summon_budget_pct", 0.0))
+		pct += ValuePaths.flat_sum(caster, "stat.summon_budget_pct")
+	return maxi(1, int(round(base * (1.0 + spell_bonus / 100.0) * budget_pct / 100.0
+		* (1.0 + pct / 100.0))))
+
+
+## Spawn a summoned unit at or near target_pos on the caster's team: a sheet
+## built from summon_budget(caster, level, spell_bonus, budget_pct) by
+## EnemySystem.build_summon (templates: resources/data/summon_templates.json).
+func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i, level: int,
+		spell_bonus: int, budget_pct: float = 100.0) -> Dictionary:
+	var template: Dictionary = _summon_templates.get(summon_id, {})
 	if template.is_empty():
 		push_warning("CombatManager: No summon template for: " + summon_id)
-		# Fall back to a generic weak unit so the spell isn't a total no-op
-		template = {
-			"display_name": summon_id.replace("_", " "),
-			"base_hp": 30, "base_mana": 0, "base_stamina": 40, "actions": 2,
-			"base_damage": 8, "damage_type": "physical",
-			"base_initiative": 10, "base_movement": 3,
-			"base_dodge": 10, "base_armor": 0, "base_crit": 5, "base_accuracy": 0,
-			"resistances": {}
-		}
+		return {"success": false, "reason": "no summon template '%s'" % summon_id}
 
-	# Scale factor based on caster's Summoning skill (0.5x at skill 0, 1.0x at skill 5, 1.5x at skill 10)
-	var summoning_level: int = unit_skill(caster, "summoning")
-	var scale: float = 0.5 + summoning_level / 10.0
-
-	# Calculate scaled stats
-	var scaled_hp = maxi(1, int(template.get("base_hp", 30) * scale) + spellpower_bonus * 2)
-	# `fixed_hp`: an image or an object has the HP it says, however strong the
-	# caster (a Mirror Image dies to the first blow that lands).
-	if bool(template.get("fixed_hp", false)):
-		scaled_hp = maxi(1, int(template.get("base_hp", 1)))
-	var scaled_mana = int(template.get("base_mana", 0) * scale)
-	var scaled_stamina = maxi(10, int(template.get("base_stamina", 40) * scale))
-	var scaled_damage = maxi(1, int(template.get("base_damage", 5) * scale) + int(spellpower_bonus * 0.3))
-	var scaled_initiative = template.get("base_initiative", 10)
-	var scaled_movement = template.get("base_movement", 3)
-	var scaled_dodge = template.get("base_dodge", 10)
-	var scaled_armor = template.get("base_armor", 0)
-	var scaled_crit = float(template.get("base_crit", 5))
-	var scaled_accuracy = template.get("base_accuracy", 0)
-
-	# Build character_data dict matching what init_as_enemy() and CombatUnit getters expect
-	# What the creature's attack deals: the template's own type.
-	var attack_dtype: String = str(template.get("damage_type", "physical"))
-
-	var summon_data: Dictionary = {
-		"name": template.get("display_name", summon_id.replace("_", " ")),
-		"archetype_name": "Summon",
-		"max_hp": scaled_hp,
-		"max_mana": scaled_mana,
-		"actions": template.get("actions", 2),
-		"inventory": [],
-		"skills": {},
-		"known_spells": [],
-		"perks": [],
-		"tags": template.get("tags", []),
-		"innate": template.get("innate", []).duplicate(),
-		"derived": {
-			"max_hp": scaled_hp,
-			"current_hp": scaled_hp,
-			"max_mana": scaled_mana,
-			"current_mana": scaled_mana,
-			"max_stamina": scaled_stamina,
-			"current_stamina": scaled_stamina,
-			"initiative": scaled_initiative,
-			"movement": scaled_movement,
-			"dodge": scaled_dodge,
-			"armor": scaled_armor,
-			"crit_chance": scaled_crit,
-			"accuracy": scaled_accuracy,
-			"damage": scaled_damage,
-			"damage_type": attack_dtype,
-			# Where CombatUnit.init_as_enemy reads resistances, for every unit.
-			"resistances": template.get("resistances", {}).duplicate(),
-		},
-		"equipped_weapon": {
-			"name": "Natural Attack",
-			"damage": scaled_damage,
-			"damage_type": attack_dtype,
-			"range": 1
-		}
-	}
+	# Built like an enemy: a sheet from a budget (EnemySystem.build_summon),
+	# derived by the one formula everyone's is.
+	var budget: int = summon_budget(caster, level, spell_bonus, budget_pct)
+	var summon_data: Dictionary = EnemySystem.build_summon(summon_id, budget)
 
 	# Create the CombatUnit node
 	var summon_unit = CombatUnit.new()
 	summon_unit.summoner_id = caster.get_instance_id()  # Track ownership for mantra effects
 	summon_unit.set_meta("summon_template", summon_id)  # what a summon's max_owned counts
+	summon_unit.set_meta("summon_budget", budget)
 	summon_unit.init_as_enemy(summon_data)
 	summon_unit.team = caster.team  # Summon fights on the caster's side
 
@@ -5103,30 +5065,11 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 	for aura_id in template.get("auras", []):
 		summon_unit.intrinsic_auras.append(str(aura_id))
 
-	# Summoning skill makes what you raise sturdier. Applied before any
-	# empowerment below, so the two multiply rather than one overwriting the
-	# other.
-	var summon_hp_pct: float = caster.character_data.get("derived", {}).get(
-		"summon_hp_pct", 0.0) if "character_data" in caster else 0.0
-	if summon_hp_pct > 0.0:
-		var trained_hp: int = int(summon_unit.max_hp * (1.0 + summon_hp_pct / 100.0))
-		summon_unit.max_hp = trained_hp
-		summon_unit.current_hp = trained_hp
-		summon_unit.character_data.get("derived", {})["max_hp"] = trained_hp
-		summon_unit.character_data.get("derived", {})["current_hp"] = trained_hp
-	# `empowers_next_summon` (the Jeweled Pagoda's Deity Yoga): this summon is
-	# the empowered one, and the status is spent.
+	# `empowers_next_summon` (the Jeweled Pagoda's Deity Yoga): its status
+	# held +200% summon budget, spent by the summon just built.
 	var empowering: Dictionary = StatusRules.entry_with_flag(caster, "empowers_next_summon")
 	if not empowering.is_empty():
 		_end_status(caster, empowering, "consumed")
-		# HP × 3, damage × 2
-		var emp_hp = summon_unit.max_hp * 3
-		summon_unit.max_hp = emp_hp
-		summon_unit.current_hp = emp_hp
-		var d = summon_unit.character_data.get("derived", {})
-		d["max_hp"] = emp_hp
-		d["current_hp"] = emp_hp
-		d["damage"] = d.get("damage", 0) * 2  # derived.damage is read by get_attack_damage()
 		summon_unit.intrinsic_auras.append("summon_empowerment")
 		combat_log.emit("%s: Empowered summon — %s is supercharged!" % [caster.unit_name, summon_unit.unit_name])
 
@@ -5180,7 +5123,7 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 	# is _mover_turn, with the power it was cast with.
 	if template.has("mover"):
 		summon_unit.set_meta("mover", (template["mover"] as Dictionary).duplicate())
-		summon_unit.set_meta("summon_power", spellpower_bonus)
+		summon_unit.set_meta("summon_power", spell_bonus)
 
 	return {"success": true, "type": "summon", "unit": summon_unit, "position": spawn_pos}
 
@@ -8987,7 +8930,7 @@ func _pay_kill_rewards(caster: Node, spell: Dictionary, standing: Dictionary,
 		if logged.is_empty():
 			logged = {"target": unit, "effects_applied": []}
 			results.append(logged)
-		_grant_kill_reward(caster, unit, on_kill, logged)
+		_grant_kill_reward(caster, unit, on_kill, logged, spell)
 
 
 ## The effect resolver's log as effects_applied entries: one per resolver
@@ -9011,14 +8954,15 @@ func _resolver_log_entries(entries: Array[Dictionary]) -> Array:
 ## the same measure the end-of-combat gold already uses, so a spell that pays
 ## you for a kill cannot quietly out-earn the fight it happened in.
 func _grant_kill_reward(killer: Node, victim: Node, on_kill: Dictionary,
-		result: Dictionary) -> void:
+		result: Dictionary, spell: Dictionary = {}) -> void:
 	if on_kill.is_empty():
 		return
 	# `raise`: the body gets up on the killer's side (Death Bolt), whoever
 	# cast it. The corpse is used up.
 	if on_kill.has("raise") and not ("corpse_destroyed" in victim and victim.corpse_destroyed):
+		# Raised at the spell's level, with its spell bonus.
 		var raised: Dictionary = _spawn_summoned_unit(killer, str(on_kill["raise"]),
-			victim.grid_position, 0)
+			victim.grid_position, int(spell.get("level", 1)), _calculate_spell_bonus(killer, spell))
 		if raised.get("success", false):
 			if "corpse_destroyed" in victim:
 				victim.corpse_destroyed = true

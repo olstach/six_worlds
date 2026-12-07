@@ -418,6 +418,9 @@
 	"Hit_Back": [
 		"blow damage x1.2 (against a foe within 1 tile)"
 	],
+	"Illusory": [
+		"+50 dodge"
+	],
 	"Immobilized": [
 		"cannot move",
 		"cannot act",
@@ -636,7 +639,8 @@
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Jeweled Pagoda Deity (999 turns)"
 	],
 	"Mantra_Jeweled_Pagoda_Deity": [
-		"its next summon comes at triple HP and double damage"
+		"+200% to the budget its summons are built from",
+		"its next summon spends this (the status ends)"
 	],
 	"Mantra_Lionheaded_Curse_Devourer": [
 		"at the start of its turn (at 5 stacks, once a fight): Mantra Lionheaded Curse Devourer Deity (999 turns)"

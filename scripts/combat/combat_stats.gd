@@ -78,7 +78,7 @@ const DERIVED: Array[String] = [
 	"mana_cost_pct",           # CombatManager.cast_spell(), from zones and auras
 	"magic_resistance_pct",    # CombatManager.apply_damage(), magic types only
 	"movement_pct",            # CharacterSystem.update_derived_stats()
-	"summon_hp_pct",           # CombatManager._spawn_summoned_unit()
+	"summon_budget_pct",       # CombatManager.summon_budget()
 	"consumable_power_pct",    # CombatManager._apply_potion_effect()
 	"repair_efficiency_pct",   # CampSystem.repair_scrap_cost()
 	"effect_duration_turns",   # CombatManager._calculate_status_duration()

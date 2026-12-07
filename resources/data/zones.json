@@ -10,7 +10,8 @@
         {
           "op": "summon",
           "as": "Zombie",
-          "from": "corpse"
+          "from": "corpse",
+          "level": 3
         }
       ],
       "_comment": "Cursed ground: an enemy that dies on it gets up again on your side. Nothing happens while you merely stand here, which is what makes it a trap rather than a hazard — its whole value is deciding where the fighting goes."

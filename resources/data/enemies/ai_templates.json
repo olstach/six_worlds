@@ -8,6 +8,7 @@
   "templates": {
     "default": {
       "_comment": "Today's behaviour, unchanged for items: potion at 35% HP, mana potion at 30%, bombs only into 2+ clustered opponents, oil when in attack range, one consumable a turn. Healing spells go to an ally under half HP, buffs to the front line, attacks at the nearest opponent, and the unit advances.",
+      "acts": true,
       "priority": ["heal_self", "heal_ally", "restore_mana", "heal_spell", "active_skill", "buff_spell", "spell", "bomb", "oil"],
       "items": {
         "use_chance": 1.0,
@@ -114,6 +115,10 @@
         "style": "hang_back",
         "keep_distance": 3
       }
+    },
+    "inert": {
+      "_comment": "An object (a wall, a decoy, an image): it does nothing on its turn. Summon templates with no attack use it.",
+      "acts": false
     }
   }
 }
