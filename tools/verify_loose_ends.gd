@@ -8,9 +8,10 @@ extends Node
 ##
 ## Exits non-zero if any check fails.
 
+const ItemMeasure = preload("res://tools/item_measure.gd")
 const LooseEndsMeasure = preload("res://tools/loose_ends_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/loose_ends_baseline.json"
-const EXPECTED_CHECKS: int = 5
+const EXPECTED_CHECKS: int = 6
 
 var failures: int = 0
 var checks_run: int = 0
@@ -55,6 +56,7 @@ func _ready() -> void:
 	_check_summons_are_built()
 	_check_summons_follow_summoner()
 	_check_summon_rewards()
+	_check_item_specials()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway" % [checks_run, EXPECTED_CHECKS])
@@ -389,3 +391,83 @@ func _check_summon_rewards() -> void:
 		LooseEndsMeasure._remove(u, grid)
 	_done()
 
+
+## Task 5: the item special cases are vocabulary. A Damaru's rhythm (three
+## spells, then the next costs 40% less and spends it; a failed cast adds
+## nothing), an Urumi's sweep (a cleave), a Chakram's pass-through (a
+## pierce), obsidian's wear (its material) and a gilding (a tooltip line).
+const OLD_ITEM_KEYS: Array[String] = ["special_mechanic", "special_attack", "pass_through",
+	"retrievable", "charge_max", "charge_discount", "fragile", "sweep_accuracy_penalty"]
+
+func _check_item_specials() -> void:
+	for id in ItemSystem._item_database:
+		var item: Dictionary = ItemSystem._item_database[id]
+		for key in OLD_ITEM_KEYS:
+			if item.has(key):
+				_fail("item %s still carries %s" % [id, key])
+	# The Damaru.
+	var caster: CombatUnit = LooseEndsMeasure._caster(self, grid)
+	var foe: CombatUnit = LooseEndsMeasure._caster(self, grid)
+	foe.team = CombatManager.Team.ENEMY
+	LooseEndsMeasure.StatusMeasure._place(foe, grid, Vector2i(13, 10))
+	foe.max_hp = 100000
+	foe.current_hp = 100000
+	caster.character_data["skills"] = {"fire_magic": 5}
+	ItemSystem._set_equipped_item(caster.character_data, "weapon_off", "plain_copper_damaru")
+	CombatManager.prepare_unit_for_combat(caster)
+	var costs: Array[int] = []
+	for i in 5:
+		caster.max_mana = 5000
+		caster.current_mana = 5000
+		caster.actions_remaining = 2
+		CombatManager.turn_order = [caster]
+		CombatManager.current_unit_index = 0
+		var r: Dictionary = CombatManager.cast_spell(caster, "firebolt", foe.grid_position)
+		if not r.get("success", false):
+			_fail("the Damaru test's firebolt %d failed: %s" % [i + 1, r.get("reason", "")])
+		costs.append(5000 - caster.current_mana)
+	if costs.size() == 5:
+		if costs[3] != int(costs[0] * 0.6) or costs[1] != costs[0] or costs[2] != costs[0] or costs[4] != costs[0]:
+			_fail("a Damaru's five casts cost %s; want the fourth 40%% off and the rest full" % str(costs))
+	# A cast that fails (no mana) beats no rhythm.
+	CombatManager._remove_status_by_name(caster, "Damaru_Rhythm")
+	caster.current_mana = 0
+	caster.actions_remaining = 2
+	CombatManager.turn_order = [caster]
+	CombatManager.cast_spell(caster, "firebolt", foe.grid_position)
+	if caster.has_status("Damaru_Rhythm"):
+		_fail("a failed cast added a Damaru rhythm stack")
+	CombatManager.turn_order = []
+	ItemSystem._set_equipped_item(caster.character_data, "weapon_off", "")
+	# The Urumi: a blow on one sweeps into its neighbour.
+	ItemSystem._set_equipped_item(caster.character_data, "weapon_main", "steel_urumi")
+	CombatManager.prepare_unit_for_combat(caster)
+	ValuePaths.add_hold(caster, "stat.accuracy", "fortify", 500.0, "loose_test")
+	LooseEndsMeasure.StatusMeasure._place(foe, grid, Vector2i(11, 10))
+	var side: CombatUnit = LooseEndsMeasure._caster(self, grid)
+	side.team = CombatManager.Team.ENEMY
+	LooseEndsMeasure.StatusMeasure._place(side, grid, Vector2i(11, 11))
+	side.max_hp = 100000
+	side.current_hp = 100000
+	ItemMeasure._strike(caster, foe)
+	if side.current_hp >= 100000:
+		_fail("an Urumi blow on one foe did not sweep into the foe beside it")
+	# The Chakram: a throw passes through into the one behind.
+	ItemSystem._set_equipped_item(caster.character_data, "weapon_main", "iron_chakram")
+	CombatManager.prepare_unit_for_combat(caster)
+	ValuePaths.add_hold(caster, "stat.accuracy", "fortify", 500.0, "loose_test")
+	LooseEndsMeasure.StatusMeasure._place(foe, grid, Vector2i(12, 10))
+	LooseEndsMeasure.StatusMeasure._place(side, grid, Vector2i(13, 10))
+	side.current_hp = 100000
+	ItemMeasure._strike(caster, foe)
+	if side.current_hp >= 100000:
+		_fail("a Chakram throw did not pass through into the foe behind")
+	# Obsidian wears faster than steel by its material alone.
+	if ItemSystem.get_item_fragility({"material": "obsidian"}) < 2.0 * ItemSystem.get_item_fragility({"material": "steel"}):
+		_fail("obsidian does not wear at least twice as fast as steel")
+	# A gilding is said.
+	if ItemSystem.adornment_words(ItemSystem.get_item("earth_charm_unique")).find("gold") == -1:
+		_fail("a gold-gilded charm's adornment is not named")
+	for u in [caster, foe, side]:
+		LooseEndsMeasure._remove(u, grid)
+	_done()

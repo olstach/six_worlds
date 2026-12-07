@@ -66,6 +66,11 @@ func show_item(item: Dictionary, global_pos: Vector2) -> void:
 	var rarity: String = item.get("rarity", "common").capitalize()
 	item_type_label.text += " — " + rarity
 
+	# A gilding: what the item is adorned with (ItemSystem.adornment_words).
+	var adorned: String = ItemSystem.adornment_words(item)
+	if adorned != "":
+		item_type_label.text += "\n" + adorned
+
 	# Description — force minimum width so the label wraps correctly when floating on a CanvasLayer
 	description_label.custom_minimum_size.x = 260
 	description_label.text = item.get("description", "")

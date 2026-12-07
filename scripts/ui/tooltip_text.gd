@@ -149,6 +149,7 @@ const TRIGGER_WORDS: Dictionary = {
 	"misses": "When its attack misses",
 	"enemy_leaves_reach": "When an enemy leaves its reach",
 	"spell_lands": "When its spell lands",
+	"casts": "When it casts a spell",
 }
 
 ## Who `to: "source"` is, by what set the trigger off.

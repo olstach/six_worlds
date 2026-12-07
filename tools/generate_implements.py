@@ -12,6 +12,7 @@ import sys as _sys
 from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent))
 from migrate_perks_p2 import chod_technique, phurba_technique  # noqa: E402
+from migrate_item_specials import DAMARU_TRIGGER  # noqa: E402
 import json
 from pathlib import Path
 
@@ -265,7 +266,7 @@ IMPLEMENTS = {
         "aura": None,
         "special": {
             "type": "rhythm_charge",
-            "fields": {"special_mechanic": "rhythm_charge", "charge_max": 3, "charge_discount": 0.40},
+            "fields": {},
         },
         "base_value": 55,
         "description": (
@@ -430,6 +431,10 @@ def make_item(mat_key, mat, tier_idx, impl_key, impl):
             entry["technique"] = phurba_technique(sfields["throw_mana_cost"],
                                                   sfields["throw_base_damage_by_tier"][tier_idx],
                                                   sfields["throw_save_dc"])
+        elif stype == "rhythm_charge":
+            # Each spell beats the drum (Damaru_Rhythm); at three the next
+            # costs 40% less (Damaru_Peak). tools/migrate_item_specials.py.
+            entry.setdefault("triggers", []).append(json.loads(json.dumps(DAMARU_TRIGGER)))
         elif stype == "chod_offering":
             entry["technique"] = chod_technique(round(sfields["chod_cost_pct"] * 100, 2))
         else:

@@ -631,14 +631,32 @@
         "damage": 14,
         "accuracy": 5
       },
-      "special_attack": "sweep",
-      "sweep_accuracy_penalty": -15,
       "abilities": [],
       "durability": 110,
       "max_durability": 110,
       "material": "steel",
       "quality": "fine",
-      "enchantment": "none"
+      "enchantment": "none",
+      "while_equipped": [
+        {
+          "op": "modify",
+          "value": "propagation.cleave.count",
+          "mode": "fortify",
+          "amount": 8,
+          "applies_to": {
+            "attack": true
+          }
+        },
+        {
+          "op": "modify",
+          "value": "propagation.cleave.power",
+          "mode": "fortify",
+          "amount": 0.15,
+          "applies_to": {
+            "attack": true
+          }
+        }
+      ]
     },
     "wooden_staff": {
       "name": "Wooden Staff",
@@ -840,12 +858,21 @@
         "range": 4,
         "ammo": 3
       },
-      "pass_through": 1,
-      "retrievable": true,
       "abilities": [],
       "material": "iron",
       "quality": "good",
-      "enchantment": "none"
+      "enchantment": "none",
+      "while_equipped": [
+        {
+          "op": "modify",
+          "value": "propagation.pierce.count",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "attack": true
+          }
+        }
+      ]
     },
     "steel_chakram": {
       "name": "Steel Chakram",
@@ -867,12 +894,21 @@
         "range": 5,
         "ammo": 3
       },
-      "pass_through": 1,
-      "retrievable": true,
       "abilities": [],
       "material": "steel",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "while_equipped": [
+        {
+          "op": "modify",
+          "value": "propagation.pierce.count",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "attack": true
+          }
+        }
+      ]
     },
     "iron_dagger": {
       "name": "Iron Dagger",
@@ -5220,7 +5256,6 @@
       "value": 30,
       "description": "Volcanic glass knapped to a razor edge. Cuts cleaner than anything this tier — but drop it and it shatters.",
       "skill": "daggers",
-      "fragile": true,
       "durability": 20,
       "max_durability": 20,
       "slot": "weapon_off",
@@ -5240,7 +5275,6 @@
       "value": 45,
       "description": "A wide single-edged blade of chipped obsidian. The volcanic glass finds gaps in armor that iron cannot. The structural integrity is terrifying in its own way.",
       "skill": "swords",
-      "fragile": true,
       "durability": 20,
       "max_durability": 20,
       "slot": "weapon_main",
@@ -5259,7 +5293,6 @@
       "description": "A hafted spear with a knapped obsidian head. Deadly on the thrust. Do not use it to parry.",
       "skill": "spears",
       "two_handed": true,
-      "fragile": true,
       "durability": 20,
       "max_durability": 20,
       "slot": "weapon_main",
@@ -8922,12 +8955,22 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "copper",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "blessed_copper_damaru": {
       "name": "Blessed Copper Damaru",
@@ -8958,12 +9001,22 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "copper",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "empowered_copper_damaru": {
       "name": "Empowered Copper Damaru",
@@ -8994,12 +9047,22 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "copper",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "perfected_copper_damaru": {
       "name": "Perfected Copper Damaru",
@@ -9030,12 +9093,22 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "copper",
       "quality": "masterwork",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "legendary_copper_damaru": {
       "name": "Legendary Copper Damaru",
@@ -9066,12 +9139,22 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "copper",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "plain_silver_damaru": {
       "name": "Plain Silver Damaru",
@@ -9102,12 +9185,22 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "silver",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "blessed_silver_damaru": {
       "name": "Blessed Silver Damaru",
@@ -9138,12 +9231,22 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "silver",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "empowered_silver_damaru": {
       "name": "Empowered Silver Damaru",
@@ -9174,12 +9277,22 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "silver",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "perfected_silver_damaru": {
       "name": "Perfected Silver Damaru",
@@ -9210,12 +9323,22 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "silver",
       "quality": "masterwork",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "legendary_silver_damaru": {
       "name": "Legendary Silver Damaru",
@@ -9246,12 +9369,22 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "silver",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "plain_gold_damaru": {
       "name": "Plain Gold Damaru",
@@ -9282,12 +9415,22 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "gold",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "blessed_gold_damaru": {
       "name": "Blessed Gold Damaru",
@@ -9318,12 +9461,22 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "gold",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "empowered_gold_damaru": {
       "name": "Empowered Gold Damaru",
@@ -9354,12 +9507,22 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "gold",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "perfected_gold_damaru": {
       "name": "Perfected Gold Damaru",
@@ -9390,12 +9553,22 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "gold",
       "quality": "masterwork",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "legendary_gold_damaru": {
       "name": "Legendary Gold Damaru",
@@ -9426,12 +9599,22 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "gold",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "plain_iron_damaru": {
       "name": "Plain Iron Damaru",
@@ -9462,12 +9645,22 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "iron",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "blessed_iron_damaru": {
       "name": "Blessed Iron Damaru",
@@ -9498,12 +9691,22 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "iron",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "empowered_iron_damaru": {
       "name": "Empowered Iron Damaru",
@@ -9534,12 +9737,22 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "iron",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "perfected_iron_damaru": {
       "name": "Perfected Iron Damaru",
@@ -9570,12 +9783,22 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "iron",
       "quality": "masterwork",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "legendary_iron_damaru": {
       "name": "Legendary Iron Damaru",
@@ -9606,12 +9829,22 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "iron",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "plain_bronze_damaru": {
       "name": "Plain Bronze Damaru",
@@ -9642,12 +9875,22 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "bronze",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "blessed_bronze_damaru": {
       "name": "Blessed Bronze Damaru",
@@ -9678,12 +9921,22 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "bronze",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "empowered_bronze_damaru": {
       "name": "Empowered Bronze Damaru",
@@ -9714,12 +9967,22 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "bronze",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "perfected_sky_iron_damaru": {
       "name": "Perfected Sky-iron Damaru",
@@ -9750,12 +10013,22 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "sky_iron",
       "quality": "masterwork",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "legendary_sky_iron_damaru": {
       "name": "Legendary Sky-iron Damaru",
@@ -9786,12 +10059,22 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "sky_iron",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "plain_conch_damaru": {
       "name": "Plain Conch Damaru",
@@ -9822,12 +10105,22 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "conch",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "blessed_conch_damaru": {
       "name": "Blessed Conch Damaru",
@@ -9858,12 +10151,22 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "conch",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "empowered_conch_damaru": {
       "name": "Empowered Conch Damaru",
@@ -9894,12 +10197,22 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "conch",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "perfected_conch_damaru": {
       "name": "Perfected Conch Damaru",
@@ -9930,12 +10243,22 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "conch",
       "quality": "masterwork",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "legendary_conch_damaru": {
       "name": "Legendary Conch Damaru",
@@ -9966,12 +10289,22 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "conch",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "plain_bone_damaru": {
       "name": "Plain Bone Damaru",
@@ -10002,12 +10335,22 @@
       "abilities": [],
       "durability": 40,
       "max_durability": 40,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "bone",
       "quality": "common",
-      "enchantment": "none"
+      "enchantment": "none",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "blessed_bone_damaru": {
       "name": "Blessed Bone Damaru",
@@ -10038,12 +10381,22 @@
       "abilities": [],
       "durability": 65,
       "max_durability": 65,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "bone",
       "quality": "good",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "empowered_bone_damaru": {
       "name": "Empowered Bone Damaru",
@@ -10074,12 +10427,22 @@
       "abilities": [],
       "durability": 90,
       "max_durability": 90,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "bone",
       "quality": "fine",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "perfected_bone_damaru": {
       "name": "Perfected Bone Damaru",
@@ -10110,12 +10473,22 @@
       "abilities": [],
       "durability": 180,
       "max_durability": 180,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "touched"
+      "enchantment": "touched",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "legendary_bone_damaru": {
       "name": "Legendary Bone Damaru",
@@ -10146,12 +10519,22 @@
       "abilities": [],
       "durability": 9999,
       "max_durability": 9999,
-      "special_mechanic": "rhythm_charge",
-      "charge_max": 3,
-      "charge_discount": 0.4,
       "material": "bone",
       "quality": "masterwork",
-      "enchantment": "blessed"
+      "enchantment": "blessed",
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Damaru_Rhythm",
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "plain_copper_kangling": {
       "name": "Plain Copper Kangling",

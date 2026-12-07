@@ -1918,18 +1918,18 @@ static func validate_trait(t: Dictionary, where: String) -> Array[String]:
 
 ## What an item is and says about itself: its kind, its slot, its numbers
 ## (`stats`, `skill_bonuses`, the requirements and the generated-weapon
-## fields), and the named handlers a few items keep (special_mechanic,
-## active_ability). Not effects.
+## fields), and the named handlers a few items keep (active_ability). Not
+## effects. (A Damaru's rhythm, an Urumi's sweep and a Chakram's pass-through
+## are triggers and propagation holds since the normalization loose ends.)
 const ITEM_BASE_FIELDS: Array[String] = [
 	"name", "type", "slot", "rarity", "weight", "value", "description", "material",
 	"quality", "enchantment", "stats", "two_handed", "requirements", "abilities",
 	"skill_bonuses", "element", "weapon_class", "durability", "max_durability",
-	"set_pair", "special_mechanic", "supply_type", "supply_amount", "charge_max",
-	"charge_discount", "chod_cost_pct", "active_ability", "throw_mana_cost",
+	"set_pair", "supply_type", "supply_amount",
+	"chod_cost_pct", "active_ability", "throw_mana_cost",
 	"throw_base_damage", "throw_save_dc", "spell_id", "spell_bonus",
 	"prosthetic_region", "prosthetic_mitigation", "damage", "accuracy", "skill",
-	"gilding", "random_generate", "fragile", "pass_through", "retrievable",
-	"special_attack", "sweep_accuracy_penalty", "armor_pierce", "notes", "aura_value",
+	"gilding", "random_generate", "armor_pierce", "notes", "aura_value",
 ]
 ## What an item DOES, in the effect language:
 ##   targeting   who a consumable is used on (ITEM_TARGETINGS)

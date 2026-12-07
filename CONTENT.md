@@ -4440,7 +4440,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Purifying Stream** `purifying_stream` — when its spell lands: removes statuses
   - desc: Water healing spells that restore HP also remove 1 negative status effect.
   - flavor: (empty)
-- **Tidal Surge** `tidal_surge` — casts: Advancing (1 turn)
+- **Tidal Surge** `tidal_surge` — when it casts a spell: Advancing (1 turn)
   - desc: After casting a Water spell, gain +1 Movement for 1 turn.
   - flavor: (empty)
 
@@ -7393,6 +7393,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: The last spell killed; the next cuts deeper.
 - **Chod_Offering** `Chod_Offering` — positive · permanent · +0 spellpower (the spell's value)
   - desc: (empty)
+- **Damaru_Rhythm** `Damaru_Rhythm` — positive · permanent · when it casts a spell (at 3 stacks): Damaru Peak (1 turn), removes Damaru Rhythm
+  - desc: The drum's beat builds with each spell cast. At three, the rhythm peaks.
+- **Damaru_Peak** `Damaru_Peak` — positive · casts 1 · −40% mana cost
+  - desc: The rhythm at its peak: the next spell costs 40% less mana.
 
 ## Stealth `stealth`
 

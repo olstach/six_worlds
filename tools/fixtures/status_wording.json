@@ -189,6 +189,12 @@
 	"Damage_Debuff": [
 		"−5 damage"
 	],
+	"Damaru_Peak": [
+		"−40% mana cost"
+	],
+	"Damaru_Rhythm": [
+		"when it casts a spell (at 3 stacks): Damaru Peak (1 turn), removes Damaru Rhythm"
+	],
 	"Dampening_Aura": [],
 	"Dazed": [
 		"−5 initiative",

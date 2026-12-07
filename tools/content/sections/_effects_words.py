@@ -99,7 +99,8 @@ TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of it
                  "dodged": "when a melee blow misses it",
                  "misses": "when its attack misses",
                  "enemy_leaves_reach": "when an enemy leaves its reach",
-                 "spell_lands": "when its spell lands"}
+                 "spell_lands": "when its spell lands",
+                 "casts": "when it casts a spell"}
 PERIODIC_WORDS = {"turn_start": "at the start of each turn",
                   "turn_end": "at the end of each turn"}
 WORLD_WORDS = {"food_use": "food eaten", "rest_recovery": "rest recovered",

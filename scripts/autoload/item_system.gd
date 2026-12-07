@@ -1232,6 +1232,15 @@ func get_all_item_ids() -> Array[String]:
 ## were built with. Authored items look theirs up from the material they now
 ## declare, at the gentler rate above. An item with neither is indestructible,
 ## which is the right answer for quest oddments.
+func adornment_words(item: Dictionary) -> String:
+	# An item's `gilding`: a second material it is adorned with (a charm's
+	# gold leaf, a crown's silk). Said in its tooltip; it changes nothing else.
+	var gilding: String = str(item.get("gilding", ""))
+	if gilding == "":
+		return ""
+	return "Adorned with %s" % gilding.replace("_", " ")
+
+
 func get_item_fragility(item: Dictionary) -> float:
 	var generated: Dictionary = item.get("generated", {})
 	if generated.has("fragility"):

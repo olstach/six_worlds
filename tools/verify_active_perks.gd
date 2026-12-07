@@ -45,11 +45,7 @@ func _check_no_old_shape_left() -> void:
 			techniques += 1
 	for item_id in ItemSystem.get_all_item_ids():
 		var item: Dictionary = ItemSystem.get_item(item_id)
-		# (A Damaru's rhythm_charge is a special_mechanic of its own, not one
-		# a technique replaced.)
-		if str(item.get("special_mechanic", "")) == "chod_offering":
-			_fail("%s: still carries special_mechanic chod_offering, not a technique" % item_id)
-		for old in ["active_ability", "throw_mana_cost", "chod_cost_pct"]:
+		for old in ["special_mechanic", "active_ability", "throw_mana_cost", "chod_cost_pct"]:
 			if item.has(old):
 				_fail("%s: still carries %s, not a technique" % [item_id, old])
 	print("Perks with a technique: %d" % techniques)

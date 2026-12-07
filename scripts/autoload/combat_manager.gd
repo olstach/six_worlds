@@ -2528,25 +2528,6 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 		# --- Weapon durability ---
 		_deduct_weapon_durability(attacker)
 
-		# --- Urumi sweep: hit all other adjacent enemies at -15 accuracy ---
-		if attacker.has_method("get_equipped_weapon"):
-			var sweep_weapon = attacker.get_equipped_weapon()
-			if sweep_weapon.get("special_attack", "") == "sweep":
-				var sweep_targets = _get_enemies_in_range(attacker, 1)
-				sweep_targets.erase(defender)  # primary target already hit
-				for sweep_target in sweep_targets:
-					if not sweep_target.is_alive():
-						continue
-					var sweep_hit_chance = calculate_hit_chance(attacker, sweep_target) - 15.0
-					if randf() * 100.0 <= sweep_hit_chance:
-						var sweep_dmg_result = calculate_physical_damage(attacker, sweep_target, weapon_dmg_type)
-						# No crit bonus on sweep hits
-						sweep_dmg_result["crit"] = false
-						sweep_dmg_result["damage"] = int(sweep_dmg_result.get("damage", 0) * 0.75)
-						apply_damage(sweep_target, maxi(1, sweep_dmg_result.get("damage", 0)), weapon_dmg_type)
-						combat_log.emit("%s's urumi sweeps %s!" % [attacker.unit_name, sweep_target.unit_name])
-						result["sweep_hit"] = true
-
 	else:
 		# Attack missed — check dodge/parry perks on defender. A blow a status
 		# turned aside (negated) was not dodged by the defender's own skill, so
@@ -4144,11 +4125,8 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	# (A perk's discount for its school — Clean Cast, Efficient Enchanting —
 	# is a stat.mana_cost_pct hold, read with the charm's above.)
 
-	# Damaru rhythm charge discount: at 3 charges → 40% off mana cost, then reset
-	if "damaru_charges" in caster and caster.damaru_charges >= 3:
-		mana_cost = int(mana_cost * 0.60)
-		caster.damaru_charges = 0
-		combat_log.emit("%s's Damaru rhythm peaks — spell costs 40%% less mana!" % caster.unit_name)
+	# (A Damaru's rhythm is its worn `casts` trigger now: Damaru_Rhythm, and
+	# at three Damaru_Peak's stat.mana_cost_pct, read with the ground's below.)
 
 	# Ground that makes casting cheaper. `mana_cost_pct` is continuous — read
 	# where it applies, like every other zone and aura stat — so an Inscribed
@@ -5156,15 +5134,6 @@ func _process_spell_cast_perks(caster: Node, target: Node, spell: Dictionary, re
 	# what the spell did here.
 	if target != null and is_instance_valid(target):
 		_fire_status_event(caster, "spell_lands", spell_landing(caster, target, spell, result))
-	# Damaru rhythm charge: increment when caster has Damaru in off-hand (charges max at 3, discount fires in cast_spell)
-	if "damaru_charges" in caster and caster.damaru_charges < 3:
-		var caster_char_data = caster.character_data if "character_data" in caster else {}
-		var damaru_id = ItemSystem.get_equipped_item(caster_char_data, "weapon_off")
-		if damaru_id != "":
-			var damaru_item = ItemSystem.get_item(damaru_id)
-			if damaru_item.get("special_mechanic", "") == "damaru_charges":
-				caster.damaru_charges += 1
-				combat_log.emit("%s's Damaru builds rhythm (%d/3)." % [caster.unit_name, caster.damaru_charges])
 
 
 ## A status whose duration counts casts loses one: the carrier's spellpower
@@ -9226,11 +9195,10 @@ func _apply_on_hit_status(defender: Node, status: String, duration: int,
 ## primary hit and by every extra arm of a multi-arm chain.
 ## proc_scale (0–1) scales the persistent afflictions only (crit wounds,
 ## diseases, poisoned blood); see _resolve_hit_procs.
-## extra_arm=true skips Chakram pass_through: that is the THROWN ring flying on
-## through the line, one flight per attack. Arm chains are melee-only, so this
-## cannot come up today, but an arm swing must never launch a second flight.
+## (extra_arm: a swing of a multi-arm chain; a Chakram's pass-through is a
+## propagation.pierce hold now, carried on by _propagate_blow.)
 func _process_weapon_on_hit_procs(attacker: Node, defender: Node, result: Dictionary,
-		proc_scale: float = 1.0, extra_arm: bool = false) -> void:
+		proc_scale: float = 1.0, _extra_arm: bool = false) -> void:
 	if not attacker.has_method("get_equipped_weapon"):
 		return
 	var weapon = attacker.get_equipped_weapon()
@@ -9291,34 +9259,6 @@ func _process_weapon_on_hit_procs(attacker: Node, defender: Node, result: Dictio
 					WoundSystem.WOUND_TYPES.get(disease_id, {}).get("display_name", disease_id)
 				])
 				result["persistent_disease"] = disease_id
-
-	# Chakram pass_through: hit the next unit in the attack line beyond the defender
-	var pass_count: int = 0 if extra_arm else int(weapon.get("pass_through", 0))
-	if pass_count > 0 and "grid_position" in attacker and "grid_position" in defender:
-		var dir = (defender.grid_position - attacker.grid_position)
-		var step_x: int = 0 if dir.x == 0 else (1 if dir.x > 0 else -1)
-		var step_y: int = 0 if dir.y == 0 else (1 if dir.y > 0 else -1)
-		var step := Vector2i(step_x, step_y)
-		var check_pos: Vector2i = defender.grid_position + step
-		var passed := 0
-		for _i in range(10):  # sanity cap — walk forward through the grid
-			if passed >= pass_count:
-				break
-			var through_target: Node = null
-			for u in all_units:
-				if u == attacker or u == defender:
-					continue
-				if "grid_position" in u and u.grid_position == check_pos and u.is_alive():
-					through_target = u
-					break
-			if through_target != null:
-				var pass_dmg = int(result.get("damage", 0) * 0.75)
-				pass_dmg = maxi(1, pass_dmg)
-				apply_damage(through_target, pass_dmg, result.get("damage_type", "physical"))
-				combat_log.emit("%s's chakram passes through to %s!" % [attacker.unit_name, through_target.unit_name])
-				result["pass_through_hit"] = true
-				passed += 1
-			check_pos += step
 
 	# A weapon's procs, steals and elemental bonus are the worn weapon's
 	# `hit` triggers now (stage 4: ItemInfo.migrate_old_shape).

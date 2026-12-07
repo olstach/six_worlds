@@ -9884,6 +9884,77 @@
 				}
 			],
 			"description": "Half a reflection: blows meant for it mostly find air."
+		},
+		{
+			"name": "Damaru_Rhythm",
+			"icon": "🥁",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 3
+			},
+			"triggers": [
+				{
+					"on": "casts",
+					"if": [
+						{
+							"stacks_at_least": 3
+						}
+					],
+					"effects": [
+						{
+							"op": "status",
+							"action": "apply",
+							"status": "Damaru_Peak",
+							"to": "caster",
+							"duration": 1
+						},
+						{
+							"op": "status",
+							"action": "remove",
+							"select": {
+								"names": [
+									"Damaru_Rhythm"
+								]
+							},
+							"to": "caster"
+						}
+					]
+				}
+			],
+			"description": "The drum's beat builds with each spell cast. At three, the rhythm peaks."
+		},
+		{
+			"name": "Damaru_Peak",
+			"icon": "🥁",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "casts",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.mana_cost_pct",
+					"mode": "drain",
+					"amount": 40
+				}
+			],
+			"description": "The rhythm at its peak: the next spell costs 40% less mana."
 		}
 	]
 }

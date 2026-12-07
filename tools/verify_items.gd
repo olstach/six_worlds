@@ -8,6 +8,7 @@ extends Node
 ## tools/fixtures/item_changes_4.json.
 ##
 ##   godot --headless --path . tools/verify_items.tscn -- --write-baseline
+##   (-- --add-missing measures only items not yet in it)
 ##       measure everything now and write the baseline (once, before stage 4)
 ##   godot --headless --path . tools/verify_items.tscn -- --all-diffs
 ##       compare, and print every difference rather than the first 25
@@ -32,6 +33,10 @@ func _ready() -> void:
 
 	if "--write-baseline" in OS.get_cmdline_user_args():
 		_write_baseline()
+		get_tree().quit(0)
+		return
+	if "--add-missing" in OS.get_cmdline_user_args():
+		_write_baseline(true)
 		get_tree().quit(0)
 		return
 
@@ -1038,10 +1043,18 @@ func _mantra_field() -> Dictionary:
 	return roles
 
 
-func _write_baseline() -> void:
+## only_missing (-- --add-missing): keep every entry already captured and
+## measure only the items that became measurable since (an item that gained
+## a worn container: the Damarus' rhythm trigger, normalization loose ends).
+func _write_baseline(only_missing: bool = false) -> void:
 	var entries: Dictionary = {}
+	if only_missing:
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(BASELINE_PATH))
+		entries = parsed.get("entries", {}) if parsed is Dictionary else {}
 	for key in ItemMeasure.item_keys():
 		for caster in ItemMeasure.CASTERS:
+			if entries.has("%s|%s" % [key, caster]):
+				continue
 			entries["%s|%s" % [key, caster]] = {"item": key, "caster": caster,
 				"trace": ItemMeasure.measure(self, grid, key, caster)}
 	var f := FileAccess.open(BASELINE_PATH, FileAccess.WRITE)

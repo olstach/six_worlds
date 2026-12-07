@@ -2641,10 +2641,11 @@ func _added_after_baseline(name: String) -> bool:
 
 
 ## Statuses the normalization loose ends added: what an object summon is by
-## nature (Immovable) and an image's dodge (Illusory). (A `perk:<id>` status is
+## nature (Immovable), an image's dodge (Illusory) and a Damaru's rhythm. (A `perk:<id>` status is
 ## registered when a unit carrying the perk is readied, so which exist depends
 ## on what fought; since summons carry the perks of their skills, any may.)
-const LOOSE_ENDS_STATUSES: Array[String] = ["Immovable", "Illusory"]
+const LOOSE_ENDS_STATUSES: Array[String] = ["Immovable", "Illusory", "Damaru_Rhythm",
+	"Damaru_Peak"]
 
 
 ## Statuses the perk normalization added (tools/migrate_perks_p1.py).
