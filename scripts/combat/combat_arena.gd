@@ -210,6 +210,7 @@ func _ready() -> void:
 
 	# Connect spell cast and item use signals
 	CombatManager.spell_cast.connect(_on_spell_cast)
+	CombatManager.active_skill_used.connect(_on_technique_used)
 	CombatManager.item_used_in_combat.connect(_on_item_used_in_combat)
 
 	# Hide item and skills panels initially
@@ -704,16 +705,13 @@ func _on_tile_hovered(grid_pos: Vector2i) -> void:
 		else:
 			combat_grid.clear_aoe_preview()
 	elif current_action_mode == ActionMode.USE_SKILL and not selected_skill.is_empty():
-		var skill_cd = selected_skill.get("combat_data", {})
-		var skill_aoe: Dictionary = skill_cd.get("aoe", {})
+		# A technique's area, shown as a spell's is: the hover tile is the
+		# centre, or only the direction when the shape anchors on its user.
+		var skill_aoe: Dictionary = CombatManager.technique_spell(selected_skill.get("id", ""),
+			selected_skill.get("source", {})).get("area", {})
 		var caster = CombatManager.get_current_unit()
 		if not skill_aoe.is_empty() and caster:
-			# Shaped sweeps (arc, line, cone) — the hover tile only sets direction
-			# when the shape anchors on the caster, so the silhouette tracks the
-			# mouse the same way a cone spell's does.
 			combat_grid.show_aoe_shape_preview(skill_aoe, caster.grid_position, grid_pos)
-		elif skill_cd.get("aoe_radius", 0) > 0:
-			combat_grid.show_aoe_preview(grid_pos, skill_cd.get("aoe_radius", 0))
 		else:
 			combat_grid.clear_aoe_preview()
 	else:
@@ -1439,7 +1437,7 @@ func _show_skills_panel(unit: CombatUnit) -> void:
 	for child in skills_list.get_children():
 		child.queue_free()
 
-	# Get active skills from character perks
+	# A unit's techniques (its perks' and its equipped items') and its mantras
 	var active_skills = _get_active_skills(unit)
 
 	if active_skills.is_empty():
@@ -1450,15 +1448,9 @@ func _show_skills_panel(unit: CombatUnit) -> void:
 	else:
 		for skill_data in active_skills:
 			var btn = Button.new()
-			var stamina_cost = skill_data.get("stamina_cost", 0)
-			var has_combat_data = not skill_data.get("combat_data", {}).is_empty()
-			var perk_id = skill_data.get("id", "")
-
-			# Build button text with stamina cost
-			if stamina_cost > 0:
-				btn.text = "%s (%d ST)" % [skill_data.get("name", "???"), stamina_cost]
-			else:
-				btn.text = skill_data.get("name", "???")
+			var perk_id: String = skill_data.get("id", "")
+			var is_mantra: bool = skill_data.get("is_mantra", false)
+			btn.text = skill_data.get("name", "???") + _technique_cost_text(skill_data)
 
 			# Show cooldown
 			if unit.is_skill_on_cooldown(perk_id):
@@ -1470,31 +1462,22 @@ func _show_skills_panel(unit: CombatUnit) -> void:
 
 			btn.tooltip_text = skill_data.get("description", "")
 
-			var is_mantra = skill_data.get("is_mantra", false)
 			var mantra_active = is_mantra and unit.active_mantras.has(perk_id)
 			if mantra_active:
 				btn.text += " [ACTIVE]"
 
-			# Determine if usable
-			var can_use = true
-			if not has_combat_data and not is_mantra:
-				# Non-mantra with no combat_data = not yet implemented
-				can_use = false
-			elif not is_mantra and not CombatManager.is_active_skill_effect_implemented(
-					skill_data.get("combat_data", {}).get("effect", "")):
-				# Wired to an effect that has no resolver yet. Grey it out here
-				# rather than letting the click burn an action on a failure.
-				can_use = false
-			elif stamina_cost > 0 and unit.current_stamina < stamina_cost:
-				can_use = false
-			elif unit.is_skill_on_cooldown(perk_id):
-				can_use = false
-			elif not CombatManager.can_act(1):
-				can_use = false
-			elif not is_mantra and not CombatManager.unit_has_required_weapon(unit, skill_data.get("skill", "")):
-				# Mantras are mental/spiritual — skip weapon check
-				can_use = false
-				btn.text += " [Wrong Weapon]"
+			# Determine if usable: a technique says why not itself (uses,
+			# cost, weapon, what its user must be); a mantra needs an action.
+			var can_use := true
+			if is_mantra:
+				can_use = CombatManager.can_act(1)
+			else:
+				var why: String = CombatManager.technique_refusal(unit, perk_id, skill_data.get("source", {}))
+				if why != "":
+					can_use = false
+					btn.tooltip_text += "\n\n" + why
+					if why.begins_with("Requires"):
+						btn.text += " [Wrong Weapon]"
 
 			# Color based on type and usability
 			if not can_use:
@@ -1517,122 +1500,79 @@ func _show_skills_panel(unit: CombatUnit) -> void:
 	skills_panel.show()
 
 
-## Get active skills (perks with "Active" in description) for a combat unit
-func _get_active_skills(unit: CombatUnit) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	var character = unit.character_data
-	var perks = PerkSystem.get_character_perks(character)
+## " (5 ST)", " (15 MP)" — what a technique costs, for its button.
+func _technique_cost_text(skill_data: Dictionary) -> String:
+	var cost: Dictionary = skill_data.get("technique", {}).get("cost", {})
+	var parts: Array[String] = []
+	if int(cost.get("stamina", 0)) > 0:
+		parts.append("%d ST" % int(cost["stamina"]))
+	if int(cost.get("mana", 0)) > 0:
+		parts.append("%d MP" % int(cost["mana"]))
+	if int(cost.get("hp", 0)) > 0:
+		parts.append("%d HP" % int(cost["hp"]))
+	return "" if parts.is_empty() else " (%s)" % ", ".join(parts)
 
-	for perk_entry in perks:
-		var data = perk_entry.get("data", {})
-		var desc = data.get("description", "")
-		# Active perks start with "Active" in their description
-		if desc.begins_with("Active"):
-			# Overworld and out-of-combat abilities (Forage, Investment, …) read
-			# as "Active" but have nothing to do in a fight: only a perk with
-			# combat_data is used here (P2 makes these techniques).
-			if data.get("combat_data", {}).is_empty() and not data.get("is_mantra", false):
-				continue
-			var cd: Dictionary = data.get("combat_data", {})
-			var skill_info: Dictionary = {
+
+## What the unit can use from the Skills panel: its techniques, then its mantras.
+func _get_active_skills(unit: CombatUnit) -> Array[Dictionary]:
+	var result: Array[Dictionary] = _techniques_of(unit)
+	for perk_entry in PerkSystem.get_character_perks(unit.character_data):
+		var data: Dictionary = perk_entry.get("data", {})
+		if data.get("is_mantra", false):
+			result.append({
 				"id": perk_entry.get("id", ""),
 				"name": data.get("name", perk_entry.get("id", "???")),
-				"description": desc,
-				"is_mantra": data.get("is_mantra", false),
-				# combat_data is authoritative — it's what use_active_skill
-				# actually deducts. The description parse is only a fallback for
-				# perks that aren't wired yet, and it misses costs phrased as
-				# "(once per combat, 8 Stamina)".
-				"stamina_cost": cd.get("stamina_cost", _parse_stamina_cost(desc)),
+				"description": data.get("description", ""),
+				"is_mantra": true,
 				"skill": data.get("skill", ""),
-				"combat_data": cd,
-			}
-			result.append(skill_info)
-
-	# Also include mantras that are active abilities
-	for perk_entry in perks:
-		var data = perk_entry.get("data", {})
-		if data.get("is_mantra", false):
-			var desc = data.get("description", "")
-			# Avoid duplicating active mantras already added
-			var already_added := false
-			for r in result:
-				if r.id == perk_entry.get("id", ""):
-					already_added = true
-					break
-			if not already_added:
-				# Mantras rarely have explicit combat_data — give them a mantra-type default
-				# so the button logic knows they're activatable (not greyed as "unimplemented")
-				var cd = data.get("combat_data", {})
-				if cd.is_empty():
-					cd = {"type": "mantra", "targeting": "self"}
-				var skill_info: Dictionary = {
-					"id": perk_entry.get("id", ""),
-					"name": data.get("name", perk_entry.get("id", "???")),
-					"description": desc,
-					"is_mantra": true,
-					"stamina_cost": _parse_stamina_cost(desc),
-					"skill": data.get("skill", ""),
-					"combat_data": cd,
-				}
-				result.append(skill_info)
-
-	# Weapon-based active abilities from equipped focus items
-	var char_data = unit.character_data if "character_data" in unit else {}
-	for slot in ["weapon_main", "weapon_off"]:
-		var item_id = ItemSystem.get_equipped_item(char_data, slot)
-		if item_id == "":
-			continue
-		var item = ItemSystem.get_item(item_id)
-		# Chöd Offering (Kangling)
-		if item.get("special_mechanic", "") == "chod_offering":
-			result.append({
-				"id": "chod_offering",
-				"name": "Chöd Offering",
-				"description": "Active. Sacrifice 25% of max mana (HP if depleted) to gain Spellpower until end of combat.",
-				"is_mantra": false,
-				"stamina_cost": 0,
-				"skill": "",
-				"combat_data": {"effect": "chod_offering", "targeting": "self", "item_id": item_id},
 			})
-		# Throw Phurba
-		if item.get("active_ability", "") == "throw_phurba":
-			var mana_cost = item.get("throw_mana_cost", 15)
-			var save_dc = item.get("throw_save_dc", 16)
-			result.append({
-				"id": "throw_phurba",
-				"name": "Throw Phurba",
-				"description": "Active (%d Mana). Hurled dagger with unlimited range — Sorcery-scaled damage, Focus save DC %d or Subjugated 3 turns." % [mana_cost, save_dc],
-				"is_mantra": false,
-				"stamina_cost": 0,
-				"skill": "",
-				# Range 80 = covers entire 48×30 combat grid (max Manhattan distance = 78)
-				"combat_data": {"effect": "throw_phurba", "targeting": "single_enemy", "range": 80, "item_id": item_id},
-			})
-
 	return result
 
 
-## Parse stamina cost from perk description, e.g. "Active (3 Stamina)." -> 3
-func _parse_stamina_cost(description: String) -> int:
-	# Match pattern like "(X Stamina)" in the description
-	var regex = RegEx.new()
-	regex.compile("\\((\\d+)\\s*Stamina\\)")
-	var match_result = regex.search(description)
-	if match_result:
-		return int(match_result.get_string(1))
-	return 0
+## Every technique a unit owns (perks P2), the same for the party and for an
+## enemy: its perks' `technique`, and those of the items in its hands (a
+## Kangling's offering, a Phurba's throw). Each is {id, name, description,
+## technique, source}; `source` is the item for an item's, empty for a perk's
+## (what CombatManager.use_technique takes).
+func _techniques_of(unit: CombatUnit) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for perk_entry in PerkSystem.get_character_perks(unit.character_data):
+		var data: Dictionary = perk_entry.get("data", {})
+		if data.get("technique", {}).is_empty():
+			continue
+		out.append({"id": perk_entry.get("id", ""), "name": data.get("name", perk_entry.get("id", "???")),
+			"description": data.get("description", ""), "technique": data["technique"],
+			"skill": data.get("skill", ""), "source": {}})
+	for slot in ["weapon_main", "weapon_off"]:
+		var item_id: String = ItemSystem.get_equipped_item(unit.character_data, slot)
+		if item_id == "":
+			continue
+		var item: Dictionary = ItemSystem.get_item(item_id)
+		if item.get("technique", {}).is_empty():
+			continue
+		out.append({"id": item_id, "name": item.get("name", item_id),
+			"description": item.get("description", ""), "technique": item["technique"],
+			"skill": "", "source": item})
+	return out
 
 
-func _on_active_skill_selected(skill_data: Dictionary) -> void:
+## The option labels of a technique's `choose`, or [] when it has none.
+func _technique_options(t: Dictionary) -> Array[String]:
+	var labels: Array[String] = []
+	for effect in t.get("effects", []):
+		if typeof(effect) == TYPE_DICTIONARY and str(effect.get("op", "")) == "choose":
+			for option in effect.get("of", []):
+				labels.append(str(option.get("label", "?")))
+	return labels
+
+
+func _on_active_skill_selected(skill_data: Dictionary, choice: int = -1) -> void:
 	var unit = CombatManager.get_current_unit()
 	if unit == null:
 		return
 
-	var combat_data = skill_data.get("combat_data", {})
-
 	# Mantra: toggle on/off (uses 1 action to start/stop chanting)
-	if skill_data.get("is_mantra", false) or combat_data.get("type", "") == "mantra":
+	if skill_data.get("is_mantra", false):
 		skills_panel.hide()
 		var perk_id = skill_data.get("id", "")
 		var mantra_name = skill_data.get("name", "???")
@@ -1646,174 +1586,96 @@ func _on_active_skill_selected(skill_data: Dictionary) -> void:
 		CombatManager.use_action(1)
 		return
 
-	# If no combat_data, this skill isn't wired up yet
-	if combat_data.is_empty():
-		skills_panel.hide()
-		_log_message("%s tries to use %s... [Skill not yet implemented]" % [
-			unit.unit_name, skill_data.get("name", "???")])
+	var id: String = skill_data.get("id", "")
+	var source: Dictionary = skill_data.get("source", {})
+	var why: String = CombatManager.technique_refusal(unit, id, source)
+	if why != "":
+		_log_message("%s: %s" % [skill_data.get("name", "???"), why])
 		return
 
-	# Check stamina
-	var stamina_cost = combat_data.get("stamina_cost", 0)
-	if stamina_cost > 0 and unit.current_stamina < stamina_cost:
-		_log_message("Not enough stamina! (%d/%d)" % [unit.current_stamina, stamina_cost])
+	# A technique that offers a choice (Improvised Masterpiece) asks first:
+	# the panel shows its options, and the one picked comes back here.
+	var options := _technique_options(skill_data.get("technique", {}))
+	if choice < 0 and not options.is_empty():
+		for child in skills_list.get_children():
+			child.queue_free()
+		for i in options.size():
+			var btn := Button.new()
+			btn.text = "%s: %s" % [skill_data.get("name", "???"), options[i]]
+			btn.add_theme_color_override("font_color", Color(0.9, 0.75, 0.3))
+			btn.pressed.connect(_on_active_skill_selected.bind(skill_data, i))
+			skills_list.add_child(btn)
 		return
 
-	# Check cooldown
-	var perk_id = skill_data.get("id", "")
-	if unit.is_skill_on_cooldown(perk_id):
-		_log_message("%s is on cooldown (%d turns)!" % [
-			skill_data.get("name", "???"), unit.skill_cooldowns.get(perk_id, 0)])
-		return
-
-	# Check weapon requirement
-	var perk_skill = skill_data.get("skill", "")
-	if not CombatManager.unit_has_required_weapon(unit, perk_skill):
-		var required = CombatManager.get_required_weapon_types(perk_skill)
-		_log_message("Requires %s weapon equipped!" % "/".join(required))
-		return
-
-	selected_skill = skill_data
+	selected_skill = skill_data.duplicate()
+	selected_skill["choice"] = choice
 	skills_panel.hide()
 
-	var targeting = CombatManager.get_skill_targeting(combat_data)
-
-	# Self-targeting and stance skills resolve immediately
-	if targeting == "self":
+	# One that needs no aim (the user, its party, an area round it) goes off
+	# at once; the rest are aimed as a spell is.
+	var spell: Dictionary = CombatManager.technique_spell(id, source)
+	if CombatManager.needs_no_aim(spell):
 		_resolve_active_skill(unit.grid_position)
-	else:
-		# Enter targeting mode
-		current_action_mode = ActionMode.USE_SKILL
-		var valid_targets = CombatManager.get_active_skill_targets(unit, combat_data)
-		if valid_targets.is_empty():
-			_log_message("No valid targets for %s!" % skill_data.get("name", "???"))
-			_cancel_action_mode()
-			return
-		# Show full range area (dim) plus valid targets (bright), same as spell targeting
-		var skill_range = combat_data.get("range", 1)
-		var range_area = combat_grid.get_spell_range_tiles(unit.grid_position, 0, skill_range)
-		combat_grid.highlight_spell_range_and_area(range_area, valid_targets)
-		_log_message("Select target for %s..." % skill_data.get("name", "???"))
+		return
+	current_action_mode = ActionMode.USE_SKILL
+	var valid_targets: Array[Vector2i] = CombatManager.technique_targets(unit, id, source)
+	if valid_targets.is_empty():
+		_log_message("No valid targets for %s!" % skill_data.get("name", "???"))
+		_cancel_action_mode()
+		return
+	# Show full range area (dim) plus valid targets (bright), same as spell targeting
+	var skill_range: int = int(spell.get("target", {}).get("range", 1))
+	var range_area = combat_grid.get_spell_range_tiles(unit.grid_position, 0, skill_range)
+	combat_grid.highlight_spell_range_and_area(range_area, valid_targets)
+	_log_message("Select target for %s..." % skill_data.get("name", "???"))
 
 
-## Resolve an active skill at a target position
+## Use the selected technique at a target position. What it did is logged by
+## _on_technique_used, for the party and the AI alike.
 func _resolve_active_skill(target_pos: Vector2i) -> void:
 	var unit = CombatManager.get_current_unit()
 	if unit == null or selected_skill.is_empty():
 		_cancel_action_mode()
 		return
-
-	var skill_name = selected_skill.get("name", "???")
-
-	# Play attack animation for offensive skills
-	var combat_data = selected_skill.get("combat_data", {})
-	var effect = combat_data.get("effect", "")
-	if effect in ["attack_with_bonus", "dash_attack", "debuff_target", "aoe_attack"]:
-		var target_unit = CombatManager.get_unit_at(target_pos)
-		if target_unit:
-			unit.play_attack_animation(target_unit.global_position)
-
-	# Show action name
-	unit.show_action_name(skill_name)
-
-	var result = CombatManager.use_active_skill(unit, selected_skill, target_pos)
-
+	var id: String = selected_skill.get("id", "")
+	var source: Dictionary = selected_skill.get("source", {})
+	_technique_animation(unit, selected_skill.get("technique", {}), target_pos)
+	var result = CombatManager.use_technique(unit, id, target_pos, source,
+		int(selected_skill.get("choice", -1)))
 	if result.get("success", false):
-		var stamina_cost = combat_data.get("stamina_cost", 0)
-		var stamina_text = " (%d ST)" % stamina_cost if stamina_cost > 0 else ""
-		_log_message("%s uses %s%s!" % [unit.unit_name, skill_name, stamina_text])
-
-		# Log specific effects
-		match effect:
-			"attack_with_bonus", "dash_attack":
-				if result.get("hit", false):
-					var damage = result.get("damage", 0)
-					var target = result.get("target", null)
-					var target_name = target.unit_name if target else "???"
-					var crit_text = " CRITICAL!" if result.get("crit", false) else ""
-					_log_message("  Hit %s for %d damage!%s" % [target_name, damage, crit_text])
-					# Log sub-effects
-					for fx in result.get("effects", []):
-						if fx.type == "self_buff":
-							_log_message("  Gained +%d%% %s for %d turn(s)" % [fx.value, fx.stat, fx.duration])
-						elif fx.type == "target_debuff":
-							_log_message("  %s: -%d%% %s for %d turn(s)" % [target_name, fx.value, fx.stat, fx.duration])
-						elif fx.type == "refund":
-							_log_message("  Refunded %d stamina!" % fx.amount)
-				elif result.has("hit"):
-					_log_message("  Missed! (%.0f vs %.0f%%)" % [result.get("roll", 0), result.get("hit_chance", 0)])
-					var target = result.get("target", null)
-					if target:
-						_show_miss_text(unit, target)
-
-			"buff_self", "stance", "heal_self":
-				for fx in result.get("effects", []):
-					if fx.type == "buff":
-						_log_message("  +%d%% %s for %d turn(s)" % [fx.value, fx.stat, fx.duration])
-					elif fx.type == "status":
-						_log_message("  Status: %s for %d turn(s)" % [fx.status, fx.duration])
-					elif fx.type == "heal":
-						_log_message("  Healed for %d HP!" % fx.amount)
-					elif fx.type == "stamina_restore":
-						_log_message("  Restored %d stamina!" % fx.amount)
-				if result.get("ends_turn", false):
-					_log_message("  [Stance active until next turn]")
-
-			"debuff_target":
-				var target = result.get("target", null)
-				var target_name = target.unit_name if target else "???"
-				if result.get("hit", true):
-					if result.get("damage", 0) > 0:
-						_log_message("  Hit %s for %d damage!" % [target_name, result.damage])
-					for fx in result.get("effects", []):
-						if fx.type == "debuff":
-							_log_message("  %s: -%d%% %s for %d turn(s)" % [target_name, fx.value, fx.stat, fx.duration])
-						elif fx.type == "status":
-							_log_message("  %s: %s for %d turn(s)" % [target_name, fx.status, fx.duration])
-				else:
-					_log_message("  Missed!")
-
-			"aoe_attack":
-				var count = result.get("hit_count", 0)
-				_log_message("  Hit %d enemies!" % count)
-				for fx in result.get("effects", []):
-					if fx.type == "aoe_damage":
-						var t = fx.get("target", null)
-						_log_message("    %s: %d damage" % [t.unit_name if t else "???", fx.damage])
-
-			"teleport":
-				var dest = result.get("teleported_to", Vector2i.ZERO)
-				_log_message("  Teleported to %s" % str(dest))
-				for fx in result.get("effects", []):
-					if fx.type == "buff":
-						_log_message("  +%d%% %s for %d turn(s)" % [fx.value, fx.stat, fx.duration])
-
-			"examine":
-				var examined = result.get("examine_target", null)
-				if examined:
-					_log_message("  Examining %s..." % examined.unit_name)
-					_show_examine_window(examined)
-
-			"chod_offering":
-				var sp = result.get("spellpower_gained", 0)
-				var hp_cost = result.get("hp_sacrificed", 0)
-				_log_message("  +%d Spellpower from Chöd." % sp)
-				if hp_cost > 0:
-					_log_message("  Mana empty — spent %d HP as sacrifice." % hp_cost)
-
-			"throw_phurba":
-				var t = result.get("target", null)
-				if t:
-					_log_message("  Hit %s for %d damage!" % [t.unit_name, result.get("damage", 0)])
-					if result.get("subjugated", false):
-						_log_message("  %s is Subjugated!" % t.unit_name)
-
-		# Update UI
 		_show_unit_info(unit)
 	else:
-		_log_message("  Failed: %s" % result.get("reason", "Unknown"))
-
+		_log_message("  %s failed: %s" % [selected_skill.get("name", "???"), result.get("reason", "Unknown")])
 	_cancel_action_mode()
+
+
+## A technique that strikes or hurts swings at the unit it is aimed at.
+func _technique_animation(unit: CombatUnit, t: Dictionary, target_pos: Vector2i) -> void:
+	for effect in CombatManager._technique_effects_flat(t):
+		if str(effect.get("op", "")) in ["strike", "damage"]:
+			var target_unit = CombatManager.get_unit_at(target_pos)
+			if target_unit and target_unit != unit:
+				unit.play_attack_animation(target_unit.global_position)
+			return
+
+
+## A technique went off (CombatManager.active_skill_used): its name over its
+## user and what it did in the log, the same lines a spell's cast writes.
+func _on_technique_used(user: Node, info: Dictionary, result: Dictionary) -> void:
+	var tname: String = str(info.get("name", "???"))
+	if user.has_method("show_action_name"):
+		user.show_action_name(tname)
+	var cost_text: String = _technique_cost_text(info)
+	var names: Array[String] = []
+	for target in result.get("targets", []):
+		if target != null and target != user:
+			names.append(target.unit_name)
+	if names.is_empty():
+		_log_message("%s uses %s%s!" % [user.unit_name, tname, cost_text])
+	else:
+		_log_message("%s uses %s%s on %s!" % [user.unit_name, tname, cost_text, ", ".join(names)])
+	_log_cast_results(user, result.get("results", []))
+	_update_action_buttons()
 
 
 func _on_wait_pressed() -> void:
@@ -2655,39 +2517,63 @@ func _on_spell_cast(caster: Node, spell: Dictionary, targets: Array, results: Ar
 
 		_log_message("%s casts %s on %s!" % [caster.unit_name, spell_name, ", ".join(target_names)])
 
-		# Log individual effects and play impact sounds
-		for result in results:
-			var target = result.target
-			for effect in result.effects_applied:
-				match effect.type:
-					"damage":
-						_log_message("  %s takes %d %s damage!" % [target.unit_name, effect.amount, effect.element])
-						AudioManager.play(_get_spell_impact_sound(effect.element), -2.0)
-					"heal":
-						_log_message("  %s healed for %d!" % [target.unit_name, effect.amount])
-						AudioManager.play("heal", -3.0)
-					"buff":
-						_log_message("  %s gains %+d %s!" % [target.unit_name, effect.value, effect.stat])
-						AudioManager.play("buff_apply", -4.0)
-					"debuff":
-						_log_message("  %s suffers %d %s!" % [target.unit_name, effect.value, effect.stat])
-						AudioManager.play("debuff_apply", -4.0)
-					"status":
-						if effect.applied:
-							_log_message("  %s is now %s!" % [target.unit_name, effect.status])
-							AudioManager.play("debuff_apply", -4.0)
-							# Update target visuals to show status icon
-							if target.has_method("_update_visuals"):
-								target._update_visuals()
-					"revive":
-						_log_message("  %s is revived with %d HP!" % [target.unit_name, effect.hp])
-						AudioManager.play("heal")
-					"lifesteal":
-						_log_message("  %s drains %d life!" % [caster.unit_name, effect.amount])
+		_log_cast_results(caster, results)
 
 	_update_action_buttons()
 	if selected_unit:
 		_show_unit_info(selected_unit)
+
+
+## The log lines (and impact sounds) for what a spell or technique did, one
+## result per target (CombatManager._resolve_cast's `results`).
+func _log_cast_results(caster: Node, results: Array) -> void:
+	for result in results:
+		var target = result.get("target", null)
+		for effect in result.get("effects_applied", []):
+			# Only the resolver's own lines name who they reached; the rest
+			# need the result's target.
+			if target == null and str(effect.get("type", "")) != "effect":
+				continue
+			match effect.type:
+				"damage":
+					_log_message("  %s takes %d %s damage!" % [target.unit_name, effect.amount, effect.element])
+					AudioManager.play(_get_spell_impact_sound(effect.element), -2.0)
+				"heal":
+					_log_message("  %s healed for %d!" % [target.unit_name, effect.amount])
+					AudioManager.play("heal", -3.0)
+				"buff":
+					_log_message("  %s gains %+d %s!" % [target.unit_name, effect.value, effect.stat])
+					AudioManager.play("buff_apply", -4.0)
+				"debuff":
+					_log_message("  %s suffers %d %s!" % [target.unit_name, effect.value, effect.stat])
+					AudioManager.play("debuff_apply", -4.0)
+				"status":
+					if effect.applied:
+						_log_message("  %s is now %s!" % [target.unit_name, effect.status])
+						AudioManager.play("debuff_apply", -4.0)
+						# Update target visuals to show status icon
+						if target.has_method("_update_visuals"):
+							target._update_visuals()
+				"revive":
+					_log_message("  %s is revived with %d HP!" % [target.unit_name, effect.hp])
+					AudioManager.play("heal")
+				"lifesteal":
+					_log_message("  %s drains %d life!" % [caster.unit_name, effect.amount])
+				"effect":
+					# What the effect resolver did (a technique's blow, a heal ...)
+					var who: String = str(effect.get("to", ""))
+					match str(effect.get("op", "")):
+						"strike", "damage":
+							if effect.get("applied", false) and float(effect.get("amount", 0)) > 0:
+								_log_message("  %s takes %d damage!" % [who, int(effect.amount)])
+								AudioManager.play("spell_impact_generic", -2.0)
+						"heal":
+							if effect.get("applied", false) and float(effect.get("amount", 0)) > 0:
+								_log_message("  %s healed for %d!" % [who, int(effect.amount)])
+						"status":
+							if effect.get("applied", false) and who != "":
+								if result.get("target") != null and result.target.has_method("_update_visuals"):
+									result.target._update_visuals()
 
 
 func _on_status_effect_triggered(unit: Node, effect_name: String, value: int, effect_type: String) -> void:
@@ -4131,171 +4017,116 @@ func _ai_try_use_oil(unit: CombatUnit) -> bool:
 	return false
 
 
-## AI: Try to use an active skill. Evaluates available perks and picks the best one.
-## Returns true if a skill was used.
+## AI: use the technique that suits the moment best (perks P2: the party's and
+## an enemy's are the same techniques, used through CombatManager.use_technique).
+## Each is scored from what it does, not from its name. Returns true if one
+## was used.
 func _ai_try_use_active_skill(unit: CombatUnit, player_units: Array[Node], nearest: CombatUnit) -> bool:
-	var perks = unit.character_data.get("perks", [])
-	if perks.is_empty():
-		return false
-
-	var dist = _grid_distance(unit.grid_position, nearest.grid_position)
-	var hp_pct = float(unit.current_hp) / float(unit.max_hp)
-	var best_skill: Dictionary = {}
+	var best: Dictionary = {}
 	var best_score: float = 0.0
-	var best_target_pos: Vector2i = unit.grid_position
-
-	for perk_entry in perks:
-		var perk_id = perk_entry.get("id", "")
-		var perk_data = PerkSystem.get_perk_data(perk_id)
-		if perk_data.is_empty():
+	var best_pos: Vector2i = unit.grid_position
+	for entry in _techniques_of(unit):
+		if CombatManager.technique_refusal(unit, entry.id, entry.source) != "":
 			continue
-
-		var combat_data = perk_data.get("combat_data", {})
-		if combat_data.is_empty():
-			continue
-
-		# Check cooldown
-		if unit.is_skill_on_cooldown(perk_id):
-			continue
-
-		# Check stamina
-		var stamina_cost = combat_data.get("stamina_cost", 0)
-		if stamina_cost > 0 and unit.current_stamina < stamina_cost:
-			continue
-
-		# Check weapon requirement
-		var perk_skill = perk_data.get("skill", "")
-		if not CombatManager.unit_has_required_weapon(unit, perk_skill):
-			continue
-
-		var effect = combat_data.get("effect", "")
-		var targeting = combat_data.get("targeting", "self")
-		var skill_range = combat_data.get("range", 1)
-		var score: float = 0.0
-		var target_pos: Vector2i = unit.grid_position
-
-		# Score each skill type based on situation
-		match effect:
-			"attack_with_bonus":
-				# Good when in melee range and want to deal extra damage
-				if dist <= skill_range:
-					var dmg_bonus = combat_data.get("damage_bonus_pct", 0)
-					var acc_bonus = combat_data.get("accuracy_bonus", 0)
-					score = 30.0 + dmg_bonus * 0.3 + acc_bonus * 0.2
-					# Extra value for armor-piercing against armored targets
-					if combat_data.get("armor_ignore_pct", 0) > 0:
-						score += 15.0
-					# Extra value for finishers (refund_on_kill) when target is low HP
-					if combat_data.get("refund_on_kill", 0) > 0:
-						var target_hp_pct = float(nearest.current_hp) / float(nearest.max_hp)
-						if target_hp_pct < 0.3:
-							score += 20.0
-					target_pos = nearest.grid_position
-
-			"dash_attack":
-				# Good when out of melee range but within dash range
-				var dash_range = combat_data.get("dash_range", 2) + unit.get_attack_range()
-				if dist > unit.get_attack_range() and dist <= dash_range:
-					score = 45.0  # High value for closing distance + attacking
-					target_pos = nearest.grid_position
-				elif dist <= unit.get_attack_range():
-					score = 20.0  # Still usable in melee, but less value
-					target_pos = nearest.grid_position
-
-			"buff_self":
-				# Use buffs when about to engage (within 3 tiles of enemy)
-				if dist <= 3:
-					score = 20.0
-				# Higher score at start of combat (no enemies attacked yet)
-				if dist > 4:
-					score = 5.0  # Less valuable when far away
-
-			"debuff_target":
-				# Good against strong enemies when in range
-				if dist <= skill_range:
-					score = 25.0
-					target_pos = nearest.grid_position
-
-			"aoe_attack":
-				# Count enemies in AoE range
-				var aoe_r = combat_data.get("aoe_radius", 1)
-				# For self-centered AoE (range 0), use own position
-				var center = unit.grid_position if skill_range == 0 else nearest.grid_position
-				if skill_range > 0 and dist > skill_range:
-					continue  # Out of range
-				var hit_count = 0
-				for target in player_units:
-					if target.is_alive() and _grid_distance(center, target.grid_position) <= aoe_r:
-						hit_count += 1
-				if hit_count >= 2:
-					score = 35.0 + hit_count * 10.0  # Very good if hitting multiple
-					target_pos = center
-				elif hit_count == 1 and skill_range == 0:
-					score = 15.0  # Still okay for self-centered AoE
-					target_pos = center
-
-			"stance":
-				# Stances end your turn — use when already in position to defend
-				if dist <= 2 and hp_pct < 0.6:
-					score = 25.0  # Defensive when hurt and enemies close
-				elif dist <= 1:
-					score = 15.0
-
-			"teleport":
-				# Use when surrounded or need to reposition badly
-				if dist <= 1 and hp_pct < 0.4:
-					score = 35.0  # Escape when hurt in melee
-
-			"heal_self":
-				# Use when hurt
-				if hp_pct < 0.5:
-					score = 30.0 + (1.0 - hp_pct) * 20.0
-				if combat_data.get("stamina_restore_pct", 0) > 0 and unit.current_stamina < unit.max_stamina * 0.3:
-					score = 25.0  # Stamina recovery
-
-		if score > best_score:
-			best_score = score
-			best_skill = {"id": perk_id, "name": perk_data.get("name", perk_id), "skill": perk_data.get("skill", ""), "combat_data": combat_data}
-			best_target_pos = target_pos
-
+		var pick: Dictionary = _ai_score_technique(unit, entry, player_units, nearest)
+		if float(pick.score) > best_score:
+			best_score = float(pick.score)
+			best = entry
+			best_pos = pick.pos
 	# Only use if score is meaningful (avoid wasting skills)
-	if best_score >= 15.0 and not best_skill.is_empty():
-		var skill_name = best_skill.get("name", "???")
-		var result = CombatManager.use_active_skill(unit, best_skill, best_target_pos)
+	if best_score < 15.0 or best.is_empty():
+		return false
+	_technique_animation(unit, best.technique, best_pos)
+	return CombatManager.use_technique(unit, best.id, best_pos, best.source).get("success", false)
 
-		if result.get("success", false):
-			var stamina_cost = best_skill.combat_data.get("stamina_cost", 0)
-			var stamina_text = " (%d ST)" % stamina_cost if stamina_cost > 0 else ""
-			_log_message("%s uses %s%s!" % [unit.unit_name, skill_name, stamina_text])
 
-			var effect = best_skill.combat_data.get("effect", "")
-			match effect:
-				"attack_with_bonus", "dash_attack":
-					if result.get("hit", false):
-						var target = result.get("target", null)
-						var target_name = target.unit_name if target else "???"
-						_log_message("  Hit %s for %d damage!" % [target_name, result.get("damage", 0)])
-					elif result.has("hit"):
-						_log_message("  Missed!")
-				"buff_self", "stance", "heal_self":
-					for fx in result.get("effects", []):
-						if fx.type == "buff":
-							_log_message("  +%d%% %s" % [fx.value, fx.stat])
-						elif fx.type == "heal":
-							_log_message("  Healed %d HP" % fx.amount)
-						elif fx.type == "stamina_restore":
-							_log_message("  Restored %d stamina" % fx.amount)
-				"debuff_target":
-					var target = result.get("target", null)
-					if target and result.get("hit", true):
-						_log_message("  Debuffed %s" % target.unit_name)
-				"aoe_attack":
-					_log_message("  Hit %d enemies!" % result.get("hit_count", 0))
-				"teleport":
-					_log_message("  Teleported!")
-			return true
+## How much the AI wants a technique now, and where it would aim it: {score, pos}.
+## Read from its shape: who it reaches, whether it hurts (strike, damage),
+## heals, moves its user or ends the turn (a stance).
+func _ai_score_technique(unit: CombatUnit, entry: Dictionary, opponents: Array[Node],
+		nearest: CombatUnit) -> Dictionary:
+	var none := {"score": 0.0, "pos": unit.grid_position}
+	var spell: Dictionary = CombatManager.technique_spell(entry.id, entry.source)
+	var t: Dictionary = entry.technique
+	var ops: Dictionary = {}
+	for effect in CombatManager._technique_effects_flat(t):
+		ops[str(effect.get("op", ""))] = true
+	# Studying a foe tells the AI nothing it uses.
+	if ops.keys() == ["examine"]:
+		return none
+	var hurts: bool = ops.has("strike") or ops.has("damage")
+	var dist: int = _grid_distance(unit.grid_position, nearest.grid_position)
+	var hp_pct: float = float(unit.current_hp) / maxf(1.0, float(unit.max_hp))
+	var eligible: String = str(spell.get("target", {}).get("eligible", ""))
+	var tiles: Array[Vector2i] = CombatManager.technique_targets(unit, entry.id, entry.source)
+	if tiles.is_empty():
+		return none
+	var own_side: Array[Node] = CombatManager.get_team_units(unit.team)
 
-	return false
+	if CombatManager.needs_no_aim(spell):
+		var caught: int = 0
+		if spell.has("area"):
+			caught = _ai_units_on(_ai_aoe_tiles(unit, spell, unit.grid_position), opponents).size()
+		var score: float = 0.0
+		if str(t.get("action", "")) == "ends_turn":
+			# A stance: when hurt with foes close, or toe to toe
+			if dist <= 2 and hp_pct < 0.6:
+				score = 25.0
+			elif dist <= 1:
+				score = 15.0
+		elif caught >= 2:
+			score = 35.0 + caught * 10.0
+		elif caught == 1 and hurts:
+			score = 15.0
+		elif ops.has("heal"):
+			if hp_pct < 0.5:
+				score = 30.0 + (1.0 - hp_pct) * 20.0
+		elif ops.has("move"):
+			# A step away: when hurt in melee
+			if dist <= 1 and hp_pct < 0.4:
+				score = 35.0
+		elif dist <= 3:
+			score = 20.0  # a buff, about to engage
+		else:
+			score = 5.0
+		return {"score": score, "pos": unit.grid_position}
+
+	match eligible:
+		"enemy", "all", "":
+			var candidates: Array[Node] = [nearest]
+			candidates.append_array(opponents)
+			for foe in candidates:
+				if foe == null or not foe.is_alive() or not foe.grid_position in tiles:
+					continue
+				var score: float = 30.0 if hurts else 25.0
+				if spell.has("area"):
+					var area: Array = _ai_aoe_tiles(unit, spell, foe.grid_position)
+					if eligible == "all" and not _ai_units_on(area, own_side).is_empty():
+						continue
+					var count: int = _ai_units_on(area, opponents).size()
+					if count >= 2:
+						score = 35.0 + count * 10.0
+				# A run-up and a blow: worth most when the foe is out of reach
+				if hurts and ops.has("move") and dist > unit.get_attack_range():
+					score += 15.0
+				if hurts and float(foe.current_hp) / maxf(1.0, float(foe.max_hp)) < 0.3:
+					score += 10.0
+				return {"score": score, "pos": foe.grid_position}
+		"corpse":
+			return {"score": 40.0, "pos": tiles[0]}
+		"ally", "ally_or_self":
+			var worst: Node = null
+			for ally in own_side:
+				if ally.is_alive() and ally.grid_position in tiles \
+						and (worst == null or ally.current_hp * worst.max_hp < worst.current_hp * ally.max_hp):
+					worst = ally
+			if worst == null:
+				return none
+			var ally_pct: float = float(worst.current_hp) / maxf(1.0, float(worst.max_hp))
+			if ops.has("heal"):
+				return {"score": 30.0 if ally_pct < 0.5 else 0.0, "pos": worst.grid_position}
+			return {"score": 20.0 if dist <= 3 else 5.0, "pos": worst.grid_position}
+	return none
 
 
 ## targeting.prefer "weakest": the most hurt and most isolated target (hunters).

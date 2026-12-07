@@ -1365,41 +1365,22 @@ _ss_src = open(os.path.join(ROOT, "scripts/combat/save_system.gd"), encoding="ut
 _save_attrs = _gd_list(_ss_src, "ATTRIBUTES")
 _m_tiers = re.search(r"const TIERS: Dictionary = \{(.*?)\n\}", _ss_src, re.S)
 _save_tiers = set(re.findall(r'"([^"]+)"', _m_tiers.group(1))) if _m_tiers else set()
-_targeting = _gd_list(_cs_src, "TARGETING")
 _live_stats = _gd_list(_cs_src, "MODIFIABLE") | _gd_list(_cs_src, "DATA_KEYWORDS")
 _derived_stats = _gd_list(_cs_src, "DERIVED")
 _resist_types = {k for k, v in load("resources/data/damage_types.json").get("damage_types", {}).items()
                  if isinstance(v, dict)} | set(load("resources/data/damage_types.json").get("other_resistances", {}))
-if not (_save_attrs and _save_tiers and _targeting and _live_stats and _derived_stats):
+if not (_save_attrs and _save_tiers and _live_stats and _derived_stats):
     err("data->code", "could not read a perk-rule vocabulary from code — perk rules unchecked")
 else:
     for _section in ("skill_perks", "cross_perks"):
         for _pid, _pk in perks_data.get(_section, {}).items():
             if not isinstance(_pk, dict):
                 continue
-            # Active: combat_data must be something a resolver can consume.
-            _cd = _pk.get("combat_data", {})
-            if _cd:
-                if _cd.get("targeting") is not None and _cd["targeting"] not in _targeting:
-                    err("perk->rule", f"perk '{_pid}': targeting '{_cd['targeting']}' yields no tiles")
-                for _key in ("buffs", "ally_buffs", "debuffs", "enemy_debuffs"):
-                    for _e in _cd.get(_key, []):
-                        if isinstance(_e, dict) and _e.get("stat", "") not in _live_stats:
-                            err("perk->rule", f"perk '{_pid}': {_key} stat '{_e.get('stat')}' is never read back")
-                for _e in (_cd.get("self_buff"), _cd.get("target_debuff")):
-                    if isinstance(_e, dict) and _e.get("stat") not in _live_stats:
-                        err("perk->rule", f"perk '{_pid}': stat '{_e.get('stat')}' is never read back")
-                for _key in ("dc_stat", "save_type", "enemy_save_type"):
-                    # SaveSystem lower-cases at its boundary, so "Constitution" is fine.
-                    if _key in _cd and str(_cd[_key]).lower() not in _save_attrs:
-                        err("perk->rule", f"perk '{_pid}': {_key} '{_cd[_key]}' is not an attribute")
-                if "save_tier" in _cd and _cd["save_tier"] not in _save_tiers:
-                    err("perk->rule", f"perk '{_pid}': unknown save_tier '{_cd['save_tier']}'")
-                if _cd.get("aoe") and "aoe_radius" in _cd:
-                    err("perk->rule", f"perk '{_pid}': declares both an aoe block and aoe_radius")
-                for _e in _cd.get("statuses", []):
-                    if isinstance(_e, dict) and _e.get("status") not in _status_names:
-                        err("perk->rule", f"perk '{_pid}': unknown status '{_e.get('status')}'")
+            # Active (perks P2): a technique, checked by check_perk with the
+            # rest of the perk. The old combat_data is read by nothing.
+            if "combat_data" in _pk:
+                err("data->code", f"perk '{_pid}': combat_data is read by nothing since perks P2 "
+                    "(an active perk is a technique)")
             # Passive: a perk's effects, holds and triggers are checked by
             # check_perk (effect_check), as every effect container is.
 

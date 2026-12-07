@@ -88,17 +88,12 @@ func _use(user: CombatUnit, perk_id: String, at: Vector2i, chosen: int = -1) -> 
 	if data.is_empty():
 		_fail("%s is not in perks.json" % perk_id)
 		return {}
-	var skill_data: Dictionary = data.duplicate(true)
-	skill_data["id"] = perk_id
 	user.actions_remaining = 9
 	user.current_stamina = 50
 	user.skill_cooldowns.clear()
 	CombatManager.turn_order = [user]
 	CombatManager.current_unit_index = 0
-	# A perk already made a technique (perks P2) is used as one.
-	if data.has("technique"):
-		return CombatManager.use_technique(user, perk_id, at, {}, chosen)
-	return CombatManager.use_active_skill(user, skill_data, at)
+	return CombatManager.use_technique(user, perk_id, at, {}, chosen)
 
 
 ## How many of Improvised Masterpiece's statuses `u` carries (perks P2: its

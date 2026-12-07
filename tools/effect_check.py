@@ -1664,7 +1664,6 @@ def check_upgrade(up, where):
 
 
 PERK_FIELDS = _gd_list(_vocab_src, "PERK_FIELDS")
-LEGACY_PERK_FIELDS = _gd_list(_vocab_src, "LEGACY_PERK_FIELDS")
 PERK_FIGHT_FIELDS = _gd_list(_vocab_src, "PERK_FIGHT_FIELDS")
 
 
@@ -1717,7 +1716,7 @@ def check_perk(perk, where):
         else:
             errs.extend(check_technique(perk["technique"], where + ".technique"))
     for k in perk:
-        if k not in PERK_FIELDS and k not in LEGACY_PERK_FIELDS:
+        if k not in PERK_FIELDS:
             errs.append(f"{where}: unknown perk field '{k}'")
     if "effects" in perk:
         check_sheet_modifies(perk["effects"], where, errs)

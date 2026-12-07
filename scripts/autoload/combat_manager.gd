@@ -8037,23 +8037,6 @@ func ai_use_combat_item(user: Node, item_id: String, target_pos: Vector2i) -> Di
 ## made of magic.
 
 
-## Effect strings `use_active_skill` below dispatches to a real resolver.
-## Keep in step with its match block — the UI greys out anything not listed here
-## rather than letting the player spend an action on "not yet implemented".
-const IMPLEMENTED_SKILL_EFFECTS: Array[String] = [
-	"attack_with_bonus", "dash_attack", "buff_self", "debuff_target",
-	"aoe_attack", "teleport", "stance", "heal_self", "enter_stealth",
-	"mark_target", "examine", "bonus_movement", "restore_stamina",
-	"restore_armor", "revive", "debuff_enemies", "buff_allies", "buff_ally",
-	"destroy_obstacle", "cleanse_and_buff", "grant_extra_action", "force_miss",
-	"grapple", "overcast", "retreat", "aoe_damage_and_status",
-	"buff_allies_debuff_enemies", "dispel_and_invert", "aggro_aura",
-	"share_buffs", "double_buffs", "chod_offering", "throw_phurba",
-	"create_terrain", "collapse_terrain", "open_gate", "heal_ally",
-	"place_trap", "mass_teleport", "guard_ally", "ignore_resistances",
-	"choose_one", "consume_charm", "create_images", "steal_item",
-	"imbued_attack", "recruit_or_pacify",
-]
 
 
 ## A status's chance to land, after the applier's Ritual training.
@@ -8106,33 +8089,8 @@ func ritual_chance(source: Node, chance: float) -> float:
 	return effective_status_chance(source.character_data, chance * 100.0) / 100.0
 
 
-## True when an effect string resolves to something that actually happens.
-func is_active_skill_effect_implemented(effect: String) -> bool:
-	return effect in IMPLEMENTED_SKILL_EFFECTS
 
 
-## Dispatch one active-skill effect to its resolver.
-##
-## Pulled out of use_active_skill() so that `choose_one` can hand a chosen
-## option straight back in — a skill that offers three things does not want a
-## second copy of the table that knows how to do them.
-func _dispatch_skill_effect(user: Node, effect_type: String,
-		combat_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	var result: Dictionary = {"success": true, "effects": []}
-
-	match effect_type:
-		"examine":
-			# Reveal enemy info via examine window — handled by combat_arena via signal
-			var target = get_unit_at(target_pos)
-			if target == null or not target.is_alive():
-				return {"success": false, "reason": "No target"}
-			result = {"success": true, "examine_target": target, "effects": []}
-		# --- Still deferred ---
-		"summon_aura":
-			return {"success": false, "reason": "Skill not yet implemented: " + effect_type}
-		_:
-			return {"success": false, "reason": "Unknown skill effect: " + effect_type}
-	return result
 
 ## The spell cast signal, unless what resolved was a technique (P2): the
 ## arena and the log treat `spell_cast` as a spell having been cast.
@@ -8539,85 +8497,6 @@ func use_technique(user: Node, technique_id: String, target_pos: Vector2i,
 	return result
 
 
-## Use an active skill. skill_data comes from perks.json with added combat_data.
-## target_pos is used for targeted skills (single_enemy, aoe); ignored for self skills.
-func use_active_skill(user: Node, skill_data: Dictionary, target_pos: Vector2i) -> Dictionary:
-	if not can_act(1):
-		return {"success": false, "reason": "No actions remaining"}
-
-	var combat_data = skill_data.get("combat_data", {})
-	if combat_data.is_empty():
-		return {"success": false, "reason": "Skill has no combat data"}
-
-	var perk_id = skill_data.get("id", "")
-	var stamina_cost = combat_data.get("stamina_cost", 0)
-
-	# Check cooldown
-	if user.is_skill_on_cooldown(perk_id):
-		return {"success": false, "reason": "Skill on cooldown (%d turns)" % user.skill_cooldowns.get(perk_id, 0)}
-
-	# Check once-per-turn restriction (free-action skills like call_the_shot)
-	if combat_data.get("once_per_turn", false):
-		var used_flag = perk_id + "_used_this_turn"
-		if used_flag in user and user.get(used_flag):
-			return {"success": false, "reason": "Already used this turn"}
-
-	# Check stamina
-	if stamina_cost > 0 and user.current_stamina < stamina_cost:
-		return {"success": false, "reason": "Not enough stamina (%d/%d)" % [user.current_stamina, stamina_cost]}
-
-	# Check weapon requirement — weapon skills need the matching weapon equipped
-	var perk_skill = skill_data.get("skill", "")
-	if not unit_has_required_weapon(user, perk_skill):
-		var required = get_required_weapon_types(perk_skill)
-		return {"success": false, "reason": "Requires %s weapon equipped" % "/".join(required)}
-
-	var effect_type = combat_data.get("effect", "")
-	var targeting = combat_data.get("targeting", "self")
-
-	# Resolve the skill effect
-	var result: Dictionary = {"success": true, "effects": []}
-
-	result = _dispatch_skill_effect(user, effect_type, combat_data, target_pos)
-
-	if result.get("success", false):
-		# Play sound based on effect type
-		match effect_type:
-			"buff_self", "stance", "buff_allies", "buff_ally", "share_buffs", "double_buffs":
-				AudioManager.play("buff_apply")
-			"debuff_target", "debuff_enemies", "mark_target", "aggro_aura":
-				AudioManager.play("debuff_apply")
-			"heal_self", "revive", "cleanse_and_buff":
-				AudioManager.play("heal")
-			"teleport", "enter_stealth", "retreat", "bonus_movement":
-				AudioManager.play("hit_miss")
-			"overcast", "dispel_and_invert":
-				AudioManager.play("spell_cast")
-			"restore_stamina", "restore_armor", "grant_extra_action":
-				AudioManager.play("buff_apply")
-			# attack_with_bonus, dash_attack, aoe_attack, etc. already play attack sounds internally
-		# Deduct stamina
-		if stamina_cost > 0:
-			user.use_stamina(stamina_cost)
-		# Use action — free_action skills cost nothing
-		if not combat_data.get("free_action", false):
-			use_action(1)
-		# Apply cooldown
-		var cooldown = combat_data.get("cooldown", 0)
-		if cooldown > 0:
-			user.set_skill_cooldown(perk_id, cooldown)
-		# Once-per-combat skills get a huge cooldown; once-per-turn skills cool down in 1 turn
-		if combat_data.get("once_per_combat", false):
-			user.set_skill_cooldown(perk_id, 999)
-		# Mark once-per-turn skills as used (reset at turn start)
-		if combat_data.get("once_per_turn", false):
-			var used_flag = perk_id + "_used_this_turn"
-			if used_flag in user:
-				user.set(used_flag, true)
-		# Emit signal
-		active_skill_used.emit(user, skill_data, result)
-
-	return result
 
 
 ## ── Stealth Detection System ─────────────────────────────────────────────────
@@ -8711,48 +8590,8 @@ func _shady_dealings_detected(unit: Node) -> bool:
 	return _run_stealth_detection(unit)
 
 
-## Units an active skill's area covers, using the same AoEResolver shapes spells
-## use. Pass team = -1 for everyone, or a team id to filter.
-##
-## Shape comes from a canonical `aoe` block ({"type": "arc", "size": 1, ...}).
-## A skill that only declares the flat `aoe_radius` is read as a circle of that
-## radius, which is what the hand-rolled distance checks here used to do — so
-## perks can move onto real shapes one at a time.
-## The canonical `aoe` block for a skill, resolved once so the tile lookup, the
-## damage falloff and the UI preview cannot disagree about the shape.
-##
-## A skill that only declares the flat `aoe_radius` reads as a circle of that
-## radius, which is what the hand-rolled distance checks used to do — so the
-## perks that genuinely want a burst stay untouched.
-func _skill_aoe_block(combat_data: Dictionary) -> Dictionary:
-	var aoe: Dictionary = combat_data.get("aoe", {})
-	if aoe.is_empty():
-		return {"type": "circle", "size": combat_data.get("aoe_radius", 1)}
-	return aoe
 
 
-func _units_in_skill_aoe(user: Node, combat_data: Dictionary, target_pos: Vector2i,
-		team: int = -1) -> Array:
-	var aoe: Dictionary = _skill_aoe_block(combat_data)
-
-	var grid_sz: Vector2i = combat_grid.grid_size if combat_grid else Vector2i(48, 30)
-	var tiles: Array[Vector2i] = AoEResolver.get_tiles(
-		aoe, user.grid_position, target_pos, grid_sz)
-
-	var hit: Array = []
-	for unit in all_units:
-		if not unit.is_alive():
-			continue
-		if team >= 0 and unit.team != team:
-			continue
-		if unit.grid_position in tiles:
-			hit.append(unit)
-	return hit
-
-
-## Get the targeting type for a skill's combat_data
-func get_skill_targeting(combat_data: Dictionary) -> String:
-	return combat_data.get("targeting", "self")
 
 
 # ============================================
@@ -9194,93 +9033,8 @@ func _grant_kill_reward(killer: Node, victim: Node, on_kill: Dictionary,
 	result.effects_applied.append({"type": "gold", "amount": gold})
 
 
-## Roll a save against an active skill, reading the same fields out of its
-## combat_data. Weapon skills default their DC to Strength; a skill that is
-## really a mental effect says `"dc_stat": "focus"`.
-##
-## Every caller gates a status or a stat debuff on this save, so the user's
-## Ritual always raises the DC here (see status_save_dc_bonus).
-func _skill_save(user: Node, target: Node, combat_data: Dictionary,
-		save_type: String) -> Dictionary:
-	var dc: int = SaveSystem.dc_for(
-		user,
-		String(combat_data.get("dc_stat", "strength")).to_lower(),
-		String(combat_data.get("save_tier", "normal")),
-		int(combat_data.get("save_dc_modifier", 0)) + status_save_dc_bonus(user))
-	return SaveSystem.roll(target, save_type, dc)
 
 
-## Get valid target tiles for an active skill based on its targeting type
-func get_active_skill_targets(user: Node, combat_data: Dictionary) -> Array[Vector2i]:
-	var targeting = combat_data.get("targeting", "self")
-	var skill_range = combat_data.get("range", 1)
-	var result: Array[Vector2i] = []
-
-	match targeting:
-		"self":
-			result.append(user.grid_position)
-		"single_enemy":
-			# All enemy tiles within range (hidden enemies excluded)
-			for unit in all_units:
-				if not unit.is_alive() or unit.team == user.team:
-					continue
-				if not unit.is_targetable():
-					continue
-				var dist = _grid_distance(user.grid_position, unit.grid_position)
-				if dist <= skill_range:
-					result.append(unit.grid_position)
-		"single_ally":
-			for unit in all_units:
-				if not unit.is_alive() or unit.team != user.team:
-					continue
-				var dist = _grid_distance(user.grid_position, unit.grid_position)
-				if dist <= skill_range:
-					result.append(unit.grid_position)
-		"downed_ally":
-			# is_alive() is false for a bleeding-out unit, so single_ally can
-			# never see the ally a revive exists to reach.
-			for unit in all_units:
-				if unit.team != user.team:
-					continue
-				if not (unit.is_bleeding_out or unit.is_dead):
-					continue
-				var dist = _grid_distance(user.grid_position, unit.grid_position)
-				if dist <= skill_range:
-					result.append(unit.grid_position)
-		"aoe_point":
-			# Any tile within range
-			if combat_grid:
-				for x in range(combat_grid.grid_size.x):
-					for y in range(combat_grid.grid_size.y):
-						var tile = Vector2i(x, y)
-						var dist = _grid_distance(user.grid_position, tile)
-						if dist <= skill_range:
-							result.append(tile)
-		"teleport":
-			# Any walkable unoccupied tile within range
-			if combat_grid:
-				for x in range(combat_grid.grid_size.x):
-					for y in range(combat_grid.grid_size.y):
-						var tile = Vector2i(x, y)
-						var dist = _grid_distance(user.grid_position, tile)
-						if dist <= skill_range and combat_grid.is_tile_walkable(tile):
-							var unit_at = combat_grid.get_unit_at(tile)
-							if unit_at == null or unit_at == user:
-								result.append(tile)
-		"dash_attack":
-			# All enemy tiles within dash_range + attack_range
-			var dash_range = combat_data.get("dash_range", 2)
-			var attack_range = user.get_attack_range()
-			for unit in all_units:
-				if not unit.is_alive() or unit.team == user.team:
-					continue
-				if not unit.is_targetable():
-					continue
-				var dist = _grid_distance(user.grid_position, unit.grid_position)
-				if dist <= dash_range + attack_range:
-					result.append(unit.grid_position)
-
-	return result
 
 
 ## Map a perk's skill name to the weapon types that satisfy it.
@@ -9333,7 +9087,7 @@ func unit_has_required_weapon(unit: Node, skill_name: String) -> bool:
 # PASSIVE PERK COMBAT INTEGRATION
 # ============================================
 # Framework for checking passive perks during combat events.
-# Passive perks (no combat_data) describe effects in text; this section
+# Passive perks (not techniques) describe effects in text; this section
 # implements the mechanical effects for the most impactful ones.
 #
 # Perk checking helpers:
@@ -9805,7 +9559,7 @@ func _displace_unit(unit: Node, direction: Vector2i, tiles: int,
 ## enemy 1 tile. If they can't be pushed (wall, another unit), they take +25%
 ## damage instead."
 ##
-## One parser, because this same block appears in perk combat_data, in spell
+## One parser, because this same block appears in technique strikes, in spell
 ## data and in perk on_trigger payloads. Three copies of a schema is how the
 ## vocabulary defects this project spent a week unwinding got in.
 func _apply_push(source: Node, target: Node, push_data: Dictionary) -> Dictionary:

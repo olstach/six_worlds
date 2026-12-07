@@ -25,7 +25,7 @@ var arena: Node
 ## Every check signs off by bumping this; a runtime error that aborts a check
 ## partway would otherwise let the scene report OK having verified nothing.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 19
+const EXPECTED_CHECKS: int = 20
 
 
 func _ready() -> void:
@@ -54,6 +54,7 @@ func _ready() -> void:
 	_check_hang_back_keeps_distance()
 	_check_player_hands_a_potion()
 	_check_ai_casts_migrated_spells()
+	_check_techniques_listed_and_used()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway, "
@@ -547,4 +548,41 @@ func _check_ai_casts_migrated_spells() -> void:
 		_expect(u.team, CombatManager.Team.ENEMY, "a summoned creature fights for the summoner")
 	_cleanup(made)
 	_cleanup([summoner, target])
+	_done()
+
+
+## Perks P2: the arena lists a unit's techniques — its perks' and the item in
+## its hand — the same for an enemy as for the party, and the AI uses one
+## through CombatManager.use_technique. Studying a foe (examine only) is never
+## what the AI picks.
+func _check_techniques_listed_and_used() -> void:
+	var brute := _make_unit(Vector2i(5, 5), 1)
+	var foe := _make_unit(Vector2i(6, 5), 0)
+	brute.character_data["perks"] = ["holy_smite", "observe_carefully"]
+	brute.character_data["equipment"] = {"weapon_set_1": {"main": "", "off": "plain_copper_phurba"}}
+	brute.character_data["active_weapon_set"] = 1
+	brute.max_stamina = 50
+	brute.current_stamina = 50
+	brute.max_mana = 100
+	brute.current_mana = 100
+	var listed: Array = arena._get_active_skills(brute).map(func(e): return str(e.id))
+	listed.sort()
+	_expect(listed, ["holy_smite", "observe_carefully", "plain_copper_phurba"],
+		"the techniques the arena lists for an enemy")
+	_give_turn(brute)
+	var before_hp: int = foe.current_hp
+	var used: bool = arena._ai_try_use_active_skill(brute, _opponents([foe]), foe)
+	if not used:
+		_fail("the AI used none of its three techniques with a foe beside it")
+	elif foe.current_hp >= before_hp and foe.status_effects.is_empty():
+		_fail("the AI's technique left the foe untouched")
+	if brute.actions_remaining >= 2:
+		_fail("using a technique spent no action")
+	# With only the examine left, the AI holds it.
+	brute.character_data["perks"] = ["observe_carefully"]
+	brute.character_data["equipment"] = {}
+	_give_turn(brute)
+	if arena._ai_try_use_active_skill(brute, _opponents([foe]), foe):
+		_fail("the AI spent its action studying a foe")
+	_cleanup([brute, foe])
 	_done()

@@ -217,8 +217,9 @@ func _check_ritual_reaches_auras_retaliation_and_perk_procs() -> void:
 ## A status that lands on a failed save has no percentage to multiply. Ritual
 ## goes onto the DC instead, at SaveSystem's own rate of five percentage points
 ## per d20 point — the same rate Yoga's mental resistance comes off it at.
-## Driven through the real _skill_save and _spell_save so the DC is the one a
-## target would actually roll against.
+## Driven through the spell's own save (SpellPipeline.save_roll) so the DC is
+## the one a target would actually roll against; a technique (perks P2) is
+## resolved through the same pipeline, so the spell case is its case too.
 func _check_ritual_raises_status_save_dc() -> void:
 	var ritualist := _unit({"ritual": 10})
 	var plain := _unit({})
@@ -234,13 +235,6 @@ func _check_ritual_raises_status_save_dc() -> void:
 			   pct, SaveSystem.PERCENT_PER_ROLL_POINT])
 	if CombatManager.status_save_dc_bonus(plain) != 0:
 		_fail("a character with no Ritual raises status DCs")
-
-	# Active skills: every caller gates a status or a debuff, so always.
-	var skill_gap: int = int(CombatManager._skill_save(ritualist, target, {}, "focus").dc) \
-		- int(CombatManager._skill_save(plain, target, {}, "focus").dc)
-	if skill_gap != expected:
-		_fail("Ritual moved an active skill's status DC by %d, expected %d"
-			% [skill_gap, expected])
 
 	# Spells: only when the save gates a status. (Stage 3a Task 4 setup
 	# change: asked through the spell's own save, SpellPipeline.save_roll, as

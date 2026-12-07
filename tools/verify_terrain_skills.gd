@@ -9,7 +9,7 @@ extends Node
 ## for the things that should not be permanent, and a way for two zones to know
 ## about each other.
 ##
-## Every check drives `use_active_skill` with the perk's own data, so what is
+## Every check drives `use_technique` with the perk's own data, so what is
 ## verified is the path the game actually takes.
 
 var failures: int = 0
@@ -113,17 +113,12 @@ func _use(user: CombatUnit, perk_id: String, at: Vector2i) -> Dictionary:
 	if data.is_empty():
 		_fail("%s is not in perks.json" % perk_id)
 		return {}
-	var skill_data: Dictionary = data.duplicate(true)
-	skill_data["id"] = perk_id
 	user.actions_remaining = 9
 	user.current_stamina = 50
 	user.current_mana = 500
 	CombatManager.turn_order = [user]
 	CombatManager.current_unit_index = 0
-	# A perk already made a technique (perks P2) is used as one.
-	if data.has("technique"):
-		return CombatManager.use_technique(user, perk_id, at)
-	return CombatManager.use_active_skill(user, skill_data, at)
+	return CombatManager.use_technique(user, perk_id, at)
 
 
 func _check_a_zone_goes_where_it_was_aimed() -> void:

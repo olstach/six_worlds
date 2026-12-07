@@ -108,16 +108,6 @@ static func is_derived(stat: String) -> bool:
 	return stat in DERIVED
 
 
-## Targeting modes CombatManager.get_active_skill_targets() can turn into tiles.
-const TARGETING: Array[String] = [
-	"self",         # resolves immediately on the user, no click
-	"single_enemy",
-	"single_ally",  # living allies only — use downed_ally to reach the fallen
-	"downed_ally",  # bleeding-out or dead allies, for revive effects
-	"aoe_point",    # any tile in range
-	"teleport",     # walkable unoccupied tiles in range
-	"dash_attack",  # enemies within dash_range + attack range
-]
 
 
 ## Conditions CombatUnit._perk_condition_met() answers: the `if` words of an
@@ -173,17 +163,8 @@ static func is_authorable(stat: String) -> bool:
 	return stat in MODIFIABLE or stat in DATA_KEYWORDS
 
 
-static func is_targeting(mode: String) -> bool:
-	return mode in TARGETING
 
 
-## True when the skill needs no target tile, so the arena should resolve it on
-## the spot rather than entering a targeting mode. Ask this instead of
-## comparing `targeting` to "self" by hand: self-centred areas resolve
-## immediately too, and they say so through their `aoe` block, not through
-## their targeting mode.
-static func resolves_immediately(combat_data: Dictionary) -> bool:
-	return combat_data.get("targeting", "self") == "self"
 
 
 ## One-line explanation of why a stat name will not do what its author expects.

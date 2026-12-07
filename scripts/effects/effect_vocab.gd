@@ -1796,8 +1796,6 @@ const PERK_FIELDS: Array[String] = ["name", "description", "flavor", "is_mantra"
 	"effects", "while_active", "triggers", "flags", "aura", "unlocks", "notes",
 	# Perks P2: an active perk's technique (validate_technique).
 	"technique"]
-## A shape still being moved: `combat_data` becomes a technique (P2).
-const LEGACY_PERK_FIELDS: Array[String] = ["combat_data"]
 
 
 ## What a perk's fight status holds: the perk's own fight fields.
@@ -1870,7 +1868,7 @@ static func validate_perk(perk: Dictionary, where: String) -> Array[String]:
 		else:
 			errs.append_array(validate_technique(perk["technique"], where + ".technique"))
 	for key in perk:
-		if not key in PERK_FIELDS and not key in LEGACY_PERK_FIELDS:
+		if not key in PERK_FIELDS:
 			errs.append("%s: unknown perk field '%s'" % [where, key])
 	if perk.has("effects"):
 		validate_sheet_modifies(perk["effects"], where, errs)

@@ -148,8 +148,8 @@ func _make_unit(at: Vector2i, team: int = 1) -> CombatUnit:
 	add_child(unit)
 	unit.grid_position = at
 	grid.unit_positions[at] = unit
-	# _units_in_skill_aoe scans CombatManager.all_units, not the grid, so a unit
-	# that exists only on the grid is invisible to every area effect.
+	# Area effects scan CombatManager.all_units, not the grid, so a unit that
+	# exists only on the grid is invisible to every area effect.
 	CombatManager.all_units.append(unit)
 	return unit
 
@@ -262,23 +262,21 @@ func _check_apply_push_blocked_damage() -> void:
 	_done()
 
 
-## The falloff function and the tile lookup have to agree on which `aoe` block
-## they are talking about, or a skill highlights one shape and damages another.
-## Both read it through _skill_aoe_block(), so this checks the pair together
-## rather than either alone.
+## The falloff function and the tile lookup have to agree on one area block, or
+## a technique highlights one shape and damages another. Both read the same
+## block through AoEResolver, so this checks the pair together rather than
+## either alone.
 func _check_skill_aoe_falloff_integration() -> void:
 	var attacker := _make_unit(Vector2i(5, 5), 0)
 	var near := _make_unit(Vector2i(6, 5))
 	var far := _make_unit(Vector2i(7, 5))
 
-	var combat_data := {
-		"effect": "aoe_attack", "targeting": "aoe_point", "range": 2,
-		"aoe": {"type": "line", "size": 2, "width": 1,
-			"origin": "caster", "falloff": [100, 60]},
-	}
-	var aoe: Dictionary = CombatManager._skill_aoe_block(combat_data)
-	var hit: Array = CombatManager._units_in_skill_aoe(
-		attacker, combat_data, Vector2i(6, 5), 1)
+	var aoe: Dictionary = {"shape": "line", "size": 2, "width": 1,
+		"origin": "caster", "falloff": [100, 60]}
+	var tiles: Array[Vector2i] = AoEResolver.get_tiles(aoe, attacker.grid_position,
+		Vector2i(6, 5), grid.grid_size)
+	var hit: Array = CombatManager.all_units.filter(
+		func(u): return u != attacker and u.grid_position in tiles)
 
 	if hit.size() != 2:
 		_fail("line aoe covered %d units, expected 2" % hit.size())

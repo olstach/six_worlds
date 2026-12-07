@@ -1,41 +1,25 @@
 extends Node
-## Headless verification for active-perk combat_data.
+## Headless verification for active perks (perks P2: every one is a technique).
 ##
 ## Run: godot --headless res://tools/verify_active_perks.tscn
 ##
 ## Runs as a scene rather than via --script so the autoloads exist — every check
-## here reads PerkSystem and CombatManager at runtime, which is the point: a
-## green tools/validate_data.py only proves the JSON parses in Python, not that
-## the game's own loaders agree with it.
+## here reads PerkSystem and ItemSystem at runtime, which is the point: a green
+## tools/validate_data.py only proves the JSON parses in Python, not that the
+## game's own loaders agree with it. What a technique DOES is measured by
+## tools/verify_techniques.tscn; this file checks the shape of the whole set.
 ##
 ## Exits non-zero if any assertion fails.
 
 var failures: int = 0
 
-## The vocabularies live in CombatStats. Restating them here is what let the
-## first round of these bugs through, so this file only ever reads them.
-
 
 func _ready() -> void:
-	var wired := _collect_wired()
-	print("Active perks carrying combat_data: %d" % wired.size())
-	# Perks P2: every active perk is a technique now (tools/verify_techniques
-	# checks those); one still on the old shape is a perk left behind.
-	for entry in wired:
-		_fail("%s: still carries combat_data, not a technique" % entry.id)
-
-	for entry in wired:
-		_check_effect(entry)
-		_check_targeting(entry)
-		_check_aoe_shape(entry)
-		_check_statuses(entry)
-		_check_buff_stats(entry)
-		_check_costs(entry)
-
+	_check_no_old_shape_left()
+	_check_costs_match_descriptions()
 	_check_non_combat_perks()
 	_check_modifiable_stats_are_read()
 	_check_no_orphan_actives()
-
 	if failures > 0:
 		printerr("VERIFY FAILED: %d problem(s)" % failures)
 		get_tree().quit(1)
@@ -49,108 +33,52 @@ func _fail(message: String) -> void:
 	failures += 1
 
 
-## Every perk in the game that has a combat_data block, as {id, data, cd}.
-func _collect_wired() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
+## No perk and no item still carries the shapes techniques replaced:
+## combat_data on a perk, special_mechanic / active_ability on an item.
+func _check_no_old_shape_left() -> void:
+	var techniques: int = 0
 	for perk_id in PerkSystem.get_all_perk_ids():
 		var data: Dictionary = PerkSystem.get_perk_data(perk_id)
-		var cd: Dictionary = data.get("combat_data", {})
-		if not cd.is_empty():
-			out.append({"id": perk_id, "data": data, "cd": cd})
-	return out
+		if data.has("combat_data"):
+			_fail("%s: still carries combat_data, not a technique" % perk_id)
+		if data.has("technique"):
+			techniques += 1
+	for item_id in ItemSystem.get_all_item_ids():
+		var item: Dictionary = ItemSystem.get_item(item_id)
+		# (A Damaru's rhythm_charge is a special_mechanic of its own, not one
+		# a technique replaced.)
+		if str(item.get("special_mechanic", "")) == "chod_offering":
+			_fail("%s: still carries special_mechanic chod_offering, not a technique" % item_id)
+		for old in ["active_ability", "throw_mana_cost", "chod_cost_pct"]:
+			if item.has(old):
+				_fail("%s: still carries %s, not a technique" % [item_id, old])
+	print("Perks with a technique: %d" % techniques)
+	if techniques == 0:
+		_fail("no perk carries a technique")
 
 
-## The effect string must name a resolver `use_active_skill` dispatches to.
-## Checked against the live dispatcher rather than a copied list.
-func _check_effect(entry: Dictionary) -> void:
-	var effect: String = entry.cd.get("effect", "")
-	if effect == "":
-		_fail("%s: combat_data has no effect" % entry.id)
-	elif not CombatManager.is_active_skill_effect_implemented(effect):
-		_fail("%s: effect '%s' has no resolver" % [entry.id, effect])
-
-
-func _check_targeting(entry: Dictionary) -> void:
-	var targeting: String = CombatManager.get_skill_targeting(entry.cd)
-	if not CombatStats.is_targeting(targeting):
-		_fail("%s: targeting '%s' produces no target tiles" % [entry.id, targeting])
-	# Targeted skills need a reach. Melee resolvers default to 1, which silently
-	# makes a "visible enemy" skill adjacent-only, so require it to be explicit.
-	if targeting != "self" and not entry.cd.has("range") and not entry.cd.has("dash_range") \
-			and not entry.cd.has("teleport_range") and not entry.cd.has("aoe_radius"):
-		_fail("%s: targeting '%s' but no range declared" % [entry.id, targeting])
-
-
-## A shaped area must actually produce tiles. AoEResolver falls back to a circle
-## on an unknown shape with only a push_warning, which would quietly turn a
-## sweep into a burst, so run the real resolver and look at what comes back.
-func _check_aoe_shape(entry: Dictionary) -> void:
-	var aoe: Dictionary = entry.cd.get("aoe", {})
-	if aoe.is_empty():
-		return
-	if entry.cd.has("aoe_radius"):
-		_fail("%s: declares both an aoe block and aoe_radius" % entry.id)
-	# A caster at (10,10) aiming one tile east — enough to exercise every shape.
-	var tiles: Array[Vector2i] = AoEResolver.get_tiles(
-		aoe, Vector2i(10, 10), Vector2i(11, 10), Vector2i(48, 30))
-	if tiles.is_empty():
-		_fail("%s: aoe shape '%s' covers no tiles" % [entry.id, aoe.get("type", "")])
-
-
-## Status names must resolve in CombatManager's loaded table, not just exist in
-## statuses.json — the two have diverged before.
-func _check_statuses(entry: Dictionary) -> void:
-	var names: Array[String] = []
-	for key in ["statuses"]:
-		for se in entry.cd.get(key, []):
-			names.append(str(se.get("status", "")))
-	if entry.cd.has("alternate_status"):
-		names.append(str(entry.cd["alternate_status"].get("status", "")))
-	for buff in entry.cd.get("buffs", []):
-		if buff.get("stat", "") == "movement_mode":
-			names.append(str(buff.get("status", "")))
-
-	for status_name in names:
-		if status_name == "":
-			_fail("%s: empty status name" % entry.id)
-		elif CombatManager.get_status_definition(status_name).is_empty():
-			_fail("%s: status '%s' is not loaded at runtime" % [entry.id, status_name])
-
-
-func _check_buff_stats(entry: Dictionary) -> void:
-	for key in ["buffs", "ally_buffs", "debuffs", "enemy_debuffs"]:
-		for buff in entry.cd.get(key, []):
-			var stat: String = str(buff.get("stat", ""))
-			if not CombatStats.is_authorable(stat):
-				_fail("%s: %s stat '%s' is never read back" % [entry.id, key, stat])
-	for key in ["self_buff", "target_debuff"]:
-		var buff: Dictionary = entry.cd.get(key, {})
-		if buff.is_empty():
-			continue
-		if not CombatStats.is_modifiable(str(buff.get("stat", ""))):
-			_fail("%s: %s stat '%s' is never read back" % [entry.id, key, buff.get("stat", "")])
-
-
-## The cost the button advertises and the cost use_active_skill charges must be
+## The cost the description states and the cost the technique charges must be
 ## the same number, or a skill looks free and then drains stamina.
-func _check_costs(entry: Dictionary) -> void:
-	var declared: int = int(entry.cd.get("stamina_cost", 0))
-	var desc: String = entry.data.get("description", "")
+func _check_costs_match_descriptions() -> void:
 	# The cost can sit anywhere in the opening parenthetical: "(3 Stamina)",
 	# "(10 Stamina, once per combat)", "(4 Stamina + 8 Mana)". Match the first
 	# "<number> Stamina" in the text — a later "restore 30% of max Stamina" has
 	# no digits directly in front of the word, so it cannot be picked up.
 	var regex := RegEx.new()
 	regex.compile("(\\d+)\\s*Stamina")
-	var found := regex.search(desc)
-	if found:
-		var stated := int(found.get_string(1))
-		if stated != declared:
-			_fail("%s: description says %d Stamina, combat_data charges %d"
-				% [entry.id, stated, declared])
-	elif declared > 0:
-		_fail("%s: combat_data charges %d Stamina the description never mentions"
-			% [entry.id, declared])
+	for perk_id in PerkSystem.get_all_perk_ids():
+		var data: Dictionary = PerkSystem.get_perk_data(perk_id)
+		var t: Dictionary = data.get("technique", {})
+		if t.is_empty():
+			continue
+		var declared: int = int(t.get("cost", {}).get("stamina", 0))
+		var found := regex.search(str(data.get("description", "")))
+		if found and int(found.get_string(1)) != declared:
+			_fail("%s: description says %d Stamina, the technique charges %d"
+				% [perk_id, int(found.get_string(1)), declared])
+		elif not found and declared > 0:
+			_fail("%s: the technique charges %d Stamina the description never mentions"
+				% [perk_id, declared])
 
 
 ## Every stat in CombatStats.MODIFIABLE must have a consumer — some getter that
@@ -182,12 +110,12 @@ func _check_modifiable_stats_are_read() -> void:
 
 
 ## Overworld and out-of-combat abilities (a perk that `unlocks` something)
-## must not also carry combat_data.
+## have no technique: there is no fight to use it in.
 func _check_non_combat_perks() -> void:
 	for perk_id in PerkSystem.get_all_perk_ids():
 		var data: Dictionary = PerkSystem.get_perk_data(perk_id)
-		if _out_of_combat(data) and not data.get("combat_data", {}).is_empty():
-			_fail("%s: an out-of-combat perk carries combat_data" % perk_id)
+		if _out_of_combat(data) and data.has("technique"):
+			_fail("%s: an out-of-combat perk carries a technique" % perk_id)
 
 
 ## An overworld or camp ability: it unlocks something, or says it is used
@@ -201,8 +129,8 @@ func _out_of_combat(data: Dictionary) -> bool:
 	return desc.contains("(overworld)") or desc.contains("out of combat") or desc.contains("non-combat")
 
 
-## Report — but do not fail on — active perks still waiting for a resolver.
-## These stay correctly greyed out in the skill panel; the count is the backlog.
+## Report — but do not fail on — perks whose description reads "Active" in a
+## fight but that have no technique yet: the skill panel does not list them.
 func _check_no_orphan_actives() -> void:
 	var orphans: Array[String] = []
 	for perk_id in PerkSystem.get_all_perk_ids():
@@ -211,9 +139,9 @@ func _check_no_orphan_actives() -> void:
 			continue
 		if _out_of_combat(data) or data.get("is_mantra", false):
 			continue
-		if data.get("combat_data", {}).is_empty():
+		if not data.has("technique"):
 			orphans.append(perk_id)
 	orphans.sort()
-	print("Active perks still awaiting a resolver: %d" % orphans.size())
+	print("Active perks with no technique yet: %d" % orphans.size())
 	for perk_id in orphans:
 		print("  - ", perk_id)

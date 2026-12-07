@@ -22,27 +22,20 @@ static func technique_ids() -> Array[String]:
 	var out: Array[String] = []
 	for id in PerkMeasure.perk_ids():
 		var p: Dictionary = PerkSystem.get_perk_data(id)
-		if p.has("combat_data") or p.has("technique"):
+		if p.has("technique"):
 			out.append(id)
 	return out
 
 
-## The tiles `user` may aim the perk at, by whichever shape it has.
+## The tiles `user` may aim the perk's technique at. (The baseline was taken
+## through the old combat_data path, before P2 removed it.)
 static func targets(user: CombatUnit, perk_id: String) -> Array:
-	var p: Dictionary = PerkSystem.get_perk_data(perk_id)
-	if p.has("technique"):
-		return CombatManager.technique_targets(user, perk_id)
-	return CombatManager.get_active_skill_targets(user, p.get("combat_data", {}))
+	return CombatManager.technique_targets(user, perk_id)
 
 
-## Use the perk, by whichever shape it has.
+## Use the perk's technique.
 static func use(user: CombatUnit, perk_id: String, pos: Vector2i) -> Dictionary:
-	var p: Dictionary = PerkSystem.get_perk_data(perk_id)
-	if p.has("technique"):
-		return CombatManager.use_technique(user, perk_id, pos)
-	var skill_data: Dictionary = p.duplicate(true)
-	skill_data["id"] = perk_id
-	return CombatManager.use_active_skill(user, skill_data, pos)
+	return CombatManager.use_technique(user, perk_id, pos)
 
 
 static func measure(host: Node, grid: CombatGrid, perk_id: String) -> Dictionary:

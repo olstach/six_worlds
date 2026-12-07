@@ -58,7 +58,7 @@ const PERCENT_PER_ROLL_POINT: float = 5.0
 
 
 ## Attribute names arrive in two cases. spells.json writes "Focus" and
-## "Constitution"; perk combat_data and this file's own defaults write "focus".
+## "Constitution"; techniques and this file's own defaults write "focus".
 ## Two spell call sites remembered to lower-case before calling and two perk
 ## ones did not, which is a trap rather than a convention — an unnormalised
 ## "Focus" reaches _attribute_of, misses the lower-case attributes dictionary,
