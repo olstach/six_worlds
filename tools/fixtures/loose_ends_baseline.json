@@ -1,0 +1,2765 @@
+{
+	"encounters": {
+		"animal_any_predator": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_any_swarm": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_bhramara_cloud": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_bhramara_honeycomb": {
+			"shares": [
+				{
+					"archetype": "animal_bhramara_honey_keeper",
+					"count": 1,
+					"share": 3
+				},
+				{
+					"archetype": "animal_bhramara_soldier",
+					"count": 1,
+					"share": 3
+				},
+				{
+					"archetype": "animal_bhramara_drone",
+					"count": 2,
+					"share": 1
+				}
+			],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_bhramara_with_soldier": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "shade",
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_boss_simha_king": {
+			"shares": [
+				{
+					"archetype": "animal_rakshasa_maneater",
+					"count": 1,
+					"share": 5
+				},
+				{
+					"archetype": "animal_varaha_elder",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "boss",
+			"tier_mult": 2.0
+		},
+		"animal_convergence": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "shade",
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_dura_burrower_encounter": {
+			"shares": [
+				{
+					"archetype": "animal_dura_soldier",
+					"count": 2,
+					"share": 3
+				},
+				{
+					"archetype": "animal_dura_burrower",
+					"count": 1,
+					"share": 3
+				}
+			],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_dura_soldiers": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_forest_mixed": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "devil",
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_gana_full_pack": {
+			"shares": [
+				{
+					"archetype": "animal_gana_howler",
+					"count": 1,
+					"share": 3
+				},
+				{
+					"archetype": "animal_gana_runner",
+					"count": 2,
+					"share": 3
+				}
+			],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_gana_wolves": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_kapota_flock": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_karka_pair": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_karka_vent": {
+			"shares": [
+				{
+					"archetype": "animal_karka_guardian",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "animal_karka_crusher",
+					"count": 1,
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_khadga_lone": {
+			"shares": [],
+			"tier": "imp",
+			"tier_mult": 0.5
+		},
+		"animal_khadga_pair": {
+			"shares": [
+				{
+					"archetype": "animal_khadga_blade",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "animal_khadga_ambusher",
+					"count": 1,
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_makara_titan": {
+			"shares": [],
+			"tier": "imp",
+			"tier_mult": 0.5
+		},
+		"animal_makara_with_guard": {
+			"shares": [
+				{
+					"archetype": "animal_makara_titan",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "animal_makara_current",
+					"count": 1,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_marjara_ambush": {
+			"shares": [
+				{
+					"archetype": "animal_marjara_stalker",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "animal_marjara_ambusher",
+					"count": 1,
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_marjara_lone": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_matsya_ambush": {
+			"shares": [
+				{
+					"archetype": "animal_matsya_hunter",
+					"count": 2,
+					"share": 3
+				},
+				{
+					"archetype": "animal_matsya_shoal",
+					"count": 2,
+					"share": 1
+				}
+			],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_matsya_school": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_meadow_mixed": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "shade",
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_mriga_herd": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_mriga_stags": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_naga_court": {
+			"shares": [
+				{
+					"archetype": "animal_naga_sorcerer",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "animal_naga_warrior",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_naga_patrol": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_naga_sorcerer": {
+			"shares": [
+				{
+					"archetype": "animal_naga_sorcerer",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "animal_naga_warrior",
+					"count": 1,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_ocean_mixed": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "shade",
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_patanga_ascetic_encounter": {
+			"shares": [
+				{
+					"archetype": "animal_patanga_ascetic",
+					"count": 1,
+					"share": 3
+				},
+				{
+					"archetype": "animal_patanga_seeker",
+					"count": 2,
+					"share": 3
+				}
+			],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_patanga_flock": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_rakshasa_lone": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_rakshasa_maneater_encounter": {
+			"shares": [
+				{
+					"archetype": "animal_rakshasa_maneater",
+					"count": 1,
+					"share": 5
+				}
+			],
+			"tier": "boss",
+			"tier_mult": 2.0
+		},
+		"animal_shyena_dive": {
+			"shares": [
+				{
+					"archetype": "animal_shyena_stooper",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_shyena_lord": {
+			"shares": [],
+			"tier": "imp",
+			"tier_mult": 0.5
+		},
+		"animal_shyena_with_stooper": {
+			"shares": [
+				{
+					"archetype": "animal_shyena_lord",
+					"count": 1,
+					"share": 5
+				},
+				{
+					"archetype": "animal_shyena_stooper",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "boss",
+			"tier_mult": 2.0
+		},
+		"animal_uluka_omen_encounter": {
+			"shares": [
+				{
+					"archetype": "animal_uluka_omen",
+					"count": 1,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_uluka_watch": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_vanara_elder_encounter": {
+			"shares": [
+				{
+					"archetype": "animal_vanara_elder",
+					"count": 1,
+					"share": 3
+				},
+				{
+					"archetype": "animal_vanara_skirmisher",
+					"count": 2,
+					"share": 3
+				}
+			],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_vanara_troop": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_vanara_workshop": {
+			"shares": [
+				{
+					"archetype": "animal_vanara_tinkerer",
+					"count": 2,
+					"share": 3
+				},
+				{
+					"archetype": "animal_vanara_skirmisher",
+					"count": 1,
+					"share": 3
+				}
+			],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"animal_varaha_elder_encounter": {
+			"shares": [
+				{
+					"archetype": "animal_varaha_elder",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "animal_varaha_charger",
+					"count": 2,
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_varaha_sounder": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_yaksha_circle": {
+			"shares": [
+				{
+					"archetype": "animal_yaksha_guardian",
+					"count": 2,
+					"share": 4
+				},
+				{
+					"archetype": "animal_yaksha_shaman",
+					"count": 1,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"animal_yaksha_patrol": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"bat_swarm": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"black_devil_ritual": {
+			"shares": [
+				{
+					"archetype": "hell_black_devil_sorcerer",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hell_black_devil_mindbender",
+					"count": 1,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"blizzard_patrol": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "imp",
+					"share": 1
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"blue_devil_ambush": {
+			"shares": [
+				{
+					"archetype": "hell_blue_devil_guardian",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hell_blue_devil_ambusher",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"bog_zombie": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"bone_archer": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"bone_horror": {
+			"shares": [
+				{
+					"archetype": "hg_bone_horror",
+					"count": 1,
+					"share": 1
+				}
+			],
+			"tier": "imp",
+			"tier_mult": 0.5
+		},
+		"bone_pack": {
+			"shares": [
+				{
+					"group_tier": "imp",
+					"share": 1
+				},
+				{
+					"group_tier": "shade",
+					"share": 3
+				}
+			],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"carrion_flock": {
+			"shares": [
+				{
+					"group_tier": "imp",
+					"share": 1
+				},
+				{
+					"group_tier": "shade",
+					"share": 3
+				}
+			],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"caster_and_shades": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "shade",
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"charnel_wraith": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"cloud_naga_pack": {
+			"shares": [
+				{
+					"archetype": "animal_naga_sorcerer",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "animal_naga_warrior",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"corpse_sorcerer": {
+			"shares": [
+				{
+					"archetype": "hg_vetala_sorcerer",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_vampire_bat",
+					"count": 3,
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"demon_elite": {
+			"shares": [
+				{
+					"archetype": "hell_demon_elite",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hell_demon_warrior",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"demon_patrol": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"demon_sentinel": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"devil_with_imps": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "imp",
+					"share": 1
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"fire_brigade": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "imp",
+					"share": 1
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"frost_imp": {
+			"shares": [],
+			"tier": "imp",
+			"tier_mult": 0.5
+		},
+		"grave_hound": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"grave_hound_pack": {
+			"shares": [
+				{
+					"archetype": "hg_skelepuppy",
+					"count": 5,
+					"share": 3
+				}
+			],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"green_devil_hunters": {
+			"shares": [
+				{
+					"archetype": "hell_green_devil_sniper",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hell_green_devil_hunter",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hell_green_devil_backstabber",
+					"count": 1,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"hell_hound": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"hungry_wraith": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"ice_spirits": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"ice_wraith": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"imp_court": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "imp",
+					"share": 1
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"imp_scouts": {
+			"shares": [],
+			"tier": "imp",
+			"tier_mult": 0.5
+		},
+		"imp_swarm": {
+			"shares": [],
+			"tier": "imp",
+			"tier_mult": 0.5
+		},
+		"insatiable_king": {
+			"shares": [
+				{
+					"archetype": "hg_insatiable_king",
+					"count": 1,
+					"share": 5
+				},
+				{
+					"archetype": "hg_charnel_wraith",
+					"count": 2,
+					"share": 3
+				}
+			],
+			"tier": "boss",
+			"tier_mult": 2.0
+		},
+		"insatiable_king_weakened": {
+			"shares": [
+				{
+					"archetype": "hg_insatiable_king_weakened",
+					"count": 1,
+					"share": 5
+				}
+			],
+			"tier": "boss",
+			"tier_mult": 2.0
+		},
+		"lava_guardian": {
+			"shares": [
+				{
+					"archetype": "hell_mountain_guardian",
+					"count": 1,
+					"share": 5
+				}
+			],
+			"tier": "boss",
+			"tier_mult": 2.0
+		},
+		"lost_preta": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"lost_souls": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"mud_golem": {
+			"shares": [],
+			"tier": "imp",
+			"tier_mult": 0.5
+		},
+		"mudling_colony": {
+			"shares": [
+				{
+					"archetype": "domain_mudling",
+					"count": 5,
+					"share": 2
+				}
+			],
+			"tier": "beast",
+			"tier_mult": 0.8
+		},
+		"oni_brute": {
+			"shares": [
+				{
+					"archetype": "hell_demon_brute",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hell_demon_warrior",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"red_devil_warband": {
+			"shares": [
+				{
+					"archetype": "hell_red_devil_berserker",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hell_red_devil_warrior",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"rolang_ancient_ritual": {
+			"shares": [
+				{
+					"archetype": "hg_rolang_ancient",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_rolang_shambler",
+					"count": 2,
+					"share": 4
+				},
+				{
+					"archetype": "hg_centipede",
+					"count": 2,
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"rolang_mob": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"rolang_with_vermin": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "shade",
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"rolang_with_worms": {
+			"shares": [
+				{
+					"archetype": "hg_rolang_shambler",
+					"count": 2,
+					"share": 4
+				},
+				{
+					"archetype": "hg_carrion_worm",
+					"count": 2,
+					"share": 1
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"rotting_sentinel": {
+			"shares": [
+				{
+					"archetype": "hg_rolang_ancient",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_carrion_worm",
+					"count": 2,
+					"share": 1
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"shade_ambush": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"shade_and_devil": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "shade",
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"shade_coven": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"shade_wanderers": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"shadow_stalker": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"skeleton_elite": {
+			"shares": [
+				{
+					"archetype": "hg_skeleton_warrior",
+					"count": 2,
+					"share": 4
+				},
+				{
+					"archetype": "hg_skeleton_archer",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_bone_horror",
+					"count": 1,
+					"share": 1
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"skeleton_harpy_nest": {
+			"shares": [
+				{
+					"archetype": "hg_skeleton_warrior",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_skeleton_archer",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_harpy",
+					"count": 2,
+					"share": 1
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"skeleton_king_duel": {
+			"shares": [
+				{
+					"archetype": "hg_skeleton_king",
+					"count": 1,
+					"share": 5
+				}
+			],
+			"tier": "boss",
+			"tier_mult": 2.0
+		},
+		"skeleton_mage": {
+			"shares": [
+				{
+					"archetype": "hg_skeleton_mage",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_skeleton_warrior",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"skeleton_mage_with_horror": {
+			"shares": [
+				{
+					"archetype": "hg_skeleton_mage",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_bone_horror",
+					"count": 1,
+					"share": 1
+				},
+				{
+					"archetype": "hg_skelepuppy",
+					"count": 2,
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"skeleton_mage_with_puppies": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "shade",
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"skeleton_patrol": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"skeleton_warband": {
+			"shares": [
+				{
+					"archetype": "hg_skeleton_warrior",
+					"count": 2,
+					"share": 4
+				},
+				{
+					"archetype": "hg_skeleton_archer",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_skelepuppy",
+					"count": 2,
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"skeleton_warrior": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"skeleton_warrior_pair": {
+			"shares": [
+				{
+					"archetype": "hg_skeleton_warrior",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"smoking_mirror_combat": {
+			"shares": [
+				{
+					"archetype": "domain_smoking_mirror",
+					"count": 1,
+					"share": 5
+				},
+				{
+					"archetype": "domain_smoke_imp",
+					"count": 2,
+					"share": 1
+				}
+			],
+			"tier": "boss",
+			"tier_mult": 2.0
+		},
+		"swamp_vermin": {
+			"shares": [],
+			"tier": "shade",
+			"tier_mult": 0.8
+		},
+		"swamp_wraith": {
+			"shares": [
+				{
+					"archetype": "hg_rolang_drowned",
+					"count": 2,
+					"share": 4
+				},
+				{
+					"archetype": "hg_swamp_leech",
+					"count": 3,
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"undead_convergence": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "imp",
+					"share": 1
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"vetala_elder_court": {
+			"shares": [
+				{
+					"archetype": "hg_vetala_elder",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_vetala_blooddrinker",
+					"count": 2,
+					"share": 4
+				},
+				{
+					"archetype": "hg_vulture",
+					"count": 2,
+					"share": 1
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"vetala_hunting_party": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"vetala_noble": {
+			"shares": [
+				{
+					"archetype": "hg_vetala_elder",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_vetala_blooddrinker",
+					"count": 2,
+					"share": 4
+				},
+				{
+					"archetype": "hg_vulture",
+					"count": 2,
+					"share": 1
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"vetala_pack": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"vetala_scout": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"vetala_sorcerer_with_dogs": {
+			"shares": [
+				{
+					"archetype": "hg_vetala_sorcerer",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hg_carrion_dog",
+					"count": 3,
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"vetala_with_bats": {
+			"shares": [
+				{
+					"archetype": "hg_vetala_blooddrinker",
+					"count": 2,
+					"share": 4
+				},
+				{
+					"archetype": "hg_vampire_bat",
+					"count": 3,
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"vetala_with_minions": {
+			"shares": [
+				{
+					"group_tier": "devil",
+					"share": 4
+				},
+				{
+					"group_tier": "shade",
+					"share": 3
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"white_devil_court": {
+			"shares": [
+				{
+					"archetype": "hell_white_devil_tempter",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hell_white_devil_medicus",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hell_white_devil_illusionist",
+					"count": 1,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"yama_lieutenant": {
+			"shares": [
+				{
+					"archetype": "hell_yama_lieutenant",
+					"count": 1,
+					"share": 5
+				},
+				{
+					"archetype": "hell_demon_elite",
+					"count": 2,
+					"share": 4
+				}
+			],
+			"tier": "boss",
+			"tier_mult": 2.0
+		},
+		"yama_lieutenant_weakened": {
+			"shares": [
+				{
+					"archetype": "hell_yama_lieutenant_weakened",
+					"count": 1,
+					"share": 5
+				}
+			],
+			"tier": "boss",
+			"tier_mult": 2.0
+		},
+		"yellow_devil_caravan": {
+			"shares": [
+				{
+					"archetype": "hell_yellow_devil_caravan_guard",
+					"count": 2,
+					"share": 4
+				},
+				{
+					"archetype": "hell_yellow_devil_extortionist",
+					"count": 1,
+					"share": 4
+				},
+				{
+					"archetype": "hell_yellow_devil_transmuter",
+					"count": 1,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"yellow_devil_powder_train": {
+			"shares": [
+				{
+					"archetype": "hell_yellow_devil_grenadier",
+					"count": 2,
+					"share": 4
+				},
+				{
+					"archetype": "hell_yellow_devil_caravan_guard",
+					"count": 1,
+					"share": 4
+				}
+			],
+			"tier": "devil",
+			"tier_mult": 1.0
+		},
+		"zombie_pack": {
+			"shares": [],
+			"tier": "devil",
+			"tier_mult": 1.0
+		}
+	},
+	"fight_words": {
+		"boss": {
+			"band": "common",
+			"min_tier": "boss",
+			"xp_multiplier": 1.0
+		},
+		"easy": {
+			"xp_multiplier": 0.75
+		},
+		"hard": {
+			"xp_multiplier": 1.2
+		},
+		"normal": {
+			"xp_multiplier": 1.0
+		},
+		"very_hard": {
+			"xp_multiplier": 1.4
+		}
+	},
+	"rolls": {
+		"almost_impossible": 30,
+		"difficult": 23,
+		"easy": 15,
+		"normal": 19,
+		"trivial": 12,
+		"very_difficult": 27
+	},
+	"save_shifts": {
+		"brutal": 8,
+		"easy": -4,
+		"hard": 4,
+		"normal": 0
+	},
+	"summons": {
+		"Agnideva": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 5,
+			"bonus": 97,
+			"damage": 48,
+			"dodge": 12,
+			"initiative": 14,
+			"level": 3,
+			"max_hp": 319,
+			"max_mana": 30,
+			"movement": 4,
+			"spell": "agnideva"
+		},
+		"Agnideva_Host": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 56,
+			"dodge": 12,
+			"initiative": 15,
+			"level": 7,
+			"max_hp": 391,
+			"max_mana": 50,
+			"movement": 4,
+			"spell": "agnideva_host"
+		},
+		"Agnideva_Lord": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 12,
+			"bonus": 97,
+			"damage": 64,
+			"dodge": 14,
+			"initiative": 16,
+			"level": 9,
+			"max_hp": 458,
+			"max_mana": 70,
+			"movement": 5,
+			"spell": "agnideva_lord"
+		},
+		"Ancestral_Guardian": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 12,
+			"bonus": 87,
+			"damage": 53,
+			"dodge": 15,
+			"initiative": 13,
+			"level": 7,
+			"max_hp": 370,
+			"max_mana": 40,
+			"movement": 4,
+			"spell": "ancestral_guardian"
+		},
+		"Ancestral_Spirit": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 87,
+			"damage": 43,
+			"dodge": 18,
+			"initiative": 13,
+			"level": 3,
+			"max_hp": 284,
+			"max_mana": 25,
+			"movement": 4,
+			"spell": "ancestral_spirit"
+		},
+		"Apsara": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 5,
+			"bonus": 97,
+			"damage": 50,
+			"dodge": 20,
+			"initiative": 16,
+			"level": 5,
+			"max_hp": 336,
+			"max_mana": 40,
+			"movement": 5,
+			"spell": "apsara"
+		},
+		"Ash_Imp": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 44,
+			"dodge": 20,
+			"initiative": 15,
+			"level": 3,
+			"max_hp": 286,
+			"max_mana": 0,
+			"movement": 5,
+			"spell": "ash_imp"
+		},
+		"Avenger": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 12,
+			"bonus": 97,
+			"damage": 64,
+			"dodge": 18,
+			"initiative": 15,
+			"level": 9,
+			"max_hp": 445,
+			"max_mana": 40,
+			"movement": 5,
+			"spell": "avenger"
+		},
+		"Ball_Lightning": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 0,
+			"bonus": 87,
+			"damage": 33,
+			"dodge": 0,
+			"initiative": 12,
+			"level": 7,
+			"max_hp": 1,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "ball_lightning"
+		},
+		"Cloud_Serpent": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 44,
+			"dodge": 10,
+			"initiative": 10,
+			"level": 7,
+			"max_hp": 303,
+			"max_mana": 0,
+			"movement": 3,
+			"spell": "cloud_serpent"
+		},
+		"Crustacean_Knight": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 18,
+			"bonus": 97,
+			"damage": 51,
+			"dodge": 5,
+			"initiative": 8,
+			"level": 5,
+			"max_hp": 363,
+			"max_mana": 0,
+			"movement": 3,
+			"spell": "crustacean_knight"
+		},
+		"Crystal_Guardian": {
+			"accuracy": 10,
+			"actions": 1,
+			"armor": 15,
+			"bonus": 97,
+			"damage": 56,
+			"dodge": 0,
+			"initiative": 8,
+			"level": 7,
+			"max_hp": 336,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "crystal_guardian"
+		},
+		"Dagger_Swarm": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 58,
+			"dodge": 25,
+			"initiative": 18,
+			"level": 7,
+			"max_hp": 359,
+			"max_mana": 0,
+			"movement": 5,
+			"spell": "dagger_swarm"
+		},
+		"Daughter_of_Mara": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 58,
+			"dodge": 18,
+			"initiative": 14,
+			"level": 7,
+			"max_hp": 397,
+			"max_mana": 55,
+			"movement": 4,
+			"spell": "daughter_of_mara"
+		},
+		"Decoy": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 0,
+			"bonus": 87,
+			"damage": 33,
+			"dodge": 0,
+			"initiative": 0,
+			"level": 1,
+			"max_hp": 242,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "decoy"
+		},
+		"Dream_Boar": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 5,
+			"bonus": 97,
+			"damage": 45,
+			"dodge": 10,
+			"initiative": 12,
+			"level": 1,
+			"max_hp": 313,
+			"max_mana": 0,
+			"movement": 4,
+			"spell": "boar"
+		},
+		"Eagle": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 46,
+			"dodge": 22,
+			"initiative": 17,
+			"level": 3,
+			"max_hp": 303,
+			"max_mana": 0,
+			"movement": 5,
+			"spell": "eagle"
+		},
+		"Eldritch_Guardian": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 15,
+			"bonus": 97,
+			"damage": 64,
+			"dodge": 16,
+			"initiative": 13,
+			"level": 9,
+			"max_hp": 465,
+			"max_mana": 60,
+			"movement": 4,
+			"spell": "eldritch_guardian"
+		},
+		"Eldritch_Spawn": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 5,
+			"bonus": 97,
+			"damage": 51,
+			"dodge": 15,
+			"initiative": 12,
+			"level": 5,
+			"max_hp": 343,
+			"max_mana": 25,
+			"movement": 4,
+			"spell": "eldritch_spawn"
+		},
+		"False_Image": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 0,
+			"bonus": 0,
+			"damage": 8,
+			"dodge": 60,
+			"initiative": 0,
+			"level": 0,
+			"max_hp": 1,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": ""
+		},
+		"Fire_Devil": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 12,
+			"bonus": 87,
+			"damage": 56,
+			"dodge": 12,
+			"initiative": 14,
+			"level": 7,
+			"max_hp": 377,
+			"max_mana": 40,
+			"movement": 4,
+			"spell": "fire_devil"
+		},
+		"Flock_of_Eagles": {
+			"accuracy": 15,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 56,
+			"dodge": 24,
+			"initiative": 18,
+			"level": 7,
+			"max_hp": 370,
+			"max_mana": 0,
+			"movement": 6,
+			"spell": "flock_of_eagles"
+		},
+		"Fools_Gold": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 0,
+			"bonus": 87,
+			"damage": 33,
+			"dodge": 0,
+			"initiative": 0,
+			"level": 1,
+			"max_hp": 13,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "fools_gold"
+		},
+		"Fungal_Spawn": {
+			"accuracy": 0,
+			"actions": 1,
+			"armor": 2,
+			"bonus": 0,
+			"damage": 13,
+			"dodge": 5,
+			"initiative": 6,
+			"level": 0,
+			"max_hp": 33,
+			"max_mana": 0,
+			"movement": 3,
+			"spell": ""
+		},
+		"Fungal_Zombie": {
+			"accuracy": -5,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 87,
+			"damage": 51,
+			"dodge": 5,
+			"initiative": 6,
+			"level": 7,
+			"max_hp": 357,
+			"max_mana": 0,
+			"movement": 2,
+			"spell": "fungal_zombie"
+		},
+		"Gandharva_Host": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 55,
+			"dodge": 18,
+			"initiative": 16,
+			"level": 7,
+			"max_hp": 377,
+			"max_mana": 55,
+			"movement": 5,
+			"spell": "gandharva_host"
+		},
+		"Garuda": {
+			"accuracy": 15,
+			"actions": 2,
+			"armor": 10,
+			"bonus": 97,
+			"damage": 65,
+			"dodge": 22,
+			"initiative": 20,
+			"level": 9,
+			"max_hp": 462,
+			"max_mana": 50,
+			"movement": 7,
+			"spell": "garuda"
+		},
+		"Glass_Mine": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 36,
+			"dodge": 0,
+			"initiative": 1,
+			"level": 3,
+			"max_hp": 276,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "glass_mine"
+		},
+		"Godling": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 52,
+			"dodge": 18,
+			"initiative": 15,
+			"level": 5,
+			"max_hp": 350,
+			"max_mana": 50,
+			"movement": 4,
+			"spell": "godling"
+		},
+		"Guiding_Light": {
+			"accuracy": 5,
+			"actions": 1,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 36,
+			"dodge": 15,
+			"initiative": 16,
+			"level": 1,
+			"max_hp": 292,
+			"max_mana": 20,
+			"movement": 4,
+			"spell": "guiding_light"
+		},
+		"Hellhound": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 3,
+			"bonus": 87,
+			"damage": 48,
+			"dodge": 15,
+			"initiative": 16,
+			"level": 5,
+			"max_hp": 313,
+			"max_mana": 0,
+			"movement": 5,
+			"spell": "hellhound"
+		},
+		"Honored_Dead": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 14,
+			"bonus": 87,
+			"damage": 59,
+			"dodge": 12,
+			"initiative": 12,
+			"level": 9,
+			"max_hp": 422,
+			"max_mana": 30,
+			"movement": 4,
+			"spell": "honored_dead"
+		},
+		"Host_of_Kinnaras": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 56,
+			"dodge": 18,
+			"initiative": 16,
+			"level": 7,
+			"max_hp": 384,
+			"max_mana": 55,
+			"movement": 5,
+			"spell": "host_of_kinnaras"
+		},
+		"Ice_Devil": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 10,
+			"bonus": 87,
+			"damage": 49,
+			"dodge": 12,
+			"initiative": 12,
+			"level": 5,
+			"max_hp": 327,
+			"max_mana": 35,
+			"movement": 4,
+			"spell": "ice_devil"
+		},
+		"Ice_Sheet": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 10,
+			"bonus": 97,
+			"damage": 36,
+			"dodge": 0,
+			"initiative": 1,
+			"level": 1,
+			"max_hp": 309,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "sheets_of_ice"
+		},
+		"Ice_Totem": {
+			"accuracy": 10,
+			"actions": 1,
+			"armor": 12,
+			"bonus": 97,
+			"damage": 48,
+			"dodge": 0,
+			"initiative": 8,
+			"level": 5,
+			"max_hp": 343,
+			"max_mana": 30,
+			"movement": 0,
+			"spell": "ice_totem"
+		},
+		"Ice_Wall": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 15,
+			"bonus": 97,
+			"damage": 36,
+			"dodge": 0,
+			"initiative": 1,
+			"level": 3,
+			"max_hp": 336,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "ice_wall"
+		},
+		"Illusory_Wall": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 0,
+			"bonus": 87,
+			"damage": 33,
+			"dodge": 0,
+			"initiative": 0,
+			"level": 7,
+			"max_hp": 1,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "false_terrain"
+		},
+		"Imp": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 42,
+			"dodge": 18,
+			"initiative": 14,
+			"level": 1,
+			"max_hp": 294,
+			"max_mana": 10,
+			"movement": 4,
+			"spell": "imp"
+		},
+		"Imp_Collector": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 10,
+			"bonus": 97,
+			"damage": 61,
+			"dodge": 14,
+			"initiative": 14,
+			"level": 9,
+			"max_hp": 438,
+			"max_mana": 50,
+			"movement": 4,
+			"spell": "imp_collector"
+		},
+		"Kinnara": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 5,
+			"bonus": 97,
+			"damage": 47,
+			"dodge": 18,
+			"initiative": 15,
+			"level": 3,
+			"max_hp": 316,
+			"max_mana": 30,
+			"movement": 5,
+			"spell": "kinnara"
+		},
+		"Living_Armor": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 20,
+			"bonus": 97,
+			"damage": 50,
+			"dodge": 5,
+			"initiative": 9,
+			"level": 5,
+			"max_hp": 357,
+			"max_mana": 0,
+			"movement": 3,
+			"spell": "living_armor"
+		},
+		"Living_Hedge": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 36,
+			"dodge": 0,
+			"initiative": 1,
+			"level": 1,
+			"max_hp": 316,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "living_hedge"
+		},
+		"Lord_of_the_Wind": {
+			"accuracy": 15,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 63,
+			"dodge": 22,
+			"initiative": 18,
+			"level": 9,
+			"max_hp": 451,
+			"max_mana": 65,
+			"movement": 6,
+			"spell": "lord_of_the_wind"
+		},
+		"Mamo": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 10,
+			"bonus": 87,
+			"damage": 55,
+			"dodge": 14,
+			"initiative": 13,
+			"level": 7,
+			"max_hp": 370,
+			"max_mana": 40,
+			"movement": 4,
+			"spell": "mamo"
+		},
+		"Mara": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 53,
+			"dodge": 15,
+			"initiative": 13,
+			"level": 5,
+			"max_hp": 359,
+			"max_mana": 45,
+			"movement": 4,
+			"spell": "mara"
+		},
+		"Mass_of_Masks": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 49,
+			"dodge": 20,
+			"initiative": 14,
+			"level": 5,
+			"max_hp": 336,
+			"max_mana": 30,
+			"movement": 4,
+			"spell": "mass_of_masks"
+		},
+		"Mirror_Image": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 0,
+			"bonus": 87,
+			"damage": 33,
+			"dodge": 0,
+			"initiative": 0,
+			"level": 5,
+			"max_hp": 1,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "mirror_image"
+		},
+		"Mountain_Hermit": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 52,
+			"dodge": 8,
+			"initiative": 10,
+			"level": 5,
+			"max_hp": 357,
+			"max_mana": 0,
+			"movement": 3,
+			"spell": "bear"
+		},
+		"Mudling": {
+			"accuracy": 0,
+			"actions": 1,
+			"armor": 15,
+			"bonus": 97,
+			"damage": 41,
+			"dodge": 8,
+			"initiative": 6,
+			"level": 3,
+			"max_hp": 330,
+			"max_mana": 0,
+			"movement": 3,
+			"spell": "mudling"
+		},
+		"Naga": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 48,
+			"dodge": 15,
+			"initiative": 13,
+			"level": 3,
+			"max_hp": 323,
+			"max_mana": 20,
+			"movement": 4,
+			"spell": "naga"
+		},
+		"Naga_Host": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 12,
+			"bonus": 97,
+			"damage": 58,
+			"dodge": 14,
+			"initiative": 14,
+			"level": 7,
+			"max_hp": 404,
+			"max_mana": 40,
+			"movement": 4,
+			"spell": "naga_host"
+		},
+		"Naga_Prince": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 14,
+			"bonus": 97,
+			"damage": 63,
+			"dodge": 16,
+			"initiative": 15,
+			"level": 9,
+			"max_hp": 454,
+			"max_mana": 55,
+			"movement": 5,
+			"spell": "naga_prince"
+		},
+		"Nagarajas_Attendant": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 40,
+			"dodge": 18,
+			"initiative": 12,
+			"level": 1,
+			"max_hp": 286,
+			"max_mana": 0,
+			"movement": 4,
+			"spell": "frog"
+		},
+		"Nailing_Dagger": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 49,
+			"dodge": 25,
+			"initiative": 18,
+			"level": 3,
+			"max_hp": 300,
+			"max_mana": 0,
+			"movement": 5,
+			"spell": "nailing_dagger"
+		},
+		"Puppet": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 46,
+			"dodge": 10,
+			"initiative": 10,
+			"level": 3,
+			"max_hp": 313,
+			"max_mana": 0,
+			"movement": 3,
+			"spell": "puppet"
+		},
+		"Rudra": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 10,
+			"bonus": 97,
+			"damage": 54,
+			"dodge": 18,
+			"initiative": 16,
+			"level": 5,
+			"max_hp": 363,
+			"max_mana": 50,
+			"movement": 5,
+			"spell": "rudra"
+		},
+		"Rudragana": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 12,
+			"bonus": 97,
+			"damage": 66,
+			"dodge": 16,
+			"initiative": 17,
+			"level": 9,
+			"max_hp": 472,
+			"max_mana": 60,
+			"movement": 5,
+			"spell": "wild_host"
+		},
+		"Searing_Orb": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 0,
+			"bonus": 87,
+			"damage": 33,
+			"dodge": 0,
+			"initiative": 6,
+			"level": 7,
+			"max_hp": 1,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "searing_orb"
+		},
+		"Singing_Birds": {
+			"accuracy": 5,
+			"actions": 1,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 40,
+			"dodge": 22,
+			"initiative": 16,
+			"level": 3,
+			"max_hp": 294,
+			"max_mana": 20,
+			"movement": 6,
+			"spell": "singing_birds"
+		},
+		"Skeleton": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 5,
+			"bonus": 97,
+			"damage": 46,
+			"dodge": 8,
+			"initiative": 10,
+			"level": 3,
+			"max_hp": 305,
+			"max_mana": 0,
+			"movement": 3,
+			"spell": "skeleton"
+		},
+		"Skeleton_Troop": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 10,
+			"bonus": 97,
+			"damage": 56,
+			"dodge": 8,
+			"initiative": 10,
+			"level": 7,
+			"max_hp": 391,
+			"max_mana": 0,
+			"movement": 3,
+			"spell": "skeleton_troop"
+		},
+		"Smoke_Imp": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 43,
+			"dodge": 22,
+			"initiative": 16,
+			"level": 5,
+			"max_hp": 292,
+			"max_mana": 5,
+			"movement": 5,
+			"spell": "smoke_imp"
+		},
+		"Smoking_Mirror": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 20,
+			"bonus": 0,
+			"damage": 8,
+			"dodge": 0,
+			"initiative": 1,
+			"level": 0,
+			"max_hp": 121,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": ""
+		},
+		"Solar_Guardian": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 12,
+			"bonus": 97,
+			"damage": 58,
+			"dodge": 14,
+			"initiative": 14,
+			"level": 7,
+			"max_hp": 408,
+			"max_mana": 50,
+			"movement": 4,
+			"spell": "solar_guardian"
+		},
+		"Stone_Guardian": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 18,
+			"bonus": 97,
+			"damage": 51,
+			"dodge": 5,
+			"initiative": 8,
+			"level": 5,
+			"max_hp": 370,
+			"max_mana": 0,
+			"movement": 3,
+			"spell": "stone_guardian"
+		},
+		"Stone_Prison": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 22,
+			"bonus": 0,
+			"damage": 8,
+			"dodge": 0,
+			"initiative": 1,
+			"level": 0,
+			"max_hp": 121,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": ""
+		},
+		"Stone_Shell": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 25,
+			"bonus": 0,
+			"damage": 8,
+			"dodge": 0,
+			"initiative": 1,
+			"level": 0,
+			"max_hp": 87,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": ""
+		},
+		"Stone_Wall": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 20,
+			"bonus": 97,
+			"damage": 36,
+			"dodge": 0,
+			"initiative": 1,
+			"level": 3,
+			"max_hp": 357,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": "stone_wall"
+		},
+		"Swarm_of_Imps": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 47,
+			"dodge": 18,
+			"initiative": 14,
+			"level": 5,
+			"max_hp": 327,
+			"max_mana": 0,
+			"movement": 5,
+			"spell": "swarm_of_imps"
+		},
+		"Swarm_of_Maras": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 61,
+			"dodge": 20,
+			"initiative": 15,
+			"level": 9,
+			"max_hp": 438,
+			"max_mana": 55,
+			"movement": 5,
+			"spell": "swarm_of_maras"
+		},
+		"Symbol_of_Healing": {
+			"accuracy": 0,
+			"actions": 1,
+			"armor": 5,
+			"bonus": 97,
+			"damage": 36,
+			"dodge": 0,
+			"initiative": 10,
+			"level": 5,
+			"max_hp": 323,
+			"max_mana": 60,
+			"movement": 0,
+			"spell": "symbol_of_healing"
+		},
+		"Trickster_Mask": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 41,
+			"dodge": 22,
+			"initiative": 16,
+			"level": 1,
+			"max_hp": 289,
+			"max_mana": 15,
+			"movement": 5,
+			"spell": "trickster_mask"
+		},
+		"Troupe_of_Puppets": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 54,
+			"dodge": 14,
+			"initiative": 12,
+			"level": 7,
+			"max_hp": 370,
+			"max_mana": 20,
+			"movement": 4,
+			"spell": "troupe_of_puppets"
+		},
+		"Undead_Host": {
+			"accuracy": -5,
+			"actions": 2,
+			"armor": 12,
+			"bonus": 97,
+			"damage": 62,
+			"dodge": 5,
+			"initiative": 7,
+			"level": 9,
+			"max_hp": 458,
+			"max_mana": 0,
+			"movement": 2,
+			"spell": "undead_host"
+		},
+		"Undead_Yogi": {
+			"accuracy": 10,
+			"actions": 2,
+			"armor": 8,
+			"bonus": 97,
+			"damage": 51,
+			"dodge": 10,
+			"initiative": 11,
+			"level": 7,
+			"max_hp": 377,
+			"max_mana": 50,
+			"movement": 3,
+			"spell": "undead_yogi"
+		},
+		"Unseen_Servant": {
+			"accuracy": 0,
+			"actions": 1,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 39,
+			"dodge": 20,
+			"initiative": 14,
+			"level": 1,
+			"max_hp": 289,
+			"max_mana": 0,
+			"movement": 5,
+			"spell": "unseen_servant"
+		},
+		"Vampire_Bats": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 45,
+			"dodge": 22,
+			"initiative": 16,
+			"level": 3,
+			"max_hp": 300,
+			"max_mana": 0,
+			"movement": 5,
+			"spell": "vampire_bats"
+		},
+		"Venus_Flytrap": {
+			"accuracy": 5,
+			"actions": 1,
+			"armor": 8,
+			"bonus": 87,
+			"damage": 51,
+			"dodge": 5,
+			"initiative": 8,
+			"level": 5,
+			"max_hp": 323,
+			"max_mana": 0,
+			"movement": 1,
+			"spell": "venus_flytrap"
+		},
+		"Vetala": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 5,
+			"bonus": 97,
+			"damage": 52,
+			"dodge": 18,
+			"initiative": 15,
+			"level": 5,
+			"max_hp": 346,
+			"max_mana": 30,
+			"movement": 5,
+			"spell": "vetala"
+		},
+		"Will_o_wisp": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 0,
+			"bonus": 97,
+			"damage": 44,
+			"dodge": 25,
+			"initiative": 18,
+			"level": 1,
+			"max_hp": 286,
+			"max_mana": 20,
+			"movement": 6,
+			"spell": "will_o_wisp"
+		},
+		"Yaksha": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 10,
+			"bonus": 97,
+			"damage": 49,
+			"dodge": 12,
+			"initiative": 12,
+			"level": 3,
+			"max_hp": 327,
+			"max_mana": 20,
+			"movement": 4,
+			"spell": "yaksha"
+		},
+		"Yaksha_Host": {
+			"accuracy": 0,
+			"actions": 2,
+			"armor": 14,
+			"bonus": 97,
+			"damage": 59,
+			"dodge": 12,
+			"initiative": 12,
+			"level": 7,
+			"max_hp": 411,
+			"max_mana": 35,
+			"movement": 4,
+			"spell": "yaksha_host"
+		},
+		"Yaksha_Lord": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 18,
+			"bonus": 97,
+			"damage": 66,
+			"dodge": 13,
+			"initiative": 13,
+			"level": 9,
+			"max_hp": 472,
+			"max_mana": 50,
+			"movement": 4,
+			"spell": "yaksha_lord"
+		},
+		"Yakshini": {
+			"accuracy": 5,
+			"actions": 2,
+			"armor": 5,
+			"bonus": 97,
+			"damage": 47,
+			"dodge": 18,
+			"initiative": 14,
+			"level": 3,
+			"max_hp": 316,
+			"max_mana": 30,
+			"movement": 4,
+			"spell": "yakshini"
+		},
+		"Zombie": {
+			"accuracy": -5,
+			"actions": 2,
+			"armor": 2,
+			"bonus": 97,
+			"damage": 43,
+			"dodge": 5,
+			"initiative": 6,
+			"level": 1,
+			"max_hp": 309,
+			"max_mana": 0,
+			"movement": 2,
+			"spell": "zombie"
+		},
+		"Zombie_Horde": {
+			"accuracy": -5,
+			"actions": 2,
+			"armor": 5,
+			"bonus": 97,
+			"damage": 50,
+			"dodge": 3,
+			"initiative": 5,
+			"level": 5,
+			"max_hp": 359,
+			"max_mana": 0,
+			"movement": 2,
+			"spell": "zombie_horde"
+		},
+		"crystal_formation": {
+			"accuracy": 0,
+			"actions": 0,
+			"armor": 10,
+			"bonus": 0,
+			"damage": 8,
+			"dodge": 0,
+			"initiative": 1,
+			"level": 0,
+			"max_hp": 40,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": ""
+		},
+		"guardian_king_east": {
+			"accuracy": 80,
+			"actions": 2,
+			"armor": 28,
+			"bonus": 0,
+			"damage": 22,
+			"dodge": 5,
+			"initiative": 8,
+			"level": 0,
+			"max_hp": 108,
+			"max_mana": 0,
+			"movement": 2,
+			"spell": ""
+		},
+		"guardian_king_north": {
+			"accuracy": 80,
+			"actions": 2,
+			"armor": 28,
+			"bonus": 0,
+			"damage": 22,
+			"dodge": 5,
+			"initiative": 8,
+			"level": 0,
+			"max_hp": 108,
+			"max_mana": 0,
+			"movement": 2,
+			"spell": ""
+		},
+		"guardian_king_south": {
+			"accuracy": 80,
+			"actions": 2,
+			"armor": 28,
+			"bonus": 0,
+			"damage": 22,
+			"dodge": 5,
+			"initiative": 8,
+			"level": 0,
+			"max_hp": 108,
+			"max_mana": 0,
+			"movement": 2,
+			"spell": ""
+		},
+		"guardian_king_west": {
+			"accuracy": 80,
+			"actions": 2,
+			"armor": 28,
+			"bonus": 0,
+			"damage": 22,
+			"dodge": 5,
+			"initiative": 8,
+			"level": 0,
+			"max_hp": 108,
+			"max_mana": 0,
+			"movement": 2,
+			"spell": ""
+		},
+		"rudra": {
+			"accuracy": 85,
+			"actions": 2,
+			"armor": 2,
+			"bonus": 0,
+			"damage": 21,
+			"dodge": 18,
+			"initiative": 16,
+			"level": 0,
+			"max_hp": 37,
+			"max_mana": 0,
+			"movement": 4,
+			"spell": ""
+		},
+		"skeleton": {
+			"accuracy": 78,
+			"actions": 2,
+			"armor": 6,
+			"bonus": 0,
+			"damage": 17,
+			"dodge": 10,
+			"initiative": 8,
+			"level": 0,
+			"max_hp": 24,
+			"max_mana": 0,
+			"movement": 3,
+			"spell": ""
+		},
+		"spirit_guardian": {
+			"accuracy": 80,
+			"actions": 0,
+			"armor": 0,
+			"bonus": 0,
+			"damage": 8,
+			"dodge": 25,
+			"initiative": 5,
+			"level": 0,
+			"max_hp": 1,
+			"max_mana": 0,
+			"movement": 0,
+			"spell": ""
+		},
+		"stone_guardian": {
+			"accuracy": 80,
+			"actions": 2,
+			"armor": 18,
+			"bonus": 0,
+			"damage": 22,
+			"dodge": 5,
+			"initiative": 8,
+			"level": 0,
+			"max_hp": 108,
+			"max_mana": 0,
+			"movement": 2,
+			"spell": ""
+		},
+		"zombie": {
+			"accuracy": 70,
+			"actions": 1,
+			"armor": 4,
+			"bonus": 0,
+			"damage": 15,
+			"dodge": 5,
+			"initiative": 4,
+			"level": 0,
+			"max_hp": 29,
+			"max_mana": 0,
+			"movement": 2,
+			"spell": ""
+		}
+	}
+}
