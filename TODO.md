@@ -2852,6 +2852,29 @@ Moving content onto one shared effect language. The design is at
   rest code (they act on the rest, not as an activity). A rest-flow pass
   could make them perk `unlocks` read as data.
 
+### Statuses that do the same thing (2026-12-08, loose ends Task 7)
+
+`python3 tools/list_duplicate_statuses.py` lists statuses whose every acting
+field is equal (only name, icon and writing differ). Four pairs; a ruling
+each, proposed:
+
+- [ ] **Ancestral_Guidance = Awareness_Buff** (+3 spellpower, for the
+  spell's duration). Ancestral Guidance is a level 1 spell, Clarity (which
+  gives Awareness_Buff) is level 3 and does no more. *Proposed:
+  differentiate* — Awareness_Buff gives what its name says (+Awareness),
+  or Clarity's number grows.
+- [ ] **Lifelink = Blood_Hunger** (lifesteal on hit). Lifelink is a level 5
+  spell, Blood Hunger level 3 and identical. *Proposed: differentiate* —
+  Blood Hunger also adds damage (or costs HP), Lifelink heals more.
+- [ ] **Momentum = Flurry** (+10% damage for a turn after a hit). The axe
+  perk Momentum and the unarmed perk Keep Hitting. *Proposed: keep* — the
+  same rule for two weapons, told apart by their writing; or merge into one
+  status both perks name.
+- [ ] **Phasing = Armored_Major** (+50 physical resistance). Phasing (Space,
+  level 5; also Crystal Light) and Stone Skin (Earth, level 5). *Proposed:
+  differentiate* — Phasing as dodge or a chance to be missed, Stone Skin
+  keeps the resistance.
+
 ## 16. Spell balance and cuts (review 2026-11-23)
 
 From `docs/plans/SPELL_REVIEW_2026-11.md`, which has the reasoning and the
