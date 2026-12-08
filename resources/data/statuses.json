@@ -294,29 +294,6 @@
 			]
 		},
 		{
-			"name": "Prone",
-			"icon": "⬇",
-			"polarity": "negative",
-			"categories": [
-				"control"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "instant"
-			},
-			"flags": [
-				"skip_next_action"
-			],
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "stat.armor",
-					"mode": "drain",
-					"amount": 10
-				}
-			]
-		},
-		{
 			"name": "Held",
 			"icon": "✋",
 			"polarity": "negative",
@@ -687,26 +664,6 @@
 				"attacks_closest_creature",
 				"ignores_allegiance",
 				"breaks_concentration"
-			]
-		},
-		{
-			"name": "Bloodlust",
-			"icon": "🩸↑",
-			"polarity": "positive",
-			"categories": [
-				"magical"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "spellpower"
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "stat.damage",
-					"mode": "fortify",
-					"amount": 5
-				}
 			]
 		},
 		{
@@ -1288,27 +1245,6 @@
 			}
 		},
 		{
-			"name": "Physical_Resist",
-			"icon": "🛡",
-			"polarity": "positive",
-			"categories": [
-				"blessing",
-				"magical"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "spellpower"
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "resist.physical",
-					"mode": "fortify",
-					"amount": 50
-				}
-			]
-		},
-		{
 			"name": "Air_Immune",
 			"icon": "🌀✓",
 			"polarity": "positive",
@@ -1552,26 +1488,6 @@
 					"value": "resist.magic",
 					"mode": "fortify",
 					"amount": 25
-				}
-			]
-		},
-		{
-			"name": "Phasing",
-			"icon": "👻",
-			"polarity": "positive",
-			"categories": [
-				"magical"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "spellpower"
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "resist.physical",
-					"mode": "fortify",
-					"amount": 50
 				}
 			]
 		},
@@ -2006,26 +1922,6 @@
 			]
 		},
 		{
-			"name": "Ancestral_Guidance",
-			"icon": "👣",
-			"polarity": "positive",
-			"categories": [
-				"magical"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "spellpower"
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "stat.spellpower",
-					"mode": "fortify",
-					"amount": 3
-				}
-			]
-		},
-		{
 			"name": "Ancestral_Vengeance",
 			"icon": "⚔",
 			"polarity": "positive",
@@ -2156,21 +2052,6 @@
 					"mode": "drain",
 					"amount": 10
 				}
-			]
-		},
-		{
-			"name": "Blood_Hunger",
-			"icon": "🧛",
-			"polarity": "positive",
-			"categories": [
-				"magical"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "spellpower"
-			},
-			"flags": [
-				"lifesteals_on_hit"
 			]
 		},
 		{
@@ -2759,26 +2640,6 @@
 			]
 		},
 		{
-			"name": "Initiative_Buff",
-			"icon": "⏩",
-			"polarity": "positive",
-			"categories": [
-				"magical"
-			],
-			"scope": "world",
-			"duration": {
-				"kind": "spellpower"
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "stat.initiative",
-					"mode": "fortify",
-					"amount": 5
-				}
-			]
-		},
-		{
 			"name": "Keen_Weapon",
 			"icon": "🗡",
 			"polarity": "positive",
@@ -2881,27 +2742,6 @@
 					"value": "stat.accuracy",
 					"mode": "drain",
 					"amount": 40
-				}
-			]
-		},
-		{
-			"name": "Movement_Debuff",
-			"icon": "🐌",
-			"polarity": "negative",
-			"categories": [
-				"magical",
-				"cleansable"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "spellpower"
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "stat.movement",
-					"mode": "multiply",
-					"amount": 0.5
 				}
 			]
 		},
@@ -3044,34 +2884,6 @@
 			"cured_by": [
 				{
 					"damage": "fire"
-				}
-			]
-		},
-		{
-			"name": "Slowed_After_Escape",
-			"icon": "🐌",
-			"polarity": "negative",
-			"categories": [
-				"control",
-				"magical",
-				"cleansable"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "turns",
-				"base": 2
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "stat.movement",
-					"mode": "multiply",
-					"amount": 0.5
-				}
-			],
-			"cured_by": [
-				{
-					"status": "Hasted"
 				}
 			]
 		},
@@ -3791,25 +3603,6 @@
 			"description": "Shimmering cloak of prismatic light grants resistance to all elements and a dodge bonus."
 		},
 		{
-			"name": "Pinned",
-			"icon": "📌",
-			"polarity": "negative",
-			"categories": [
-				"control",
-				"magical",
-				"cleansable"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "turns",
-				"base": 1
-			},
-			"flags": [
-				"cannot_move"
-			],
-			"_note": "Applied by Trishula on crit. Cannot move, can still act."
-		},
-		{
 			"name": "Subjugated",
 			"icon": "⛓",
 			"polarity": "negative",
@@ -3875,33 +3668,6 @@
 					"value": "stat.damage",
 					"mode": "fortify",
 					"amount": 5
-				}
-			]
-		},
-		{
-			"name": "Hastened",
-			"icon": "⏩",
-			"polarity": "positive",
-			"categories": [
-				"magical"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "turns",
-				"base": 2
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "stat.initiative",
-					"mode": "fortify",
-					"amount": 5
-				},
-				{
-					"op": "modify",
-					"value": "stat.movement",
-					"mode": "fortify",
-					"amount": 2
 				}
 			]
 		},
@@ -4058,24 +3824,6 @@
 			},
 			"flags": [
 				"hp_cannot_drop_below_1"
-			]
-		},
-		{
-			"name": "Resolute",
-			"icon": "🧠✓",
-			"polarity": "positive",
-			"categories": [],
-			"scope": "combat",
-			"duration": {
-				"kind": "turns",
-				"base": 3
-			},
-			"flags": [
-				"immune:Charmed",
-				"immune:Dominated",
-				"immune:Feared",
-				"immune:Confused",
-				"immune:Chaotic"
 			]
 		},
 		{
@@ -4600,29 +4348,6 @@
 			"description": "The reach of a spear, declared as a rule rather than a threat."
 		},
 		{
-			"name": "Guarding",
-			"icon": "🛡",
-			"polarity": "positive",
-			"categories": [
-				"stance",
-				"magical"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "turns",
-				"base": 1
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "resist.physical",
-					"mode": "fortify",
-					"amount": 25
-				}
-			],
-			"description": "Standing in front of somebody. Harder to put down for it."
-		},
-		{
 			"name": "Stone_Shelled",
 			"icon": "🪨",
 			"polarity": "positive",
@@ -4647,33 +4372,6 @@
 				}
 			],
 			"description": "Wrapped in a shell of stone: it cannot move, but it can still cast and is harder to hurt."
-		},
-		{
-			"name": "Imprisoned",
-			"icon": "🪨",
-			"polarity": "negative",
-			"categories": [
-				"control",
-				"elemental.earth",
-				"magical",
-				"cleansable"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "turns",
-				"base": 3
-			},
-			"save": {
-				"stat": "strength",
-				"dc": 15,
-				"when": "turn_start"
-			},
-			"flags": [
-				"cannot_move",
-				"cannot_act",
-				"breaks_concentration"
-			],
-			"description": "Locked in stone. It cannot move or act until it breaks free (Strength) or the stone crumbles."
 		},
 		{
 			"name": "True_Sight",
@@ -6140,14 +5838,14 @@
 						{
 							"op": "status",
 							"action": "apply",
-							"status": "Resolute",
+							"status": "Mental_Immunity",
 							"duration": 3,
 							"to": "caster"
 						},
 						{
 							"op": "status",
 							"action": "apply",
-							"status": "Resolute",
+							"status": "Mental_Immunity",
 							"duration": 3,
 							"to": "allies_in_area"
 						}
@@ -9443,33 +9141,7 @@
 					}
 				}
 			],
-			"description": "Each axe blow carries into the next."
-		},
-		{
-			"name": "Flurry",
-			"icon": "🤜",
-			"polarity": "positive",
-			"categories": [
-				"physical"
-			],
-			"scope": "combat",
-			"duration": {
-				"kind": "turns",
-				"base": 1
-			},
-			"while_active": [
-				{
-					"op": "modify",
-					"value": "stat.damage",
-					"mode": "fortify",
-					"amount": {
-						"pct_of": "caster.sheet.damage",
-						"value": 10,
-						"round": "down"
-					}
-				}
-			],
-			"description": "Each bare-handed blow carries into the next."
+			"description": "Each blow carries into the next."
 		},
 		{
 			"name": "Storm_Charged",

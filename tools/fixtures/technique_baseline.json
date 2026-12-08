@@ -2724,7 +2724,7 @@
 			"ally.moved": "(0, 0)",
 			"ally.stamina": 0,
 			"ally.statuses": [
-				"Resolute"
+				"Mental_Immunity"
 			],
 			"caster.armor": 25.0,
 			"caster.hp": 0,
@@ -2732,7 +2732,7 @@
 			"caster.moved": "(0, 0)",
 			"caster.stamina": 0,
 			"caster.statuses": [
-				"Resolute"
+				"Mental_Immunity"
 			],
 			"cooldown": 999,
 			"corpse.hp": 0,
@@ -3048,7 +3048,7 @@
 			"caster.moved": "(0, 0)",
 			"caster.stamina": 0,
 			"caster.statuses": [
-				"Guarding"
+				"Armored_Minor"
 			],
 			"cooldown": 0,
 			"corpse.hp": 0,
@@ -3637,7 +3637,7 @@
 			"caster.stamina": 0,
 			"caster.statuses": [
 				"Levitating",
-				"Resolute"
+				"Mental_Immunity"
 			],
 			"cooldown": 999,
 			"corpse.hp": 0,

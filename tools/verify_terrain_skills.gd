@@ -489,7 +489,7 @@ func _check_a_guard_takes_the_blow_meant_for_another() -> void:
 	var result: Dictionary = _use(guard, "stalwart_guardian", ward.grid_position)
 	if not bool(result.get("success", false)):
 		_fail("stalwart_guardian failed: %s" % str(result.get("reason", "?")))
-	if not guard.has_status("Guarding"):
+	if not guard.has_status("Armored_Minor"):   # the stance (Guarding until 2026-12-09)
 		_fail("the guard did not take up the stance's own status")
 
 	# Over enough swings, some land on the guard instead of the ward.

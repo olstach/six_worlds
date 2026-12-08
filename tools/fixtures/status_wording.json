@@ -21,9 +21,6 @@
 		"+3 spellpower",
 		"resists death"
 	],
-	"Ancestral_Guidance": [
-		"+3 spellpower"
-	],
 	"Ancestral_Vengeance": [
 		"hits harder when an ally dies"
 	],
@@ -92,12 +89,6 @@
 		"−40 accuracy",
 		"cannot use ranged attacks",
 		"can aim spells only at touch range"
-	],
-	"Blood_Hunger": [
-		"heals from the damage it deals"
-	],
-	"Bloodlust": [
-		"+5 damage"
 	],
 	"Blurred": [
 		"+15 dodge",
@@ -316,9 +307,6 @@
 	"Fireshield": [
 		"when struck in melee: 5 fire damage to the attacker (plus the spell's value)"
 	],
-	"Flurry": [
-		"+10% of its base damage damage"
-	],
 	"Flying": [
 		"can fly",
 		"immune to ground effects",
@@ -390,17 +378,10 @@
 	"Guard_Broken": [
 		"−10% of the target's armor armor"
 	],
-	"Guarding": [
-		"physical resistance +25%"
-	],
 	"Guarding_The_Gap": [
 		"when an ally is threatened (within 1 tile, up to 3 times a turn): makes a free attack against the threatening enemy"
 	],
 	"Hasted": [
-		"+5 initiative",
-		"+2 movement"
-	],
-	"Hastened": [
 		"+5 initiative",
 		"+2 movement"
 	],
@@ -435,16 +416,8 @@
 	"Immovable": [
 		"immune to Pushed"
 	],
-	"Imprisoned": [
-		"cannot move",
-		"cannot act",
-		"breaks concentration"
-	],
 	"Infected": [
 		"when it runs out: 20 physical damage, Bleeding (3 turns), a Fungal Spawn emerges"
-	],
-	"Initiative_Buff": [
-		"+5 initiative"
 	],
 	"Initiative_Debuff": [
 		"−5 initiative"
@@ -737,7 +710,7 @@
 		"at the start of its turn (at 5 stacks, once a fight): Mantra White Saviouress Deity (999 turns)"
 	],
 	"Mantra_White_Saviouress_Deity": [
-		"when it comes on (around it, within 3 tiles): Resolute (3 turns), Resolute (3 turns)"
+		"when it comes on (around it, within 3 tiles): Mental Immunity (3 turns), Mental Immunity (3 turns)"
 	],
 	"Mantra_Wishfulfilling_Jewel": [
 		"at the start of its turn (around it, within 3 tiles): one of Jewel Boon Dodge (999 turns), Jewel Boon Armor (999 turns), Jewel Boon Initiative (999 turns), Jewel Boon Crit (999 turns), Jewel Boon Spellpower (999 turns), picked at random for itself, one of Jewel Boon Dodge (999 turns), Jewel Boon Armor (999 turns), Jewel Boon Initiative (999 turns), Jewel Boon Crit (999 turns), Jewel Boon Spellpower (999 turns), picked at random for each ally around it",
@@ -830,9 +803,6 @@
 	"Momentum": [
 		"+10% of its base damage damage"
 	],
-	"Movement_Debuff": [
-		"movement halved"
-	],
 	"Mudling_Grip": [
 		"when it hits: 50% chance of Slowed (2 turns) on the unit it hit"
 	],
@@ -866,21 +836,12 @@
 		"+15 dodge",
 		"can move through enemies"
 	],
-	"Phasing": [
-		"physical resistance +50%"
-	],
 	"Physical_Immune": [
 		"immune to physical"
-	],
-	"Physical_Resist": [
-		"physical resistance +50%"
 	],
 	"Pillar_Sheltered": [
 		"immune to ground effects",
 		"immune to terrain hazards"
-	],
-	"Pinned": [
-		"cannot move"
 	],
 	"Plague": [
 		"−2 Constitution",
@@ -905,10 +866,6 @@
 	"Pressing": [
 		"+3 initiative",
 		"+10% of the target's damage damage"
-	],
-	"Prone": [
-		"−10 armor",
-		"loses 1 action"
 	],
 	"Pushed": [
 		"knocked a tile back from whoever did it"
@@ -940,13 +897,6 @@
 	],
 	"Regenerating": [
 		"heals 10 HP at the start of each turn"
-	],
-	"Resolute": [
-		"immune to Charmed",
-		"immune to Dominated",
-		"immune to Feared",
-		"immune to Confused",
-		"immune to Chaotic"
 	],
 	"Revealed": [
 		"pulled out of stealth"
@@ -1009,9 +959,6 @@
 		"may fall prone when moving"
 	],
 	"Slowed": [
-		"movement halved"
-	],
-	"Slowed_After_Escape": [
 		"movement halved"
 	],
 	"Smoke_Form": [

@@ -1,10 +1,10 @@
 {
-	"_comment": "Old status name -> new (Task 8). Written by tools/rename_statuses.py; the captured fixtures keep the old names and are read through this.",
+	"_comment": "Old status name -> new (Task 8). Written by tools/rename_statuses.py; the captured fixtures keep the old names and are read through this. The loose ends' merges (one status per effect, tools/merge_duplicate_statuses.py) are here too.",
 	"renames": {
 		"Water_Vulnerable_25": "Water_Vulnerable_Minor",
 		"Water_Vulnerable_50": "Water_Vulnerable",
 		"Fire_Vulnerable_50": "Fire_Vulnerable",
-		"Physical_Resist_50": "Physical_Resist",
+		"Physical_Resist_50": "Armored_Major",
 		"Fire_Resistance_25": "Fire_Resistance",
 		"Armor_Debuff_50": "Armor_Debuff",
 		"Melee_Attack_Debuff_50": "Melee_Attack_Debuff",
@@ -15,6 +15,21 @@
 		"Focus_Plus_3": "Focus_Up",
 		"Awareness_Plus_3": "Awareness_Up",
 		"Constitution_Minus_2": "Constitution_Down",
-		"Focus_Minus_2": "Focus_Down"
+		"Focus_Minus_2": "Focus_Down",
+		"Imprisoned": "Held",
+		"Physical_Resist": "Armored_Major",
+		"Phasing": "Armored_Major",
+		"Movement_Debuff": "Slowed",
+		"Slowed_After_Escape": "Slowed",
+		"Ancestral_Guidance": "Awareness_Buff",
+		"Guarding": "Armored_Minor",
+		"Bloodlust": "Strengthened",
+		"Hastened": "Hasted",
+		"Blood_Hunger": "Lifelink",
+		"Resolute": "Mental_Immunity",
+		"Flurry": "Momentum",
+		"Prone": "Knocked_Down",
+		"Pinned": "Rooted",
+		"Initiative_Buff": "Encouraged"
 	}
 }

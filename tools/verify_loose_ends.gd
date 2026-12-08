@@ -38,6 +38,14 @@ func _ready() -> void:
 		LooseEndsMeasure.fit_level_base(self, grid, _baseline())
 		get_tree().quit(0)
 		return
+	if "--write-reference-enemy" in OS.get_cmdline_user_args():
+		# The status baseline's reference enemy, kept (StatusMeasure.ENEMY_FIXTURE).
+		var ef := FileAccess.open(LooseEndsMeasure.StatusMeasure.ENEMY_FIXTURE, FileAccess.WRITE)
+		ef.store_string(JSON.stringify(LooseEndsMeasure.StatusMeasure.capture_enemy(), "\t", true) + "\n")
+		ef.close()
+		print("  wrote %s" % LooseEndsMeasure.StatusMeasure.ENEMY_FIXTURE)
+		get_tree().quit(0)
+		return
 	if "--write-camp-baseline" in OS.get_cmdline_user_args():
 		# Task 6: what every camp activity did before it became data.
 		var camp: Dictionary = CampMeasure.camp()

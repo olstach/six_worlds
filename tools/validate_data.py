@@ -954,6 +954,21 @@ for _sid, _sp in _spells.items():
                     "nor a `nearest` count, so it reaches nowhere")
 
 
+# ── One status per effect ───────────────────────────────────────────────────
+# Olaf, 2026-12-09: two statuses that do the same (tools/list_duplicate_statuses.py)
+# are one status under one name.
+from list_duplicate_statuses import mechanics as _status_acts
+_by_acts = {}
+for _st in load("resources/data/statuses.json")["statuses"]:
+    _m = _status_acts(_st)
+    if _m:
+        _by_acts.setdefault(_m, []).append(_st.get("name"))
+for _names in _by_acts.values():
+    if len(_names) > 1:
+        err("status-duplicate", f"statuses {', '.join(_names)} do the same thing; keep one "
+            "(tools/list_duplicate_statuses.py)")
+
+
 # ── Camp activities ─────────────────────────────────────────────────────────
 # resources/data/camp_activities.json (normalization loose ends, Task 6): each
 # row is the camp menu's entry plus an effect list run off the battlefield.

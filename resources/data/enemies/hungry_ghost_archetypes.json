@@ -562,8 +562,7 @@
 				"black_magic"
 			],
 			"guaranteed_spells": [
-				"life_drain",
-				"blood_hunger"
+				"life_drain"
 			],
 			"guaranteed_perks": [],
 			"equipment_template": {
@@ -981,7 +980,6 @@
 			],
 			"guaranteed_spells": [
 				"life_drain",
-				"blood_hunger",
 				"mark_for_death"
 			],
 			"guaranteed_perks": [],
@@ -1027,8 +1025,7 @@
 				"black_magic"
 			],
 			"guaranteed_spells": [
-				"life_drain",
-				"blood_hunger"
+				"life_drain"
 			],
 			"guaranteed_perks": [],
 			"guaranteed_drops": [],

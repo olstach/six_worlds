@@ -13126,6 +13126,321 @@
           ]
         }
       }
+    },
+    "one_status_per_effect": {
+      "why": "Loose ends, Olaf 2026-12-09: one status, one name, for one effect (tools/merge_duplicate_statuses.py). Imprisoned is Held; Movement_Debuff and Slowed_After_Escape are Slowed, so a second slow stacks on the first (the same x0.25 movement as before, one entry) and, being Slowed, cancels Haste as Slowed always has.",
+      "entries": {
+        "hands_of_the_drowned@pass|normal": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_2.statuses": [
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_3.statuses": [
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_4.statuses": [
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_5.statuses": [
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "hands_of_the_drowned@pass|strong": {
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_2.statuses": [
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_3.statuses": [
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_4.statuses": [
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_5.statuses": [
+            [
+              "Slowed",
+              2.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "rain|normal": {
+          "units.ally.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.25
+            ],
+            [
+              "stat.range",
+              "drain",
+              2.0
+            ]
+          ],
+          "units.ally.statuses": [
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              5.0,
+              0.0,
+              2.0
+            ],
+            [
+              "Confused",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Range_Debuff",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ],
+            [
+              "stat.range",
+              "drain",
+              2.0
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              3.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Range_Debuff",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "rain|strong": {
+          "units.ally.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.25
+            ],
+            [
+              "stat.range",
+              "drain",
+              2.0
+            ]
+          ],
+          "units.ally.statuses": [
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              107.0,
+              0.0,
+              2.0
+            ],
+            [
+              "Confused",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Range_Debuff",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ],
+            [
+              "stat.range",
+              "drain",
+              2.0
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              107.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Range_Debuff",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "stone_prison|normal": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Held",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "stone_prison|strong": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Held",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
     }
   }
 }

@@ -57,11 +57,74 @@ static func make_party_unit(host: Node, grid: CombatGrid, at: Vector2i) -> Comba
 	return unit
 
 
-## An enemy unit, built from its archetype the way an encounter builds one.
-static func make_enemy_unit(host: Node, grid: CombatGrid, at: Vector2i) -> CombatUnit:
+## The reference enemy, kept: the sheet the build gave (and the items it
+## generated). A random build moves whenever the data it draws from moves (two
+## spells gone and the same seed rolls another enemy), and the status baseline
+## must measure against the same enemy, so it is built once and kept
+## (verify_loose_ends -- --write-reference-enemy).
+const ENEMY_FIXTURE: String = "res://tools/fixtures/reference_enemy.json"
+
+
+## The reference enemy freshly built: {sheet, items} for ENEMY_FIXTURE.
+static func capture_enemy() -> Dictionary:
 	seed(ENEMY_SEED)
 	var enemy: Dictionary = EnemySystem._build_enemy(ENEMY_ARCHETYPE, ENEMY_XP, "hell")
 	randomize()
+	var items: Dictionary = {}
+	for id in _equipped_ids(enemy.get("equipment", {})):
+		if str(id).begins_with("gen_"):
+			items[id] = ItemSystem.get_item(str(id))
+	return {"sheet": enemy, "items": items}
+
+
+static func _equipped_ids(equipment) -> Array:
+	var out: Array = []
+	if equipment is Dictionary:
+		for slot in equipment:
+			out.append_array(_equipped_ids(equipment[slot]))
+	elif equipment is String and equipment != "":
+		out.append(equipment)
+	return out
+
+
+## JSON gives every number back as a float; a whole one becomes an int again
+## (skill levels and attributes are ints on a sheet).
+static func _ints(v):
+	if v is Dictionary:
+		var d: Dictionary = {}
+		for k in v:
+			d[k] = _ints(v[k])
+		return d
+	if v is Array:
+		return v.map(func(x): return _ints(x))
+	if v is float and v == floorf(v) and absf(v) < 1e12:
+		return int(v)
+	return v
+
+
+## The kept reference enemy, its items registered afresh (new gen_ ids).
+static func _kept_enemy() -> Dictionary:
+	if not FileAccess.file_exists(ENEMY_FIXTURE):
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(ENEMY_FIXTURE))
+	if not parsed is Dictionary:
+		return {}
+	var sheet: Dictionary = _ints(parsed.get("sheet", {}))
+	var text: String = JSON.stringify(sheet)
+	for old_id in parsed.get("items", {}):
+		var new_id: String = ItemSystem.register_runtime_item(_ints(parsed["items"][old_id]))
+		text = text.replace('"%s"' % old_id, '"%s"' % new_id)
+	return _ints(JSON.parse_string(text))
+
+
+## An enemy unit: the kept reference enemy (built from its archetype the way
+## an encounter builds one, ENEMY_FIXTURE), or a fresh build without it.
+static func make_enemy_unit(host: Node, grid: CombatGrid, at: Vector2i) -> CombatUnit:
+	var enemy: Dictionary = _kept_enemy()
+	if enemy.is_empty():
+		seed(ENEMY_SEED)
+		enemy = EnemySystem._build_enemy(ENEMY_ARCHETYPE, ENEMY_XP, "hell")
+		randomize()
 	var unit := CombatUnit.new()
 	host.add_child(unit)
 	unit.init_as_enemy(enemy)

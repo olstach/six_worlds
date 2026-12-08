@@ -947,7 +947,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Imprisoned",
+          "status": "Held",
           "duration": 3
         }
       ],
@@ -2134,7 +2134,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Prone"
+          "status": "Knocked_Down"
         }
       ],
       "description": "One enemy falls down"
@@ -2749,7 +2749,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Movement_Debuff",
+          "status": "Slowed",
           "duration": "spellpower"
         },
         {
@@ -3363,7 +3363,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Initiative_Buff"
+          "status": "Encouraged"
         },
         {
           "op": "status",
@@ -3780,7 +3780,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Slowed_After_Escape",
+          "status": "Slowed",
           "on_save": "pass",
           "duration": 2
         }
@@ -4134,7 +4134,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Prone"
+          "status": "Knocked_Down"
         }
       ],
       "upgrades": {
@@ -4204,7 +4204,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Bloodlust",
+          "status": "Strengthened",
           "duration": "spellpower"
         }
       ],
@@ -7083,7 +7083,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Physical_Resist",
+          "status": "Armored_Major",
           "duration": "spellpower"
         },
         {
@@ -8548,7 +8548,7 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Phasing",
+          "status": "Armored_Major",
           "duration": "spellpower"
         }
       ],
@@ -9109,7 +9109,6 @@
               "Caged",
               "Entangled",
               "Trapped",
-              "Pinned",
               "Subjugated"
             ]
           }
@@ -10427,38 +10426,6 @@
       },
       "description": "Major AoE white damage, devastating to undead and demons"
     },
-    "ancestral_guidance": {
-      "name": "Ancestral Guidance",
-      "subschool": "Black",
-      "schools": [
-        "White",
-        "Black"
-      ],
-      "level": 1,
-      "theme": "ancestral",
-      "tags": [
-        "ancestral",
-        "buff"
-      ],
-      "cost": {
-        "mana": 15
-      },
-      "target": {
-        "type": "single",
-        "eligible": "ally",
-        "upgrade_scaling": "single → aoe → all_allies"
-      },
-      "duration": "spellpower",
-      "effects": [
-        {
-          "op": "status",
-          "action": "apply",
-          "status": "Ancestral_Guidance",
-          "duration": "spellpower"
-        }
-      ],
-      "description": "Gain insight from ancestors, temporary Awareness and Focus buff"
-    },
     "ancestral_spirit": {
       "name": "Ancestral Spirit",
       "subschool": "Black",
@@ -10829,38 +10796,6 @@
         }
       ],
       "description": "Debuff defense and speed"
-    },
-    "blood_hunger": {
-      "name": "Blood Hunger",
-      "subschool": "Enchantment",
-      "schools": [
-        "Black",
-        "Enchantment"
-      ],
-      "level": 3,
-      "theme": "vampiric",
-      "tags": [
-        "vampiric",
-        "buff"
-      ],
-      "cost": {
-        "mana": 40
-      },
-      "target": {
-        "type": "single",
-        "eligible": "ally",
-        "upgrade_scaling": "single → aoe → all_allies"
-      },
-      "duration": "spellpower",
-      "effects": [
-        {
-          "op": "status",
-          "action": "apply",
-          "status": "Blood_Hunger",
-          "duration": "spellpower"
-        }
-      ],
-      "description": "Buff that grants lifesteal on all attacks"
     },
     "curse": {
       "name": "Threatening Mudra",
@@ -12320,7 +12255,7 @@
               "Smoke_Form",
               "Chameleon",
               "Shimmering",
-              "Phasing",
+              "Armored_Major",
               "Mirror_Images"
             ]
           }

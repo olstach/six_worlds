@@ -14,7 +14,8 @@ extends Node
 const SAVE_VERSION: int = 1
 const MAX_SLOTS: int = 3
 
-## Statuses renamed in stage 3a (no number in a status name). A save made
+## Statuses renamed in stage 3a (no number in a status name) and merged in
+## the loose ends (one status per effect). A save made
 ## before that holds the old names in `overworld_statuses` and as the `source`
 ## of a `damaged_values` entry; loading maps them to the new names. Must equal
 ## tools/fixtures/status_renames.json (verify_effects checks it).
@@ -22,7 +23,7 @@ const RENAMED_STATUSES: Dictionary = {
 	"Water_Vulnerable_25": "Water_Vulnerable_Minor",
 	"Water_Vulnerable_50": "Water_Vulnerable",
 	"Fire_Vulnerable_50": "Fire_Vulnerable",
-	"Physical_Resist_50": "Physical_Resist",
+	"Physical_Resist_50": "Armored_Major",
 	"Fire_Resistance_25": "Fire_Resistance",
 	"Armor_Debuff_50": "Armor_Debuff",
 	"Melee_Attack_Debuff_50": "Melee_Attack_Debuff",
@@ -34,6 +35,22 @@ const RENAMED_STATUSES: Dictionary = {
 	"Awareness_Plus_3": "Awareness_Up",
 	"Constitution_Minus_2": "Constitution_Down",
 	"Focus_Minus_2": "Focus_Down",
+	# One status per effect (2026-12-09, tools/merge_duplicate_statuses.py).
+	"Imprisoned": "Held",
+	"Physical_Resist": "Armored_Major",
+	"Phasing": "Armored_Major",
+	"Movement_Debuff": "Slowed",
+	"Slowed_After_Escape": "Slowed",
+	"Ancestral_Guidance": "Awareness_Buff",
+	"Guarding": "Armored_Minor",
+	"Bloodlust": "Strengthened",
+	"Hastened": "Hasted",
+	"Blood_Hunger": "Lifelink",
+	"Resolute": "Mental_Immunity",
+	"Flurry": "Momentum",
+	"Prone": "Knocked_Down",
+	"Pinned": "Rooted",
+	"Initiative_Buff": "Encouraged",
 }
 ## Where slots are written. A var, not a const, so a verifier can point it at a
 ## scratch folder and never touch real saves. Always restore it afterwards.

@@ -4753,7 +4753,7 @@
             {
               "op": "status",
               "action": "apply",
-              "status": "Flurry",
+              "status": "Momentum",
               "duration": 1,
               "to": "caster",
               "if": [
@@ -4765,7 +4765,7 @@
               "action": "remove",
               "select": {
                 "names": [
-                  "Flurry"
+                  "Momentum"
                 ]
               },
               "to": "caster",
@@ -4787,7 +4787,7 @@
               "action": "remove",
               "select": {
                 "names": [
-                  "Flurry"
+                  "Momentum"
                 ]
               },
               "to": "caster"
@@ -9364,7 +9364,7 @@
           {
             "op": "status",
             "action": "apply",
-            "status": "Guarding",
+            "status": "Armored_Minor",
             "duration": 1,
             "to": "caster"
           }
@@ -9857,7 +9857,7 @@
           {
             "op": "status",
             "action": "apply",
-            "status": "Resolute",
+            "status": "Mental_Immunity",
             "duration": 3,
             "to": "target"
           }
@@ -10926,7 +10926,7 @@
           {
             "op": "status",
             "action": "apply",
-            "status": "Resolute",
+            "status": "Mental_Immunity",
             "duration": 3,
             "to": "caster"
           }
@@ -11773,7 +11773,7 @@
                 {
                   "op": "status",
                   "action": "apply",
-                  "status": "Hastened",
+                  "status": "Hasted",
                   "duration": 2
                 },
                 {

@@ -1,0 +1,393 @@
+{
+	"items": {
+		"gen_0001": {
+			"abilities": [],
+			"description": "A masterwork bronze sword. Traits: Balanced, Precise.",
+			"durability": 97,
+			"element": "space",
+			"generated": {
+				"fragility": 1.0,
+				"material": "bronze",
+				"quality": "masterwork",
+				"traits": [
+					"balanced",
+					"precise"
+				]
+			},
+			"id": "gen_0001",
+			"max_durability": 97,
+			"name": "Masterwork Bronze Balanced Sword",
+			"rarity": "legendary",
+			"requirements": {
+				"strength": 14
+			},
+			"slot": "weapon_main",
+			"stats": {
+				"crit_chance": 5.0,
+				"damage": 9
+			},
+			"two_handed": false,
+			"type": "sword",
+			"value": 172,
+			"weight": 7
+		},
+		"gen_0003": {
+			"abilities": [],
+			"description": "A masterwork bone helmet. Traits: Steadfast, Sturdy.",
+			"element": "earth",
+			"generated": {
+				"material": "bone",
+				"quality": "masterwork",
+				"traits": [
+					"steadfast",
+					"sturdy"
+				]
+			},
+			"id": "gen_0003",
+			"name": "Masterwork Steadfast Bone Helmet",
+			"rarity": "legendary",
+			"requirements": {
+				"strength": 7
+			},
+			"slot": "head",
+			"stats": {
+				"armor": 1,
+				"max_hp_pct": 8.0
+			},
+			"two_handed": false,
+			"type": "helmet",
+			"value": 117,
+			"weight": 2,
+			"while_equipped": [
+				{
+					"amount": 15.0,
+					"mode": "fortify",
+					"op": "modify",
+					"value": "resist.debuffs"
+				}
+			]
+		},
+		"gen_0005": {
+			"abilities": [],
+			"description": "Some masterwork hide boots. Traits: Antivenom Lined, Fleet.",
+			"element": "earth",
+			"generated": {
+				"material": "hide",
+				"quality": "masterwork",
+				"traits": [
+					"antivenom_lined",
+					"fleet"
+				]
+			},
+			"id": "gen_0005",
+			"name": "Masterwork Antivenom Lined Hide Boots",
+			"rarity": "legendary",
+			"requirements": {},
+			"slot": "feet",
+			"stats": {
+				"armor": 1,
+				"dodge_pct": 10.0,
+				"movement": 1.0
+			},
+			"two_handed": false,
+			"type": "boots",
+			"value": 105,
+			"weight": 2,
+			"while_equipped": [
+				{
+					"amount": 15.0,
+					"mode": "fortify",
+					"op": "modify",
+					"value": "resist.poison"
+				}
+			]
+		}
+	},
+	"sheet": {
+		"actions": 2,
+		"active_weapon_set": 1,
+		"affinities": [],
+		"ai": {
+			"acts": true,
+			"items": {
+				"bomb_avoid_allies": false,
+				"bomb_min_targets": 2.0,
+				"bomb_prefer": "most_targets",
+				"heal_ally_below": 0.0,
+				"heal_ally_step_in": false,
+				"heal_self_below": 0.35,
+				"mana_self_below": 0.3,
+				"max_per_turn": 1.0,
+				"oil_when": "in_range",
+				"use_chance": 1.0
+			},
+			"movement": {
+				"keep_distance": 3.0,
+				"style": "advance"
+			},
+			"priority": [
+				"heal_self",
+				"heal_ally",
+				"restore_mana",
+				"heal_spell",
+				"active_skill",
+				"buff_spell",
+				"spell",
+				"bomb",
+				"oil"
+			],
+			"spells": {
+				"buff_who": "front",
+				"heal_below": 0.5,
+				"heal_step_in": false
+			},
+			"targeting": {
+				"prefer": "nearest"
+			},
+			"template": "default"
+		},
+		"allegiance": "enemy",
+		"archetype_id": "hell_demon_warrior",
+		"archetype_name": "Demon Warrior",
+		"attributes": {
+			"awareness": 15,
+			"charm": 13,
+			"constitution": 18,
+			"finesse": 18,
+			"focus": 13,
+			"luck": 14,
+			"strength": 23
+		},
+		"background": "temple_warden",
+		"base_resistances": {
+			"fire": 15.0,
+			"piercing": 10.0,
+			"slashing": 10.0
+		},
+		"birth": "black_devil",
+		"body_plan": {
+			"missing_parts": [],
+			"prosthetics": {},
+			"species": "human"
+		},
+		"derived": {
+			"accuracy": 80.0,
+			"arm_chance": 0,
+			"armor": 80.0,
+			"armor_pierce": 0,
+			"burning_damage_pct": 0.0,
+			"consumable_power_pct": 0.0,
+			"crafting_yield_pct": 0.0,
+			"crit_chance": 23.0,
+			"current_hp": 217,
+			"current_mana": 100,
+			"current_stamina": 135,
+			"damage": 179.0,
+			"damage_pct": 3.0,
+			"damage_reduction_pct": 0.0,
+			"dodge": 27,
+			"effect_duration_turns": 0.0,
+			"healing_pct": 1.0,
+			"initiative": 34,
+			"loot_chance_pct": 0.0,
+			"loot_quality_pct": 0.0,
+			"luck": 14,
+			"magic_resistance_pct": 0.0,
+			"mana_cost_reduction": -25.0,
+			"max_hp": 217,
+			"max_mana": 100,
+			"max_stamina": 135,
+			"mental_resistance_pct": 15.0,
+			"movement": 7.0,
+			"movement_pct": 0.0,
+			"poison_damage_pct": 0.0,
+			"repair_efficiency_pct": 2.35333333333333,
+			"resistances": {
+				"fire": 15.0,
+				"piercing": 10.0,
+				"poison": 15,
+				"slashing": 10.0
+			},
+			"spellpower": 51,
+			"spellpower_fire": 0.0,
+			"status_effect_chance_pct": 1.33333333333333,
+			"stun_chance_pct": 0.0,
+			"summon_budget_pct": 0.0,
+			"sure_arms": 0,
+			"temp_hp": 0,
+			"trap_detection_pct": 0.0,
+			"weight_limit": 230,
+			"wound_delay": 0,
+			"wound_downgrade": 0,
+			"xp_gain_pct": 0.0
+		},
+		"elements": {
+			"air": 0,
+			"earth": 0,
+			"fire": 0,
+			"space": 0,
+			"water": 0
+		},
+		"emotional_baseline": {
+			"air": 0.0,
+			"earth": 0.0,
+			"fire": 0.0,
+			"space": 0.0,
+			"water": 0.0
+		},
+		"emotional_crisis_fired": {},
+		"emotional_pressure": {
+			"air": 0.0,
+			"earth": 0.0,
+			"fire": 0.0,
+			"space": 0.0,
+			"water": 0.0
+		},
+		"equipment": {
+			"amulet": "",
+			"back": "",
+			"chest": "",
+			"face": "",
+			"feet": "gen_0005",
+			"hand_l": "",
+			"hand_l2": "",
+			"hand_r": "",
+			"hand_r2": "",
+			"head": "gen_0003",
+			"legs": "",
+			"ring1": "",
+			"ring2": "",
+			"trinket1": "",
+			"trinket2": "",
+			"weapon_set_1": {
+				"main": "gen_0001",
+				"off": ""
+			},
+			"weapon_set_2": {
+				"main": "",
+				"off": ""
+			}
+		},
+		"hero_id": "",
+		"inventory": [
+			{
+				"item_id": "rations",
+				"quantity": 2
+			},
+			{
+				"item_id": "gen_0001",
+				"quantity": 1
+			},
+			{
+				"item_id": "gen_0003",
+				"quantity": 1
+			},
+			{
+				"item_id": "gen_0005",
+				"quantity": 1
+			}
+		],
+		"is_hero": false,
+		"known_spells": [
+			"ancestral_guidance",
+			"herbal_remedy",
+			"unseen_servant",
+			"gentle_breeze"
+		],
+		"max_hp": 217,
+		"max_mana": 100,
+		"name": "Mamsa-yudha-in",
+		"perks": [
+			{
+				"id": "hold_the_line",
+				"name": "Hold the Line"
+			},
+			{
+				"id": "shield_bash",
+				"name": "Shield Bash"
+			},
+			{
+				"id": "damage_control",
+				"name": "Damage Control"
+			},
+			{
+				"id": "apprentice_smith",
+				"name": "Apprentice Smith"
+			},
+			{
+				"id": "put_your_weight_into_it",
+				"name": "Put Your Weight Into It"
+			},
+			{
+				"id": "lunge",
+				"name": "Lunge"
+			},
+			{
+				"id": "attune_charm",
+				"name": "Attune Charm"
+			},
+			{
+				"id": "centered_stance",
+				"name": "Centered Stance"
+			},
+			{
+				"id": "hard_knuckles",
+				"name": "Hard Knuckles"
+			},
+			{
+				"id": "cloud_step",
+				"name": "Cloud Step"
+			},
+			{
+				"id": "long_memory",
+				"name": "Long Memory"
+			},
+			{
+				"id": "blood_pact",
+				"name": "Blood Pact"
+			},
+			{
+				"id": "clear_light",
+				"name": "Clear Light"
+			},
+			{
+				"id": "derealization",
+				"name": "Derealization"
+			}
+		],
+		"persistent_upgrades": [],
+		"racial_affinity_bonuses": {
+			"space": 5.0
+		},
+		"skill_bonuses": {
+			"black_magic": {
+				"traits": 1
+			}
+		},
+		"skills": {
+			"armor": 5,
+			"black_magic": 1,
+			"martial_arts": 1,
+			"might": 5,
+			"ritual": 1,
+			"smithing": 1,
+			"space_magic": 1,
+			"spears": 1,
+			"swords": 5,
+			"unarmed": 2,
+			"white_magic": 1
+		},
+		"tags": [
+			"biological"
+		],
+		"training_purchases": {},
+		"traits": [
+			"hell_born",
+			"void_touched"
+		],
+		"upgrades": [],
+		"wounds": [],
+		"xp": 50,
+		"xp_earned": 893
+	}
+}

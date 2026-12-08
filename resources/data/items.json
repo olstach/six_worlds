@@ -1223,7 +1223,7 @@
             {
               "op": "status",
               "action": "apply",
-              "status": "Pinned",
+              "status": "Rooted",
               "duration": 1,
               "to": "source"
             }
@@ -1263,7 +1263,7 @@
             {
               "op": "status",
               "action": "apply",
-              "status": "Pinned",
+              "status": "Rooted",
               "duration": 1,
               "to": "source"
             }

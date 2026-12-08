@@ -3939,7 +3939,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Close and Personal** `close_and_personal` — +15 accuracy (with exactly 1 enemy beside it) · blow power x1.1 (with exactly 1 enemy beside it)
   - desc: +15% Attack and +15% Damage when adjacent to exactly one enemy.
   - flavor: (empty)
-- **Keep Hitting** `keep_hitting` — when it hits: Flurry (1 turn), removes Flurry · when its attack misses: removes Flurry
+- **Keep Hitting** `keep_hitting` — when it hits: Momentum (1 turn), removes Momentum · when its attack misses: removes Momentum
   - desc:
     > Each consecutive unarmed hit increases damage by +10% (resets on miss or turn without attacking, cap: +50%). At maximum stacks, your next unarmed attack also stuns for 1 turn.
   - flavor: (empty)
@@ -4633,7 +4633,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **The River Has No Shape** `the_river_has_no_shape` — target: yourself · Levitating (3 turns) · Resolute (3 turns) · costs nothing, once a fight
+- **The River Has No Shape** `the_river_has_no_shape` — target: yourself · Levitating (3 turns) · Mental Immunity (3 turns) · costs nothing, once a fight
   - desc:
     > Active (once per combat, 15 Mana). For 3 turns you cannot be Immobilized, Rooted, Grappled or Knocked_Down, you move through occupied tiles freely, and every Water spell you cast costs half.
   - flavor: Ask the river to hold still and see how the conversation goes.
@@ -5185,7 +5185,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Stalwart Guardian** `stalwart_guardian` — target: one ally within 1 tile · a blow at it may strike whoever guards it instead (1 turn) · Guarding (1 turn) · costs nothing
+- **Stalwart Guardian** `stalwart_guardian` — target: one ally within 1 tile · a blow at it may strike whoever guards it instead (1 turn) · Armored Minor (1 turn) · costs nothing
   - desc:
     > Active (1 action). Choose an adjacent ally. Until your next turn, attacks targeting that ally have a 50% chance of targeting you instead. You gain +15% Armor while guarding.
   - flavor: (empty)
@@ -5286,7 +5286,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Active (once per combat, 12 Mana). Target enemy must pass a Constitution save at -20% or be turned to stone for 3 turns (incapacitated, immune to damage, +50% Armor). On save, Slowed for 2 turns instead.
   - flavor: (empty)
-- **Roots of the World** `roots_of_the_world` — target: your whole party · +25 armor (3 turns) · Resolute (3 turns) · costs nothing, once a fight
+- **Roots of the World** `roots_of_the_world` — target: your whole party · +25 armor (3 turns) · Mental Immunity (3 turns) · costs nothing, once a fight
   - desc: Active (once per combat, 15 Mana). All allies gain +25% Armor, +25% to all saves, and immunity to knockdown and knockback for 3 turns.
   - flavor: (empty)
 
@@ -5683,7 +5683,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > When an enemy dies, you may spend 10 Mana to raise it as an undead minion at 50% of its original stats. Maximum 2 undead active at once. Undead last until destroyed but cannot be healed.
   - flavor: (empty)
-- **Mystic Healer** `mystic_healer` — needs white_magic 5, enchantment 3 · when its spell lands: one of Strengthened (2 turns), Hastened (2 turns), Shielded (2 turns), Inspired (2 turns), picked at random
+- **Mystic Healer** `mystic_healer` — needs white_magic 5, enchantment 3 · when its spell lands: one of Strengthened (2 turns), Hasted (2 turns), Shielded (2 turns), Inspired (2 turns), picked at random
   - desc: Your single-target healing spells also apply a minor buff (Regen, +10% Armor, or +10% Dodge — chosen randomly) for 2 turns.
   - flavor: (empty)
 - **Metamagic** `metamagic` — needs sorcery 5, ritual 5
@@ -6014,7 +6014,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Yaksha Host** `yaksha_host` — Earth + Summoning · L7 · 135 mana · target: a chosen tile · summons a Yaksha Host
   - desc: Summon multiple yakshas
   - theme: stone
-- **Stone Prison** `stone_prison` — Earth + Summoning · L7 · 135 mana · target: one enemy · Imprisoned (3 turns)
+- **Stone Prison** `stone_prison` — Earth + Summoning · L7 · 135 mana · target: one enemy · Held (3 turns)
   - desc: Imprison enemy in stone
   - theme: stone
 - **Earthquake** `earthquake` — Earth + Sorcery · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4) · 100 crushing damage (plus spellpower)
@@ -6044,7 +6044,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Crystal Diadem** `crystal_diadem` — Earth + Space + Enchantment · L7 · 135 mana · target: one ally · Crystal Diadem (the spell's duration)
   - desc: Crown the target with living crystal. Major Focus and Awareness bonus. 50% chance to shatter and be lost whenever the wearer takes damage.
   - theme: crystal
-- **Crystal Light** `crystal_light` — Earth + Space + Enchantment · L7 · 135 mana · target: the whole battlefield · removes Invisible, Blurred, Shadow Cloaked, Smoke Form, Chameleon, Shimmering, Phasing, Mirror Images · Revealed (1 turn) · kills it outright if it is a illusion
+- **Crystal Light** `crystal_light` — Earth + Space + Enchantment · L7 · 135 mana · target: the whole battlefield · removes Invisible, Blurred, Shadow Cloaked, Smoke Form, Chameleon, Shimmering, Armored Major, Mirror Images · Revealed (1 turn) · kills it outright if it is a illusion
   - desc:
     > Flood the battlefield with pure crystal light. Instantly removes all stealth, invisibility, blur, smoke-form, and illusion effects from every unit on the field — allies and enemies alike.
   - theme: crystal
@@ -6087,7 +6087,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Slippery Slope** `slippery_slope` — Water + Enchantment · L1 · 15 mana · target: one enemy · Prone (the spell's duration)
+- **Slippery Slope** `slippery_slope` — Water + Enchantment · L1 · 15 mana · target: one enemy · Knocked Down (the spell's duration)
   - desc: One enemy falls down
   - theme: water
 - **Mud** `mud` — Water + Enchantment · L1 · 15 mana · target: a chosen tile · area: Circle (radius 2) · Slowed (the spell's duration)
@@ -6102,7 +6102,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Surge** `surge` — Water + Sorcery · L1 · 15 mana · target: one enemy in melee reach · 5 crushing damage (plus spellpower) · pushes the target 1 tile, and 10 damage if it hits something
   - desc: Push one enemy in melee 1 tile, minor damage
   - theme: water
-- **Rain** `rain` — Water + Sorcery · L1 · 15 mana · target: everyone in the area · area: Circle (radius 3) · Movement Debuff (the spell's duration) · Range Debuff (the spell's duration)
+- **Rain** `rain` — Water + Sorcery · L1 · 15 mana · target: everyone in the area · area: Circle (radius 3) · Slowed (the spell's duration) · Range Debuff (the spell's duration)
   - desc: Reduce movement and range in AoE
   - theme: water
 - **Cooling Mist** `cooling_mist` — Water + White · L1 · 15 mana · target: one ally · Fire Resistance (the spell's duration) · removes Burning
@@ -6221,10 +6221,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Cone of Frost** `cone_of_frost` — Water + Sorcery · L7 · 135 mana · target: enemies in the area · area: Cone (length 4) · 80 ice damage (plus spellpower) · 30% chance of Frozen (the spell's duration)
   - desc: Ice damage + freeze chance in cone
   - theme: ice
-- **Rain of Revival** `rain_of_revival` — Water + White · L7 · 135 mana · target: allies in the area · area: Circle (radius 3) · heals 60 HP (plus half of spellpower) · Initiative Buff (the spell's duration) · Extra Action (the spell's duration)
+- **Rain of Revival** `rain_of_revival` — Water + White · L7 · 135 mana · target: allies in the area · area: Circle (radius 3) · heals 60 HP (plus half of spellpower) · Encouraged (the spell's duration) · Extra Action (the spell's duration)
   - desc: Moderate heal, buff initiative, add one action in AoE
   - theme: water
-- **Hands of the Drowned** `hands_of_the_drowned` — Water + Black · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 25 black damage (plus spellpower) · save (Strength, medium): on a fail Held (until it saves), Drowning (3 turns); on a pass Slowed After Escape (2 turns)
+- **Hands of the Drowned** `hands_of_the_drowned` — Water + Black · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 25 black damage (plus spellpower) · save (Strength, medium): on a fail Held (until it saves), Drowning (3 turns); on a pass Slowed (2 turns)
   - desc: Hold enemies in AoE, water damage per turn, Strength save to escape, slowed after escape
   - theme: water
 - **Miasma** `miasma` — Water + Black · L7 · 135 mana · target: a chosen tile · area: Circle (radius 3) · 25 poison damage (plus spellpower) · Poisoned (the spell's duration) · Slowed (the spell's duration) · lays a poison cloud zone for the spell's duration, sinking to low ground
@@ -6284,7 +6284,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Plague Waters** `plague_waters` — Water + Black · L9 · 225 mana · target: enemies in the area · area: Circle (radius 3) · 40 poison damage (plus spellpower) · Plague (the spell's duration) · Poisoned (the spell's duration)
   - desc: Disease that spreads between adjacent enemies each turn, poison damage + diseased (stat penalties + DoT)
   - theme: poison
-- **Vajra Rain** `vajra_rain` — Water + Space · L9 · 225 mana · target: enemies in the area · area: Circle (radius 4) · 100 crushing damage (plus spellpower) · Frozen (the spell's duration) · Prone (the spell's duration)
+- **Vajra Rain** `vajra_rain` — Water + Space · L9 · 225 mana · target: enemies in the area · area: Circle (radius 4) · 100 crushing damage (plus spellpower) · Frozen (the spell's duration) · Knocked Down (the spell's duration)
   - desc: Multiple vajras rain down, water damage + freeze + knockdown
   - theme: vajra
 
@@ -6315,9 +6315,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Cure** `cure` — White + Sorcery · L1 · 25 mana · target: one ally · heals 20 HP (plus half of spellpower) · removes one negative effect
   - desc: Heal moderate HP and reliably remove one negative effect.
   - theme: heal
-- **Ancestral Guidance** `ancestral_guidance` — White + Black · L1 · 15 mana · target: one ally · Ancestral Guidance (the spell's duration)
-  - desc: Gain insight from ancestors, temporary Awareness and Focus buff
-  - theme: ancestral
 
 ### Level 3 `3`
 
@@ -6479,7 +6476,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Bloodlust** `bloodlust` — Fire + Enchantment · L3 · 40 mana · target: one ally · Bloodlust (the spell's duration)
+- **Bloodlust** `bloodlust` — Fire + Enchantment · L3 · 40 mana · target: one ally · Strengthened (the spell's duration)
   - desc: Melee damage buff
   - theme: fire
 - **Fan the Flames** `fan_the_flames` — Fire + Enchantment · L3 · 40 mana · target: one ally · Fan the Flames (the spell's duration)
@@ -6816,7 +6813,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Wild Host** `wild_host` — Air + Summoning · L9 · 225 mana · target: a chosen tile · summons a Rudragana
   - desc: Summon the Wild Host (Rudragana)
   - theme: wind
-- **Lightning Form** `lightning_form` — Air + Sorcery · L9 · 225 mana · target: yourself · 50 lightning damage (plus spellpower) · Lightning Form (the spell's duration) · Air Immune (the spell's duration) · Physical Resist (the spell's duration) · Water Vulnerable (the spell's duration)
+- **Lightning Form** `lightning_form` — Air + Sorcery · L9 · 225 mana · target: yourself · 50 lightning damage (plus spellpower) · Lightning Form (the spell's duration) · Air Immune (the spell's duration) · Armored Major (the spell's duration) · Water Vulnerable (the spell's duration)
   - desc: Immunity to air, 50% physical immunity, 50% water vulnerability, flight, lightning aura damages and stuns nearby
   - theme: lightning
 - **Thin Air** `thin_air` — Air + Sorcery · L9 · 225 mana · target: one ally · Thin Air (the spell's duration)
@@ -6889,7 +6886,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Mana Flare** `mana_flare` — Space + Sorcery · L3 · 40 mana · target: one enemy · 25 space damage (plus spellpower) · 50% of the target's Mana (at most 40) space damage · takes mana from the target equal to 50% of the target's Mana (at most 40)
   - desc: Remove some mana and deal space damage
   - theme: space
-- **Freedom** `freedom` — Space + White · L3 · 40 mana · target: one ally · removes Rooted, Slowed, Held, Paralyzed, Immobilized, Grounded, Petrified, Shadow Pinned, Caged, Entangled, Trapped, Pinned, Subjugated
+- **Freedom** `freedom` — Space + White · L3 · 40 mana · target: one ally · removes Rooted, Slowed, Held, Paralyzed, Immobilized, Grounded, Petrified, Shadow Pinned, Caged, Entangled, Trapped, Subjugated
   - desc: Remove paralysis, slow, root, and earthbound effects
   - theme: space
 - **Confusion** `confusion` — Space + Black · L3 · 40 mana · target: one enemy · save (Focus, medium): on a fail Confused (the spell's duration)
@@ -6921,7 +6918,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Stake the Threshold** `stake_the_threshold` — Space + Sorcery · L5 · 75 mana · target: a chosen tile · area: Line (length 3) · 30 space damage (plus spellpower) · Slowed (the spell's duration) · lays a dagger barrier zone for the spell's duration
   - desc: Place dagger on ground, enemies crossing take space damage and are slowed
   - theme: dagger
-- **Phasing** `phasing` — Space + Sorcery · L5 · 75 mana · target: one ally · Phasing (the spell's duration)
+- **Phasing** `phasing` — Space + Sorcery · L5 · 75 mana · target: one ally · Armored Major (the spell's duration)
   - desc: 50% chance to negate physical damage
   - theme: space
 - **Space Swap** `space_swap` — Space + Sorcery · L5 · 75 mana · target: any one unit · swaps places with the target
@@ -7070,9 +7067,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Blood Hunger** `blood_hunger` — Black + Enchantment · L3 · 40 mana · target: one ally · Blood Hunger (the spell's duration)
-  - desc: Buff that grants lifesteal on all attacks
-  - theme: vampiric
 - **Threatening Mudra** `curse` — Black + Enchantment · L3 · 40 mana · target: one enemy · Cursed (the spell's duration)
   - desc: Debuff attack and defense
   - theme: debuff
@@ -7186,8 +7180,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Feared** `Feared` — negative · turns 2 · flees from whoever caused it · breaks concentration · counts as demoralized
   - desc: (empty)
-- **Prone** `Prone` — negative · instant · −10 armor · loses 1 action
-  - desc: (empty)
 - **Held** `Held` — negative · until_save · cannot move · cannot act · breaks concentration · save strength
   - desc: (empty)
 - **Drowning** `Drowning` — negative · spellpower · 15 physical damage (or the spell's value) at the start of each turn · cannot move
@@ -7230,8 +7222,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Pushed** `Pushed` — negative · instant · knocked a tile back from whoever did it
   - desc: (empty)
-- **Slowed_After_Escape** `Slowed_After_Escape` — negative · turns 2 · movement halved
-  - desc: (empty)
 - **Trapped** `Trapped` — negative · spellpower · −10 armor · cannot move
   - desc: (empty)
 - **Grappled** `Grappled` — negative · turns 99 · −15 dodge · cannot move · save strength
@@ -7240,8 +7230,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Compelled to target the unit that applied this taunt.
 - **Disarmed** `Disarmed` — negative · turns 2 · cannot make weapon attacks
   - desc: Weapon torn from grasp — cannot make weapon attacks. Can still cast spells and move.
-- **Pinned** `Pinned` — negative · turns 1 · cannot move
-  - desc: (empty)
 - **Subjugated** `Subjugated` — negative · turns 3 · cannot move · cannot attack
   - desc: (empty)
 - **Dazed** `Dazed` — negative · turns 1 · −5 initiative · −10 accuracy
@@ -7252,8 +7240,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Pinned to this plane. Cannot blink, teleport, swap or be scattered — though a shove still works, because being nailed to the world does not make you heavy.
 - **Time_Stopped** `Time_Stopped` — negative · turns 1 · skips next turn · cannot act
   - desc: Held outside the moment. Not stunned, not held — simply not yet. Nothing shakes this off, because there is no time in which to do so.
-- **Imprisoned** `Imprisoned` — negative · turns 3 · cannot move · cannot act · breaks concentration · save strength
-  - desc: Locked in stone. It cannot move or act until it breaks free (Strength) or the stone crumbles.
 - **Enthralled** `Enthralled` — negative · spellpower · fights for whoever bound it · breaks concentration
   - desc: Fights for whoever enthralled it, until the battle ends.
 
@@ -7310,8 +7296,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Melee_Attack_Debuff** `Melee_Attack_Debuff` — negative · spellpower · −40 accuracy
   - desc: (empty)
-- **Movement_Debuff** `Movement_Debuff` — negative · spellpower · movement halved
-  - desc: (empty)
 - **Range_Debuff** `Range_Debuff` — negative · spellpower · −2 ranged weapon range
   - desc: (empty)
 - **Ranged_Attack_Debuff** `Ranged_Attack_Debuff` — negative · spellpower · −50 accuracy
@@ -7363,8 +7347,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Regenerating** `Regenerating` — positive · spellpower · heals 10 HP at the start of each turn
   - desc: (empty)
-- **Bloodlust** `Bloodlust` — positive · spellpower · +5 damage
-  - desc: (empty)
 - **Fireshield** `Fireshield` — positive · spellpower · when struck in melee: 5 fire damage to the attacker (plus the spell's value)
   - desc: (empty)
 - **Fan_the_Flames** `Fan_the_Flames` — positive · spellpower · burning damage it deals is increased
@@ -7393,8 +7375,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Magic_Mirror** `Magic_Mirror` — positive · spellpower · when targeted by a spell (50% chance): it is turned back on whoever sent it
   - desc: (empty)
-- **Phasing** `Phasing` — positive · spellpower · physical resistance +50%
-  - desc: (empty)
 - **Shimmering** `Shimmering` — positive · spellpower · +5 dodge · when attacked: Dazzled (1 turn) on the attacker, unless already Dazzled
   - desc: (empty)
 - **Encouraged** `Encouraged` — positive · spellpower · +5 initiative
@@ -7413,8 +7393,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Pain_Mirror** `Pain_Mirror` — positive · spellpower · when struck: reflects 50% of the damage taken as physical damage to the attacker
   - desc: (empty)
-- **Ancestral_Guidance** `Ancestral_Guidance` — positive · spellpower · +3 spellpower
-  - desc: (empty)
 - **Ancestral_Vengeance** `Ancestral_Vengeance` — positive · spellpower · hits harder when an ally dies
   - desc: (empty)
 - **Karmic_Bond** `Karmic_Bond` — positive · spellpower · shares 75% of healing with its bond
@@ -7422,8 +7400,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Eternal_Vow** `Eternal_Vow` — positive · spellpower · returns next turn if it dies
   - desc: (empty)
 - **Ancestors_Blessing** `Ancestors_Blessing` — positive · spellpower · +3 initiative · +5 accuracy · +5 dodge · +3 damage · +5 armor · +3 crit chance · +3 spellpower · resists death
-  - desc: (empty)
-- **Blood_Hunger** `Blood_Hunger` — positive · spellpower · heals from the damage it deals
   - desc: (empty)
 - **Shadow_Cloaked** `Shadow_Cloaked` — positive · spellpower · +15 dodge · slips into stealth · harder to spot
   - desc: (empty)
@@ -7446,8 +7422,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fortified** `Fortified` — positive · spellpower · +10 armor · physical resistance +25%
   - desc: (empty)
 - **Golden_Defense** `Golden_Defense` — positive · spellpower · physical resistance +50% · takes less damage from spells
-  - desc: (empty)
-- **Initiative_Buff** `Initiative_Buff` — positive · spellpower · +5 initiative
   - desc: (empty)
 - **Keen_Weapon** `Keen_Weapon` — positive · spellpower · +10 accuracy · +10 crit chance
   - desc: (empty)
@@ -7483,8 +7457,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Shimmering cloak of prismatic light grants resistance to all elements and a dodge bonus.
 - **Strengthened** `Strengthened` — positive · turns 2 · +5 damage
   - desc: (empty)
-- **Hastened** `Hastened` — positive · turns 2 · +5 initiative · +2 movement
-  - desc: (empty)
 - **Shielded** `Shielded` — positive · turns 2 · +10 armor
   - desc: (empty)
 - **Inspired** `Inspired` — positive · turns 2 · +10 accuracy
@@ -7494,8 +7466,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Rage** `Rage` — positive · turns 2 · +5 damage · −10 armor
   - desc: (empty)
 - **Invincible** `Invincible` — positive · turns 3 · hP cannot drop below 1
-  - desc: (empty)
-- **Resolute** `Resolute` — positive · turns 3 · immune to Charmed · immune to Dominated · immune to Feared · immune to Confused · immune to Chaotic
   - desc: (empty)
 - **Riposte_Ready** `Riposte_Ready` — positive · turns 1 · ripostes its next sword attack
   - desc: (empty)
@@ -7540,8 +7510,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ## Blessing `blessing`
 
 - **Death_Immunity** `Death_Immunity` — positive · turns 3 · cannot die · hP cannot drop below 1
-  - desc: (empty)
-- **Physical_Resist** `Physical_Resist` — positive · spellpower · physical resistance +50%
   - desc: (empty)
 - **Air_Immune** `Air_Immune` — positive · spellpower · immune to lightning
   - desc: (empty)
@@ -7681,8 +7649,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: The blow arrives and finds nobody there. You are already elsewhere, and already answering.
 - **None_Shall_Pass** `None_Shall_Pass` — positive · turns 1 · when an enemy comes within reach (within 2 tiles, up to 3 times a turn): makes a free attack against the enemy that came close, Slowed (1 turn) on the enemy that came close
   - desc: The reach of a spear, declared as a rule rather than a threat.
-- **Guarding** `Guarding` — positive · turns 1 · physical resistance +25%
-  - desc: Standing in front of somebody. Harder to put down for it.
 
 ## Elemental earth `elemental.earth`
 
@@ -7740,7 +7706,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Mantra_White_Saviouress** `Mantra_White_Saviouress` — positive · permanent · at the start of its turn (around it, within 3 tiles): heals 1% of max HP, heals 1% of max HP, restores 1% of max mana, restores 1% of max mana, restores 1% of max stamina, restores 1% of max stamina · at the start of its turn (at 5 stacks, once a fight): Mantra White Saviouress Deity (999 turns)
   - desc: (empty)
-- **Mantra_White_Saviouress_Deity** `Mantra_White_Saviouress_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): Resolute (3 turns), Resolute (3 turns) · aura: Tranquil Flow
+- **Mantra_White_Saviouress_Deity** `Mantra_White_Saviouress_Deity` — positive · permanent · when it comes on (around it, within 3 tiles): Mental Immunity (3 turns), Mental Immunity (3 turns) · aura: Tranquil Flow
   - desc: (empty)
 - **Mantra_Lotus_Pinnacle** `Mantra_Lotus_Pinnacle` — positive · permanent · at the start of its turn (at 5 stacks, once a fight): Mantra Lotus Pinnacle Deity (999 turns) · aura: Lotus Pinnacle
   - desc: (empty)
@@ -7867,9 +7833,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Hit_Back** `Hit_Back` — positive · attacks 1 · blow damage x1.2 (against a foe within 1 tile)
   - desc: Hurt, and ready to answer it in kind.
 - **Momentum** `Momentum` — positive · turns 1 · +10% of its base damage damage
-  - desc: Each axe blow carries into the next.
-- **Flurry** `Flurry` — positive · turns 1 · +10% of its base damage damage
-  - desc: Each bare-handed blow carries into the next.
+  - desc: Each blow carries into the next.
 - **Patient** `Patient` — positive · permanent · +5% of its base armor armor · +5% of its base damage damage
   - desc: Still as deep water, and as hard to move.
 - **Roused** `Roused` — positive · turns 1 · +2 initiative

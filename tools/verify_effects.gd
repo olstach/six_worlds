@@ -1738,10 +1738,11 @@ func _check_enemy_sheet_matches_party() -> void:
 	var enemy: Dictionary = EnemySystem._build_enemy("hell_demon_warrior", 900, "hell")
 	var built: Dictionary = enemy.get("derived", {}).duplicate(true)
 	var party: Dictionary = CharacterSystem.create_blank_character()
-	for key in ["attributes", "skills", "traits", "equipment", "perks",
-			"body_plan", "base_resistances", "racial_affinity_bonuses"]:
-		if enemy.has(key):
-			party[key] = enemy[key].duplicate(true)
+	# Everything the sheet holds but what is worked out from it (the random
+	# build may give it anything: an upgrade, an affinity ...).
+	for key in enemy:
+		if not key in ["derived", "allegiance", "name", "max_hp", "max_mana"]:
+			party[key] = enemy[key].duplicate(true) if (enemy[key] is Dictionary or enemy[key] is Array) else enemy[key]
 	CharacterSystem.update_derived_stats(party)
 	for key in _SHEET_KEYS:
 		if str(built.get(key, "missing")) != str(party.derived.get(key, "missing")):
@@ -2471,8 +2472,9 @@ func _check_no_number_in_status_names() -> void:
 		if numbered.search(str(name)) != null:
 			_fail("status %s still has a number in its name" % name)
 	var table: Dictionary = StatusMeasure.renames()
-	if table.size() != 15:
-		_fail("status_renames.json should list 15 renames, has %d" % table.size())
+	# 15 from stage 3a, 15 merged in the loose ends (one status per effect).
+	if table.size() != 30:
+		_fail("status_renames.json should list 30 renames, has %d" % table.size())
 	for old in table:
 		if defs.has(old):
 			_fail("%s should have been renamed to %s" % [old, table[old]])

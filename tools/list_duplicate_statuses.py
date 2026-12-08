@@ -4,7 +4,7 @@ loose ends, Task 7).
 
 Two statuses are duplicates when what they do while they last is equal:
 while_active, periodic, triggers, flags, stacking, upkeep and aura (spec
-5.5). Their frame (duration, categories, polarity, how they are cured) may
+5.5), and spread and save. Their frame (duration, categories, polarity, how they are cured) may
 still differ, and is shown. Each group is printed with where every member is
 named (spells, items, perks, zones, auras, enemies, events ...), so Olaf can
 rule merge or differentiate.
@@ -17,7 +17,12 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ACTS = ["while_active", "periodic", "triggers", "flags", "stacking", "upkeep", "aura"]
+# What a status does, including how it spreads and how it is escaped (save):
+# two statuses alike in all of these are one effect (Olaf, 2026-12-09: one
+# status, one name, for one effect). How long and where it lasts are not what
+# it does: the applier says how long.
+ACTS = ["while_active", "periodic", "triggers", "flags", "stacking", "upkeep", "aura",
+        "spread", "save"]
 WRITING = {"name", "icon", "description", "notes", "_comment", "_note"}
 
 

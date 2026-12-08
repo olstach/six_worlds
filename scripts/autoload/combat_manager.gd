@@ -1771,7 +1771,7 @@ func _start_current_turn() -> void:
 		_remove_status_by_name(unit, "Extra_Action")
 		combat_log.emit("%s surges with extra energy — gains a bonus action!" % unit.unit_name)
 
-	# skip_next_action (Prone, Knocked_Down, …): costs 1 action to stand up at the
+	# skip_next_action (Knocked_Down, …): costs 1 action to stand up at the
 	# start of this turn, then every status carrying the effect is consumed.
 	if StatusRules.has_flag(unit, "skip_next_action"):
 		unit.actions_remaining = maxi(0, unit.actions_remaining - 1)
@@ -5367,7 +5367,7 @@ func _apply_status_effect(unit: Node, status: String, duration: int, value: int 
 
 	# --- An `immune:<name | category | polarity>` flag on something it carries ---
 	#
-	# Mental_Immunity and Resolute say `immune:Charmed`, `immune:Feared`...;
+	# Mental_Immunity says `immune:Charmed`, `immune:Feared`...;
 	# Cleansed says `immune:negative`. One rule, in data, for all of them.
 	if StatusRules.immune_to(unit, status, def):
 		if unit.has_method("show_resisted_text"):
@@ -9214,7 +9214,7 @@ func _process_weapon_on_hit_procs(attacker: Node, defender: Node, result: Dictio
 		return
 	var weapon = attacker.get_equipped_weapon()
 
-	# A crit: the attacker's `crit` triggers (a worn Trishula's Pinned).
+	# A crit: the attacker's `crit` triggers (a worn Trishula's Rooted).
 	if result.get("crit", false):
 		for entry in attacker.status_effects.duplicate():
 			if _status_entry_index(attacker, entry) != -1 and not is_idle_hand(entry):

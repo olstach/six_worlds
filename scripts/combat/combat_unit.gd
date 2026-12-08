@@ -673,7 +673,7 @@ func get_attack_damage() -> int:
 	# Add skill-based damage bonus from derived stats (set by update_derived_stats)
 	base_damage += derived.get("damage", 0)
 
-	# Flat stat.damage holds (fortify/drain: Bloodlust, Weakened, ...) join the
+	# Flat stat.damage holds (fortify/drain: Strengthened, Weakened, ...) join the
 	# total here, BEFORE the damage_pct below, so a fire-affinity percentage
 	# scales them like every other flat bonus. Their multiply/set come last.
 	base_damage += int(round(ValuePaths.flat_sum(self, "stat.damage")))

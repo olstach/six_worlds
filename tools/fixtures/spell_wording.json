@@ -33,10 +33,6 @@
 		"target: a chosen tile",
 		"summons a Ancestral Guardian"
 	],
-	"ancestral_guidance": [
-		"target: one ally",
-		"Ancestral Guidance (the spell's duration)"
-	],
 	"ancestral_spirit": [
 		"target: a chosen tile",
 		"summons a Ancestral Spirit"
@@ -168,13 +164,9 @@
 		"70 ice damage (plus spellpower)",
 		"30% chance of Frozen (the spell's duration)"
 	],
-	"blood_hunger": [
-		"target: one ally",
-		"Blood Hunger (the spell's duration)"
-	],
 	"bloodlust": [
 		"target: one ally",
-		"Bloodlust (the spell's duration)"
+		"Strengthened (the spell's duration)"
 	],
 	"blur": [
 		"target: one ally",
@@ -344,7 +336,7 @@
 	],
 	"crystal_light": [
 		"target: the whole battlefield",
-		"removes Invisible, Blurred, Shadow Cloaked, Smoke Form, Chameleon, Shimmering, Phasing, Mirror Images",
+		"removes Invisible, Blurred, Shadow Cloaked, Smoke Form, Chameleon, Shimmering, Armored Major, Mirror Images",
 		"Revealed (1 turn)",
 		"kills it outright if it is a illusion"
 	],
@@ -604,7 +596,7 @@
 	],
 	"freedom": [
 		"target: one ally",
-		"removes Rooted, Slowed, Held, Paralyzed, Immobilized, Grounded, Petrified, Shadow Pinned, Caged, Entangled, Trapped, Pinned, Subjugated"
+		"removes Rooted, Slowed, Held, Paralyzed, Immobilized, Grounded, Petrified, Shadow Pinned, Caged, Entangled, Trapped, Subjugated"
 	],
 	"frog": [
 		"target: a chosen tile",
@@ -729,7 +721,7 @@
 		"target: enemies in the area",
 		"area: Circle (radius 3)",
 		"25 black damage (plus spellpower)",
-		"save (Strength, medium): on a fail Held (until it saves), Drowning (3 turns); on a pass Slowed After Escape (2 turns)"
+		"save (Strength, medium): on a fail Held (until it saves), Drowning (3 turns); on a pass Slowed (2 turns)"
 	],
 	"haste": [
 		"target: one ally",
@@ -905,7 +897,7 @@
 		"50 lightning damage (plus spellpower)",
 		"Lightning Form (the spell's duration)",
 		"Air Immune (the spell's duration)",
-		"Physical Resist (the spell's duration)",
+		"Armored Major (the spell's duration)",
 		"Water Vulnerable (the spell's duration)"
 	],
 	"living_armor": [
@@ -1102,7 +1094,7 @@
 	],
 	"phasing": [
 		"target: one ally",
-		"Phasing (the spell's duration)"
+		"Armored Major (the spell's duration)"
 	],
 	"plague_waters": [
 		"target: enemies in the area",
@@ -1177,7 +1169,7 @@
 	"rain": [
 		"target: everyone in the area",
 		"area: Circle (radius 3)",
-		"Movement Debuff (the spell's duration)",
+		"Slowed (the spell's duration)",
 		"Range Debuff (the spell's duration)"
 	],
 	"rain_of_mud": [
@@ -1190,7 +1182,7 @@
 		"target: allies in the area",
 		"area: Circle (radius 3)",
 		"heals 60 HP (plus half of spellpower)",
-		"Initiative Buff (the spell's duration)",
+		"Encouraged (the spell's duration)",
 		"Extra Action (the spell's duration)"
 	],
 	"rainbow_cloak": [
@@ -1345,7 +1337,7 @@
 	],
 	"slippery_slope": [
 		"target: one enemy",
-		"Prone (the spell's duration)"
+		"Knocked Down (the spell's duration)"
 	],
 	"slow": [
 		"target: one enemy",
@@ -1468,7 +1460,7 @@
 	],
 	"stone_prison": [
 		"target: one enemy",
-		"Imprisoned (3 turns)"
+		"Held (3 turns)"
 	],
 	"stone_shell": [
 		"target: one ally or yourself",
@@ -1624,7 +1616,7 @@
 		"area: Circle (radius 4)",
 		"100 crushing damage (plus spellpower)",
 		"Frozen (the spell's duration)",
-		"Prone (the spell's duration)"
+		"Knocked Down (the spell's duration)"
 	],
 	"vajra_strike": [
 		"target: one enemy",

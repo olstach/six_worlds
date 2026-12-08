@@ -2856,54 +2856,36 @@ Moving content onto one shared effect language. The design is at
   rest code (they act on the rest, not as an activity). A rest-flow pass
   could make them perk `unlocks` read as data.
 
-### Statuses that do the same thing (2026-12-08, loose ends Task 7)
+### Statuses that do the same thing — done (2026-12-09, loose ends Task 7)
 
-`python3 tools/list_duplicate_statuses.py` lists statuses that do the same
-while they last (while_active, periodic, triggers, flags, stacking, upkeep,
-aura — spec 5.5) and where each is used; their frame (duration, categories,
-save, cures) may differ, and the script says how. 16 groups. A ruling each,
-proposed — **merge** (one name kept, every use moved to it; the frame moves
-to whoever applies it), **differentiate** (say what each should do) or
-**keep** (the same rule under two names on purpose):
+Olaf's ruling: one status, one name, for one effect; how long it lasts is the
+applier's (a spell's `duration`, scaled by the caster's Enchantment and
+spellpower), never part of what the status is. Of the duplicate spells,
+Clarity and Lifelink stay; Ancestral Guidance and Blood Hunger are gone.
+`tools/merge_duplicate_statuses.py` folded 15 statuses into the one kept
+for their effect (a save holding an old name maps it on load,
+`SaveManager.RENAMED_STATUSES`), and `validate_data.py` now refuses two
+statuses that do the same (`tools/list_duplicate_statuses.py`: what a status
+does while it lasts, how it spreads and how it is escaped).
 
-- [ ] **Held = Paralyzed = Immobilized = Imprisoned** (cannot move or act;
-  differ in duration, save, categories). *Merge* Held into Paralyzed;
-  *differentiate* Imprisoned (a Space prison: untargetable too?) and keep
-  Immobilized (a perk and a zone use it).
-- [ ] **Physical_Resist = Phasing = Armored_Major** (+50 physical resist).
-  *Merge* Physical_Resist into Armored_Major; *differentiate* Phasing
-  (Space: dodge, or a chance to be missed).
-- [ ] **Slowed = Movement_Debuff = Slowed_After_Escape** (half movement).
-  *Merge* all three into Slowed.
-- [ ] **Ancestral_Guidance = Awareness_Buff** (+3 spellpower; Clarity, level
-  3, does what the level 1 spell does). *Differentiate* — Awareness_Buff
-  gives +Awareness, as its name says.
-- [ ] **Armored_Minor = Guarding** (+25 physical resist). *Keep* — Guarding
-  is a perk's stance, Armored_Minor a spell.
-- [ ] **Bloodlust = Strengthened** (+5 damage). *Differentiate* Bloodlust
-  (damage and lifesteal, or damage for a defence cost).
-- [ ] **Burning = Witchfire** (fire each turn; Witchfire spreads
-  differently). *Keep* — the spread is the difference.
-- [ ] **Diseased = Plague** (poison and Constitution drain; Plague spreads).
-  *Keep* — as Burning/Witchfire.
-- [ ] **Encouraged = Initiative_Buff** (+5 initiative; differ in scope).
-  *Merge* into Encouraged.
-- [ ] **Entangled = Grappled** (cannot move, −15 dodge; differ in save and
-  cures). *Keep* — vines and a wrestler are cured differently.
-- [ ] **Hasted = Hastened** (+5 initiative, +2 movement). *Merge* into
-  Hasted.
-- [ ] **Lifelink = Blood_Hunger** (lifesteal; Lifelink is level 5, Blood
-  Hunger level 3, identical). *Differentiate* — Blood Hunger adds damage or
-  costs HP, Lifelink heals more.
-- [ ] **Mental_Immunity = Resolute** (immune to the five mind statuses).
-  *Merge* into Mental_Immunity.
-- [ ] **Momentum = Flurry** (+10% damage for a turn after a hit; the axe
-  perk and Keep Hitting). *Keep* — one rule for two weapons, told apart by
-  their writing.
-- [ ] **Prone = Knocked_Down** (skip the next action, −10 armour). *Merge*
-  into Prone.
-- [ ] **Rooted = Pinned** (cannot move). *Keep* or *merge* — Pinned is an
-  arrow's, Rooted a spell's; nothing but the name differs.
+- [x] Imprisoned → Held; Physical_Resist, Phasing → Armored_Major;
+  Movement_Debuff, Slowed_After_Escape → Slowed; Ancestral_Guidance →
+  Awareness_Buff; Guarding → Armored_Minor; Bloodlust → Strengthened;
+  Hastened → Hasted; Blood_Hunger → Lifelink; Resolute → Mental_Immunity;
+  Flurry → Momentum; Prone → Knocked_Down; Pinned → Rooted;
+  Initiative_Buff → Encouraged.
+- **Kept apart, as they do different things:** Burning / Witchfire and
+  Diseased / Plague (each spreads its own way); Held / Paralyzed /
+  Immobilized and Entangled / Grappled (different escape: a Strength save, a
+  Focus save, none).
+- **What changed in play:** a second slow stacks on the first (the same
+  x0.25 movement, one entry) and, being Slowed, cancels Haste (Hands of the
+  Drowned, Rain); Rain of Revival's initiative ends with the fight.
+- [ ] **Duration as the applier's alone.** 599 status applications say how
+  long; 142 (75 in items, 67 in spells) still fall back to the status's own
+  `duration`, which also names its clock (turns, attacks, casts, combats,
+  permanent, until a save). Next step if wanted: every application names its
+  length and the status keeps only its clock.
 
 ## 16. Spell balance and cuts (review 2026-11-23)
 

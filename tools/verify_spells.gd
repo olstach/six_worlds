@@ -2025,17 +2025,20 @@ const SPELL_CHANGED_NUMBERS: Dictionary = {
 	"precision|strong": {
 		"units.ally.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.accuracy", "fortify", 10.0], ["stat.crit_chance", "fortify", 8.0], ["stat.range", "fortify", 2.0]]},
 	"rain|normal": {
-		"units.ally.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		# Loose ends: the ally's two slows are one Slowed of 2 stacks (x0.25, as before).
+		"units.ally.flags.effect_holds": [["stat.movement", "multiply", 0.25], ["stat.range", "drain", 2.0]],
 		"units.caster.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
-		"units.enemy.flags.effect_holds": [["stat.initiative", "fortify", 5.0], ["stat.movement", "fortify", 2.0], ["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		# Loose ends: the slow is Slowed now, which cancels the enemy's Haste.
+		"units.enemy.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
 		"units.enemy_2.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
 		"units.enemy_3.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
 		"units.enemy_4.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
 		"units.enemy_5.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]]},
 	"rain|strong": {
-		"units.ally.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		# Loose ends: the ally's two slows are one Slowed of 2 stacks (x0.25, as before).
+		"units.ally.flags.effect_holds": [["stat.movement", "multiply", 0.25], ["stat.range", "drain", 2.0]],
 		"units.caster.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
-		"units.enemy.flags.effect_holds": [["stat.initiative", "fortify", 5.0], ["stat.movement", "fortify", 2.0], ["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
+		"units.enemy.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
 		"units.enemy_2.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
 		"units.enemy_3.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
 		"units.enemy_4.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],

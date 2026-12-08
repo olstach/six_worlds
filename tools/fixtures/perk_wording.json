@@ -554,8 +554,8 @@
 		"immune to rooted (above half HP)"
 	],
 	"keep_hitting": [
-		"when it hits: Flurry (1 turn), removes Flurry",
-		"when its attack misses: removes Flurry"
+		"when it hits: Momentum (1 turn), removes Momentum",
+		"when its attack misses: removes Momentum"
 	],
 	"kill_zone": [
 		"target: yourself",
@@ -632,7 +632,7 @@
 		"costs 10 stamina, once a fight, needs its weapon in hand"
 	],
 	"mystic_healer": [
-		"when its spell lands: one of Strengthened (2 turns), Hastened (2 turns), Shielded (2 turns), Inspired (2 turns), picked at random"
+		"when its spell lands: one of Strengthened (2 turns), Hasted (2 turns), Shielded (2 turns), Inspired (2 turns), picked at random"
 	],
 	"necromancer": [
 		"kills (up to 2 times a fight): drains 10 mana"
@@ -819,7 +819,7 @@
 	"roots_of_the_world": [
 		"target: your whole party",
 		"+25 armor (3 turns)",
-		"Resolute (3 turns)",
+		"Mental Immunity (3 turns)",
 		"costs nothing, once a fight"
 	],
 	"rousing_display": [
@@ -899,7 +899,7 @@
 	"stalwart_guardian": [
 		"target: one ally within 1 tile",
 		"a blow at it may strike whoever guards it instead (1 turn)",
-		"Guarding (1 turn)",
+		"Armored Minor (1 turn)",
 		"costs nothing"
 	],
 	"stand_in_the_gap": [
@@ -1010,7 +1010,7 @@
 	"the_river_has_no_shape": [
 		"target: yourself",
 		"Levitating (3 turns)",
-		"Resolute (3 turns)",
+		"Mental Immunity (3 turns)",
 		"costs nothing, once a fight"
 	],
 	"this_is_the_moment": [

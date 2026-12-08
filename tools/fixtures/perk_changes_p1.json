@@ -449,7 +449,7 @@
 				"keep_hitting": {
 					"kill.caster.statuses": [
 						[
-							"Flurry",
+							"Momentum",
 							1.0,
 							0.0,
 							1.0
@@ -457,7 +457,7 @@
 					],
 					"strike.caster.statuses": [
 						[
-							"Flurry",
+							"Momentum",
 							1.0,
 							0.0,
 							1.0
@@ -465,7 +465,7 @@
 					],
 					"strike_ambush.caster.statuses": [
 						[
-							"Flurry",
+							"Momentum",
 							1.0,
 							0.0,
 							1.0
@@ -473,7 +473,7 @@
 					],
 					"strike_behind.caster.statuses": [
 						[
-							"Flurry",
+							"Momentum",
 							1.0,
 							0.0,
 							1.0
@@ -481,7 +481,7 @@
 					],
 					"strike_crit.caster.statuses": [
 						[
-							"Flurry",
+							"Momentum",
 							1.0,
 							0.0,
 							1.0
@@ -489,7 +489,7 @@
 					],
 					"strike_hurt.caster.statuses": [
 						[
-							"Flurry",
+							"Momentum",
 							1.0,
 							0.0,
 							1.0
@@ -497,7 +497,7 @@
 					],
 					"strike_low.caster.statuses": [
 						[
-							"Flurry",
+							"Momentum",
 							1.0,
 							0.0,
 							1.0
@@ -505,7 +505,7 @@
 					],
 					"strike_stealth.caster.statuses": [
 						[
-							"Flurry",
+							"Momentum",
 							1.0,
 							0.0,
 							1.0
@@ -513,7 +513,7 @@
 					],
 					"strike_twice.first.caster.statuses": [
 						[
-							"Flurry",
+							"Momentum",
 							1.0,
 							0.0,
 							1.0
@@ -521,7 +521,7 @@
 					],
 					"strike_twice.second.caster.statuses": [
 						[
-							"Flurry",
+							"Momentum",
 							1.0,
 							0.0,
 							2.0
