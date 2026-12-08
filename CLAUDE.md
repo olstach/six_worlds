@@ -180,6 +180,14 @@ both are kept current; this section is only a summary.**
   resolved through the spell pipeline by `CombatManager.use_technique`; an
   item may carry one too (Kangling, Phurba). There is no `combat_data` any
   more; the arena and AI read techniques (`_techniques_of`)
+- Loose ends (spec `docs/superpowers/specs/2026-12-07-normalization-loose-ends-design.md`):
+  one difficulty ladder for fights, event rolls and saves — `trivial`,
+  `easy`, `medium`, `hard`, `very_hard`, `impossible`, no aliases
+  (`Difficulty`). A summon is built like an enemy from its template and a
+  budget (`CombatManager.summon_budget`, `EnemySystem.build_summon`);
+  `summons.<path>` holds are lent to the owner's summons; a summon gives half
+  XP, no gold, no loot. Camp activities are `camp_activities.json` rows whose
+  `effects` run through `resolve_world` (`CampSystem.execute_activity`)
 - The crafting skill is `smithing` in code/data; races use `birth`
   terminology in UI code
 

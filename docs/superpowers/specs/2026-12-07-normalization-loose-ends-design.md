@@ -235,3 +235,35 @@ not.
   attribute weights and skills (derived from today's numbers and tags: a
   fire deva weights Focus and fire magic, a bear Strength and Constitution).
 - Which new ops the camp bodies need, as long as each is universal.
+
+## 8. As built (2026-12-08)
+
+Plan `docs/superpowers/plans/2026-12-07-normalization-loose-ends.md`,
+commits `0b25054..` on `normalization-stage3b-special`; every ruling is in
+`.superpowers/sdd/2026-12-07-normalization-loose-ends/progress.md`.
+
+- **Ladder (5.1):** `scripts/combat/difficulty.gd` — trivial, easy, medium,
+  hard, very_hard, impossible for fights, rolls and saves; the 206 fights
+  migrated (`tools/fixtures/difficulty_migration.json`); an old saved word is
+  mapped once at load. No fight picks from a pool, so there was nothing to
+  list there.
+- **Summons (5.2):** built by `EnemySystem.build_summon` from their template
+  and `CombatManager.summon_budget` (level base × spell bonus × budget_pct ×
+  (1 + summon_budget_pct)); `level_base` was refitted so per-level HP and
+  damage stay within 10% of before, and summons get no breadth skills.
+  Objects (no attack) are templates; Ice Totem and Crystal Guardian attack
+  standing still (innate Immovable). `summons.<path>` holds are lent through
+  `ValuePaths._holds_of`. Half XP, no gold, no loot.
+- **Camp (5.3):** `camp_activities.json`, effect lists run by
+  `resolve_world`; eleven new ops and five new conditions, each universal.
+  All 31 measured outcomes match the old code
+  (`tools/fixtures/camp_baseline.json`). Not done: the rest-time Well Rested
+  and Safe Campsite (rest flow, TODO §17); Craft Item is a stub because its
+  four items do not exist.
+- **Items (5.4):** the Damaru rhythm is two statuses (Damaru_Rhythm stacks
+  to 3, Damaru_Peak takes 40% off the next spell); the Urumi sweep is
+  `propagation.cleave`; the Chakram's pass-through is `propagation.pierce`;
+  `fragile` and `retrievable` dropped (material fragility already does the
+  first, nothing reads the second); gilding is said in the tooltip.
+- **Duplicates (5.5):** `tools/list_duplicate_statuses.py`, 16 groups with
+  a proposal each in TODO §17; Olaf's rulings are still to come.

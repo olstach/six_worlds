@@ -194,10 +194,13 @@ an XP budget:
   player's strength.
 - `tier_multipliers` — imp, shade, devil, boss, from the enemies in the fight.
 - `bands` — the common/uncommon/rare roll and how often each comes up.
-- `difficulty` — what the `easy` / `normal` / `hard` / `very_hard` / `boss`
-  word on an event fight or map mob does. `xp_multiplier` is the main knob;
-  `min_tier` and `band` are explained in the file's `_comment_difficulty`.
-  Leave `normal` at 1.0 — every fight without a difficulty uses it.
+- `difficulty` — what the word on an event fight or map mob does. There is
+  one ladder for fights, event rolls and saves — `trivial`, `easy`, `medium`,
+  `hard`, `very_hard`, `impossible` — and no other words or aliases
+  (`scripts/combat/difficulty.gd`, which also holds the roll DCs and save shifts).
+  `xp_multiplier` is the main knob; `min_tier` and `band` are explained in
+  the file's `_comment_difficulty`. Leave `medium` at 1.0 — every fight
+  without a difficulty uses it.
 
 More XP makes enemies stronger the way a stronger character is stronger (better
 attributes, skills, gear, spells), and the party's reward is a fraction of it,
@@ -205,6 +208,24 @@ so a harder fight also pays more without a separate rule. After a change, run
 `tools/verify_all.sh`: the validator rejects difficulty words the table does not
 know, and `verify_enemy_xp` checks each tier still builds stronger parties than
 the one below it.
+
+### Summons
+
+A summon is built like an enemy: its template in `summon_templates.json` and
+an XP budget, `CombatManager.summon_budget` — the spell level's base
+(`summons.level_base`) × the caster's spell bonus × the template's
+`budget_pct` × (1 + the caster's `summon_budget_pct`). `EnemySystem.build_summon`
+spends it. A hold on `summons.<path>` (a perk's, an item's) is lent to every
+summon its owner has, as it changes. A summon is worth half XP to the side
+that kills it, and no gold or loot.
+
+### Camp activities
+
+The camp menu is `resources/data/camp_activities.json`: each activity says
+who can do it (`skill_req`, `unlock_req`), what it costs, what it `requires`
+of the performer, the line the camp log shows, and its `effects` — an effect
+list run off the battlefield with the performer as caster, the same language
+an event or a shrine speaks. Its writing is in `CONTENT.md` under Camp.
 
 ### Enemy AI templates
 
