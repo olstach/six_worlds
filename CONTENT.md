@@ -480,6 +480,140 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     > Where air vibrates through space, sound is born — not mere noise but the primordial vibration that shapes reality. Sound magic is the discipline of mantra and resonance: battle chants that sharpen the will, dirges that sap the spirit, sonic blasts that shatter armor and silence, and the legendary eleventh note that transcends all structure.
   - theme: Vibration, mantra, resonance. Sound shatters and commands.
 
+# Camp
+
+## Spiritual `Spiritual`
+
+- **Sadhana** `sadhana` — yoga 3
+  - desc: Karma purification practice — auto-picks best available ritual tier
+  - effect: ~20–100 karma purified; Yoga 5+ gets trait purge chance
+  - message: {performer} sits for the sadhana.
+- **Mantra Recitation** `mantra_recitation` — yoga 2
+  - desc: Quiet mantra accumulation toward yidam relationship
+  - effect: Builds mantra count by Yoga level; small pressure calm
+  - message: {performer} sits in quiet recitation.
+- **Spiritual Cleansing** `spiritual_cleansing` — ritual 3
+  - desc: A purification rite targeting psychic corruption and spiritual miasma
+  - effect: Cures Psychic Miasma and Spiritual Corruption (Ritual 3/5 required)
+  - message: {performer} performs a purification rite.
+- **Guided Practice** `guided_practice` — learning 3 · needs camp:guided_practice
+  - desc: Walk a companion through a spell you know
+  - effect: Teach one spell to someone who can already work its school
+  - message: {performer} gives a lesson.
+- **Inspiring Sermon** `inspiring_sermon` — needs camp:inspiring_sermon
+  - desc: Say the thing the party needs to hear
+  - effect: +5% damage and +10% on skill checks until the next fight; twice at most
+  - message: {performer} speaks, and the party stands a little straighter.
+- **Craft Charm** `craft_charm` — or ritual 3 + fire_magic 3 · or ritual 3 + water_magic 3 · or ritual 3 + earth_magic 3 · or ritual 3 + air_magic 3 · or ritual 3 + space_magic 3 · or ritual 3 + white_magic 3 · or ritual 3 + black_magic 3 · or ritual 3 + sorcery 3 · or ritual 3 + enchantment 3 · or ritual 3 + summoning 3 · costs 2 reagents
+  - desc: Weave a consumable charm attuned to your strongest magic school
+  - effect: Gain a school charm; Ritual + school 10+ yields a finer one
+  - message: {performer} binds reagents and mantra into a charm.
+
+## Medical `Medical`
+
+- **Herb Preparation** `herb_preparation` — medicine 2
+  - desc: Process raw herbs into more efficient healing forms
+  - effect: +15% HP restore bonus on next rest
+  - message: {performer} prepares the herbs carefully. Next rest heals +15% more HP.
+- **Field Surgery** `field_surgery` — medicine 4 · costs 2 herbs
+  - desc: Treat bleeds, infections, wounds, and diseases
+  - effect: Cure persistent wounds/diseases; higher Medicine treats more severe conditions
+  - message: {performer} performs field surgery.
+
+## Alchemy `Alchemy`
+
+- **Brew Potions** `brew_potions` — alchemy 3 · costs 2 reagents
+  - desc: Convert reagents into healing potions at camp
+  - effect: Gain 1–3 potions (health/mana) based on Alchemy level
+  - message: {performer} brews at camp.
+- **Brew Bombs & Poisons** `brew_combat` — alchemy 4 · costs 3 reagents
+  - desc: Craft combat consumables from reagents
+  - effect: Gain 1–2 fire bombs, poison bombs, or acid bombs
+  - message: {performer} brews combat supplies.
+
+## Maintenance `Maintenance`
+
+- **Deep Repair** `deep_repair` — smithing 2 · costs 3 scrap
+  - desc: Full durability restore on all party equipment
+  - effect: All equipped items restored to 100% durability
+  - message: All equipped items restored to full durability.
+- **Weapon Work** `weapon_work` — smithing 4 · costs 2 scrap
+  - desc: Fine-tune weapons for the coming fight
+  - effect: +4 accuracy for the party next combat
+  - message: Weapons honed. Party gains +4 accuracy next combat.
+- **Craft Camp Supplies** `craft_item` — smithing 3 · costs 2 scrap · stub
+  - desc: Shape raw scrap into useful field gear
+  - effect: Gain 1–2 supplies (rope, torch, bandage, or arrowhead)
+  - message: {performer} works the scrap into useful kit.
+- **Reinforce Gear** `reinforce` — smithing 1 · needs camp:reinforce · costs 3 scrap
+  - desc: Work a piece of equipment over until it is better than it was
+  - effect: +10% to one equipped item's main stat, permanently
+  - message: {performer} works a piece of equipment over.
+- **Brew Coatings** `brew_coatings` — alchemy 3 · needs camp:brew_coatings · costs 2 herbs
+  - desc: Render herbs down into what will sit on a blade
+  - effect: Gain 1–2 weapon coatings; Alchemy 7+ may yield a rare one
+  - message: {performer} works the herbs down to a residue.
+
+## Social `Social`
+
+- **Night Music** `night_music` — performance 5
+  - desc: A long musical session — lifts spirits and may draw a passing presence
+  - effect: Deep pressure decay; 20% chance of a camp encounter
+  - message: {performer} plays long into the night. Old tensions dissolve in the sound.
+- **Campfire Story** `campfire_story` — or performance 3 · or comedy 3
+  - desc: Stories and laughter ease the party's burdens
+  - effect: Party-wide −30 emotional pressure (all elements)
+  - message: {performer} tells stories around the fire. Tension fades from the party.
+- **Encouraging Words** `encouraging_words` — leadership 3
+  - desc: Rally the party for what lies ahead
+  - effect: +2 Initiative and Finesse for all — next combat
+  - message: The party rallies. +2 Initiative and Finesse next combat.
+
+## Learning `Learning`
+
+- **Study Recent Events** `study` — learning 2
+  - desc: Reflect on recent encounters to extract lessons
+  - effect: Performer gains XP based on Learning level
+  - message: {performer} reflects on recent events.
+
+## Survival `Survival`
+
+- **Forage** `forage` — logistics 2
+  - desc: Gather herbs and food from the surrounding terrain
+  - effect: Gain herbs + food based on Logistics level
+  - message: {performer} forages.
+- **Scout Surroundings** `scout` — logistics 3
+  - desc: Secure the perimeter before settling in
+  - effect: No disturbance this rest; reveal nearby tiles
+  - message: Scout secures the perimeter. No disturbance this rest. Nearby area revealed.
+- **Cover Tracks** `guile_work` — guile 4
+  - desc: Obscure the camp and lay false trails into the dark
+  - effect: −20% disturbance chance next rest; −25% ambush chance next combat
+  - message: False trails set, signs obscured. The camp is harder to find. Next rest: −20% disturbance. Next combat: −25% ambush chance.
+- **Scout Ahead** `scout_ahead` — logistics 1 · needs camp:scout_ahead
+  - desc: Read the land for a day's march in every direction
+  - effect: Reveal a wide area around the camp
+  - message: {performer} reads the land.
+- **Set Snares** `set_snares` — or smithing 2 · or thievery 2
+  - desc: Lay snares around the camp before sleeping
+  - effect: Overnight food (and sometimes herbs); small chance of drawing a creature
+  - message: {performer}'s snares catch well overnight.
+
+## Combat prep `Combat Prep`
+
+- **Sharpen Weapons** `sharpen` — any weapon 3
+  - desc: Hone edges and re-wrap grips
+  - effect: +4 accuracy next combat (party-wide)
+  - message: {performer} sharpens their weapons. +4 accuracy next combat.
+- **Spar** `spar` — any weapon 4
+  - desc: Light sparring session to keep reflexes sharp
+  - effect: Performer gains 8 XP
+  - message: {performer} spars in the firelight.
+- **Combat Drill** `drill` — leadership 5
+  - desc: Run the party through formations and reaction drills
+  - effect: +3 Initiative for all — next combat
+  - message: The party runs drills until the fire burns low. +3 Initiative next combat.
+
 # Births
 
 ## Hell `hell`

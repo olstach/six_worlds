@@ -733,7 +733,7 @@ func _check_world_perks() -> void:
 			["reinforce", "reinforce"], ["inspiring_sermon", "inspiring_sermon"],
 			["applied_toxicology", "brew_coatings"]]:
 		var activity: Dictionary = {}
-		for a in CampSystem.ACTIVITIES:
+		for a in CampSystem.all_activities():
 			if str(a.get("id", "")) == pair[1]:
 				activity = a
 		if activity.has("perk_req"):

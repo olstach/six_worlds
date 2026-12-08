@@ -102,6 +102,8 @@ GRANT_FIELDS = _gd_dict_of_lists(_vocab_src, "GRANT_FIELDS")
 GRANT_REQUIRED = _gd_dict_of_lists(_vocab_src, "GRANT_REQUIRED")
 GRANT_TOKENS = _gd_list(_vocab_src, "GRANT_TOKENS")
 SUPPLY_KINDS = _gd_list(_vocab_src, "SUPPLY_KINDS")
+CURE_KINDS = _gd_list(_vocab_src, "CURE_KINDS")
+REVEAL_SHAPES = _gd_list(_vocab_src, "REVEAL_SHAPES")
 _gs_src = _read("scripts/autoload/game_state.gd")
 _m_worlds = re.search(r"var WORLDS: Dictionary = \{(.*?)\n\}", _gs_src, re.S)
 WORLD_IDS = re.findall(r'^\t"(\w+)": \{', _m_worlds.group(1), re.M) if _m_worlds else []
@@ -809,6 +811,74 @@ def _validate_op(op, effect, where, errs, spell_ctx=NOT_SPELL):
     elif op == "reveal":
         if str(effect.get("what", "")) not in REVEAL_WHAT:
             errs.append(f"{where}: reveal what '{effect.get('what', '')}' unknown ({_j(REVEAL_WHAT)})")
+        _validate_magnitude(effect, "radius", False, where, errs)
+        if "shape" in effect and effect["shape"] not in REVEAL_SHAPES:
+            errs.append(f"{where}: reveal shape '{effect['shape']}' unknown ({_j(REVEAL_SHAPES)})")
+    elif op == "first_of":
+        branches = effect.get("of")
+        if not isinstance(branches, list) or not branches:
+            errs.append(f"{where}: first_of needs 'of', a non-empty list of {{if?, effects}}")
+        else:
+            for i, b in enumerate(branches):
+                if not isinstance(b, dict) or not isinstance(b.get("effects"), list):
+                    errs.append(f"{where}.of[{i}]: a branch is {{if?, effects}}")
+                    continue
+                for k in b:
+                    if k not in ("if", "effects"):
+                        errs.append(f"{where}.of[{i}]: unknown branch field '{k}'")
+                if "if" in b:
+                    _validate_conditions(b["if"], f"{where}.of[{i}]", errs)
+                for j, e in enumerate(b["effects"]):
+                    if not isinstance(e, dict):
+                        errs.append(f"{where}.of[{i}].effects[{j}]: must be an effect object")
+                    else:
+                        errs.extend(check_effect(e, f"{where}.of[{i}].effects[{j}]", False, spell_ctx))
+    elif op == "calm":
+        _require(effect, ["amount"], where, errs)
+        _validate_magnitude(effect, "amount", False, where, errs)
+    elif op == "purify_karma":
+        _require(effect, ["skill", "tier"], where, errs)
+        if "skill" in effect and str(effect["skill"]) not in SKILL_IDS:
+            errs.append(f"{where}: purify_karma skill '{effect['skill']}' unknown")
+        if "tier" in effect and not (_is_number(effect["tier"]) and 0 <= int(effect["tier"]) <= 3):
+            errs.append(f"{where}: purify_karma tier is 0-3")
+    elif op == "purge_trait":
+        _require(effect, ["by"], where, errs)
+        if not isinstance(effect.get("by"), list) or not effect["by"]:
+            errs.append(f"{where}: purge_trait by is a list of {{skill, min?}}")
+        else:
+            for b in effect["by"]:
+                if (not isinstance(b, dict) or str(b.get("skill", "")) not in SKILL_IDS
+                        or not all(k in ("skill", "min") for k in b)
+                        or ("min" in b and not _is_number(b["min"]))):
+                    errs.append(f"{where}: purge_trait by entry {b} must be {{skill, min?}}")
+        if "ease" in effect and not _is_number(effect["ease"]):
+            errs.append(f"{where}: purge_trait ease must be a number")
+    elif op == "count":
+        _require(effect, ["name", "by"], where, errs)
+        _validate_magnitude(effect, "by", False, where, errs)
+    elif op in ("repair", "teach_spell", "camp_event"):
+        pass
+    elif op == "improve_item":
+        _require(effect, ["pct", "slots"], where, errs)
+        if "pct" in effect and not (_is_number(effect["pct"]) and effect["pct"] > 0):
+            errs.append(f"{where}: improve_item pct must be a number above 0")
+        if not isinstance(effect.get("slots"), list) or not effect["slots"]:
+            errs.append(f"{where}: improve_item slots is a non-empty list of equipment slots")
+    elif op == "cure":
+        _require(effect, ["kind", "skill"], where, errs)
+        if "kind" in effect and effect["kind"] not in CURE_KINDS:
+            errs.append(f"{where}: cure kind '{effect['kind']}' unknown ({_j(CURE_KINDS)})")
+        if "skill" in effect and str(effect["skill"]) not in SKILL_IDS:
+            errs.append(f"{where}: cure skill '{effect['skill']}' unknown")
+        if "all" in effect and not isinstance(effect["all"], bool):
+            errs.append(f"{where}: cure all must be true or false")
+    elif op == "forage":
+        _require(effect, ["skill"], where, errs)
+        if "skill" in effect and str(effect["skill"]) not in SKILL_IDS:
+            errs.append(f"{where}: forage skill '{effect['skill']}' unknown")
+        if "per" in effect and not (_is_number(effect["per"]) and effect["per"] >= 1):
+            errs.append(f"{where}: forage per must be a number, 1 or more")
     elif op == "affect_mob":
         if str(effect.get("what", "")) not in AFFECT_MOB_WHAT:
             errs.append(f"{where}: affect_mob what '{effect.get('what', '')}' unknown ({_j(AFFECT_MOB_WHAT)})")
@@ -1127,10 +1197,30 @@ def _validate_grant(effect, where, errs):
     for k in GRANT_REQUIRED.get(what, []):
         if k not in effect:
             errs.append(f"{where}: a grant of {what} needs '{k}'")
+    if what == "item" and ("id" in effect) == ("one_of" in effect):
+        errs.append(f"{where}: a grant of item names its 'id' or a 'one_of' list, one of the two")
+    if "one_of" in effect and (not isinstance(effect["one_of"], list) or not effect["one_of"]):
+        errs.append(f"{where}: grant one_of is a non-empty list of item ids")
+    if "count" in effect:
+        if "one_of" not in effect:
+            errs.append(f"{where}: grant count goes with one_of")
+        _validate_magnitude(effect, "count", False, where, errs)
+    if what == "charm":
+        if not isinstance(effect.get("schools"), list) or not effect["schools"]:
+            errs.append(f"{where}: a grant of charm names its 'schools'")
+        for k in ("min", "middling_at"):
+            if k in effect and not _is_number(effect[k]):
+                errs.append(f"{where}: grant charm {k} must be a number")
+    if "add" in effect and not _is_number(effect["add"]):
+        errs.append(f"{where}: grant flag add must be a number")
+    if "own" in effect and not isinstance(effect["own"], bool):
+        errs.append(f"{where}: grant own must be true or false")
     if "amount" in effect:
         a = effect["amount"]
         tokens_ok = what in ("gold", "supply") and isinstance(a, str) and a in GRANT_TOKENS
-        if not (_is_number(a) or tokens_ok):
+        if isinstance(a, dict) and what in ("xp", "supply"):
+            _validate_magnitude(effect, "amount", False, where, errs)
+        elif not (_is_number(a) or tokens_ok):
             errs.append(f"{where}: grant amount must be a number"
                         + (" or one of " + _j(GRANT_TOKENS) if what in ("gold", "supply") else ""))
     if what == "supply" and "kind" in effect and effect["kind"] not in SUPPLY_KINDS:
@@ -1200,6 +1290,18 @@ def _validate_borrow(m, field, where, errs):
             errs.append(f"{where}: {field} borrowed '{k}' must be a number")
     if "round" in m and m["round"] not in ROUNDINGS:
         errs.append(f"{where}: {field} borrowed round '{m['round']}' unknown ({_j(ROUNDINGS)})")
+    if "or_from" in m:
+        if not isinstance(m["or_from"], list):
+            errs.append(f"{where}: {field} borrowed or_from is a list of sources")
+        else:
+            for src in m["or_from"]:
+                other = borrow_source_error(str(src))
+                if other:
+                    errs.append(f"{where}: {other}")
+    if "per" in m and not (_is_number(m["per"]) and m["per"] > 0):
+        errs.append(f"{where}: {field} borrowed per must be a number above 0")
+    if "chance_rest" in m and not isinstance(m["chance_rest"], bool):
+        errs.append(f"{where}: {field} borrowed chance_rest is true or false")
 
 
 def borrow_source_error(source):
@@ -1209,6 +1311,9 @@ def borrow_source_error(source):
     prefix = source.split(".")[0]
     if prefix in BORROW_UNIT_PREFIXES and source.count(".") == 2:
         inner = source[len(prefix) + 1:]
+        # A sheet's derived number (CombatStats.DERIVED): crafting yield ...
+        if inner.split(".")[0] == "derived":
+            return "" if inner.split(".")[1] in DERIVED else f"cannot borrow from '{source}': not a derived stat"
         if inner.split(".")[0] in UNREADABLE_NAMESPACES:
             return (f"cannot borrow from '{source}': a number cannot be read from a "
                     "group or from pressure")
@@ -1326,6 +1431,17 @@ def _status_error(status_name):
     return ""
 
 
+def _validate_conditions(conds, where, errs):
+    """EffectVocab._validate_conditions: a list of conditions (an `if`)."""
+    if not isinstance(conds, list):
+        errs.append(f"{where}: 'if' must be a list of conditions")
+        return
+    for cond in conds:
+        msg = _condition_error(cond)
+        if msg:
+            errs.append(f"{where}: {msg}")
+
+
 def _condition_error(cond):
     """One entry of an `if` list. Empty string means valid."""
     if isinstance(cond, str):
@@ -1369,6 +1485,20 @@ def _condition_error(cond):
             if _is_number(cond[key]) and cond[key] >= 0:
                 return ""
             return f"{key} needs a percentage"
+        if key in ("skill_at_least", "supply_at_least", "flag_at_least", "count_at_least"):
+            m = cond[key]
+            if not isinstance(m, dict) or not m or not all(_is_number(v) for v in m.values()):
+                return f"{key} needs {{name: number, ...}}"
+            for name in m:
+                if key == "skill_at_least" and str(name) not in SKILL_IDS:
+                    return f"skill_at_least: unknown skill '{name}'"
+                if key == "supply_at_least" and str(name) not in SUPPLY_KINDS:
+                    return f"supply_at_least: unknown supply '{name}' ({_j(SUPPLY_KINDS)})"
+            return ""
+        if key == "has_unlock":
+            if is_unlock(arg):
+                return ""
+            return f"has_unlock '{arg}' is not an unlock"
         if key == "stacks_at_least":
             if _is_number(cond[key]) and cond[key] >= 1:
                 return ""

@@ -30,8 +30,17 @@ static func apply(effect: Dictionary, ctx: EffectContext, unit: Node) -> Diction
 	var character: Dictionary = unit.character_data if unit != null and "character_data" in unit else {}
 	match what:
 		"xp":
-			CompanionSystem.apply_party_xp(int(effect.get("amount", 0)))
-			return _done(what, unit, float(effect.get("amount", 0)))
+			var xp: int = int(EffectResolver.magnitude(effect.get("amount", 0), ctx, unit))
+			# own: to the recipient alone (a night's study), not shared out.
+			if bool(effect.get("own", false)):
+				if character.is_empty():
+					return _not(what, unit, "no sheet")
+				CharacterSystem.grant_xp(character, xp)
+			else:
+				CompanionSystem.apply_party_xp(xp)
+			var given_xp: Dictionary = _done(what, unit, float(xp))
+			given_xp["detail"]["say"] = "%d XP" % xp
+			return given_xp
 		"gold":
 			var spend: bool = bool(effect.get("spend", false))
 			var n: int = gold_amount(effect.get("amount", 0), spend)
@@ -43,7 +52,22 @@ static func apply(effect: Dictionary, ctx: EffectContext, unit: Node) -> Diction
 				GameState.add_gold(n)
 			return _done(what, unit, float(n))
 		"item":
+			if effect.has("one_of"):
+				# `count` picks of the list (a camp's brewing), each at random.
+				var pool: Array = effect["one_of"]
+				var n: int = maxi(0, int(EffectResolver.magnitude(effect.get("count", 1), ctx, unit)))
+				var names: Array[String] = []
+				for i in n:
+					var id: String = str(pool[CombatManager.pick_index(pool.size())])
+					if give_item(id):
+						names.append(str(ItemSystem.get_item(id).get("name", id)))
+				var given_items: Dictionary = _done(what, unit, float(names.size())) if not names.is_empty() \
+					else _not(what, unit, "nothing made")
+				given_items["detail"]["say"] = ", ".join(names)
+				return given_items
 			return _done(what, unit, 1.0) if give_item(str(effect.get("id", ""))) else _not(what, unit, "unknown item")
+		"charm":
+			return _charm(effect, ctx)
 		"spell":
 			# A named spell (a shrine's pick) every member learns who lacks it;
 			# else a random one of the school.
@@ -65,6 +89,8 @@ static func apply(effect: Dictionary, ctx: EffectContext, unit: Node) -> Diction
 				var want: int = int(effect["up_to"]) * (maxi(1, CharacterSystem.get_party().size())
 					if bool(effect.get("per_member", false)) else 1)
 				amount = maxi(0, want - GameState.get_supply(kind))
+			elif typeof(effect.get("amount", 0)) == TYPE_DICTIONARY:
+				amount = int(EffectResolver.magnitude(effect["amount"], ctx, unit))
 			else:
 				amount = supply_amount(kind, effect.get("amount", 0))
 			if amount <= 0:
@@ -75,8 +101,14 @@ static func apply(effect: Dictionary, ctx: EffectContext, unit: Node) -> Diction
 				GameState.add_supply(kind, amount)
 			var given: Dictionary = _done(what, unit, float(amount))
 			given["detail"]["kind"] = kind
+			given["detail"]["say"] = "%s%d %s" % ["-" if spend_s else "+", amount, kind]
 			return given
 		"flag":
+			if effect.has("add"):
+				var was: Variant = GameState.flags.get(str(effect.get("name", "")), 0)
+				var base: float = float(was) if (was is int or was is float) else 0.0
+				GameState.set_flag(str(effect.get("name", "")), int(base + float(effect["add"])))
+				return _done(what, unit, float(effect["add"]))
 			GameState.set_flag(str(effect.get("name", "")), effect.get("value", true))
 			return _done(what, unit, 1.0)
 		"karma":
@@ -87,9 +119,13 @@ static func apply(effect: Dictionary, ctx: EffectContext, unit: Node) -> Diction
 				return _not(what, unit, "no sheet")
 			if bool(effect.get("remove", false)):
 				TraitSystem.remove_trait(character, str(effect.get("id", "")))
-			else:
-				TraitSystem.add_trait(character, str(effect.get("id", "")))
-			return _done(what, unit, 1.0)
+				return _done(what, unit, 1.0)
+			# grant_trait: says so when it is new (the toast), nothing if held.
+			if not TraitSystem.grant_trait(character, str(effect.get("id", ""))):
+				return _not(what, unit, "already held")
+			var gained: Dictionary = _done(what, unit, 1.0)
+			gained["detail"]["say"] = "gains the trait '%s'" % TraitSystem.get_trait_name(str(effect.get("id", "")))
+			return gained
 		"wound":
 			if character.is_empty() or not WoundSystem:
 				return _not(what, unit, "no sheet")
@@ -131,6 +167,34 @@ static func apply(effect: Dictionary, ctx: EffectContext, unit: Node) -> Diction
 			return _done(what, unit, 1.0)
 	push_error("Grants: unknown grant '%s'" % what)
 	return _not(what, unit, "unknown grant")
+
+
+## A charm of the maker's best school of `schools` (at least `min`, and as
+## much of its `skill`): middling when school and skill make `middling_at`,
+## else common; the common one where no middling exists.
+static func _charm(effect: Dictionary, ctx: EffectContext) -> Dictionary:
+	var maker: Dictionary = ctx.caster.character_data if ctx.caster != null and "character_data" in ctx.caster else {}
+	var best_school: String = ""
+	var best_level: int = 0
+	for school in effect.get("schools", []):
+		var lvl: int = CharacterSystem.get_effective_skill_level(maker, str(school))
+		if lvl > best_level:
+			best_level = lvl
+			best_school = str(school)
+	var skill_level: int = CharacterSystem.get_effective_skill_level(maker, str(effect.get("skill", "")))
+	var at_least: int = int(effect.get("min", 1))
+	if best_school == "" or best_level < at_least or skill_level < at_least:
+		return _not("charm", ctx.caster, "no one has the knowledge to bind a charm")
+	var tier: String = "middling" if skill_level + best_level >= int(effect.get("middling_at", 10)) else "common"
+	var element: String = best_school.replace("_magic", "")
+	var charm_id: String = "%s_charm_%s" % [element, tier]
+	if not ItemSystem.item_exists(charm_id):
+		charm_id = "%s_charm_common" % element
+	if not give_item(charm_id):
+		return _not("charm", ctx.caster, "no such charm")
+	var given: Dictionary = _done("charm", ctx.caster, 1.0)
+	given["detail"]["say"] = str(ItemSystem.get_item(charm_id).get("name", charm_id))
+	return given
 
 
 ## The effects that pay a choice's `cost` ({gold, food, food_percent,

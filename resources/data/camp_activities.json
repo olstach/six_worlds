@@ -1,0 +1,1102 @@
+{
+	"_comment": "The camp menu (CampSystem). Each activity: who can do it (skill_req, skill_req_any, skill_req_any_weapon, unlock_req, min_tier), what it costs, `requires` (conditions checked before any cost), and `effects` run by EffectResolver.resolve_world with the performer as caster. tools/migrate_camp_activities.py made it from the old table.",
+	"activities": [
+		{
+			"id": "sadhana",
+			"name": "Sadhana",
+			"category": "Spiritual",
+			"skill_req": {
+				"yoga": 3
+			},
+			"min_tier": 3,
+			"costs": {},
+			"description": "Karma purification practice — auto-picks best available ritual tier",
+			"effect_desc": "~20–100 karma purified; Yoga 5+ gets trait purge chance",
+			"message": "{performer} sits for the sadhana.",
+			"effects": [
+				{
+					"op": "first_of",
+					"of": [
+						{
+							"effects": [
+								{
+									"op": "grant",
+									"what": "supply",
+									"kind": "reagents",
+									"amount": 3,
+									"spend": true
+								},
+								{
+									"op": "purify_karma",
+									"skill": "yoga",
+									"tier": 3,
+									"site": true
+								},
+								{
+									"op": "calm",
+									"amount": 150,
+									"to": "party",
+									"site": true
+								},
+								{
+									"op": "purge_trait",
+									"by": [
+										{
+											"skill": "yoga",
+											"min": 5
+										},
+										{
+											"skill": "ritual"
+										}
+									],
+									"ease": 2
+								},
+								{
+									"op": "count",
+									"name": "sadhana_count",
+									"by": 1
+								},
+								{
+									"op": "grant",
+									"what": "trait",
+									"id": "ash_marked",
+									"if": [
+										{
+											"count_at_least": {
+												"sadhana_count": 12
+											}
+										}
+									]
+								}
+							],
+							"if": [
+								{
+									"skill_at_least": {
+										"ritual": 6
+									}
+								},
+								{
+									"skill_at_least": {
+										"yoga": 5
+									}
+								},
+								{
+									"supply_at_least": {
+										"reagents": 3
+									}
+								}
+							]
+						},
+						{
+							"effects": [
+								{
+									"op": "grant",
+									"what": "supply",
+									"kind": "reagents",
+									"amount": 2,
+									"spend": true
+								},
+								{
+									"op": "purify_karma",
+									"skill": "yoga",
+									"tier": 2,
+									"site": true
+								},
+								{
+									"op": "calm",
+									"amount": 150,
+									"to": "party",
+									"site": true
+								},
+								{
+									"op": "purge_trait",
+									"by": [
+										{
+											"skill": "yoga",
+											"min": 5
+										},
+										{
+											"skill": "ritual"
+										}
+									]
+								},
+								{
+									"op": "count",
+									"name": "sadhana_count",
+									"by": 1
+								},
+								{
+									"op": "grant",
+									"what": "trait",
+									"id": "ash_marked",
+									"if": [
+										{
+											"count_at_least": {
+												"sadhana_count": 12
+											}
+										}
+									]
+								}
+							],
+							"if": [
+								{
+									"skill_at_least": {
+										"ritual": 4
+									}
+								},
+								{
+									"supply_at_least": {
+										"reagents": 2
+									}
+								}
+							]
+						},
+						{
+							"effects": [
+								{
+									"op": "grant",
+									"what": "supply",
+									"kind": "herbs",
+									"amount": 2,
+									"spend": true
+								},
+								{
+									"op": "purify_karma",
+									"skill": "yoga",
+									"tier": 1,
+									"site": true
+								},
+								{
+									"op": "calm",
+									"amount": 150,
+									"to": "party",
+									"site": true
+								},
+								{
+									"op": "purge_trait",
+									"by": [
+										{
+											"skill": "yoga",
+											"min": 5
+										},
+										{
+											"skill": "ritual"
+										}
+									]
+								},
+								{
+									"op": "count",
+									"name": "sadhana_count",
+									"by": 1
+								},
+								{
+									"op": "grant",
+									"what": "trait",
+									"id": "ash_marked",
+									"if": [
+										{
+											"count_at_least": {
+												"sadhana_count": 12
+											}
+										}
+									]
+								}
+							],
+							"if": [
+								{
+									"skill_at_least": {
+										"ritual": 2
+									}
+								},
+								{
+									"supply_at_least": {
+										"herbs": 2
+									}
+								}
+							]
+						},
+						{
+							"effects": [
+								{
+									"op": "purify_karma",
+									"skill": "yoga",
+									"tier": 0,
+									"site": true
+								},
+								{
+									"op": "calm",
+									"amount": 150,
+									"to": "party",
+									"site": true
+								},
+								{
+									"op": "purge_trait",
+									"by": [
+										{
+											"skill": "yoga",
+											"min": 5
+										}
+									]
+								},
+								{
+									"op": "count",
+									"name": "sadhana_count",
+									"by": 1
+								},
+								{
+									"op": "grant",
+									"what": "trait",
+									"id": "ash_marked",
+									"if": [
+										{
+											"count_at_least": {
+												"sadhana_count": 12
+											}
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "mantra_recitation",
+			"name": "Mantra Recitation",
+			"category": "Spiritual",
+			"skill_req": {
+				"yoga": 2
+			},
+			"min_tier": 2,
+			"costs": {},
+			"description": "Quiet mantra accumulation toward yidam relationship",
+			"effect_desc": "Builds mantra count by Yoga level; small pressure calm",
+			"message": "{performer} sits in quiet recitation.",
+			"effects": [
+				{
+					"op": "count",
+					"name": "mantra_count",
+					"by": {
+						"from": "caster.skill.yoga",
+						"min": 1
+					},
+					"site": true
+				},
+				{
+					"op": "calm",
+					"amount": 20
+				},
+				{
+					"op": "grant",
+					"what": "trait",
+					"id": "mantra_worn",
+					"if": [
+						{
+							"count_at_least": {
+								"mantra_count": 250
+							}
+						}
+					]
+				},
+				{
+					"op": "grant",
+					"what": "trait",
+					"id": "steady_practice",
+					"if": [
+						{
+							"count_at_least": {
+								"mantra_count": 40
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "spiritual_cleansing",
+			"name": "Spiritual Cleansing",
+			"category": "Spiritual",
+			"skill_req": {
+				"ritual": 3
+			},
+			"min_tier": 2,
+			"costs": {},
+			"description": "A purification rite targeting psychic corruption and spiritual miasma",
+			"effect_desc": "Cures Psychic Miasma and Spiritual Corruption (Ritual 3/5 required)",
+			"message": "{performer} performs a purification rite.",
+			"effects": [
+				{
+					"op": "cure",
+					"kind": "spirit",
+					"skill": "ritual"
+				}
+			]
+		},
+		{
+			"id": "herb_preparation",
+			"name": "Herb Preparation",
+			"category": "Medical",
+			"skill_req": {
+				"medicine": 2
+			},
+			"min_tier": 2,
+			"costs": {},
+			"description": "Process raw herbs into more efficient healing forms",
+			"effect_desc": "+15% HP restore bonus on next rest",
+			"message": "{performer} prepares the herbs carefully. Next rest heals +15% more HP.",
+			"effects": [
+				{
+					"op": "grant",
+					"what": "flag",
+					"name": "herb_prep_bonus",
+					"value": true
+				}
+			]
+		},
+		{
+			"id": "field_surgery",
+			"name": "Field Surgery",
+			"category": "Medical",
+			"skill_req": {
+				"medicine": 4
+			},
+			"min_tier": 2,
+			"costs": {
+				"herbs": 2
+			},
+			"description": "Treat bleeds, infections, wounds, and diseases",
+			"effect_desc": "Cure persistent wounds/diseases; higher Medicine treats more severe conditions",
+			"message": "{performer} performs field surgery.",
+			"effects": [
+				{
+					"op": "first_of",
+					"of": [
+						{
+							"if": [
+								{
+									"has_unlock": "camp:surgery_all"
+								}
+							],
+							"effects": [
+								{
+									"op": "cure",
+									"kind": "wounds",
+									"skill": "medicine",
+									"all": true
+								}
+							]
+						},
+						{
+							"effects": [
+								{
+									"op": "cure",
+									"kind": "wounds",
+									"skill": "medicine"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "brew_potions",
+			"name": "Brew Potions",
+			"category": "Alchemy",
+			"skill_req": {
+				"alchemy": 3
+			},
+			"min_tier": 2,
+			"costs": {
+				"reagents": 2
+			},
+			"description": "Convert reagents into healing potions at camp",
+			"effect_desc": "Gain 1–3 potions (health/mana) based on Alchemy level",
+			"message": "{performer} brews at camp.",
+			"effects": [
+				{
+					"op": "grant",
+					"what": "item",
+					"one_of": [
+						"health_potion",
+						"greater_health_potion",
+						"mana_potion"
+					],
+					"count": {
+						"from": "caster.skill.alchemy",
+						"per": 3,
+						"add": 1,
+						"cap": 3
+					}
+				}
+			]
+		},
+		{
+			"id": "brew_combat",
+			"name": "Brew Bombs & Poisons",
+			"category": "Alchemy",
+			"skill_req": {
+				"alchemy": 4
+			},
+			"min_tier": 2,
+			"costs": {
+				"reagents": 3
+			},
+			"description": "Craft combat consumables from reagents",
+			"effect_desc": "Gain 1–2 fire bombs, poison bombs, or acid bombs",
+			"message": "{performer} brews combat supplies.",
+			"effects": [
+				{
+					"op": "grant",
+					"what": "item",
+					"one_of": [
+						"fire_bomb",
+						"poison_bomb",
+						"acid_bomb"
+					],
+					"count": {
+						"from": "caster.skill.alchemy",
+						"per": 6,
+						"add": 1,
+						"cap": 2
+					}
+				}
+			]
+		},
+		{
+			"id": "deep_repair",
+			"name": "Deep Repair",
+			"category": "Maintenance",
+			"skill_req": {
+				"smithing": 2
+			},
+			"min_tier": 2,
+			"costs": {
+				"scrap": 3
+			},
+			"description": "Full durability restore on all party equipment",
+			"effect_desc": "All equipped items restored to 100% durability",
+			"message": "All equipped items restored to full durability.",
+			"cost_cut": {
+				"from": "caster.derived.repair_efficiency_pct",
+				"cap": 75
+			},
+			"effects": [
+				{
+					"op": "repair",
+					"to": "party"
+				}
+			]
+		},
+		{
+			"id": "weapon_work",
+			"name": "Weapon Work",
+			"category": "Maintenance",
+			"skill_req": {
+				"smithing": 4
+			},
+			"min_tier": 2,
+			"costs": {
+				"scrap": 2
+			},
+			"description": "Fine-tune weapons for the coming fight",
+			"effect_desc": "+4 accuracy for the party next combat",
+			"message": "Weapons honed. Party gains +4 accuracy next combat.",
+			"effects": [
+				{
+					"op": "status",
+					"action": "apply",
+					"status": "Map_Boon_Accuracy",
+					"duration": 1,
+					"value": 4,
+					"to": "party"
+				}
+			]
+		},
+		{
+			"id": "night_music",
+			"name": "Night Music",
+			"category": "Social",
+			"skill_req": {
+				"performance": 5
+			},
+			"min_tier": 2,
+			"costs": {},
+			"description": "A long musical session — lifts spirits and may draw a passing presence",
+			"effect_desc": "Deep pressure decay; 20% chance of a camp encounter",
+			"message": "{performer} plays long into the night. Old tensions dissolve in the sound.",
+			"effects": [
+				{
+					"op": "calm",
+					"amount": 50,
+					"to": "party",
+					"site": true
+				},
+				{
+					"op": "camp_event",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "campfire_story",
+			"name": "Campfire Story",
+			"category": "Social",
+			"skill_req_any": [
+				{
+					"performance": 3
+				},
+				{
+					"comedy": 3
+				}
+			],
+			"min_tier": 2,
+			"costs": {},
+			"description": "Stories and laughter ease the party's burdens",
+			"effect_desc": "Party-wide −30 emotional pressure (all elements)",
+			"message": "{performer} tells stories around the fire. Tension fades from the party.",
+			"effects": [
+				{
+					"op": "calm",
+					"amount": 30,
+					"to": "party",
+					"site": true
+				}
+			]
+		},
+		{
+			"id": "encouraging_words",
+			"name": "Encouraging Words",
+			"category": "Social",
+			"skill_req": {
+				"leadership": 3
+			},
+			"min_tier": 2,
+			"costs": {},
+			"description": "Rally the party for what lies ahead",
+			"effect_desc": "+2 Initiative and Finesse for all — next combat",
+			"message": "The party rallies. +2 Initiative and Finesse next combat.",
+			"effects": [
+				{
+					"op": "status",
+					"action": "apply",
+					"status": "Map_Boon_Initiative",
+					"duration": 1,
+					"value": 2,
+					"to": "party"
+				},
+				{
+					"op": "status",
+					"action": "apply",
+					"status": "Map_Boon_Finesse",
+					"duration": 1,
+					"value": 2,
+					"to": "party"
+				}
+			]
+		},
+		{
+			"id": "study",
+			"name": "Study Recent Events",
+			"category": "Learning",
+			"skill_req": {
+				"learning": 2
+			},
+			"min_tier": 2,
+			"costs": {},
+			"description": "Reflect on recent encounters to extract lessons",
+			"effect_desc": "Performer gains XP based on Learning level",
+			"message": "{performer} reflects on recent events.",
+			"effects": [
+				{
+					"op": "grant",
+					"what": "xp",
+					"own": true,
+					"amount": {
+						"from": "caster.skill.learning",
+						"pct": 500,
+						"add": 10
+					}
+				}
+			]
+		},
+		{
+			"id": "forage",
+			"name": "Forage",
+			"category": "Survival",
+			"skill_req": {
+				"logistics": 2
+			},
+			"min_tier": 2,
+			"costs": {},
+			"description": "Gather herbs and food from the surrounding terrain",
+			"effect_desc": "Gain herbs + food based on Logistics level",
+			"message": "{performer} forages.",
+			"effects": [
+				{
+					"op": "forage",
+					"skill": "logistics",
+					"per": 3
+				}
+			]
+		},
+		{
+			"id": "scout",
+			"name": "Scout Surroundings",
+			"category": "Survival",
+			"skill_req": {
+				"logistics": 3
+			},
+			"min_tier": 2,
+			"costs": {},
+			"description": "Secure the perimeter before settling in",
+			"effect_desc": "No disturbance this rest; reveal nearby tiles",
+			"message": "Scout secures the perimeter. No disturbance this rest. Nearby area revealed.",
+			"effects": [
+				{
+					"op": "reveal",
+					"what": "terrain",
+					"radius": 4,
+					"shape": "diamond"
+				}
+			]
+		},
+		{
+			"id": "guile_work",
+			"name": "Cover Tracks",
+			"category": "Survival",
+			"skill_req": {
+				"guile": 4
+			},
+			"min_tier": 2,
+			"costs": {},
+			"description": "Obscure the camp and lay false trails into the dark",
+			"effect_desc": "−20% disturbance chance next rest; −25% ambush chance next combat",
+			"message": "False trails set, signs obscured. The camp is harder to find. Next rest: −20% disturbance. Next combat: −25% ambush chance.",
+			"effects": [
+				{
+					"op": "grant",
+					"what": "flag",
+					"name": "guile_work_done",
+					"value": true
+				}
+			]
+		},
+		{
+			"id": "sharpen",
+			"name": "Sharpen Weapons",
+			"category": "Combat Prep",
+			"skill_req_any_weapon": 3,
+			"min_tier": 2,
+			"costs": {},
+			"description": "Hone edges and re-wrap grips",
+			"effect_desc": "+4 accuracy next combat (party-wide)",
+			"message": "{performer} sharpens their weapons. +4 accuracy next combat.",
+			"effects": [
+				{
+					"op": "status",
+					"action": "apply",
+					"status": "Map_Boon_Accuracy",
+					"duration": 1,
+					"value": 4,
+					"to": "party"
+				}
+			]
+		},
+		{
+			"id": "spar",
+			"name": "Spar",
+			"category": "Combat Prep",
+			"skill_req_any_weapon": 4,
+			"min_tier": 2,
+			"costs": {},
+			"description": "Light sparring session to keep reflexes sharp",
+			"effect_desc": "Performer gains 8 XP",
+			"message": "{performer} spars in the firelight.",
+			"effects": [
+				{
+					"op": "grant",
+					"what": "xp",
+					"own": true,
+					"amount": 8
+				}
+			]
+		},
+		{
+			"id": "drill",
+			"name": "Combat Drill",
+			"category": "Combat Prep",
+			"skill_req": {
+				"leadership": 5
+			},
+			"min_tier": 2,
+			"costs": {},
+			"description": "Run the party through formations and reaction drills",
+			"effect_desc": "+3 Initiative for all — next combat",
+			"message": "The party runs drills until the fire burns low. +3 Initiative next combat.",
+			"effects": [
+				{
+					"op": "status",
+					"action": "apply",
+					"status": "Map_Boon_Initiative",
+					"duration": 1,
+					"value": 3,
+					"to": "party"
+				}
+			]
+		},
+		{
+			"id": "craft_item",
+			"name": "Craft Camp Supplies",
+			"category": "Maintenance",
+			"skill_req": {
+				"smithing": 3
+			},
+			"min_tier": 2,
+			"costs": {
+				"scrap": 2
+			},
+			"description": "Shape raw scrap into useful field gear",
+			"effect_desc": "Gain 1–2 supplies (rope, torch, bandage, or arrowhead)",
+			"stub": true,
+			"notes": "rope, torch, bandage, arrowhead are not items yet; a stub until they exist",
+			"message": "{performer} works the scrap into useful kit.",
+			"effects": [
+				{
+					"op": "grant",
+					"what": "item",
+					"one_of": [
+						"rope",
+						"torch",
+						"bandage",
+						"arrowhead"
+					],
+					"count": {
+						"from": "caster.skill.smithing",
+						"per": 5,
+						"add": 1,
+						"cap": 2
+					}
+				}
+			]
+		},
+		{
+			"id": "scout_ahead",
+			"name": "Scout Ahead",
+			"category": "Survival",
+			"skill_req": {
+				"logistics": 1
+			},
+			"unlock_req": "camp:scout_ahead",
+			"min_tier": 1,
+			"costs": {},
+			"description": "Read the land for a day's march in every direction",
+			"effect_desc": "Reveal a wide area around the camp",
+			"message": "{performer} reads the land.",
+			"effects": [
+				{
+					"op": "reveal",
+					"what": "terrain",
+					"shape": "diamond",
+					"radius": {
+						"from": "caster.skill.logistics",
+						"per": 3,
+						"add": 8
+					}
+				}
+			]
+		},
+		{
+			"id": "guided_practice",
+			"name": "Guided Practice",
+			"category": "Spiritual",
+			"skill_req": {
+				"learning": 3
+			},
+			"unlock_req": "camp:guided_practice",
+			"min_tier": 3,
+			"costs": {},
+			"description": "Walk a companion through a spell you know",
+			"effect_desc": "Teach one spell to someone who can already work its school",
+			"message": "{performer} gives a lesson.",
+			"effects": [
+				{
+					"op": "teach_spell",
+					"needed": true
+				}
+			]
+		},
+		{
+			"id": "reinforce",
+			"name": "Reinforce Gear",
+			"category": "Maintenance",
+			"skill_req": {
+				"smithing": 1
+			},
+			"unlock_req": "camp:reinforce",
+			"min_tier": 2,
+			"costs": {
+				"scrap": 3
+			},
+			"description": "Work a piece of equipment over until it is better than it was",
+			"effect_desc": "+10% to one equipped item's main stat, permanently",
+			"message": "{performer} works a piece of equipment over.",
+			"effects": [
+				{
+					"op": "improve_item",
+					"pct": 10,
+					"needed": true,
+					"slots": [
+						"weapon_main",
+						"armor",
+						"weapon_off",
+						"helmet",
+						"shield",
+						"gauntlets",
+						"greaves",
+						"boots",
+						"robe"
+					]
+				}
+			]
+		},
+		{
+			"id": "inspiring_sermon",
+			"name": "Inspiring Sermon",
+			"category": "Spiritual",
+			"skill_req": {},
+			"unlock_req": "camp:inspiring_sermon",
+			"min_tier": 2,
+			"costs": {},
+			"description": "Say the thing the party needs to hear",
+			"effect_desc": "+5% damage and +10% on skill checks until the next fight; twice at most",
+			"message": "{performer} speaks, and the party stands a little straighter.",
+			"requires": [
+				{
+					"none_of": [
+						{
+							"flag_at_least": {
+								"sermon_stacks": 2
+							}
+						}
+					]
+				}
+			],
+			"effects": [
+				{
+					"op": "grant",
+					"what": "flag",
+					"name": "sermon_stacks",
+					"add": 1
+				},
+				{
+					"op": "status",
+					"action": "apply",
+					"status": "Map_Boon_Damage",
+					"duration": 1,
+					"value": 5,
+					"to": "party"
+				},
+				{
+					"op": "grant",
+					"what": "flag",
+					"name": "sermon_skill_bonus",
+					"add": 10
+				}
+			]
+		},
+		{
+			"id": "brew_coatings",
+			"name": "Brew Coatings",
+			"category": "Maintenance",
+			"skill_req": {
+				"alchemy": 3
+			},
+			"unlock_req": "camp:brew_coatings",
+			"min_tier": 2,
+			"costs": {
+				"herbs": 2
+			},
+			"description": "Render herbs down into what will sit on a blade",
+			"effect_desc": "Gain 1–2 weapon coatings; Alchemy 7+ may yield a rare one",
+			"message": "{performer} works the herbs down to a residue.",
+			"effects": [
+				{
+					"op": "first_of",
+					"of": [
+						{
+							"if": [
+								{
+									"skill_at_least": {
+										"alchemy": 7
+									}
+								}
+							],
+							"effects": [
+								{
+									"op": "grant",
+									"what": "item",
+									"one_of": [
+										"poison_oil",
+										"paralyzing_oil",
+										"warding_oil",
+										"void_oil"
+									],
+									"count": {
+										"from": "caster.derived.crafting_yield_pct",
+										"per": 100,
+										"add": 1,
+										"chance_rest": true
+									}
+								}
+							]
+						},
+						{
+							"effects": [
+								{
+									"op": "grant",
+									"what": "item",
+									"one_of": [
+										"poison_oil",
+										"paralyzing_oil",
+										"whetstone_oil"
+									],
+									"count": {
+										"from": "caster.derived.crafting_yield_pct",
+										"per": 100,
+										"add": 1,
+										"chance_rest": true
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "craft_charm",
+			"name": "Craft Charm",
+			"category": "Spiritual",
+			"skill_req_any": [
+				{
+					"ritual": 3,
+					"fire_magic": 3
+				},
+				{
+					"ritual": 3,
+					"water_magic": 3
+				},
+				{
+					"ritual": 3,
+					"earth_magic": 3
+				},
+				{
+					"ritual": 3,
+					"air_magic": 3
+				},
+				{
+					"ritual": 3,
+					"space_magic": 3
+				},
+				{
+					"ritual": 3,
+					"white_magic": 3
+				},
+				{
+					"ritual": 3,
+					"black_magic": 3
+				},
+				{
+					"ritual": 3,
+					"sorcery": 3
+				},
+				{
+					"ritual": 3,
+					"enchantment": 3
+				},
+				{
+					"ritual": 3,
+					"summoning": 3
+				}
+			],
+			"min_tier": 2,
+			"costs": {
+				"reagents": 2
+			},
+			"description": "Weave a consumable charm attuned to your strongest magic school",
+			"effect_desc": "Gain a school charm; Ritual + school 10+ yields a finer one",
+			"message": "{performer} binds reagents and mantra into a charm.",
+			"effects": [
+				{
+					"op": "grant",
+					"what": "charm",
+					"schools": [
+						"fire_magic",
+						"water_magic",
+						"earth_magic",
+						"air_magic",
+						"space_magic",
+						"white_magic",
+						"black_magic",
+						"sorcery",
+						"enchantment",
+						"summoning"
+					],
+					"skill": "ritual",
+					"min": 3,
+					"middling_at": 10,
+					"needed": true
+				}
+			]
+		},
+		{
+			"id": "set_snares",
+			"name": "Set Snares",
+			"category": "Survival",
+			"skill_req_any": [
+				{
+					"smithing": 2
+				},
+				{
+					"thievery": 2
+				}
+			],
+			"min_tier": 2,
+			"costs": {},
+			"description": "Lay snares around the camp before sleeping",
+			"effect_desc": "Overnight food (and sometimes herbs); small chance of drawing a creature",
+			"message": "{performer}'s snares catch well overnight.",
+			"effects": [
+				{
+					"op": "grant",
+					"what": "supply",
+					"kind": "food",
+					"amount": {
+						"from": "caster.skill.smithing",
+						"or_from": [
+							"caster.skill.thievery"
+						],
+						"add": 3,
+						"cap": 10
+					}
+				},
+				{
+					"op": "grant",
+					"what": "supply",
+					"kind": "herbs",
+					"amount": {
+						"min": 1,
+						"max": 2
+					},
+					"chance": 25
+				},
+				{
+					"op": "camp_event",
+					"chance": 15
+				}
+			]
+		}
+	]
+}

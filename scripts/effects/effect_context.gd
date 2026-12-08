@@ -113,6 +113,13 @@ var blow_kills: int = 0
 ## Perks P2: how many statuses this list's removals took off (`removed_any`).
 var removed: int = 0
 
+## Off the battlefield (camp activities): the place's multiplier on an
+## effect marked `site` (1.5 where the location enhances the activity).
+var site_mult: float = 1.0
+## Off the battlefield: the party sheets the effects act on (resolve_world's
+## `party`, else CharacterSystem's party).
+var party: Array = []
+
 
 ## The tile a position op acts on: target_pos if set, else the target unit's
 ## tile, else NO_POS (the caller must refuse that loudly).

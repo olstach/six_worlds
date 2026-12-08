@@ -80,7 +80,8 @@ const DERIVED: Array[String] = [
 	"movement_pct",            # CharacterSystem.update_derived_stats()
 	"summon_budget_pct",       # CombatManager.summon_budget()
 	"consumable_power_pct",    # CombatManager._apply_potion_effect()
-	"repair_efficiency_pct",   # CampSystem.repair_scrap_cost()
+	"repair_efficiency_pct",   # Deep Repair's cost_cut (camp_activities.json)
+	"crafting_yield_pct",      # Brew Coatings' count (camp_activities.json)
 	"effect_duration_turns",   # CombatManager._calculate_status_duration()
 	"burning_damage_pct",      # CombatManager fire damage-over-time tick
 	"poison_damage_pct",       # CombatManager poison damage-over-time tick

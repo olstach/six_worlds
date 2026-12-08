@@ -174,8 +174,8 @@ func _check_repair_efficiency_cuts_scrap_cost() -> void:
 	smith["skills"] = {"smithing": 10}
 	CharacterSystem.update_derived_stats(smith)
 
-	var plain_cost: int = CampSystem.repair_scrap_cost(unskilled)
-	var smith_cost: int = CampSystem.repair_scrap_cost(smith)
+	var plain_cost: int = int(CampSystem.activity_costs("deep_repair", unskilled).get("scrap", 0))
+	var smith_cost: int = int(CampSystem.activity_costs("deep_repair", smith).get("scrap", 0))
 	if smith_cost >= plain_cost:
 		_fail("a Smithing-10 repair costs %d scrap, unskilled costs %d"
 			% [smith_cost, plain_cost])

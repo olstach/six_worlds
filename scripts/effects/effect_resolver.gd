@@ -73,7 +73,7 @@ static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 			continue
 		# A grant that is the party's (XP, gold, an item, a flag ...) is given
 		# once, whoever `to` names; a member's (a trait, a wound) to each.
-		if op in ["travel", "reveal", "affect_mob"] \
+		if op in ["travel", "reveal", "affect_mob"] or op in EffectVocab.ONCE_WORLD_OPS \
 				or (op == "grant" and str(effect.get("what", "")) in EffectVocab.GRANT_ONCE):
 			out.append(_resolve_one(effect, ctx, ctx.target if ctx.target != null else ctx.caster))
 			continue
@@ -162,9 +162,11 @@ static func resolve_world(effects: Array, caster: Dictionary, extra: Dictionary 
 	var on: Dictionary = extra.get("target", caster)
 	ctx.target = SheetUnit.of(on) if not on.is_empty() else ctx.caster
 	ctx.event = {"chooser": extra.get("chooser", {}), "world": str(extra.get("world", ""))}
+	ctx.site_mult = float(extra.get("site_mult", 1.0))
 	if extra.get("aim", null) is Vector2i:
 		ctx.target_pos = extra["aim"]
-	for member in CharacterSystem.get_party():
+	ctx.party = extra.get("party", CharacterSystem.get_party())
+	for member in ctx.party:
 		ctx.area_units.append(SheetUnit.of(member))
 	return resolve(effects, ctx)
 
@@ -174,7 +176,7 @@ static func resolve_world(effects: Array, caster: Dictionary, extra: Dictionary 
 static func _party_units(ctx: EffectContext) -> Array:
 	var out: Array = []
 	if ctx.container_kind == "world":
-		for member in CharacterSystem.get_party():
+		for member in (ctx.party if not ctx.party.is_empty() else CharacterSystem.get_party()):
 			out.append(SheetUnit.of(member))
 		return out
 	for unit in CombatManager.all_units:
@@ -238,6 +240,18 @@ static func magnitude(spec: Variant, ctx: EffectContext, recipient: Node) -> flo
 ##   {"from": "event.damage", "pct": 20, "round": "up", "min": 1}
 static func borrow(spec: Dictionary, ctx: EffectContext, recipient: Node) -> float:
 	var raw: float = _borrowed_raw(str(spec["from"]), ctx, recipient)
+	# or_from: the biggest of several sources (snares: Smithing or Thievery).
+	for other in spec.get("or_from", []):
+		raw = maxf(raw, _borrowed_raw(str(other), ctx, recipient))
+	# per: whole divisions first; chance_rest: what is left over is a chance
+	# of one more (a crafting yield of 150% is one extra, and half a chance).
+	if spec.has("per"):
+		var per: float = float(spec["per"])
+		var whole: float = floorf(raw / per)
+		if bool(spec.get("chance_rest", false)) \
+				and CombatManager.roll_under(fmod(raw, per) / per * 100.0):
+			whole += 1.0
+		raw = whole
 	var v: float = raw * float(spec.get("pct", 100)) / 100.0
 	if raw <= 0.0 and spec.has("default"):
 		v = float(spec["default"])
@@ -287,6 +301,12 @@ static func _borrowed_raw(source: String, ctx: EffectContext, recipient: Node) -
 			return float(ctx.event.get("tile_value", 0))
 	var prefix: String = source.get_slice(".", 0)
 	var path: String = source.substr(prefix.length() + 1)
+	# A sheet's derived number (caster.derived.crafting_yield_pct).
+	if path.begins_with("derived."):
+		var who: Node = ctx.caster if prefix == "caster" else (recipient if prefix == "target" else ctx.source)
+		if who == null or not "character_data" in who:
+			return 0.0
+		return float(who.character_data.get("derived", {}).get(path.get_slice(".", 1), 0.0))
 	match prefix:
 		"caster":
 			return _read_value_path(path, ctx.caster)
@@ -477,6 +497,14 @@ static func gate(effect: Dictionary, ctx: EffectContext, unit: Node) -> bool:
 	return true
 
 static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dictionary:
+	var entry: Dictionary = _resolve_one_inner(effect, ctx, unit)
+	# `needed` (camp activities): the caller reads it off the log entry.
+	if bool(effect.get("needed", false)):
+		entry["needed"] = true
+	return entry
+
+
+static func _resolve_one_inner(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dictionary:
 	var op: String = str(effect["op"])
 
 	# A position op may have no unit at all (a ground-aimed cast); `if` and
@@ -631,6 +659,24 @@ static func _resolve_one(effect: Dictionary, ctx: EffectContext, unit: Node) -> 
 			return WorldOps.reveal(effect, ctx)
 		"affect_mob":
 			return WorldOps.affect_mob(effect, ctx)
+		"first_of":
+			# The first branch whose `if` holds on the effect's target; its
+			# effects resolve in this context, the rest are skipped.
+			for branch in effect.get("of", []):
+				var holds: bool = true
+				for cond in branch.get("if", []):
+					if not _condition_met(cond, ctx, unit):
+						holds = false
+						break
+				if holds:
+					var inner: Array[Dictionary] = resolve(branch.get("effects", []), ctx)
+					var e: Dictionary = _entry(op, unit, true, "", 0.0)
+					e["detail"] = {"effects": inner}
+					return e
+			return _entry(op, unit, false, "no branch held", 0.0)
+		"calm", "purify_karma", "purge_trait", "count", "repair", "teach_spell", "improve_item", \
+				"cure", "camp_event", "forage":
+			return WorldOps.camp_op(op, effect, ctx, unit)
 	push_error("EffectResolver: op '%s' is not built yet" % op)
 	return _entry(op, unit, false, "op '%s' not built yet" % op, 0.0)
 
@@ -1528,6 +1574,34 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 				else float(unit.current_hp) > line
 		"stacks_at_least":
 			return int(ctx.status_entry.get("stacks", 1)) >= int(cond[key])
+		"skill_at_least":
+			if unit == null or not "character_data" in unit:
+				return false
+			for skill in cond[key]:
+				if CharacterSystem.get_effective_skill_level(unit.character_data, str(skill)) < int(cond[key][skill]):
+					return false
+			return true
+		"supply_at_least":
+			for kind in cond[key]:
+				if GameState.get_supply(str(kind)) < int(cond[key][kind]):
+					return false
+			return true
+		"flag_at_least":
+			for flag in cond[key]:
+				var v: Variant = GameState.flags.get(str(flag), 0)
+				if not (v is int or v is float) or float(v) < float(cond[key][flag]):
+					return false
+			return true
+		"count_at_least":
+			if unit == null or not "character_data" in unit:
+				return false
+			for counter in cond[key]:
+				if int(unit.character_data.get(str(counter), 0)) < int(cond[key][counter]):
+					return false
+			return true
+		"has_unlock":
+			return unit != null and "character_data" in unit \
+				and CharacterSystem.has_unlock(unit.character_data, arg)
 		"caster_has_status":
 			return ctx.caster != null and is_instance_valid(ctx.caster) \
 				and ctx.caster.has_method("has_status") and ctx.caster.has_status(arg)

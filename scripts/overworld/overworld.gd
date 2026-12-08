@@ -1448,7 +1448,7 @@ func _do_rest(tier: int, food_cost: int, herbs_cost: int, scrap_cost: int, selec
 		var enhance_ids: Array = _get_location_camp_lists().get("enhance", [])
 		for act_id in selected_activities:
 			var act_def: Dictionary = {}
-			for a in CampSystem.ACTIVITIES:
+			for a in CampSystem.all_activities():
 				if a.get("id") == act_id:
 					act_def = a
 					break

@@ -1,0 +1,2919 @@
+{
+	"activities": {
+		"brew_coatings": {
+			"changes": {
+				"inventory": {
+					"paralyzing_oil": 1,
+					"void_oil": 1
+				},
+				"supplies": {
+					"food": 20,
+					"herbs": 8,
+					"reagents": 10,
+					"scrap": 10
+				}
+			},
+			"event": false,
+			"message": "Tenzin works the herbs down to a residue: Void Oil, Paralyzing Oil.",
+			"ok": true
+		},
+		"brew_combat": {
+			"changes": {
+				"inventory": {
+					"acid_bomb": 1,
+					"poison_bomb": 1
+				},
+				"supplies": {
+					"food": 20,
+					"herbs": 10,
+					"reagents": 8,
+					"scrap": 10
+				}
+			},
+			"event": false,
+			"message": "Tenzin brews combat supplies: Acid Bomb, Poison Bomb.",
+			"ok": true
+		},
+		"brew_potions": {
+			"changes": {
+				"inventory": {
+					"greater_health_potion": 1,
+					"health_potion": 1,
+					"mana_potion": 1
+				},
+				"supplies": {
+					"food": 20,
+					"herbs": 10,
+					"reagents": 8,
+					"scrap": 10
+				}
+			},
+			"event": false,
+			"message": "Tenzin brews at camp: Health Potion, Greater Health Potion, Mana Potion.",
+			"ok": true
+		},
+		"campfire_story": {
+			"changes": {
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						},
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "Tenzin tells stories around the fire. Tension fades from the party.",
+			"ok": true
+		},
+		"campfire_story|enhanced": {
+			"changes": {
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						},
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "Tenzin tells stories around the fire. Tension fades from the party.",
+			"ok": true
+		},
+		"craft_charm": {
+			"changes": {
+				"inventory": {
+					"fire_charm_middling": 1
+				},
+				"supplies": {
+					"food": 20,
+					"herbs": 10,
+					"reagents": 8,
+					"scrap": 10
+				}
+			},
+			"event": false,
+			"message": "Tenzin binds reagents and mantra into a Middling Fire Charm.",
+			"ok": true
+		},
+		"craft_item": {
+			"changes": {
+				"supplies": {
+					"food": 20,
+					"herbs": 10,
+					"reagents": 10,
+					"scrap": 8
+				}
+			},
+			"event": false,
+			"message": "Tenzin works the scrap into useful kit: Rope, Bandage.",
+			"ok": true
+		},
+		"deep_repair": {
+			"changes": {
+				"supplies": {
+					"food": 20,
+					"herbs": 10,
+					"reagents": 10,
+					"scrap": 8
+				}
+			},
+			"event": false,
+			"message": "All equipped items restored to full durability.",
+			"ok": true
+		},
+		"drill": {
+			"changes": {
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Initiative",
+							"value": 3
+						}
+					],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						},
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Initiative",
+							"value": 3
+						}
+					],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Initiative",
+							"value": 3
+						}
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "The party runs drills until the fire burns low. +3 Initiative next combat.",
+			"ok": true
+		},
+		"encouraging_words": {
+			"changes": {
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Initiative",
+							"value": 2
+						},
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Finesse",
+							"value": 2
+						}
+					],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						},
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Initiative",
+							"value": 2
+						},
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Finesse",
+							"value": 2
+						}
+					],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Initiative",
+							"value": 2
+						},
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Finesse",
+							"value": 2
+						}
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "The party rallies. +2 Initiative and Finesse next combat.",
+			"ok": true
+		},
+		"field_surgery": {
+			"changes": {
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"supplies": {
+					"food": 20,
+					"herbs": 8,
+					"reagents": 10,
+					"scrap": 10
+				}
+			},
+			"event": false,
+			"message": "Tenzin performs field surgery.\nDorje's Deep Cut treated.",
+			"ok": true
+		},
+		"forage": {
+			"changes": {
+				"supplies": {
+					"food": 25,
+					"herbs": 13,
+					"reagents": 10,
+					"scrap": 10
+				}
+			},
+			"event": false,
+			"message": "Tenzin forages Plains: +5 food, +3 herbs.",
+			"ok": true
+		},
+		"guided_practice": {
+			"changes": {
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "Tenzin teaches Firebolt to Pema.",
+			"ok": true
+		},
+		"guile_work": {
+			"changes": {
+				"flags": {
+					"guile_work_done": true
+				}
+			},
+			"event": false,
+			"message": "False trails set, signs obscured. The camp is harder to find. Next rest: −20% disturbance. Next combat: −25% ambush chance.",
+			"ok": true
+		},
+		"herb_preparation": {
+			"changes": {
+				"flags": {
+					"herb_prep_bonus": true
+				}
+			},
+			"event": false,
+			"message": "Tenzin prepares the herbs carefully. Next rest heals +15% more HP.",
+			"ok": true
+		},
+		"inspiring_sermon": {
+			"changes": {
+				"flags": {
+					"sermon_skill_bonus": 10,
+					"sermon_stacks": 1
+				},
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Damage",
+							"value": 5
+						}
+					],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						},
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Damage",
+							"value": 5
+						}
+					],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Damage",
+							"value": 5
+						}
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "Tenzin speaks, and the party stands a little straighter. (1/2)",
+			"ok": true
+		},
+		"mantra_recitation": {
+			"changes": {
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"mantra_count": 8,
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "Tenzin sits in quiet recitation. Mantra count: 8 (+8).",
+			"ok": true
+		},
+		"mantra_recitation|enhanced": {
+			"changes": {
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"mantra_count": 12,
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "Tenzin sits in quiet recitation. Mantra count: 12 (+12).",
+			"ok": true
+		},
+		"night_music": {
+			"changes": {
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						},
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "Tenzin plays long into the night. Old tensions dissolve in the sound. The performance was exceptional — something stirred at the edge of the dark.",
+			"ok": true
+		},
+		"night_music|enhanced": {
+			"changes": {
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						},
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "Tenzin plays long into the night. Old tensions dissolve in the sound. The performance was exceptional — something stirred at the edge of the dark.",
+			"ok": true
+		},
+		"reinforce": {
+			"changes": {
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "<runtime item>",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar (reinforced)",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 8
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"supplies": {
+					"food": 20,
+					"herbs": 10,
+					"reagents": 10,
+					"scrap": 8
+				}
+			},
+			"event": false,
+			"message": "Tenzin reinforces Iron Talwar (reinforced): +1 damage.",
+			"ok": true
+		},
+		"sadhana": {
+			"changes": {
+				"karma": {
+					"animal": 100,
+					"asura": 100,
+					"god": 100,
+					"hell": 0,
+					"human": 100,
+					"hungry_ghost": 100
+				},
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						},
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 100.0,
+						"earth": 100.0,
+						"fire": 100.0,
+						"space": 100.0,
+						"water": 100.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"sadhana_count": 1,
+					"traits": [
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"supplies": {
+					"food": 20,
+					"herbs": 10,
+					"reagents": 8,
+					"scrap": 10
+				}
+			},
+			"event": false,
+			"message": "Tenzin: Mandala Offering. ~100 karma purified. Tenzin has shed the 'Hot-tempered' trait.",
+			"ok": true
+		},
+		"sadhana|enhanced": {
+			"changes": {
+				"karma": {
+					"animal": 100,
+					"asura": 100,
+					"god": 100,
+					"hell": 0,
+					"human": 100,
+					"hungry_ghost": 50
+				},
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 55.0,
+						"earth": 55.0,
+						"fire": 55.0,
+						"space": 55.0,
+						"water": 55.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						},
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 55.0,
+						"earth": 55.0,
+						"fire": 55.0,
+						"space": 55.0,
+						"water": 55.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 55.0,
+						"earth": 55.0,
+						"fire": 55.0,
+						"space": 55.0,
+						"water": 55.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"sadhana_count": 1,
+					"traits": [
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"supplies": {
+					"food": 20,
+					"herbs": 10,
+					"reagents": 8,
+					"scrap": 10
+				}
+			},
+			"event": false,
+			"message": "Tenzin: Mandala Offering. ~150 karma purified. Tenzin has shed the 'Hot-tempered' trait. The consecrated ground deepens the practice.",
+			"ok": true
+		},
+		"scout": {
+			"changes": {
+				"revealed": 15
+			},
+			"event": false,
+			"message": "Scout secures the perimeter. No disturbance this rest. Nearby area revealed.",
+			"ok": true
+		},
+		"scout_ahead": {
+			"changes": {
+				"revealed": 66
+			},
+			"event": false,
+			"message": "Tenzin reads the land for 10 tiles in every direction.",
+			"ok": true
+		},
+		"set_snares": {
+			"changes": {
+				"supplies": {
+					"food": 29,
+					"herbs": 10,
+					"reagents": 10,
+					"scrap": 10
+				}
+			},
+			"event": true,
+			"message": "Tenzin's snares catch well overnight: +9 food. Something else found the snare line too.",
+			"ok": true
+		},
+		"sharpen": {
+			"changes": {
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Accuracy",
+							"value": 4
+						}
+					],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						},
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Accuracy",
+							"value": 4
+						}
+					],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Accuracy",
+							"value": 4
+						}
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "Tenzin sharpens their weapons. +4 accuracy next combat.",
+			"ok": true
+		},
+		"spar": {
+			"changes": {
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 58,
+					"xp_earned": 58
+				}
+			},
+			"event": false,
+			"message": "Tenzin spars in the firelight and gains 8 XP.",
+			"ok": true
+		},
+		"spiritual_cleansing": {
+			"changes": {
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				}
+			},
+			"event": false,
+			"message": "Tenzin performs a purification rite.\nDorje's Psychic Miasma has been purified.",
+			"ok": true
+		},
+		"study": {
+			"changes": {
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 85,
+					"xp_earned": 85
+				}
+			},
+			"event": false,
+			"message": "Tenzin reflects on recent events and gains 35 XP.",
+			"ok": true
+		},
+		"weapon_work": {
+			"changes": {
+				"member:Dorje": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Accuracy",
+							"value": 4
+						}
+					],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [
+						{
+							"body_location": "torso",
+							"id": "deep_cut",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						},
+						{
+							"body_location": "torso",
+							"id": "psychic_miasma",
+							"rests_untreated": 0,
+							"source": "camp_measure"
+						}
+					],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Pema": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Accuracy",
+							"value": 4
+						}
+					],
+					"traits": [],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"member:Tenzin": {
+					"emotional_pressure": {
+						"air": 300.0,
+						"earth": 300.0,
+						"fire": 300.0,
+						"space": 300.0,
+						"water": 300.0
+					},
+					"equipment": {
+						"amulet": "",
+						"back": "",
+						"chest": "leather_vest",
+						"face": "",
+						"feet": "",
+						"hand_l": "",
+						"hand_l2": "",
+						"hand_r": "",
+						"hand_r2": "",
+						"head": "",
+						"legs": "",
+						"ring1": "",
+						"ring2": "",
+						"trinket1": "",
+						"trinket2": "",
+						"weapon_set_1": {
+							"main": "iron_sword",
+							"off": ""
+						},
+						"weapon_set_2": {
+							"main": "",
+							"off": ""
+						}
+					},
+					"known_spells": [
+						"firebolt"
+					],
+					"statuses": [
+						{
+							"duration": 1,
+							"stacks": 1,
+							"status": "Map_Boon_Accuracy",
+							"value": 4
+						}
+					],
+					"traits": [
+						"hot_tempered",
+						"chronic_pain"
+					],
+					"weapon": {
+						"name": "Iron Talwar",
+						"stats": {
+							"accuracy": 3.0,
+							"damage": 7.0
+						}
+					},
+					"wounds": [],
+					"xp": 50,
+					"xp_earned": 50
+				},
+				"supplies": {
+					"food": 20,
+					"herbs": 10,
+					"reagents": 10,
+					"scrap": 8
+				}
+			},
+			"event": false,
+			"message": "Weapons honed. Party gains +4 accuracy next combat.",
+			"ok": true
+		}
+	},
+	"table": {
+		"brew_coatings": {
+			"category": "Maintenance",
+			"costs": {
+				"herbs": 2
+			},
+			"min_tier": 2,
+			"name": "Brew Coatings",
+			"skill_req": {
+				"alchemy": 3
+			},
+			"unlock_req": "camp:brew_coatings"
+		},
+		"brew_combat": {
+			"category": "Alchemy",
+			"costs": {
+				"reagents": 3
+			},
+			"min_tier": 2,
+			"name": "Brew Bombs & Poisons",
+			"skill_req": {
+				"alchemy": 4
+			}
+		},
+		"brew_potions": {
+			"category": "Alchemy",
+			"costs": {
+				"reagents": 2
+			},
+			"min_tier": 2,
+			"name": "Brew Potions",
+			"skill_req": {
+				"alchemy": 3
+			}
+		},
+		"campfire_story": {
+			"category": "Social",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Campfire Story",
+			"skill_req_any": [
+				{
+					"performance": 3
+				},
+				{
+					"comedy": 3
+				}
+			]
+		},
+		"craft_charm": {
+			"category": "Spiritual",
+			"costs": {
+				"reagents": 2
+			},
+			"min_tier": 2,
+			"name": "Craft Charm",
+			"skill_req_any": [
+				{
+					"fire_magic": 3,
+					"ritual": 3
+				},
+				{
+					"ritual": 3,
+					"water_magic": 3
+				},
+				{
+					"earth_magic": 3,
+					"ritual": 3
+				},
+				{
+					"air_magic": 3,
+					"ritual": 3
+				},
+				{
+					"ritual": 3,
+					"space_magic": 3
+				},
+				{
+					"ritual": 3,
+					"white_magic": 3
+				},
+				{
+					"black_magic": 3,
+					"ritual": 3
+				},
+				{
+					"ritual": 3,
+					"sorcery": 3
+				},
+				{
+					"enchantment": 3,
+					"ritual": 3
+				},
+				{
+					"ritual": 3,
+					"summoning": 3
+				}
+			]
+		},
+		"craft_item": {
+			"category": "Maintenance",
+			"costs": {
+				"scrap": 2
+			},
+			"min_tier": 2,
+			"name": "Craft Camp Supplies",
+			"skill_req": {
+				"smithing": 3
+			}
+		},
+		"deep_repair": {
+			"category": "Maintenance",
+			"costs": {
+				"scrap": 3
+			},
+			"min_tier": 2,
+			"name": "Deep Repair",
+			"skill_req": {
+				"smithing": 2
+			}
+		},
+		"drill": {
+			"category": "Combat Prep",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Combat Drill",
+			"skill_req": {
+				"leadership": 5
+			}
+		},
+		"encouraging_words": {
+			"category": "Social",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Encouraging Words",
+			"skill_req": {
+				"leadership": 3
+			}
+		},
+		"field_surgery": {
+			"category": "Medical",
+			"costs": {
+				"herbs": 2
+			},
+			"min_tier": 2,
+			"name": "Field Surgery",
+			"skill_req": {
+				"medicine": 4
+			}
+		},
+		"forage": {
+			"category": "Survival",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Forage",
+			"skill_req": {
+				"logistics": 2
+			}
+		},
+		"guided_practice": {
+			"category": "Spiritual",
+			"costs": {},
+			"min_tier": 3,
+			"name": "Guided Practice",
+			"skill_req": {
+				"learning": 3
+			},
+			"unlock_req": "camp:guided_practice"
+		},
+		"guile_work": {
+			"category": "Survival",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Cover Tracks",
+			"skill_req": {
+				"guile": 4
+			}
+		},
+		"herb_preparation": {
+			"category": "Medical",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Herb Preparation",
+			"skill_req": {
+				"medicine": 2
+			}
+		},
+		"inspiring_sermon": {
+			"category": "Spiritual",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Inspiring Sermon",
+			"skill_req": {},
+			"unlock_req": "camp:inspiring_sermon"
+		},
+		"mantra_recitation": {
+			"category": "Spiritual",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Mantra Recitation",
+			"skill_req": {
+				"yoga": 2
+			}
+		},
+		"night_music": {
+			"category": "Social",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Night Music",
+			"skill_req": {
+				"performance": 5
+			}
+		},
+		"reinforce": {
+			"category": "Maintenance",
+			"costs": {
+				"scrap": 3
+			},
+			"min_tier": 2,
+			"name": "Reinforce Gear",
+			"skill_req": {
+				"smithing": 1
+			},
+			"unlock_req": "camp:reinforce"
+		},
+		"sadhana": {
+			"category": "Spiritual",
+			"costs": {},
+			"min_tier": 3,
+			"name": "Sadhana",
+			"skill_req": {
+				"yoga": 3
+			}
+		},
+		"scout": {
+			"category": "Survival",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Scout Surroundings",
+			"skill_req": {
+				"logistics": 3
+			}
+		},
+		"scout_ahead": {
+			"category": "Survival",
+			"costs": {},
+			"min_tier": 1,
+			"name": "Scout Ahead",
+			"skill_req": {
+				"logistics": 1
+			},
+			"unlock_req": "camp:scout_ahead"
+		},
+		"set_snares": {
+			"category": "Survival",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Set Snares",
+			"skill_req_any": [
+				{
+					"smithing": 2
+				},
+				{
+					"thievery": 2
+				}
+			]
+		},
+		"sharpen": {
+			"category": "Combat Prep",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Sharpen Weapons",
+			"skill_req_any_weapon": 3
+		},
+		"spar": {
+			"category": "Combat Prep",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Spar",
+			"skill_req_any_weapon": 4
+		},
+		"spiritual_cleansing": {
+			"category": "Spiritual",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Spiritual Cleansing",
+			"skill_req": {
+				"ritual": 3
+			}
+		},
+		"study": {
+			"category": "Learning",
+			"costs": {},
+			"min_tier": 2,
+			"name": "Study Recent Events",
+			"skill_req": {
+				"learning": 2
+			}
+		},
+		"weapon_work": {
+			"category": "Maintenance",
+			"costs": {
+				"scrap": 2
+			},
+			"min_tier": 2,
+			"name": "Weapon Work",
+			"skill_req": {
+				"smithing": 4
+			}
+		}
+	}
+}

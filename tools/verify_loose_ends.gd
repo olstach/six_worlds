@@ -5,13 +5,16 @@ extends Node
 ## Run: godot --headless --path . tools/verify_loose_ends.tscn
 ## Write the before-snapshot (Task 1, once, on the old code):
 ##      godot --headless --path . tools/verify_loose_ends.tscn -- --write-baseline
+##   (-- --write-camp-baseline: the camp activities alone, tools/fixtures/camp_baseline.json)
 ##
 ## Exits non-zero if any check fails.
 
 const ItemMeasure = preload("res://tools/item_measure.gd")
+const CampMeasure = preload("res://tools/camp_measure.gd")
+const CAMP_BASELINE_PATH: String = "res://tools/fixtures/camp_baseline.json"
 const LooseEndsMeasure = preload("res://tools/loose_ends_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/loose_ends_baseline.json"
-const EXPECTED_CHECKS: int = 6
+const EXPECTED_CHECKS: int = 7
 
 var failures: int = 0
 var checks_run: int = 0
@@ -33,6 +36,15 @@ func _ready() -> void:
 		return
 	if "--fit-summons" in OS.get_cmdline_user_args():
 		LooseEndsMeasure.fit_level_base(self, grid, _baseline())
+		get_tree().quit(0)
+		return
+	if "--write-camp-baseline" in OS.get_cmdline_user_args():
+		# Task 6: what every camp activity did before it became data.
+		var camp: Dictionary = CampMeasure.camp()
+		var cf := FileAccess.open(CAMP_BASELINE_PATH, FileAccess.WRITE)
+		cf.store_string(JSON.stringify({"activities": camp, "table": CampMeasure.table()}, "\t", true) + "\n")
+		cf.close()
+		print("  wrote %s (%d entries)" % [CAMP_BASELINE_PATH, camp.size()])
 		get_tree().quit(0)
 		return
 	if "--write-baseline" in OS.get_cmdline_user_args():
@@ -57,6 +69,7 @@ func _ready() -> void:
 	_check_summons_follow_summoner()
 	_check_summon_rewards()
 	_check_item_specials()
+	_check_camp_activities()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway" % [checks_run, EXPECTED_CHECKS])
@@ -470,4 +483,75 @@ func _check_item_specials() -> void:
 		_fail("a gold-gilded charm's adornment is not named")
 	for u in [caster, foe, side]:
 		LooseEndsMeasure._remove(u, grid)
+	_done()
+
+
+## Task 6: camp activities are data. The JSON keeps the old table's 27
+## activities with the same requirements and costs; each one, run on the
+## fixed party with the fixed seed, changes what it changed before
+## (tools/fixtures/camp_baseline.json); one with nothing to work on refuses
+## and spends nothing; camp_system.gd has no `_exec_` bodies left.
+const CAMP_DATA_PATH: String = "res://resources/data/camp_activities.json"
+
+func _check_camp_activities() -> void:
+	var baseline: Variant = JSON.parse_string(FileAccess.get_file_as_string(CAMP_BASELINE_PATH))
+	if not baseline is Dictionary:
+		_fail("no camp baseline (%s)" % CAMP_BASELINE_PATH)
+		_done()
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(CAMP_DATA_PATH))
+	if not data is Dictionary:
+		_fail("%s is missing" % CAMP_DATA_PATH)
+	else:
+		var by_id: Dictionary = {}
+		for a in data.get("activities", []):
+			by_id[str(a.get("id", ""))] = a
+		for id in baseline["table"]:
+			if not by_id.has(id):
+				_fail("camp activity %s is not in %s" % [id, CAMP_DATA_PATH])
+				continue
+			for key in baseline["table"][id]:
+				if JSON.stringify(by_id[id].get(key)) != JSON.stringify(baseline["table"][id][key]):
+					_fail("camp activity %s: %s is %s, was %s" % [id, key,
+						JSON.stringify(by_id[id].get(key)), JSON.stringify(baseline["table"][id][key])])
+			if not by_id[id].has("effects"):
+				_fail("camp activity %s has no effects" % id)
+	if FileAccess.get_file_as_string("res://scripts/autoload/camp_system.gd").find("func _exec_") != -1:
+		_fail("camp_system.gd still has _exec_ bodies")
+	# Every outcome as before.
+	var i: int = 0
+	for activity in CampSystem.all_activities():
+		var id: String = str(activity.get("id", ""))
+		i += 1
+		var runs: Array = [[id, false]]
+		if id in CampMeasure.ENHANCED:
+			runs.append([id + "|enhanced", true])
+		for run in runs:
+			var want: Dictionary = baseline["activities"].get(run[0], {})
+			var got: Dictionary = CampMeasure.run(id, run[1], 4242 + i)
+			if bool(got.ok) != bool(want.get("ok", false)):
+				_fail("camp %s: ok %s, was %s (%s)" % [run[0], got.ok, want.get("ok"), got.message])
+			# Through JSON as the baseline went (whole numbers come back floats).
+			var a: String = JSON.stringify(JSON.parse_string(JSON.stringify(got.changes)), "", true)
+			var b: String = JSON.stringify(want.get("changes", {}), "", true)
+			if a != b:
+				_fail("camp %s changed %s\n      was %s" % [run[0], a.left(600), b.left(600)])
+			if bool(got.event) != bool(want.get("event", false)):
+				_fail("camp %s: a camp event %s, was %s" % [run[0], got.event, want.get("event")])
+	# Nothing to work on: refuses, spends nothing.
+	var party: Array = CampMeasure.make_party()
+	for c in party:
+		c["known_spells"] = []
+		for slot in ["weapon_main", "chest"]:
+			ItemSystem._set_equipped_item(c, slot, "")
+	CharacterSystem.party.clear()
+	for c in party:
+		CharacterSystem.party.append(c)
+	GameState.scrap = 10
+	for id in ["guided_practice", "reinforce"]:
+		var r: Dictionary = CampSystem.execute_activity(id, party[0], party)
+		if bool(r.get("ok", true)):
+			_fail("camp %s with nothing to work on did not refuse" % id)
+	if GameState.scrap != 10:
+		_fail("a refused reinforce spent %d scrap" % (10 - GameState.scrap))
 	_done()

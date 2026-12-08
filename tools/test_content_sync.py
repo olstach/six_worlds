@@ -34,7 +34,7 @@ class SyncTests(unittest.TestCase):
         self.assertEqual((r.imported, r.to_inbox, r.conflicts, r.doc_changed), ([], [], [], False))
         heads = [l[2:] for l in self.doc.read_text(encoding="utf-8").splitlines()
                  if l.startswith("# ")]
-        self.assertEqual(heads, ["Inbox", "World", "Births", "Companions", "Skills", "Perks",
+        self.assertEqual(heads, ["Inbox", "World", "Camp", "Births", "Companions", "Skills", "Perks",
                                  "Spells", "Statuses", "Traits", "Equipment", "Enemies",
                                  "Events", "Quests"])
 

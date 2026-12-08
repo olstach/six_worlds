@@ -2842,6 +2842,16 @@ Moving content onto one shared effect language. The design is at
       101 `combat_data` active perks (P2) are on the same vocabulary; the
       description-only perks are P3 (§13a).
 
+### Camp activities are data — left open (2026-12-08, loose ends Task 6)
+
+- **Craft Item makes nothing**: it would give rope, a torch, a bandage or an
+  arrowhead, and none of the four is an item. It always spent scrap for
+  nothing; it is now a stub (greyed in the camp menu). Olaf: write the four
+  items (or name others) and drop `stub` in `camp_activities.json`.
+- **Safe Campsite and Well Rested** are still hard-coded in the overworld's
+  rest code (they act on the rest, not as an activity). A rest-flow pass
+  could make them perk `unlocks` read as data.
+
 ## 16. Spell balance and cuts (review 2026-11-23)
 
 From `docs/plans/SPELL_REVIEW_2026-11.md`, which has the reasoning and the

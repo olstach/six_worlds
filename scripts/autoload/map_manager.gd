@@ -948,11 +948,16 @@ func reveal(origin: Vector2i, spec: Dictionary) -> Dictionary:
 			return true
 		return maxi(absi(pos.x - origin.x), absi(pos.y - origin.y)) <= radius
 
+	# `shape: diamond`: steps along the grid, not a square (a watch walking
+	# the camp's edge, the old reveal_area).
+	var diamond: bool = str(spec.get("shape", "square")) == "diamond"
 	if what in ["terrain", "all"]:
 		var span: int = radius if radius >= 0 else maxi(map_size.x, map_size.y)
 		for dx in range(-span, span + 1):
 			for dy in range(-span, span + 1):
 				var tile := origin + Vector2i(dx, dy)
+				if diamond and radius >= 0 and absi(dx) + absi(dy) > radius:
+					continue
 				if is_valid_position(tile) and not visited_tiles.get(tile, false):
 					visited_tiles[tile] = true
 					found.tiles += 1

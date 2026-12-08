@@ -637,6 +637,46 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 			text = "reveals %s on the map" % str(effect.get("what", "")).replace("_", " ")
 		"affect_mob":
 			text = "a creature on the map: %s" % str(effect.get("what", ""))
+		# Camp activities (loose ends Task 6), off the battlefield.
+		"first_of":
+			var branches: Array[String] = []
+			for b in effect.get("of", []):
+				if typeof(b) != TYPE_DICTIONARY:
+					continue
+				var does: Array[String] = []
+				for inner in b.get("effects", []):
+					if typeof(inner) == TYPE_DICTIONARY:
+						var said: String = _effect_sentence(inner, entry, on, "")
+						if said != "":
+							does.append(said)
+				var conds: Array = b.get("if", [])
+				var when_b: String = "otherwise" if conds.is_empty() else "if " + ", ".join(PackedStringArray(
+					conds.map(func(c): return condition_words(c))))
+				branches.append("%s: %s" % [when_b, "; ".join(does)])
+			text = "the first that applies of: " + " / ".join(branches)
+		"calm":
+			text = "eases emotional pressure by %s" % _amount_words(effect.get("amount", 0))
+		"purify_karma":
+			text = "purifies karma (tier %d, by %s)" % [int(effect.get("tier", 0)),
+				str(effect.get("skill", "")).replace("_", " ")]
+		"purge_trait":
+			text = "may shed a trait (by %s)" % " or ".join(PackedStringArray(
+				(effect.get("by", []) as Array).map(func(b): return str(b.get("skill", "")).replace("_", " "))))
+		"count":
+			text = ""
+		"repair":
+			text = "repairs everything worn"
+		"teach_spell":
+			text = "teaches a spell to a companion"
+		"improve_item":
+			text = "improves an equipped item by %d%%" % int(effect.get("pct", 10))
+		"cure":
+			text = ("heals wounds (by %s)" if str(effect.get("kind", "")) == "wounds" else "cures spiritual afflictions (by %s)") \
+				% str(effect.get("skill", "")).replace("_", " ")
+		"camp_event":
+			text = "something may happen in the night"
+		"forage":
+			text = "forages what the ground offers (by %s)" % str(effect.get("skill", "")).replace("_", " ")
 		"pick_one":
 			var members: Array[String] = []
 			for member in effect.get("of", []):
@@ -740,7 +780,13 @@ static func grant_words(effect: Dictionary) -> String:
 			return "+%s XP" % shown
 		"gold":
 			return ("costs %s gold" if spend else "+%s gold") % shown
+		"charm":
+			return "a charm of %s" % ", ".join(PackedStringArray((effect.get("schools", []) as Array).map(
+				func(sc): return str(sc).replace("_magic", "").replace("_", " "))))
 		"item":
+			if effect.has("one_of"):
+				return "%s of: %s" % [_amount_words(effect.get("count", 1)), ", ".join(PackedStringArray(
+					(effect["one_of"] as Array).map(func(i): return str(i).replace("_", " "))))]
 			match str(effect.get("id", "")):
 				"item_random", "item_random_scaled":
 					return "a random item"
@@ -1069,6 +1115,15 @@ static func condition_words(cond) -> String:
 			return "against a foe " + ", ".join(PackedStringArray((arg as Array).map(func(c): return condition_words(c))))
 		"target_has":
 			return "carrying " + str(arg).replace("_", " ")
+		"skill_at_least", "supply_at_least", "flag_at_least", "count_at_least":
+			var parts: Array[String] = []
+			for name in arg:
+				parts.append("%s %s" % [str(name).replace("_", " "), _num(float(arg[name]))])
+			return {"skill_at_least": "with ", "supply_at_least": "with stores of ",
+				"flag_at_least": "once ", "count_at_least": "after "}[key] + ", ".join(parts) + \
+				("" if key != "count_at_least" else " times")
+		"has_unlock":
+			return "with " + str(arg).replace("_", " ").replace(":", " ")
 		"target_lacks":
 			return "not carrying " + str(arg).replace("_", " ")
 		"target_is":

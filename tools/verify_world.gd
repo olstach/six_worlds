@@ -199,7 +199,7 @@ func _boon_value(c: Dictionary, status: String) -> int:
 func _check_map_buff_is_a_status() -> void:
 	var party: Array = _party(2)
 	GameState.add_supply("scrap", 4)
-	CampSystem._exec_weapon_work(party)
+	CampSystem.execute_activity("weapon_work", party[0], party)
 	for c in party:
 		if _boon_value(c, "Map_Boon_Accuracy") != 4:
 			_fail("%s has no +4 Map_Boon_Accuracy after weapon work (%s)" % [c["name"], c.get("statuses", [])])

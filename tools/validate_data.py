@@ -181,6 +181,10 @@ def check_grant_ids(effects, ctx):
         what, gid = e.get("what"), e.get("id")
         if what == "item" and not item_ok(gid):
             err("event->item", f"{ctx}: grant item '{gid}' unknown")
+        if what == "item":
+            for pick in e.get("one_of", []) or []:
+                if not item_ok(pick):
+                    err("event->item", f"{ctx}: grant item one_of '{pick}' unknown")
         elif what == "wound" and gid not in WOUND_TYPES:
             err("event->wound", f"{ctx}: wound id '{gid}' unknown")
         elif what == "skill" and gid not in skills:
@@ -948,6 +952,60 @@ for _sid, _sp in _spells.items():
             if not _we.get("radius") and not _we.get("nearest"):
                 err("data->code", f"spell '{_sid}' has a reveal with neither a radius "
                     "nor a `nearest` count, so it reaches nowhere")
+
+
+# ── Camp activities ─────────────────────────────────────────────────────────
+# resources/data/camp_activities.json (normalization loose ends, Task 6): each
+# row is the camp menu's entry plus an effect list run off the battlefield.
+CAMP_ROW_KEYS = {"id", "name", "description", "effect_desc", "message", "min_tier", "costs",
+                 "cost_cut", "requires", "effects", "skill_req", "skill_req_any",
+                 "skill_req_any_weapon", "unlock_req", "stub", "notes", "category"}
+_camp = load("resources/data/camp_activities.json")
+_camp_ids = set()
+for _i, _row in enumerate(_camp.get("activities", [])):
+    _cid = _row.get("id", f"#{_i}")
+    _where = f"camp activity '{_cid}'"
+    if _cid in _camp_ids:
+        err("camp", f"{_where} is listed twice")
+    _camp_ids.add(_cid)
+    for _k in _row:
+        if _k not in CAMP_ROW_KEYS:
+            err("camp", f"{_where} has '{_k}', which CampSystem does not read")
+    for _k in ("name", "effects"):
+        if _k not in _row:
+            err("camp", f"{_where} has no '{_k}'")
+    for _kind in (_row.get("costs") or {}):
+        if _kind not in ("food", "herbs", "reagents", "scrap"):
+            err("camp", f"{_where} costs '{_kind}', not a supply")
+    for _sk in list((_row.get("skill_req") or {}).keys()) + [
+            k for d in (_row.get("skill_req_any") or []) for k in d]:
+        if _sk not in skills:
+            err("camp", f"{_where} asks for skill '{_sk}', which skills.json lacks")
+    if "cost_cut" in _row:
+        from effect_check import _validate_borrow as _vb
+        _cc = []
+        _vb(_row["cost_cut"], "cost_cut", _where, _cc)
+        for _m in _cc:
+            err("camp", _m)
+    if "requires" in _row:
+        from effect_check import _validate_conditions as _vc
+        _rq = []
+        _vc(_row["requires"], _where + " requires", _rq)
+        for _m in _rq:
+            err("camp", _m)
+    for _m in check_effects(_row.get("effects", []), _where):
+        err("camp", _m)
+
+    def _grants_in(lst):
+        for _e in lst if isinstance(lst, list) else []:
+            if isinstance(_e, dict):
+                yield _e
+                for _b in _e.get("of", []) or []:
+                    if isinstance(_b, dict):
+                        yield from _grants_in(_b.get("effects", []))
+    # A stub waits on something that is not there yet (its notes say what).
+    if not _row.get("stub", False):
+        check_grant_ids(list(_grants_in(_row.get("effects", []))), _where)
 
 
 # ── The terrain vocabulary ──────────────────────────────────────────────────

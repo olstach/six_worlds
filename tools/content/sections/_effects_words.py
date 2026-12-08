@@ -292,6 +292,13 @@ def condition_words(cond) -> str:
         return "against a foe " + ", ".join(condition_words(c) for c in arg)
     if key == "target_has":
         return "carrying " + str(arg).replace("_", " ")
+    if key in ("skill_at_least", "supply_at_least", "flag_at_least", "count_at_least"):
+        parts = [f"{str(n).replace('_', ' ')} {_num(arg[n])}" for n in arg]
+        return {"skill_at_least": "with ", "supply_at_least": "with stores of ",
+                "flag_at_least": "once ", "count_at_least": "after "}[key] + ", ".join(parts) + \
+            ("" if key != "count_at_least" else " times")
+    if key == "has_unlock":
+        return "with " + str(arg).replace("_", " ").replace(":", " ")
     if key == "target_lacks":
         return "not carrying " + str(arg).replace("_", " ")
     if key == "target_is":
@@ -538,6 +545,39 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
         text = f"reveals {str(e.get('what', '')).replace('_', ' ')} on the map"
     elif op == "affect_mob":
         text = f"a creature on the map: {e.get('what', '')}"
+    # Camp activities (loose ends Task 6), off the battlefield.
+    elif op == "first_of":
+        branches = []
+        for b in e.get("of", []):
+            if not isinstance(b, dict):
+                continue
+            does = [w for w in (_effect(i, on) for i in b.get("effects", []) if isinstance(i, dict)) if w]
+            conds = b.get("if", [])
+            when_b = "otherwise" if not conds else "if " + ", ".join(condition_words(c) for c in conds)
+            branches.append(f"{when_b}: {'; '.join(does)}")
+        text = "the first that applies of: " + " / ".join(branches)
+    elif op == "calm":
+        text = f"eases emotional pressure by {_amount(e.get('amount', 0))}"
+    elif op == "purify_karma":
+        text = f"purifies karma (tier {int(e.get('tier', 0))}, by {str(e.get('skill', '')).replace('_', ' ')})"
+    elif op == "purge_trait":
+        text = "may shed a trait (by " + " or ".join(
+            str(b.get("skill", "")).replace("_", " ") for b in e.get("by", [])) + ")"
+    elif op == "count":
+        text = ""
+    elif op == "repair":
+        text = "repairs everything worn"
+    elif op == "teach_spell":
+        text = "teaches a spell to a companion"
+    elif op == "improve_item":
+        text = f"improves an equipped item by {int(e.get('pct', 10))}%"
+    elif op == "cure":
+        sk = str(e.get("skill", "")).replace("_", " ")
+        text = f"heals wounds (by {sk})" if e.get("kind") == "wounds" else f"cures spiritual afflictions (by {sk})"
+    elif op == "camp_event":
+        text = "something may happen in the night"
+    elif op == "forage":
+        text = f"forages what the ground offers (by {str(e.get('skill', '')).replace('_', ' ')})"
     elif op == "pick_one":
         members = [_effect(m, on) for m in e.get("of", []) if isinstance(m, dict)]
         text = "one of " + ", ".join(members) + ", picked at random"
@@ -635,7 +675,13 @@ def grant_words(e: dict) -> str:
         return f"+{shown} XP"
     if what == "gold":
         return f"costs {shown} gold" if spend else f"+{shown} gold"
+    if what == "charm":
+        return "a charm of " + ", ".join(str(sc).replace("_magic", "").replace("_", " ")
+                                         for sc in e.get("schools", []))
     if what == "item":
+        if "one_of" in e:
+            return f"{_amount(e.get('count', 1))} of: " + ", ".join(
+                str(i).replace("_", " ") for i in e["one_of"])
         if e.get("id") in ("item_random", "item_random_scaled"):
             return "a random item"
         if str(e.get("id", "")).startswith("spell_random"):

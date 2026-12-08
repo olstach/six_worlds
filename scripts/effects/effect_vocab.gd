@@ -65,7 +65,39 @@ const OPS: Array[String] = [
 	# changes to the caster's side (`recruit`); the caster takes one item the
 	# recipient carries (`steal_item`).
 	"examine", "choose", "attune", "recruit", "steal_item",
+	# Normalization loose ends (camp activities as data), each universal and
+	# resolved off the battlefield (WorldOps):
+	#   first_of      the first of `of` ({if?, effects}) whose `if` holds
+	#                 (judged on the effect's target); the rest are skipped
+	#   calm          eases each recipient's emotional pressure `amount`
+	#                 toward its baseline
+	#   purify_karma  a purification at `tier` (0-3), the caster's `skill`
+	#                 its strength (KarmaSystem.perform_purification)
+	#   purge_trait   tries to shed one trait: for each of `by` ({skill,
+	#                 min?}) in turn, the party's best at that skill tries the
+	#                 traits that skill purges (and no earlier one does);
+	#                 `ease` lowers the difficulty; one at most
+	#   count         adds `by` to a counter on the recipient's sheet (`name`;
+	#                 the condition count_at_least reads it)
+	#   repair        every item the recipient wears back to full durability
+	#   teach_spell   the caster teaches the most advanced spell it knows to
+	#                 a member who can work its school and lacks it
+	#   improve_item  the first of `slots` the caster wears becomes its own
+	#                 copy with its biggest stat `pct`% better (at least 1)
+	#   cure          wounds healed across the party: `kind` wounds (field
+	#                 surgery, the caster's `skill`; `all`: every one) or
+	#                 spirit (a spiritual cure by the caster's `skill`)
+	#   camp_event    a camp event follows (with the effect's `chance`)
+	#   forage        what the ground under the party yields (terrain.json),
+	#                 more with the caster's `skill` (one per `per` levels)
+	"first_of", "calm", "purify_karma", "purge_trait", "count", "repair", "teach_spell",
+	"improve_item", "cure", "camp_event", "forage",
 ]
+## The camp ops above done once per effect, not once per recipient.
+const ONCE_WORLD_OPS: Array[String] = ["first_of", "purify_karma", "purge_trait", "teach_spell",
+	"improve_item", "cure", "camp_event", "forage"]
+## What a `cure` op heals.
+const CURE_KINDS: Array[String] = ["wounds", "spirit"]
 
 ## `travel` how: a tile on this map (aimed, within `range`), the nearest
 ## refuge, another plane for `steps` (excursion) or for good (gate, toward
@@ -75,6 +107,9 @@ const TRAVEL_HOW: Array[String] = ["tile", "refuge", "excursion", "gate", "sanct
 ## walking to, the nearest shelter, or all of it; `radius` (-1: the map),
 ## `nearest` (how many of the nearest).
 const REVEAL_WHAT: Array[String] = ["terrain", "mobs", "places", "shelter", "all"]
+## The ground a `reveal` maps: a square of `radius` (the default) or a diamond
+## (steps along the grid: a watch walking the camp's edge).
+const REVEAL_SHAPES: Array[String] = ["square", "diamond"]
 ## `affect_mob` what (MapManager.MOB_EFFECTS) on the creature at the aimed tile.
 const AFFECT_MOB_WHAT: Array[String] = ["sleep", "befriend", "displace", "banish"]
 ## A spell's map aim (`target.map.aim`): a tile, a creature, a world.
@@ -84,14 +119,14 @@ const MAP_AIMS: Array[String] = ["tile", "mob", "world"]
 ## party or a member that is not a number on a sheet — what an event, a
 ## quest or a shrine hands out (Grants does each). `what` -> its own fields:
 const GRANT_FIELDS: Dictionary = {
-	"xp": ["amount"],                     # to the party, shared as any XP
+	"xp": ["amount", "own"],              # to the party, shared as any XP (own: to the recipient)
 	"gold": ["amount", "spend"],          # a number or a GRANT_TOKENS word
-	"item": ["id"],                       # an item id or a random token
+	"item": ["id", "one_of", "count"],    # an item id or a random token; or `count` picks of `one_of`
 	"spell": ["school", "id"],            # that spell, or a random one of the school
 	# pct: of the stores; up_to: tops the stores up to that (x the party's
 	# size with per_member) and no further.
 	"supply": ["kind", "amount", "spend", "pct", "up_to", "per_member"],
-	"flag": ["name", "value"],            # a world flag
+	"flag": ["name", "value", "add"],     # a world flag (add: a number added to it)
 	"karma": ["realm", "amount"],
 	"trait": ["id", "remove"],            # on each recipient
 	"wound": ["id", "body_location"],     # on each recipient
@@ -100,14 +135,18 @@ const GRANT_FIELDS: Dictionary = {
 	"attribute": ["id", "amount"],        # the bought value ("random": any one)
 	"resurrect": ["hp_pct"],              # the party's most recent loss
 	"quest": ["quest"],                   # a quest definition, registered
+	# A charm of the recipient's best school of `schools` (at least `min`, and
+	# its `skill` too): middling when the two make `middling_at`, else common.
+	"charm": ["schools", "skill", "min", "middling_at"],
 }
 ## The grants given once, however many recipients `to` names (they are the
 ## party's, not a member's).
 const GRANT_ONCE: Array[String] = ["xp", "gold", "item", "spell", "supply", "flag", "karma",
-	"resurrect", "quest"]
+	"resurrect", "quest", "charm"]
 ## The fields each `what` cannot do without.
 const GRANT_REQUIRED: Dictionary = {
-	"xp": ["amount"], "gold": ["amount"], "item": ["id"], "supply": ["kind"],
+	"xp": ["amount"], "gold": ["amount"], "supply": ["kind"],
+	"charm": ["schools", "skill"],
 	"flag": ["name"], "karma": ["realm", "amount"], "trait": ["id"], "wound": ["id"],
 	"skill": ["id"], "attribute": ["id", "amount"], "quest": ["quest"],
 }
@@ -458,6 +497,10 @@ const SHARED_FIELDS: Array[String] = [
 	# recipient's side within that many tiles of it, with the amount worked
 	# out on the recipient (Lotus Blaze's burning foes explode).
 	"splash",
+	# Off the battlefield (camp activities): `site` takes the place's 1.5x
+	# (ctx.site_mult) on the op's number; `needed`: if this effect does
+	# nothing, the whole activity is refused and its costs given back.
+	"site", "needed",
 ]
 
 ## What a `scale` may grow with. `status_stack:<name>` is accepted by prefix.
@@ -537,7 +580,14 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	"blow_killed",
 	#   stat_at_most  {stat: n}: the one judged has at most n of that stat
 	#                 (its getter: movement, initiative ...)
-	"stat_at_most"]
+	"stat_at_most",
+	# Loose ends (camp activities), each universal:
+	#   skill_at_least   {skill: n, ...}: the one judged has each at n or more
+	#   supply_at_least  {kind: n, ...}: the party's stores hold that much
+	#   flag_at_least    {flag: n}: a world flag is a number n or more
+	#   has_unlock       an unlock (UNLOCKS) the one judged holds
+	#   count_at_least   {counter: n}: a sheet counter (the `count` op's)
+	"skill_at_least", "supply_at_least", "flag_at_least", "has_unlock", "count_at_least"]
 const SPELL_DID: Array[String] = ["damage", "status", "heal", "push", "cleanse"]
 ## What `offhand_wielding` may name.
 const WEAPON_KINDS: Array[String] = ["sword", "axe", "mace", "spear", "dagger", "staff",
@@ -595,7 +645,11 @@ const BORROW_SOURCES: Array[String] = ["status.value", "status.stacks", "event.d
 	"allies.count",
 	"trigger.damage_dealt", "allies.hp_lost_pct", "kin_count", "tile.value"]
 const BORROW_UNIT_PREFIXES: Array[String] = ["caster", "target", "source"]
-const BORROW_FIELDS: Array[String] = ["from", "pct", "default", "add", "round", "min", "cap"]
+## per: whole divisions of the raw number first (1 + alchemy / 3); or_from:
+## more sources, the biggest of them all read; chance_rest: the fraction left
+## after `per` is a chance of one more (loose ends, camp activities).
+const BORROW_FIELDS: Array[String] = ["from", "pct", "default", "add", "round", "min", "cap",
+	"per", "or_from", "chance_rest"]
 const ROUNDINGS: Array[String] = ["down", "up"]
 
 ## What may clear a `damage`-mode modify. `cleanse` clears when a status of the
@@ -966,10 +1020,22 @@ const OP_FIELDS: Dictionary = {
 	"mark": [],
 	"chant": ["advance"],
 	"travel": ["how", "range", "steps"],
-	"reveal": ["what", "radius", "nearest"],
+	"reveal": ["what", "radius", "nearest", "shape"],
+	"first_of": ["of"],
+	"calm": ["amount"],
+	"purify_karma": ["skill", "tier"],
+	"purge_trait": ["by", "ease"],
+	"count": ["name", "by"],
+	"repair": [],
+	"teach_spell": [],
+	"improve_item": ["pct", "slots"],
+	"cure": ["kind", "skill", "all"],
+	"camp_event": [],
+	"forage": ["skill", "per"],
 	"affect_mob": ["what", "radius", "steps", "distance", "variance"],
 	"grant": ["what", "amount", "spend", "id", "school", "kind", "pct", "up_to", "per_member", "name", "value",
-		"realm", "remove", "body_location", "part", "cap", "hp_pct", "quest"],
+		"realm", "remove", "body_location", "part", "cap", "hp_pct", "quest", "own", "one_of", "count",
+		"add", "schools", "skill", "min", "middling_at"],
 }
 
 ## Who a status operation takes statuses `from` and puts them `onto`
@@ -2388,6 +2454,76 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 		"reveal":
 			if not str(effect.get("what", "")) in REVEAL_WHAT:
 				errs.append("%s: reveal what '%s' unknown (%s)" % [where, effect.get("what", ""), ", ".join(REVEAL_WHAT)])
+			_validate_magnitude(effect, "radius", false, where, errs)
+			if effect.has("shape") and not effect["shape"] in REVEAL_SHAPES:
+				errs.append("%s: reveal shape '%s' unknown (%s)" % [where, effect["shape"], ", ".join(REVEAL_SHAPES)])
+		"first_of":
+			var branches = effect.get("of", null)
+			if typeof(branches) != TYPE_ARRAY or branches.is_empty():
+				errs.append("%s: first_of needs 'of', a non-empty list of {if?, effects}" % where)
+			else:
+				for i in branches.size():
+					var b = branches[i]
+					if typeof(b) != TYPE_DICTIONARY or typeof(b.get("effects", null)) != TYPE_ARRAY:
+						errs.append("%s.of[%d]: a branch is {if?, effects}" % [where, i])
+						continue
+					for k in b:
+						if not k in ["if", "effects"]:
+							errs.append("%s.of[%d]: unknown branch field '%s'" % [where, i, k])
+					if b.has("if"):
+						_validate_conditions(b["if"], "%s.of[%d]" % [where, i], errs)
+					for j in b["effects"].size():
+						var e = b["effects"][j]
+						if typeof(e) != TYPE_DICTIONARY:
+							errs.append("%s.of[%d].effects[%d]: must be an effect object" % [where, i, j])
+						else:
+							errs.append_array(validate(e, "%s.of[%d].effects[%d]" % [where, i, j], false, spell_ctx))
+		"calm":
+			_require(effect, ["amount"], where, errs)
+			_validate_magnitude(effect, "amount", false, where, errs)
+		"purify_karma":
+			_require(effect, ["skill", "tier"], where, errs)
+			if effect.has("skill") and not _is_skill(str(effect["skill"])):
+				errs.append("%s: purify_karma skill '%s' unknown" % [where, effect["skill"]])
+			if effect.has("tier") and not (_is_number(effect["tier"]) and int(effect["tier"]) >= 0 and int(effect["tier"]) <= 3):
+				errs.append("%s: purify_karma tier is 0-3" % where)
+		"purge_trait":
+			_require(effect, ["by"], where, errs)
+			if typeof(effect.get("by", null)) != TYPE_ARRAY or effect["by"].is_empty():
+				errs.append("%s: purge_trait by is a list of {skill, min?}" % where)
+			else:
+				for b in effect["by"]:
+					if typeof(b) != TYPE_DICTIONARY or not _is_skill(str(b.get("skill", ""))) \
+							or not b.keys().all(func(k): return k in ["skill", "min"]) \
+							or (b.has("min") and not _is_number(b["min"])):
+						errs.append("%s: purge_trait by entry %s must be {skill, min?}" % [where, str(b)])
+			if effect.has("ease") and not _is_number(effect["ease"]):
+				errs.append("%s: purge_trait ease must be a number" % where)
+		"count":
+			_require(effect, ["name", "by"], where, errs)
+			_validate_magnitude(effect, "by", false, where, errs)
+		"repair", "teach_spell", "camp_event":
+			pass
+		"improve_item":
+			_require(effect, ["pct", "slots"], where, errs)
+			if effect.has("pct") and not (_is_number(effect["pct"]) and effect["pct"] > 0):
+				errs.append("%s: improve_item pct must be a number above 0" % where)
+			if typeof(effect.get("slots", null)) != TYPE_ARRAY or effect["slots"].is_empty():
+				errs.append("%s: improve_item slots is a non-empty list of equipment slots" % where)
+		"cure":
+			_require(effect, ["kind", "skill"], where, errs)
+			if effect.has("kind") and not effect["kind"] in CURE_KINDS:
+				errs.append("%s: cure kind '%s' unknown (%s)" % [where, effect["kind"], ", ".join(CURE_KINDS)])
+			if effect.has("skill") and not _is_skill(str(effect["skill"])):
+				errs.append("%s: cure skill '%s' unknown" % [where, effect["skill"]])
+			if effect.has("all") and typeof(effect["all"]) != TYPE_BOOL:
+				errs.append("%s: cure all must be true or false" % where)
+		"forage":
+			_require(effect, ["skill"], where, errs)
+			if effect.has("skill") and not _is_skill(str(effect["skill"])):
+				errs.append("%s: forage skill '%s' unknown" % [where, effect["skill"]])
+			if effect.has("per") and not (_is_number(effect["per"]) and effect["per"] >= 1):
+				errs.append("%s: forage per must be a number, 1 or more" % where)
 		"affect_mob":
 			if not str(effect.get("what", "")) in AFFECT_MOB_WHAT:
 				errs.append("%s: affect_mob what '%s' unknown (%s)" % [where, effect.get("what", ""), ", ".join(AFFECT_MOB_WHAT)])
@@ -2718,10 +2854,30 @@ static func _validate_grant(effect: Dictionary, where: String, errs: Array[Strin
 	for k in GRANT_REQUIRED.get(what, []):
 		if not effect.has(k):
 			errs.append("%s: a grant of %s needs '%s'" % [where, what, k])
+	if what == "item" and effect.has("id") == effect.has("one_of"):
+		errs.append("%s: a grant of item names its 'id' or a 'one_of' list, one of the two" % where)
+	if effect.has("one_of") and (typeof(effect["one_of"]) != TYPE_ARRAY or effect["one_of"].is_empty()):
+		errs.append("%s: grant one_of is a non-empty list of item ids" % where)
+	if effect.has("count"):
+		if not effect.has("one_of"):
+			errs.append("%s: grant count goes with one_of" % where)
+		_validate_magnitude(effect, "count", false, where, errs)
+	if what == "charm":
+		if typeof(effect.get("schools", null)) != TYPE_ARRAY or effect["schools"].is_empty():
+			errs.append("%s: a grant of charm names its 'schools'" % where)
+		for k in ["min", "middling_at"]:
+			if effect.has(k) and not _is_number(effect[k]):
+				errs.append("%s: grant charm %s must be a number" % [where, k])
+	if effect.has("add") and not _is_number(effect["add"]):
+		errs.append("%s: grant flag add must be a number" % where)
+	if effect.has("own") and typeof(effect["own"]) != TYPE_BOOL:
+		errs.append("%s: grant own must be true or false" % where)
 	if effect.has("amount"):
 		var a = effect["amount"]
 		var tokens_ok: bool = what in ["gold", "supply"] and typeof(a) == TYPE_STRING and a in GRANT_TOKENS
-		if not (_is_number(a) or tokens_ok):
+		if typeof(a) == TYPE_DICTIONARY and what in ["xp", "supply"]:
+			_validate_magnitude(effect, "amount", false, where, errs)
+		elif not (_is_number(a) or tokens_ok):
 			errs.append("%s: grant amount must be a number%s" % [where,
 				" or one of " + ", ".join(GRANT_TOKENS) if what in ["gold", "supply"] else ""])
 	if what == "supply" and effect.has("kind") and not effect["kind"] in SUPPLY_KINDS:
@@ -2791,6 +2947,18 @@ static func _validate_borrow(m: Dictionary, field: String, where: String, errs: 
 	var msg := borrow_source_error(str(m["from"]))
 	if not msg.is_empty():
 		errs.append("%s: %s" % [where, msg])
+	if m.has("or_from"):
+		if typeof(m["or_from"]) != TYPE_ARRAY:
+			errs.append("%s: %s borrowed or_from is a list of sources" % [where, field])
+		else:
+			for src in m["or_from"]:
+				var other := borrow_source_error(str(src))
+				if not other.is_empty():
+					errs.append("%s: %s" % [where, other])
+	if m.has("per") and not (_is_number(m["per"]) and m["per"] > 0):
+		errs.append("%s: %s borrowed per must be a number above 0" % [where, field])
+	if m.has("chance_rest") and typeof(m["chance_rest"]) != TYPE_BOOL:
+		errs.append("%s: %s borrowed chance_rest is true or false" % [where, field])
 	for k in ["pct", "default", "add", "min", "cap"]:
 		if m.has(k) and not _is_number(m[k]):
 			errs.append("%s: %s borrowed '%s' must be a number" % [where, field, k])
@@ -2805,6 +2973,10 @@ static func borrow_source_error(source: String) -> String:
 	var prefix: String = source.get_slice(".", 0)
 	if prefix in BORROW_UNIT_PREFIXES and source.count(".") == 2:
 		var inner: String = source.substr(prefix.length() + 1)
+		# A sheet's derived number (CombatStats.DERIVED): crafting yield ...
+		if inner.get_slice(".", 0) == "derived":
+			return "" if inner.get_slice(".", 1) in CombatStats.DERIVED \
+				else "cannot borrow from '%s': not a derived stat" % source
 		if inner.get_slice(".", 0) in UNREADABLE_NAMESPACES:
 			return "cannot borrow from '%s': a number cannot be read from a group or from pressure" % source
 		var msg := _value_path_error(inner)
@@ -2945,6 +3117,22 @@ static func is_anonymous_status(status_name: String) -> bool:
 
 ## One entry of an `if` list: a plain condition string, {"target_has": status
 ## or status tag}, or {"target_is": creature tag}. Empty string means valid.
+## Is `id` a skill (skills.json)?
+static func _is_skill(id: String) -> bool:
+	return id in PerkSystem.get_all_skill_ids()
+
+
+## A list of conditions (an `if`), each checked by _condition_error.
+static func _validate_conditions(conds, where: String, errs: Array[String]) -> void:
+	if typeof(conds) != TYPE_ARRAY:
+		errs.append("%s: 'if' must be a list of conditions" % where)
+		return
+	for cond in conds:
+		var msg := _condition_error(cond)
+		if not msg.is_empty():
+			errs.append("%s: %s" % [where, msg])
+
+
 static func _condition_error(cond) -> String:
 	if typeof(cond) == TYPE_STRING:
 		if CombatStats.is_perk_condition(cond):
@@ -2992,6 +3180,20 @@ static func _condition_error(cond) -> String:
 				if _is_number(cond[key]) and cond[key] >= 1:
 					return ""
 				return "stacks_at_least needs a number, 1 or more"
+			"skill_at_least", "supply_at_least", "flag_at_least", "count_at_least":
+				var m = cond[key]
+				if typeof(m) != TYPE_DICTIONARY or m.is_empty() or not m.values().all(func(v): return _is_number(v)):
+					return "%s needs {name: number, ...}" % key
+				for name in m:
+					if key == "skill_at_least" and not _is_skill(str(name)):
+						return "skill_at_least: unknown skill '%s'" % name
+					if key == "supply_at_least" and not str(name) in SUPPLY_KINDS:
+						return "supply_at_least: unknown supply '%s' (%s)" % [name, ", ".join(SUPPLY_KINDS)]
+				return ""
+			"has_unlock":
+				if is_unlock(arg):
+					return ""
+				return "has_unlock '%s' is not an unlock" % arg
 			"target_summoned_by_caster", "target_attacked_recently":
 				if typeof(cond[key]) == TYPE_BOOL:
 					return ""
