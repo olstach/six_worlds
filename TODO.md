@@ -1633,7 +1633,7 @@ Spec: `docs/superpowers/specs/2026-08-31-enemy-xp-generation-design.md`
 
 ---
 
-## 13a. Perk normalization — P1 built (2026-12-02), P2 built (2026-12-07); P3 next
+## 13a. Perk normalization — P1 built (2026-12-02), P2 built (2026-12-07), loose ends built (2026-12-08); P3 next
 
 P1 (spec `docs/superpowers/specs/2026-12-01-perk-normalization-design.md`,
 plan `docs/superpowers/plans/2026-12-01-perk-normalization-p1.md`): every
@@ -1661,11 +1661,10 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
       enemies); they reach foes now. Ashes Remember Heat was a script error;
       it lays fire now. Derived stats only sheet modifies write were summed
       again on every recompute (fixed: `SHEET_ONLY_STATS`).
-- [ ] **Camp and rest activity bodies are still code** (spec 5.4b wants them
-      as effect lists run by `resolve_world`): Scout Ahead, Guided Practice,
-      Reinforce, Inspiring Sermon, Brew Coatings, Well Rested's boons, Safe
-      Campsite. They are gated by `unlocks` now; making their bodies data needs
-      a camp/rest-time hook and an op to improve gear.
+- [x] **Camp activity bodies are data** (loose ends Task 6, 2026-12-08):
+      every activity is a row of `camp_activities.json` with an effect list
+      run by `resolve_world`. Still code: the rest-time Well Rested boons and
+      Safe Campsite (§17, "Camp activities are data — left open").
 - [ ] **Three mechanics are flags whose rule stays in code** (the vocabulary
       cannot say them yet): `stands_fast` (Unbroken's floor), `treats_wounds`
       (Field Surgeon's mid-fight surgery), `stays_hidden` (Blend In).
@@ -1709,7 +1708,9 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
         stacks, Unraveling removes positive statuses, Chöd's spellpower is a
         stacking `Chod_Offering` status, the area attacks never roll to hit
         (as before).
-- [ ] **Damaru rhythm never builds** (found during P2, not caused by it;
+- [x] **Damaru rhythm never builds** — fixed in loose ends Task 5
+      (2026-12-08): a worn `casts` trigger stacks Damaru_Rhythm; at 3 the next
+      spell is 40% cheaper (Damaru_Peak). The original note: (found during P2, not caused by it;
       Olaf 2026-12-07: fix it). The 35 Damaru items say `special_mechanic:
       rhythm_charge`, but `combat_manager.gd` (after a spell lands) checks for
       `damaru_charges`, so the charge never counts up and its discount never
@@ -2491,7 +2492,10 @@ Moving content onto one shared effect language. The design is at
         bonuses, elemental affinity, worn talisman and equipment stats;
         encounter budgets may need retuning. Sample numbers are in
         `.superpowers/sdd/2026-11-26-effect-normalization-stage2b/task-1-report.md`.
-    - [ ] **Summons (`summon_templates.json`) onto the same sheet.** Summons
+    - [x] **Summons onto the same sheet** — loose ends Tasks 3-4 (2026-12-08):
+      a summon is built like an enemy from its template and a budget
+      (`CombatManager.summon_budget`, `EnemySystem.build_summon`), holds as
+      `summons.<path>` lend to it, half XP, no gold or loot. Was: Summons
       and illusions are still hand-built dictionaries with no `attributes`,
       a bare `equipped_weapon` and scaled `derived` numbers.
       `ValuePaths.refresh_character` leaves a unit with no `attributes` as it
@@ -2854,26 +2858,52 @@ Moving content onto one shared effect language. The design is at
 
 ### Statuses that do the same thing (2026-12-08, loose ends Task 7)
 
-`python3 tools/list_duplicate_statuses.py` lists statuses whose every acting
-field is equal (only name, icon and writing differ). Four pairs; a ruling
-each, proposed:
+`python3 tools/list_duplicate_statuses.py` lists statuses that do the same
+while they last (while_active, periodic, triggers, flags, stacking, upkeep,
+aura — spec 5.5) and where each is used; their frame (duration, categories,
+save, cures) may differ, and the script says how. 16 groups. A ruling each,
+proposed — **merge** (one name kept, every use moved to it; the frame moves
+to whoever applies it), **differentiate** (say what each should do) or
+**keep** (the same rule under two names on purpose):
 
-- [ ] **Ancestral_Guidance = Awareness_Buff** (+3 spellpower, for the
-  spell's duration). Ancestral Guidance is a level 1 spell, Clarity (which
-  gives Awareness_Buff) is level 3 and does no more. *Proposed:
-  differentiate* — Awareness_Buff gives what its name says (+Awareness),
-  or Clarity's number grows.
-- [ ] **Lifelink = Blood_Hunger** (lifesteal on hit). Lifelink is a level 5
-  spell, Blood Hunger level 3 and identical. *Proposed: differentiate* —
-  Blood Hunger also adds damage (or costs HP), Lifelink heals more.
-- [ ] **Momentum = Flurry** (+10% damage for a turn after a hit). The axe
-  perk Momentum and the unarmed perk Keep Hitting. *Proposed: keep* — the
-  same rule for two weapons, told apart by their writing; or merge into one
-  status both perks name.
-- [ ] **Phasing = Armored_Major** (+50 physical resistance). Phasing (Space,
-  level 5; also Crystal Light) and Stone Skin (Earth, level 5). *Proposed:
-  differentiate* — Phasing as dodge or a chance to be missed, Stone Skin
-  keeps the resistance.
+- [ ] **Held = Paralyzed = Immobilized = Imprisoned** (cannot move or act;
+  differ in duration, save, categories). *Merge* Held into Paralyzed;
+  *differentiate* Imprisoned (a Space prison: untargetable too?) and keep
+  Immobilized (a perk and a zone use it).
+- [ ] **Physical_Resist = Phasing = Armored_Major** (+50 physical resist).
+  *Merge* Physical_Resist into Armored_Major; *differentiate* Phasing
+  (Space: dodge, or a chance to be missed).
+- [ ] **Slowed = Movement_Debuff = Slowed_After_Escape** (half movement).
+  *Merge* all three into Slowed.
+- [ ] **Ancestral_Guidance = Awareness_Buff** (+3 spellpower; Clarity, level
+  3, does what the level 1 spell does). *Differentiate* — Awareness_Buff
+  gives +Awareness, as its name says.
+- [ ] **Armored_Minor = Guarding** (+25 physical resist). *Keep* — Guarding
+  is a perk's stance, Armored_Minor a spell.
+- [ ] **Bloodlust = Strengthened** (+5 damage). *Differentiate* Bloodlust
+  (damage and lifesteal, or damage for a defence cost).
+- [ ] **Burning = Witchfire** (fire each turn; Witchfire spreads
+  differently). *Keep* — the spread is the difference.
+- [ ] **Diseased = Plague** (poison and Constitution drain; Plague spreads).
+  *Keep* — as Burning/Witchfire.
+- [ ] **Encouraged = Initiative_Buff** (+5 initiative; differ in scope).
+  *Merge* into Encouraged.
+- [ ] **Entangled = Grappled** (cannot move, −15 dodge; differ in save and
+  cures). *Keep* — vines and a wrestler are cured differently.
+- [ ] **Hasted = Hastened** (+5 initiative, +2 movement). *Merge* into
+  Hasted.
+- [ ] **Lifelink = Blood_Hunger** (lifesteal; Lifelink is level 5, Blood
+  Hunger level 3, identical). *Differentiate* — Blood Hunger adds damage or
+  costs HP, Lifelink heals more.
+- [ ] **Mental_Immunity = Resolute** (immune to the five mind statuses).
+  *Merge* into Mental_Immunity.
+- [ ] **Momentum = Flurry** (+10% damage for a turn after a hit; the axe
+  perk and Keep Hitting). *Keep* — one rule for two weapons, told apart by
+  their writing.
+- [ ] **Prone = Knocked_Down** (skip the next action, −10 armour). *Merge*
+  into Prone.
+- [ ] **Rooted = Pinned** (cannot move). *Keep* or *merge* — Pinned is an
+  arrow's, Rooted a spell's; nothing but the name differs.
 
 ## 16. Spell balance and cuts (review 2026-11-23)
 
