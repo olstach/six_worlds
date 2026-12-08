@@ -1,0 +1,1305 @@
+{
+	"_comment": "Perk normalization P3: every perk with no mechanics, as `build` (the task that builds it) or `system` (the system it waits on, listed in TODO §14). Written by tools/p3_triage.py; each build task takes its number out of open_tasks when its perks work.",
+	"open_tasks": [
+		2,
+		3,
+		4,
+		5,
+		6,
+		7
+	],
+	"perks": {
+		"against_all_expectations": {
+			"class": "build",
+			"task": 5
+		},
+		"aim_at_the_vitals": {
+			"class": "build",
+			"task": 2
+		},
+		"all_the_world_a_stage": {
+			"class": "build",
+			"task": 5
+		},
+		"alpha_and_omega": {
+			"class": "build",
+			"task": 4
+		},
+		"apex_predator": {
+			"class": "build",
+			"task": 4
+		},
+		"appraiser": {
+			"class": "system",
+			"system": "identification"
+		},
+		"appraisers_eye": {
+			"class": "system",
+			"system": "identification"
+		},
+		"apprentice_smith": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"armor_of_faith": {
+			"class": "build",
+			"task": 2
+		},
+		"armor_specialist": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"ask_the_right_question": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"aura_of_peace": {
+			"class": "build",
+			"task": 5
+		},
+		"axe_and_board": {
+			"class": "build",
+			"task": 7
+		},
+		"battle_analyst": {
+			"class": "system",
+			"system": "bestiary"
+		},
+		"battle_doctrine": {
+			"class": "system",
+			"system": "battle_plans"
+		},
+		"bedrock": {
+			"class": "build",
+			"task": 3
+		},
+		"black_market_contacts": {
+			"class": "system",
+			"system": "merchants"
+		},
+		"blazing_mind": {
+			"class": "build",
+			"task": 3
+		},
+		"blink_reflex": {
+			"class": "build",
+			"task": 4
+		},
+		"bomb_maker": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"bone_breaker": {
+			"class": "build",
+			"task": 2
+		},
+		"breaking_point": {
+			"class": "build",
+			"task": 2
+		},
+		"breath_control": {
+			"class": "build",
+			"task": 2
+		},
+		"bulk_discount": {
+			"class": "build",
+			"task": 6
+		},
+		"burn_away_impurity": {
+			"class": "build",
+			"task": 4
+		},
+		"burning_blood": {
+			"class": "build",
+			"task": 2
+		},
+		"calculated_intensity": {
+			"class": "build",
+			"task": 4
+		},
+		"carry_the_world": {
+			"class": "build",
+			"task": 2
+		},
+		"cascading_effect": {
+			"class": "build",
+			"task": 4
+		},
+		"cat_burglar": {
+			"class": "system",
+			"system": "theft"
+		},
+		"cats_landing": {
+			"class": "build",
+			"task": 2
+		},
+		"chain_of_command": {
+			"class": "build",
+			"task": 5
+		},
+		"chain_reaction": {
+			"class": "build",
+			"task": 6
+		},
+		"choking_heat": {
+			"class": "build",
+			"task": 3
+		},
+		"chorus_of_birds": {
+			"class": "build",
+			"task": 3
+		},
+		"circle_of_embers": {
+			"class": "build",
+			"task": 3
+		},
+		"clear_light": {
+			"class": "build",
+			"task": 4
+		},
+		"combat_surgeon": {
+			"class": "build",
+			"task": 5
+		},
+		"comic_relief": {
+			"class": "build",
+			"task": 5
+		},
+		"comic_timing": {
+			"class": "build",
+			"task": 5
+		},
+		"command_presence": {
+			"class": "build",
+			"task": 5
+		},
+		"command_the_narrative": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"conduit_of_rudra": {
+			"class": "build",
+			"task": 3
+		},
+		"conduit_of_vayu": {
+			"class": "build",
+			"task": 3
+		},
+		"coordinated_assault": {
+			"class": "build",
+			"task": 4
+		},
+		"cosmic_banana_peel": {
+			"class": "build",
+			"task": 5
+		},
+		"crack_the_line": {
+			"class": "build",
+			"task": 2
+		},
+		"critical_combustion": {
+			"class": "build",
+			"task": 3
+		},
+		"crowded_mind": {
+			"class": "build",
+			"task": 3
+		},
+		"crushing_gravity": {
+			"class": "build",
+			"task": 3
+		},
+		"cyclone_mastery": {
+			"class": "build",
+			"task": 3
+		},
+		"dabbler": {
+			"class": "build",
+			"task": 4
+		},
+		"damage_control": {
+			"class": "build",
+			"task": 2
+		},
+		"deceptive_reach": {
+			"class": "build",
+			"task": 3
+		},
+		"deep_roots": {
+			"class": "build",
+			"task": 4
+		},
+		"deflection": {
+			"class": "build",
+			"task": 2
+		},
+		"derealization": {
+			"class": "build",
+			"task": 3
+		},
+		"disarming_humor": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"diversified_portfolio": {
+			"class": "build",
+			"task": 6
+		},
+		"dont_lose_the_momentum": {
+			"class": "build",
+			"task": 2
+		},
+		"dooming_presence": {
+			"class": "build",
+			"task": 4
+		},
+		"dual_aspect": {
+			"class": "build",
+			"task": 4
+		},
+		"dual_discipline": {
+			"class": "build",
+			"task": 7
+		},
+		"earthquake": {
+			"class": "build",
+			"task": 2
+		},
+		"efficient_packing": {
+			"class": "build",
+			"task": 6
+		},
+		"efficient_salvage": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"elemental_infusion": {
+			"class": "build",
+			"task": 4
+		},
+		"emergency_flask": {
+			"class": "build",
+			"task": 6
+		},
+		"empowered_creatures": {
+			"class": "build",
+			"task": 4
+		},
+		"empty_hand_full_world": {
+			"class": "build",
+			"task": 2
+		},
+		"everything_is_carried_loosely": {
+			"class": "system",
+			"system": "theft"
+		},
+		"experimental_batch": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"extended_binding": {
+			"class": "build",
+			"task": 3
+		},
+		"extended_march": {
+			"class": "system",
+			"system": "travel_fatigue"
+		},
+		"feed_the_fire": {
+			"class": "build",
+			"task": 3
+		},
+		"fence": {
+			"class": "system",
+			"system": "merchants"
+		},
+		"field_commander": {
+			"class": "build",
+			"task": 7
+		},
+		"field_kitchen": {
+			"class": "build",
+			"task": 6
+		},
+		"field_workshop": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"find_the_beat": {
+			"class": "build",
+			"task": 5
+		},
+		"find_the_gap": {
+			"class": "build",
+			"task": 2
+		},
+		"fire_sees_through_smoke": {
+			"class": "build",
+			"task": 3
+		},
+		"first_impression": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"flame_adept": {
+			"class": "build",
+			"task": 7
+		},
+		"flowing_evasion": {
+			"class": "build",
+			"task": 2
+		},
+		"focused_diagram": {
+			"class": "build",
+			"task": 4
+		},
+		"follow_through": {
+			"class": "build",
+			"task": 2
+		},
+		"forced_translation": {
+			"class": "build",
+			"task": 3
+		},
+		"formation_discipline": {
+			"class": "build",
+			"task": 5
+		},
+		"fortified": {
+			"class": "build",
+			"task": 2
+		},
+		"fortify_position": {
+			"class": "build",
+			"task": 3
+		},
+		"fortune_favors": {
+			"class": "build",
+			"task": 6
+		},
+		"found_the_rhythm": {
+			"class": "build",
+			"task": 2
+		},
+		"fractured_perception": {
+			"class": "build",
+			"task": 3
+		},
+		"friendly_aura": {
+			"class": "build",
+			"task": 6
+		},
+		"gadgeteer": {
+			"class": "build",
+			"task": 5
+		},
+		"generous_spirit": {
+			"class": "build",
+			"task": 4
+		},
+		"gentleman_thief": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"golden_tongue": {
+			"class": "build",
+			"task": 6
+		},
+		"good_with_a_crowd": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"guardian_instinct": {
+			"class": "build",
+			"task": 4
+		},
+		"gust_step": {
+			"class": "build",
+			"task": 3
+		},
+		"halftruth": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"hands_already_moving": {
+			"class": "build",
+			"task": 5
+		},
+		"hands_like_iron": {
+			"class": "build",
+			"task": 2
+		},
+		"hard_to_tire": {
+			"class": "build",
+			"task": 2
+		},
+		"headhunter": {
+			"class": "build",
+			"task": 6
+		},
+		"healer_general": {
+			"class": "build",
+			"task": 7
+		},
+		"heckle": {
+			"class": "build",
+			"task": 5
+		},
+		"heckle_the_will": {
+			"class": "build",
+			"task": 5
+		},
+		"hired_help": {
+			"class": "build",
+			"task": 6
+		},
+		"hold_the_line": {
+			"class": "build",
+			"task": 2
+		},
+		"horde_master": {
+			"class": "build",
+			"task": 4
+		},
+		"host_of_the_faithful": {
+			"class": "build",
+			"task": 4
+		},
+		"host_of_the_winds": {
+			"class": "build",
+			"task": 3
+		},
+		"hot_blooded": {
+			"class": "build",
+			"task": 3
+		},
+		"hunters_eye": {
+			"class": "build",
+			"task": 2
+		},
+		"hurry_betrays_distraction": {
+			"class": "build",
+			"task": 6
+		},
+		"inner_focus": {
+			"class": "build",
+			"task": 5
+		},
+		"intimidating_force": {
+			"class": "build",
+			"task": 2
+		},
+		"iron_shirt_training": {
+			"class": "build",
+			"task": 3
+		},
+		"it_was_a_joke": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"journeymans_touch": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"karmic_insight": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"know_the_market": {
+			"class": "system",
+			"system": "identification"
+		},
+		"know_the_pattern": {
+			"class": "build",
+			"task": 5
+		},
+		"know_the_symptoms": {
+			"class": "build",
+			"task": 5
+		},
+		"know_your_enemy": {
+			"class": "build",
+			"task": 7
+		},
+		"last_man_standing": {
+			"class": "build",
+			"task": 2
+		},
+		"lasting_bond": {
+			"class": "build",
+			"task": 4
+		},
+		"lay_of_the_land": {
+			"class": "build",
+			"task": 6
+		},
+		"layered_enchantments": {
+			"class": "build",
+			"task": 4
+		},
+		"layered_meaning": {
+			"class": "build",
+			"task": 4
+		},
+		"legendary_artisan": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"legion_tactics": {
+			"class": "build",
+			"task": 4
+		},
+		"lessons_learned": {
+			"class": "build",
+			"task": 5
+		},
+		"lift_the_chorus": {
+			"class": "build",
+			"task": 5
+		},
+		"light_on_your_feet": {
+			"class": "build",
+			"task": 2
+		},
+		"light_touch": {
+			"class": "system",
+			"system": "theft"
+		},
+		"living_library": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"long_memory": {
+			"class": "build",
+			"task": 2
+		},
+		"luxury_goods": {
+			"class": "system",
+			"system": "merchants"
+		},
+		"master_brewer": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"master_craftsman": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"master_enchanter": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"master_locksmith": {
+			"class": "system",
+			"system": "theft"
+		},
+		"master_of_shadows": {
+			"class": "build",
+			"task": 4
+		},
+		"master_of_the_supply_line": {
+			"class": "build",
+			"task": 6
+		},
+		"master_orator": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"masterwork_enhancement": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"measured_distance": {
+			"class": "build",
+			"task": 2
+		},
+		"merchant_prince": {
+			"class": "build",
+			"task": 6
+		},
+		"metamagic": {
+			"class": "build",
+			"task": 7
+		},
+		"misdirection": {
+			"class": "build",
+			"task": 5
+		},
+		"momentum_shift": {
+			"class": "build",
+			"task": 2
+		},
+		"natural_remedies": {
+			"class": "build",
+			"task": 5
+		},
+		"netineti": {
+			"class": "build",
+			"task": 5
+		},
+		"never_was_anyone": {
+			"class": "build",
+			"task": 5
+		},
+		"nihil_novi": {
+			"class": "system",
+			"system": "bestiary"
+		},
+		"nimble_fingers": {
+			"class": "system",
+			"system": "theft"
+		},
+		"no_escape": {
+			"class": "build",
+			"task": 3
+		},
+		"no_followup_needed": {
+			"class": "build",
+			"task": 4
+		},
+		"no_warning": {
+			"class": "build",
+			"task": 4
+		},
+		"nobody_wants_to_be_the_straight_man": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"nothing_is_beyond_mending": {
+			"class": "build",
+			"task": 4
+		},
+		"nothing_is_locked": {
+			"class": "system",
+			"system": "theft"
+		},
+		"nothing_is_withheld": {
+			"class": "build",
+			"task": 5
+		},
+		"nothing_left_standing": {
+			"class": "build",
+			"task": 2
+		},
+		"nothing_surprises_me_twice": {
+			"class": "system",
+			"system": "bestiary"
+		},
+		"now_im_there": {
+			"class": "build",
+			"task": 4
+		},
+		"now_you_see_it": {
+			"class": "build",
+			"task": 5
+		},
+		"one_line_one_breath": {
+			"class": "build",
+			"task": 2
+		},
+		"opportunist_daggers": {
+			"class": "build",
+			"task": 2
+		},
+		"opportunistic_grab": {
+			"class": "build",
+			"task": 6
+		},
+		"pack_tactics": {
+			"class": "build",
+			"task": 4
+		},
+		"patron_of_the_arts": {
+			"class": "system",
+			"system": "merchants"
+		},
+		"perfect_balance": {
+			"class": "build",
+			"task": 2
+		},
+		"perfect_correspondence": {
+			"class": "build",
+			"task": 4
+		},
+		"perfect_execution": {
+			"class": "system",
+			"system": "battle_plans"
+		},
+		"perfect_pressure": {
+			"class": "build",
+			"task": 2
+		},
+		"permafrost": {
+			"class": "build",
+			"task": 3
+		},
+		"persistent_coating": {
+			"class": "build",
+			"task": 6
+		},
+		"phalanx_fighter": {
+			"class": "build",
+			"task": 7
+		},
+		"philosophers_approach": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"play_to_the_crowd": {
+			"class": "build",
+			"task": 5
+		},
+		"point_control": {
+			"class": "build",
+			"task": 2
+		},
+		"potent_mixture": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"predictive_model": {
+			"class": "build",
+			"task": 5
+		},
+		"preferred_customer": {
+			"class": "build",
+			"task": 6
+		},
+		"prepared_caster": {
+			"class": "system",
+			"system": "spell_preparation"
+		},
+		"prepared_implements": {
+			"class": "build",
+			"task": 4
+		},
+		"pressure_before_impact": {
+			"class": "build",
+			"task": 3
+		},
+		"preventive_care": {
+			"class": "build",
+			"task": 5
+		},
+		"punchline": {
+			"class": "build",
+			"task": 5
+		},
+		"quartermaster": {
+			"class": "build",
+			"task": 6
+		},
+		"quick_brew": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"reactive_shielding": {
+			"class": "build",
+			"task": 4
+		},
+		"read_the_flow": {
+			"class": "build",
+			"task": 2
+		},
+		"read_the_line": {
+			"class": "build",
+			"task": 2
+		},
+		"read_the_room": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"remember_this": {
+			"class": "build",
+			"task": 5
+		},
+		"residual_power": {
+			"class": "build",
+			"task": 4
+		},
+		"resilient_summons": {
+			"class": "build",
+			"task": 4
+		},
+		"roles_assigned": {
+			"class": "system",
+			"system": "battle_plans"
+		},
+		"root_and_summit": {
+			"class": "build",
+			"task": 3
+		},
+		"saboteur": {
+			"class": "system",
+			"system": "theft"
+		},
+		"sacred_authority": {
+			"class": "build",
+			"task": 7
+		},
+		"salvage": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"sapping_touch": {
+			"class": "build",
+			"task": 4
+		},
+		"say_it_like_you_mean_it": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"say_it_louder": {
+			"class": "build",
+			"task": 4
+		},
+		"say_something_stupid": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"shared_heat": {
+			"class": "build",
+			"task": 3
+		},
+		"shared_hunger": {
+			"class": "build",
+			"task": 4
+		},
+		"shared_shelter": {
+			"class": "build",
+			"task": 4
+		},
+		"shared_step": {
+			"class": "build",
+			"task": 3
+		},
+		"shared_strength": {
+			"class": "build",
+			"task": 3
+		},
+		"shared_vitality": {
+			"class": "build",
+			"task": 4
+		},
+		"shield_mastery": {
+			"class": "build",
+			"task": 2
+		},
+		"short_words_sharp_meaning": {
+			"class": "build",
+			"task": 4
+		},
+		"shoulder_to_shoulder": {
+			"class": "build",
+			"task": 5
+		},
+		"slapstick_interruption": {
+			"class": "build",
+			"task": 5
+		},
+		"slippery": {
+			"class": "build",
+			"task": 2
+		},
+		"socket": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"soothing_presence": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"soul_feast": {
+			"class": "build",
+			"task": 4
+		},
+		"spellblade": {
+			"class": "build",
+			"task": 7
+		},
+		"splash_zone": {
+			"class": "build",
+			"task": 6
+		},
+		"split_attention": {
+			"class": "build",
+			"task": 5
+		},
+		"spreading_flame": {
+			"class": "build",
+			"task": 3
+		},
+		"spreading_heat": {
+			"class": "build",
+			"task": 3
+		},
+		"spreading_warmth": {
+			"class": "build",
+			"task": 4
+		},
+		"spring_of_life": {
+			"class": "build",
+			"task": 3
+		},
+		"stage_fright": {
+			"class": "build",
+			"task": 5
+		},
+		"steadfast_spirit": {
+			"class": "build",
+			"task": 5
+		},
+		"steady_hands": {
+			"class": "build",
+			"task": 5
+		},
+		"steal_the_scene": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"sticky_fingers": {
+			"class": "system",
+			"system": "theft"
+		},
+		"still_standing": {
+			"class": "build",
+			"task": 2
+		},
+		"still_the_troubled_water": {
+			"class": "build",
+			"task": 4
+		},
+		"stone_covenant": {
+			"class": "build",
+			"task": 7
+		},
+		"storm_summoner": {
+			"class": "build",
+			"task": 7
+		},
+		"strength_in_numbers": {
+			"class": "build",
+			"task": 4
+		},
+		"supply_and_demand": {
+			"class": "system",
+			"system": "merchants"
+		},
+		"supply_cache": {
+			"class": "system",
+			"system": "travel_fatigue"
+		},
+		"supply_chain": {
+			"class": "build",
+			"task": 7
+		},
+		"surgical": {
+			"class": "build",
+			"task": 2
+		},
+		"sustained_performance": {
+			"class": "build",
+			"task": 5
+		},
+		"swift_zephyr": {
+			"class": "build",
+			"task": 3
+		},
+		"symbolic_weight": {
+			"class": "build",
+			"task": 4
+		},
+		"sympathetic_bond": {
+			"class": "build",
+			"task": 4
+		},
+		"tactical_adaptation": {
+			"class": "build",
+			"task": 7
+		},
+		"tactical_assessment": {
+			"class": "system",
+			"system": "battle_plans"
+		},
+		"tactical_synergy": {
+			"class": "system",
+			"system": "battle_plans"
+		},
+		"terrain_mastery": {
+			"class": "build",
+			"task": 2
+		},
+		"the_binding_holds": {
+			"class": "build",
+			"task": 4
+		},
+		"the_blade_decides": {
+			"class": "build",
+			"task": 2
+		},
+		"the_company_you_keep": {
+			"class": "build",
+			"task": 5
+		},
+		"the_crowd_carries_you": {
+			"class": "build",
+			"task": 5
+		},
+		"the_fire_that_does_not_consume": {
+			"class": "build",
+			"task": 3
+		},
+		"the_form_completes_itself": {
+			"class": "build",
+			"task": 2
+		},
+		"the_gap_in_the_guard": {
+			"class": "build",
+			"task": 2
+		},
+		"the_golden_word": {
+			"class": "system",
+			"system": "merchants"
+		},
+		"the_ground_of_being": {
+			"class": "build",
+			"task": 5
+		},
+		"the_immovable_object": {
+			"class": "build",
+			"task": 2
+		},
+		"the_last_laugh": {
+			"class": "build",
+			"task": 5
+		},
+		"the_line_holds": {
+			"class": "build",
+			"task": 2
+		},
+		"the_lineage_continues": {
+			"class": "build",
+			"task": 5
+		},
+		"the_perfected_solution": {
+			"class": "build",
+			"task": 6
+		},
+		"the_physician_of_the_dead": {
+			"class": "build",
+			"task": 5
+		},
+		"the_rite_completes_itself": {
+			"class": "build",
+			"task": 4
+		},
+		"the_road_provides": {
+			"class": "build",
+			"task": 6
+		},
+		"the_room_agrees": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"the_second_arrow": {
+			"class": "build",
+			"task": 2
+		},
+		"the_sky_leans_in": {
+			"class": "build",
+			"task": 3
+		},
+		"the_sun_does_not_ask": {
+			"class": "build",
+			"task": 3
+		},
+		"the_universe_loves_a_good_joke": {
+			"class": "build",
+			"task": 5
+		},
+		"the_voice_carries_the_mind": {
+			"class": "build",
+			"task": 2
+		},
+		"the_water_finds_the_crack": {
+			"class": "build",
+			"task": 2
+		},
+		"the_whole_arc": {
+			"class": "build",
+			"task": 2
+		},
+		"the_word_and_the_silence": {
+			"class": "build",
+			"task": 4
+		},
+		"the_word_that_turns": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"theoretical_breakthrough": {
+			"class": "system",
+			"system": "spell_preparation"
+		},
+		"they_think_it_was_their_idea": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"this_place_is_fixed": {
+			"class": "build",
+			"task": 3
+		},
+		"thousand_cuts": {
+			"class": "build",
+			"task": 2
+		},
+		"tide_adept": {
+			"class": "build",
+			"task": 7
+		},
+		"touch_the_flame": {
+			"class": "build",
+			"task": 3
+		},
+		"tough_flesh": {
+			"class": "build",
+			"task": 4
+		},
+		"tower_shield": {
+			"class": "build",
+			"task": 2
+		},
+		"trade_empire": {
+			"class": "build",
+			"task": 6
+		},
+		"transmuters_eye": {
+			"class": "system",
+			"system": "identification"
+		},
+		"trap_sense": {
+			"class": "system",
+			"system": "theft"
+		},
+		"triage": {
+			"class": "build",
+			"task": 5
+		},
+		"turn_the_tables": {
+			"class": "system",
+			"system": "theft"
+		},
+		"two_hands_no_regret": {
+			"class": "build",
+			"task": 2
+		},
+		"unavoidable_truth": {
+			"class": "build",
+			"task": 4
+		},
+		"uncatchable": {
+			"class": "build",
+			"task": 2
+		},
+		"universal_refuge": {
+			"class": "build",
+			"task": 4
+		},
+		"unmovable_object": {
+			"class": "build",
+			"task": 2
+		},
+		"vanishing_act": {
+			"class": "build",
+			"task": 6
+		},
+		"voice_of_compassion": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"void_adept": {
+			"class": "build",
+			"task": 7
+		},
+		"void_necromancy": {
+			"class": "build",
+			"task": 7
+		},
+		"volatile_compounds": {
+			"class": "build",
+			"task": 6
+		},
+		"walk_the_pattern": {
+			"class": "build",
+			"task": 2
+		},
+		"war_chant": {
+			"class": "build",
+			"task": 7
+		},
+		"warm_smile": {
+			"class": "build",
+			"task": 3
+		},
+		"water_over_stone": {
+			"class": "build",
+			"task": 2
+		},
+		"waters_memory": {
+			"class": "build",
+			"task": 3
+		},
+		"weapon_specialist": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"wear_it_well": {
+			"class": "build",
+			"task": 2
+		},
+		"web_of_words": {
+			"class": "system",
+			"system": "dialogue_checks"
+		},
+		"welltempered": {
+			"class": "build",
+			"task": 2
+		},
+		"what_cannot_be_carried": {
+			"class": "build",
+			"task": 2
+		},
+		"what_the_mind_clings_to": {
+			"class": "build",
+			"task": 4
+		},
+		"where_the_web_thins": {
+			"class": "build",
+			"task": 4
+		},
+		"where_there_is_smoke": {
+			"class": "build",
+			"task": 3
+		},
+		"where_you_thought_i_was": {
+			"class": "build",
+			"task": 2
+		},
+		"widened_grace": {
+			"class": "build",
+			"task": 4
+		},
+		"widened_space": {
+			"class": "build",
+			"task": 3
+		},
+		"witch_doctor": {
+			"class": "system",
+			"system": "crafting"
+		},
+		"zazouken": {
+			"class": "build",
+			"task": 5
+		}
+	}
+}

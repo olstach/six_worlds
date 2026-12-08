@@ -1847,6 +1847,22 @@ as a one-off, because several perks and spells want the same thing.
       no concept of distance-weighting. Useful for every spell that wants a
       softer edge.
 
+### Systems the P3 perks wait on (2026-12-09)
+
+Perk normalization P3 (`tools/fixtures/p3_triage.json`): these perks keep
+their description and do nothing until the system exists. Building one
+system builds its perks with it.
+
+- [ ] `dialogue_checks` — event rolls that know what they are about (deception, lore, intimidation, non-violence), a per-dialogue memory for once-per-dialogue effects, retries, and NPC attitudes that can shift during a scene. Waiting: say_it_like_you_mean_it, halftruth, they_think_it_was_their_idea, ask_the_right_question, good_with_a_crowd, read_the_room, steal_the_scene, command_the_narrative, first_impression, master_orator, the_room_agrees, web_of_words, the_word_that_turns, soothing_presence, voice_of_compassion, say_something_stupid, disarming_humor, nobody_wants_to_be_the_straight_man, it_was_a_joke, living_library, karmic_insight, gentleman_thief.
+- [ ] `crafting` — making items: recipes, quality tiers, a crafted-by mark on an item (so a crafter's perks reach what they made), salvage into materials, sockets. Waiting: bomb_maker, quick_brew, experimental_batch, philosophers_approach, potent_mixture, master_brewer, apprentice_smith, journeymans_touch, salvage, armor_specialist, weapon_specialist, socket, efficient_salvage, master_craftsman, masterwork_enhancement, legendary_artisan, master_enchanter, field_workshop, witch_doctor.
+- [ ] `identification` — items with hidden properties until identified, and a true-value readout in shops. Waiting: transmuters_eye, appraisers_eye, appraiser, know_the_market.
+- [ ] `theft` — locks, traps on the map, pickpocketing and stealing in events and in fights, and noise/discovery for theft. Waiting: light_touch, nimble_fingers, trap_sense, sticky_fingers, master_locksmith, nothing_is_locked, turn_the_tables, cat_burglar, everything_is_carried_loosely, saboteur.
+- [ ] `merchants` — a black market and fences, reputation with settlements, trade goods that differ in price between places, shop tiers. Waiting: black_market_contacts, fence, patron_of_the_arts, supply_and_demand, luxury_goods, the_golden_word.
+- [ ] `battle_plans` — a pre-combat screen where the party chooses roles, a doctrine or a formation, and the role synergies they trigger. Waiting: roles_assigned, tactical_synergy, battle_doctrine, perfect_execution, tactical_assessment.
+- [ ] `spell_preparation` — prepared spells per rest, and casting above one's level as a prepared exception. Waiting: prepared_caster, theoretical_breakthrough.
+- [ ] `bestiary` — a record of enemy types met, examined and defeated, kept between fights and read at the next encounter. Waiting: nothing_surprises_me_twice, nihil_novi, battle_analyst.
+- [ ] `travel_fatigue` — a count of overworld actions per day with fatigue past it, and supply caches left on the map. Waiting: extended_march, supply_cache.
+
 ## 15. Found in the 2026-10-15 sweep
 
 A pass over the open list by parallel agents turned these up. Each was noticed

@@ -4,18 +4,29 @@ extends Node
 ## The perk baseline: every perk measured by tools/perk_measure.gd (what owning
 ## it changes in a fixed set of probes), written once before P1 moved the
 ## hard-coded perk checks into data, compared ever after, as changed by
-## tools/fixtures/perk_changes_p1.json.
+## tools/fixtures/perk_changes_p1.json and perk_changes_p3.json.
 ##
 ##   godot --headless --path . tools/verify_perks.tscn -- --write-baseline
 ##   godot --headless --path . tools/verify_perks.tscn -- --all-diffs
+##   godot --headless --path . tools/verify_perks.tscn -- --write-p3-changes=<group> --ruling="<why>"
+##     (P3: what the perks measure now that the baseline and every other
+##     group do not say, written into perk_changes_p3.json as <group>)
 
 const PerkMeasure = preload("res://tools/perk_measure.gd")
 const SpellMeasure = preload("res://tools/spell_measure.gd")
 const StatusMeasure = preload("res://tools/status_measure.gd")
 const BASELINE_PATH: String = "res://tools/fixtures/perk_baseline.json"
-const CHANGES_PATH: String = "res://tools/fixtures/perk_changes_p1.json"
+## The expected differences from the baseline, in order: a later file wins on a
+## path both name (P3 builds what P1 left as description).
+const CHANGES_PATHS: Array[String] = ["res://tools/fixtures/perk_changes_p1.json",
+	"res://tools/fixtures/perk_changes_p3.json"]
+const P3_CHANGES_PATH: String = "res://tools/fixtures/perk_changes_p3.json"
+const P3_TRIAGE_PATH: String = "res://tools/fixtures/p3_triage.json"
+## What a perk holds when it works (anything else is description only).
+const PERK_MECHANICS: Array[String] = ["effects", "while_active", "triggers", "flags",
+	"aura", "unlocks", "technique", "status"]
 
-const EXPECTED_CHECKS: int = 10
+const EXPECTED_CHECKS: int = 11
 
 var failures: int = 0
 var checks_run: int = 0
@@ -60,6 +71,12 @@ func _ready() -> void:
 		get_tree().quit(0)
 		return
 
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--write-p3-changes="):
+			await _write_p3_changes(arg.trim_prefix("--write-p3-changes="))
+			get_tree().quit(0)
+			return
+
 	_check_perk_container()
 	_check_no_typed_perks()
 	_check_stat_perks()
@@ -69,6 +86,7 @@ func _ready() -> void:
 	_check_world_perks()
 	_check_perk_triggers_do_not_loop()
 	_check_review_fixes()
+	_check_p3_accounted()
 
 	# Last, on purpose: it seeds the RNG before every measurement.
 	await _check_perks_match_baseline()
@@ -1013,16 +1031,103 @@ func _write_baseline() -> void:
 
 
 ## Every {path: value} change of perk_changes_p1.json, by perk.
-func _changes() -> Dictionary:
+## Every expected change, by perk: {id: {path: value|null}}. `skip_group`:
+## a P3 group left out (the one --write-p3-changes is about to rewrite).
+func _changes(skip_group: String = "") -> Dictionary:
 	var out: Dictionary = {}
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CHANGES_PATH)) \
-		if FileAccess.file_exists(CHANGES_PATH) else {}
-	for group in (parsed.get("groups", {}) if parsed is Dictionary else {}).values():
-		for key in group.get("entries", {}):
-			if not out.has(key):
-				out[key] = {}
-			out[key].merge(group["entries"][key], true)
+	for path in CHANGES_PATHS:
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) \
+			if FileAccess.file_exists(path) else {}
+		var groups: Dictionary = parsed.get("groups", {}) if parsed is Dictionary else {}
+		for name in groups:
+			if path == P3_CHANGES_PATH and name == skip_group:
+				continue
+			for key in groups[name].get("entries", {}):
+				if not out.has(key):
+					out[key] = {}
+				out[key].merge(groups[name]["entries"][key], true)
 	return out
+
+
+func _read_json(path: String) -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) \
+		if FileAccess.file_exists(path) else {}
+	return parsed if parsed is Dictionary else {}
+
+
+## P3: every perk works or waits on a named system. A perk with no mechanics
+## is in p3_triage.json, as `build` while its task is open or as `system` with
+## a line in TODO §14; a perk that works is never listed as waiting.
+func _check_p3_accounted() -> void:
+	var triage: Dictionary = _read_json(P3_TRIAGE_PATH)
+	var open_tasks: Array = triage.get("open_tasks", []).map(func(t): return int(t))
+	var listed: Dictionary = triage.get("perks", {})
+	var todo: String = FileAccess.get_file_as_string("res://TODO.md")
+	var at: int = todo.find("\n## 14.")
+	var todo14: String = todo.substr(at, todo.find("\n## ", at + 5) - at) if at >= 0 else ""
+	var unaccounted: int = 0
+	for id in PerkSystem.get_all_perk_ids():
+		var perk: Dictionary = PerkSystem.get_perk_data(str(id))
+		var built: bool = PERK_MECHANICS.any(func(k): return perk.has(k))
+		var t: Dictionary = listed.get(str(id), {})
+		if built:
+			if str(t.get("class", "")) == "system":
+				_fail("perk %s works but p3_triage lists it as waiting on %s" % [id, t.get("system")])
+			continue
+		if t.is_empty():
+			unaccounted += 1
+			if unaccounted <= 5:
+				_fail("perk %s has no mechanics and is not in p3_triage.json" % id)
+		elif str(t.get("class")) == "build" and not int(t.get("task", 0)) in open_tasks:
+			_fail("perk %s was to be built in P3 task %s, which is closed" % [id, t.get("task")])
+		elif str(t.get("class")) == "system" and todo14.find("`%s`" % t.get("system")) == -1:
+			_fail("perk %s waits on system %s, which TODO §14 does not list" % [id, t.get("system")])
+	if unaccounted > 5:
+		_fail("... and %d more perks with no mechanics and no triage entry" % (unaccounted - 5))
+	_done()
+
+
+## --write-p3-changes=<group>: measure the traced perks, those the changes
+## name and every perk the triage names, and write what differs from the
+## baseline as changed by every other group into perk_changes_p3.json.
+func _write_p3_changes(group: String) -> void:
+	var ruling: String = ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--ruling="):
+			ruling = arg.trim_prefix("--ruling=")
+	var saved: Dictionary = _read_json(BASELINE_PATH)
+	var changes: Dictionary = _changes(group)
+	var ids: Array = (saved.get("entries", {}) as Dictionary).keys()
+	for id in changes.keys() + (_read_json(P3_TRIAGE_PATH).get("perks", {}) as Dictionary).keys():
+		if not id in ids:
+			ids.append(id)
+	ids.sort()
+	var entries: Dictionary = {}
+	for id in ids:
+		var want: Dictionary = (saved.get("entries", {}).get(id, {}) as Dictionary).duplicate(true)
+		for path in changes.get(id, {}):
+			if changes[id][path] == null:
+				want.erase(path)
+			else:
+				want[path] = changes[id][path]
+		var got: Dictionary = JSON.parse_string(JSON.stringify(PerkMeasure.measure(self, grid, id)))
+		await get_tree().process_frame
+		for k in want.keys() + got.keys():
+			if str(want.get(k, "<none>")) != str(got.get(k, "<none>")):
+				if not entries.has(id):
+					entries[id] = {}
+				entries[id][k] = got.get(k, null)
+	var out: Dictionary = _read_json(P3_CHANGES_PATH)
+	if not out.has("groups"):
+		out["groups"] = {}
+	if entries.is_empty():
+		out["groups"].erase(group)
+	else:
+		out["groups"][group] = {"ruling": ruling, "entries": entries}
+	var f := FileAccess.open(P3_CHANGES_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(out, "\t", true) + "\n")
+	f.close()
+	print("  wrote %s group %s (%d perks)" % [P3_CHANGES_PATH, group, entries.size()])
 
 
 func _check_perks_match_baseline() -> void:

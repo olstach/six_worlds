@@ -969,6 +969,38 @@ for _names in _by_acts.values():
             "(tools/list_duplicate_statuses.py)")
 
 
+# ── P3: every perk works or waits on a named system ────────────────────────
+# A perk with no mechanics is in tools/fixtures/p3_triage.json: `build` while
+# its task is open, or `system` with a line in TODO §14 (perk normalization
+# P3, docs/superpowers/plans/2026-12-09-perk-normalization-p3.md).
+PERK_MECHANICS = {"effects", "while_active", "triggers", "flags", "aura", "unlocks",
+                  "technique", "status"}
+_triage_path = os.path.join(ROOT, "tools/fixtures/p3_triage.json")
+_triage = json.load(open(_triage_path, encoding="utf-8")) if os.path.exists(_triage_path) else {}
+_open_tasks = set(_triage.get("open_tasks", []))
+_triaged = _triage.get("perks", {})
+_todo = open(os.path.join(ROOT, "TODO.md"), encoding="utf-8").read()
+_m14 = re.search(r"^## 14\..*?(?=^## )", _todo, re.S | re.M)
+_todo14 = _m14.group(0) if _m14 else ""
+_perk_file = load("resources/data/perks.json")
+for _sec in ("skill_perks", "cross_perks"):
+    for _pid, _perk in _perk_file.get(_sec, {}).items():
+        if _pid.startswith("_") or not isinstance(_perk, dict):
+            continue
+        _built = bool(set(_perk) & PERK_MECHANICS)
+        _t = _triaged.get(_pid)
+        if _built:
+            if _t and _t.get("class") == "system":
+                err("perk-p3", f"perk '{_pid}' works but p3_triage lists it as waiting on '{_t.get('system')}'")
+            continue
+        if not _t:
+            err("perk-p3", f"perk '{_pid}' has no mechanics and is not in p3_triage.json")
+        elif _t.get("class") == "build" and _t.get("task") not in _open_tasks:
+            err("perk-p3", f"perk '{_pid}' was to be built in P3 task {_t.get('task')}, which is closed")
+        elif _t.get("class") == "system" and f"`{_t.get('system')}`" not in _todo14:
+            err("perk-p3", f"perk '{_pid}' waits on system '{_t.get('system')}', which TODO §14 does not list")
+
+
 # ── Camp activities ─────────────────────────────────────────────────────────
 # resources/data/camp_activities.json (normalization loose ends, Task 6): each
 # row is the camp menu's entry plus an effect list run off the battlefield.
