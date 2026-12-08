@@ -55,7 +55,7 @@ def req_line(reqs):
         bits.append(f"{a} {lv}")
     if "roll" in reqs and isinstance(reqs["roll"], dict):
         r = reqs["roll"]
-        bits.append(f"roll {r.get('attribute') or r.get('skill')} vs {r.get('difficulty')}")
+        bits.append(f"roll {r.get('attribute') or r.get('skill')} vs {str(r.get('difficulty')).replace('_', ' ')}")
     return ", ".join(bits)
 
 

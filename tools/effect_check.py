@@ -815,6 +815,9 @@ def _validate_op(op, effect, where, errs, spell_ctx=NOT_SPELL):
         if "shape" in effect and effect["shape"] not in REVEAL_SHAPES:
             errs.append(f"{where}: reveal shape '{effect['shape']}' unknown ({_j(REVEAL_SHAPES)})")
     elif op == "first_of":
+        # Done once (ONCE_WORLD_OPS): its branches name their own recipients.
+        if "to" in effect:
+            errs.append(f"{where}: first_of takes no 'to' (each branch's effects name theirs)")
         branches = effect.get("of")
         if not isinstance(branches, list) or not branches:
             errs.append(f"{where}: first_of needs 'of', a non-empty list of {{if?, effects}}")
@@ -856,6 +859,8 @@ def _validate_op(op, effect, where, errs, spell_ctx=NOT_SPELL):
             errs.append(f"{where}: purge_trait ease must be a number")
     elif op == "count":
         _require(effect, ["name", "by"], where, errs)
+        if "name" in effect and not str(effect["name"]).endswith("_count"):
+            errs.append(f"{where}: a count's name ends in _count ('{effect['name']}')")
         _validate_magnitude(effect, "by", False, where, errs)
     elif op in ("repair", "teach_spell", "camp_event"):
         pass

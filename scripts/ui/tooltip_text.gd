@@ -755,7 +755,7 @@ static func _save_words(effect: Dictionary) -> String:
 		return ""
 	var what: String = "%s save" % str(save_spec.get("stat", "")).capitalize()
 	var dc: String = "DC %d" % int(save_spec["dc"]) if save_spec.has("dc") \
-		else "%s" % str(save_spec.get("tier", "medium"))
+		else "%s" % str(save_spec.get("tier", "medium")).replace("_", " ")
 	if save_spec.has("dc_per_stack"):
 		dc += ", +%d a stack" % int(save_spec["dc_per_stack"])
 	match str(effect.get("on_save", "fail")):
@@ -1923,7 +1923,7 @@ static func spell_body(spell: Dictionary, caster = null) -> PackedStringArray:
 		var save: Dictionary = spell.get("save", {})
 		var rolls: int = int(save.get("rolls", 1))
 		var line: String = "Save (%s, %s%s): " % [str(save.get("stat", "?")).capitalize(),
-			"DC %d" % int(save["dc"]) if save.has("dc") else str(save.get("tier", "medium")),
+			"DC %d" % int(save["dc"]) if save.has("dc") else str(save.get("tier", "medium")).replace("_", " "),
 			(", rolled %d times" % rolls) if rolls > 1 else ""]
 		var branches: Array[String] = []
 		if not fail_parts.is_empty():

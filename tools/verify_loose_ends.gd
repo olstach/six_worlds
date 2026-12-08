@@ -393,7 +393,41 @@ func _check_summon_rewards() -> void:
 		_fail("the gold was worked from %d XP, want 400 (no summon)" % int(r.get("gold_worth_xp", -1)))
 	if "iron_sword" in r.get("items", []):
 		_fail("the summon's carried sword dropped as loot")
+	# Review fix: one summoner's summons together pay at most what it is
+	# worth (a spawner calling imps every other turn is not an XP well).
+	var more: Array = []
+	for i in 2:
+		var extra: CombatUnit = CombatManager._spawn_summoned_unit(boss, "Zombie", Vector2i(12, 11 + i), 3, 40).get("unit")
+		if extra != null:
+			extra.character_data["xp_earned"] = 300
+			more.append(extra)
+	CombatManager.all_units = [boss, pet]
+	CombatManager.all_units.append_array(more)
+	r = CombatManager._calculate_combat_rewards()
+	if more.size() != 2 or int(r.get("enemy_party_xp", -1)) != 400 + 400:
+		_fail("three 300-XP summons of a 400-XP summoner counted %d XP, want 800 (capped)" % int(r.get("enemy_party_xp", -1)))
+	# Review fix: a summon feels pressure with its own side. The enemy's
+	# summon witnesses its summoner, never the player's summon.
+	var ally: CombatUnit = LooseEndsMeasure._caster(self, grid)
+	LooseEndsMeasure.StatusMeasure._place(ally, grid, Vector2i(2, 2))
+	var ally_pet: CombatUnit = CombatManager._spawn_summoned_unit(ally, "Zombie", Vector2i(2, 3), 3, 40).get("unit")
+	CombatManager.all_units = [boss, pet, ally, ally_pet]
+	var was_active: bool = CombatManager.combat_active
+	CombatManager.combat_active = true
+	var seen: Array = PsychologySystem._witnesses_of(pet.character_data)
+	if not seen.any(func(c): return is_same(c, boss.character_data)):
+		_fail("an enemy summon does not witness its own summoner")
+	if ally_pet != null and seen.any(func(c): return is_same(c, ally_pet.character_data)):
+		_fail("an enemy summon witnesses the player's summon")
+	if ally_pet != null:
+		var mine_seen: Array = PsychologySystem._witnesses_of(ally_pet.character_data)
+		if seen.is_empty() or mine_seen.any(func(c): return is_same(c, pet.character_data) or is_same(c, boss.character_data)):
+			_fail("the player's summon witnesses the enemy side")
+	CombatManager.combat_active = was_active
 	CombatManager.all_units = saved_units
+	for u in more + [ally_pet, ally]:
+		if u != null:
+			LooseEndsMeasure._remove(u, grid)
 	var killer: CombatUnit = LooseEndsMeasure._caster(self, grid)
 	var gold_before: int = GameState.gold
 	CombatManager._grant_kill_reward(killer, pet, {"gold": {"flat": 10, "pct_of_xp_worth": 50}},
@@ -529,6 +563,12 @@ func _check_camp_activities() -> void:
 		for run in runs:
 			var want: Dictionary = baseline["activities"].get(run[0], {})
 			var got: Dictionary = CampMeasure.run(id, run[1], 4242 + i)
+			# A stub is refused and touches nothing (Craft Item: its items do
+			# not exist; the old code spent scrap for nothing).
+			if bool(CampSystem.get_activity(id).get("stub", false)):
+				if bool(got.ok) or not (got.changes as Dictionary).is_empty():
+					_fail("camp %s is a stub but ran (%s, %s)" % [run[0], got.ok, got.changes])
+				continue
 			if bool(got.ok) != bool(want.get("ok", false)):
 				_fail("camp %s: ok %s, was %s (%s)" % [run[0], got.ok, want.get("ok"), got.message])
 			# Through JSON as the baseline went (whole numbers come back floats).

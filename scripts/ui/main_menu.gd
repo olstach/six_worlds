@@ -1618,10 +1618,12 @@ func _world_effects_toast(spell_data: Dictionary, caster: Dictionary, log: Array
 		if bool(detail.get("refund", false)):
 			var d: Dictionary = caster.get("derived", {})
 			d["current_mana"] = int(d.get("current_mana", 0)) + SpellInfo.mana_cost(spell_data)
-		if detail.has("say"):
-			said.append(str(detail["say"]))
-		elif str(detail.get("what", "")) == "supply" and bool(entry.get("applied", false)):
+		# A conjured supply is told as the ground's gift (its own `say`,
+		# "+5 food", is the camp log's wording).
+		if str(detail.get("what", "")) == "supply" and bool(entry.get("applied", false)):
 			got.append("%d %s" % [int(entry.get("amount", 0)), str(detail.get("kind", ""))])
+		elif detail.has("say"):
+			said.append(str(detail["say"]))
 	if not got.is_empty():
 		said.append("The ground provides: " + ", ".join(got))
 	elif said.is_empty():

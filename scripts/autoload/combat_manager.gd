@@ -940,14 +940,25 @@ func _calculate_combat_rewards() -> Dictionary:
 	# A summon (anything with a summoner) is worth half what it was built
 	# from, pays no gold and drops nothing (normalization loose ends): it was
 	# called up for the fight, not someone with a purse.
+	# What all of one summoner's summons pay together is capped at what the
+	# summoner itself is worth: a spawner that calls imps every other turn
+	# must not make one fight pay without end.
 	var enemy_count := 0
 	var enemy_party_xp := 0
 	var gold_worth_xp := 0
+	var summons_paid: Dictionary = {}   # summoner_id -> XP its summons paid so far
 	for unit in all_units:
 		if unit.team == Team.ENEMY:
 			var worth: int = int(unit.character_data.get("xp_earned", 0))
 			if is_summon(unit):
-				enemy_party_xp += worth / 2
+				var owner: Node = ValuePaths.summoner_of(unit)
+				var half: int = worth / 2
+				if owner != null and "character_data" in owner:
+					var cap: int = int(owner.character_data.get("xp_earned", 0))
+					var paid: int = int(summons_paid.get(unit.summoner_id, 0))
+					half = clampi(cap - paid, 0, half)
+					summons_paid[unit.summoner_id] = paid + half
+				enemy_party_xp += half
 				continue
 			enemy_count += 1
 			enemy_party_xp += worth
@@ -9601,12 +9612,12 @@ func _check_zoc_reactions(mover: Node, old_pos: Vector2i, new_pos: Vector2i) -> 
 		_fire_move_reactions(reactor, mover, old_dist, new_dist, old_pos, new_pos)
 
 
-## Return all live units whose summoner_id matches caster.get_instance_id()
 ## Is `unit` a summon (made by someone, its `summoner_id` set)?
 func is_summon(unit: Node) -> bool:
 	return unit != null and "summoner_id" in unit and int(unit.summoner_id) != 0
 
 
+## Return all live units whose summoner_id matches caster.get_instance_id()
 func _get_owned_summons(caster: Node) -> Array:
 	var caster_id = caster.get_instance_id()
 	var result: Array = []

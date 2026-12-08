@@ -145,6 +145,9 @@ func execute_activity(activity_id: String, performer: Dictionary, party: Array, 
 	if activity.is_empty():
 		return {"message": "Activity '%s' does not exist." % activity_id, "ok": false}
 	var who: String = str(performer.get("name", "Performer"))
+	# A stub waits on something that is not there yet (its notes say what).
+	if bool(activity.get("stub", false)):
+		return {"message": "%s is not available yet." % str(activity.get("name", activity_id)), "ok": false}
 	# requires: judged on the performer, before anything is spent.
 	if not activity.get("requires", []).is_empty():
 		var ctx := EffectContext.new()

@@ -16732,7 +16732,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > They do, and the poles record them — the makara's terms are carved on the landward side of the third post, which nobody reads because nobody thinks of a makara as an institution.
         >
         > It turns out you have already overpaid by walking this far, and you say so.
-    - [yellow] Take from the poles instead of adding to them `steal_tribute` — requires roll finesse vs very_hard · success: +14 XP · +120 gold · karma: Hungry ghost +8 · karma: Animal +4 · failure: karma: Hungry ghost +5
+    - [yellow] Take from the poles instead of adding to them `steal_tribute` — requires roll finesse vs very hard · success: +14 XP · +120 gold · karma: Hungry ghost +8 · karma: Animal +4 · failure: karma: Hungry ghost +5
       - success:
         > You lift the bronze bell and three purses without disturbing the line, and are across and gone. Somewhere behind you the coil sleeps on. You have gotten away with it. That is not the same as it not counting.
       - failure: The bell rings. Of course the bell rings. That is what the bell is for.
@@ -17136,7 +17136,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Stay the night `stay` — result: +8 XP · restores 40% of max HP · restores 60% of max stamina · gains the trait Gourmand · karma: Animal +5 · karma: Hungry ghost +3
       - result:
         > It is a very good night. It is a considerably less good morning. You lose most of a day and some indeterminate amount of money, and the party is in a better mood than it has been in weeks.
-    - [yellow] Match him gourd for gourd `out_drink` — requires roll constitution vs very_hard · success: +16 XP · a random item · +6 reagents · gains the trait Night drinker · karma: Animal +4 · karma: Asura +3 · failure: +5 XP · karma: Hungry ghost +4 · karma: Animal +2
+    - [yellow] Match him gourd for gourd `out_drink` — requires roll constitution vs very hard · success: +16 XP · a random item · +6 reagents · gains the trait Night drinker · karma: Animal +4 · karma: Asura +3 · failure: +5 XP · karma: Hungry ghost +4 · karma: Animal +2
       - success:
         > At some point around the fourth gourd he stops treating it as a joke. At the sixth he concedes with enormous grace, declares you a person of substance, and gives you the good stuff — the sealed one he had not been intending to open for anybody.
       - failure: You do not remember the end of the contest. He does, and tells everyone in the forest about it for the next several years.
@@ -17187,7 +17187,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: You are a quarter-mile away before you let yourself breathe properly. It is, on reflection, the best decision you have made today.
     - [grey] Take what you can and go `loot` — result: +10 XP · +110 gold · a random item · gains the trait Covetous · karma: Animal +3 · karma: Asura +2
       - result: You grab from the nearest stack and are out in ninety seconds. Something calls, far off and unhurried, and you do not stop moving for an hour.
-    - [yellow] Search it properly — the good things will be buried `thorough` — requires roll awareness vs very_hard · success: +20 XP · +200 gold · a random item · karma: Animal +3 · karma: Hungry ghost +3 · failure: karma: Animal +4
+    - [yellow] Search it properly — the good things will be buried `thorough` — requires roll awareness vs very hard · success: +20 XP · +200 gold · a random item · karma: Animal +3 · karma: Hungry ghost +3 · failure: karma: Animal +4
       - success:
         > Under the sand at the back, where the sweeping is most careful, there is a hollow lined with cloth. What is in it has nothing to do with hunting and everything to do with whatever this rakshasa was before it came out here to be a predator.
       - failure: You are elbow-deep in the sand at the back of the cave when the light from the entrance changes shape.
@@ -17247,7 +17247,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Leave the aerie alone `leave`
       - result: You are a mile off when two shapes cross the sun on their way home. Good timing, you reflect.
-    - [yellow] Climb and take what the nest has collected `climb_raid` — requires roll finesse vs very_hard · success: +20 XP · +190 gold · a random item · karma: Animal +4 · karma: Asura +3 · failure: karma: Animal +3
+    - [yellow] Climb and take what the nest has collected `climb_raid` — requires roll finesse vs very hard · success: +20 XP · +190 gold · a random item · karma: Animal +4 · karma: Asura +3 · failure: karma: Animal +3
       - success:
         > Two hundred feet of limestone and then a nest full of two generations of shiny things nobody has ever come to reclaim. You are down and gone before the adults return. Your hands will not stop shaking for an hour.
       - failure: You are eighty feet up and fully committed when the shadow crosses you, and shyena do not need to land to fight.
@@ -17470,7 +17470,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: The warm air follows you for the first hundred paces, like a held breath.
     - [grey] Explore only the upper galleries `shallow` — result: +10 XP · +10 food · +8 scrap · karma: Animal +2 · karma: Hungry ghost +2
       - result: Storage. Rank on rank of it, meticulously sorted, and nobody in this section to object to a modest withdrawal.
-    - [yellow] Go deep, toward the sound `deep` — requires roll awareness vs very_hard · success: +22 XP · +25 scrap · +150 gold · a random item · karma: Animal +4 · karma: Hungry ghost +4 · failure: karma: Animal +3
+    - [yellow] Go deep, toward the sound `deep` — requires roll awareness vs very hard · success: +22 XP · +25 scrap · +150 gold · a random item · karma: Animal +4 · karma: Hungry ghost +4 · failure: karma: Animal +3
       - success:
         > Four levels down you find the treasury — not gold; *metal*, worked and stockpiled over generations, the colony's entire strategic reserve. You take what two people can carry and navigate back out by the draught, and nothing ever knows you were there.
       - failure: You take a wrong branch and come out into a gallery that is not storage. The soldiers here are bigger.
@@ -17501,7 +17501,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > Nobody asks. The hive-mind takes some time over the answer, which is itself interesting, and the answer is: some, but not much, and less than you would think, and thank you for asking.
         >
         > You are given more than the traders get.
-    - [yellow] Take from the outer stores at night `raid` — requires roll finesse vs very_hard · success: +18 XP · +160 gold · +14 reagents · gains the trait Covetous · karma: Hungry ghost +5 · karma: Animal +3 · failure: karma: Hungry ghost +3
+    - [yellow] Take from the outer stores at night `raid` — requires roll finesse vs very hard · success: +18 XP · +160 gold · +14 reagents · gains the trait Covetous · karma: Hungry ghost +5 · karma: Animal +3 · failure: karma: Hungry ghost +3
       - success:
         > Cold night, slow hive, and a clean cut through the papery outer wall into a store gallery. You are away with a fortune in worked honey and wax before the temperature comes back up.
       - failure: The wall is not as cold as you judged, and the hum coming through it is rising.

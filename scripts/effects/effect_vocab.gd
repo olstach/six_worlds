@@ -2458,6 +2458,9 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 			if effect.has("shape") and not effect["shape"] in REVEAL_SHAPES:
 				errs.append("%s: reveal shape '%s' unknown (%s)" % [where, effect["shape"], ", ".join(REVEAL_SHAPES)])
 		"first_of":
+			# Done once (ONCE_WORLD_OPS): its branches name their own recipients.
+			if effect.has("to"):
+				errs.append("%s: first_of takes no 'to' (each branch's effects name theirs)" % where)
 			var branches = effect.get("of", null)
 			if typeof(branches) != TYPE_ARRAY or branches.is_empty():
 				errs.append("%s: first_of needs 'of', a non-empty list of {if?, effects}" % where)
@@ -2501,6 +2504,10 @@ static func _validate_op(op: String, effect: Dictionary, where: String, errs: Ar
 				errs.append("%s: purge_trait ease must be a number" % where)
 		"count":
 			_require(effect, ["name", "by"], where, errs)
+			# A counter is its own sheet key, never one the game reads for
+			# something else (a typo of "xp" would overwrite it).
+			if effect.has("name") and not str(effect["name"]).ends_with("_count"):
+				errs.append("%s: a count's name ends in _count ('%s')" % [where, effect["name"]])
 			_validate_magnitude(effect, "by", false, where, errs)
 		"repair", "teach_spell", "camp_event":
 			pass

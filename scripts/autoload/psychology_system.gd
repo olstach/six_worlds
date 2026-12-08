@@ -566,12 +566,22 @@ func _witnesses_of(character: Dictionary) -> Array[Dictionary]:
 		return out
 	if not CombatManager.combat_active:
 		return out
+	# In a fight the side is the unit's team: a summon (allegiance "summon",
+	# which only keeps party map boons off it) stands with whoever called it.
+	var team: int = -1
+	for unit in CombatManager.all_units:
+		if is_instance_valid(unit) and "character_data" in unit and is_same(unit.character_data, character):
+			team = int(unit.team)
 	var side: String = str(character.get("allegiance", ""))
 	for unit in CombatManager.all_units:
 		if not is_instance_valid(unit) or unit.is_dead or not "character_data" in unit:
 			continue
 		var sheet: Dictionary = unit.character_data
-		if is_same(sheet, character) or str(sheet.get("allegiance", CharacterSystem.PLAYER_ALLEGIANCE)) != side:
+		if is_same(sheet, character):
+			continue
+		if team >= 0 and int(unit.team) != team:
+			continue
+		if team < 0 and str(sheet.get("allegiance", CharacterSystem.PLAYER_ALLEGIANCE)) != side:
 			continue
 		out.append(sheet)
 	return out

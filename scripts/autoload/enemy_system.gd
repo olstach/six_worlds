@@ -1439,7 +1439,6 @@ func generate_enemy_name(realm: String, tags: Array = [], region: String = "", r
 
 ## Pick a random archetype that matches a given role, region and realm.
 ## Region "any" archetypes can appear in any region.
-## Tier defaults to "devil" — use "shade" or "imp" for lower-power enemies.
 ## Archetypes without an explicit realm field default to "hell" (backwards compatibility).
 ## Words in an encounter id that name what the encounter is about.
 ##

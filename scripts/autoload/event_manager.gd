@@ -390,9 +390,8 @@ func evaluate_choice_availability(choice: Dictionary) -> Dictionary:
 
 	return result
 
-# DC tier modifiers — actual DC = best_party_stat + modifier, so success when d20 >= modifier.
-# P(success) = (21 - modifier) / 20: trivial 95%, easy 80%, normal 60%, difficult 40%,
-# very_difficult 20%, almost_impossible 5% (nat-20 only).
+# DC tier modifiers — success when d20 >= modifier, so P(success) = (21 - modifier) / 20:
+# trivial 95%, easy 80%, medium 60%, hard 40%, very_hard 20%, impossible 5% (nat-20 only).
 ## The roll DC words: the ladder's (Difficulty.ROLL_DC).
 const DC_TIER_MODIFIERS: Dictionary = Difficulty.ROLL_DC
 

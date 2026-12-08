@@ -27,7 +27,7 @@
 			"weight": 10
 		}
 	],
-	"_comment_difficulty": "THE place to tune how hard a fight is. Every event outcome and map mob that starts a fight carries a `difficulty` word (easy, normal, hard, very_hard, boss); this table says what each word does. It works THROUGH the XP budget above rather than multiplying HP afterwards, so a harder fight is built from more XP: its enemies get better attributes, skills, gear and spells the way a stronger character would, and the XP and gold the party earns for winning rise with it automatically (rewards are a fraction of what the enemy party cost). Knobs per tier: `xp_multiplier` multiplies the party XP budget (1.0 = unchanged, 1.2 = a fifth more). `min_tier` (optional) prices the fight as at least this encounter tier, so a 'boss' fight is boss-priced even if its enemy list is ordinary. `band` (optional) skips the common/uncommon/rare roll and always uses this band, so an authored set piece cannot randomly come out 2.3 times as strong. 'normal' must stay at 1.0 with no other knobs: it is what every fight without a difficulty gets.",
+	"_comment_difficulty": "THE place to tune how hard a fight is. Every event outcome and map mob that starts a fight carries a `difficulty` word from the one ladder (scripts/combat/difficulty.gd): trivial, easy, medium, hard, very_hard, impossible — the same words event rolls and saves use. This table says what each word does to a fight. It works THROUGH the XP budget above rather than multiplying HP afterwards, so a harder fight is built from more XP: its enemies get better attributes, skills, gear and spells the way a stronger character would, and the XP and gold the party earns for winning rise with it automatically (rewards are a fraction of what the enemy party cost). The one knob per word is `xp_multiplier` (1.0 = unchanged, 1.2 = a fifth more). 'medium' must stay at 1.0: it is what every fight without a difficulty gets. A boss encounter (encounters.json `boss: true`) never rolls the rare band.",
 	"difficulty": {
 		"_comment": "The one ladder (scripts/combat/difficulty.gd). A fight's party XP budget is realm_base x band x this. A boss encounter (encounters: boss true) never rolls a rare band.",
 		"trivial": {
@@ -49,7 +49,7 @@
 			"xp_multiplier": 2.25
 		}
 	},
-	"_comment_difficulty_aliases": "Words that are NOT combat difficulties but are understood at runtime (with a warning) by mapping them onto one that is. Event skill-roll tiers use a different vocabulary (difficult, very_difficult, trivial), so a fight written with a roll word still works. tools/validate_data.py rejects these in data; they exist for old saves and slips of the pen.",
+	"_comment_difficulty_aliases": "There are no aliases: tools/validate_data.py refuses any other word in the data. Only an old save's words (normal, difficult, boss ...) are mapped once at load, by Difficulty.OLD_WORDS.",
 	"_comment_reward": "Fraction of the enemy party's XP the player party gains, before division by party size.",
 	"reward_fraction": 0.12,
 	"_comment_breadth": "Past xp_threshold a growing share of the budget is spent OUTSIDE the archetype's plan — attributes it does not weight, skills off its priority list. Keeps a high-XP enemy from being three maxed skills and one enormous attribute, and makes it memorable: a fighter who also took a class in clay sculpture.",
