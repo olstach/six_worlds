@@ -118,6 +118,8 @@ static func is_derived(stat: String) -> bool:
 ## key of resources/data/terrain.json ("on_terrain_forest"), read through
 ## Ground, so it is checked against that file rather than listed here.
 const PERK_CONDITIONS: Array[String] = [
+	# Perks P3 Task 7: a shield in the off hand.
+	"wielding_shield",
 	"wielding_sword", "wielding_axe", "wielding_mace", "wielding_spear",
 	"wielding_dagger", "wielding_staff", "wielding_ranged", "unarmed",
 	"not_flanked", "did_not_move", "moved_this_turn", "from_stealth",

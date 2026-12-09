@@ -138,6 +138,8 @@ STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged
 def _applies_words(e: dict) -> str:
     """' (for White spells)': who a modify's `applies_to` narrows it to."""
     at = e.get("applies_to") or {}
+    if "school" in at and "tag" in at:
+        return f" (for {str(at['school']).capitalize()} {str(at['tag']).replace('_', ' ')} spells)"
     if "school" in at:
         return f" (for {str(at['school']).capitalize()} spells)"
     if "tag" in at:
@@ -148,6 +150,12 @@ def _applies_words(e: dict) -> str:
         return f" (for {str(at['weapon_type']).replace('_', ' ')} blows)"
     if at.get("attack"):
         return " (for weapon blows)"
+    if "damage_type" in at:
+        return f" (for {str(at['damage_type']).replace('_', ' ')} damage)"
+    if "status" in at:
+        return f" (for {str(at['status']).replace('_', ' ')})"
+    if "polarity" in at:
+        return " (for buffs)" if at["polarity"] == "positive" else " (for debuffs)"
     return ""
 IMMUNITY = 100       # Resistance.DECLARED_IMMUNITY
 
@@ -184,7 +192,8 @@ def _lc(text: str) -> str:
 
 def _num(v) -> str:
     v = float(v)
-    return str(int(round(v))) if abs(v - round(v)) < 1e-9 else f"{v:.1f}"
+    # Up to two places (x1.15 is not x1.1), no trailing zero.
+    return str(int(round(v))) if abs(v - round(v)) < 1e-9 else f"{v:.2f}".rstrip("0")
 
 
 def _kind(t) -> str:
@@ -327,7 +336,7 @@ def condition_words(cond) -> str:
         return "unless " + " or ".join(condition_words(c) for c in arg)
     if key == "against":
         return "against a foe " + ", ".join(condition_words(c) for c in arg)
-    if key == "target_has":
+    if key in ("target_has", "target_has_status"):
         return "carrying " + str(arg).replace("_", " ")
     if key in ("skill_at_least", "supply_at_least", "flag_at_least", "count_at_least"):
         parts = [f"{str(n).replace('_', ' ')} {_num(arg[n])}" for n in arg]
@@ -459,7 +468,7 @@ def _modify(e: dict) -> str:
                 pct = round((float(amt) - 1.0) * 100.0)
                 return (f"takes {abs(pct)}% {'more' if pct >= 0 else 'less'} "
                         f"{name.removesuffix('_damage_taken')} damage")
-            return f"{word} halved" if num and amt == 0.5 else f"{word} x{shown}"
+            return (f"{word} halved" if num and amt == 0.5 else f"{word} x{shown}") + _applies_words(e)
         if mode == "set":
             return f"{word} set to {shown}"
     if ns == "world":

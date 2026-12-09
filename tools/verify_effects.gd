@@ -2699,7 +2699,10 @@ const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_S
 	# Perks P3 Task 5.
 	"Stumbling", "heckle", "cosmic_banana_peel", "comic_relief", "formation_discipline",
 	"command_presence", "the_company_you_keep", "know_the_pattern", "stage_fright",
-	"heckle_the_will", "aura_of_peace"]
+	"heckle_the_will", "aura_of_peace",
+	# Perks P3 Task 7.
+	"Emboldened", "field_commander", "know_your_enemy", "phalanx_fighter", "tactical_adaptation",
+	"storm_summoner", "host_of_the_winds", "spreading_flame"]
 
 ## Flags a status gained when a spell's `special` key became one: the key
 ## used to do on the spell what the flag now does on the status.

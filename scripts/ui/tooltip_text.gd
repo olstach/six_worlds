@@ -938,7 +938,8 @@ static func _damage_kind_words(type) -> String:
 static func _num(value: float) -> String:
 	if is_equal_approx(value, roundf(value)):
 		return str(int(roundf(value)))
-	return "%.1f" % value
+	# Up to two places (x1.15 is not x1.1), no trailing zero.
+	return ("%.2f" % value).rstrip("0")
 
 
 ## A magnitude in words. A number reads as itself; {min,max} as "3 to 5". A
@@ -1088,6 +1089,8 @@ const WORLD_WORDS: Dictionary = {"food_use": "food eaten", "rest_recovery": "res
 ## " (for White spells)", " (for bolts)": who a modify's `applies_to` narrows it to.
 static func _applies_words(effect: Dictionary) -> String:
 	var at: Dictionary = effect.get("applies_to", {})
+	if at.has("school") and at.has("tag"):
+		return " (for %s %s spells)" % [str(at["school"]).capitalize(), str(at["tag"]).replace("_", " ")]
 	if at.has("school"):
 		return " (for %s spells)" % str(at["school"]).capitalize()
 	if at.has("tag"):
@@ -1098,6 +1101,12 @@ static func _applies_words(effect: Dictionary) -> String:
 		return " (for %s blows)" % str(at["weapon_type"]).replace("_", " ")
 	if bool(at.get("attack", false)):
 		return " (for weapon blows)"
+	if at.has("damage_type"):
+		return " (for %s damage)" % str(at["damage_type"]).replace("_", " ")
+	if at.has("status"):
+		return " (for %s)" % str(at["status"]).replace("_", " ")
+	if at.has("polarity"):
+		return " (for buffs)" if str(at["polarity"]) == "positive" else " (for debuffs)"
 	return ""
 
 
@@ -1154,7 +1163,7 @@ static func condition_words(cond) -> String:
 			return "unless " + " or ".join(PackedStringArray((arg as Array).map(func(c): return condition_words(c))))
 		"against":
 			return "against a foe " + ", ".join(PackedStringArray((arg as Array).map(func(c): return condition_words(c))))
-		"target_has":
+		"target_has", "target_has_status":
 			return "carrying " + str(arg).replace("_", " ")
 		"skill_at_least", "supply_at_least", "flag_at_least", "count_at_least":
 			var parts: Array[String] = []
@@ -1310,8 +1319,8 @@ static func _modify_sentence(effect: Dictionary, entry: Dictionary, note: String
 						return "Takes %d%% %s %s damage" % [absi(pct), "more" if pct >= 0 else "less",
 							name.trim_suffix("_damage_taken")]
 					if is_number and is_equal_approx(amount, 0.5):
-						return "%s halved" % _ucfirst(word)
-					return "%s x%s" % [_ucfirst(word), shown]
+						return "%s halved%s" % [_ucfirst(word), _applies_words(effect)]
+					return "%s x%s%s" % [_ucfirst(word), shown, _applies_words(effect)]
 				"set":
 					return "%s set to %s" % [_ucfirst(word), shown]
 		"skills", "attributes":

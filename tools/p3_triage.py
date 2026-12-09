@@ -65,26 +65,25 @@ SYSTEMS = {
     "travel_fatigue": ["extended_march", "supply_cache"],
     # Task 2 rulings: falls and jumps; blows that count as magic.
     "climbing": ["cats_landing"],
-    "magic_weapons": ["hands_like_iron"],
+    "magic_weapons": ["hands_like_iron", "spellblade"],
     # Task 3 rulings.
     "spell_riders": ["crushing_gravity", "forced_translation", "waters_memory",
                      "this_place_is_fixed", "fortify_position"],
     "spell_crits": ["critical_combustion", "short_words_sharp_meaning"],
     # Task 4 rulings.
-    "summon_auras": ["host_of_the_winds", "spreading_flame"],
     "sight_targeting": ["dooming_presence", "circle_of_embers", "fractured_perception", "universal_refuge"],
     "summon_rules": ["strength_in_numbers", "lasting_bond", "shared_vitality", "elemental_infusion", "alpha_and_omega", "apex_predator", "coordinated_assault", "host_of_the_faithful", "guardian_instinct", "zazouken"],
     "buff_rules": ["deep_roots", "reactive_shielding", "dual_aspect", "layered_enchantments", "sympathetic_bond"],
     "ritual_tools": ["prepared_implements", "focused_diagram", "perfect_correspondence", "the_rite_completes_itself", "dabbler"],
     "overcast_riders": ["say_it_louder"],
-    "free_casts": ["the_word_and_the_silence"],
+    "free_casts": ["the_word_and_the_silence", "metamagic"],
     "cast_interrupts": ["clear_light"],
     "karma_in_combat": ["burn_away_impurity"],
     "healing_cures": ["nothing_is_beyond_mending"],
     # Task 5 rulings.
     "roll_luck": ["punchline", "against_all_expectations", "the_universe_loves_a_good_joke", "the_last_laugh", "remember_this", "find_the_beat"],
     "nearby_reactions": ["slapstick_interruption", "shoulder_to_shoulder", "steadfast_spirit", "netineti"],
-    "item_actions": ["hands_already_moving", "natural_remedies", "emergency_flask", "splash_zone", "volatile_compounds", "chain_reaction", "field_kitchen", "master_of_the_supply_line"],
+    "item_actions": ["hands_already_moving", "natural_remedies", "emergency_flask", "splash_zone", "volatile_compounds", "chain_reaction", "field_kitchen", "master_of_the_supply_line", "healer_general"],
     "stealth_rules": ["never_was_anyone"],
     "examine_info": ["predictive_model", "know_the_symptoms"],
     "between_fights": ["lessons_learned"],
@@ -98,6 +97,7 @@ SYSTEMS = {
     "party_world_values": ["the_road_provides"],
     "loot_rules": ["fortune_favors"],
     "mercenaries": ["headhunter", "golden_tongue"],
+    "dual_wield": ["dual_discipline"],
 }
 SYSTEM_OF = {pid: name for name, ids in SYSTEMS.items() for pid in ids}
 

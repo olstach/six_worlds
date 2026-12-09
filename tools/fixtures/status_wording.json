@@ -264,6 +264,9 @@
 		"when it hits: 20% of the damage dealt as lightning damage (at least 1) to the unit it hit",
 		"its hits may stun"
 	],
+	"Emboldened": [
+		"blow damage x1.1"
+	],
 	"Encouraged": [
 		"+5 initiative"
 	],

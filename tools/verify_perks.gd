@@ -26,7 +26,7 @@ const P3_TRIAGE_PATH: String = "res://tools/fixtures/p3_triage.json"
 const PERK_MECHANICS: Array[String] = ["effects", "while_active", "triggers", "flags",
 	"aura", "unlocks", "technique", "status"]
 
-const EXPECTED_CHECKS: int = 16
+const EXPECTED_CHECKS: int = 17
 
 var failures: int = 0
 var checks_run: int = 0
@@ -109,8 +109,9 @@ func _ready() -> void:
 		_check_p3_magic()
 		_check_p3_social()
 		_check_p3_world()
-		if checks_run != 6:
-			_fail("%d of 6 P3 checks completed — one aborted partway" % checks_run)
+		_check_p3_cross()
+		if checks_run != 7:
+			_fail("%d of 7 P3 checks completed — one aborted partway" % checks_run)
 		print("VERIFY %s (P3 checks only)" % ("OK" if failures == 0 else "FAILED"))
 		get_tree().quit(0 if failures == 0 else 1)
 		return
@@ -130,6 +131,7 @@ func _ready() -> void:
 	_check_p3_magic()
 	_check_p3_social()
 	_check_p3_world()
+	_check_p3_cross()
 
 	# Last, on purpose: it seeds the RNG before every measurement. On a fresh
 	# grid, as the baseline and --write-p3-changes measure (the blow checks
@@ -156,6 +158,9 @@ func _fresh_grid() -> void:
 	grid = CombatGrid.new()
 	add_child(grid)
 	CombatManager.combat_grid = grid
+	# And the round as a fresh run has it: a hold judged by the round
+	# (round_at_most: Field Commander) must not see an earlier check's round.
+	CombatManager.combat_round = 0
 
 
 func _done() -> void:
@@ -1459,6 +1464,57 @@ func _wear_of(member: Dictionary, weapon: String) -> int:
 
 func _wear_fragility(weapon: String) -> float:
 	return ItemSystem.get_item_fragility(ItemSystem.get_item(weapon))
+
+
+## P3 Task 7: the cross perks — what the probes cannot reach.
+func _check_p3_cross() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var P: int = CombatManager.Team.PLAYER
+	var E: int = CombatManager.Team.ENEMY
+	# Phalanx Fighter: +15% armour to an adjacent ally only with spear AND shield.
+	var gains: Array[int] = []
+	for kit in [["wooden_spear", false], ["wooden_spear", true], ["iron_sword", true]]:
+		SpellMeasure._clear_field(grid)
+		var hoplite: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["phalanx_fighter"], str(kit[0]), [])
+		if bool(kit[1]):
+			ItemSystem._set_equipped_item(hoplite.character_data, "weapon_off", _a_shield())
+		var mate: CombatUnit = _blow_unit(P, Vector2i(6, 5), [], "", ["sheet_armor"])
+		var far: CombatUnit = _blow_unit(P, Vector2i(9, 5), [], "", ["sheet_armor"])
+		CombatManager.all_units = [hoplite, mate, far]
+		gains.append(mate.get_armor() - far.get_armor())
+	var base_armor: int = _blow_unit(P, Vector2i(2, 2), [], "", ["sheet_armor"]).character_data["derived"]["armor"]
+	var want: int = int(base_armor * 0.15)
+	if gains[0] != 0 or gains[1] != want or gains[2] != 0 or want <= 0:
+		_fail("Phalanx Fighter: adjacent ally +%d (spear only), +%d (spear and shield), +%d (sword and shield); wanted 0, %d, 0"
+			% [gains[0], gains[1], gains[2], want])
+	# Storm Summoner: a summon's aura hurts the enemy beside it, on the summon's
+	# turn, for 10% of the OWNER's spellpower; the owner itself wears no aura.
+	SpellMeasure._clear_field(grid)
+	var owner: CombatUnit = _blow_unit(P, Vector2i(2, 5), ["storm_summoner"], "", [])
+	owner.character_data["derived"]["spellpower"] = 80
+	var imp: CombatUnit = _blow_unit(P, Vector2i(6, 5), [], "", [])
+	imp.summoner_id = owner.get_instance_id()
+	imp.set_meta("summon_schools", ["air", "summoning"])
+	imp.character_data["derived"]["spellpower"] = 0
+	var foe: CombatUnit = _blow_unit(E, Vector2i(7, 5), [], "", [])
+	var by_owner: CombatUnit = _blow_unit(E, Vector2i(3, 5), [], "", [])
+	CombatManager.all_units = [owner, imp, foe, by_owner]
+	CombatManager._process_auras(owner)
+	CombatManager._process_auras(imp)
+	if foe.current_hp != 1000 - 8 or by_owner.current_hp != 1000:
+		_fail("Storm Summoner: the enemy beside the summon lost %d, the one beside the owner %d; wanted 8 and 0"
+			% [1000 - foe.current_hp, 1000 - by_owner.current_hp])
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(held)
+	_done()
+
+
+## A shield's item id, whatever the data calls the first one.
+func _a_shield() -> String:
+	for id in ItemSystem.get_all_item_ids():
+		if str(ItemSystem.get_item(id).get("type", "")) == "shield":
+			return str(id)
+	return ""
 
 
 ## --write-p3-changes=<group>: measure the traced perks, those the changes

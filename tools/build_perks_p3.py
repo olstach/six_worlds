@@ -597,6 +597,70 @@ PERKS.update({
 })
 
 
+# ── Task 7: the cross perks (and Task 4's summon auras, built here) ─────────
+PERKS.update({
+    "axe_and_board": {"while_active": [hold("stat.blow_damage", 1.1, "wielding_axe",
+        {"against": [{"target_has_status": "Stunned"}]}, mode="multiply")]},
+    "field_commander": {"aura": "field_commander"},
+    "flame_adept": {"while_active": [
+        hold("stat.spell_damage", 1.15, mode="multiply", applies_to={"damage_type": "fire"}),
+        hold("resist.Feared", 100), hold("resist.Demoralized", 100),
+        hold("stat.status_turns", 1, applies_to={"school": "leadership"})]},
+    "know_your_enemy": {"aura": "know_your_enemy"},
+    "phalanx_fighter": {"aura": "phalanx_fighter"},
+    "sacred_authority": {
+        "while_active": [hold("stat.spell_healing", 1.25, mode="multiply", applies_to={"tag": "aoe"})],
+        "triggers": [on("spell_lands", [apply("Emboldened", 1, to="source")], {"spell_did": "heal"})]},
+    "stone_covenant": {"while_active": [hold("stat.status_turns", 2, applies_to={"tag": "defensive"})]},
+    "storm_summoner": {"aura": "storm_summoner"},
+    "supply_chain": {"effects": [world("restock_rate_pct", 50)]},
+    "tactical_adaptation": {"aura": "tactical_adaptation"},
+    "tide_adept": {"while_active": [hold("stat.spell_healing", 1.15, mode="multiply"),
+                                    hold("stat.healing_taken", 1.15, mode="multiply"),
+                                    hold("resist.ice", 20)]},
+    "void_adept": {"while_active": [hold("stat.mana_cost_pct", -15, applies_to={"school": "space"})]},
+    "void_necromancy": {"while_active": [hold("stat.status_turns", 1, applies_to={"polarity": "negative"})]},
+    "war_chant": {"while_active": [hold("stat.status_turns", 1, applies_to={"school": "performance"})]},
+    # Task 4, waiting on summon auras until now
+    "host_of_the_winds": {"aura": "host_of_the_winds"},
+    "spreading_flame": {"aura": "spreading_flame"},
+})
+
+STATUSES.update({
+    "Emboldened": {"icon": "✊", "polarity": "positive", "categories": ["magical"],
+                   "scope": "combat", "duration": {"kind": "attacks", "base": 1},
+                   "stacking": {"mode": "refresh"},
+                   "while_active": [hold("stat.blow_damage", 1.1, mode="multiply")],
+                   "description": "Mended, and minded to answer for it."},
+})
+
+WORN = {"worn_by": "summons", "one_source": False}
+AURAS.update({
+    "field_commander": {"name": "Field Commander", **FRIENDS_ALL,
+                        "while_inside": [hold("stat.movement", 1, {"round_at_most": 1})]},
+    "know_your_enemy": {"name": "Know Your Enemy", **FOES_ALL,
+                        "while_inside": [hold("stat.physical_damage_taken", 1.1, {"examined": True},
+                                              mode="multiply"),
+                                         hold("stat.magic_damage_taken", 1.1, {"examined": True},
+                                              mode="multiply")]},
+    "phalanx_fighter": {"name": "Phalanx Fighter", "radius": 1, "affects": "allies", "one_source": True,
+                        "while_inside": [hold("stat.armor", pct("target.sheet.armor", 15),
+                                              "wielding_spear", "wielding_shield")]},
+    "tactical_adaptation": {"name": "Tactical Adaptation", **FRIENDS_ALL,
+                            "while_inside": [hold("stat.accuracy", 5, {"none_of": [{"round_at_most": 1}]}),
+                                             hold("stat.dodge", 5, {"none_of": [{"round_at_most": 1}]})]},
+    "storm_summoner": {"name": "Storm Summoner", "radius": 1, "affects": "enemies", **WORN,
+                       "while_inside": [{"op": "damage", "type": "lightning",
+                                         "amount": pct("caster.sheet.spellpower", 10)}]},
+    "host_of_the_winds": {"name": "Host of the Winds", "radius": 2, "affects": "allies",
+                          "summon_school": "air", **WORN,
+                          "while_inside": [hold("stat.dodge", 5), hold("stat.initiative", 2)]},
+    "spreading_flame": {"name": "Spreading Flame", "radius": 1, "affects": "enemies",
+                        "summon_school": "fire", **WORN,
+                        "while_inside": [{"op": "damage", "type": "fire", "amount": 2}]},
+})
+
+
 def _write(path: Path, data, text: str) -> bool:
     out = canonical_dumps(data, detect_indent(text))
     if out == text:

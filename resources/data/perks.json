@@ -3911,7 +3911,8 @@
       ],
       "description": "Passive. Your active Air summons also provide +5% Dodge and +2 Initiative to allies within 2 tiles.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "host_of_the_winds"
     },
     "mantra_of_the_green_saviouress": {
       "name": "Mantra of the Green Saviouress",
@@ -6392,7 +6393,8 @@
       "requires_perks": [],
       "description": "Fire summons gain a burning aura: enemies within 1 tile take 2 fire damage per turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "spreading_flame"
     },
     "mantra_of_the_lotus_blaze": {
       "name": "Mantra of the Lotus Blaze",
@@ -13923,7 +13925,8 @@
       },
       "description": "While wielding a spear and shield, allies adjacent to you gain +15% Armor. Your spear reaction attacks also trigger when adjacent allies are targeted by melee attacks.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "phalanx_fighter"
     },
     "weapon_master": {
       "name": "Weapon Master",
@@ -14008,7 +14011,25 @@
       },
       "description": "While wielding an axe and shield, your shield bash stuns for 1 extra turn and your axe attacks deal +10% damage against stunned targets. Shield is not required for axe damage bonus if target is already stunned.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.blow_damage",
+          "mode": "multiply",
+          "amount": 1.1,
+          "if": [
+            "wielding_axe",
+            {
+              "against": [
+                {
+                  "target_has_status": "Stunned"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "spellblade": {
       "name": "Spellblade",
@@ -14367,7 +14388,8 @@
       },
       "description": "Your summons gain a lightning aura: enemies ending their turn adjacent to a summon take air damage equal to 10% of your Spellpower.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "storm_summoner"
     },
     "stone_covenant": {
       "name": "Stone Covenant",
@@ -14378,7 +14400,18 @@
       },
       "description": "Defensive enchantments (Stone Skin, etc.) gain +2 turns duration and provide knockback immunity. You may maintain one additional concentration enchantment beyond the normal limit.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns",
+          "mode": "fortify",
+          "amount": 2,
+          "applies_to": {
+            "tag": "defensive"
+          }
+        }
+      ]
     },
     "prepared_caster": {
       "name": "Prepared Caster",
@@ -14400,7 +14433,18 @@
       },
       "description": "Your curses cannot be dispelled by normal means (requires a dispel of equal or higher level). Debuffs you inflict last 1 extra turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "polarity": "negative"
+          }
+        }
+      ]
     },
     "diamond_body": {
       "name": "Diamond Body",
@@ -14637,7 +14681,18 @@
       },
       "description": "Bardic performances affect all allies regardless of range (normally area-limited). Performance buffs last 1 extra turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "performance"
+          }
+        }
+      ]
     },
     "field_commander": {
       "name": "Field Commander",
@@ -14648,7 +14703,8 @@
       },
       "description": "At the start of combat, all companions may reposition up to 2 tiles before the first turn. All companions gain +1 Movement for the first round.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "field_commander"
     },
     "fools_courage": {
       "name": "Fool's Courage",
@@ -14711,7 +14767,37 @@
       },
       "description": "Area-of-effect healing spells gain +25% effectiveness. When you heal an ally, they gain +10% damage on their next attack.",
       "flavor": "Strength flows where faith leads.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_healing",
+          "mode": "multiply",
+          "amount": 1.25,
+          "applies_to": {
+            "tag": "aoe"
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "if": [
+            {
+              "spell_did": "heal"
+            }
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Emboldened",
+              "duration": 1,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "inspiring_sermon": {
       "name": "Inspiring Sermon",
@@ -14736,7 +14822,8 @@
       },
       "description": "Scanning an enemy costs 0 actions (normally 1). Scanned enemies take +10% damage from all party members. Enemy information persists between encounters.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "know_your_enemy"
     },
     "theoretical_breakthrough": {
       "name": "Theoretical Breakthrough",
@@ -14783,7 +14870,8 @@
       },
       "description": "After the first round of combat, you identify the enemy composition. All companions gain +5% accuracy and +5% Dodge for the remainder of the battle.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "tactical_adaptation"
     },
     "supply_chain": {
       "name": "Supply Chain",
@@ -14794,7 +14882,15 @@
       },
       "description": "Shops restock 50% faster. Bulk purchases (3+ of the same item) receive a 15% discount.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "world.restock_rate_pct",
+          "mode": "fortify",
+          "amount": 50
+        }
+      ]
     },
     "field_workshop": {
       "name": "Field Workshop",
@@ -14847,7 +14943,18 @@
       "description": "Space magic mana costs reduced by 15% (multiplicative). +10% to all Space-element skill checks. Once per rest, cast your next Space spell as a free action (no action cost).",
       "flavor": "You have touched the emptiness between things.",
       "is_mantra": false,
-      "special_requirement": "space_affinity_25"
+      "special_requirement": "space_affinity_25",
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.mana_cost_pct",
+          "mode": "fortify",
+          "amount": -15,
+          "applies_to": {
+            "school": "space"
+          }
+        }
+      ]
     },
     "wind_adept": {
       "name": "Wind Adept",
@@ -14873,7 +14980,39 @@
       "description": "Fire damage +15%. Immune to fear and morale penalties. Leadership and Performance effect durations +1 turn.",
       "flavor": "Passion is not consumed — it is shared.",
       "is_mantra": false,
-      "special_requirement": "fire_affinity_25"
+      "special_requirement": "fire_affinity_25",
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_damage",
+          "mode": "multiply",
+          "amount": 1.15,
+          "applies_to": {
+            "damage_type": "fire"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "resist.Feared",
+          "mode": "fortify",
+          "amount": 100
+        },
+        {
+          "op": "modify",
+          "value": "resist.Demoralized",
+          "mode": "fortify",
+          "amount": 100
+        },
+        {
+          "op": "modify",
+          "value": "stat.status_turns",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "leadership"
+          }
+        }
+      ]
     },
     "tide_adept": {
       "name": "Tide Adept",
@@ -14882,7 +15021,27 @@
       "description": "All healing effects +15% (given and received). +20% resistance to water and ice damage. Can breathe underwater (event use).",
       "flavor": "",
       "is_mantra": false,
-      "special_requirement": "water_affinity_25"
+      "special_requirement": "water_affinity_25",
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_healing",
+          "mode": "multiply",
+          "amount": 1.15
+        },
+        {
+          "op": "modify",
+          "value": "stat.healing_taken",
+          "mode": "multiply",
+          "amount": 1.15
+        },
+        {
+          "op": "modify",
+          "value": "resist.ice",
+          "mode": "fortify",
+          "amount": 20
+        }
+      ]
     },
     "stone_adept": {
       "name": "Stone Adept",

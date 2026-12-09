@@ -2012,6 +2012,172 @@
           ]
         }
       ]
+    },
+    "field_commander": {
+      "name": "Field Commander",
+      "radius": 99,
+      "affects": "allies",
+      "self_included": true,
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.movement",
+          "mode": "fortify",
+          "amount": 1,
+          "if": [
+            {
+              "round_at_most": 1
+            }
+          ]
+        }
+      ]
+    },
+    "know_your_enemy": {
+      "name": "Know Your Enemy",
+      "radius": 99,
+      "affects": "enemies",
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.physical_damage_taken",
+          "mode": "multiply",
+          "amount": 1.1,
+          "if": [
+            {
+              "examined": true
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.magic_damage_taken",
+          "mode": "multiply",
+          "amount": 1.1,
+          "if": [
+            {
+              "examined": true
+            }
+          ]
+        }
+      ]
+    },
+    "phalanx_fighter": {
+      "name": "Phalanx Fighter",
+      "radius": 1,
+      "affects": "allies",
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "target.sheet.armor",
+            "value": 15,
+            "round": "down"
+          },
+          "if": [
+            "wielding_spear",
+            "wielding_shield"
+          ]
+        }
+      ]
+    },
+    "tactical_adaptation": {
+      "name": "Tactical Adaptation",
+      "radius": 99,
+      "affects": "allies",
+      "self_included": true,
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 5,
+          "if": [
+            {
+              "none_of": [
+                {
+                  "round_at_most": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 5,
+          "if": [
+            {
+              "none_of": [
+                {
+                  "round_at_most": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "storm_summoner": {
+      "name": "Storm Summoner",
+      "radius": 1,
+      "affects": "enemies",
+      "worn_by": "summons",
+      "one_source": false,
+      "while_inside": [
+        {
+          "op": "damage",
+          "type": "lightning",
+          "amount": {
+            "pct_of": "caster.sheet.spellpower",
+            "value": 10,
+            "round": "down"
+          }
+        }
+      ]
+    },
+    "host_of_the_winds": {
+      "name": "Host of the Winds",
+      "radius": 2,
+      "affects": "allies",
+      "summon_school": "air",
+      "worn_by": "summons",
+      "one_source": false,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 5
+        },
+        {
+          "op": "modify",
+          "value": "stat.initiative",
+          "mode": "fortify",
+          "amount": 2
+        }
+      ]
+    },
+    "spreading_flame": {
+      "name": "Spreading Flame",
+      "radius": 1,
+      "affects": "enemies",
+      "summon_school": "fire",
+      "worn_by": "summons",
+      "one_source": false,
+      "while_inside": [
+        {
+          "op": "damage",
+          "type": "fire",
+          "amount": 2
+        }
+      ]
     }
   },
   "_comment_immune_system": "Immune System guards against three afflictions — things that happen to you rather than things that hit you — with `resist.poison`, `resist.bleed` and `resist.disease`. Its 15 reads as a 15% chance not to catch them (Resistance.resists_affliction) and, for poison, 15% off poison damage too (Resistance.total)."

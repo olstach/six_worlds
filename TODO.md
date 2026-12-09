@@ -1864,19 +1864,18 @@ system builds its perks with it.
 - [ ] `travel_fatigue` — a count of overworld actions per day with fatigue past it, and supply caches left on the map. Waiting: extended_march, supply_cache.
 - [ ] `spell_riders` — a perk adding to one named spell, zone or ground effect after it is cast (Gravity Well's damage, a wall's shelter, terrain that lasts longer, area spells that last longer, teleporting enemies). Waiting: crushing_gravity, forced_translation, waters_memory, this_place_is_fixed, fortify_position.
 - [ ] `spell_crits` — critical hits for spells, and what a spell crit does. Waiting: critical_combustion, short_words_sharp_meaning.
-- [ ] `summon_auras` — an owner's perk giving its summons an aura of their own (Air summons steadying allies, Fire summons burning nearby foes). Waiting: host_of_the_winds, spreading_flame.
 - [ ] `sight_targeting` — a spell reaching every enemy or ally in line of sight instead of its area. Waiting: dooming_presence, circle_of_embers, fractured_perception, universal_refuge.
 - [ ] `summon_rules` — how many summons a caster may keep, how long they last, what happens when one dies, a summon's element chosen at the cast, and summons answering their owner's attacks (there is no summon cap or lifetime today). Waiting: strength_in_numbers, lasting_bond, shared_vitality, elemental_infusion, alpha_and_omega, apex_predator, coordinated_assault, host_of_the_faithful, guardian_instinct, zazouken.
 - [ ] `buff_rules` — buffs resisting dispels and overwrites, buffs absorbing damage, a buff lending a related stat or a weaker copy to its caster, and concentration buffs (there is no concentration limit today). Waiting: deep_roots, reactive_shielding, dual_aspect, layered_enchantments, sympathetic_bond.
 - [ ] `ritual_tools` — ritual circles, charged implements, charms aligned to a spell's element, and the spells a dabbler may learn. Waiting: prepared_implements, focused_diagram, perfect_correspondence, the_rite_completes_itself, dabbler.
 - [ ] `overcast_riders` — a secondary effect chosen when a spell is overcast. Waiting: say_it_louder.
-- [ ] `free_casts` — a spell cast once a fight with no cost and no failure. Waiting: the_word_and_the_silence.
+- [ ] `free_casts` — a spell cast once a fight with no cost and no failure. Waiting: the_word_and_the_silence, metamagic.
 - [ ] `cast_interrupts` — a spell interrupted by damage taken while it is cast. Waiting: clear_light.
 - [ ] `karma_in_combat` — a spell in a fight moving hidden karma. Waiting: burn_away_impurity.
 - [ ] `healing_cures` — healing curing wounds and diseases in a fight. Waiting: nothing_is_beyond_mending.
 - [ ] `roll_luck` — rerolls, natural 1-2 turned to 20, a critical-failure range, a failed roll making the next one easier, and random benefits made larger. Waiting: punchline, against_all_expectations, the_universe_loves_a_good_joke, the_last_laugh, remember_this, find_the_beat.
 - [ ] `nearby_reactions` — a perk reacting to what happens to or near other units: an enemy missing near the holder, an ally taking damage, the holder passing a save. Waiting: slapstick_interruption, shoulder_to_shoulder, steadfast_spirit, netineti.
-- [ ] `item_actions` — using consumables in a fight: free-action use, potion strength, grenade strength. Waiting: hands_already_moving, natural_remedies, emergency_flask, splash_zone, volatile_compounds, chain_reaction, field_kitchen, master_of_the_supply_line.
+- [ ] `item_actions` — using consumables in a fight: free-action use, potion strength, grenade strength. Waiting: hands_already_moving, natural_remedies, emergency_flask, splash_zone, volatile_compounds, chain_reaction, field_kitchen, master_of_the_supply_line, healer_general.
 - [ ] `stealth_rules` — stealth in plain sight, and enemies forgetting a hidden unit. Waiting: never_was_anyone.
 - [ ] `examine_info` — what examining a unit reveals (its next action, an ally's conditions) and what follows from it. Waiting: predictive_model, know_the_symptoms.
 - [ ] `between_fights` — buffs carried from one fight to the next. Waiting: lessons_learned.
@@ -1890,8 +1889,9 @@ system builds its perks with it.
 - [ ] `party_world_values` — world values that are the whole party's rather than one member's (food on the road, rest, camp costs). Waiting: the_road_provides.
 - [ ] `loot_rules` — a guaranteed rare drop once a fight. Waiting: fortune_favors.
 - [ ] `mercenaries` — mercenary quality, starting XP and free recruits. Waiting: headhunter, golden_tongue.
+- [ ] `dual_wield` — which weapon pairs may be dual-wielded, off-hand damage, and free weapon swaps. Waiting: dual_discipline.
 - [ ] `climbing` — falling and jumping down between heights in a fight (fall damage, a landing). Waiting: cats_landing.
-- [ ] `magic_weapons` — resistance to non-magical blows, and blows that count as magic against it. Waiting: hands_like_iron (and the second half of empty_hand_full_world).
+- [ ] `magic_weapons` — resistance to non-magical blows, and blows that count as magic against it. Waiting: hands_like_iron (and the second half of empty_hand_full_world), spellblade.
 
 ## 15. Found in the 2026-10-15 sweep
 

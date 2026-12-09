@@ -2915,7 +2915,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Deceptive Reach** `deceptive_reach` — +1 tiles its single-target spells spread to (for illusion spells)
   - desc: Illusion spells that target a single entity gain a 1-tile AoE around the target.
   - flavor: (empty)
-- **Shared Step** `shared_step` — +1 tiles its single-target spells spread to (for Space spells)
+- **Shared Step** `shared_step` — +1 tiles its single-target spells spread to (for Space mobility spells)
   - desc: Single-target teleport spells also affect allies within 1 tile of the original target.
   - flavor: (empty)
 - **Lady of the Turquoise Mirror Mantra** `lady_of_the_turquoise_mirror_mantra` — mantra
@@ -2925,7 +2925,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Extended Binding** `extended_binding` — +1 tiles its single-target spells spread to (for Space spells)
+- **Extended Binding** `extended_binding` — +1 tiles its single-target spells spread to (for Space cc spells)
   - desc: Single-target binding effects gain a 1-tile AoE.
   - flavor: (empty)
 
@@ -2983,7 +2983,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Clear Light** `clear_light`
   - desc: Passive. White spells you cast cannot be interrupted by damage on the turn they are cast. Any damage taken that turn resolves after the spell completes.
   - flavor: The light does not wait to be asked.
-- **Still the Troubled Water** `still_the_troubled_water` — spell healing x1.1 (against a foe carrying a status)
+- **Still the Troubled Water** `still_the_troubled_water` — spell healing x1.15 (for White spells) (against a foe carrying a status)
   - desc: Passive. White healing spells cast on a target that currently has a negative status effect restore 15% more HP.
   - flavor: The suffering appreciate kindness more deeply.
 
@@ -3061,7 +3061,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Blood Pact** `blood_pact` — lifesteal pct x1.2
+- **Blood Pact** `blood_pact` — lifesteal pct x1.25
   - desc: Lifesteal effects heal 25% more HP.
   - flavor: (empty)
 - **Tough Flesh** `tough_flesh` — your summons: +15% of its base max hp max HP (for Black summons) · your summons: damage x1.1 (for Black summons)
@@ -3091,7 +3091,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Chains of Suffering** `chains_of_suffering` — spell damage x1.1 (against a foe carrying a status)
+- **Chains of Suffering** `chains_of_suffering` — spell damage x1.15 (for black damage) (against a foe carrying a status)
   - desc: Enemies currently affected by any debuff take +15% damage from Black spells.
   - flavor: (empty)
 - **Legion Tactics** `legion_tactics` — your summons: +3 initiative (for Black summons) · your summons: +10 accuracy (for Black summons)
@@ -3222,7 +3222,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Inner Focus** `inner_focus` — −1 turns on the statuses put on it
+- **Inner Focus** `inner_focus` — −1 turns on the statuses put on it (for debuffs)
   - desc: Reduce the duration of all debuffs on you by 1 turn (minimum 1).
   - flavor: (empty)
 
@@ -3382,7 +3382,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Backstab** `backstab` — +35 crit chance (with a dagger, from stealth, from behind) · +25 crit chance (with a dagger, from stealth, from the flank) · crit multiplier set to 2 (with a dagger, from stealth, from behind or from the flank)
   - desc: Attacks from behind gain +20% crit chance and +50% crit damage.
   - flavor: (empty)
-- **Between the Ribs** `between_the_ribs` — blow armor x0.8 (with a dagger)
+- **Between the Ribs** `between_the_ribs` — blow armor x0.75 (with a dagger)
   - desc: Dagger attacks ignore 25% of target's Armor.
   - flavor: (empty)
 
@@ -3496,7 +3496,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Chain Spark** `chain_spark` — when its spell lands (30% chance, around that unit, within 2 tiles): 50% of the damage dealt as lightning damage (at least 1)
   - desc: Lightning spells have a 30% chance to chain to 1 additional target within 2 tiles for 50% damage.
   - flavor: (empty)
-- **Host of the Winds** `host_of_the_winds` — after chorus_of_birds
+- **Host of the Winds** `host_of_the_winds` — after chorus_of_birds · aura: Host of the Winds
   - desc: Passive. Your active Air summons also provide +5% Dodge and +2 Initiative to allies within 2 tiles.
   - flavor: (empty)
 
@@ -3921,7 +3921,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Hard Knuckles** `hard_knuckles` — blow armor x0.8 (unarmed)
+- **Hard Knuckles** `hard_knuckles` — blow armor x0.75 (unarmed)
   - desc: Unarmed attacks ignore 25% of target's Armor.
   - flavor: (empty)
 - **Body Blow** `body_blow` — target: one enemy within 1 tile · strikes with its weapon · Knocked Down (1 turn), when the blow lands · costs 3 stamina, needs its weapon in hand
@@ -3936,7 +3936,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Close and Personal** `close_and_personal` — +15 accuracy (with exactly 1 enemy beside it) · blow power x1.1 (with exactly 1 enemy beside it)
+- **Close and Personal** `close_and_personal` — +15 accuracy (with exactly 1 enemy beside it) · blow power x1.15 (with exactly 1 enemy beside it)
   - desc: +15% Attack and +15% Damage when adjacent to exactly one enemy.
   - flavor: (empty)
 - **Keep Hitting** `keep_hitting` — when it hits: Momentum (1 turn), removes Momentum · when its attack misses: removes Momentum
@@ -4020,7 +4020,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Kindled** `kindled` — +1 status turns
+- **Kindled** `kindled` — +1 status turns (for Burning)
   - desc: Burning effects last 1 additional turn.
   - flavor: (empty)
 - **Touch the Flame** `touch_the_flame` — when its spell lands (15% chance): Burning (2 turns) on the unit it landed on
@@ -4038,7 +4038,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Warm Smile** `warm_smile` — +1 status turns
+- **Warm Smile** `warm_smile` — +1 status turns (for Charmed)
   - desc: Charm effects gain +1 turn duration.
   - flavor: (empty)
 - **Choking Heat** `choking_heat` — aura: Choking Heat
@@ -4051,10 +4051,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Feed the Fire** `feed_the_fire` — spell damage x1.2 (against a foe target has status Burning)
+- **Feed the Fire** `feed_the_fire` — spell damage x1.2 (for Fire spells) (against a foe carrying Burning)
   - desc: Enemies suffering from Burning take +20% damage from Fire spells.
   - flavor: (empty)
-- **Shared Heat** `shared_heat` — +1 tiles its single-target spells spread to (for Fire spells)
+- **Shared Heat** `shared_heat` — +1 tiles its single-target spells spread to (for Fire buff spells)
   - desc: Fire enchantments (Burning Weapon, Bloodlust, Fan the Flames) gain a 1-tile AoE around the target.
   - flavor: (empty)
 
@@ -4092,7 +4092,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fire Sees Through Smoke** `fire_sees_through_smoke` — sees through smoke
   - desc: Your Fire spells ignore line-of-sight penalties caused by smoke.
   - flavor: (empty)
-- **Spreading Flame** `spreading_flame`
+- **Spreading Flame** `spreading_flame` — aura: Spreading Flame
   - desc: Fire summons gain a burning aura: enemies within 1 tile take 2 fire damage per turn.
   - flavor: (empty)
 
@@ -4116,7 +4116,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **The Fire That Does Not Consume** `the_fire_that_does_not_consume` — +3 status turns · kills (around it, within 1 tiles): 50% of the damage dealt as fire damage (at least 1)
+- **The Fire That Does Not Consume** `the_fire_that_does_not_consume` — +3 status turns (for Burning) · kills (around it, within 1 tiles): 50% of the damage dealt as fire damage (at least 1)
   - desc:
     > Passive. Your Fire spells no longer damage allies or destroy terrain you wish to preserve. Burning you apply lasts until dispelled, and enemies killed while Burning explode for half the spell's damage.
   - flavor: It has learned the difference between burning and destroying. That took longer than the fire did.
@@ -4137,7 +4137,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Where the Web Thins** `where_the_web_thins` — +1 tiles of spell area (for Sorcery spells) · +25% mana cost (for Sorcery spells)
+- **Where the Web Thins** `where_the_web_thins` — +1 tiles of spell area (for Sorcery aoe spells) · +25% mana cost (for Sorcery aoe spells)
   - desc: AoE Sorcery spells gain +1 tile radius but cost 25% more mana.
   - flavor: The spell doesn't expand. The caster stops pretending the boundary was ever there.
 - **Push the Words** `push_the_words` — target: yourself · +100% spellpower, +50% mana cost (for its next spell) · costs nothing
@@ -4155,7 +4155,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **No Warning** `no_warning` — spell damage x1.3 (in the first round)
+- **No Warning** `no_warning` — spell damage x1.3 (for Sorcery spells) (in the first round)
   - desc: Sorcery spells cast on your first turn of combat deal +30% damage.
   - flavor: (empty)
 - **Sudden Silence** `sudden_silence` — when its spell lands: Shaken Focus (1 turn) on the unit it landed on
@@ -4168,7 +4168,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Cascading Effect** `cascading_effect` — spell damage x1.1
+- **Cascading Effect** `cascading_effect` — spell damage x1.1 (for aoe spells)
   - desc: Passive. If a spell hits 2 or more targets in one cast, each additional target beyond the first takes +10% damage.
   - flavor: The resonance spreads across the web of causation.
 - **Short Words, Sharp Meaning** `short_words_sharp_meaning`
@@ -4510,7 +4510,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Disciplined Formation** `disciplined_formation` — +10% of its base armor armor (with at least 1 ally beside it) · +10% of its base damage damage (with at least 1 ally beside it) · +10 accuracy (with at least 1 ally beside it)
   - desc: While adjacent to an ally, gain +10% Attack and +10% Armor.
   - flavor: (empty)
-- **Water Finds the Gap** `water_finds_the_gap` — +15 accuracy (with a spear, against a foe that moved this turn) · blow armor x0.8 (with a spear, against a foe that moved this turn)
+- **Water Finds the Gap** `water_finds_the_gap` — +15 accuracy (with a spear, against a foe that moved this turn) · blow armor x0.85 (with a spear, against a foe that moved this turn)
   - desc: Spear attacks against enemies who moved this turn gain +15% accuracy and ignore 15% Armor.
   - flavor: (empty)
 
@@ -4559,7 +4559,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Creeping Cold** `creeping_cold` — when its spell lands: Weighed Down (2 turns) on the unit it landed on
   - desc: Ice spells that deal damage also apply -1 Movement for 2 turns.
   - flavor: (empty)
-- **Healing Waters** `healing_waters` — spell healing x1.1
+- **Healing Waters** `healing_waters` — spell healing x1.15 (for Water spells)
   - desc: Water healing spells gain +15% effectiveness.
   - flavor: (empty)
 
@@ -4651,7 +4651,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Lingering Touch** `lingering_touch` — +33% of the caster's Enchantment status turns
+- **Lingering Touch** `lingering_touch` — +33% of the caster's Enchantment status turns (for buffs)
   - desc: Buffs you cast last 1 additional turn.
   - flavor: (empty)
 
@@ -4719,7 +4719,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **The Binding Holds** `the_binding_holds` — +99 status turns
+- **The Binding Holds** `the_binding_holds` — +99 status turns (for buffs)
   - desc: Passive. Buffs you cast have no duration — they last until dispelled or the combat ends. Debuffs you cast cannot be cleansed by anything short of a dispel.
   - flavor: An enchantment is a sentence the world has agreed to finish.
 
@@ -4941,7 +4941,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Persistent Coating** `persistent_coating` — after applied_toxicology · oil attacks x1.2
+- **Persistent Coating** `persistent_coating` — after applied_toxicology · oil attacks x1.25
   - desc: Weapon coatings last for 5 hits and their effects are 25% stronger.
   - flavor: (empty)
 
@@ -5213,13 +5213,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Iron Shirt Training** `iron_shirt_training` — +15% spellpower (for Earth spells)
+- **Iron Shirt Training** `iron_shirt_training` — +15% spellpower (for Earth buff spells)
   - desc: Earth defensive spells (Stone Skin, Iron Will, etc.) gain +15% effectiveness.
   - flavor: (empty)
 
 ### Level 2 `2`
 
-- **Shared Strength** `shared_strength` — +1 tiles its single-target spells spread to (for Earth spells) · +5% strength where they spread (for Earth spells)
+- **Shared Strength** `shared_strength` — +1 tiles its single-target spells spread to (for Earth buff spells) · +5% strength where they spread (for Earth buff spells)
   - desc: Earth buff spells that target a single ally also grant +5% of the buff's value to adjacent allies.
   - flavor: (empty)
 
@@ -5624,7 +5624,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     > Cross-skill perks (from PERKS.md): Cross-skill perks reward characters who invest across multiple disciplines. They require minimum levels in two or more skills, which may be from the same or different elements. Any character meeting the requirements can unlock the perk.
     >
     > **Design note:** These are tuning targets for alpha. Requirements and numbers will shift based on playtesting.
-- **Phalanx Fighter** `phalanx_fighter` — needs spears 5, armor 5
+- **Phalanx Fighter** `phalanx_fighter` — needs spears 5, armor 5 · aura: Phalanx Fighter
   - desc:
     > While wielding a spear and shield, allies adjacent to you gain +15% Armor. Your spear reaction attacks also trigger when adjacent allies are targeted by melee attacks.
   - flavor: (empty)
@@ -5638,7 +5638,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Skirmisher** `skirmisher` — needs ranged 5, grace 5 · moves without provoking reactions
   - desc: Ranged attacks suffer no accuracy penalty when made after moving. You can disengage as a free action once per turn.
   - flavor: (empty)
-- **Axe and Board** `axe_and_board` — needs axes 5, armor 3
+- **Axe and Board** `axe_and_board` — needs axes 5, armor 3 · blow damage x1.1 (with an axe, against a foe carrying Stunned)
   - desc:
     > While wielding an axe and shield, your shield bash stuns for 1 extra turn and your axe attacks deal +10% damage against stunned targets. Shield is not required for axe damage bonus if target is already stunned.
   - flavor: (empty)
@@ -5676,7 +5676,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Multi `multi`
 
-- **Elementalist** `elementalist` — also: any_5_elemental_magics_at_3 · spell damage x1.2 (target weak)
+- **Elementalist** `elementalist` — also: any_5_elemental_magics_at_3 · spell damage x1.25 (target weak)
   - desc: Spells that target an enemy's elemental weakness deal +25% damage. You can identify elemental weaknesses without spending an action to scan.
   - flavor: The universe speaks in five voices.
 - **Necromancer** `necromancer` — needs black_magic 5, summoning 5 · kills (up to 2 times a fight): drains 10 mana
@@ -5690,17 +5690,17 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Once per combat, modify a spell as you cast it. Choose one: double range, split between 2 targets (75% damage each), or convert its element to another you have at 3+.
   - flavor: (empty)
-- **Storm Summoner** `storm_summoner` — needs summoning 3, air_magic 5
+- **Storm Summoner** `storm_summoner` — needs summoning 3, air_magic 5 · aura: Storm Summoner
   - desc: Your summons gain a lightning aura: enemies ending their turn adjacent to a summon take air damage equal to 10% of your Spellpower.
   - flavor: (empty)
-- **Stone Covenant** `stone_covenant` — needs enchantment 5, earth_magic 5
+- **Stone Covenant** `stone_covenant` — needs enchantment 5, earth_magic 5 · +2 status turns (for defensive spells)
   - desc:
     > Defensive enchantments (Stone Skin, etc.) gain +2 turns duration and provide knockback immunity. You may maintain one additional concentration enchantment beyond the normal limit.
   - flavor: (empty)
 - **Prepared Caster** `prepared_caster` — needs ritual 5, learning 5
   - desc: You can prepare 2 additional spells per rest. Mandala creation time reduced by 1 action.
   - flavor: (empty)
-- **Void Necromancy** `void_necromancy` — needs black_magic 5, space_magic 3
+- **Void Necromancy** `void_necromancy` — needs black_magic 5, space_magic 3 · +1 status turns (for debuffs)
   - desc: Your curses cannot be dispelled by normal means (requires a dispel of equal or higher level). Debuffs you inflict last 1 extra turn.
   - flavor: (empty)
 
@@ -5751,10 +5751,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Leader support `leader_support`
 
-- **War Chant** `war_chant` — needs performance 5, leadership 3
+- **War Chant** `war_chant` — needs performance 5, leadership 3 · +1 status turns (for Performance spells)
   - desc: Bardic performances affect all allies regardless of range (normally area-limited). Performance buffs last 1 extra turn.
   - flavor: (empty)
-- **Field Commander** `field_commander` — needs leadership 5, logistics 3
+- **Field Commander** `field_commander` — needs leadership 5, logistics 3 · aura: Field Commander
   - desc: At the start of combat, all companions may reposition up to 2 tiles before the first turn. All companions gain +1 Movement for the first round.
   - flavor: (empty)
 - **Fool's Courage** `fools_courage` — needs comedy 5, leadership 3 · target: your whole party · restores 15% of the target's max stamina · air pressure +8 (toward wisdom) · space pressure +5 (toward wisdom) · costs nothing
@@ -5764,7 +5764,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Companions can use healing items on each other as a free action once per round (normally costs an action). Your Medicine bonuses apply to companion-administered healing at 50% effectiveness.
   - flavor: (empty)
-- **Sacred Authority** `sacred_authority` — needs leadership 5, white_magic 3
+- **Sacred Authority** `sacred_authority` — needs leadership 5, white_magic 3 · spell healing x1.25 (for aoe spells) · when its spell lands: Emboldened (1 turn) on the unit it landed on
   - desc: Area-of-effect healing spells gain +25% effectiveness. When you heal an ally, they gain +10% damage on their next attack.
   - flavor: Strength flows where faith leads.
 - **Inspiring Sermon** `inspiring_sermon` — needs persuasion 5, yoga 3
@@ -5774,7 +5774,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Scholar knowledge `scholar_knowledge`
 
-- **Know Your Enemy** `know_your_enemy` — needs learning 5, guile 3
+- **Know Your Enemy** `know_your_enemy` — needs learning 5, guile 3 · aura: Know Your Enemy
   - desc: Scanning an enemy costs 0 actions (normally 1). Scanned enemies take +10% damage from all party members. Enemy information persists between encounters.
   - flavor: (empty)
 - **Theoretical Breakthrough** `theoretical_breakthrough` — needs learning 7 · also: any_magic_school_at_7
@@ -5786,13 +5786,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Living Library** `living_library` — needs learning 7
   - desc: Knowledge-based dialogue options are always available regardless of party composition. Events that reward knowledge grant +20% XP.
   - flavor: (empty)
-- **Tactical Adaptation** `tactical_adaptation` — needs learning 5, leadership 3
+- **Tactical Adaptation** `tactical_adaptation` — needs learning 5, leadership 3 · aura: Tactical Adaptation
   - desc: After the first round of combat, you identify the enemy composition. All companions gain +5% accuracy and +5% Dodge for the remainder of the battle.
   - flavor: (empty)
 
 ### Crafter merchant `crafter_merchant`
 
-- **Supply Chain** `supply_chain` — needs logistics 5, trade 5
+- **Supply Chain** `supply_chain` — needs logistics 5, trade 5 · +50% faster shop restocks
   - desc: Shops restock 50% faster. Bulk purchases (3+ of the same item) receive a 15% discount.
   - flavor: (empty)
 - **Field Workshop** `field_workshop` — needs smithing 5, logistics 3
@@ -5811,7 +5811,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Elemental mastery `elemental_mastery`
 
-- **Void Adept** `void_adept` — also: space_affinity_25
+- **Void Adept** `void_adept` — also: space_affinity_25 · −15% mana cost (for Space spells)
   - desc:
     > Space magic mana costs reduced by 15% (multiplicative). +10% to all Space-element skill checks. Once per rest, cast your next Space spell as a free action (no action cost).
   - flavor: You have touched the emptiness between things.
@@ -5820,10 +5820,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Wind Adept** `wind_adept` — also: air_affinity_25 · +1 movement
   - desc: +1 permanent Movement Speed. Air damage +15%. Immune to Slow effects.
   - flavor: The wind does not ask permission.
-- **Flame Adept** `flame_adept` — also: fire_affinity_25
+- **Flame Adept** `flame_adept` — also: fire_affinity_25 · spell damage x1.15 (for fire damage) · immune to feared · immune to demoralized · +1 status turns (for Leadership spells)
   - desc: Fire damage +15%. Immune to fear and morale penalties. Leadership and Performance effect durations +1 turn.
   - flavor: Passion is not consumed — it is shared.
-- **Tide Adept** `tide_adept` — also: water_affinity_25
+- **Tide Adept** `tide_adept` — also: water_affinity_25 · spell healing x1.15 · healing received x1.15 · ice resistance +20%
   - desc: All healing effects +15% (given and received). +20% resistance to water and ice damage. Can breathe underwater (event use).
   - flavor: (empty)
 - **Stone Adept** `stone_adept` — also: earth_affinity_25 · +10% of its base armor armor
@@ -7503,6 +7503,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: The rhythm at its peak: the next spell costs 40% less mana.
 - **Displaced** `Displaced` — positive · turns 1 · +15 dodge · +3 initiative
   - desc: Not where the blow was aimed.
+- **Emboldened** `Emboldened` — positive · attacks 1 · blow damage x1.1
+  - desc: Mended, and minded to answer for it.
 
 ## Stealth `stealth`
 

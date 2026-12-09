@@ -116,6 +116,34 @@ static func emitted_by(unit: Node) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if unit == null or (("is_dead" in unit) and unit.is_dead):
 		return out
+	# 5. WORN BY SUMMONS (perks P3: Storm Summoner) — an aura whose definition
+	#    says `worn_by: "summons"` is carried by each of its holder's summons
+	#    (of `summon_school`, when given) and not by the holder. It keeps the
+	#    owner as `lent_by`: its per-turn effects resolve with the owner as
+	#    their caster, so "10% of your spellpower" is the owner's.
+	for inst in _carried_by(unit):
+		if str(get_definition(str(inst.id)).get("worn_by", "")) != "summons":
+			out.append(inst)
+	var owner: Node = ValuePaths.summoner_of(unit)
+	if owner != null and not (("is_dead" in owner) and owner.is_dead):
+		var schools: Array = unit.get_meta("summon_schools", []) if unit.has_meta("summon_schools") else []
+		for inst in _carried_by(owner):
+			var def: Dictionary = get_definition(str(inst.id))
+			if str(def.get("worn_by", "")) != "summons":
+				continue
+			if def.has("summon_school") and not str(def["summon_school"]).to_lower() in schools:
+				continue
+			inst["lent_by"] = owner
+			out.append(inst)
+	return out
+
+
+## The auras `unit` carries itself: its equipment's, its statuses' (a perk's
+## rides on its perk:<id> status) and its intrinsic ones.
+static func _carried_by(unit: Node) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if unit == null or (("is_dead" in unit) and unit.is_dead):
+		return out
 
 	var char_data: Dictionary = unit.character_data if "character_data" in unit and unit.character_data is Dictionary else {}
 
@@ -387,7 +415,8 @@ static func contributions(unit: Node) -> Array[Dictionary]:
 
 
 ## An aura modify's `if`, judged on the unit inside the aura (`emitter` is
-## the condition's caster).
+## the condition's caster). A plain condition word ("wielding_spear") is
+## about the emitter (perks P3: Phalanx Fighter's spear and shield).
 static func _inside_if_met(e: Dictionary, emitter: Node, unit: Node) -> bool:
 	if not e.has("if"):
 		return true
@@ -395,7 +424,11 @@ static func _inside_if_met(e: Dictionary, emitter: Node, unit: Node) -> bool:
 	ctx.caster = emitter
 	ctx.target = unit
 	for c in e["if"]:
-		if typeof(c) == TYPE_DICTIONARY and not EffectResolver._condition_met(c, ctx, unit):
+		if typeof(c) == TYPE_STRING:
+			if emitter == null or not emitter.has_method("_perk_condition_met") \
+					or not emitter._perk_condition_met(str(c), unit):
+				return false
+		elif typeof(c) == TYPE_DICTIONARY and not EffectResolver._condition_met(c, ctx, unit):
 			return false
 	return true
 
@@ -410,7 +443,9 @@ static func _contribution(e: Dictionary, unit: Node, status_entry: Dictionary,
 	if spec is Dictionary and spec.has("pct_of"):
 		# The recipient's SHEET value, never its getter: the getter is what
 		# is being worked out, and asking it would ask this function again.
-		var stat: String = str(spec["pct_of"]).trim_prefix("target.")
+		# "target.armor" and "target.sheet.armor" (perks P1's spelling, which
+		# EffectResolver.borrow reads) name the same sheet number.
+		var stat: String = str(spec["pct_of"]).trim_prefix("target.").trim_prefix("sheet.")
 		var sheet: float = 0.0
 		if "character_data" in unit:
 			sheet = float(unit.character_data.get("derived", {}).get(stat, 0))

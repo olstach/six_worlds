@@ -165,6 +165,9 @@
 	"avatar_of_the_wind": [
 		"aura: Avatar of the Wind"
 	],
+	"axe_and_board": [
+		"blow damage x1.1 (with an axe, against a foe carrying Stunned)"
+	],
 	"backstab": [
 		"+35 crit chance (with a dagger, from stealth, from behind)",
 		"+25 crit chance (with a dagger, from stealth, from the flank)",
@@ -183,7 +186,7 @@
 		"pushed resistance +5% (on hills or on mountains or on ruins)"
 	],
 	"between_the_ribs": [
-		"blow armor x0.8 (with a dagger)"
+		"blow armor x0.75 (with a dagger)"
 	],
 	"black_ice": [
 		"target: any tile within 5 tiles",
@@ -205,7 +208,7 @@
 		"+1 movement (with at least 1 enemy on the field)"
 	],
 	"blood_pact": [
-		"lifesteal pct x1.2"
+		"lifesteal pct x1.25"
 	],
 	"body_blow": [
 		"target: one enemy within 1 tile",
@@ -278,7 +281,7 @@
 		"+30 weight limit"
 	],
 	"cascading_effect": [
-		"spell damage x1.1"
+		"spell damage x1.1 (for aoe spells)"
 	],
 	"centered_stance": [
 		"+10% of its base initiative initiative (with a sword)",
@@ -295,7 +298,7 @@
 		"when its spell lands (30% chance, around that unit, within 2 tiles): 50% of the damage dealt as lightning damage (at least 1)"
 	],
 	"chains_of_suffering": [
-		"spell damage x1.1 (against a foe carrying a status)"
+		"spell damage x1.15 (for black damage) (against a foe carrying a status)"
 	],
 	"cheap_shot": [
 		"+15 crit chance (on its first hit on each foe)"
@@ -317,7 +320,7 @@
 	],
 	"close_and_personal": [
 		"+15 accuracy (with exactly 1 enemy beside it)",
-		"blow power x1.1 (with exactly 1 enemy beside it)"
+		"blow power x1.15 (with exactly 1 enemy beside it)"
 	],
 	"cloud_step": [
 		"target: yourself",
@@ -477,7 +480,7 @@
 		"+20 weight limit"
 	],
 	"elementalist": [
-		"spell damage x1.2 (target weak)"
+		"spell damage x1.25 (target weak)"
 	],
 	"empowered_creatures": [
 		"your summons: +15 accuracy",
@@ -509,13 +512,16 @@
 		"crit: Exposed (2 turns) on the other unit"
 	],
 	"extended_binding": [
-		"+1 tiles its single-target spells spread to (for Space spells)"
+		"+1 tiles its single-target spells spread to (for Space cc spells)"
 	],
 	"fear_is_the_mindkiller": [
 		"when its spell lands: 60% chance of Feared (2 turns) on the unit it landed on, unless already Feared"
 	],
 	"feed_the_fire": [
-		"spell damage x1.2 (against a foe target has status Burning)"
+		"spell damage x1.2 (for Fire spells) (against a foe carrying Burning)"
+	],
+	"field_commander": [
+		"aura: Field Commander"
 	],
 	"field_medic": [
 		"target: one ally within 1 tile",
@@ -544,6 +550,12 @@
 	],
 	"first_to_strike": [
 		"when an enemy comes within reach (within 2 tiles): makes a free attack against the other unit"
+	],
+	"flame_adept": [
+		"spell damage x1.15 (for fire damage)",
+		"immune to feared",
+		"immune to demoralized",
+		"+1 status turns (for Leadership spells)"
 	],
 	"flame_fist": [
 		"crit: Burning (3 turns) on the other unit"
@@ -630,7 +642,7 @@
 		"when it casts a spell: Hasted (2 turns)"
 	],
 	"hard_knuckles": [
-		"blow armor x0.8 (unarmed)"
+		"blow armor x0.75 (unarmed)"
 	],
 	"hard_to_tire": [
 		"−15% stamina cost"
@@ -639,7 +651,7 @@
 		"+50 wound ward pct"
 	],
 	"healing_waters": [
-		"spell healing x1.1"
+		"spell healing x1.15 (for Water spells)"
 	],
 	"heavenly_counterflow": [
 		"target: yourself",
@@ -674,6 +686,9 @@
 	],
 	"horde_master": [
 		"−15% mana cost (for summon spells)"
+	],
+	"host_of_the_winds": [
+		"aura: Host of the Winds"
 	],
 	"hot_blooded": [
 		"your summons: +15 accuracy (for Fire summons)",
@@ -712,7 +727,7 @@
 		"costs nothing"
 	],
 	"inner_focus": [
-		"−1 turns on the statuses put on it"
+		"−1 turns on the statuses put on it (for debuffs)"
 	],
 	"inscribed_circle": [
 		"target: yourself",
@@ -735,7 +750,7 @@
 		"+30% of its damage armor (unarmoured)"
 	],
 	"iron_shirt_training": [
-		"+15% spellpower (for Earth spells)"
+		"+15% spellpower (for Earth buff spells)"
 	],
 	"juggernaut": [
 		"immune to slowed (above half HP)",
@@ -752,13 +767,16 @@
 		"costs 7 stamina, ends the turn, needs its weapon in hand"
 	],
 	"kindled": [
-		"+1 status turns"
+		"+1 status turns (for Burning)"
 	],
 	"knife_storm": [
 		"when it hits (25% chance, once a turn): makes a free attack against the other unit at 75% power"
 	],
 	"know_the_pattern": [
 		"aura: Know the Pattern"
+	],
+	"know_your_enemy": [
+		"aura: Know Your Enemy"
 	],
 	"last_man_standing": [
 		"+50% of its base armor armor (at 25% HP or less)",
@@ -783,7 +801,7 @@
 		"crosses difficult ground as open ground"
 	],
 	"lingering_touch": [
-		"+33% of the caster's Enchantment status turns"
+		"+33% of the caster's Enchantment status turns (for buffs)"
 	],
 	"lingering_warmth": [
 		"when its spell lands: Regenerating (3 turns) on the unit it landed on"
@@ -887,7 +905,7 @@
 		"when it hits: Breathless (2 turns) on the unit it hit"
 	],
 	"no_warning": [
-		"spell damage x1.3 (in the first round)"
+		"spell damage x1.3 (for Sorcery spells) (in the first round)"
 	],
 	"none_shall_pass": [
 		"target: yourself",
@@ -997,12 +1015,15 @@
 		"aura: Permafrost"
 	],
 	"persistent_coating": [
-		"oil attacks x1.2"
+		"oil attacks x1.25"
 	],
 	"petrify": [
 		"target: one enemy within 6 tiles",
 		"Petrified (3 turns)",
 		"costs nothing, once a fight"
+	],
+	"phalanx_fighter": [
+		"aura: Phalanx Fighter"
 	],
 	"pinning_shot": [
 		"target: one enemy within 8 tiles",
@@ -1130,6 +1151,10 @@
 	"rousing_display": [
 		"when it comes on (around it, within 3 tiles): Roused (1 turn)"
 	],
+	"sacred_authority": [
+		"spell healing x1.25 (for aoe spells)",
+		"when its spell lands: Emboldened (1 turn) on the unit it landed on"
+	],
 	"sapping_touch": [
 		"when its spell lands: drains 5% of max mana"
 	],
@@ -1157,7 +1182,7 @@
 		"ranged attacks and spells do not break stealth unless spotted"
 	],
 	"shared_heat": [
-		"+1 tiles its single-target spells spread to (for Fire spells)"
+		"+1 tiles its single-target spells spread to (for Fire buff spells)"
 	],
 	"shared_hunger": [
 		"+2 tiles its single-target spells spread to (for vampiric spells)",
@@ -1168,11 +1193,11 @@
 		"+50% strength where they spread (for defensive spells)"
 	],
 	"shared_step": [
-		"+1 tiles its single-target spells spread to (for Space spells)"
+		"+1 tiles its single-target spells spread to (for Space mobility spells)"
 	],
 	"shared_strength": [
-		"+1 tiles its single-target spells spread to (for Earth spells)",
-		"+5% strength where they spread (for Earth spells)"
+		"+1 tiles its single-target spells spread to (for Earth buff spells)",
+		"+5% strength where they spread (for Earth buff spells)"
 	],
 	"sharpened_aim": [
 		"target: yourself",
@@ -1229,6 +1254,9 @@
 	"spell_like_a_knife": [
 		"when its spell lands: Knife Ready (1 turn)"
 	],
+	"spreading_flame": [
+		"aura: Spreading Flame"
+	],
 	"spreading_heat": [
 		"kills (around it, within 2 tiles): Flammable (1 turn)"
 	],
@@ -1274,7 +1302,7 @@
 		"when it comes on: Last Breath (99 turns)"
 	],
 	"still_the_troubled_water": [
-		"spell healing x1.1 (against a foe carrying a status)"
+		"spell healing x1.15 (for White spells) (against a foe carrying a status)"
 	],
 	"stone_adept": [
 		"+10% of its base armor armor"
@@ -1282,6 +1310,12 @@
 	"stone_body": [
 		"bleed resistance +25%",
 		"poison resistance +25%"
+	],
+	"stone_covenant": [
+		"+2 status turns (for defensive spells)"
+	],
+	"storm_summoner": [
+		"aura: Storm Summoner"
 	],
 	"strategic_withdrawal": [
 		"target: yourself",
@@ -1313,6 +1347,9 @@
 		"−30 armor (3 turns), when the blow lands",
 		"costs 4 stamina, needs its weapon in hand"
 	],
+	"supply_chain": [
+		"+50% faster shop restocks"
+	],
 	"surgical": [
 		"+20% of its base damage damage (with a sword, against a foe at 40% HP or less)"
 	],
@@ -1327,6 +1364,9 @@
 	],
 	"symbolic_weight": [
 		"+1 status turns"
+	],
+	"tactical_adaptation": [
+		"aura: Tactical Adaptation"
 	],
 	"taunt": [
 		"target: yourself",
@@ -1348,7 +1388,7 @@
 		"costs nothing, once a fight"
 	],
 	"the_binding_holds": [
-		"+99 status turns"
+		"+99 status turns (for buffs)"
 	],
 	"the_blade_decides": [
 		"when a melee blow misses it: Measured (99 turns)",
@@ -1364,7 +1404,7 @@
 		"costs 15 mana, once a fight"
 	],
 	"the_fire_that_does_not_consume": [
-		"+3 status turns",
+		"+3 status turns (for Burning)",
 		"kills (around it, within 1 tiles): 50% of the damage dealt as fire damage (at least 1)"
 	],
 	"the_form_completes_itself": [
@@ -1454,6 +1494,11 @@
 	"tidal_surge": [
 		"when it casts a spell: Advancing (1 turn)"
 	],
+	"tide_adept": [
+		"spell healing x1.15",
+		"healing received x1.15",
+		"ice resistance +20%"
+	],
 	"too_fast_to_count": [
 		"+1000 accuracy (with a dagger, on its first attack of a turn)"
 	],
@@ -1525,6 +1570,12 @@
 		"Cursed (2 turns), if it took anything off",
 		"costs nothing"
 	],
+	"void_adept": [
+		"−15% mana cost (for Space spells)"
+	],
+	"void_necromancy": [
+		"+1 status turns (for debuffs)"
+	],
 	"volley": [
 		"target: enemies in the area within 6 tiles",
 		"area: Circle (radius 1)",
@@ -1540,12 +1591,15 @@
 	"wall_of_points": [
 		"+10 dodge (with a spear, against a foe within 2 tiles)"
 	],
+	"war_chant": [
+		"+1 status turns (for Performance spells)"
+	],
 	"warm_smile": [
-		"+1 status turns"
+		"+1 status turns (for Charmed)"
 	],
 	"water_finds_the_gap": [
 		"+15 accuracy (with a spear, against a foe that moved this turn)",
-		"blow armor x0.8 (with a spear, against a foe that moved this turn)"
+		"blow armor x0.85 (with a spear, against a foe that moved this turn)"
 	],
 	"water_over_stone": [
 		"+5 dodge (with at least 2 enemies beside it)",
@@ -1581,8 +1635,8 @@
 		"unhides: Inspired (1 turn), Dodge Buff (1 turn)"
 	],
 	"where_the_web_thins": [
-		"+1 tiles of spell area (for Sorcery spells)",
-		"+25% mana cost (for Sorcery spells)"
+		"+1 tiles of spell area (for Sorcery aoe spells)",
+		"+25% mana cost (for Sorcery aoe spells)"
 	],
 	"where_there_is_smoke": [
 		"aura: Where There Is Smoke"

@@ -9949,6 +9949,31 @@
 				}
 			],
 			"description": "Something on the ground that was not there a moment ago."
+		},
+		{
+			"name": "Emboldened",
+			"icon": "✊",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "attacks",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.blow_damage",
+					"mode": "multiply",
+					"amount": 1.1
+				}
+			],
+			"description": "Mended, and minded to answer for it."
 		}
 	]
 }

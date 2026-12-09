@@ -163,6 +163,7 @@ MULTIPLY_ONLY_STATS = _gd_list(_vocab_src, "MULTIPLY_ONLY_STATS")
 SUMMON_FROM = _gd_list(_vocab_src, "SUMMON_FROM")
 SAVE_FIELDS = _gd_list(_vocab_src, "SAVE_FIELDS")
 AURA_FIELDS = _gd_list(_vocab_src, "AURA_FIELDS")
+EMITTER_CONDITIONS = _gd_list(_vocab_src, "EMITTER_CONDITIONS")
 ZONE_FIELDS = _gd_list(_vocab_src, "ZONE_FIELDS")
 SPELL_FIELDS = _gd_list(_vocab_src, "SPELL_FIELDS")
 TRAVEL_HOW = _gd_list(_vocab_src, "TRAVEL_HOW")
@@ -1627,7 +1628,7 @@ def _check_inside_effect(e, label, errs):
         errs.append(f"{label}: a while_inside modify adds or multiplies ({_j(READ_TIME_MODES)})")
     if "if" in e:
         for c in (e["if"] if isinstance(e["if"], list) else [e["if"]]):
-            if not isinstance(c, dict):
+            if not isinstance(c, dict) and str(c) not in EMITTER_CONDITIONS:
                 errs.append(f"{label}: a while_inside 'if' takes object conditions only, not '{c}'")
     for k in ("chance", "save", "on_save", "scale", "bonus_vs", "cleared_by"):
         if k in e:

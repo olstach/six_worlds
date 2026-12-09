@@ -1,8 +1,6 @@
 {
 	"_comment": "Perk normalization P3: every perk with no mechanics, as `build` (the task that builds it) or `system` (the system it waits on, listed in TODO §14). Written by tools/p3_triage.py; each build task takes its number out of open_tasks when its perks work.",
-	"open_tasks": [
-		7
-	],
+	"open_tasks": [],
 	"perks": {
 		"against_all_expectations": {
 			"class": "system",
@@ -253,8 +251,8 @@
 			"system": "buff_rules"
 		},
 		"dual_discipline": {
-			"class": "build",
-			"task": 7
+			"class": "system",
+			"system": "dual_wield"
 		},
 		"earthquake": {
 			"class": "build",
@@ -433,8 +431,8 @@
 			"system": "mercenaries"
 		},
 		"healer_general": {
-			"class": "build",
-			"task": 7
+			"class": "system",
+			"system": "item_actions"
 		},
 		"heckle": {
 			"class": "build",
@@ -461,8 +459,8 @@
 			"system": "summon_rules"
 		},
 		"host_of_the_winds": {
-			"class": "system",
-			"system": "summon_auras"
+			"class": "build",
+			"task": 7
 		},
 		"hot_blooded": {
 			"class": "build",
@@ -613,8 +611,8 @@
 			"task": 6
 		},
 		"metamagic": {
-			"class": "build",
-			"task": 7
+			"class": "system",
+			"system": "free_casts"
 		},
 		"misdirection": {
 			"class": "build",
@@ -909,8 +907,8 @@
 			"task": 4
 		},
 		"spellblade": {
-			"class": "build",
-			"task": 7
+			"class": "system",
+			"system": "magic_weapons"
 		},
 		"splash_zone": {
 			"class": "system",
@@ -921,8 +919,8 @@
 			"system": "distraction"
 		},
 		"spreading_flame": {
-			"class": "system",
-			"system": "summon_auras"
+			"class": "build",
+			"task": 7
 		},
 		"spreading_heat": {
 			"class": "build",

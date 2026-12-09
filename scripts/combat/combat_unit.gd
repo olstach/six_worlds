@@ -818,6 +818,8 @@ func _perk_condition_met(condition: String, target: Node = null) -> bool:
 			return get_equipped_weapon().get("type", "") == condition.trim_prefix("wielding_")
 		"wielding_ranged":
 			return is_ranged_weapon()
+		"wielding_shield":
+			return _has_shield_equipped()
 		"unarmed":
 			# Fists count: a body's natural weapon comes back from
 			# get_equipped_weapon() typed "unarmed" (or untyped), which is the

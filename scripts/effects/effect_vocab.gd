@@ -1511,9 +1511,20 @@ static func validate_list(effects: Array, where: String, intercepting: bool = fa
 ## `one_source` (perks P1): a unit counts this aura once however many units
 ## around it emit it (No One Left Behind's leaders). An aura's modify may
 ## carry an `if`, judged on the unit inside it.
+## Plain condition words an aura's or zone's `while_inside` `if` may hold: each
+## is about the EMITTER's own equipment (AuraSystem._inside_if_met judges it
+## there), as Phalanx Fighter's "with spear and shield" (perks P3 Task 7).
+const EMITTER_CONDITIONS: Array[String] = ["wielding_sword", "wielding_axe", "wielding_mace",
+	"wielding_spear", "wielding_dagger", "wielding_staff", "wielding_ranged", "wielding_shield",
+	"unarmed"]
+
 const AURA_FIELDS: Array[String] = [
 	"name", "radius", "affects", "self_included", "invert_for_enemies", "while_inside",
 	"scales_with_stacks", "line_of_sight", "one_source",
+	# Perks P3 Task 7: "summons" — carried by each of the holder's summons
+	# instead of the holder (AuraSystem.emitted_by), of `summon_school` only
+	# when given.
+	"worn_by", "summon_school",
 ]
 
 ## The keys a zone definition may have. The effect lists are on the second
@@ -2274,10 +2285,11 @@ static func _validate_inside_effect(e, label: String, errs: Array[String]) -> vo
 		if e.has(k):
 			errs.append("%s: '%s' cannot work on a number that is read, not applied" % [label, k])
 	# An `if` (perks P1) is judged on the unit inside, where the number is read:
-	# object conditions only (a word about "the attack" has no attack there).
+	# object conditions only (a word about "the attack" has no attack there),
+	# and the words about the emitter's own kit (EMITTER_CONDITIONS, perks P3).
 	if e.has("if"):
 		for c in (e["if"] if typeof(e["if"]) == TYPE_ARRAY else [e["if"]]):
-			if typeof(c) != TYPE_DICTIONARY:
+			if typeof(c) != TYPE_DICTIONARY and not str(c) in EMITTER_CONDITIONS:
 				errs.append("%s: a while_inside 'if' takes object conditions only, not '%s'" % [label, c])
 	var m = e.get("amount", 0)
 	if typeof(m) == TYPE_DICTIONARY:

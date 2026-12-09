@@ -5489,6 +5489,8 @@ func _apply_status_effect(unit: Node, status: String, duration: int, value: int 
 		var what: Dictionary = {"status": status, "polarity": str(def.get("polarity", ""))}
 		if "casting_spell" in source and not source.casting_spell.is_empty():
 			what["schools"] = source.casting_spell.get("schools", [])
+			# And its tags (perks P3: Stone Covenant's defensive enchantments).
+			what["tags"] = source.casting_spell.get("tags", [])
 		what["categories"] = def.get("categories", [])
 		duration += int(ValuePaths.apply_to(source, "stat.status_turns", 0.0, what))
 	# A splashed spell's statuses on its neighbours last its share of the
@@ -6976,7 +6978,10 @@ func _process_auras(unit: Node) -> void:
 			var dist: int = _grid_distance(unit.grid_position, target.grid_position)
 			if not AuraSystem.reaches(aura, unit, target, dist):
 				continue
-			_resolve_area_effects(unit, target, aura, effects,
+			# An aura a summon wears for its owner resolves as the owner's.
+			var lender = aura.get("lent_by", null)
+			var source: Node = lender if lender != null and is_instance_valid(lender) else unit
+			_resolve_area_effects(source, target, aura, effects,
 				AuraSystem.sign_for(aura, unit, target), "aura")
 
 

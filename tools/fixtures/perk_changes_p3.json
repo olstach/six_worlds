@@ -595,6 +595,63 @@
 				}
 			},
 			"ruling": "P3 Task 5: the combat halves of leadership, performance, comedy, medicine, yoga, learning and guile built from the vocabulary (description-only before); morale is Air pressure; rulings in the P3 ledger."
+		},
+		"task7_cross": {
+			"entries": {
+				"field_commander": {
+					"get.get_movement": 4.0
+				},
+				"flame_adept": {
+					"statuses.landed": [
+						"Charmed",
+						"Stunned",
+						"Poisoned",
+						"Slowed",
+						"Bleeding"
+					]
+				},
+				"void_necromancy": {
+					"cast.black_magic.damage.enemy.statuses": [
+						[
+							"Silenced",
+							11.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.black_magic.status.enemy.statuses": [
+						[
+							"Silenced",
+							11.0,
+							0.0,
+							2.0
+						]
+					],
+					"cast.space_magic.damage.enemy.statuses": [
+						[
+							"Silenced",
+							11.0,
+							0.0,
+							2.0
+						]
+					],
+					"cast.space_magic.status.enemy.statuses": [
+						[
+							"Silenced",
+							11.0,
+							0.0,
+							2.0
+						],
+						[
+							"Feared",
+							12.0,
+							0.0,
+							1.0
+						]
+					]
+				}
+			},
+			"ruling": "P3 Task 7: the cross perks built from the vocabulary, with summon-worn auras (Task 4's summon auras too); rulings in the P3 ledger."
 		}
 	}
 }
