@@ -66,7 +66,6 @@
 	"EffectVocab.LEGACY_TRAIT_FIELDS": "Array[String]([\"stat_modifiers\", \"skill_modifiers\", \"resistances\", \"pressure_modifiers\", \"food_multiplier\", \"rest_recovery_multiplier\"])",
 	"EffectVocab.LIMIT_PER": "Array[String]([\"turn\", \"combat\"])",
 	"EffectVocab.MAP_AIMS": "Array[String]([\"tile\", \"mob\", \"world\"])",
-	"EffectVocab.MAX_SUMMON_COUNT": "5",
 	"EffectVocab.MODES": "Array[String]([\"fortify\", \"drain\", \"damage\", \"restore\", \"absorb\", \"set\", \"multiply\", \"raise_to\"])",
 	"EffectVocab.MODES_BY_NAMESPACE": "{\n\"affinity\": [\"fortify\", \"drain\", \"set\", \"multiply\"],\n\"attribute\": [\"fortify\", \"drain\", \"damage\", \"restore\", \"raise_to\"],\n\"attributes\": [\"fortify\", \"drain\", \"damage\", \"restore\", \"raise_to\"],\n\"pressure\": [\"fortify\", \"drain\"],\n\"propagation\": [\"fortify\", \"drain\"],\n\"resist\": [\"fortify\", \"drain\", \"set\"],\n\"resource\": [\"restore\", \"drain\", \"absorb\"],\n\"skill\": [\"fortify\", \"drain\", \"damage\", \"restore\", \"raise_to\"],\n\"skills\": [\"fortify\", \"drain\", \"damage\", \"restore\", \"raise_to\"],\n\"stat\": [\"fortify\", \"drain\", \"set\", \"multiply\"],\n\"world\": [\"fortify\", \"drain\", \"multiply\"]\n}",
 	"EffectVocab.MULTIPLY_ONLY_STATS": "Array[String]([\"magic_damage_taken\", \"physical_damage_taken\", \"healing_taken\", \"blow_power\", \"blow_damage\", \"spell_damage\", \"spell_healing\", \"oil_attacks\"])",

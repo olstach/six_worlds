@@ -995,7 +995,7 @@
 	],
 	"mirror_image": [
 		"target: one ally",
-		"summons Mirror Image x2 (+1 per 40 spellpower, at most 5) for the spell's duration"
+		"summons Mirror Image x2 (+1 per 40 spellpower) for the spell's duration"
 	],
 	"mirror_scrying": [
 		"target: yourself"

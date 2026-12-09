@@ -12,7 +12,7 @@ var failures: int = 0
 ## which would then find no failures and report OK having verified nothing.
 ## Each check calls _done() as its last line; _ready() compares the count.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 136
+const EXPECTED_CHECKS: int = 137
 
 var grid: CombatGrid
 
@@ -74,6 +74,7 @@ func _ready() -> void:
 	_check_kill_refused_on_boss()
 	_check_kill_immune_override()
 	_check_summon_count()
+	_check_summon_no_cap()
 	_check_zone_created()
 	_check_resurrect_raises_the_dead()
 	_check_summon_once_for_area_recipients()
@@ -1228,6 +1229,41 @@ func _check_summon_count() -> void:
 	for unit in made:
 		if unit.team != caster.team:
 			_fail("summoned unit is on team %s, caster on %s" % [unit.team, caster.team])
+		CombatManager.turn_order.erase(unit)
+	_cleanup(made)
+	_cleanup([caster])
+	_done()
+
+
+## No cap on a summon's count (content editor spec 5.9). A growing count of 8
+## makes 8 (the old cap was 5); a count of 60 makes 60 (the old placement
+## search stopped 3 tiles from the target, 48 tiles at most).
+func _check_summon_no_cap() -> void:
+	var caster := _make_unit(Vector2i(5, 5), CombatManager.Team.PLAYER)
+	var before: Array = CombatManager.all_units.duplicate()
+	EffectResolver.resolve([{"op": "summon", "as": "Imp", "level": 3,
+		"count": {"base": 8, "per_spellpower": 0}}], _ctx(caster, caster))
+	var made: Array = []
+	for unit in CombatManager.all_units:
+		if not unit in before:
+			made.append(unit)
+	if made.size() != 8:
+		_fail("summon growing count 8: %d new units (a cap is back?)" % made.size())
+	for unit in made:
+		CombatManager.turn_order.erase(unit)
+	_cleanup(made)
+	# 60: more than the old 3-tile search radius around the target could hold
+	# (48 tiles), so this also proves the placement looks further out.
+	before = CombatManager.all_units.duplicate()
+	EffectResolver.resolve([{"op": "summon", "as": "Imp", "level": 1, "count": 60}],
+		_ctx(caster, caster))
+	made = []
+	for unit in CombatManager.all_units:
+		if not unit in before:
+			made.append(unit)
+	if made.size() != 60:
+		_fail("summon count 60: %d new units (a placement radius is back?)" % made.size())
+	for unit in made:
 		CombatManager.turn_order.erase(unit)
 	_cleanup(made)
 	_cleanup([caster])

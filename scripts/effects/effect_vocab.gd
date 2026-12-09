@@ -837,7 +837,7 @@ static var REST_KINDS: Array[String] = VocabData.list("EffectVocab", "REST_KINDS
 ##   selected statuses' stacks by `factor`).
 ##   `duration`: the creature's lifetime in rounds (a number, or "spellpower"
 ##   clamped 2..12 as a zone's is); without one it stays. `count` may grow
-##   with the cast: {base, per_spellpower}, at most MAX_SUMMON_COUNT.
+##   with the cast: {base, per_spellpower}, with no cap.
 ##   `max_owned` (stage 4): no more than this many of `as` serving the owner
 ##   at once; the summon makes up the difference (the Four Guardian Kings).
 ##   `acts_now` (leftovers, true): each creature takes a turn at once (the
@@ -883,8 +883,6 @@ static var _creature_tags_loaded: bool = false
 ## disease procs and Undead Hunter read it).
 static var BUILT_IN_CREATURE_TAGS: Array[String] = VocabData.list("EffectVocab", "BUILT_IN_CREATURE_TAGS")
 
-## The most creatures one summon effect may make when its count grows.
-static var MAX_SUMMON_COUNT: int = VocabData.integer("EffectVocab", "MAX_SUMMON_COUNT")
 
 const ENEMY_DATA_DIR: String = "res://resources/data/enemies"
 const RACES_PATH: String = "res://resources/data/races.json"

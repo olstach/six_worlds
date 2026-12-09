@@ -213,7 +213,6 @@ func _pairs() -> Dictionary:
 	p["EffectVocab.STATUS_CONVERT_FIELDS"] = [EffectVocab.STATUS_CONVERT_FIELDS, VocabData.list("EffectVocab", "STATUS_CONVERT_FIELDS")]
 	p["EffectVocab.PICK_ONE_MEMBER_REFUSED"] = [EffectVocab.PICK_ONE_MEMBER_REFUSED, VocabData.list("EffectVocab", "PICK_ONE_MEMBER_REFUSED")]
 	p["EffectVocab.BUILT_IN_CREATURE_TAGS"] = [EffectVocab.BUILT_IN_CREATURE_TAGS, VocabData.list("EffectVocab", "BUILT_IN_CREATURE_TAGS")]
-	p["EffectVocab.MAX_SUMMON_COUNT"] = [EffectVocab.MAX_SUMMON_COUNT, VocabData.integer("EffectVocab", "MAX_SUMMON_COUNT")]
 	p["EffectVocab.EMITTER_CONDITIONS"] = [EffectVocab.EMITTER_CONDITIONS, VocabData.list("EffectVocab", "EMITTER_CONDITIONS")]
 	p["EffectVocab.AURA_FIELDS"] = [EffectVocab.AURA_FIELDS, VocabData.list("EffectVocab", "AURA_FIELDS")]
 	p["EffectVocab.ZONE_FIELDS"] = [EffectVocab.ZONE_FIELDS, VocabData.list("EffectVocab", "ZONE_FIELDS")]

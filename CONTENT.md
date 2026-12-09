@@ -6905,7 +6905,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Invisibility** `invisibility` — Space + Enchantment · L5 · 75 mana · target: one ally · Invisible (the spell's duration)
   - desc: Target becomes invisible, broken by offensive action
   - theme: illusion
-- **Mirror Image** `mirror_image` — Space + Enchantment · L5 · 75 mana · target: one ally · summons Mirror Image x2 (+1 per 40 spellpower, at most 5) for the spell's duration
+- **Mirror Image** `mirror_image` — Space + Enchantment · L5 · 75 mana · target: one ally · summons Mirror Image x2 (+1 per 40 spellpower) for the spell's duration
   - desc:
     > Copies of the target appear around it: 1 HP each, half of every blow and spell passes through them, and nearby enemies are drawn to attack them. More copies with spellpower.
   - theme: illusion

@@ -1379,7 +1379,6 @@
 			"illusion",
 			"diseased"
 		],
-		"MAX_SUMMON_COUNT": 5,
 		"EMITTER_CONDITIONS": [
 			"wielding_sword",
 			"wielding_axe",
@@ -2090,5 +2089,10 @@
 			"all",
 			"magic"
 		]
+	},
+	"CombatManager": {
+		"ZONE_TURNS_DEFAULT": 3,
+		"ZONE_TURNS_MIN": 2,
+		"ZONE_TURNS_MAX": 12
 	}
 }

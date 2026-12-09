@@ -64,7 +64,6 @@ def _vocab_int(name: str, default: int) -> int:
 
 
 RECENT_ROUNDS = _vocab_int("RECENT_ROUNDS", 2)
-MAX_SUMMON_COUNT = _vocab_int("MAX_SUMMON_COUNT", 5)
 AURA_NAMES = _aura_names()
 DAMAGE_NAMES = _damage_names()
 
@@ -1035,7 +1034,7 @@ def spell_effect(e: dict) -> str:
             per = float(c.get("per_spellpower", 0))
             growth = (f"+1 per {round(1 / per)} spellpower" if 0 < per < 1
                       else f"+{_num(per)} per spellpower")
-            text = f"summons {what} x{_num(c.get('base', 1))} ({growth}, at most {MAX_SUMMON_COUNT})"
+            text = f"summons {what} x{_num(c.get('base', 1))} ({growth})"
         else:
             n = int(c)
             text = f"summons a {what}" if n == 1 else f"summons {what} x{n}"

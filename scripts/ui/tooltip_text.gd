@@ -2161,8 +2161,8 @@ static func _spell_effect_text(effect: Dictionary, spell: Dictionary, caster) ->
 				var per: float = float(count_spec.get("per_spellpower", 0))
 				var growth: String = ("+1 per %d spellpower" % roundi(1.0 / per)) if per > 0.0 and per < 1.0 \
 					else "+%s per spellpower" % _num(per)
-				text = "summons %s x%s (%s, at most %d)" % [what,
-					_num(float(count_spec.get("base", 1))), growth, EffectVocab.MAX_SUMMON_COUNT]
+				text = "summons %s x%s (%s)" % [what,
+					_num(float(count_spec.get("base", 1))), growth]
 			else:
 				var count: int = int(count_spec)
 				text = ("summons a " + what) if count == 1 else "summons %s x%d" % [what, count]

@@ -3585,12 +3585,19 @@ func sink_to_low_ground(tiles: Array, at: Vector2i) -> Array:
 	return out
 
 
-## How many rounds a zone lasts: `duration` (a number, or "spellpower" for the
-## cast's spellpower bonus), default 3, clamped to 2..12.
+## How many rounds a zone (or a summon's lifetime) lasts: `duration` (a
+## number, or "spellpower" for the cast's spellpower bonus), by default
+## ZONE_TURNS_DEFAULT, kept within ZONE_TURNS_MIN..ZONE_TURNS_MAX (vocab.json;
+## the rules text states the range).
+static var ZONE_TURNS_DEFAULT: int = VocabData.integer("CombatManager", "ZONE_TURNS_DEFAULT")
+static var ZONE_TURNS_MIN: int = VocabData.integer("CombatManager", "ZONE_TURNS_MIN")
+static var ZONE_TURNS_MAX: int = VocabData.integer("CombatManager", "ZONE_TURNS_MAX")
+
+
 func zone_turns(container: Dictionary, spellpower_bonus: int) -> int:
 	var turns: int = spellpower_bonus if str(container.get("duration", 0)) == "spellpower" \
-		else int(container.get("duration", 3))
-	return clampi(turns, 2, 12)
+		else int(container.get("duration", ZONE_TURNS_DEFAULT))
+	return clampi(turns, ZONE_TURNS_MIN, ZONE_TURNS_MAX)
 
 
 func place_zone(zone_id: String, tiles: Array, source: Node, turns: int) -> bool:
@@ -5206,8 +5213,11 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 	if combat_grid != null and not combat_grid.is_occupied(target_pos) and combat_grid.is_valid_position(target_pos):
 		spawn_pos = target_pos
 	else:
-		# Search outward in a 3-tile radius
-		for radius in range(1, 4):
+		# Search outward, ring by ring, for the nearest free tile. No radius
+		# limit: a summon count has no cap (content editor spec 5.9), so the
+		# only limit is a battlefield with no free tile left.
+		var widest: int = maxi(combat_grid.grid_size.x, combat_grid.grid_size.y) if combat_grid != null else 3
+		for radius in range(1, widest + 1):
 			for dx in range(-radius, radius + 1):
 				for dy in range(-radius, radius + 1):
 					if abs(dx) != radius and abs(dy) != radius:

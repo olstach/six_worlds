@@ -1296,8 +1296,9 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 			"" if made > 0 else "no bodies in the area", float(made))
 		raised_out["detail"] = {"spawned": results}
 		return raised_out
-	var count: int = clampi(int(magnitude(effect.get("count", 1), ctx, null)), 1,
-		EffectVocab.MAX_SUMMON_COUNT if typeof(effect.get("count", 1)) == TYPE_DICTIONARY else 99)
+	# No cap on the count (content editor spec 5.9): earned power stays in.
+	# The battlefield's free tiles are the only limit.
+	var count: int = maxi(int(magnitude(effect.get("count", 1), ctx, null)), 1)
 	if effect.has("max_owned"):
 		var serving: int = 0
 		for u in CombatManager._get_owned_summons(owner):
@@ -1310,6 +1311,8 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 		var spawned: Dictionary = CombatManager._spawn_summoned_unit(
 			owner, what, at, level, bonus, budget_pct, _spell_schools(ctx))
 		results.append(spawned)
+		if not spawned.get("success", false) and str(spawned.get("reason", "")) == "No space for summon":
+			break   # the field is full; the rest would find no tile either
 		if spawned.get("success", false):
 			made += 1
 			var creature: Node = spawned.get("unit", null)
