@@ -319,6 +319,12 @@ const STATS: Array[String] = [
 	#   cover_ignore_pct    % of a target's cover the holder's ranged attacks ignore
 	#   damage_soak         points taken off every hit the holder takes
 	"save_bonus", "status_turns_taken", "stamina_cost_pct", "cover_ignore_pct", "damage_soak",
+	# Perks P3 Task 3, a caster's (each narrowed by applies_to):
+	#   spell_range  tiles added to its spells' range (a touch stays a touch)
+	#   spell_area   tiles added to its spells' area size
+	#   spell_dc     added to the DC of its spells' saves
+	#   push_tiles   tiles added to every push it makes
+	"spell_range", "spell_area", "spell_dc", "push_tiles",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
@@ -326,7 +332,8 @@ const STATS: Array[String] = [
 const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "wound_ward_pct",
 	"status_turns", "stealth_dc", "cast_burn_pct", "summon_budget_pct",
 	"damage_redirect_pct", "teleport_block", "xp_gain_pct", "loot_chance_pct",
-	"save_bonus", "status_turns_taken", "stamina_cost_pct", "cover_ignore_pct", "damage_soak"]
+	"save_bonus", "status_turns_taken", "stamina_cost_pct", "cover_ignore_pct", "damage_soak",
+	"spell_range", "spell_area", "spell_dc", "push_tiles"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
 ## taken by them. Only `multiply` means anything here; a fortify of 0.2 would
@@ -601,7 +608,9 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	"skill_at_least", "supply_at_least", "flag_at_least", "has_unlock", "count_at_least",
 	# Perks P3: the event's damage is at least N% of the struck unit's max HP;
 	# the judged unit has been hit N times by the carrier this fight.
-	"damage_at_least_pct_of_hp", "hits_on_target_at_least"]
+	"damage_at_least_pct_of_hp", "hits_on_target_at_least",
+	# Perks P3 Task 3: the event's spell carries this tag.
+	"spell_tag"]
 const SPELL_DID: Array[String] = ["damage", "status", "heal", "push", "cleanse"]
 ## What `offhand_wielding` may name.
 const WEAPON_KINDS: Array[String] = ["sword", "axe", "mace", "spear", "dagger", "staff",
@@ -880,6 +889,9 @@ const STATUS_TRIGGERS: Array[String] = [
 	"spell_lands",
 	# Perks P1: the carrier went into stealth / came out of it.
 	"hides", "unhides",
+	# Perks P3: a unit on the carrier's side fell (began bleeding out);
+	# `source` is the fallen unit.
+	"ally_downed",
 ]
 
 ## What `upkeep` may charge, and how often. A status with an upkeep costs its
@@ -1715,7 +1727,8 @@ const APPLIES_TO_KEYS: Array[String] = ["school", "tag", "delivery", "attack", "
 	# Perks P3: a status category (control, mental ...), for status_turns(_taken).
 	"category"]
 const APPLIES_TO_STATS: Array[String] = ["stat.mana_cost_pct", "stat.spellpower_pct",
-	"stat.spell_damage", "stat.spell_healing", "stat.status_turns", "stat.status_turns_taken"]
+	"stat.spell_damage", "stat.spell_healing", "stat.status_turns", "stat.status_turns_taken",
+	"stat.spell_range", "stat.spell_area", "stat.spell_dc", "stat.push_tiles"]
 
 
 static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
@@ -3282,6 +3295,10 @@ static func _condition_error(cond) -> String:
 				if DamageType.exists(arg):
 					return ""
 				return "spell_damage_type '%s' is not a damage type" % arg
+			"spell_tag":
+				if typeof(cond[key]) == TYPE_STRING and str(cond[key]) != "":
+					return ""
+				return "spell_tag needs a tag name"
 			"round_at_most":
 				if _is_number(cond[key]) and cond[key] >= 1:
 					return ""

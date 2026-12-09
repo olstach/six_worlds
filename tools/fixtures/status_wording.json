@@ -307,6 +307,9 @@
 	"Fireshield": [
 		"when struck in melee: 5 fire damage to the attacker (plus the spell's value)"
 	],
+	"Flammable": [
+		"fire resistance −20%"
+	],
 	"Fleet": [
 		"movement x1.5"
 	],
@@ -1086,6 +1089,9 @@
 	"True_Sight": [
 		"+2 ranged weapon range",
 		"sees through stealth and invisibility"
+	],
+	"Unsettled": [
+		"mental resistance −20%"
 	],
 	"Unyielding": [
 		"+30% of its base armor armor",

@@ -9832,6 +9832,57 @@
 				}
 			],
 			"description": "Stung into motion."
+		},
+		{
+			"name": "Flammable",
+			"icon": "🔥",
+			"polarity": "negative",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "resist.fire",
+					"mode": "drain",
+					"amount": 20
+				}
+			],
+			"description": "The heat of a burning death spreads."
+		},
+		{
+			"name": "Unsettled",
+			"icon": "🌀",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"mental"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 2
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "resist.mental",
+					"mode": "drain",
+					"amount": 20
+				}
+			],
+			"description": "What it saw is still not sure it was there."
 		}
 	]
 }

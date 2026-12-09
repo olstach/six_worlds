@@ -2900,13 +2900,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Derealization** `derealization`
+- **Derealization** `derealization` — when its spell lands: Initiative Debuff (2 turns) on the unit it landed on
   - desc: Passive. Space magic debuffs applied to enemies reduce their Initiative by 2 for the duration.
   - flavor: What confuses the mind slows the body.
 
 ### Level 2 `2`
 
-- **Widened Space** `widened_space`
+- **Widened Space** `widened_space` — +1 tiles of spell range (for Space spells) · +1 tiles to every push (for Space spells)
   - desc: Passive. Your Space-tagged spells gain +1 tile of range. Movement and displacement effects carry targets or allies 1 additional tile.
   - flavor: Space is not a container. It is a tendency.
 
@@ -2931,10 +2931,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Crowded Mind** `crowded_mind`
+- **Crowded Mind** `crowded_mind` — when its spell lands: Unsettled (2 turns) on the unit it landed on
   - desc: Enemies affected by illusion effects suffer -20% resistance to mental status effects for 2 turns.
   - flavor: (empty)
-- **No Escape** `no_escape` — after extended_binding
+- **No Escape** `no_escape` — after extended_binding · aura: No Escape
   - desc: Bound enemies suffer -20% to saving throws against magic.
   - flavor: (empty)
 - **Mental Aftershock** `mental_aftershock` — when its spell lands: Aftershocked (2 turns) on the unit it landed on
@@ -3448,13 +3448,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Gust Step** `gust_step`
+- **Gust Step** `gust_step` — when it casts a spell: Hasted (2 turns)
   - desc: Jump, Levitate, and Fly spells also grant +1 Movement and +2 Initiative for 2 turns.
   - flavor: (empty)
 
 ### Level 3 `3`
 
-- **Chorus of Birds** `chorus_of_birds`
+- **Chorus of Birds** `chorus_of_birds` — when it casts a spell (20% chance, around it, within 2 tiles): one of Jewel Boon Initiative (3 turns), Jewel Boon Dodge (3 turns), Jewel Boon Armor (3 turns), Hasted (3 turns), picked at random
   - desc:
     > All Air spells have a 20% chance to summon a Songbird (1 HP, high Dodge, non-attacking). Each turn, a Songbird sings, granting a random buff to one nearby ally: +3 Initiative, +1 Movement, +5% Dodge, or +5% Armor. Lasts 3 turns.
   - flavor: (empty)
@@ -3471,7 +3471,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Swift Zephyr** `swift_zephyr` — after gust_step
+- **Swift Zephyr** `swift_zephyr` — after gust_step · +10 dodge (caster has status Hasted or caster has status Fleet)
   - desc: Buffs that increase Movement also grant +10% Dodge for their duration.
   - flavor: (empty)
 - **Mantra of the Roaring One** `mantra_of_the_roaring_one` — mantra
@@ -3502,23 +3502,23 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Cyclone Mastery** `cyclone_mastery` — after scattering_gust
+- **Cyclone Mastery** `cyclone_mastery` — after scattering_gust · +1 tiles to every push
   - desc: Push effects are 50% stronger (push 1 extra tile) and knockdown chance increases to 40%.
   - flavor: (empty)
 
 ### Level 9 `9`
 
-- **The Sky Leans In** `the_sky_leans_in` — after cyclone_mastery
+- **The Sky Leans In** `the_sky_leans_in` — after cyclone_mastery · +1 tiles of spell range (for Air spells) · +1 tiles of spell area (for Air spells)
   - desc:
     > Passive. Air spells you cast gain +1 tile of range and +1 tile of AoE size. Enemies pushed into walls, obstacles, or each other take crushing damage equal to half the tiles they were moved.
   - flavor: It was already moving. You only asked it to move here.
 
 ### Level 10 `10`
 
-- **Conduit of Vayu** `conduit_of_vayu` — after swift_zephyr
+- **Conduit of Vayu** `conduit_of_vayu` — after swift_zephyr · aura: Conduit of Vayu
   - desc: All allies gain +1 Movement, +2 Initiative, and +5% Dodge passively while you are in combat.
   - flavor: Vayu moves through the one who has learned to stop resisting.
-- **Conduit of Rudra** `conduit_of_rudra` — after chain_spark
+- **Conduit of Rudra** `conduit_of_rudra` — after chain_spark · aura: Conduit of Rudra
   - desc: All allies' attacks deal an additional 5% of weapon damage as Air damage and have a 10% chance to stun for 1 turn.
   - flavor: The roar of Rudra passes through the warrior's hands.
 
@@ -4023,10 +4023,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Kindled** `kindled` — +1 status turns
   - desc: Burning effects last 1 additional turn.
   - flavor: (empty)
-- **Touch the Flame** `touch_the_flame`
+- **Touch the Flame** `touch_the_flame` — when its spell lands (15% chance): Burning (2 turns) on the unit it landed on
   - desc: Passive. Your Fire spells have a 15% chance to apply 1 stack of Burning to the target even if the spell does not naturally cause Burning.
   - flavor: Even warmth leaves a mark.
-- **Pressure Before Impact** `pressure_before_impact`
+- **Pressure Before Impact** `pressure_before_impact` — when its spell lands: moves the unit it landed on 1 tile (push)
   - desc: Passive. If a Fire spell deals no Burning but hits successfully, it still pushes the target 1 tile away from you.
   - flavor: The pressure arrives before the heat.
 
@@ -4038,10 +4038,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Warm Smile** `warm_smile`
+- **Warm Smile** `warm_smile` — +1 status turns
   - desc: Charm effects gain +1 turn duration.
   - flavor: (empty)
-- **Choking Heat** `choking_heat`
+- **Choking Heat** `choking_heat` — aura: Choking Heat
   - desc: Enemies inside smoke suffer -15% Attack and -10% Dodge.
   - flavor: (empty)
 - **Mantra of the Red Lotus Lady** `mantra_of_the_red_lotus_lady` — mantra
@@ -4051,7 +4051,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Feed the Fire** `feed_the_fire`
+- **Feed the Fire** `feed_the_fire` — spell damage x1.2 (against a foe target has status Burning)
   - desc: Enemies suffering from Burning take +20% damage from Fire spells.
   - flavor: (empty)
 - **Shared Heat** `shared_heat`
@@ -4063,7 +4063,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Hungry Flames** `hungry_flames` — aura: Hungry Flames
   - desc: Burning enemies have a 25% chance per turn to spread Burning (1 stack) to enemies within 1 tile.
   - flavor: (empty)
-- **Blazing Mind** `blazing_mind`
+- **Blazing Mind** `blazing_mind` — aura: Blazing Mind
   - desc: Charmed or berserk enemies gain 30% Fire vulnerability.
   - flavor: (empty)
 - **Mantra of the Horse Lord** `mantra_of_the_horse_lord` — mantra
@@ -4073,7 +4073,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Spreading Heat** `spreading_heat`
+- **Spreading Heat** `spreading_heat` — kills (around it, within 2 tiles): Flammable (1 turn)
   - desc: Passive. When a Fire spell kills a target that was Burning, all other Burning enemies within 2 tiles take 20% more fire damage for 1 turn.
   - flavor: The air itself starts to boil.
 - **Mantra of the Lotus Blaze** `mantra_of_the_lotus_blaze` — mantra
@@ -4089,7 +4089,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Circle of Embers** `circle_of_embers` — after shared_heat
   - desc: Fire enchantments affect all allies or all enemies in line of sight (chosen at cast time).
   - flavor: (empty)
-- **Fire Sees Through Smoke** `fire_sees_through_smoke`
+- **Fire Sees Through Smoke** `fire_sees_through_smoke` — sees through smoke
   - desc: Your Fire spells ignore line-of-sight penalties caused by smoke.
   - flavor: (empty)
 - **Spreading Flame** `spreading_flame`
@@ -4107,16 +4107,16 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Ashes Remember Heat** `ashes_remember_heat`
   - desc: Enemies killed while burning leave behind a burning terrain effect (2 fire damage/turn for 3 turns) on their tile.
   - flavor: (empty)
-- **The Sun Does Not Ask** `the_sun_does_not_ask`
+- **The Sun Does Not Ask** `the_sun_does_not_ask` — +4 to its spells' save DC (for mind spells)
   - desc: Dominate and Charm spells gain +20% success chance.
   - flavor: (empty)
-- **Where There Is Smoke** `where_there_is_smoke`
+- **Where There Is Smoke** `where_there_is_smoke` — aura: Where There Is Smoke
   - desc: Smoke areas deal 3 fire damage per turn and have a 20% chance per turn to ignite (become burning terrain).
   - flavor: (empty)
 
 ### Level 10 `10`
 
-- **The Fire That Does Not Consume** `the_fire_that_does_not_consume`
+- **The Fire That Does Not Consume** `the_fire_that_does_not_consume` — +3 status turns · kills (around it, within 1 tiles): 50% of the damage dealt as fire damage (at least 1)
   - desc:
     > Passive. Your Fire spells no longer damage allies or destroy terrain you wish to preserve. Burning you apply lasts until dispelled, and enemies killed while Burning explode for half the spell's damage.
   - flavor: It has learned the difference between burning and destroying. That took longer than the fire did.
@@ -4616,13 +4616,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Spring of Life** `spring_of_life` — after healing_waters
+- **Spring of Life** `spring_of_life` — after healing_waters · when an ally falls (once a fight): raises the fallen
   - desc: Once per combat, when an ally would begin bleeding out, automatically cast a free heal on them (30% of your Spellpower as HP).
   - flavor: (empty)
 
 ### Level 9 `9`
 
-- **Permafrost** `permafrost` — after deep_freeze
+- **Permafrost** `permafrost` — after deep_freeze · kills (around it, within 1 tiles): 25% of the damage dealt as ice damage (at least 1) · aura: Permafrost
   - desc:
     > Frozen enemies take +30% damage from all sources. Shattering a Frozen enemy (killing them while Frozen) deals 25% of the kill damage to all enemies within 1 tile.
   - flavor: (empty)
@@ -5091,7 +5091,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Skull Crack** `skull_crack` — blow damage x1.2 (with a mace, against a foe carrying Stunned or carrying Dazed)
   - desc: Stunned or Dazed enemies take +20% damage from all sources.
   - flavor: (empty)
-- **Earthquake** `earthquake` — after ground_slam
+- **Earthquake** `earthquake` — after ground_slam · +1 tiles of spell area (for Maces spells)
   - desc: Ground Slam affects a 2-tile radius and creates difficult terrain for 2 turns.
   - flavor: (empty)
 - **Juggernaut** `juggernaut` — immune to slowed (above half HP) · immune to pushed (above half HP) · immune to rooted (above half HP)
@@ -5213,7 +5213,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Iron Shirt Training** `iron_shirt_training`
+- **Iron Shirt Training** `iron_shirt_training` — +15% spellpower (for Earth spells)
   - desc: Earth defensive spells (Stone Skin, Iron Will, etc.) gain +15% effectiveness.
   - flavor: (empty)
 
@@ -5266,7 +5266,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Bedrock** `bedrock`
+- **Bedrock** `bedrock` — +5% of its base armor armor (on hills or on mountains or on ruins) · pushed resistance +5% (on hills or on mountains or on ruins)
   - desc: Passive. You and allies standing on earth or stone terrain gain +5% Armor and +5% resistance to forced movement.
   - flavor: (empty)
 - **Mantra of the Jeweled Mountain** `mantra_of_the_jeweled_mountain` — mantra
@@ -5292,7 +5292,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **Root and Summit** `root_and_summit`
+- **Root and Summit** `root_and_summit` — immune to pushed (on hills or on mountains or on ruins) · all damage resistance +30% (on hills or on mountains or on ruins)
   - desc:
     > Passive. While standing on earth, stone or ground you have shaped, you cannot be moved against your will and gain +30% to all Resistances. Your Earth spells treat the battlefield's terrain as one tier more favourable.
   - flavor: The mountain is not stubborn. It simply has nowhere it would rather be.
@@ -7634,6 +7634,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Cold or stone slows every step.
 - **Crystallized** `Crystallized` — negative · turns 2 · −15% of the target's armor armor
   - desc: Armour grown brittle as glass.
+- **Flammable** `Flammable` — negative · turns 1 · fire resistance −20%
+  - desc: The heat of a burning death spreads.
 
 ## Stance `stance`
 
@@ -7861,6 +7863,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Thoughts scattered by a sudden spell.
 - **Startled** `Startled` — negative · turns 1 · −25% of the target's initiative initiative
   - desc: Caught flat-footed.
+- **Unsettled** `Unsettled` — negative · turns 2 · mental resistance −20%
+  - desc: What it saw is still not sure it was there.
 
 # Traits
 

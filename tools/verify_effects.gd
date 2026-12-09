@@ -2690,7 +2690,10 @@ const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_S
 	"Chilled",
 	# Perks P3 Task 2: the statuses and auras the built perks name.
 	"Opening", "Flowing", "Unyielding", "Last_Breath", "Ranging", "Measured", "Fleet",
-	"intimidating_force", "point_control"]
+	"intimidating_force", "point_control",
+	# Perks P3 Task 3.
+	"Flammable", "Unsettled", "conduit_of_rudra", "conduit_of_vayu", "choking_heat",
+	"blazing_mind", "where_there_is_smoke", "no_escape", "permafrost"]
 
 ## Flags a status gained when a spell's `special` key became one: the key
 ## used to do on the spell what the flag now does on the status.

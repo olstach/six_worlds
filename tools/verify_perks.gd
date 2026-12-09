@@ -26,7 +26,7 @@ const P3_TRIAGE_PATH: String = "res://tools/fixtures/p3_triage.json"
 const PERK_MECHANICS: Array[String] = ["effects", "while_active", "triggers", "flags",
 	"aura", "unlocks", "technique", "status"]
 
-const EXPECTED_CHECKS: int = 12
+const EXPECTED_CHECKS: int = 13
 
 var failures: int = 0
 var checks_run: int = 0
@@ -105,8 +105,9 @@ func _ready() -> void:
 	if "--p3-only" in OS.get_cmdline_user_args():
 		_check_p3_accounted()
 		_check_p3_weapons()
-		if checks_run != 2:
-			_fail("%d of 2 P3 checks completed — one aborted partway" % checks_run)
+		_check_p3_schools()
+		if checks_run != 3:
+			_fail("%d of 3 P3 checks completed — one aborted partway" % checks_run)
 		print("VERIFY %s (P3 checks only)" % ("OK" if failures == 0 else "FAILED"))
 		get_tree().quit(0 if failures == 0 else 1)
 		return
@@ -122,6 +123,7 @@ func _ready() -> void:
 	_check_review_fixes()
 	_check_p3_accounted()
 	_check_p3_weapons()
+	_check_p3_schools()
 
 	# Last, on purpose: it seeds the RNG before every measurement. On a fresh
 	# grid, as the baseline and --write-p3-changes measure (the blow checks
@@ -1197,6 +1199,56 @@ func _check_p3_weapons() -> void:
 	CombatManager.apply_damage(calm, 150, "physical", null)
 	if calm.current_hp != 950:
 		_fail("Damage Control (max HP 1000) took a 150 hit down to %d HP, wanted 950" % calm.current_hp)
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(held)
+	_done()
+
+
+## P3 Task 3: the elemental schools — what the probes cannot reach.
+func _check_p3_schools() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var P: int = CombatManager.Team.PLAYER
+	var E: int = CombatManager.Team.ENEMY
+	SpellMeasure._clear_field(grid)
+	# The Sky Leans In: +1 range and +1 area on an Air spell, nothing on a Fire one.
+	var mage: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["the_sky_leans_in", "feed_the_fire"], "", [])
+	var burning: CombatUnit = _blow_unit(E, Vector2i(7, 5), [], "", [])
+	var cold: CombatUnit = _blow_unit(E, Vector2i(9, 5), [], "", [])
+	CombatManager.all_units = [mage, burning, cold]
+	for id in ["air_bomb", "fireball"]:
+		var base: Dictionary = CombatManager.get_spell(id)
+		var grown: Dictionary = CombatManager.spell_as_cast_by(mage, base)
+		var d_range: int = int(grown.get("range", 0)) - int(base.get("range", 0))
+		var d_area: int = int(grown.get("area", {}).get("size", 0)) - int(base.get("area", {}).get("size", 0))
+		var want: int = 1 if id == "air_bomb" else 0
+		if d_range != want or d_area != want:
+			_fail("The Sky Leans In on %s: range %+d, area %+d; wanted %+d each" % [id, d_range, d_area, want])
+	# Feed the Fire: x1.2 Fire spell damage against a Burning foe only.
+	CombatManager._apply_status_effect(burning, "Burning", 3, 0, null)
+	var fire: Dictionary = CombatManager.get_spell("fireball")
+	var mults: Array[float] = []
+	for foe in [burning, cold]:
+		mage.perk_attack_target = foe
+		mults.append(ValuePaths.apply_to(mage, "stat.spell_damage", 1.0, fire))
+	mage.perk_attack_target = null
+	if not is_equal_approx(mults[0], 1.2) or not is_equal_approx(mults[1], 1.0):
+		_fail("Feed the Fire: x%s against a burning foe, x%s against a cold one; wanted x1.2 and x1"
+			% [mults[0], mults[1]])
+	# Spring of Life: the first ally to fall rises; the second stays down.
+	SpellMeasure._clear_field(grid)
+	var healer: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["spring_of_life"], "", [])
+	var first: CombatUnit = _blow_unit(P, Vector2i(6, 5), [], "", [])
+	var second: CombatUnit = _blow_unit(P, Vector2i(4, 5), [], "", [])
+	CombatManager.all_units = [healer, first, second]
+	if "--debug-p3" in OS.get_cmdline_user_args():
+		CombatManager.combat_log.connect(func(m): print("   log: ", m))
+		print("   healer statuses: ", healer.status_effects.map(func(e): return e.get("status")))
+	CombatManager._start_bleed_out(first)
+	CombatManager._start_bleed_out(second)
+	if first.is_bleeding_out or first.current_hp <= 0:
+		_fail("Spring of Life: the first ally to fall did not rise")
+	if not second.is_bleeding_out:
+		_fail("Spring of Life raised a second ally in one fight")
 	SpellMeasure._clear_field(grid)
 	SpellMeasure._let_go(held)
 	_done()

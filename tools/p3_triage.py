@@ -66,6 +66,10 @@ SYSTEMS = {
     # Task 2 rulings: falls and jumps; blows that count as magic.
     "climbing": ["cats_landing"],
     "magic_weapons": ["hands_like_iron"],
+    # Task 3 rulings.
+    "spell_riders": ["crushing_gravity", "forced_translation", "waters_memory",
+                     "this_place_is_fixed", "fortify_position"],
+    "spell_crits": ["critical_combustion"],
 }
 SYSTEM_OF = {pid: name for name, ids in SYSTEMS.items() for pid in ids}
 

@@ -3209,6 +3209,23 @@ func _fire_enemy_damaged(hurt: Node, damage: int, damage_type: String) -> void:
 var _in_enemy_damaged: bool = false
 
 
+## The `ally_downed` trigger (perks P3, Spring of Life): every living unit on
+## the fallen unit's side runs it, with the fallen unit as its source.
+func _fire_ally_downed(fallen: Node) -> void:
+	for other in all_units.duplicate():
+		if other == null or other == fallen or not is_instance_valid(other) or other.is_dead \
+				or ("is_bleeding_out" in other and other.is_bleeding_out) \
+				or not "team" in other or other.team != fallen.team or not "status_effects" in other:
+			continue
+		for entry in other.status_effects.duplicate():
+			if _status_entry_index(other, entry) == -1:
+				continue
+			var triggers: Array = _status_effects.get(str(entry.get("status", "")), {}).get("triggers", [])
+			for i in triggers.size():
+				if typeof(triggers[i]) == TYPE_DICTIONARY and str(triggers[i].get("on", "")) == "ally_downed":
+					_run_status_trigger(other, entry, i, {"source": fallen})
+
+
 func _fire_enemy_damaged_now(hurt: Node, damage: int, damage_type: String) -> void:
 	for other in all_units.duplicate():
 		if other == null or other == hurt or not is_instance_valid(other) or other.is_dead \
@@ -3233,6 +3250,7 @@ func _start_bleed_out(unit: Node) -> void:
 	unit.is_bleeding_out = true
 	unit.bleed_out_turns = BLEED_OUT_TURNS
 	unit.current_hp = 0
+	_fire_ally_downed(unit)
 	# A fallen chanter's chant ends, and with it what it gave (its gifts
 	# last "until the mantra ends").
 	if "active_mantras" in unit and not unit.active_mantras.is_empty():
@@ -4015,9 +4033,35 @@ func get_castable_spells(unit: Node) -> Array[Dictionary]:
 		if can_cast.success:
 			var spell_copy = spell.duplicate(true)
 			spell_copy["id"] = spell_id
-			result.append(spell_copy)
+			result.append(spell_as_cast_by(unit, spell_copy))
 
 	return result
+
+
+## A spell as `caster` casts it (perks P3): its range grown by the caster's
+## stat.spell_range holds and its area by stat.spell_area, each narrowed by
+## applies_to (school, tag ...). A touch stays a touch; an area whose size is
+## not a number of tiles ("battlefield") is left alone. Returns `spell` itself
+## when nothing changes, else a copy.
+func spell_as_cast_by(caster: Node, spell: Dictionary) -> Dictionary:
+	if caster == null or not is_instance_valid(caster) or not "effect_holds" in caster or spell.is_empty():
+		return spell
+	var more_range: int = int(ValuePaths.apply_to(caster, "stat.spell_range", 0.0, spell))
+	var more_area: int = int(ValuePaths.apply_to(caster, "stat.spell_area", 0.0, spell))
+	if more_range == 0 and more_area == 0:
+		return spell
+	var out: Dictionary = spell.duplicate(true)
+	if more_range != 0 and SpellInfo.delivery_kind(out) != "touch":
+		if out.get("range", null) is int and int(out["range"]) > 1:
+			out["range"] = maxi(1, int(out["range"]) + more_range)
+		var target: Dictionary = out.get("target", {})
+		if (target.get("range", null) is int or target.get("range", null) is float) and int(target["range"]) > 1:
+			target["range"] = maxi(1, int(target["range"]) + more_range)
+	var area: Dictionary = out.get("area", {})
+	if more_area != 0 and (area.get("size", null) is int or area.get("size", null) is float) \
+			and int(area["size"]) > 0:
+		area["size"] = maxi(1, int(area["size"]) + more_area)
+	return out
 
 
 ## Check if a unit can cast a specific spell
@@ -4113,6 +4157,7 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 	var spell = get_spell(spell_id)
 	if spell.is_empty():
 		return {"success": false, "reason": "Unknown spell"}
+	spell = spell_as_cast_by(caster, spell)
 
 	# Effective levels, the same map get_castable_spells builds.
 	var skills: Dictionary = CharacterSystem.get_effective_skills(caster.character_data)
@@ -8317,7 +8362,7 @@ func imbue_refusal(user: Node, spell_id: String = "") -> String:
 
 ## The tiles `user` may aim the technique at.
 func technique_targets(user: Node, technique_id: String, source: Dictionary = {}) -> Array[Vector2i]:
-	var spell: Dictionary = technique_spell(technique_id, source)
+	var spell: Dictionary = spell_as_cast_by(user, technique_spell(technique_id, source))
 	if spell.is_empty():
 		return []
 	# One that needs no aim (the user, the party, an area round the user) is
@@ -8421,7 +8466,7 @@ func use_technique(user: Node, technique_id: String, target_pos: Vector2i,
 		return {"success": false, "reason": why}
 	var owner: Dictionary = source if not source.is_empty() else PerkSystem.get_perk_data(technique_id)
 	var t: Dictionary = owner.get("technique", {})
-	var spell: Dictionary = technique_spell(technique_id, source)
+	var spell: Dictionary = spell_as_cast_by(user, technique_spell(technique_id, source))
 	# `choice`: the option of a `choose` its user picked (the default if
 	# none), clamped to the options there are, and reported in the result.
 	if choice >= 0:
@@ -9576,6 +9621,11 @@ func reposition(unit: Node, spec: Dictionary, source: Node = null,
 
 	if Repositioning.is_travelled(mode):
 		var tiles: int = Repositioning.distance_for(spec, source)
+		# stat.push_tiles (perks P3, Cyclone Mastery, Widened Space): the
+		# source's holds, narrowed by the spell it is casting, if any.
+		if mode == "push" and source != null and is_instance_valid(source) and "effect_holds" in source:
+			var casting: Dictionary = source.casting_spell if "casting_spell" in source else {}
+			tiles = maxi(0, tiles + int(ValuePaths.apply_to(source, "stat.push_tiles", 0.0, casting)))
 		if mode == "pull":
 			tiles = -tiles
 		var direction: Vector2i = Repositioning.direction_for(spec, source, unit)

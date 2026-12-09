@@ -1574,6 +1574,192 @@
           "amount": 10
         }
       ]
+    },
+    "conduit_of_rudra": {
+      "name": "Conduit of Rudra",
+      "radius": 99,
+      "affects": "allies",
+      "self_included": true,
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "target.sheet.damage",
+            "value": 5,
+            "round": "down"
+          }
+        }
+      ]
+    },
+    "conduit_of_vayu": {
+      "name": "Conduit of Vayu",
+      "radius": 99,
+      "affects": "allies",
+      "self_included": true,
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.movement",
+          "mode": "fortify",
+          "amount": 1
+        },
+        {
+          "op": "modify",
+          "value": "stat.initiative",
+          "mode": "fortify",
+          "amount": 2
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 5
+        }
+      ]
+    },
+    "choking_heat": {
+      "name": "Choking Heat",
+      "radius": 99,
+      "affects": "enemies",
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "drain",
+          "amount": 15,
+          "if": [
+            {
+              "target_in_terrain": "smoke"
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "drain",
+          "amount": 10,
+          "if": [
+            {
+              "target_in_terrain": "smoke"
+            }
+          ]
+        }
+      ]
+    },
+    "blazing_mind": {
+      "name": "Blazing Mind",
+      "radius": 99,
+      "affects": "enemies",
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "resist.fire",
+          "mode": "drain",
+          "amount": 30,
+          "if": [
+            {
+              "any_of": [
+                {
+                  "target_has_status": "Charmed"
+                },
+                {
+                  "target_has_status": "Berserk"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "where_there_is_smoke": {
+      "name": "Where There Is Smoke",
+      "radius": 99,
+      "affects": "enemies",
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Burning",
+          "duration": 1,
+          "if": [
+            {
+              "target_in_terrain": "smoke"
+            },
+            {
+              "target_lacks": "Burning"
+            }
+          ]
+        }
+      ]
+    },
+    "no_escape": {
+      "name": "No Escape",
+      "radius": 99,
+      "affects": "enemies",
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.save_bonus",
+          "mode": "drain",
+          "amount": 20,
+          "if": [
+            {
+              "any_of": [
+                {
+                  "target_has_status": "Held"
+                },
+                {
+                  "target_has_status": "Rooted"
+                },
+                {
+                  "target_has_status": "Entangled"
+                },
+                {
+                  "target_has_status": "Grappled"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "permafrost": {
+      "name": "Permafrost",
+      "radius": 99,
+      "affects": "enemies",
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.physical_damage_taken",
+          "mode": "multiply",
+          "amount": 1.3,
+          "if": [
+            {
+              "target_has_status": "Frozen"
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.magic_damage_taken",
+          "mode": "multiply",
+          "amount": 1.3,
+          "if": [
+            {
+              "target_has_status": "Frozen"
+            }
+          ]
+        }
+      ]
     }
   },
   "_comment_immune_system": "Immune System guards against three afflictions — things that happen to you rather than things that hit you — with `resist.poison`, `resist.bleed` and `resist.disease`. Its 15 reads as a 15% chance not to catch them (Resistance.resists_affliction) and, for poison, 15% off poison damage too (Resistance.total)."

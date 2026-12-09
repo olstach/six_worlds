@@ -153,6 +153,7 @@ const TRIGGER_WORDS: Dictionary = {
 	"enemy_leaves_reach": "When an enemy leaves its reach",
 	"spell_lands": "When its spell lands",
 	"casts": "When it casts a spell",
+	"ally_downed": "When an ally falls",
 }
 
 ## Who `to: "source"` is, by what set the trigger off.
@@ -163,7 +164,7 @@ const SOURCE_WORDS: Dictionary = {
 	"ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
 	"enemy_damaged": "the enemy hurt", "dodged": "the attacker",
 	"misses": "the unit it missed", "enemy_leaves_reach": "the enemy that left",
-	"spell_lands": "the unit it landed on",
+	"spell_lands": "the unit it landed on", "ally_downed": "the fallen ally",
 }
 
 ## What a `periodic` effect's `when` reads as.
@@ -1062,6 +1063,10 @@ const STAT_WORDS: Dictionary = {
 	"stamina_cost_pct": "% stamina cost",
 	"cover_ignore_pct": "% of a target's cover ignored",
 	"damage_soak": "damage taken off every hit",
+	"spell_range": "tiles of spell range",
+	"spell_area": "tiles of spell area",
+	"spell_dc": "to its spells' save DC",
+	"push_tiles": "tiles to every push",
 }
 
 
@@ -1181,6 +1186,8 @@ static func condition_words(cond) -> String:
 			return "when the hit deals at least %d%% of the foe's max HP" % int(arg)
 		"hits_on_target_at_least":
 			return "after %d hits on the same foe" % int(arg)
+		"spell_tag":
+			return "with a %s spell" % str(arg).replace("_", " ")
 	return "%s %s" % [key.replace("_", " "), str(arg)]
 
 

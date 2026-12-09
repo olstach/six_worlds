@@ -86,7 +86,7 @@ SOURCE_WORDS = {"struck": "the attacker", "attacked_in_melee": "the attacker",
                 "ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
                 "enemy_damaged": "the enemy hurt", "dodged": "the attacker",
                 "misses": "the unit it missed", "enemy_leaves_reach": "the enemy that left",
-                "spell_lands": "the unit it landed on"}
+                "spell_lands": "the unit it landed on", "ally_downed": "the fallen ally"}
 TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of its turn",
                  "turn_end": "at the end of its turn", "struck": "when struck",
                  "applied": "when it comes on",
@@ -100,7 +100,8 @@ TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of it
                  "misses": "when its attack misses",
                  "enemy_leaves_reach": "when an enemy leaves its reach",
                  "spell_lands": "when its spell lands",
-                 "casts": "when it casts a spell"}
+                 "casts": "when it casts a spell",
+                 "ally_downed": "when an ally falls"}
 PERIODIC_WORDS = {"turn_start": "at the start of each turn",
                   "turn_end": "at the end of each turn"}
 WORLD_WORDS = {"food_use": "food eaten", "rest_recovery": "rest recovered",
@@ -117,6 +118,10 @@ STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged
               "stamina_cost_pct": "% stamina cost",
               "cover_ignore_pct": "% of a target's cover ignored",
               "damage_soak": "damage taken off every hit",
+              "spell_range": "tiles of spell range",
+              "spell_area": "tiles of spell area",
+              "spell_dc": "to its spells' save DC",
+              "push_tiles": "tiles to every push",
 }
 
 
@@ -352,6 +357,8 @@ def condition_words(cond) -> str:
         return f"when the hit deals at least {int(arg)}% of the foe's max HP"
     if key == "hits_on_target_at_least":
         return f"after {int(arg)} hits on the same foe"
+    if key == "spell_tag":
+        return f"with a {str(arg).replace('_', ' ')} spell"
     return "%s %s" % (key.replace("_", " "), arg)
 
 

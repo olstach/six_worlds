@@ -253,6 +253,122 @@ AURAS = {
 }
 
 
+# ── Task 3: the elemental schools ────────────────────────────────────────────
+EARTHY = {"any_of": ["on_terrain_hills", "on_terrain_mountains", "on_terrain_ruins"]}
+PERKS.update({
+    # Air
+    "gust_step": {"triggers": [on("casts", [apply("Hasted", 2)],
+                                  {"spell_school": "air"}, {"spell_tag": "mobility"})]},
+    "chorus_of_birds": {"triggers": [on("casts", [
+        {"op": "pick_one", "to": "random_ally_in_area",
+         "of": [{k: v for k, v in apply(s, 3).items() if k != "to"} for s in
+                ("Jewel_Boon_Initiative", "Jewel_Boon_Dodge", "Jewel_Boon_Armor", "Hasted")]}],
+        {"spell_school": "air"}, chance=20, radius=2)]},
+    "swift_zephyr": {"while_active": [hold("stat.dodge", 10, {"any_of": [
+        {"caster_has_status": "Hasted"}, {"caster_has_status": "Fleet"}]})]},
+    "cyclone_mastery": {"while_active": [hold("stat.push_tiles", 1)]},
+    "the_sky_leans_in": {"while_active": [
+        hold("stat.spell_range", 1, applies_to={"school": "air"}),
+        hold("stat.spell_area", 1, applies_to={"school": "air"})]},
+    "conduit_of_rudra": {"aura": "conduit_of_rudra"},
+    "conduit_of_vayu": {"aura": "conduit_of_vayu"},
+    # Earth
+    "iron_shirt_training": {"while_active": [hold("stat.spellpower_pct", 15,
+                                                  applies_to={"school": "earth", "tag": "buff"})]},
+    "bedrock": {"while_active": [hold("stat.armor", pct("caster.sheet.armor", 5), EARTHY),
+                                 hold("resist.Pushed", 5, EARTHY)]},
+    "root_and_summit": {"while_active": [hold("resist.Pushed", 100, EARTHY),
+                                         hold("resist.all", 30, EARTHY)]},
+    "earthquake": {"while_active": [hold("stat.spell_area", 1, applies_to={"school": "maces"})]},
+    # Fire
+    "pressure_before_impact": {"triggers": [on("spell_lands", [
+        {"op": "move", "mode": "push", "tiles": 1, "to": "source"}],
+        {"spell_school": "fire"}, {"spell_did": "damage"}, {"none_of": [{"source_has": "Burning"}]})]},
+    "touch_the_flame": {"triggers": [on("spell_lands", [apply("Burning", 2, to="source")],
+                                        {"spell_school": "fire"}, chance=15)]},
+    "choking_heat": {"aura": "choking_heat"},
+    "warm_smile": {"while_active": [hold("stat.status_turns", 1, applies_to={"status": "Charmed"})]},
+    "feed_the_fire": {"while_active": [hold("stat.spell_damage", 1.2, mode="multiply",
+                                            applies_to={"school": "fire"},
+                                            **{"if": [{"against": [{"target_has_status": "Burning"}]}]})]},
+    "blazing_mind": {"aura": "blazing_mind"},
+    "spreading_heat": {"triggers": [on("kills", [
+        apply("Flammable", 1, to="enemies_in_area", **{"if": [{"target_has_status": "Burning"}]})],
+        {"source_has": "Burning"}, radius=2)]},
+    "fire_sees_through_smoke": {"flags": ["see_through_smoke"]},
+    "the_sun_does_not_ask": {"while_active": [hold("stat.spell_dc", 4, applies_to={"tag": "mind"})]},
+    "where_there_is_smoke": {"aura": "where_there_is_smoke"},
+    "the_fire_that_does_not_consume": {
+        "while_active": [hold("stat.status_turns", 3, applies_to={"status": "Burning"})],
+        "triggers": [on("kills", [{"op": "damage", "to": "enemies_in_area", "type": "fire",
+                                   "amount": {"from": "event.damage", "pct": 50, "round": "down",
+                                              "min": 1}}],
+                        {"source_has": "Burning"}, radius=1)]},
+    # Space
+    "derealization": {"triggers": [on("spell_lands", [apply("Initiative_Debuff", 2, to="source")],
+                                      {"spell_school": "space"},
+                                      {"any_of": [{"spell_tag": "debuff"}, {"spell_tag": "cc"}]})]},
+    "widened_space": {"while_active": [hold("stat.spell_range", 1, applies_to={"school": "space"}),
+                                       hold("stat.push_tiles", 1, applies_to={"school": "space"})]},
+    "crowded_mind": {"triggers": [on("spell_lands", [apply("Unsettled", 2, to="source")],
+                                     {"spell_tag": "illusion"})]},
+    "no_escape": {"aura": "no_escape"},
+    # Water
+    "spring_of_life": {"triggers": [on("ally_downed", [
+        {"op": "resurrect", "tier": "revive", "hp_pct": 10, "to": "source"}], limit=ONCE_A_FIGHT)]},
+    "permafrost": {
+        "aura": "permafrost",
+        "triggers": [on("kills", [{"op": "damage", "to": "enemies_in_area", "type": "ice",
+                                   "amount": {"from": "event.damage", "pct": 25, "round": "down",
+                                              "min": 1}}],
+                        {"source_has": "Frozen"}, radius=1)]},
+})
+
+STATUSES.update({
+    "Flammable": {"icon": "🔥", "polarity": "negative", "categories": ["magical"],
+                  "scope": "combat", "duration": {"kind": "turns", "base": 1},
+                  "stacking": {"mode": "refresh"},
+                  "while_active": [hold("resist.fire", 20, mode="drain")],
+                  "description": "The heat of a burning death spreads."},
+    "Unsettled": {"icon": "🌀", "polarity": "negative", "categories": ["magical", "mental"],
+                  "scope": "combat", "duration": {"kind": "turns", "base": 2},
+                  "stacking": {"mode": "refresh"},
+                  "while_active": [hold("resist.mental", 20, mode="drain")],
+                  "description": "What it saw is still not sure it was there."},
+})
+
+FOES_ALL = {"radius": 99, "affects": "enemies", "one_source": True}
+FRIENDS_ALL = {"radius": 99, "affects": "allies", "self_included": True, "one_source": True}
+AURAS.update({
+    "conduit_of_rudra": {"name": "Conduit of Rudra", **FRIENDS_ALL,
+                         "while_inside": [hold("stat.damage", pct("target.sheet.damage", 5))]},
+    "conduit_of_vayu": {"name": "Conduit of Vayu", **FRIENDS_ALL,
+                        "while_inside": [hold("stat.movement", 1), hold("stat.initiative", 2),
+                                         hold("stat.dodge", 5)]},
+    "choking_heat": {"name": "Choking Heat", **FOES_ALL,
+                     "while_inside": [hold("stat.accuracy", 15, {"target_in_terrain": "smoke"},
+                                           mode="drain"),
+                                      hold("stat.dodge", 10, {"target_in_terrain": "smoke"},
+                                           mode="drain")]},
+    "blazing_mind": {"name": "Blazing Mind", **FOES_ALL,
+                     "while_inside": [hold("resist.fire", 30, {"any_of": [
+                         {"target_has_status": "Charmed"}, {"target_has_status": "Berserk"}]},
+                         mode="drain")]},
+    "where_there_is_smoke": {"name": "Where There Is Smoke", **FOES_ALL,
+                             "while_inside": [{**{k: v for k, v in apply("Burning", 1).items() if k != "to"}, "if": [
+                                 {"target_in_terrain": "smoke"}, {"target_lacks": "Burning"}]}]},
+    "no_escape": {"name": "No Escape", **FOES_ALL,
+                  "while_inside": [hold("stat.save_bonus", 20, {"any_of": [
+                      {"target_has_status": n} for n in ("Held", "Rooted", "Entangled", "Grappled")]},
+                      mode="drain")]},
+    "permafrost": {"name": "Permafrost", **FOES_ALL,
+                   "while_inside": [hold("stat.physical_damage_taken", 1.3,
+                                         {"target_has_status": "Frozen"}, mode="multiply"),
+                                    hold("stat.magic_damage_taken", 1.3,
+                                         {"target_has_status": "Frozen"}, mode="multiply")]},
+})
+
+
 def _write(path: Path, data, text: str) -> bool:
     out = canonical_dumps(data, detect_indent(text))
     if out == text:

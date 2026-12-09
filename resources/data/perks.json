@@ -1353,7 +1353,27 @@
       "requires_perks": [],
       "description": "Passive. Your Space-tagged spells gain +1 tile of range. Movement and displacement effects carry targets or allies 1 additional tile.",
       "flavor": "Space is not a container. It is a tendency.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_range",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "space"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "stat.push_tiles",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "space"
+          }
+        }
+      ]
     },
     "derealization": {
       "name": "Derealization",
@@ -1362,7 +1382,36 @@
       "requires_perks": [],
       "description": "Passive. Space magic debuffs applied to enemies reduce their Initiative by 2 for the duration.",
       "flavor": "What confuses the mind slows the body.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "if": [
+            {
+              "spell_school": "space"
+            },
+            {
+              "any_of": [
+                {
+                  "spell_tag": "debuff"
+                },
+                {
+                  "spell_tag": "cc"
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Initiative_Debuff",
+              "duration": 2,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "deceptive_reach": {
       "name": "Deceptive Reach",
@@ -1391,7 +1440,26 @@
       "requires_perks": [],
       "description": "Enemies affected by illusion effects suffer -20% resistance to mental status effects for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "if": [
+            {
+              "spell_tag": "illusion"
+            }
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Unsettled",
+              "duration": 2,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "shared_step": {
       "name": "Shared Step",
@@ -1463,7 +1531,8 @@
       ],
       "description": "Bound enemies suffer -20% to saving throws against magic.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "no_escape"
     },
     "this_place_is_fixed": {
       "name": "This Place Is Fixed",
@@ -3188,7 +3257,29 @@
       "requires_perks": [],
       "description": "Jump, Levitate, and Fly spells also grant +1 Movement and +2 Initiative for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "casts",
+          "if": [
+            {
+              "spell_school": "air"
+            },
+            {
+              "spell_tag": "mobility"
+            }
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Hasted",
+              "duration": 2,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "swift_zephyr": {
       "name": "Swift Zephyr",
@@ -3199,7 +3290,27 @@
       ],
       "description": "Buffs that increase Movement also grant +10% Dodge for their duration.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            {
+              "any_of": [
+                {
+                  "caster_has_status": "Hasted"
+                },
+                {
+                  "caster_has_status": "Fleet"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "conduit_of_vayu": {
       "name": "Conduit of Vayu",
@@ -3210,7 +3321,8 @@
       ],
       "description": "All allies gain +1 Movement, +2 Initiative, and +5% Dodge passively while you are in combat.",
       "flavor": "Vayu moves through the one who has learned to stop resisting.",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "conduit_of_vayu"
     },
     "sharpened_aim": {
       "name": "Sharpened Aim",
@@ -3354,7 +3466,15 @@
       ],
       "description": "Push effects are 50% stronger (push 1 extra tile) and knockdown chance increases to 40%.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.push_tiles",
+          "mode": "fortify",
+          "amount": 1
+        }
+      ]
     },
     "static_edge": {
       "name": "Static Edge",
@@ -3430,7 +3550,8 @@
       ],
       "description": "All allies' attacks deal an additional 5% of weapon damage as Air damage and have a 10% chance to stun for 1 turn.",
       "flavor": "The roar of Rudra passes through the warrior's hands.",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "conduit_of_rudra"
     },
     "chorus_of_birds": {
       "name": "Chorus of Birds",
@@ -3439,7 +3560,51 @@
       "requires_perks": [],
       "description": "All Air spells have a 20% chance to summon a Songbird (1 HP, high Dodge, non-attacking). Each turn, a Songbird sings, granting a random buff to one nearby ally: +3 Initiative, +1 Movement, +5% Dodge, or +5% Armor. Lasts 3 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "casts",
+          "if": [
+            {
+              "spell_school": "air"
+            }
+          ],
+          "chance": 20,
+          "radius": 2,
+          "effects": [
+            {
+              "op": "pick_one",
+              "to": "random_ally_in_area",
+              "of": [
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Jewel_Boon_Initiative",
+                  "duration": 3
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Jewel_Boon_Dodge",
+                  "duration": 3
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Jewel_Boon_Armor",
+                  "duration": 3
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Hasted",
+                  "duration": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "host_of_the_winds": {
       "name": "Host of the Winds",
@@ -5379,7 +5544,27 @@
       "requires_perks": [],
       "description": "Passive. Your Fire spells have a 15% chance to apply 1 stack of Burning to the target even if the spell does not naturally cause Burning.",
       "flavor": "Even warmth leaves a mark.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "if": [
+            {
+              "spell_school": "fire"
+            }
+          ],
+          "chance": 15,
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Burning",
+              "duration": 2,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "pressure_before_impact": {
       "name": "Pressure Before Impact",
@@ -5388,7 +5573,35 @@
       "requires_perks": [],
       "description": "Passive. If a Fire spell deals no Burning but hits successfully, it still pushes the target 1 tile away from you.",
       "flavor": "The pressure arrives before the heat.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "if": [
+            {
+              "spell_school": "fire"
+            },
+            {
+              "spell_did": "damage"
+            },
+            {
+              "none_of": [
+                {
+                  "source_has": "Burning"
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "op": "move",
+              "mode": "push",
+              "tiles": 1,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "hungry_flames": {
       "name": "Hungry Flames",
@@ -5407,7 +5620,27 @@
       "requires_perks": [],
       "description": "Enemies suffering from Burning take +20% damage from Fire spells.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_damage",
+          "mode": "multiply",
+          "amount": 1.2,
+          "applies_to": {
+            "school": "fire"
+          },
+          "if": [
+            {
+              "against": [
+                {
+                  "target_has_status": "Burning"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "nothing_burns_alone": {
       "name": "Nothing Burns Alone",
@@ -5459,7 +5692,32 @@
       "requires_perks": [],
       "description": "Passive. When a Fire spell kills a target that was Burning, all other Burning enemies within 2 tiles take 20% more fire damage for 1 turn.",
       "flavor": "The air itself starts to boil.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "kills",
+          "if": [
+            {
+              "source_has": "Burning"
+            }
+          ],
+          "radius": 2,
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Flammable",
+              "duration": 1,
+              "to": "enemies_in_area",
+              "if": [
+                {
+                  "target_has_status": "Burning"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "ashes_remember_heat": {
       "name": "Ashes Remember Heat",
@@ -5530,7 +5788,18 @@
       "requires_perks": [],
       "description": "Charm effects gain +1 turn duration.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "status": "Charmed"
+          }
+        }
+      ]
     },
     "blazing_mind": {
       "name": "Blazing Mind",
@@ -5539,7 +5808,8 @@
       "requires_perks": [],
       "description": "Charmed or berserk enemies gain 30% Fire vulnerability.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "blazing_mind"
     },
     "the_sun_does_not_ask": {
       "name": "The Sun Does Not Ask",
@@ -5548,7 +5818,18 @@
       "requires_perks": [],
       "description": "Dominate and Charm spells gain +20% success chance.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_dc",
+          "mode": "fortify",
+          "amount": 4,
+          "applies_to": {
+            "tag": "mind"
+          }
+        }
+      ]
     },
     "choking_heat": {
       "name": "Choking Heat",
@@ -5557,7 +5838,8 @@
       "requires_perks": [],
       "description": "Enemies inside smoke suffer -15% Attack and -10% Dodge.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "choking_heat"
     },
     "fire_sees_through_smoke": {
       "name": "Fire Sees Through Smoke",
@@ -5566,7 +5848,10 @@
       "requires_perks": [],
       "description": "Your Fire spells ignore line-of-sight penalties caused by smoke.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "flags": [
+        "see_through_smoke"
+      ]
     },
     "critical_combustion": {
       "name": "Critical Combustion",
@@ -5584,7 +5869,8 @@
       "requires_perks": [],
       "description": "Smoke areas deal 3 fire damage per turn and have a 20% chance per turn to ignite (become burning terrain).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "where_there_is_smoke"
     },
     "hot_blooded": {
       "name": "Hot Blooded",
@@ -7742,7 +8028,32 @@
       ],
       "description": "Frozen enemies take +30% damage from all sources. Shattering a Frozen enemy (killing them while Frozen) deals 25% of the kill damage to all enemies within 1 tile.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "permafrost",
+      "triggers": [
+        {
+          "on": "kills",
+          "if": [
+            {
+              "source_has": "Frozen"
+            }
+          ],
+          "radius": 1,
+          "effects": [
+            {
+              "op": "damage",
+              "to": "enemies_in_area",
+              "type": "ice",
+              "amount": {
+                "from": "event.damage",
+                "pct": 25,
+                "round": "down",
+                "min": 1
+              }
+            }
+          ]
+        }
+      ]
     },
     "healing_waters": {
       "name": "Healing Waters",
@@ -7806,7 +8117,24 @@
       ],
       "description": "Once per combat, when an ally would begin bleeding out, automatically cast a free heal on them (30% of your Spellpower as HP).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "ally_downed",
+          "limit": {
+            "per": "combat",
+            "count": 1
+          },
+          "effects": [
+            {
+              "op": "resurrect",
+              "tier": "revive",
+              "hp_pct": 10,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "fog_of_war": {
       "name": "Fog of War",
@@ -9630,7 +9958,18 @@
       ],
       "description": "Ground Slam affects a 2-tile radius and creates difficult terrain for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_area",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "maces"
+          }
+        }
+      ]
     },
     "mountain_falls": {
       "name": "Mountain Falls",
@@ -10335,7 +10674,19 @@
       "requires_perks": [],
       "description": "Earth defensive spells (Stone Skin, Iron Will, etc.) gain +15% effectiveness.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spellpower_pct",
+          "mode": "fortify",
+          "amount": 15,
+          "applies_to": {
+            "school": "earth",
+            "tag": "buff"
+          }
+        }
+      ]
     },
     "crystalline_edge": {
       "name": "Crystalline Edge",
@@ -10615,7 +10966,43 @@
       "requires_perks": [],
       "description": "Passive. You and allies standing on earth or stone terrain gain +5% Armor and +5% resistance to forced movement.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.armor",
+            "value": 5,
+            "round": "down"
+          },
+          "if": [
+            {
+              "any_of": [
+                "on_terrain_hills",
+                "on_terrain_mountains",
+                "on_terrain_ruins"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.Pushed",
+          "mode": "fortify",
+          "amount": 5,
+          "if": [
+            {
+              "any_of": [
+                "on_terrain_hills",
+                "on_terrain_mountains",
+                "on_terrain_ruins"
+              ]
+            }
+          ]
+        }
+      ]
     },
     "roots_of_the_world": {
       "name": "Roots of the World",
@@ -11780,7 +12167,42 @@
       "requires_perks": [],
       "description": "Passive. Your Fire spells no longer damage allies or destroy terrain you wish to preserve. Burning you apply lasts until dispelled, and enemies killed while Burning explode for half the spell's damage.",
       "flavor": "It has learned the difference between burning and destroying. That took longer than the fire did.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns",
+          "mode": "fortify",
+          "amount": 3,
+          "applies_to": {
+            "status": "Burning"
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "on": "kills",
+          "if": [
+            {
+              "source_has": "Burning"
+            }
+          ],
+          "radius": 1,
+          "effects": [
+            {
+              "op": "damage",
+              "to": "enemies_in_area",
+              "type": "fire",
+              "amount": {
+                "from": "event.damage",
+                "pct": 50,
+                "round": "down",
+                "min": 1
+              }
+            }
+          ]
+        }
+      ]
     },
     "the_river_has_no_shape": {
       "name": "The River Has No Shape",
@@ -11823,7 +12245,39 @@
       "requires_perks": [],
       "description": "Passive. While standing on earth, stone or ground you have shaped, you cannot be moved against your will and gain +30% to all Resistances. Your Earth spells treat the battlefield's terrain as one tier more favourable.",
       "flavor": "The mountain is not stubborn. It simply has nowhere it would rather be.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Pushed",
+          "mode": "fortify",
+          "amount": 100,
+          "if": [
+            {
+              "any_of": [
+                "on_terrain_hills",
+                "on_terrain_mountains",
+                "on_terrain_ruins"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "resist.all",
+          "mode": "fortify",
+          "amount": 30,
+          "if": [
+            {
+              "any_of": [
+                "on_terrain_hills",
+                "on_terrain_mountains",
+                "on_terrain_ruins"
+              ]
+            }
+          ]
+        }
+      ]
     },
     "the_door_stands_open": {
       "name": "The Door Stands Open",
@@ -12137,7 +12591,27 @@
       ],
       "description": "Passive. Air spells you cast gain +1 tile of range and +1 tile of AoE size. Enemies pushed into walls, obstacles, or each other take crushing damage equal to half the tiles they were moved.",
       "flavor": "It was already moving. You only asked it to move here.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_range",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "air"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "stat.spell_area",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "air"
+          }
+        }
+      ]
     },
     "nothing_left_standing": {
       "name": "Nothing Left Standing",

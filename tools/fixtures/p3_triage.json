@@ -1,7 +1,6 @@
 {
 	"_comment": "Perk normalization P3: every perk with no mechanics, as `build` (the task that builds it) or `system` (the system it waits on, listed in TODO §14). Written by tools/p3_triage.py; each build task takes its number out of open_tasks when its perks work.",
 	"open_tasks": [
-		3,
 		4,
 		5,
 		6,
@@ -150,7 +149,7 @@
 		},
 		"circle_of_embers": {
 			"class": "build",
-			"task": 3
+			"task": 4
 		},
 		"clear_light": {
 			"class": "build",
@@ -197,16 +196,16 @@
 			"task": 2
 		},
 		"critical_combustion": {
-			"class": "build",
-			"task": 3
+			"class": "system",
+			"system": "spell_crits"
 		},
 		"crowded_mind": {
 			"class": "build",
 			"task": 3
 		},
 		"crushing_gravity": {
-			"class": "build",
-			"task": 3
+			"class": "system",
+			"system": "spell_riders"
 		},
 		"cyclone_mastery": {
 			"class": "build",
@@ -222,7 +221,7 @@
 		},
 		"deceptive_reach": {
 			"class": "build",
-			"task": 3
+			"task": 4
 		},
 		"deep_roots": {
 			"class": "build",
@@ -298,7 +297,7 @@
 		},
 		"extended_binding": {
 			"class": "build",
-			"task": 3
+			"task": 4
 		},
 		"extended_march": {
 			"class": "system",
@@ -357,8 +356,8 @@
 			"task": 2
 		},
 		"forced_translation": {
-			"class": "build",
-			"task": 3
+			"class": "system",
+			"system": "spell_riders"
 		},
 		"formation_discipline": {
 			"class": "build",
@@ -369,8 +368,8 @@
 			"task": 2
 		},
 		"fortify_position": {
-			"class": "build",
-			"task": 3
+			"class": "system",
+			"system": "spell_riders"
 		},
 		"fortune_favors": {
 			"class": "build",
@@ -382,7 +381,7 @@
 		},
 		"fractured_perception": {
 			"class": "build",
-			"task": 3
+			"task": 4
 		},
 		"friendly_aura": {
 			"class": "build",
@@ -466,11 +465,11 @@
 		},
 		"host_of_the_winds": {
 			"class": "build",
-			"task": 3
+			"task": 4
 		},
 		"hot_blooded": {
 			"class": "build",
-			"task": 3
+			"task": 4
 		},
 		"hunters_eye": {
 			"class": "build",
@@ -858,7 +857,7 @@
 		},
 		"shared_heat": {
 			"class": "build",
-			"task": 3
+			"task": 4
 		},
 		"shared_hunger": {
 			"class": "build",
@@ -870,11 +869,11 @@
 		},
 		"shared_step": {
 			"class": "build",
-			"task": 3
+			"task": 4
 		},
 		"shared_strength": {
 			"class": "build",
-			"task": 3
+			"task": 4
 		},
 		"shared_vitality": {
 			"class": "build",
@@ -926,7 +925,7 @@
 		},
 		"spreading_flame": {
 			"class": "build",
-			"task": 3
+			"task": 4
 		},
 		"spreading_heat": {
 			"class": "build",
@@ -1145,8 +1144,8 @@
 			"system": "dialogue_checks"
 		},
 		"this_place_is_fixed": {
-			"class": "build",
-			"task": 3
+			"class": "system",
+			"system": "spell_riders"
 		},
 		"thousand_cuts": {
 			"class": "build",
@@ -1245,8 +1244,8 @@
 			"task": 2
 		},
 		"waters_memory": {
-			"class": "build",
-			"task": 3
+			"class": "system",
+			"system": "spell_riders"
 		},
 		"weapon_specialist": {
 			"class": "system",

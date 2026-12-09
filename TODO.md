@@ -1862,6 +1862,8 @@ system builds its perks with it.
 - [ ] `spell_preparation` — prepared spells per rest, and casting above one's level as a prepared exception. Waiting: prepared_caster, theoretical_breakthrough.
 - [ ] `bestiary` — a record of enemy types met, examined and defeated, kept between fights and read at the next encounter. Waiting: nothing_surprises_me_twice, nihil_novi, battle_analyst.
 - [ ] `travel_fatigue` — a count of overworld actions per day with fatigue past it, and supply caches left on the map. Waiting: extended_march, supply_cache.
+- [ ] `spell_riders` — a perk adding to one named spell, zone or ground effect after it is cast (Gravity Well's damage, a wall's shelter, terrain that lasts longer, area spells that last longer, teleporting enemies). Waiting: crushing_gravity, forced_translation, waters_memory, this_place_is_fixed, fortify_position.
+- [ ] `spell_crits` — critical hits for spells, and what a spell crit does. Waiting: critical_combustion.
 - [ ] `climbing` — falling and jumping down between heights in a fight (fall damage, a landing). Waiting: cats_landing.
 - [ ] `magic_weapons` — resistance to non-magical blows, and blows that count as magic against it. Waiting: hands_like_iron (and the second half of empty_hand_full_world).
 

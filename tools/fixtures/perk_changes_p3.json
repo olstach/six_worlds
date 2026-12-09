@@ -362,6 +362,123 @@
 				}
 			},
 			"ruling": "P3 Task 2: weapons, armour and the body built from the vocabulary (description-only before, so every trace here is new); rulings in the P3 ledger."
+		},
+		"task3_schools": {
+			"entries": {
+				"chorus_of_birds": {
+					"cast.air_magic.damage.ally.statuses": [
+						[
+							"Jewel_Boon_Initiative",
+							3.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.air_magic.status.ally.statuses": [
+						[
+							"Jewel_Boon_Initiative",
+							3.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"conduit_of_vayu": {
+					"get.get_dodge": 15.0,
+					"get.get_initiative": 27.0,
+					"get.get_movement": 5.0,
+					"struck.defender.dodge": 15.0,
+					"struck_crit.defender.dodge": 15.0,
+					"struck_ranged.defender.dodge": 15.0
+				},
+				"derealization": {
+					"cast.space_magic.status.enemy.statuses": [
+						[
+							"Feared",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Initiative_Debuff",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.space_magic.status.target.get_initiative": 15.0
+				},
+				"feed_the_fire": {
+					"cast.fire_magic.status.enemy.hp": -118.0
+				},
+				"the_fire_that_does_not_consume": {
+					"cast.fire_magic.damage.enemy.statuses": [
+						[
+							"Burning",
+							17.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.fire_magic.status.enemy.statuses": [
+						[
+							"Burning",
+							17.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							17.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"touch_the_flame": {
+					"cast.fire_magic.damage.enemy.statuses": [
+						[
+							"Burning",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.fire_magic.status.enemy.statuses": [
+						[
+							"Burning",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							2.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Burning",
+							2.0,
+							0.0,
+							1.0
+						]
+					]
+				}
+			},
+			"ruling": "P3 Task 3: the elemental schools built from the vocabulary (description-only before); rulings in the P3 ledger."
 		}
 	}
 }

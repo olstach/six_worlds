@@ -160,6 +160,9 @@ static func save_roll(ctx: EffectContext, target: Node) -> Dictionary:
 		var modifier: int = int(ctx.spell.get("save_dc_modifier", 0))
 		if save_gates_status(ctx):
 			modifier += CombatManager.status_save_dc_bonus(ctx.caster)
+		# stat.spell_dc (perks P3, The Sun Does Not Ask), narrowed to the spell.
+		if ctx.caster != null and is_instance_valid(ctx.caster) and "effect_holds" in ctx.caster:
+			modifier += int(ValuePaths.apply_to(ctx.caster, "stat.spell_dc", 0.0, ctx.spell))
 		# `dc`: a fixed DC (a technique's), raised by the same modifier.
 		var dc: int = int(spec["dc"]) + modifier if spec.has("dc") else SaveSystem.dc_for(
 			ctx.caster,

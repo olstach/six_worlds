@@ -1560,6 +1560,8 @@ def _condition_error(cond):
             return "" if arg in SPELL_DID else f"spell_did '{arg}' is not one of {_j(SPELL_DID)}"
         if key == "spell_damage_type":
             return "" if arg in DAMAGE_TYPES else f"spell_damage_type '{arg}' is not a damage type"
+        if key == "spell_tag":
+            return "" if isinstance(cond[key], str) and cond[key] else "spell_tag needs a tag name"
         if key == "round_at_most":
             return "" if _is_number(cond[key]) and cond[key] >= 1 else "round_at_most needs a round, 1 or more"
         if key in ("damage_at_least_pct_of_hp", "hits_on_target_at_least"):

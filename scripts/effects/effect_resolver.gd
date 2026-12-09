@@ -91,6 +91,12 @@ static func resolve(effects: Array, ctx: EffectContext) -> Array[Dictionary]:
 			var body: Node = ctx.source if str(effect.get("to", "target")) == "source" else ctx.target
 			out.append(_resolve_one(effect, ctx, body))
 			continue
+		# A resurrect aimed at `source` reaches the fallen unit the selector
+		# would skip as a corpse (perks P3: Spring of Life's ally_downed).
+		if op == "resurrect" and str(effect.get("to", "target")) == "source" \
+				and ctx.source != null and is_instance_valid(ctx.source):
+			out.append(_resolve_one(effect, ctx, ctx.source))
+			continue
 		var who: Array = recipients(str(effect.get("to", "target")), ctx)
 		# `nearest`: only the n closest to the caster that it lands on.
 		var limit: int = int(effect.get("nearest", 0))
@@ -1683,6 +1689,9 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 			return str(ctx.event.get("damage_type", "")) == arg
 		"spell_area":
 			return bool(ctx.event.get("area", false)) == bool(cond[key])
+		"spell_tag":
+			# Perks P3: the spell in the event (spell_lands, casts) carries the tag.
+			return arg in (ctx.event.get("spell", {}) as Dictionary).get("tags", [])
 		"damage_at_least_pct_of_hp":
 			# Perks P3 (Breaking Point): the event's damage against the max HP
 			# of the unit it struck (a hit trigger's source).

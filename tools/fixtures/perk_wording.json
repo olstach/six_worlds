@@ -172,6 +172,10 @@
 		"+1 movement, +10 accuracy (2 turns)",
 		"costs nothing"
 	],
+	"bedrock": [
+		"+5% of its base armor armor (on hills or on mountains or on ruins)",
+		"pushed resistance +5% (on hills or on mountains or on ruins)"
+	],
 	"between_the_ribs": [
 		"blow armor x0.8 (with a dagger)"
 	],
@@ -181,6 +185,9 @@
 		"lays a black ice zone for 3 turns",
 		"fills the area with ice for 3 turns",
 		"costs 6 mana"
+	],
+	"blazing_mind": [
+		"aura: Blazing Mind"
 	],
 	"blend_in": [
 		"stays hidden when an invisibility runs out"
@@ -274,6 +281,12 @@
 	"cheap_shot": [
 		"+15 crit chance (on its first hit on each foe)"
 	],
+	"choking_heat": [
+		"aura: Choking Heat"
+	],
+	"chorus_of_birds": [
+		"when it casts a spell (20% chance, around it, within 2 tiles): one of Jewel Boon Initiative (3 turns), Jewel Boon Dodge (3 turns), Jewel Boon Armor (3 turns), Hasted (3 turns), picked at random"
+	],
 	"clean_cast": [
 		"−10% mana cost (for Sorcery spells)"
 	],
@@ -302,6 +315,12 @@
 	],
 	"concussive_force": [
 		"when it hits (20% chance): Dazed (1 turn) on the unit it hit"
+	],
+	"conduit_of_rudra": [
+		"aura: Conduit of Rudra"
+	],
+	"conduit_of_vayu": [
+		"aura: Conduit of Vayu"
 	],
 	"continuous_recitation": [
 		"casting does not break its chant"
@@ -332,6 +351,9 @@
 		"save (Focus, medium): on a fail −3 initiative, −10 armor (3 turns) to enemies",
 		"costs nothing, once a fight"
 	],
+	"crowded_mind": [
+		"when its spell lands: Unsettled (2 turns) on the unit it landed on"
+	],
 	"crumbling_avalanche": [
 		"target: enemies in the area within 6 tiles, aimed at an obstacle it put up",
 		"area: Circle (radius 2)",
@@ -355,6 +377,9 @@
 		"Demoralized (2 turns)",
 		"costs nothing"
 	],
+	"cyclone_mastery": [
+		"+1 tiles to every push"
+	],
 	"damage_control": [
 		"+10% of its max hp damage taken off every hit"
 	],
@@ -368,6 +393,9 @@
 	],
 	"deflection": [
 		"when attacked (15% chance): the attack misses"
+	],
+	"derealization": [
+		"when its spell lands: Initiative Debuff (2 turns) on the unit it landed on"
 	],
 	"diagnosis": [
 		"target: any one unit within 6 tiles",
@@ -399,6 +427,9 @@
 		"75% of the caster's Spellpower crushing damage",
 		"save (Focus, medium): on a fail Silenced (2 turns)",
 		"costs nothing, once a fight"
+	],
+	"earthquake": [
+		"+1 tiles of spell area (for Maces spells)"
 	],
 	"efficient_enchanting": [
 		"−10% mana cost (for Enchantment spells)"
@@ -434,6 +465,9 @@
 	"fear_is_the_mindkiller": [
 		"when its spell lands: 60% chance of Feared (2 turns) on the unit it landed on, unless already Feared"
 	],
+	"feed_the_fire": [
+		"spell damage x1.2 (against a foe target has status Burning)"
+	],
 	"field_medic": [
 		"target: one ally within 1 tile",
 		"heals 25% of the caster's Awareness HP",
@@ -455,6 +489,9 @@
 	],
 	"find_the_gap": [
 		"when its attack misses: Opening (1 turn)"
+	],
+	"fire_sees_through_smoke": [
+		"sees through smoke"
 	],
 	"first_to_strike": [
 		"when an enemy comes within reach (within 2 tiles): makes a free attack against the other unit"
@@ -527,6 +564,9 @@
 	],
 	"grounded": [
 		"+15% of its base armor armor (when it has not moved this turn)"
+	],
+	"gust_step": [
+		"when it casts a spell: Hasted (2 turns)"
 	],
 	"hard_knuckles": [
 		"blow armor x0.8 (unarmed)"
@@ -610,6 +650,9 @@
 	],
 	"iron_shirt_technique": [
 		"+30% of its damage armor (unarmoured)"
+	],
+	"iron_shirt_training": [
+		"+15% spellpower (for Earth spells)"
 	],
 	"juggernaut": [
 		"immune to slowed (above half HP)",
@@ -715,6 +758,9 @@
 	],
 	"necromancer": [
 		"kills (up to 2 times a fight): drains 10 mana"
+	],
+	"no_escape": [
+		"aura: No Escape"
 	],
 	"no_follow_up_needed": [
 		"when its spell lands: restores 50% of the spell's mana cost mana"
@@ -824,6 +870,10 @@
 		"+15 accuracy, +10 crit chance (2 turns)",
 		"costs nothing"
 	],
+	"permafrost": [
+		"kills (around it, within 1 tiles): 25% of the damage dealt as ice damage (at least 1)",
+		"aura: Permafrost"
+	],
 	"petrify": [
 		"target: one enemy within 6 tiles",
 		"Petrified (3 turns)",
@@ -859,6 +909,9 @@
 	],
 	"press_the_advantage": [
 		"when it hits (around it, within 3 tiles): Pressing (2 turns)"
+	],
+	"pressure_before_impact": [
+		"when its spell lands: moves the unit it landed on 1 tile (push)"
 	],
 	"pressure_points": [
 		"when it hits (15% chance): one of Damage Debuff (2 turns), Dodge Debuff (2 turns), Slowed (2 turns), picked at random within 1 tiles if it is a biological"
@@ -919,6 +972,10 @@
 	],
 	"riptide": [
 		"when its spell lands (40% chance): Knocked Down (1 turn) on the unit it landed on"
+	],
+	"root_and_summit": [
+		"immune to pushed (on hills or on mountains or on ruins)",
+		"all damage resistance +30% (on hills or on mountains or on ruins)"
 	],
 	"roots_of_the_world": [
 		"target: your whole party",
@@ -1004,6 +1061,12 @@
 	"spell_like_a_knife": [
 		"when its spell lands: Knife Ready (1 turn)"
 	],
+	"spreading_heat": [
+		"kills (around it, within 2 tiles): Flammable (1 turn)"
+	],
+	"spring_of_life": [
+		"when an ally falls (once a fight): raises the fallen"
+	],
 	"spring_step": [
 		"target: yourself",
 		"+2 movement (1 turn)",
@@ -1081,6 +1144,9 @@
 		"strikes with its weapon at 75% damage, no roll to hit",
 		"costs 4 stamina, needs its weapon in hand"
 	],
+	"swift_zephyr": [
+		"+10 dodge (caster has status Hasted or caster has status Fleet)"
+	],
 	"taunt": [
 		"target: yourself",
 		"enemies go for it first (2 turns)",
@@ -1109,6 +1175,10 @@
 		"target: any tile within 8 tiles",
 		"opens an open door gate between its tile and the aimed one for 3 turns",
 		"costs 15 mana, once a fight"
+	],
+	"the_fire_that_does_not_consume": [
+		"+3 status turns",
+		"kills (around it, within 1 tiles): 50% of the damage dealt as fire damage (at least 1)"
 	],
 	"the_form_completes_itself": [
 		"when it hits (once a turn): moves the unit it hit 1 tile (push)"
@@ -1155,6 +1225,13 @@
 	"the_second_arrow": [
 		"when it hits (once a turn): makes a free attack against the other unit at 75% power"
 	],
+	"the_sky_leans_in": [
+		"+1 tiles of spell range (for Air spells)",
+		"+1 tiles of spell area (for Air spells)"
+	],
+	"the_sun_does_not_ask": [
+		"+4 to its spells' save DC (for mind spells)"
+	],
 	"the_voice_carries_the_mind": [
 		"+25% of its spellpower damage (unarmed)"
 	],
@@ -1197,6 +1274,9 @@
 	],
 	"touch_of_gloom": [
 		"when its spell lands: Gloom Touched (2 turns) on the unit it landed on"
+	],
+	"touch_the_flame": [
+		"when its spell lands (15% chance): Burning (2 turns) on the unit it landed on"
 	],
 	"tower_shield": [
 		"when attacked (12% chance): the attack misses, 30% of the source's Damage physical damage to the attacker"
@@ -1259,6 +1339,9 @@
 	"wall_of_points": [
 		"+10 dodge (with a spear, against a foe within 2 tiles)"
 	],
+	"warm_smile": [
+		"+1 status turns"
+	],
 	"water_finds_the_gap": [
 		"+15 accuracy (with a spear, against a foe that moved this turn)",
 		"blow armor x0.8 (with a spear, against a foe that moved this turn)"
@@ -1293,6 +1376,9 @@
 	"where_i_meant_to_be": [
 		"unhides: Inspired (1 turn), Dodge Buff (1 turn)"
 	],
+	"where_there_is_smoke": [
+		"aura: Where There Is Smoke"
+	],
 	"where_you_thought_i_was": [
 		"when a melee blow misses it (50% chance): moves the attacker 1 tile (behind), makes a free attack against the other unit at 50% power"
 	],
@@ -1304,6 +1390,10 @@
 	],
 	"wide_arc": [
 		"when it hits (around it, within 1 tiles): 50% of the damage dealt as slashing damage (at least 1)"
+	],
+	"widened_space": [
+		"+1 tiles of spell range (for Space spells)",
+		"+1 tiles to every push (for Space spells)"
 	],
 	"wind_adept": [
 		"+1 movement"
