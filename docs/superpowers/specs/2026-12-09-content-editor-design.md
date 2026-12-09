@@ -24,8 +24,12 @@ from this stage:
 - **The editor grows no rules.** It is a simpler way of introducing,
   tweaking and balancing content, and it writes the same JSON the game
   reads. No editor database, no sidecar files, no second structure.
-- **Overpowered but earned stays in.** That is fun. Example: summons have no
-  count cap (5.9).
+- **Overpowered but earned stays in.** The game rewards understanding the
+  mechanics and playing them to your benefit (Morrowind, Rift Wizard, Caves
+  of Qud, Heroes 3). A strong combination found by knowing the rules is the
+  point. What is not wanted is power without the understanding: a cheap
+  spell that trivializes half a run because the dice handed it out. Example
+  of the first kind: summons have no count cap (5.9).
 
 ## 2. Goals
 
@@ -137,8 +141,9 @@ written against. An entry's description is therefore one of:
 
 An edit made through `CONTENT.md` counts as hand-written exactly as an edit
 in the editor does; `content_sync` gets a test for it, or a round trip
-would quietly re-mark texts as generated. Whether a stale description fails
-`verify_all` or only warns is left to Olaf (7).
+would quietly re-mark texts as generated. **A stale description fails
+`verify_all`** (Olaf: otherwise the discrepancies stay in and pile up).
+Untriaged descriptions do not fail; the review queue counts them down.
 
 ### 5.3 The rules-text style guide
 
@@ -186,8 +191,10 @@ The tooltip shows the number the game will use, never a recomputation.
   does: an applied status whose magnitude was stored at application (its
   `value`) shows that stored number, not today's spellpower.
 - Godot side: `RichTextLabel` with BBCode `[color]` and meta tags,
-  `meta_hover_started` opening the nested tooltip. One colour for moving
-  parts, one for keywords.
+  `meta_hover_started` opening the nested tooltip. Moving parts in yellow
+  (`#E6C040`, beside the UI's existing gold), keywords and terms in blue
+  (`#7FB2E5`, a light lapis). Placeholders until the UI is drawn; both live
+  in one place in the theme.
 
 ### 5.6 The glossary
 
@@ -310,11 +317,10 @@ phase 7 needs only phases 1 and 2.
 
 ## 7. Open for Olaf
 
-- Does a stale description fail `verify_all` or only warn?
-- The two token colours (moving parts, keywords), within the thangka
-  palette.
-- Whether the "overpowered but earned stays in" rule goes into
-  `CLAUDE.md`'s Things to Remember.
+- Ruled 2026-12-09: a stale description fails `verify_all`; token colours
+  are placeholder yellow and blue (5.5).
+- Whether the "overpowered but earned" rule goes into `CLAUDE.md`'s Things
+  to Remember.
 
 ## 8. Constraints
 
