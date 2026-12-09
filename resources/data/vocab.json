@@ -1,0 +1,2094 @@
+{
+	"EffectVocab": {
+		"OPS": [
+			"damage",
+			"heal",
+			"modify",
+			"status",
+			"move",
+			"kill",
+			"summon",
+			"zone",
+			"resurrect",
+			"attack",
+			"negate",
+			"reflect",
+			"pick_one",
+			"terrain",
+			"corpse",
+			"raise",
+			"grant",
+			"travel",
+			"reveal",
+			"affect_mob",
+			"stealth",
+			"action",
+			"chant",
+			"strike",
+			"mark",
+			"imbue",
+			"unmark",
+			"examine",
+			"choose",
+			"attune",
+			"recruit",
+			"steal_item",
+			"first_of",
+			"calm",
+			"purify_karma",
+			"purge_trait",
+			"count",
+			"repair",
+			"teach_spell",
+			"improve_item",
+			"cure",
+			"camp_event",
+			"forage"
+		],
+		"ONCE_WORLD_OPS": [
+			"first_of",
+			"purify_karma",
+			"purge_trait",
+			"teach_spell",
+			"improve_item",
+			"cure",
+			"camp_event",
+			"forage"
+		],
+		"CURE_KINDS": [
+			"wounds",
+			"spirit"
+		],
+		"TRAVEL_HOW": [
+			"tile",
+			"refuge",
+			"excursion",
+			"gate",
+			"sanctuary"
+		],
+		"REVEAL_WHAT": [
+			"terrain",
+			"mobs",
+			"places",
+			"shelter",
+			"all"
+		],
+		"REVEAL_SHAPES": [
+			"square",
+			"diamond"
+		],
+		"AFFECT_MOB_WHAT": [
+			"sleep",
+			"befriend",
+			"displace",
+			"banish"
+		],
+		"MAP_AIMS": [
+			"tile",
+			"mob",
+			"world"
+		],
+		"GRANT_FIELDS": {
+			"xp": [
+				"amount",
+				"own"
+			],
+			"gold": [
+				"amount",
+				"spend"
+			],
+			"item": [
+				"id",
+				"one_of",
+				"count"
+			],
+			"spell": [
+				"school",
+				"id"
+			],
+			"supply": [
+				"kind",
+				"amount",
+				"spend",
+				"pct",
+				"up_to",
+				"per_member"
+			],
+			"flag": [
+				"name",
+				"value",
+				"add"
+			],
+			"karma": [
+				"realm",
+				"amount"
+			],
+			"trait": [
+				"id",
+				"remove"
+			],
+			"wound": [
+				"id",
+				"body_location"
+			],
+			"sever": [
+				"part"
+			],
+			"skill": [
+				"id",
+				"amount",
+				"cap"
+			],
+			"attribute": [
+				"id",
+				"amount"
+			],
+			"resurrect": [
+				"hp_pct"
+			],
+			"quest": [
+				"quest"
+			],
+			"charm": [
+				"schools",
+				"skill",
+				"min",
+				"middling_at"
+			]
+		},
+		"GRANT_ONCE": [
+			"xp",
+			"gold",
+			"item",
+			"spell",
+			"supply",
+			"flag",
+			"karma",
+			"resurrect",
+			"quest",
+			"charm"
+		],
+		"GRANT_REQUIRED": {
+			"xp": [
+				"amount"
+			],
+			"gold": [
+				"amount"
+			],
+			"supply": [
+				"kind"
+			],
+			"charm": [
+				"schools",
+				"skill"
+			],
+			"flag": [
+				"name"
+			],
+			"karma": [
+				"realm",
+				"amount"
+			],
+			"trait": [
+				"id"
+			],
+			"wound": [
+				"id"
+			],
+			"skill": [
+				"id"
+			],
+			"attribute": [
+				"id",
+				"amount"
+			],
+			"quest": [
+				"quest"
+			]
+		},
+		"GRANT_TOKENS": [
+			"small",
+			"small_moderate",
+			"moderate",
+			"large",
+			"some"
+		],
+		"SUPPLY_KINDS": [
+			"food",
+			"herbs",
+			"reagents",
+			"scrap"
+		],
+		"TERRAIN_NAMES": [
+			"fire",
+			"ice",
+			"poison",
+			"acid",
+			"blessed",
+			"cursed",
+			"wet",
+			"stormy",
+			"void",
+			"smoke"
+		],
+		"CORPSE_ACTIONS": [
+			"destroy"
+		],
+		"OBSTACLE_NAMES": [
+			"tree",
+			"rock",
+			"pillar",
+			"barricade",
+			"fallen_tree"
+		],
+		"INTERCEPT_OPS": [
+			"negate",
+			"reflect"
+		],
+		"ATTACK_TARGETS": [
+			"source",
+			"target"
+		],
+		"SUMMON_OWNERS": [
+			"caster",
+			"target"
+		],
+		"MODES": [
+			"fortify",
+			"drain",
+			"damage",
+			"restore",
+			"absorb",
+			"set",
+			"multiply",
+			"raise_to"
+		],
+		"MODES_BY_NAMESPACE": {
+			"resource": [
+				"restore",
+				"drain",
+				"absorb"
+			],
+			"attribute": [
+				"fortify",
+				"drain",
+				"damage",
+				"restore",
+				"raise_to"
+			],
+			"skill": [
+				"fortify",
+				"drain",
+				"damage",
+				"restore",
+				"raise_to"
+			],
+			"stat": [
+				"fortify",
+				"drain",
+				"set",
+				"multiply"
+			],
+			"resist": [
+				"fortify",
+				"drain",
+				"set"
+			],
+			"skills": [
+				"fortify",
+				"drain",
+				"damage",
+				"restore",
+				"raise_to"
+			],
+			"attributes": [
+				"fortify",
+				"drain",
+				"damage",
+				"restore",
+				"raise_to"
+			],
+			"affinity": [
+				"fortify",
+				"drain",
+				"set",
+				"multiply"
+			],
+			"pressure": [
+				"fortify",
+				"drain"
+			],
+			"propagation": [
+				"fortify",
+				"drain"
+			],
+			"world": [
+				"fortify",
+				"drain",
+				"multiply"
+			]
+		},
+		"SKILL_GROUP_CATEGORIES": [
+			"magic",
+			"combat",
+			"general"
+		],
+		"NAMESPACES": [
+			"attribute",
+			"skill",
+			"resource",
+			"stat",
+			"resist",
+			"skills",
+			"attributes",
+			"affinity",
+			"pressure",
+			"propagation",
+			"world"
+		],
+		"SUMMONS_PREFIX": "summons.",
+		"SUMMONS_NAMESPACES": [
+			"stat",
+			"resist",
+			"attribute",
+			"skill",
+			"attributes",
+			"skills"
+		],
+		"SUMMONS_MODES": [
+			"fortify",
+			"drain",
+			"set",
+			"multiply"
+		],
+		"WORLD_VALUES": [
+			"food_use",
+			"rest_recovery",
+			"travel_speed_pct",
+			"forage_yield",
+			"rest_mantra_pct",
+			"shop_price_pct",
+			"restock_rate_pct",
+			"mercenary_cost_pct",
+			"investment_slots",
+			"investment_return_pct",
+			"daily_gold_pct",
+			"daily_gold_min",
+			"wear_pct"
+		],
+		"WORLD_MULTIPLIERS": [
+			"food_use",
+			"rest_recovery",
+			"forage_yield"
+		],
+		"UNREADABLE_NAMESPACES": [
+			"skills",
+			"attributes",
+			"pressure",
+			"propagation"
+		],
+		"ATTRIBUTES": [
+			"strength",
+			"constitution",
+			"finesse",
+			"focus",
+			"awareness",
+			"charm",
+			"luck"
+		],
+		"RESOURCES": [
+			"hp",
+			"mana",
+			"stamina",
+			"temp_hp"
+		],
+		"STATS": [
+			"initiative",
+			"movement",
+			"accuracy",
+			"dodge",
+			"damage",
+			"armor",
+			"crit_chance",
+			"spellpower",
+			"max_hp",
+			"magic_damage_taken",
+			"physical_damage_taken",
+			"mana_cost_pct",
+			"range",
+			"spellpower_pct",
+			"lifesteal_pct",
+			"roll_bonus",
+			"healing_taken",
+			"damage_redirect_pct",
+			"teleport_block",
+			"xp_gain_pct",
+			"loot_chance_pct",
+			"blow_power",
+			"blow_armor",
+			"blow_damage",
+			"crit_multiplier",
+			"wound_ward_pct",
+			"crit_taken",
+			"spell_damage",
+			"spell_healing",
+			"status_turns",
+			"stealth_dc",
+			"oil_attacks",
+			"cast_burn_pct",
+			"summon_budget_pct",
+			"save_bonus",
+			"status_turns_taken",
+			"stamina_cost_pct",
+			"cover_ignore_pct",
+			"damage_soak",
+			"spell_range",
+			"spell_area",
+			"spell_dc",
+			"push_tiles",
+			"spell_splash",
+			"spell_splash_pct"
+		],
+		"FLAT_ONLY_STATS": [
+			"max_hp",
+			"mana_cost_pct",
+			"spellpower_pct",
+			"wound_ward_pct",
+			"status_turns",
+			"stealth_dc",
+			"cast_burn_pct",
+			"summon_budget_pct",
+			"damage_redirect_pct",
+			"teleport_block",
+			"xp_gain_pct",
+			"loot_chance_pct",
+			"save_bonus",
+			"status_turns_taken",
+			"stamina_cost_pct",
+			"cover_ignore_pct",
+			"damage_soak",
+			"spell_range",
+			"spell_area",
+			"spell_dc",
+			"push_tiles",
+			"spell_splash",
+			"spell_splash_pct"
+		],
+		"MULTIPLY_ONLY_STATS": [
+			"magic_damage_taken",
+			"physical_damage_taken",
+			"healing_taken",
+			"blow_power",
+			"blow_damage",
+			"spell_damage",
+			"spell_healing",
+			"oil_attacks"
+		],
+		"RESIST_GROUPS": [
+			"all_elemental",
+			"all",
+			"magic"
+		],
+		"STATUS_RESIST_GROUPS": [
+			"debuffs",
+			"mental"
+		],
+		"SUMMON_FROM": [
+			"corpse",
+			"corpses_in_area"
+		],
+		"SAVE_FIELDS": [
+			"stat",
+			"tier",
+			"dc",
+			"dc_drop_per_pass",
+			"dc_stat",
+			"dc_per_stack"
+		],
+		"SPELL_FIELDS": [
+			"name",
+			"schools",
+			"subschool",
+			"level",
+			"theme",
+			"tags",
+			"description",
+			"notes",
+			"cost",
+			"target",
+			"area",
+			"save",
+			"duration",
+			"effects",
+			"on_kill",
+			"domain",
+			"delivery",
+			"requires",
+			"upgrades",
+			"world_effects"
+		],
+		"LEGACY_SPELL_FIELDS": [
+			"mana_cost",
+			"damage",
+			"damage_type",
+			"heal",
+			"statuses_caused",
+			"statuses_removed",
+			"status_ops",
+			"resource_ops",
+			"aoe",
+			"save_type",
+			"save_tier",
+			"on_failed_save",
+			"on_passed_save",
+			"on_allies",
+			"on_enemies",
+			"requires_status",
+			"summon",
+			"summon_count",
+			"zone",
+			"push",
+			"reposition",
+			"scatter",
+			"resurrection",
+			"aura",
+			"enemy_only",
+			"range",
+			"damage_per_turn",
+			"cost_modifier",
+			"damage_modifier",
+			"special"
+		],
+		"COST_FIELDS": [
+			"mana"
+		],
+		"TARGET_FIELDS": [
+			"type",
+			"eligible",
+			"range",
+			"projectile",
+			"creates",
+			"requires_two_points",
+			"requires_los",
+			"origin",
+			"min_count",
+			"max_count",
+			"count_scales_with",
+			"upgrade_scaling",
+			"note",
+			"aim_holds",
+			"map"
+		],
+		"TARGET_AIM_HOLDS": [
+			"obstacle",
+			"own_obstacle"
+		],
+		"TARGET_TYPES": [
+			"single",
+			"aoe",
+			"ground",
+			"self",
+			"party",
+			"corpse",
+			"global",
+			"multi_target",
+			"two_allies",
+			"battlefield",
+			"special"
+		],
+		"TARGET_ELIGIBLE": [
+			"enemy",
+			"ally",
+			"all",
+			"self",
+			"corpse",
+			"ally_or_self",
+			"any",
+			"living_enemy",
+			"undead_enemy",
+			"dead_ally",
+			"others"
+		],
+		"TARGET_RANGE_WORDS": [],
+		"AREA_SHAPES": [
+			"circle",
+			"nova",
+			"around_caster",
+			"line",
+			"arc",
+			"cone",
+			"cone_forward",
+			"cross",
+			"band",
+			"vertical_line",
+			"field_of_view",
+			"wall"
+		],
+		"AREA_FIELDS": [
+			"shape",
+			"size",
+			"origin",
+			"width",
+			"safe_center",
+			"falloff"
+		],
+		"STRIKE_HITS": [
+			"roll",
+			"sure",
+			"always"
+		],
+		"AREA_ORIGINS": [
+			"target",
+			"caster",
+			"ground"
+		],
+		"AREA_SIZE_WORDS": [
+			"battlefield"
+		],
+		"SAVE_STATS": [
+			"strength",
+			"constitution",
+			"finesse",
+			"focus",
+			"awareness",
+			"charm",
+			"luck"
+		],
+		"DURATION_WORDS": [
+			"spellpower",
+			"until_save",
+			"permanent",
+			"until_destroyed",
+			"combat"
+		],
+		"SELECTORS": [
+			"target",
+			"caster",
+			"allies_in_area",
+			"enemies_in_area",
+			"all_in_area",
+			"party",
+			"source",
+			"touched",
+			"weakest_ally",
+			"leader",
+			"random_member",
+			"chooser",
+			"random_enemy_in_area",
+			"enemy_beside_source",
+			"random_ally_in_area"
+		],
+		"ON_SAVE": [
+			"fail",
+			"pass",
+			"crit_fail",
+			"mixed"
+		],
+		"CRIT_FAIL_MARGIN": 10,
+		"SHARED_FIELDS": [
+			"op",
+			"to",
+			"chance",
+			"save",
+			"on_save",
+			"if",
+			"scale",
+			"bonus_vs",
+			"cleared_by",
+			"nearest",
+			"splash",
+			"site",
+			"needed"
+		],
+		"SCALE_PER": [
+			"spellpower",
+			"debuff_on_target",
+			"buff_on_target",
+			"ally_in_area",
+			"turn_active"
+		],
+		"SCALE_STATUS_STACK_PREFIX": "status_stack:",
+		"CONDITION_KEYS": [
+			"target_has",
+			"target_is",
+			"target_lacks",
+			"spell_school",
+			"target_has_status",
+			"target_side",
+			"target_hp_at_most",
+			"target_hp_above",
+			"target_had_recently",
+			"target_in_terrain",
+			"target_hp_pct_at_most",
+			"target_hp_pct_above",
+			"stacks_at_least",
+			"target_summoned_by_caster",
+			"caster_has_status",
+			"target_within",
+			"target_attacked_recently",
+			"every_n_turns",
+			"units_near",
+			"any_of",
+			"against",
+			"offhand_wielding",
+			"target_status_count",
+			"none_of",
+			"source_fell",
+			"has_resource",
+			"spell_did",
+			"spell_damage_type",
+			"spell_area",
+			"round_at_most",
+			"source_has",
+			"blow_landed",
+			"removed_any",
+			"target_is_self",
+			"target_has_flag",
+			"blow_killed",
+			"stat_at_most",
+			"skill_at_least",
+			"supply_at_least",
+			"flag_at_least",
+			"has_unlock",
+			"count_at_least",
+			"damage_at_least_pct_of_hp",
+			"hits_on_target_at_least",
+			"spell_tag",
+			"summon_school",
+			"examined"
+		],
+		"SPELL_DID": [
+			"damage",
+			"status",
+			"heal",
+			"push",
+			"cleanse"
+		],
+		"WEAPON_KINDS": [
+			"sword",
+			"axe",
+			"mace",
+			"spear",
+			"dagger",
+			"staff",
+			"bow",
+			"thrown",
+			"shield"
+		],
+		"RECENT_ROUNDS": 2,
+		"TARGET_SIDES": [
+			"ally",
+			"enemy"
+		],
+		"SPELL_SCHOOLS": [
+			"space",
+			"air",
+			"fire",
+			"water",
+			"earth",
+			"sorcery",
+			"enchantment",
+			"summoning",
+			"white",
+			"black"
+		],
+		"BORROW_SOURCES": [
+			"status.value",
+			"status.stacks",
+			"event.damage",
+			"event.heal",
+			"event.mana_cost",
+			"allies.count",
+			"trigger.damage_dealt",
+			"allies.hp_lost_pct",
+			"kin_count",
+			"tile.value",
+			"armor.pieces"
+		],
+		"BORROW_UNIT_PREFIXES": [
+			"caster",
+			"target",
+			"source"
+		],
+		"BORROW_FIELDS": [
+			"from",
+			"pct",
+			"default",
+			"add",
+			"round",
+			"min",
+			"cap",
+			"per",
+			"or_from",
+			"chance_rest"
+		],
+		"ROUNDINGS": [
+			"down",
+			"up"
+		],
+		"CLEARED_BY": [
+			"rest",
+			"heal",
+			"restore",
+			"cleanse"
+		],
+		"POLARITIES": [
+			"positive",
+			"negative",
+			"neutral"
+		],
+		"STATUS_CATEGORIES": [
+			"magical",
+			"physical",
+			"mental",
+			"disease",
+			"poison",
+			"curse",
+			"blessing",
+			"control",
+			"stance",
+			"transformation",
+			"stealth",
+			"shield",
+			"aura",
+			"wound",
+			"quest",
+			"oil",
+			"charm",
+			"mantra",
+			"innate",
+			"cleansable",
+			"breaks_on_damage"
+		],
+		"ELEMENTAL_CATEGORY_PREFIX": "elemental.",
+		"ELEMENTS": [
+			"space",
+			"air",
+			"fire",
+			"water",
+			"earth"
+		],
+		"SCOPES": [
+			"combat",
+			"world",
+			"persistent"
+		],
+		"DURATION_KINDS": [
+			"turns",
+			"spellpower",
+			"until_save",
+			"until_destroyed",
+			"permanent",
+			"instant",
+			"attacks",
+			"combats",
+			"casts"
+		],
+		"STACKING_MODES": [
+			"refresh",
+			"stack",
+			"independent"
+		],
+		"LASTING_MODES": [
+			"fortify",
+			"drain",
+			"set",
+			"multiply",
+			"damage",
+			"raise_to"
+		],
+		"INSTANT_NAMESPACES": [
+			"resource",
+			"pressure"
+		],
+		"HOLD_MODES": [
+			"fortify",
+			"drain",
+			"set",
+			"multiply"
+		],
+		"FLAGS": [
+			"disengages",
+			"ranged_keeps_stealth",
+			"chain_redirects",
+			"chants_through_casting",
+			"stays_hidden",
+			"stands_fast",
+			"treats_wounds",
+			"taunting",
+			"guarded",
+			"spells_unresisted",
+			"commands_the_dead",
+			"empowers_next_summon",
+			"see_through_smoke",
+			"conceals_party",
+			"no_critical_fail",
+			"statuses_unresistable",
+			"buffs_undispellable",
+			"debuffs_uncleansable",
+			"buffs_suppressed",
+			"attack_breaks_invisibility",
+			"attack_damage_buff_when_ally_dies",
+			"attacks_closest_creature",
+			"attacks_have_miss_chance",
+			"breaks_concentration",
+			"breaks_on_damage_from_source",
+			"breaks_on_offensive_action",
+			"can_move_through_enemies",
+			"cannot_act",
+			"cannot_attack",
+			"cannot_be_targeted",
+			"cannot_cast",
+			"cannot_deal_physical",
+			"cannot_die",
+			"cannot_flee",
+			"cannot_make_weapon_attacks",
+			"cannot_move",
+			"cannot_target_enemies",
+			"cannot_target_spells",
+			"cannot_use_ranged",
+			"charm_chance_on_enemy_melee_approach",
+			"copies_absorb_attacks",
+			"counts_as_demoralized",
+			"crit_vulnerability",
+			"damage_on_move_attempt",
+			"death_resistance",
+			"disengaged_from_combat",
+			"enters_stealth",
+			"flee_from_source",
+			"joins_caster_side",
+			"joins_party_after_combat",
+			"karma_sight",
+			"knocked_back",
+			"focus_save_on_damage",
+			"forced_movement_toward_target",
+			"grants_extra_action",
+			"grants_flight",
+			"grants_stealth",
+			"hp_cannot_drop_below_1",
+			"hp_shield",
+			"ignores_allegiance",
+			"immune_to_ground_effects",
+			"immune_to_melee_unless_flyer",
+			"immune_to_ranged",
+			"immune_to_terrain_hazards",
+			"immune_to_water_terrain",
+			"increase_burning_damage_dealt",
+			"lifesteals_on_hit",
+			"loses_flight",
+			"must_attack_taunter",
+			"next_attack_misses",
+			"next_ranged_guaranteed_hit",
+			"pierces_all_resistance",
+			"pierces_magic_resistance",
+			"prevents_teleportation",
+			"prone_chance_on_movement",
+			"random_movement",
+			"random_spells",
+			"random_target",
+			"ranged_damage_reduction",
+			"remove_all_debuffs",
+			"return_on_death_next_turn",
+			"reveals",
+			"riposte_next_sword_attack",
+			"rooted",
+			"see_through_stealth",
+			"share_healing_75_percent",
+			"skip_next_action",
+			"skip_turn",
+			"spell_damage_reduction",
+			"stealth_bonus",
+			"stun_chance_on_hit",
+			"treats_caster_as_ally",
+			"walks_on_water",
+			"warms_relationships",
+			"will_not_attack",
+			"will_not_attack_caster",
+			"ignores_difficult_terrain",
+			"cannot_be_flanked"
+		],
+		"IMMUNE_FLAG_PREFIX": "immune:",
+		"STATUS_TRIGGERS": [
+			"expire",
+			"turn_start",
+			"turn_end",
+			"struck",
+			"hit",
+			"attacked_in_melee",
+			"incoming_attack",
+			"incoming_spell",
+			"enemy_enters_reach",
+			"ally_threatened",
+			"casts",
+			"damaged",
+			"crit",
+			"kills",
+			"applied",
+			"enemy_damaged",
+			"dodged",
+			"misses",
+			"enemy_leaves_reach",
+			"spell_lands",
+			"hides",
+			"unhides",
+			"ally_downed"
+		],
+		"UPKEEP_RESOURCES": [
+			"mana",
+			"stamina",
+			"hp"
+		],
+		"UPKEEP_PER": [
+			"turn"
+		],
+		"INTERCEPT_TRIGGERS": [
+			"attacked_in_melee",
+			"incoming_attack",
+			"incoming_spell"
+		],
+		"REACTION_TRIGGERS": [
+			"attacked_in_melee",
+			"enemy_enters_reach",
+			"enemy_leaves_reach",
+			"ally_threatened"
+		],
+		"REACH_TRIGGERS": [
+			"struck",
+			"attacked_in_melee",
+			"enemy_enters_reach",
+			"enemy_leaves_reach",
+			"ally_threatened",
+			"enemy_damaged"
+		],
+		"DEFAULT_TRIGGER_LIMIT": 3,
+		"TRIGGER_FIELDS": [
+			"on",
+			"if",
+			"chance",
+			"effects",
+			"reach",
+			"limit",
+			"consume",
+			"radius",
+			"line_of_sight",
+			"ritual",
+			"around"
+		],
+		"TRIGGER_AROUND": [
+			"carrier",
+			"source"
+		],
+		"LIMIT_PER": [
+			"turn",
+			"combat"
+		],
+		"PERIODIC_WHEN": [
+			"turn_start",
+			"turn_end"
+		],
+		"STATUS_FIELDS": [
+			"name",
+			"icon",
+			"polarity",
+			"categories",
+			"scope",
+			"duration",
+			"stacking",
+			"flags",
+			"while_active",
+			"periodic",
+			"triggers",
+			"save",
+			"aura",
+			"spread",
+			"cleared_by",
+			"upkeep",
+			"link",
+			"description",
+			"notes",
+			"cured_by",
+			"summon_level"
+		],
+		"CURED_BY_KINDS": [
+			"damage",
+			"status"
+		],
+		"LEGACY_STATUS_FIELDS": [
+			"affliction",
+			"special",
+			"default_duration_range",
+			"grants_movement_ability",
+			"_comment",
+			"_note"
+		],
+		"SAVE_WHEN": [
+			"turn_start"
+		],
+		"SPREAD_TO": [
+			"adjacent",
+			"adjacent_allies"
+		],
+		"SPREAD_WHEN": [
+			"turn_start"
+		],
+		"REST_KINDS": [
+			"quick",
+			"camp",
+			"full"
+		],
+		"OP_FIELDS": {
+			"damage": [
+				"amount",
+				"type",
+				"plain",
+				"drain"
+			],
+			"heal": [
+				"amount"
+			],
+			"modify": [
+				"value",
+				"mode",
+				"amount",
+				"applies_to",
+				"overflow_to"
+			],
+			"status": [
+				"action",
+				"status",
+				"duration",
+				"stacks",
+				"select",
+				"count",
+				"value",
+				"from",
+				"onto",
+				"into",
+				"per_status",
+				"damage_type",
+				"radius",
+				"max_duration",
+				"factor"
+			],
+			"move": [
+				"mode",
+				"tiles",
+				"blocked_damage",
+				"variance",
+				"direction",
+				"per_spellpower"
+			],
+			"kill": [
+				"immune"
+			],
+			"summon": [
+				"as",
+				"count",
+				"owner",
+				"from",
+				"duration",
+				"max_owned",
+				"acts_now",
+				"level",
+				"budget_pct"
+			],
+			"zone": [
+				"zone",
+				"aoe",
+				"duration",
+				"gate",
+				"sinks"
+			],
+			"resurrect": [
+				"tier",
+				"hp_pct",
+				"scope",
+				"cleanse"
+			],
+			"attack": [
+				"target",
+				"power_pct"
+			],
+			"negate": [],
+			"reflect": [],
+			"pick_one": [
+				"of"
+			],
+			"terrain": [
+				"place",
+				"clear",
+				"clouds",
+				"obstacle",
+				"break_obstacles",
+				"turns",
+				"aoe",
+				"hp",
+				"value",
+				"topple"
+			],
+			"corpse": [
+				"action"
+			],
+			"raise": [
+				"hp_pct"
+			],
+			"stealth": [],
+			"unmark": [],
+			"action": [
+				"amount",
+				"beyond_max"
+			],
+			"strike": [
+				"power_pct",
+				"accuracy",
+				"hit",
+				"armor_ignore_pct",
+				"resist_ignore_pct",
+				"push"
+			],
+			"imbue": [
+				"spell"
+			],
+			"examine": [],
+			"choose": [
+				"of",
+				"default"
+			],
+			"attune": [
+				"school",
+				"adds"
+			],
+			"recruit": [],
+			"steal_item": [],
+			"mark": [],
+			"chant": [
+				"advance"
+			],
+			"travel": [
+				"how",
+				"range",
+				"steps"
+			],
+			"reveal": [
+				"what",
+				"radius",
+				"nearest",
+				"shape"
+			],
+			"first_of": [
+				"of"
+			],
+			"calm": [
+				"amount"
+			],
+			"purify_karma": [
+				"skill",
+				"tier"
+			],
+			"purge_trait": [
+				"by",
+				"ease"
+			],
+			"count": [
+				"name",
+				"by"
+			],
+			"repair": [],
+			"teach_spell": [],
+			"improve_item": [
+				"pct",
+				"slots"
+			],
+			"cure": [
+				"kind",
+				"skill",
+				"all"
+			],
+			"camp_event": [],
+			"forage": [
+				"skill",
+				"per"
+			],
+			"affect_mob": [
+				"what",
+				"radius",
+				"steps",
+				"distance",
+				"variance"
+			],
+			"grant": [
+				"what",
+				"amount",
+				"spend",
+				"id",
+				"school",
+				"kind",
+				"pct",
+				"up_to",
+				"per_member",
+				"name",
+				"value",
+				"realm",
+				"remove",
+				"body_location",
+				"part",
+				"cap",
+				"hp_pct",
+				"quest",
+				"own",
+				"one_of",
+				"count",
+				"add",
+				"schools",
+				"skill",
+				"min",
+				"middling_at"
+			]
+		},
+		"STATUS_ROLES": [
+			"caster",
+			"target",
+			"all_allies",
+			"all_enemies",
+			"nearest_enemy"
+		],
+		"STATUS_INTO": [
+			"damage"
+		],
+		"STATUS_TRANSFER_FIELDS": [
+			"from",
+			"onto"
+		],
+		"STATUS_CONVERT_FIELDS": [
+			"into",
+			"per_status",
+			"damage_type",
+			"radius"
+		],
+		"PICK_ONE_MEMBER_REFUSED": [
+			"to",
+			"if",
+			"chance",
+			"save",
+			"on_save"
+		],
+		"BUILT_IN_CREATURE_TAGS": [
+			"boss",
+			"living",
+			"summon",
+			"illusion",
+			"diseased"
+		],
+		"MAX_SUMMON_COUNT": 5,
+		"EMITTER_CONDITIONS": [
+			"wielding_sword",
+			"wielding_axe",
+			"wielding_mace",
+			"wielding_spear",
+			"wielding_dagger",
+			"wielding_staff",
+			"wielding_ranged",
+			"wielding_shield",
+			"unarmed"
+		],
+		"AURA_FIELDS": [
+			"name",
+			"radius",
+			"affects",
+			"self_included",
+			"invert_for_enemies",
+			"while_inside",
+			"scales_with_stacks",
+			"line_of_sight",
+			"one_source",
+			"worn_by",
+			"summon_school"
+		],
+		"ZONE_FIELDS": [
+			"name",
+			"affects",
+			"trap",
+			"pair",
+			"drift",
+			"cloud",
+			"hides_traps",
+			"while_inside",
+			"on_enter",
+			"turn_start_inside",
+			"turn_end_inside",
+			"on_death_inside",
+			"area",
+			"duration"
+		],
+		"READ_TIME_NAMESPACES": [
+			"stat",
+			"resist"
+		],
+		"READ_TIME_MODES": [
+			"fortify",
+			"drain",
+			"multiply"
+		],
+		"PER_TURN_OPS": [
+			"status",
+			"heal",
+			"damage"
+		],
+		"ZONE_SELECTORS": [
+			"allies_in_area",
+			"enemies_in_area",
+			"all_in_area"
+		],
+		"READ_TIME_BORROWS": [
+			"status.value",
+			"status.stacks",
+			"kin_count",
+			"allies.count"
+		],
+		"DELIVERY_FIELDS": [
+			"kind",
+			"propagation"
+		],
+		"DELIVERY_KINDS": [
+			"instant",
+			"bolt",
+			"beam",
+			"touch"
+		],
+		"PROPAGATIONS": [
+			"chain",
+			"cascade",
+			"pierce",
+			"bounce",
+			"split",
+			"linger",
+			"return",
+			"cleave"
+		],
+		"ATTACK_PROPAGATIONS": [
+			"chain",
+			"pierce",
+			"bounce",
+			"split",
+			"cleave"
+		],
+		"PROPAGATION_FIELDS": {
+			"chain": [
+				"count",
+				"range",
+				"falloff"
+			],
+			"cascade": [
+				"on",
+				"max",
+				"range"
+			],
+			"pierce": [
+				"count"
+			],
+			"bounce": [
+				"count",
+				"range"
+			],
+			"split": [
+				"count",
+				"spread",
+				"power"
+			],
+			"linger": [
+				"zone",
+				"turns"
+			],
+			"cleave": [
+				"count",
+				"power"
+			]
+		},
+		"PROPAGATION_NUMBERS": {
+			"chain": [
+				"count",
+				"range",
+				"falloff"
+			],
+			"cascade": [
+				"max",
+				"range"
+			],
+			"pierce": [
+				"count"
+			],
+			"bounce": [
+				"count",
+				"range"
+			],
+			"split": [
+				"count",
+				"spread",
+				"power"
+			],
+			"linger": [
+				"turns"
+			],
+			"cleave": [
+				"count",
+				"power"
+			]
+		},
+		"PROPAGATION_DEFAULTS": {
+			"chain": {
+				"count": 0,
+				"range": 3,
+				"falloff": 0.15
+			},
+			"cascade": {
+				"on": "kill",
+				"max": 0,
+				"range": 3
+			},
+			"pierce": {
+				"count": 0
+			},
+			"bounce": {
+				"count": 0,
+				"range": 3
+			},
+			"split": {
+				"count": 0,
+				"spread": 1,
+				"power": 0.5
+			},
+			"cleave": {
+				"count": 0,
+				"power": 0.5
+			}
+		},
+		"CASCADE_ON": [
+			"kill"
+		],
+		"APPLIES_TO_KEYS": [
+			"school",
+			"tag",
+			"delivery",
+			"attack",
+			"weapon_type",
+			"damage_type",
+			"status",
+			"polarity",
+			"category"
+		],
+		"APPLIES_TO_STATS": [
+			"stat.mana_cost_pct",
+			"stat.spellpower_pct",
+			"stat.spell_damage",
+			"stat.spell_healing",
+			"stat.status_turns",
+			"stat.status_turns_taken",
+			"stat.spell_range",
+			"stat.spell_area",
+			"stat.spell_dc",
+			"stat.push_tiles",
+			"stat.spell_splash",
+			"stat.spell_splash_pct"
+		],
+		"UPGRADE_FIELDS": [
+			"name",
+			"description",
+			"category",
+			"requirements",
+			"rarity",
+			"effects",
+			"while_active",
+			"triggers",
+			"unlocks",
+			"notes"
+		],
+		"UNLOCKS": [
+			"manual_deployment",
+			"camp:scout_ahead",
+			"camp:guided_practice",
+			"camp:reinforce",
+			"camp:inspiring_sermon",
+			"shop:investment",
+			"examine:resistances",
+			"camp:brew_coatings",
+			"camp:surgery_all",
+			"camp:safe_campsite",
+			"rest:well_rested"
+		],
+		"UNLOCK_PREFIXES": [
+			"movement:"
+		],
+		"SHEET_CONDITIONS": [
+			"wearing_heavy_armor"
+		],
+		"PERK_FIELDS": [
+			"name",
+			"description",
+			"flavor",
+			"is_mantra",
+			"skill",
+			"required_level",
+			"requires_perks",
+			"category",
+			"requirements",
+			"special_requirement",
+			"required_attributes",
+			"also_requires",
+			"or_skill_requirements",
+			"status",
+			"effects",
+			"while_active",
+			"triggers",
+			"flags",
+			"aura",
+			"unlocks",
+			"notes",
+			"technique"
+		],
+		"PERK_FIGHT_FIELDS": [
+			"while_active",
+			"triggers",
+			"flags",
+			"aura"
+		],
+		"TECHNIQUE_FIELDS": [
+			"cost",
+			"target",
+			"area",
+			"save",
+			"effects",
+			"delivery",
+			"uses",
+			"action",
+			"requires_weapon",
+			"statuses",
+			"requires"
+		],
+		"TECHNIQUE_COSTS": [
+			"stamina",
+			"mana",
+			"hp"
+		],
+		"TECHNIQUE_USES": [
+			"cooldown",
+			"once_per_combat",
+			"once_per_turn"
+		],
+		"TECHNIQUE_ACTIONS": [
+			"standard",
+			"free",
+			"ends_turn"
+		],
+		"LEGACY_TRAIT_FIELDS": [
+			"stat_modifiers",
+			"skill_modifiers",
+			"resistances",
+			"pressure_modifiers",
+			"food_multiplier",
+			"rest_recovery_multiplier"
+		],
+		"ITEM_BASE_FIELDS": [
+			"name",
+			"type",
+			"slot",
+			"rarity",
+			"weight",
+			"value",
+			"description",
+			"material",
+			"quality",
+			"enchantment",
+			"stats",
+			"two_handed",
+			"requirements",
+			"abilities",
+			"skill_bonuses",
+			"element",
+			"weapon_class",
+			"durability",
+			"max_durability",
+			"set_pair",
+			"supply_type",
+			"supply_amount",
+			"chod_cost_pct",
+			"active_ability",
+			"throw_mana_cost",
+			"throw_base_damage",
+			"throw_save_dc",
+			"spell_id",
+			"spell_bonus",
+			"prosthetic_region",
+			"prosthetic_mitigation",
+			"damage",
+			"accuracy",
+			"skill",
+			"gilding",
+			"random_generate",
+			"armor_pierce",
+			"notes",
+			"aura_value"
+		],
+		"ITEM_FIELDS": [
+			"targeting",
+			"effects",
+			"area",
+			"range",
+			"status",
+			"while_equipped",
+			"flags",
+			"triggers",
+			"periodic",
+			"aura",
+			"grants_statuses",
+			"technique"
+		],
+		"ITEM_PENDING_FIELDS": [],
+		"LEGACY_ITEM_FIELDS": [
+			"effect",
+			"passive",
+			"resistances",
+			"grants_status",
+			"on_crit_status",
+			"on_crit_duration",
+			"passive_aura"
+		],
+		"ITEM_TARGETINGS": [
+			"self",
+			"ally",
+			"enemy",
+			"ground"
+		],
+		"SPELL_SAVE_FIELDS": [
+			"stat",
+			"tier",
+			"dc_stat",
+			"dc",
+			"rolls"
+		],
+		"ANONYMOUS_STATUS_PREFIXES": [
+			"item:",
+			"worn:",
+			"upgrade:",
+			"ammo:",
+			"perk:",
+			"technique:"
+		]
+	},
+	"Difficulty": {
+		"WORDS": [
+			"trivial",
+			"easy",
+			"medium",
+			"hard",
+			"very_hard",
+			"impossible"
+		],
+		"ROLL_DC": {
+			"trivial": 2,
+			"easy": 5,
+			"medium": 9,
+			"hard": 13,
+			"very_hard": 17,
+			"impossible": 20
+		},
+		"SAVE_SHIFT": {
+			"trivial": -8,
+			"easy": -4,
+			"medium": 0,
+			"hard": 4,
+			"very_hard": 8,
+			"impossible": 12
+		},
+		"OLD_WORDS": {
+			"normal": "medium",
+			"moderate": "medium",
+			"difficult": "hard",
+			"very_difficult": "very_hard",
+			"almost_impossible": "impossible",
+			"brutal": "very_hard",
+			"boss": "impossible"
+		}
+	},
+	"CombatStats": {
+		"PERK_CONDITIONS": [
+			"wielding_shield",
+			"wielding_sword",
+			"wielding_axe",
+			"wielding_mace",
+			"wielding_spear",
+			"wielding_dagger",
+			"wielding_staff",
+			"wielding_ranged",
+			"unarmed",
+			"not_flanked",
+			"did_not_move",
+			"moved_this_turn",
+			"from_stealth",
+			"below_half_hp",
+			"above_half_hp",
+			"wearing_heavy_armor",
+			"unarmored_or_light",
+			"first_attack_combat",
+			"first_attack_turn",
+			"from_behind",
+			"target_bleeding",
+			"target_debuffed",
+			"unarmored",
+			"from_flank",
+			"target_moved",
+			"first_hit_on_target",
+			"critical_blow",
+			"chanting",
+			"target_weak",
+			"target_ranged",
+			"reaction_blow",
+			"target_not_acted",
+			"on_high_ground",
+			"wearing_full_set",
+			"two_handed",
+			"against_area"
+		],
+		"TERRAIN_CONDITION_PREFIX": "on_terrain_",
+		"DERIVED": [
+			"max_hp",
+			"max_mana",
+			"max_stamina",
+			"initiative",
+			"movement",
+			"dodge",
+			"accuracy",
+			"damage",
+			"armor",
+			"armor_pierce",
+			"crit_chance",
+			"spellpower",
+			"weight_limit",
+			"damage_reduction_pct",
+			"mental_resistance_pct",
+			"healing_pct",
+			"damage_pct",
+			"mana_cost_reduction",
+			"mana_cost_pct",
+			"magic_resistance_pct",
+			"movement_pct",
+			"summon_budget_pct",
+			"consumable_power_pct",
+			"repair_efficiency_pct",
+			"crafting_yield_pct",
+			"effect_duration_turns",
+			"burning_damage_pct",
+			"poison_damage_pct",
+			"status_effect_chance_pct",
+			"stun_chance_pct",
+			"party_social_roll_pct",
+			"party_max_companions",
+			"xp_gain_pct",
+			"loot_chance_pct",
+			"armor_penalty",
+			"arm_chance",
+			"sure_arms",
+			"wound_delay",
+			"wound_downgrade"
+		],
+		"MODIFIABLE": [
+			"initiative",
+			"movement",
+			"accuracy",
+			"dodge",
+			"damage",
+			"armor",
+			"crit_chance",
+			"spellpower",
+			"save_bonus"
+		],
+		"DATA_KEYWORDS": [
+			"movement_mode",
+			"skill_bonus",
+			"status_resistance"
+		]
+	},
+	"SaveSystem": {
+		"ATTRIBUTES": [
+			"strength",
+			"constitution",
+			"finesse",
+			"focus",
+			"awareness",
+			"charm",
+			"luck"
+		]
+	},
+	"StatusOps": {
+		"OPS": [
+			"remove",
+			"steal",
+			"transfer",
+			"convert",
+			"share",
+			"amplify"
+		],
+		"TAGS": [
+			"all_negative",
+			"negative",
+			"positive",
+			"mental_negative",
+			"any_negative",
+			"any_positive",
+			"any_mental",
+			"magical"
+		]
+	},
+	"Repositioning": {
+		"MODES": [
+			"push",
+			"pull",
+			"scatter",
+			"teleport",
+			"swap",
+			"behind",
+			"adjacent",
+			"dash",
+			"withdraw"
+		]
+	},
+	"Resurrection": {
+		"TIERS": [
+			"stabilise",
+			"revive",
+			"raise"
+		],
+		"SCOPES": [
+			"single",
+			"all_allies"
+		]
+	},
+	"PerkSystem": {
+		"MAGIC_SCHOOLS": [
+			"space_magic",
+			"white_magic",
+			"black_magic",
+			"air_magic",
+			"fire_magic",
+			"water_magic",
+			"earth_magic",
+			"sorcery",
+			"enchantment",
+			"summoning"
+		]
+	},
+	"Resistance": {
+		"AFFLICTIONS": [
+			"bleed",
+			"poison",
+			"disease"
+		]
+	},
+	"AuraSystem": {
+		"AFFECTS": [
+			"allies",
+			"enemies",
+			"all",
+			"self",
+			"own_summons",
+			"nearest_ally"
+		]
+	},
+	"Zone": {
+		"TRIGGERS": [
+			"while_inside",
+			"on_enter",
+			"turn_start_inside",
+			"turn_end_inside",
+			"on_death_inside"
+		],
+		"AFFECTS": [
+			"allies",
+			"enemies",
+			"all"
+		],
+		"DRIFTS": [
+			"",
+			"random"
+		],
+		"PAIR_ROLES": [
+			"",
+			"gate"
+		]
+	},
+	"EffectResolver": {
+		"POSITION_OPS": [
+			"summon",
+			"zone",
+			"terrain"
+		]
+	},
+	"MapManager": {
+		"MOB_EFFECTS": [
+			"sleep",
+			"displace",
+			"banish"
+		],
+		"REVEAL_GROUPS": {
+			"shelter": [
+				"rest",
+				"shop",
+				"merchant"
+			],
+			"places": [
+				"rest",
+				"shop",
+				"merchant",
+				"shrine",
+				"dungeon",
+				"event",
+				"treasure",
+				"npc",
+				"portal"
+			]
+		}
+	},
+	"Ground": {
+		"TILE_TYPES": [
+			"floor",
+			"wall",
+			"pit",
+			"water",
+			"difficult"
+		],
+		"HAZARDS": [
+			"none",
+			"fire",
+			"ice",
+			"poison",
+			"acid",
+			"blessed",
+			"cursed",
+			"wet",
+			"stormy",
+			"void",
+			"smoke"
+		],
+		"OBSTACLES": [
+			"tree",
+			"rock",
+			"pillar",
+			"barricade",
+			"fallen_tree"
+		]
+	},
+	"DamageType": {
+		"CATEGORIES": [
+			"physical",
+			"element",
+			"school",
+			"bodily",
+			"compound",
+			"random",
+			"special"
+		],
+		"RESISTANCE_SCOPES": [
+			"all",
+			"magic"
+		]
+	}
+}
