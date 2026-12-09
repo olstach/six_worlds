@@ -146,10 +146,10 @@
 		"+10% of the caster's highest of Space, Air, Fire, Water, Earth armor"
 	],
 	"armored_skin": [
-		"fire resistance +10% (in heavy armour)",
-		"ice resistance +10% (in heavy armour)",
-		"lightning resistance +10% (in heavy armour)",
-		"space resistance +10% (in heavy armour)"
+		"fire resistance +10% (in heavy armor)",
+		"ice resistance +10% (in heavy armor)",
+		"lightning resistance +10% (in heavy armor)",
+		"space resistance +10% (in heavy armor)"
 	],
 	"attune_charm": [
 		"target: yourself",
@@ -174,7 +174,7 @@
 		"crit multiplier set to 2 (with a dagger, from stealth, from behind or from the flank)"
 	],
 	"bare_chest": [
-		"feared resistance +25% (unarmoured or in light armour)"
+		"feared resistance +25% (unarmored or in light armor)"
 	],
 	"bark_orders": [
 		"target: one ally within 6 tiles",
@@ -441,9 +441,9 @@
 		"costs nothing, a free action"
 	],
 	"diamond_body": [
-		"immune to poisoned (unarmoured)",
-		"immune to diseased (unarmoured)",
-		"debuffs resistance +25% (unarmoured)"
+		"immune to poisoned (unarmored)",
+		"immune to diseased (unarmored)",
+		"debuffs resistance +25% (unarmored)"
 	],
 	"disciplined_formation": [
 		"+10% of its base armor armor (with at least 1 ally beside it)",
@@ -564,8 +564,8 @@
 		"when a melee blow misses it: Flowing (1 turn)"
 	],
 	"flowing_footwork": [
-		"+1 movement (unarmoured or in light armour)",
-		"+10 dodge (unarmoured or in light armour)"
+		"+1 movement (unarmored or in light armor)",
+		"+10 dodge (unarmored or in light armor)"
 	],
 	"flowing_tide": [
 		"when it hits: Tide Surge (1 turn)"
@@ -594,7 +594,7 @@
 		"aura: Formation Discipline"
 	],
 	"fortified": [
-		"+15% of its base armor armor (in a full set of armour (head, chest and legs))"
+		"+15% of its base armor armor (in a full set of armor (head, chest and legs))"
 	],
 	"found_the_rhythm": [
 		"+10 accuracy (with a sword, unless on its first hit on each foe)"
@@ -747,7 +747,7 @@
 		"+1 sure arms"
 	],
 	"iron_shirt_technique": [
-		"+30% of its damage armor (unarmoured)"
+		"+30% of its damage armor (unarmored)"
 	],
 	"iron_shirt_training": [
 		"+15% spellpower (for Earth buff spells)"
@@ -807,7 +807,7 @@
 		"when its spell lands: Regenerating (3 turns) on the unit it landed on"
 	],
 	"living_fortress": [
-		"crit taken set to 0 (in heavy armour)"
+		"crit taken set to 0 (in heavy armor)"
 	],
 	"long_memory": [
 		"+15% of its base damage damage (on a reaction attack)"
@@ -1541,7 +1541,7 @@
 	],
 	"unbroken": [
 		"+1 wound downgrade",
-		"once a fight, stops at a quarter of its HP with its armour doubled"
+		"once a fight, stops at a quarter of its HP with its armor doubled"
 	],
 	"unbroken_circle": [
 		"aura: Unbroken Circle"

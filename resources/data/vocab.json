@@ -2094,5 +2094,838 @@
 		"ZONE_TURNS_DEFAULT": 3,
 		"ZONE_TURNS_MIN": 2,
 		"ZONE_TURNS_MAX": 12
+	},
+	"TooltipText": {
+		"FLAG_LABELS": {
+			"disengages": "Moves without provoking reactions",
+			"ranged_keeps_stealth": "Ranged attacks and spells do not break stealth unless spotted",
+			"chain_redirects": "When an arm's blow kills, the rest strike a new foe",
+			"chants_through_casting": "Casting does not break its chant",
+			"stays_hidden": "Stays hidden when an invisibility runs out",
+			"stands_fast": "Once a fight, stops at a quarter of its HP with its armor doubled",
+			"treats_wounds": "Its medical items may also treat a wound",
+			"attack_breaks_invisibility": "Breaks on attacking",
+			"attack_damage_buff_when_ally_dies": "Hits harder when an ally dies",
+			"attacks_closest_creature": "Attacks the closest creature",
+			"attacks_have_miss_chance": "Its attacks may miss",
+			"breaks_concentration": "Breaks concentration",
+			"breaks_on_damage_from_source": "Ends if the one who caused it hurts it",
+			"breaks_on_offensive_action": "Breaks on any offensive action",
+			"can_move_through_enemies": "Can move through enemies",
+			"cannot_act": "Cannot act",
+			"cannot_attack": "Cannot attack",
+			"cannot_be_targeted": "Cannot be targeted",
+			"cannot_cast": "Cannot cast spells",
+			"cannot_deal_physical": "Cannot deal physical damage",
+			"cannot_die": "Cannot die",
+			"cannot_flee": "Cannot flee the fight",
+			"cannot_make_weapon_attacks": "Cannot make weapon attacks",
+			"cannot_move": "Cannot move",
+			"cannot_target_enemies": "Cannot target enemies",
+			"cannot_target_spells": "Can aim spells only at touch range",
+			"cannot_use_ranged": "Cannot use ranged attacks",
+			"charm_chance_on_enemy_melee_approach": "May charm enemies that approach in melee",
+			"copies_absorb_attacks": "Its copies absorb attacks",
+			"counts_as_demoralized": "Counts as demoralized",
+			"taunting": "Draws enemies to it first",
+			"guarded": "A blow at it may strike whoever guards it instead",
+			"spells_unresisted": "Its next spell answers to no resistance",
+			"crit_vulnerability": "Vulnerable to critical hits",
+			"damage_on_move_attempt": "Takes damage when it tries to move",
+			"death_resistance": "Resists death",
+			"enters_stealth": "Slips into stealth",
+			"karma_sight": "Sees how choices weigh on karma",
+			"see_through_smoke": "Sees through smoke",
+			"conceals_party": "Hides the party from creatures on the map",
+			"no_critical_fail": "A natural 1 is not an automatic failure on its saves",
+			"statuses_unresistable": "The statuses it applies cannot be resisted",
+			"buffs_undispellable": "Its buffs cannot be dispelled or removed",
+			"debuffs_uncleansable": "Its debuffs cannot be cleansed or removed",
+			"buffs_suppressed": "Its buffs do nothing",
+			"commands_the_dead": "Its summons act at once; slain foes nearby may rise for it",
+			"empowers_next_summon": "Its next summon spends this (the status ends)",
+			"joins_caster_side": "Fights for whoever bound it",
+			"knocked_back": "Knocked a tile back from whoever did it",
+			"random_spells": "Casts its spells at random",
+			"pierces_all_resistance": "Its damage ignores every resistance",
+			"pierces_magic_resistance": "Its magic damage ignores magic resistance",
+			"walks_on_water": "Walks on water as on dry ground",
+			"ignores_difficult_terrain": "Crosses difficult ground as open ground",
+			"cannot_be_flanked": "Cannot be flanked",
+			"warms_relationships": "The party warms to it after the fight",
+			"joins_party_after_combat": "Joins the party if it lives through the fight",
+			"disengaged_from_combat": "Is out of the fight",
+			"flee_from_source": "Flees from whoever caused it",
+			"focus_save_on_damage": "Focus save on each hit, or lose actions",
+			"forced_movement_toward_target": "Is drawn toward its target",
+			"grants_extra_action": "Grants an extra action",
+			"grants_flight": "Can fly",
+			"grants_stealth": "Hidden from sight",
+			"hp_cannot_drop_below_1": "HP cannot drop below 1",
+			"hp_shield": "Damage is taken from a shield first",
+			"ignores_allegiance": "Ignores who is friend or foe",
+			"immune_to_ground_effects": "Immune to ground effects",
+			"immune_to_melee_unless_flyer": "Immune to melee, except from flyers",
+			"immune_to_ranged": "Immune to ranged attacks",
+			"immune_to_terrain_hazards": "Immune to terrain hazards",
+			"immune_to_water_terrain": "Immune to water terrain",
+			"increase_burning_damage_dealt": "Burning damage it deals is increased",
+			"lifesteals_on_hit": "Heals from the damage it deals",
+			"loses_flight": "Cannot fly",
+			"must_attack_taunter": "Must attack whoever taunted it",
+			"next_attack_misses": "Its next attack misses",
+			"next_ranged_guaranteed_hit": "Its next ranged attack always hits",
+			"prevents_teleportation": "Cannot teleport",
+			"prone_chance_on_movement": "May fall prone when moving",
+			"random_movement": "Moves randomly",
+			"random_target": "Attacks random targets",
+			"ranged_damage_reduction": "Takes less damage from ranged attacks",
+			"remove_all_debuffs": "Removes every debuff when applied",
+			"return_on_death_next_turn": "Returns next turn if it dies",
+			"riposte_next_sword_attack": "Ripostes its next sword attack",
+			"rooted": "Rooted in place",
+			"share_healing_75_percent": "Shares 75% of healing with its bond",
+			"skip_next_action": "Loses 1 action",
+			"skip_turn": "Skips next turn",
+			"spell_damage_reduction": "Takes less damage from spells",
+			"stealth_bonus": "Harder to spot",
+			"reveals": "Pulled out of stealth",
+			"see_through_stealth": "Sees through stealth and invisibility",
+			"stun_chance_on_hit": "Its hits may stun",
+			"treats_caster_as_ally": "Treats the caster as an ally",
+			"will_not_attack": "Will not attack",
+			"will_not_attack_caster": "Will not attack the caster"
+		},
+		"POLARITY_WORDS": {
+			"positive": "buff",
+			"negative": "debuff"
+		},
+		"TRIGGER_WORDS": {
+			"expire": "When it runs out",
+			"turn_start": "At the start of its turn",
+			"turn_end": "At the end of its turn",
+			"applied": "When it comes on",
+			"struck": "When struck",
+			"hit": "When it hits",
+			"attacked_in_melee": "When attacked in melee",
+			"incoming_attack": "When attacked",
+			"incoming_spell": "When targeted by a spell",
+			"enemy_enters_reach": "When an enemy comes within reach",
+			"ally_threatened": "When an ally is threatened",
+			"damaged": "When it takes damage",
+			"enemy_damaged": "When an enemy takes damage",
+			"dodged": "When a melee blow misses it",
+			"misses": "When its attack misses",
+			"enemy_leaves_reach": "When an enemy leaves its reach",
+			"spell_lands": "When its spell lands",
+			"casts": "When it casts a spell",
+			"ally_downed": "When an ally falls"
+		},
+		"SOURCE_WORDS": {
+			"struck": "the attacker",
+			"attacked_in_melee": "the attacker",
+			"incoming_attack": "the attacker",
+			"incoming_spell": "the caster",
+			"hit": "the unit it hit",
+			"enemy_enters_reach": "the enemy that came close",
+			"ally_threatened": "the threatening enemy",
+			"damaged": "whoever hurt it",
+			"enemy_damaged": "the enemy hurt",
+			"dodged": "the attacker",
+			"misses": "the unit it missed",
+			"enemy_leaves_reach": "the enemy that left",
+			"spell_lands": "the unit it landed on",
+			"ally_downed": "the fallen ally"
+		},
+		"PERIODIC_WORDS": {
+			"turn_start": "at the start of each turn",
+			"turn_end": "at the end of each turn"
+		},
+		"STAT_WORDS": {
+			"initiative": "initiative",
+			"movement": "movement",
+			"accuracy": "accuracy",
+			"dodge": "dodge",
+			"damage": "damage",
+			"armor": "armor",
+			"crit_chance": "crit chance",
+			"spellpower": "spellpower",
+			"max_hp": "max HP",
+			"range": "ranged weapon range",
+			"mana_cost_pct": "% mana cost",
+			"spellpower_pct": "% spellpower",
+			"cast_burn_pct": "% of a spell's mana cost burns its caster as fire",
+			"summon_budget_pct": "% to the budget its summons are built from",
+			"roll_bonus": "to every save",
+			"healing_taken": "healing received",
+			"damage_redirect_pct": "% of the damage it takes goes to its protector",
+			"teleport_block": "% chance a teleport fails",
+			"save_bonus": "% to every save",
+			"status_turns_taken": "turns on the statuses put on it",
+			"stamina_cost_pct": "% stamina cost",
+			"cover_ignore_pct": "% of a target's cover ignored",
+			"damage_soak": "damage taken off every hit",
+			"spell_range": "tiles of spell range",
+			"spell_area": "tiles of spell area",
+			"spell_dc": "to its spells' save DC",
+			"push_tiles": "tiles to every push",
+			"spell_splash": "tiles its single-target spells spread to",
+			"spell_splash_pct": "% strength where they spread"
+		},
+		"WORLD_WORDS": {
+			"food_use": "food eaten",
+			"rest_recovery": "rest recovered",
+			"travel_speed_pct": "% travel speed on the map",
+			"shop_price_pct": "% off shop prices for the party",
+			"restock_rate_pct": "% faster shop restocks",
+			"mercenary_cost_pct": "% mercenary recruit cost",
+			"investment_slots": "investments at once",
+			"investment_return_pct": "% investment return",
+			"daily_gold_pct": "% of the party's gold earned each day",
+			"daily_gold_min": "gold a day at least",
+			"wear_pct": "% weapon wear"
+		},
+		"COND_WORDS": {
+			"wielding_sword": "with a sword",
+			"wielding_axe": "with an axe",
+			"wielding_mace": "with a mace",
+			"wielding_spear": "with a spear",
+			"wielding_dagger": "with a dagger",
+			"wielding_staff": "with a staff",
+			"wielding_ranged": "with a ranged weapon",
+			"unarmed": "unarmed",
+			"not_flanked": "when not flanked",
+			"did_not_move": "when it has not moved this turn",
+			"moved_this_turn": "after moving this turn",
+			"from_stealth": "from stealth",
+			"below_half_hp": "below half HP",
+			"above_half_hp": "above half HP",
+			"wearing_heavy_armor": "in heavy armor",
+			"unarmored_or_light": "unarmored or in light armor",
+			"unarmored": "unarmored",
+			"first_attack_combat": "on its first attack of the fight",
+			"first_attack_turn": "on its first attack of a turn",
+			"from_behind": "from behind",
+			"from_flank": "from the flank",
+			"target_bleeding": "against a bleeding foe",
+			"target_debuffed": "against a debuffed foe",
+			"target_moved": "against a foe that moved this turn",
+			"first_hit_on_target": "on its first hit on each foe",
+			"critical_blow": "on a critical hit",
+			"chanting": "while chanting",
+			"target_ranged": "against a foe with a ranged weapon",
+			"reaction_blow": "on a reaction attack",
+			"target_not_acted": "against a foe that has not acted yet",
+			"on_high_ground": "on high ground",
+			"wearing_full_set": "in a full set of armor (head, chest and legs)",
+			"two_handed": "with a two-handed weapon",
+			"against_area": "against area spells"
+		},
+		"SPELL_TARGET_WORDS": {
+			"single": {
+				"enemy": "one enemy",
+				"ally": "one ally",
+				"self": "yourself",
+				"ally_or_self": "one ally or yourself",
+				"corpse": "a fallen ally",
+				"all": "any one unit",
+				"any": "any one unit",
+				"": "one unit"
+			},
+			"aoe": {
+				"enemy": "enemies in the area",
+				"ally": "allies in the area",
+				"all": "everyone in the area",
+				"undead_enemy": "undead enemies in the area",
+				"": "any tile"
+			},
+			"ground": {
+				"": "a chosen tile"
+			},
+			"self": {
+				"": "yourself"
+			},
+			"party": {
+				"": "your whole party"
+			},
+			"global": {
+				"enemy": "all enemies",
+				"living_enemy": "all living enemies",
+				"dead_ally": "all fallen allies",
+				"others": "every other unit",
+				"all": "every unit",
+				"": "everyone"
+			},
+			"battlefield": {
+				"others": "every other unit on the battlefield",
+				"": "the whole battlefield"
+			},
+			"corpse": {
+				"": "a body on the field"
+			},
+			"multi_target": {
+				"enemy": "2 to 5 strikes at enemies (more with spellpower)",
+				"": "2 to 5 strikes (more with spellpower)"
+			},
+			"two_allies": {
+				"": "an ally and yourself"
+			},
+			"special": {
+				"": "special (see the description)"
+			}
+		},
+		"SELECT_TAG_WORDS": {
+			"all_negative": "negative effects",
+			"negative": "negative effects",
+			"mental_negative": "mental negative effects",
+			"magical": "magical effects",
+			"positive": "positive effects",
+			"any_positive": "positive effects",
+			"any_negative": "negative effects",
+			"any_mental": "mental effects"
+		}
+	},
+	"RulesText": {
+		"TRIGGERS": {
+			"expire": {
+				"it": "When it runs out",
+				"you": "When it runs out"
+			},
+			"turn_start": {
+				"it": "At the start of its turn",
+				"you": "At the start of your turn"
+			},
+			"turn_end": {
+				"it": "At the end of its turn",
+				"you": "At the end of your turn"
+			},
+			"applied": {
+				"it": "When it comes on",
+				"you": "When it comes on"
+			},
+			"struck": {
+				"it": "When it is struck",
+				"you": "When you are struck"
+			},
+			"hit": {
+				"it": "When it hits",
+				"you": "When you hit"
+			},
+			"attacked_in_melee": {
+				"it": "When it is attacked in melee",
+				"you": "When you are attacked in melee"
+			},
+			"incoming_attack": {
+				"it": "When it is attacked",
+				"you": "When you are attacked"
+			},
+			"incoming_spell": {
+				"it": "When it is targeted by a spell",
+				"you": "When you are targeted by a spell"
+			},
+			"enemy_enters_reach": {
+				"it": "When an enemy comes within its reach",
+				"you": "When an enemy comes within your reach"
+			},
+			"ally_threatened": {
+				"it": "When one of its allies is threatened",
+				"you": "When one of your allies is threatened"
+			},
+			"casts": {
+				"it": "When it casts a spell",
+				"you": "When you cast a spell"
+			},
+			"damaged": {
+				"it": "When it takes damage",
+				"you": "When you take damage"
+			},
+			"crit": {
+				"it": "When it lands a critical hit",
+				"you": "When you land a critical hit"
+			},
+			"kills": {
+				"it": "When it brings a unit down",
+				"you": "When you bring a unit down"
+			},
+			"enemy_damaged": {
+				"it": "When one of its enemies takes damage",
+				"you": "When one of your enemies takes damage"
+			},
+			"dodged": {
+				"it": "When a melee blow aimed at it misses",
+				"you": "When a melee blow aimed at you misses"
+			},
+			"misses": {
+				"it": "When its attack misses",
+				"you": "When your attack misses"
+			},
+			"enemy_leaves_reach": {
+				"it": "When an enemy leaves its reach",
+				"you": "When an enemy leaves your reach"
+			},
+			"spell_lands": {
+				"it": "When its spell lands on a unit",
+				"you": "When your spell lands on a unit"
+			},
+			"hides": {
+				"it": "When it enters stealth",
+				"you": "When you enter stealth"
+			},
+			"unhides": {
+				"it": "When it leaves stealth",
+				"you": "When you leave stealth"
+			},
+			"ally_downed": {
+				"it": "When one of its allies falls",
+				"you": "When one of your allies falls"
+			}
+		},
+		"SOURCE": {
+			"struck": "the attacker",
+			"attacked_in_melee": "the attacker",
+			"incoming_attack": "the attacker",
+			"incoming_spell": "the caster",
+			"hit": "the unit hit",
+			"crit": "the unit hit",
+			"kills": "the fallen unit",
+			"enemy_enters_reach": "that enemy",
+			"enemy_leaves_reach": "that enemy",
+			"ally_threatened": "the threatening enemy",
+			"damaged": "whoever dealt the damage",
+			"enemy_damaged": "that enemy",
+			"dodged": "the attacker",
+			"misses": "the unit missed",
+			"spell_lands": "that unit",
+			"ally_downed": "the fallen ally"
+		},
+		"STATS": {
+			"initiative": "initiative",
+			"movement": "movement",
+			"accuracy": "accuracy",
+			"dodge": "dodge",
+			"damage": "damage",
+			"armor": "armor",
+			"crit_chance": "critical hit chance",
+			"spellpower": "spellpower",
+			"max_hp": "maximum HP",
+			"magic_damage_taken": "magic damage taken",
+			"physical_damage_taken": "physical damage taken",
+			"mana_cost_pct": "mana cost of spells",
+			"range": "ranged weapon range",
+			"spellpower_pct": "spellpower bonus of spells",
+			"lifesteal_pct": "of the damage of each landed weapon blow returned as HP",
+			"roll_bonus": "to every save roll",
+			"healing_taken": "healing received",
+			"damage_redirect_pct": "of the damage taken goes to its protector instead",
+			"teleport_block": "chance that a teleport or swap of this unit fails",
+			"xp_gain_pct": "experience gained",
+			"loot_chance_pct": "loot chance",
+			"blow_power": "power of weapon blows before armor",
+			"blow_armor": "armor weapon blows meet",
+			"blow_damage": "damage of weapon blows after armor",
+			"crit_multiplier": "critical hit multiplier",
+			"wound_ward_pct": "chance to shrug off a critical hit's lasting wound",
+			"crit_taken": "critical hits landing",
+			"spell_damage": "spell damage",
+			"spell_healing": "spell healing",
+			"status_turns": "turns on the statuses put on others",
+			"stealth_dc": "difficulty to be spotted in stealth",
+			"oil_attacks": "doses of a weapon oil",
+			"cast_burn_pct": "of a spell's mana cost burns the caster as fire damage",
+			"summon_budget_pct": "budget summons are built from",
+			"save_bonus": "to every save",
+			"status_turns_taken": "turns on the statuses put on it",
+			"stamina_cost_pct": "stamina cost of techniques",
+			"cover_ignore_pct": "of a target's cover ignored by ranged attacks",
+			"damage_soak": "damage taken off every hit",
+			"spell_range": "spell range in tiles",
+			"spell_area": "spell area in tiles",
+			"spell_dc": "save difficulty of spells",
+			"push_tiles": "tiles to every push",
+			"spell_splash": "tiles single-target spells spread to on the target's side",
+			"spell_splash_pct": "strength where single-target spells spread",
+			"max_mana": "maximum mana",
+			"max_stamina": "maximum stamina",
+			"armor_pierce": "armor pierce",
+			"weight_limit": "carrying capacity",
+			"damage_reduction_pct": "damage reduction",
+			"mental_resistance_pct": "mental resistance",
+			"healing_pct": "healing received",
+			"damage_pct": "damage dealt",
+			"mana_cost_reduction": "mana cost reduction",
+			"magic_resistance_pct": "magic resistance",
+			"movement_pct": "movement",
+			"consumable_power_pct": "potency of potions and other consumables",
+			"repair_efficiency_pct": "repair efficiency",
+			"crafting_yield_pct": "crafting yield",
+			"effect_duration_turns": "turns on the statuses you put on others",
+			"burning_damage_pct": "Burning damage dealt",
+			"poison_damage_pct": "poison damage dealt",
+			"status_effect_chance_pct": "chance to apply statuses",
+			"stun_chance_pct": "chance to stun",
+			"party_social_roll_pct": "on the party's social rolls",
+			"party_max_companions": "companion slots in the party",
+			"armor_penalty": "armor penalty",
+			"arm_chance": "chance for each extra arm to strike",
+			"sure_arms": "extra arms that always strike",
+			"wound_delay": "turns before a wound takes hold",
+			"wound_downgrade": "steps a wound is lessened by"
+		},
+		"SELECTORS": {
+			"target": {
+				"it": "the target",
+				"you": "the target"
+			},
+			"caster": {
+				"it": "it",
+				"you": "you"
+			},
+			"allies_in_area": {
+				"it": "each ally in the area",
+				"you": "each ally in the area"
+			},
+			"enemies_in_area": {
+				"it": "each enemy in the area",
+				"you": "each enemy in the area"
+			},
+			"all_in_area": {
+				"it": "each unit in the area",
+				"you": "each unit in the area"
+			},
+			"party": {
+				"it": "each member of its party",
+				"you": "each member of your party"
+			},
+			"source": {
+				"it": "its source",
+				"you": "the other unit"
+			},
+			"touched": {
+				"it": "the unit touched",
+				"you": "the unit touched"
+			},
+			"weakest_ally": {
+				"it": "its weakest ally",
+				"you": "your weakest ally"
+			},
+			"leader": {
+				"it": "the party leader",
+				"you": "the party leader"
+			},
+			"random_member": {
+				"it": "a random party member",
+				"you": "a random party member"
+			},
+			"chooser": {
+				"it": "whoever chose",
+				"you": "whoever chose"
+			},
+			"random_enemy_in_area": {
+				"it": "a random enemy in the area",
+				"you": "a random enemy in the area"
+			},
+			"enemy_beside_source": {
+				"it": "an enemy beside its source",
+				"you": "an enemy beside the other unit"
+			},
+			"random_ally_in_area": {
+				"it": "a random ally in the area",
+				"you": "a random ally in the area"
+			}
+		},
+		"DURATIONS": {
+			"spellpower": "for the {spell duration|term:spell_duration}",
+			"until_save": "until it passes the save",
+			"until_destroyed": "until it is destroyed",
+			"permanent": "permanently",
+			"combat": "until the end of the fight",
+			"instant": "at once",
+			"attacks": "for <n> attacks",
+			"combats": "for <n> fights",
+			"casts": "for <n> spells"
+		},
+		"CONDITIONS": {
+			"wielding_shield": {
+				"you": "while you carry a shield",
+				"it": "while it carries a shield"
+			},
+			"wielding_sword": {
+				"you": "while you wield a sword",
+				"it": "while it wields a sword"
+			},
+			"wielding_axe": {
+				"you": "while you wield an axe",
+				"it": "while it wields an axe"
+			},
+			"wielding_mace": {
+				"you": "while you wield a mace",
+				"it": "while it wields a mace"
+			},
+			"wielding_spear": {
+				"you": "while you wield a spear",
+				"it": "while it wields a spear"
+			},
+			"wielding_dagger": {
+				"you": "while you wield a dagger",
+				"it": "while it wields a dagger"
+			},
+			"wielding_staff": {
+				"you": "while you wield a staff",
+				"it": "while it wields a staff"
+			},
+			"wielding_ranged": {
+				"you": "while you wield a ranged weapon",
+				"it": "while it wields a ranged weapon"
+			},
+			"unarmed": {
+				"you": "while you fight unarmed",
+				"it": "while it fights unarmed"
+			},
+			"two_handed": {
+				"you": "while you wield a two-handed weapon",
+				"it": "while it wields a two-handed weapon"
+			},
+			"not_flanked": {
+				"you": "while you are not {flanked|term:flanked}",
+				"it": "while it is not {flanked|term:flanked}"
+			},
+			"did_not_move": {
+				"you": "if you have not moved this turn",
+				"it": "if it has not moved this turn"
+			},
+			"moved_this_turn": {
+				"you": "if you have moved this turn",
+				"it": "if it has moved this turn"
+			},
+			"from_stealth": {
+				"you": "while you are in stealth",
+				"it": "while it is in stealth"
+			},
+			"below_half_hp": {
+				"you": "while you are below half your maximum HP",
+				"it": "while it is below half its maximum HP"
+			},
+			"above_half_hp": {
+				"you": "while you are at half your maximum HP or more",
+				"it": "while it is at half its maximum HP or more"
+			},
+			"wearing_heavy_armor": {
+				"you": "while you wear heavy armor",
+				"it": "while it wears heavy armor"
+			},
+			"unarmored_or_light": {
+				"you": "while you wear light armor or none",
+				"it": "while it wears light armor or none"
+			},
+			"unarmored": {
+				"you": "while you wear no armor",
+				"it": "while it wears no armor"
+			},
+			"wearing_full_set": {
+				"you": "while you wear head, chest and leg armor",
+				"it": "while it wears head, chest and leg armor"
+			},
+			"chanting": {
+				"you": "while you chant a mantra",
+				"it": "while it chants a mantra"
+			},
+			"on_high_ground": {
+				"you": "while you stand on high ground",
+				"it": "while it stands on high ground"
+			},
+			"first_attack_combat": {
+				"you": "on your first attack of the fight",
+				"it": "on its first attack of the fight"
+			},
+			"first_attack_turn": {
+				"you": "on your first attack each turn",
+				"it": "on its first attack each turn"
+			},
+			"from_behind": {
+				"you": "when you attack from behind",
+				"it": "when it attacks from behind"
+			},
+			"from_flank": {
+				"you": "when you attack from the flank",
+				"it": "when it attacks from the flank"
+			},
+			"target_bleeding": {
+				"you": "against a {Bleeding|status:Bleeding} target",
+				"it": "against a {Bleeding|status:Bleeding} target"
+			},
+			"target_debuffed": {
+				"you": "against a target with a negative status",
+				"it": "against a target with a negative status"
+			},
+			"target_moved": {
+				"you": "against a target that moved this turn",
+				"it": "against a target that moved this turn"
+			},
+			"first_hit_on_target": {
+				"you": "on your first hit on each enemy this fight",
+				"it": "on its first hit on each enemy this fight"
+			},
+			"critical_blow": {
+				"you": "on a critical hit",
+				"it": "on a critical hit"
+			},
+			"target_weak": {
+				"you": "against a target with negative resistance to the damage dealt",
+				"it": "against a target with negative resistance to the damage dealt"
+			},
+			"target_ranged": {
+				"you": "against a target wielding a ranged weapon",
+				"it": "against a target wielding a ranged weapon"
+			},
+			"reaction_blow": {
+				"you": "on a reaction attack",
+				"it": "on a reaction attack"
+			},
+			"target_not_acted": {
+				"you": "against a target that has not acted yet this fight",
+				"it": "against a target that has not acted yet this fight"
+			},
+			"against_area": {
+				"you": "against area spells",
+				"it": "against area spells"
+			}
+		},
+		"FLAGS": {
+			"disengages": "<It> move<s> without provoking reactions.",
+			"ranged_keeps_stealth": "<Its> ranged attacks and spells do not break <its> stealth unless <it> <is> spotted.",
+			"chain_redirects": "When one of <its> arms' blows kills, <its> remaining arms strike a new enemy.",
+			"chants_through_casting": "Casting does not break <its> chant.",
+			"stays_hidden": "<It> stay<s> hidden when an invisibility runs out.",
+			"stands_fast": "Once per fight, <its> HP stops at a quarter of <its> maximum HP, and <its> armor is doubled.",
+			"treats_wounds": "<Its> medical items may also treat a wound.",
+			"attack_breaks_invisibility": "Attacking ends this.",
+			"attack_damage_buff_when_ally_dies": "<It> hit<s> harder when an ally dies.",
+			"attacks_closest_creature": "<It> attack<s> the closest creature.",
+			"attacks_have_miss_chance": "<Its> attacks may miss.",
+			"breaks_concentration": "<It> lose<s> concentration.",
+			"breaks_on_damage_from_source": "It ends if <its> source deals damage to <it>.",
+			"breaks_on_offensive_action": "Any offensive action ends this.",
+			"can_move_through_enemies": "<It> can move through enemies.",
+			"cannot_act": "<It> cannot act.",
+			"cannot_attack": "<It> cannot attack.",
+			"cannot_be_targeted": "<It> cannot be targeted.",
+			"cannot_cast": "<It> cannot cast spells.",
+			"cannot_deal_physical": "<It> cannot deal physical damage.",
+			"cannot_die": "<It> cannot die.",
+			"cannot_flee": "<It> cannot flee the fight.",
+			"cannot_make_weapon_attacks": "<It> cannot make weapon attacks.",
+			"cannot_move": "<It> cannot move.",
+			"cannot_target_enemies": "<It> cannot target enemies.",
+			"cannot_target_spells": "<It> can aim spells only at touch range.",
+			"cannot_use_ranged": "<It> cannot use ranged attacks.",
+			"charm_chance_on_enemy_melee_approach": "An enemy that comes into melee with <it> may be charmed.",
+			"copies_absorb_attacks": "<Its> copies absorb attacks aimed at <it>.",
+			"counts_as_demoralized": "<It> count<s> as demoralized.",
+			"taunting": "Enemies must attack <it> first.",
+			"guarded": "A blow aimed at <it> may strike whoever guards <it> instead.",
+			"spells_unresisted": "<Its> next spell cannot be resisted.",
+			"crit_vulnerability": "<It> <is> vulnerable to critical hits.",
+			"damage_on_move_attempt": "<It> take<s> damage when <it> tr<ies> to move.",
+			"death_resistance": "<It> resist<s> death.",
+			"enters_stealth": "<It> enter<s> stealth.",
+			"karma_sight": "<It> see<s> how choices weigh on karma.",
+			"see_through_smoke": "<It> see<s> through smoke.",
+			"conceals_party": "The party is hidden from creatures on the map.",
+			"no_critical_fail": "A natural 1 is not an automatic fail on <its> saves.",
+			"statuses_unresistable": "The statuses <it> appl<ies> cannot be resisted.",
+			"buffs_undispellable": "<Its> positive statuses cannot be dispelled or removed.",
+			"debuffs_uncleansable": "<Its> negative statuses cannot be cleansed or removed.",
+			"buffs_suppressed": "<Its> positive statuses do nothing.",
+			"commands_the_dead": "<Its> summons act at once, and slain enemies nearby may rise to fight for <it>.",
+			"empowers_next_summon": "<Its> next summon uses this up.",
+			"joins_caster_side": "<It> fight<s> for whoever bound <it>.",
+			"knocked_back": "<It> <is> knocked a tile back from whoever did it.",
+			"random_spells": "<It> cast<s> <its> spells at random.",
+			"pierces_all_resistance": "<Its> damage ignores every resistance.",
+			"pierces_magic_resistance": "<Its> magic damage ignores magic resistance.",
+			"walks_on_water": "<It> walk<s> on water as on dry ground.",
+			"ignores_difficult_terrain": "<It> cross<es> difficult ground as open ground.",
+			"cannot_be_flanked": "<It> cannot be {flanked|term:flanked}.",
+			"warms_relationships": "The party warms to <it> after the fight.",
+			"joins_party_after_combat": "<It> join<s> the party if <it> survive<s> the fight.",
+			"disengaged_from_combat": "<It> <is> out of the fight.",
+			"flee_from_source": "<It> flee<s> from <its> source.",
+			"focus_save_on_damage": "When <it> take<s> damage, <it> make<s> a Focus {save|term:save}; on a fail, <it> lose<s> <its> actions.",
+			"forced_movement_toward_target": "<It> <is> drawn toward <its> target.",
+			"grants_extra_action": "<It> get<s> an extra action.",
+			"grants_flight": "<It> can fly.",
+			"grants_stealth": "<It> <is> hidden from sight.",
+			"hp_cannot_drop_below_1": "<Its> HP cannot drop below 1.",
+			"hp_shield": "Damage to <it> is taken from a shield first.",
+			"ignores_allegiance": "<It> ignore<s> who is friend or foe.",
+			"immune_to_ground_effects": "<It> <is> immune to ground effects.",
+			"immune_to_melee_unless_flyer": "<It> <is> immune to melee attacks, except from flyers.",
+			"immune_to_ranged": "<It> <is> immune to ranged attacks.",
+			"immune_to_terrain_hazards": "<It> <is> immune to terrain hazards.",
+			"immune_to_water_terrain": "<It> <is> immune to water terrain.",
+			"increase_burning_damage_dealt": "The {Burning|status:Burning} <it> cause<s> deals more damage.",
+			"lifesteals_on_hit": "<It> heal<s> from the damage <it> deal<s>.",
+			"loses_flight": "<It> cannot fly.",
+			"must_attack_taunter": "<It> must attack whoever taunted <it>.",
+			"next_attack_misses": "<Its> next attack misses.",
+			"next_ranged_guaranteed_hit": "<Its> next ranged attack always hits.",
+			"prevents_teleportation": "<It> cannot teleport.",
+			"prone_chance_on_movement": "<It> may fall prone when <it> move<s>.",
+			"random_movement": "<It> move<s> at random.",
+			"random_target": "<It> attack<s> random targets.",
+			"ranged_damage_reduction": "<It> take<s> 25% less damage from ranged attacks.",
+			"remove_all_debuffs": "When this comes on, <it> lose<s> every negative status.",
+			"return_on_death_next_turn": "If <it> die<s>, <it> return<s> next turn.",
+			"riposte_next_sword_attack": "<It> riposte<s> the next sword attack against <it>.",
+			"rooted": "<It> <is> rooted in place.",
+			"share_healing_75_percent": "75% of the healing <it> receive<s> also goes to <its> bonded ally.",
+			"skip_next_action": "<It> lose<s> 1 action.",
+			"skip_turn": "<It> skip<s> <its> next turn.",
+			"spell_damage_reduction": "<It> take<s> 25% less damage from spells.",
+			"stealth_bonus": "<It> <is> harder to spot.",
+			"reveals": "<It> <is> pulled out of stealth.",
+			"see_through_stealth": "<It> see<s> through stealth and invisibility.",
+			"stun_chance_on_hit": "<Its> hits may stun.",
+			"treats_caster_as_ally": "<It> treat<s> <its> source as an ally.",
+			"will_not_attack": "<It> will not attack.",
+			"will_not_attack_caster": "<It> will not attack <its> source."
+		},
+		"WORLD": {
+			"food_use": "food eaten",
+			"rest_recovery": "recovery from rest",
+			"travel_speed_pct": "% travel speed on the map (the party moves at its fastest member's speed)",
+			"forage_yield": "foraging yield",
+			"rest_mantra_pct": "% of your Yoga added to your mantra count on every rest (at least 1)",
+			"shop_price_pct": "% off shop prices for the party (the party's best counts; at most 50% off in all)",
+			"restock_rate_pct": "% faster shop restocks (the party's best counts)",
+			"mercenary_cost_pct": "% mercenary recruit cost (the party's lowest counts)",
+			"investment_slots": "investments at once",
+			"investment_return_pct": "% return on investments",
+			"daily_gold_pct": "% of the party's gold earned at the end of each day",
+			"daily_gold_min": "gold earned each day at least",
+			"wear_pct": "% weapon wear (the party's lowest counts)"
+		}
+	},
+	"Glossary": {
+		"TERMS": {
+			"critical_fail": "Missing a save by 10 or more.",
+			"difficulty": "How hard a roll is, on one ladder: trivial, easy, medium, hard, very hard, impossible.",
+			"flanked": "A unit is flanked while an enemy stands on the tile behind it (opposite the way it faces).",
+			"permanent": "Lasts beyond the fight, until something removes it.",
+			"pressure": "Emotional pressure on one of the five elements. Pushed toward wisdom it steadies a unit; pushed toward klesha it brings on that element's emotional state.",
+			"reach": "The tiles a unit can strike in melee from where it stands.",
+			"recent": "In this turn or the last 2 turns.",
+			"round": "Every unit acting once. Zones and summons count their lifetime in rounds.",
+			"save": "A roll to resist: d20 plus the unit's attribute against 10 plus the attacker's attribute, shifted by the difficulty. Meeting it is a pass.",
+			"source": "The unit that applied a status.",
+			"spell_duration": "2 turns, plus the turns the caster's Enchantment skill adds, plus 1 turn per 15 spell power; at least 1.",
+			"spell_power": "What a spell or technique adds to its numbers: your spellpower, plus 2 for each level you have in each of its schools.",
+			"spell_variance": "A spell's damage varies by up to 15% either way, rolled each time it lands.",
+			"spellpower": "How strong your spells are: your Focus plus your bonuses from skills, perks and items. Many amounts are worded as a share of it.",
+			"stacks": "Effects stack: a second application adds a stack, the effect's numbers are multiplied by the stack count, and the longer duration is kept. An effect that does not stack says so.",
+			"summon": "A summoned creature fights on your side until it falls or the fight ends, unless its text gives it fewer rounds. It is built from the spell's level and your spell power, and leaves when the fight is over. There is no limit on how many you may have.",
+			"turn": "One unit's go. A status counts down at the start of its carrier's turn.",
+			"upkeep": "What a status costs its carrier at the start of each of its turns. If the whole cost cannot be paid, nothing is taken and the status ends. HP upkeep never takes a unit below 1 HP."
+		}
 	}
 }

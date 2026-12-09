@@ -21,7 +21,7 @@
 #         tools/verify_all.sh --only economy  layer 4 runs only verifiers whose
 #                                             name matches — for the loop after
 #                                             something fails, when re-running
-#                                             all twenty scenes at up to 180s
+#                                             all twenty scenes at up to 300s
 #                                             each is most of a coffee break
 #
 # Exit code is non-zero if any layer fails, so it can gate a commit.
@@ -172,7 +172,9 @@ if [ "$QUICK" -eq 0 ]; then
             continue
         fi
         matched=1
-        out=$(timeout 180 "$GODOT" --headless "$scene" 2>&1)
+        # 300s: verify_perks measures every traced perk in a real fight and
+        # takes 3m40 on a slow machine (2026-12-09); the rest finish in under a minute.
+        out=$(timeout 300 "$GODOT" --headless "$scene" 2>&1)
         restore_tree
         # "VERIFY OK" alone is not enough: a script error that aborts one
         # check partway can still let the scene print it at the end. And show

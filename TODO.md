@@ -31,7 +31,28 @@ Companion documents:
       `docs/superpowers/plans/2026-12-09-content-editor-phase1.md`): the
       vocabulary is `resources/data/vocab.json`, read by `VocabData` and
       `tools/vocab.py`; no summon cap; `flavor_text` merged into `flavor`.
-      Next: phase 2, the generator.
+      **Phase 2 built 2026-12-09** (plan `...-phase2.md`): `tools/rules_text/`
+      drafts a description for every status, aura, zone, spell, perk, trait,
+      upgrade and item (`tools/rules_text.py --report perk`); wording and
+      glossary in `vocab.json`; a stale description fails `validate_data`.
+      Next: phase 3, the atlas.
+  - [ ] Found by the generator, for Olaf:
+    - Flags whose numbers live only in code, so their text can only say
+      "more" or "may": `attack_damage_buff_when_ally_dies`,
+      `increase_burning_damage_dealt`, `stun_chance_on_hit`,
+      `attacks_have_miss_chance`, `charm_chance_on_enemy_melee_approach`,
+      `prone_chance_on_movement`, `death_resistance`, `stealth_bonus`,
+      `crit_vulnerability`, `damage_on_move_attempt`, `guarded`. Each
+      number moves into the data or into the flag's wording.
+    - A status op whose `duration` is `permanent`, `until_save` or
+      `until_destroyed` gets 3 turns (`_calculate_status_duration`); three
+      effects do this. Worth deciding what they should mean.
+    - Many hand-written descriptions disagree with their data (Parry claims
+      a flanking exception the data lacks; Opportunist says sword, the data
+      dagger; Measured Strike says +15% armor, the data +15). The review
+      queue (phase 4) settles each; `--report` shows them now.
+    - Traits' and items' `description` holds flavor, not mechanics: they
+      move to `flavor` in the review.
   - [x] ~~Olaf's review of `docs/rules-text-style.md`~~ — settled
         2026-12-09: statuses speak of "it", durations in turns (zones and
         summon lifetimes in rounds, as the game counts them), American

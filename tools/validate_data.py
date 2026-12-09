@@ -1515,6 +1515,18 @@ for _hk5, _hd5 in load("resources/data/terrain.json").get("hazards", {}).items()
     for _m5 in check_effects(_hd5.get("turn_start_inside", []), f"terrain hazard '{_hk5}'"):
         err("data->rule", _m5)
 
+# ── Rules text (content editor phase 2): every entry can be described ───────
+# The generator (tools/rules_text) words every status, aura, zone, spell,
+# perk, trait, upgrade and item from its data. Each draft must word every
+# part and every token in it must resolve; a description someone wrote must
+# not be stale (written against data that has changed since: Olaf's ruling,
+# spec 5.2). Untriaged descriptions, written before the generator, are the
+# review queue's backlog and do not fail.
+from rules_text.check import Checker as _RulesTextChecker  # noqa: E402
+
+for _rt_problem in _RulesTextChecker().all_problems():
+    err("rules text", _rt_problem)
+
 # ── report ───────────────────────────────────────────────────────────────────
 print(f"TOTAL ISSUES: {len(errors)}")
 for category, count in Counter(c for c, _ in errors).most_common():

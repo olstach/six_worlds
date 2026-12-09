@@ -279,5 +279,15 @@ func _pairs() -> Dictionary:
 	p["Ground.OBSTACLES"] = [Ground.OBSTACLES, VocabData.list("Ground", "OBSTACLES")]
 	p["DamageType.CATEGORIES"] = [DamageType.CATEGORIES, VocabData.list("DamageType", "CATEGORIES")]
 	p["DamageType.RESISTANCE_SCOPES"] = [DamageType.RESISTANCE_SCOPES, VocabData.list("DamageType", "RESISTANCE_SCOPES")]
+	p["TooltipText.FLAG_LABELS"] = [TooltipText.FLAG_LABELS, VocabData.dict("TooltipText", "FLAG_LABELS")]
+	p["TooltipText.POLARITY_WORDS"] = [TooltipText.POLARITY_WORDS, VocabData.dict("TooltipText", "POLARITY_WORDS")]
+	p["TooltipText.TRIGGER_WORDS"] = [TooltipText.TRIGGER_WORDS, VocabData.dict("TooltipText", "TRIGGER_WORDS")]
+	p["TooltipText.SOURCE_WORDS"] = [TooltipText.SOURCE_WORDS, VocabData.dict("TooltipText", "SOURCE_WORDS")]
+	p["TooltipText.PERIODIC_WORDS"] = [TooltipText.PERIODIC_WORDS, VocabData.dict("TooltipText", "PERIODIC_WORDS")]
+	p["TooltipText.STAT_WORDS"] = [TooltipText.STAT_WORDS, VocabData.dict("TooltipText", "STAT_WORDS")]
+	p["TooltipText.WORLD_WORDS"] = [TooltipText.WORLD_WORDS, VocabData.dict("TooltipText", "WORLD_WORDS")]
+	p["TooltipText.COND_WORDS"] = [TooltipText.COND_WORDS, VocabData.dict("TooltipText", "COND_WORDS")]
+	p["TooltipText.SPELL_TARGET_WORDS"] = [TooltipText.SPELL_TARGET_WORDS, VocabData.dict("TooltipText", "SPELL_TARGET_WORDS")]
+	p["TooltipText.SELECT_TAG_WORDS"] = [TooltipText.SELECT_TAG_WORDS, VocabData.dict("TooltipText", "SELECT_TAG_WORDS")]
 	return p
 	# END GENERATED

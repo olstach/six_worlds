@@ -90,6 +90,12 @@ by the class that uses it. GDScript reads it through `VocabData` (the classes
 keep their names: `EffectVocab.OPS` is a static var filled from the file) and
 the Python tools through `tools/vocab.py`. A list is changed there, once.
 
+The rules text — a description that says exactly what an entry does — is
+drafted from the data by `tools/rules_text/` (`python3 tools/rules_text.py
+--report perk`), worded by `docs/rules-text-style.md` with the words and
+the glossary in `vocab.json` (`RulesText`, `Glossary`). `validate_data.py`
+fails on a description that went stale (`tools/descriptions_record.json`).
+
 The classes behind those lists are worth reading before adding a stat or an
 area shape:
 

@@ -366,3 +366,42 @@ Plan: `docs/superpowers/plans/2026-12-09-content-editor-phase1.md`.
   flavor).
 - Deferred as the plan said: field types (phase 5, with the effect builder
   that reads them), wordings and the glossary (phase 2).
+
+### Phase 2 (2026-12-09)
+
+Plan: `docs/superpowers/plans/2026-12-09-content-editor-phase2.md`.
+
+- `tools/rules_text/` writes a draft description for every status, aura,
+  zone, spell, perk (and technique), trait, upgrade and item: 2284 entries,
+  every part worded. `tools/rules_text.py --report <kind>` puts each draft
+  beside today's description; `--entry kind:id`, `--unworded`, `--states`.
+  Nothing is written into the data yet (phase 4's review queue does that).
+- Wording lives in `vocab.json`: `RulesText` (triggers and conditions in a
+  "you" and an "it" form, stats, selectors, durations, world values, and
+  flags as person-neutral templates: `<It> <is> rooted`) and `Glossary`
+  (`TERMS`). TooltipText's own dictionaries (`FLAG_LABELS`,
+  `TRIGGER_WORDS` ...) moved to `vocab.json` too, under `TooltipText`,
+  unchanged; the `CONTENT.md` port reads them there. Phase 7 retires them.
+  (The plan said one `Words` group; two groups keep the tooltip's
+  phrase-fragments apart from the generator's sentences until then.)
+- Description states (`rules_text/states.py`): generated, hand-written,
+  stale, untriaged. The record of hand-written ones is
+  `tools/descriptions_record.json` (a fingerprint of the data each was
+  written against), not `content_base.json`, which the sync rewrites whole.
+  `validate_data.py` fails on a stale description, an unworded part, or a
+  token that does not resolve (`rules_text/check.py`). Today: 1934
+  descriptions untriaged, none written against the record yet.
+- Tokens: `{words|path}`, `{Name|status:id}`, `{words|term:name}`, and
+  `{words|aura:<id>.<path>}` for a number in an aura a status or perk carries.
+- Rules the code applied silently, now stated by the generator (and the
+  glossary):
+  - a spell's power is spellpower plus 2 per level in each of its schools;
+    its damage adds that with ±15% variance, its heals add half. A
+    technique's damage and heals add nothing.
+  - a status put on "for the spell duration" lasts 2 turns + the
+    Enchantment table + 1 per 15 spell power, not "turns equal to
+    spellpower" (the style guide's example was wrong and is fixed).
+  - a zone's or summon's lifetime is kept within 2-12 rounds, fixed numbers
+    included.
+  - shop discounts stop at 50%.
+  - `spell_damage_reduction` and `ranged_damage_reduction` are 25%.

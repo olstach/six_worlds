@@ -2832,7 +2832,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Flowing Footwork** `flowing_footwork` — +1 movement (unarmoured or in light armour) · +10 dodge (unarmoured or in light armour)
+- **Flowing Footwork** `flowing_footwork` — +1 movement (unarmored or in light armor) · +10 dodge (unarmored or in light armor)
   - desc: Passive. +1 Movement and +10% Dodge while unarmored or in light armor.
   - flavor: The fight begins with how you stand.
 - **Cloud Step** `cloud_step` — target: yourself · Levitating (1 turn) · costs 3 stamina, needs its weapon in hand
@@ -3973,10 +3973,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **See Stars** `see_stars` — when it hits (25% chance): one of Knocked Down (1 turn), Blinded (1 turn), Stunned (1 turn), picked at random
   - desc: Unarmed hits against enemies already suffering from a status effect have a 25% chance to apply a random additional effect: Stun, Knockdown, or Blind for 1 turn.
   - flavor: (empty)
-- **Bare Chest** `bare_chest` — feared resistance +25% (unarmoured or in light armour)
+- **Bare Chest** `bare_chest` — feared resistance +25% (unarmored or in light armor)
   - desc: +25% resistance to fear and pain effects while unarmored or in light armor.
   - flavor: (empty)
-- **Iron Shirt Technique** `iron_shirt_technique` — +30% of its damage armor (unarmoured)
+- **Iron Shirt Technique** `iron_shirt_technique` — +30% of its damage armor (unarmored)
   - desc: 30% of your Unarmed Attack value is added to your Armor while unarmored.
   - flavor: (empty)
 
@@ -5137,7 +5137,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Armored Skin** `armored_skin` — fire resistance +10% (in heavy armour) · ice resistance +10% (in heavy armour) · lightning resistance +10% (in heavy armour) · space resistance +10% (in heavy armour)
+- **Armored Skin** `armored_skin` — fire resistance +10% (in heavy armor) · ice resistance +10% (in heavy armor) · lightning resistance +10% (in heavy armor) · space resistance +10% (in heavy armor)
   - desc: When wearing heavy armor, gain +10% resistance to all elemental damage.
   - flavor: (empty)
 - **Shield Bash** `shield_bash` — target: one enemy within 1 tile · strikes with its weapon · −10 accuracy (2 turns), when the blow lands · pushes the target 1 tile, when the blow lands · costs 3 stamina
@@ -5155,7 +5155,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Fortified** `fortified` — +15% of its base armor armor (in a full set of armour (head, chest and legs))
+- **Fortified** `fortified` — +15% of its base armor armor (in a full set of armor (head, chest and legs))
   - desc: +15% Armor when wearing a complete set (head, chest, and legs all equipped).
   - flavor: (empty)
 - **Damage Control** `damage_control` — +10% of its max hp damage taken off every hit
@@ -5195,7 +5195,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **Living Fortress** `living_fortress` — crit taken set to 0 (in heavy armour)
+- **Living Fortress** `living_fortress` — crit taken set to 0 (in heavy armor)
   - desc: While in heavy armor, immune to critical hits. All hits against you are treated as normal hits.
   - flavor: (empty)
 - **Last Man Standing** `last_man_standing` — +50% of its base armor armor (at 25% HP or less) · +25% to every save (at 25% HP or less)
@@ -5204,7 +5204,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **Unbroken** `unbroken` — +1 wound downgrade · once a fight, stops at a quarter of its HP with its armour doubled
+- **Unbroken** `unbroken` — +1 wound downgrade · once a fight, stops at a quarter of its HP with its armor doubled
   - desc:
     > Passive. The first time each combat you would drop below 25% HP, you instead stop at 25% and all your Armor values double until end of turn. Wounds inflicted on you are downgraded one severity.
   - flavor: Armour is a promise you make to the people standing behind you.
@@ -5706,7 +5706,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Monk spiritual `monk_spiritual`
 
-- **Diamond Body** `diamond_body` — needs martial_arts 5, yoga 5 · immune to poisoned (unarmoured) · immune to diseased (unarmoured) · debuffs resistance +25% (unarmoured)
+- **Diamond Body** `diamond_body` — needs martial_arts 5, yoga 5 · immune to poisoned (unarmored) · immune to diseased (unarmored) · debuffs resistance +25% (unarmored)
   - desc: While unarmored, +25% resistance to all status effects. Immune to poison and disease. If you also have Iron Shirt Technique, its Armor bonus increases by 10%.
   - flavor: The body is the first temple.
 - **One Mind, One Fist** `one_mind_one_fist` — needs unarmed 5, yoga 3
@@ -7491,7 +7491,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Jewel_Sealed** `Jewel_Sealed` — positive · turns 2 · its buffs cannot be dispelled or removed
   - desc: (empty)
-- **Earth_Held** `Earth_Held` — positive · turns 2 · hP cannot drop below 1 · immune to Pushed · immune to Prone · immune to Knocked Down
+- **Earth_Held** `Earth_Held` — positive · turns 2 · hP cannot drop below 1 · immune to Pushed · immune to Knocked Down
   - desc: (empty)
 - **Knife_Ready** `Knife_Ready` — positive · casts 1 · +50% spellpower
   - desc: The last spell killed; the next cuts deeper.

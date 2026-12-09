@@ -93,9 +93,9 @@ statuses, and a zone does not care. The glossary defines both words.
   - "1 more creature per 40 spellpower"
 - Percentages: "25% of its maximum HP", "+10% dodge".
 - A range: "2–12" with an en dash.
-- **Every limit is stated.** A duration kept within 2–12 says so: "for
-  turns equal to your spellpower (2–12)". A trigger's default limit (3 per
-  turn) is stated whenever the trigger has one.
+- **Every limit is stated.** A zone's lifetime is kept within 2–12 rounds,
+  so it says so: "for rounds equal to your spellpower (2–12)". A trigger's
+  default limit (3 per turn) is stated whenever the trigger has one.
 - No placeholder phrases. "(or the spell's value)" and "(the spell's
   duration)" are not rules text; the generator states the number, or the token
   that gives it.
@@ -146,7 +146,7 @@ a new application renews its duration."
 | 1 physical damage (or the spell's value) at the start of each turn | At the start of its turn, it takes `{1|value}` physical damage. (The token shows the number the applying spell set, 1 if none.) |
 | at the start of its turn (around it, within 3 tiles): heals 5% of the caster's Spellpower HP | At the start of its turn, each ally within 3 tiles regains HP equal to 5% of its source's spellpower. |
 | Mantra Medicine Buddha Deity (999 turns) | ... it gains **Mantra Medicine Buddha Deity** until the end of the fight. |
-| Blinded (the spell's duration) | **Blinded** for turns equal to your spellpower (2–12). |
+| Blinded (the spell's duration) | **Blinded** for the `{spell duration|term:spell_duration}` (glossary: 2 turns, plus the turns your Enchantment adds, plus 1 per 15 spellpower). |
 
 ## 12. Settled (Olaf, 2026-12-09)
 

@@ -13,8 +13,8 @@ from ._common import clean
 # ── The status context line ─────────────────────────────────────────────────
 # A Python port of TooltipText.describe_* (scripts/ui/tooltip_text.gd), limited
 # to what statuses.json uses, so CONTENT.md says what the tooltip says. A
-# wording is changed in the tooltip first, then here. The flag words are not
-# copied: they are read from TooltipText.FLAG_LABELS itself.
+# wording is changed in the tooltip first, then here. The words themselves
+# (flags, triggers, stats ...) are not copied: both read vocab.json "TooltipText".
 #
 # The line reads as lower-case phrases between dots:
 #   negative · turns 3 · −10 armor · cannot move
@@ -24,14 +24,14 @@ _ROOT = Path(__file__).resolve().parents[3]
 MINUS = "\u2212"      # a real minus sign, which reads better than a hyphen
 
 
-def _flag_labels() -> dict:
-    """The FLAG_LABELS dictionary of tooltip_text.gd, read as text."""
-    path = _ROOT / "scripts/ui/tooltip_text.gd"
-    if not path.is_file():      # a copy of tools/ (the sync's own tests) has no game
+def _words(name: str) -> dict:
+    """TooltipText.<name> from resources/data/vocab.json: the tooltip and this
+    port read the same wording ({} in a copy of tools/ without the game, as
+    the sync's own tests make)."""
+    path = _ROOT / "resources/data/vocab.json"
+    if not path.is_file():
         return {}
-    src = path.read_text(encoding="utf-8")
-    block = src.split("const FLAG_LABELS: Dictionary = {", 1)[1].split("\n}", 1)[0]
-    return dict(re.findall(r'^\t"([a-z_0-9]+)": "([^"]*)",?$', block, re.M))
+    return json.loads(path.read_text(encoding="utf-8")).get("TooltipText", {}).get(name, {})
 
 
 def _damage_names() -> dict:
@@ -51,7 +51,7 @@ def _aura_names() -> dict:
     return {k: str(v.get("name", k)) for k, v in auras.items() if isinstance(v, dict)}
 
 
-FLAG_LABELS = _flag_labels()
+FLAG_LABELS = _words("FLAG_LABELS")
 
 
 def _vocab_int(name: str, default: int) -> int:
@@ -68,59 +68,12 @@ AURA_NAMES = _aura_names()
 DAMAGE_NAMES = _damage_names()
 
 # Who `to: "source"` is, by what set the trigger off (SOURCE_WORDS in GDScript).
-SOURCE_WORDS = {"struck": "the attacker", "attacked_in_melee": "the attacker",
-                "incoming_attack": "the attacker", "incoming_spell": "the caster",
-                "hit": "the unit it hit", "enemy_enters_reach": "the enemy that came close",
-                "ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
-                "enemy_damaged": "the enemy hurt", "dodged": "the attacker",
-                "misses": "the unit it missed", "enemy_leaves_reach": "the enemy that left",
-                "spell_lands": "the unit it landed on", "ally_downed": "the fallen ally"}
-TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of its turn",
-                 "turn_end": "at the end of its turn", "struck": "when struck",
-                 "applied": "when it comes on",
-                 "hit": "when it hits", "attacked_in_melee": "when attacked in melee",
-                 "incoming_attack": "when attacked",
-                 "incoming_spell": "when targeted by a spell",
-                 "enemy_enters_reach": "when an enemy comes within reach",
-                 "ally_threatened": "when an ally is threatened", "damaged": "when it takes damage",
-                 "enemy_damaged": "when an enemy takes damage",
-                 "dodged": "when a melee blow misses it",
-                 "misses": "when its attack misses",
-                 "enemy_leaves_reach": "when an enemy leaves its reach",
-                 "spell_lands": "when its spell lands",
-                 "casts": "when it casts a spell",
-                 "ally_downed": "when an ally falls"}
-PERIODIC_WORDS = {"turn_start": "at the start of each turn",
-                  "turn_end": "at the end of each turn"}
-WORLD_WORDS = {"food_use": "food eaten", "rest_recovery": "rest recovered",
-               "travel_speed_pct": "% travel speed on the map",
-               "shop_price_pct": "% off shop prices for the party",
-               "restock_rate_pct": "% faster shop restocks",
-               "mercenary_cost_pct": "% mercenary recruit cost",
-               "investment_slots": "investments at once",
-               "investment_return_pct": "% investment return",
-               "daily_gold_pct": "% of the party's gold earned each day",
-               "daily_gold_min": "gold a day at least",
-               "wear_pct": "% weapon wear"}
-STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged weapon range",
-              "mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower",
-              "cast_burn_pct": "% of a spell's mana cost burns its caster as fire",
-              "summon_budget_pct": "% to the budget its summons are built from",
-              "roll_bonus": "to every save", "healing_taken": "healing received",
-              "damage_redirect_pct": "% of the damage it takes goes to its protector",
-              "teleport_block": "% chance a teleport fails",
-              "save_bonus": "% to every save",
-              "status_turns_taken": "turns on the statuses put on it",
-              "stamina_cost_pct": "% stamina cost",
-              "cover_ignore_pct": "% of a target's cover ignored",
-              "damage_soak": "damage taken off every hit",
-              "spell_range": "tiles of spell range",
-              "spell_area": "tiles of spell area",
-              "spell_dc": "to its spells' save DC",
-              "push_tiles": "tiles to every push",
-              "spell_splash": "tiles its single-target spells spread to",
-              "spell_splash_pct": "% strength where they spread",
-}
+SOURCE_WORDS = _words("SOURCE_WORDS")
+# The tooltip starts its line with the trigger, so it writes them capitalized.
+TRIGGER_WORDS = {k: v[:1].lower() + v[1:] for k, v in _words("TRIGGER_WORDS").items()}
+PERIODIC_WORDS = _words("PERIODIC_WORDS")
+WORLD_WORDS = _words("WORLD_WORDS")
+STAT_WORDS = _words("STAT_WORDS")
 
 
 def _applies_words(e: dict) -> str:
@@ -280,29 +233,7 @@ def _cleared_by(clauses: list, value: str) -> str:
 
 
 # How an `if` condition reads under a hold (TooltipText.COND_WORDS / condition_words).
-COND_WORDS = {
-    "wielding_sword": "with a sword", "wielding_axe": "with an axe",
-    "wielding_mace": "with a mace", "wielding_spear": "with a spear",
-    "wielding_dagger": "with a dagger", "wielding_staff": "with a staff",
-    "wielding_ranged": "with a ranged weapon", "unarmed": "unarmed",
-    "not_flanked": "when not flanked", "did_not_move": "when it has not moved this turn",
-    "moved_this_turn": "after moving this turn", "from_stealth": "from stealth",
-    "below_half_hp": "below half HP", "above_half_hp": "above half HP",
-    "wearing_heavy_armor": "in heavy armour", "unarmored_or_light": "unarmoured or in light armour",
-    "unarmored": "unarmoured", "first_attack_combat": "on its first attack of the fight",
-    "first_attack_turn": "on its first attack of a turn", "from_behind": "from behind",
-    "from_flank": "from the flank", "target_bleeding": "against a bleeding foe",
-    "target_debuffed": "against a debuffed foe", "target_moved": "against a foe that moved this turn",
-    "first_hit_on_target": "on its first hit on each foe", "critical_blow": "on a critical hit",
-    "chanting": "while chanting",
-    "target_ranged": "against a foe with a ranged weapon",
-    "reaction_blow": "on a reaction attack",
-    "target_not_acted": "against a foe that has not acted yet",
-    "on_high_ground": "on high ground",
-    "wearing_full_set": "in a full set of armour (head, chest and legs)",
-    "two_handed": "with a two-handed weapon",
-    "against_area": "against area spells",
-}
+COND_WORDS = _words("COND_WORDS")
 
 
 def condition_words(cond) -> str:
@@ -799,32 +730,8 @@ def _hp_line_words(cond: dict) -> str:
 # effects and its save, one phrase each. Capitalised as the tooltip writes
 # them; callers lower-case the first letter for the context line.
 
-SPELL_TARGET_WORDS = {
-    "single": {"enemy": "one enemy", "ally": "one ally", "self": "yourself",
-               "ally_or_self": "one ally or yourself", "corpse": "a fallen ally",
-               "all": "any one unit", "any": "any one unit", "": "one unit"},
-    "aoe": {"enemy": "enemies in the area", "ally": "allies in the area",
-            "all": "everyone in the area", "undead_enemy": "undead enemies in the area",
-            "": "any tile"},
-    "ground": {"": "a chosen tile"},
-    "self": {"": "yourself"},
-    "party": {"": "your whole party"},
-    "global": {"enemy": "all enemies", "living_enemy": "all living enemies",
-               "dead_ally": "all fallen allies", "others": "every other unit",
-               "all": "every unit", "": "everyone"},
-    "battlefield": {"others": "every other unit on the battlefield",
-                    "": "the whole battlefield"},
-    "corpse": {"": "a body on the field"},
-    "multi_target": {"enemy": "2 to 5 strikes at enemies (more with spellpower)", "": "2 to 5 strikes (more with spellpower)"},
-    "two_allies": {"": "an ally and yourself"},
-    "special": {"": "special (see the description)"},
-}
-SELECT_TAG_WORDS = {
-    "all_negative": "negative effects", "negative": "negative effects",
-    "mental_negative": "mental negative effects", "magical": "magical effects",
-    "positive": "positive effects", "any_positive": "positive effects",
-    "any_negative": "negative effects", "any_mental": "mental effects",
-}
+SPELL_TARGET_WORDS = _words("SPELL_TARGET_WORDS")
+SELECT_TAG_WORDS = _words("SELECT_TAG_WORDS")
 
 
 def _a(word: str) -> str:

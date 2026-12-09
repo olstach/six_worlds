@@ -27,150 +27,22 @@ class_name TooltipText
 ## every_flag_has_words fails on a flag without one). `immune:<x>` is worded
 ## by describe_flags() itself. tools/content/sections/statuses.py reads this
 ## same dictionary for CONTENT.md, so a wording is changed here, once.
-const FLAG_LABELS: Dictionary = {
-	"disengages": "Moves without provoking reactions",
-	"ranged_keeps_stealth": "Ranged attacks and spells do not break stealth unless spotted",
-	"chain_redirects": "When an arm's blow kills, the rest strike a new foe",
-	"chants_through_casting": "Casting does not break its chant",
-	"stays_hidden": "Stays hidden when an invisibility runs out",
-	"stands_fast": "Once a fight, stops at a quarter of its HP with its armour doubled",
-	"treats_wounds": "Its medical items may also treat a wound",
-	"attack_breaks_invisibility": "Breaks on attacking",
-	"attack_damage_buff_when_ally_dies": "Hits harder when an ally dies",
-	"attacks_closest_creature": "Attacks the closest creature",
-	"attacks_have_miss_chance": "Its attacks may miss",
-	"breaks_concentration": "Breaks concentration",
-	"breaks_on_damage_from_source": "Ends if the one who caused it hurts it",
-	"breaks_on_offensive_action": "Breaks on any offensive action",
-	"can_move_through_enemies": "Can move through enemies",
-	"cannot_act": "Cannot act",
-	"cannot_attack": "Cannot attack",
-	"cannot_be_targeted": "Cannot be targeted",
-	"cannot_cast": "Cannot cast spells",
-	"cannot_deal_physical": "Cannot deal physical damage",
-	"cannot_die": "Cannot die",
-	"cannot_flee": "Cannot flee the fight",
-	"cannot_make_weapon_attacks": "Cannot make weapon attacks",
-	"cannot_move": "Cannot move",
-	"cannot_target_enemies": "Cannot target enemies",
-	"cannot_target_spells": "Can aim spells only at touch range",
-	"cannot_use_ranged": "Cannot use ranged attacks",
-	"charm_chance_on_enemy_melee_approach": "May charm enemies that approach in melee",
-	"copies_absorb_attacks": "Its copies absorb attacks",
-	"counts_as_demoralized": "Counts as demoralized",
-	"taunting": "Draws enemies to it first",
-	"guarded": "A blow at it may strike whoever guards it instead",
-	"spells_unresisted": "Its next spell answers to no resistance",
-	"crit_vulnerability": "Vulnerable to critical hits",
-	"damage_on_move_attempt": "Takes damage when it tries to move",
-	"death_resistance": "Resists death",
-	"enters_stealth": "Slips into stealth",
-	"karma_sight": "Sees how choices weigh on karma",
-	"see_through_smoke": "Sees through smoke",
-	"conceals_party": "Hides the party from creatures on the map",
-	"no_critical_fail": "A natural 1 is not an automatic failure on its saves",
-	"statuses_unresistable": "The statuses it applies cannot be resisted",
-	"buffs_undispellable": "Its buffs cannot be dispelled or removed",
-	"debuffs_uncleansable": "Its debuffs cannot be cleansed or removed",
-	"buffs_suppressed": "Its buffs do nothing",
-	"commands_the_dead": "Its summons act at once; slain foes nearby may rise for it",
-	"empowers_next_summon": "Its next summon spends this (the status ends)",
-	"joins_caster_side": "Fights for whoever bound it",
-	"knocked_back": "Knocked a tile back from whoever did it",
-	"random_spells": "Casts its spells at random",
-	"pierces_all_resistance": "Its damage ignores every resistance",
-	"pierces_magic_resistance": "Its magic damage ignores magic resistance",
-	"walks_on_water": "Walks on water as on dry ground",
-	# Perks P3
-	"ignores_difficult_terrain": "Crosses difficult ground as open ground",
-	"cannot_be_flanked": "Cannot be flanked",
-	"warms_relationships": "The party warms to it after the fight",
-	"joins_party_after_combat": "Joins the party if it lives through the fight",
-	"disengaged_from_combat": "Is out of the fight",
-	"flee_from_source": "Flees from whoever caused it",
-	"focus_save_on_damage": "Focus save on each hit, or lose actions",
-	"forced_movement_toward_target": "Is drawn toward its target",
-	"grants_extra_action": "Grants an extra action",
-	"grants_flight": "Can fly",
-	"grants_stealth": "Hidden from sight",
-	"hp_cannot_drop_below_1": "HP cannot drop below 1",
-	"hp_shield": "Damage is taken from a shield first",
-	"ignores_allegiance": "Ignores who is friend or foe",
-	"immune_to_ground_effects": "Immune to ground effects",
-	"immune_to_melee_unless_flyer": "Immune to melee, except from flyers",
-	"immune_to_ranged": "Immune to ranged attacks",
-	"immune_to_terrain_hazards": "Immune to terrain hazards",
-	"immune_to_water_terrain": "Immune to water terrain",
-	"increase_burning_damage_dealt": "Burning damage it deals is increased",
-	"lifesteals_on_hit": "Heals from the damage it deals",
-	"loses_flight": "Cannot fly",
-	"must_attack_taunter": "Must attack whoever taunted it",
-	"next_attack_misses": "Its next attack misses",
-	"next_ranged_guaranteed_hit": "Its next ranged attack always hits",
-	"prevents_teleportation": "Cannot teleport",
-	"prone_chance_on_movement": "May fall prone when moving",
-	"random_movement": "Moves randomly",
-	"random_target": "Attacks random targets",
-	"ranged_damage_reduction": "Takes less damage from ranged attacks",
-	"remove_all_debuffs": "Removes every debuff when applied",
-	"return_on_death_next_turn": "Returns next turn if it dies",
-	"riposte_next_sword_attack": "Ripostes its next sword attack",
-	"rooted": "Rooted in place",
-	"share_healing_75_percent": "Shares 75% of healing with its bond",
-	"skip_next_action": "Loses 1 action",
-	"skip_turn": "Skips next turn",
-	"spell_damage_reduction": "Takes less damage from spells",
-	"stealth_bonus": "Harder to spot",
-	"reveals": "Pulled out of stealth",
-	"see_through_stealth": "Sees through stealth and invisibility",
-	"stun_chance_on_hit": "Its hits may stun",
-	"treats_caster_as_ally": "Treats the caster as an ally",
-	"will_not_attack": "Will not attack",
-	"will_not_attack_caster": "Will not attack the caster",
-}
+## In vocab.json; notes kept from the old literal:
+##   Perks P3
+static var FLAG_LABELS: Dictionary = VocabData.dict("TooltipText", "FLAG_LABELS")
 
 ## The word the header shows for each polarity.
-const POLARITY_WORDS: Dictionary = {"positive": "buff", "negative": "debuff"}
+static var POLARITY_WORDS: Dictionary = VocabData.dict("TooltipText", "POLARITY_WORDS")
 
 ## How a trigger's `on` reads, as the start of its line. A `struck` or
 ## `attacked_in_melee` with reach 1 reads "in melee" (see _when_words).
-const TRIGGER_WORDS: Dictionary = {
-	"expire": "When it runs out",
-	"turn_start": "At the start of its turn",
-	"turn_end": "At the end of its turn",
-	"applied": "When it comes on",
-	"struck": "When struck",
-	"hit": "When it hits",
-	"attacked_in_melee": "When attacked in melee",
-	"incoming_attack": "When attacked",
-	"incoming_spell": "When targeted by a spell",
-	"enemy_enters_reach": "When an enemy comes within reach",
-	"ally_threatened": "When an ally is threatened",
-	"damaged": "When it takes damage",
-	"enemy_damaged": "When an enemy takes damage",
-	"dodged": "When a melee blow misses it",
-	"misses": "When its attack misses",
-	"enemy_leaves_reach": "When an enemy leaves its reach",
-	"spell_lands": "When its spell lands",
-	"casts": "When it casts a spell",
-	"ally_downed": "When an ally falls",
-}
+static var TRIGGER_WORDS: Dictionary = VocabData.dict("TooltipText", "TRIGGER_WORDS")
 
 ## Who `to: "source"` is, by what set the trigger off.
-const SOURCE_WORDS: Dictionary = {
-	"struck": "the attacker", "attacked_in_melee": "the attacker",
-	"incoming_attack": "the attacker", "incoming_spell": "the caster",
-	"hit": "the unit it hit", "enemy_enters_reach": "the enemy that came close",
-	"ally_threatened": "the threatening enemy", "damaged": "whoever hurt it",
-	"enemy_damaged": "the enemy hurt", "dodged": "the attacker",
-	"misses": "the unit it missed", "enemy_leaves_reach": "the enemy that left",
-	"spell_lands": "the unit it landed on", "ally_downed": "the fallen ally",
-}
+static var SOURCE_WORDS: Dictionary = VocabData.dict("TooltipText", "SOURCE_WORDS")
 
 ## What a `periodic` effect's `when` reads as.
-const PERIODIC_WORDS: Dictionary = {
-	"turn_start": "at the start of each turn", "turn_end": "at the end of each turn",
-}
+static var PERIODIC_WORDS: Dictionary = VocabData.dict("TooltipText", "PERIODIC_WORDS")
 
 
 ## Full tooltip for ONE status on a unit.
@@ -1048,42 +920,11 @@ static func _borrow_note(amount, entry: Dictionary) -> String:
 const MINUS: String = "\u2212"
 
 ## Readable names for the `stat.` values a status may hold.
-const STAT_WORDS: Dictionary = {
-	"initiative": "initiative", "movement": "movement", "accuracy": "accuracy",
-	"dodge": "dodge", "damage": "damage", "armor": "armor",
-	"crit_chance": "crit chance", "spellpower": "spellpower",
-	"max_hp": "max HP", "range": "ranged weapon range",
-	"mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower",
-	"cast_burn_pct": "% of a spell's mana cost burns its caster as fire",
-	"summon_budget_pct": "% to the budget its summons are built from",
-	"roll_bonus": "to every save", "healing_taken": "healing received",
-	"damage_redirect_pct": "% of the damage it takes goes to its protector",
-	"teleport_block": "% chance a teleport fails",
-	"save_bonus": "% to every save",
-	"status_turns_taken": "turns on the statuses put on it",
-	"stamina_cost_pct": "% stamina cost",
-	"cover_ignore_pct": "% of a target's cover ignored",
-	"damage_soak": "damage taken off every hit",
-	"spell_range": "tiles of spell range",
-	"spell_area": "tiles of spell area",
-	"spell_dc": "to its spells' save DC",
-	"push_tiles": "tiles to every push",
-	"spell_splash": "tiles its single-target spells spread to",
-	"spell_splash_pct": "% strength where they spread",
-}
+static var STAT_WORDS: Dictionary = VocabData.dict("TooltipText", "STAT_WORDS")
 
 
 ## Readable names for the `world.` values (EffectVocab.WORLD_VALUES).
-const WORLD_WORDS: Dictionary = {"food_use": "food eaten", "rest_recovery": "rest recovered",
-	"travel_speed_pct": "% travel speed on the map",
-	"shop_price_pct": "% off shop prices for the party",
-	"restock_rate_pct": "% faster shop restocks",
-	"mercenary_cost_pct": "% mercenary recruit cost",
-	"investment_slots": "investments at once",
-	"investment_return_pct": "% investment return",
-	"daily_gold_pct": "% of the party's gold earned each day",
-	"daily_gold_min": "gold a day at least",
-	"wear_pct": "% weapon wear"}
+static var WORLD_WORDS: Dictionary = VocabData.dict("TooltipText", "WORLD_WORDS")
 
 
 ## " (for White spells)", " (for bolts)": who a modify's `applies_to` narrows it to.
@@ -1116,29 +957,7 @@ static func _applies_words(effect: Dictionary) -> String:
 ## How an `if` condition word reads under a hold (perks P1). An unlisted
 ## word reads as itself, underscores spaced; `on_terrain_<g>` reads "on <g>".
 ## tools/content/sections/_effects_words.py COND_WORDS is the same table.
-const COND_WORDS: Dictionary = {
-	"wielding_sword": "with a sword", "wielding_axe": "with an axe",
-	"wielding_mace": "with a mace", "wielding_spear": "with a spear",
-	"wielding_dagger": "with a dagger", "wielding_staff": "with a staff",
-	"wielding_ranged": "with a ranged weapon", "unarmed": "unarmed",
-	"not_flanked": "when not flanked", "did_not_move": "when it has not moved this turn",
-	"moved_this_turn": "after moving this turn", "from_stealth": "from stealth",
-	"below_half_hp": "below half HP", "above_half_hp": "above half HP",
-	"wearing_heavy_armor": "in heavy armour", "unarmored_or_light": "unarmoured or in light armour",
-	"unarmored": "unarmoured", "first_attack_combat": "on its first attack of the fight",
-	"first_attack_turn": "on its first attack of a turn", "from_behind": "from behind",
-	"from_flank": "from the flank", "target_bleeding": "against a bleeding foe",
-	"target_debuffed": "against a debuffed foe", "target_moved": "against a foe that moved this turn",
-	"first_hit_on_target": "on its first hit on each foe", "critical_blow": "on a critical hit",
-	"chanting": "while chanting",
-	"target_ranged": "against a foe with a ranged weapon",
-	"reaction_blow": "on a reaction attack",
-	"target_not_acted": "against a foe that has not acted yet",
-	"on_high_ground": "on high ground",
-	"wearing_full_set": "in a full set of armour (head, chest and legs)",
-	"two_handed": "with a two-handed weapon",
-	"against_area": "against area spells",
-}
+static var COND_WORDS: Dictionary = VocabData.dict("TooltipText", "COND_WORDS")
 
 
 ## One `if` condition in words (COND_WORDS for a word; an object one built
@@ -1899,34 +1718,10 @@ static func _spells_of_both(school_a: String, school_b: String) -> Array[String]
 
 ## Who a spell aims at, by `target.type` then `target.eligible` (the "" key is
 ## the answer when `eligible` is absent or not listed).
-const SPELL_TARGET_WORDS: Dictionary = {
-	"single": {"enemy": "one enemy", "ally": "one ally", "self": "yourself",
-		"ally_or_self": "one ally or yourself", "corpse": "a fallen ally",
-		"all": "any one unit", "any": "any one unit", "": "one unit"},
-	"aoe": {"enemy": "enemies in the area", "ally": "allies in the area",
-		"all": "everyone in the area", "undead_enemy": "undead enemies in the area",
-		"": "any tile"},
-	"ground": {"": "a chosen tile"},
-	"self": {"": "yourself"},
-	"party": {"": "your whole party"},
-	"global": {"enemy": "all enemies", "living_enemy": "all living enemies",
-		"dead_ally": "all fallen allies", "others": "every other unit",
-		"all": "every unit", "": "everyone"},
-	"battlefield": {"others": "every other unit on the battlefield",
-		"": "the whole battlefield"},
-	"corpse": {"": "a body on the field"},
-	"multi_target": {"enemy": "2 to 5 strikes at enemies (more with spellpower)", "": "2 to 5 strikes (more with spellpower)"},
-	"two_allies": {"": "an ally and yourself"},
-	"special": {"": "special (see the description)"},
-}
+static var SPELL_TARGET_WORDS: Dictionary = VocabData.dict("TooltipText", "SPELL_TARGET_WORDS")
 
 ## What a `status` selector's tag reads as ("all_negative" -> "negative effects").
-const SELECT_TAG_WORDS: Dictionary = {
-	"all_negative": "negative effects", "negative": "negative effects",
-	"mental_negative": "mental negative effects", "magical": "magical effects",
-	"positive": "positive effects", "any_positive": "positive effects",
-	"any_negative": "negative effects", "any_mental": "mental effects",
-}
+static var SELECT_TAG_WORDS: Dictionary = VocabData.dict("TooltipText", "SELECT_TAG_WORDS")
 
 
 ## The whole tooltip of a spell: name, level, cost, then what it does

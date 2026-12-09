@@ -140,7 +140,10 @@ both are kept current; this section is only a summary.**
   class fills it is empty). No tool reads a value out of a `.gd` file
   (`tools/test_vocab.py`)
 - Flavor text is `flavor` on every entry; `description` is the mechanics,
-  player-facing (content editor spec 5.2). American spelling throughout
+  player-facing (content editor spec 5.2), drafted from the data by
+  `tools/rules_text/` (wording in `vocab.json` `RulesText`/`Glossary`); a
+  rule the code applies that the draft cannot state is a gap to fix, not to
+  hide. American spelling throughout
   (Olaf, 2026-12-09): fix a British spelling where you meet it, no sweeps
 - Character trait/quirk lists live in `character["traits"]` (traits.json);
   the old QuirkSystem/quirks.json are gone

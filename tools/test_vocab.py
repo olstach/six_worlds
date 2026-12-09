@@ -22,8 +22,6 @@ GD_READERS_ALLOWED = {
     ("effect_check.py", "scripts/autoload/game_state.gd"),          # WORLDS
     ("validate_data.py", "scripts/autoload/relationship_system.gd"),  # bands
     ("validate_data.py", "scripts/autoload/wound_system.gd"),       # WOUND_TYPES
-    # Wording: moves into vocab.json with the generator (phase 2).
-    ("_effects_words.py", "scripts/ui/tooltip_text.gd"),            # FLAG_LABELS
     # A scan of code (the match arms), not a value read.
     ("test_effect_vocab.py", "scripts/autoload/aoe_resolver.gd"),
 }

@@ -8104,7 +8104,6 @@
 			"flags": [
 				"hp_cannot_drop_below_1",
 				"immune:Pushed",
-				"immune:Prone",
 				"immune:Knocked_Down"
 			]
 		},
