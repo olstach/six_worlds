@@ -1,7 +1,6 @@
 {
 	"_comment": "Perk normalization P3: every perk with no mechanics, as `build` (the task that builds it) or `system` (the system it waits on, listed in TODO §14). Written by tools/p3_triage.py; each build task takes its number out of open_tasks when its perks work.",
 	"open_tasks": [
-		6,
 		7
 	],
 	"perks": {
@@ -98,8 +97,8 @@
 			"task": 2
 		},
 		"bulk_discount": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "merchants"
 		},
 		"burn_away_impurity": {
 			"class": "system",
@@ -134,8 +133,8 @@
 			"task": 5
 		},
 		"chain_reaction": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "item_actions"
 		},
 		"choking_heat": {
 			"class": "build",
@@ -274,8 +273,8 @@
 			"system": "summon_rules"
 		},
 		"emergency_flask": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "item_actions"
 		},
 		"empowered_creatures": {
 			"class": "build",
@@ -314,8 +313,8 @@
 			"task": 7
 		},
 		"field_kitchen": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "item_actions"
 		},
 		"field_workshop": {
 			"class": "system",
@@ -370,8 +369,8 @@
 			"system": "spell_riders"
 		},
 		"fortune_favors": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "loot_rules"
 		},
 		"found_the_rhythm": {
 			"class": "build",
@@ -382,8 +381,8 @@
 			"system": "sight_targeting"
 		},
 		"friendly_aura": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "dialogue_checks"
 		},
 		"gadgeteer": {
 			"class": "build",
@@ -398,8 +397,8 @@
 			"system": "dialogue_checks"
 		},
 		"golden_tongue": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "mercenaries"
 		},
 		"good_with_a_crowd": {
 			"class": "system",
@@ -430,8 +429,8 @@
 			"task": 2
 		},
 		"headhunter": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "mercenaries"
 		},
 		"healer_general": {
 			"class": "build",
@@ -526,8 +525,8 @@
 			"system": "summon_rules"
 		},
 		"lay_of_the_land": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "scouting"
 		},
 		"layered_enchantments": {
 			"class": "system",
@@ -594,8 +593,8 @@
 			"task": 4
 		},
 		"master_of_the_supply_line": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "item_actions"
 		},
 		"master_orator": {
 			"class": "system",
@@ -914,8 +913,8 @@
 			"task": 7
 		},
 		"splash_zone": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "item_actions"
 		},
 		"split_attention": {
 			"class": "system",
@@ -1078,8 +1077,8 @@
 			"system": "spell_access"
 		},
 		"the_perfected_solution": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "crafting"
 		},
 		"the_physician_of_the_dead": {
 			"class": "build",
@@ -1090,8 +1089,8 @@
 			"system": "ritual_tools"
 		},
 		"the_road_provides": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "party_world_values"
 		},
 		"the_room_agrees": {
 			"class": "system",
@@ -1206,8 +1205,8 @@
 			"task": 2
 		},
 		"vanishing_act": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "technique_riders"
 		},
 		"voice_of_compassion": {
 			"class": "system",
@@ -1222,8 +1221,8 @@
 			"task": 7
 		},
 		"volatile_compounds": {
-			"class": "build",
-			"task": 6
+			"class": "system",
+			"system": "item_actions"
 		},
 		"walk_the_pattern": {
 			"class": "build",

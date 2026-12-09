@@ -453,6 +453,10 @@
 		"−15 armor (2 turns), when the blow lands",
 		"costs 4 stamina, needs its weapon in hand"
 	],
+	"diversified_portfolio": [
+		"+2 investments at once",
+		"+50% investment return"
+	],
 	"dont_lose_the_momentum": [
 		"when a melee blow misses it (once a turn): restores 1 stamina"
 	],
@@ -468,6 +472,9 @@
 	],
 	"efficient_enchanting": [
 		"−10% mana cost (for Enchantment spells)"
+	],
+	"efficient_packing": [
+		"+20 weight limit"
 	],
 	"elementalist": [
 		"spell damage x1.2 (target weak)"
@@ -651,6 +658,9 @@
 	"heckle_the_will": [
 		"aura: Heckle the Will"
 	],
+	"hired_help": [
+		"−15% mercenary recruit cost"
+	],
 	"hit_back_harder": [
 		"when it takes damage: Hit Back (1 turn)"
 	],
@@ -674,6 +684,9 @@
 	],
 	"hunters_eye": [
 		"+15% of its base damage damage (with a ranged weapon, against a foe with no allies beside it)"
+	],
+	"hurry_betrays_distraction": [
+		"when it comes on (around it, within 99 tiles): restores 5% of max stamina, restores 5% of max mana"
 	],
 	"immune_system": [
 		"aura: Immune System"
@@ -824,6 +837,9 @@
 	"mental_aftershock": [
 		"when its spell lands: Aftershocked (2 turns) on the unit it landed on"
 	],
+	"merchant_prince": [
+		"+10% off shop prices for the party"
+	],
 	"miraculous_recovery": [
 		"target: a fallen ally within 2 tiles",
 		"raises the fallen ally with 30% HP and cleanses them",
@@ -933,6 +949,9 @@
 	"opportunist_daggers": [
 		"when a melee blow misses it: makes a free attack against the other unit"
 	],
+	"opportunistic_grab": [
+		"+20 loot chance pct"
+	],
 	"overhead_chop": [
 		"target: one enemy within 1 tile",
 		"strikes with its weapon at 130% damage, ignores 15% of armor",
@@ -977,6 +996,9 @@
 		"kills (around it, within 1 tiles): 25% of the damage dealt as ice damage (at least 1)",
 		"aura: Permafrost"
 	],
+	"persistent_coating": [
+		"oil attacks x1.2"
+	],
 	"petrify": [
 		"target: one enemy within 6 tiles",
 		"Petrified (3 turns)",
@@ -1007,6 +1029,9 @@
 	"poisoner": [
 		"oil attacks x2"
 	],
+	"preferred_customer": [
+		"+50% faster shop restocks"
+	],
 	"prepared_ground": [
 		"target: any tile within 6 tiles",
 		"leaves a barricade where it struck for 6 turns (20 HP)",
@@ -1036,6 +1061,9 @@
 	],
 	"put_your_weight_into_it": [
 		"when it hits (15% chance): one of Knocked Down (1 turn), Stunned (1 turn), picked at random within 1 tiles"
+	],
+	"quartermaster": [
+		"−30% weapon wear"
 	],
 	"quick_escape": [
 		"target: yourself",
@@ -1446,6 +1474,10 @@
 	],
 	"tower_shield": [
 		"when attacked (12% chance): the attack misses, 30% of the source's Damage physical damage to the attacker"
+	],
+	"trade_empire": [
+		"+3% of the party's gold earned each day",
+		"+50 gold a day at least"
 	],
 	"trap_maker": [
 		"target: a chosen tile within 1 tile",

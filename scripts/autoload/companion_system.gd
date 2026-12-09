@@ -281,6 +281,9 @@ func get_recruit_cost(companion_id: String) -> int:
 	var base_cost: int = get_definition(companion_id).get("recruitment_cost", 0)
 	var party_xp: float = float(CharacterSystem.get_party_xp_worth())
 	var price_mult: float = clampf(party_xp / 1200.0, 0.20, 2.0)
+	# world.mercenary_cost_pct (perks P3: Hired Help, -15): the party's lowest.
+	var held: float = CharacterSystem.party_world_value("mercenary_cost_pct", 0.0, true)
+	price_mult *= maxf(0.0, 1.0 + held / 100.0)
 	return maxi(10, int(base_cost * price_mult))
 
 

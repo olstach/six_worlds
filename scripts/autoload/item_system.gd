@@ -600,6 +600,13 @@ func clear_inventory() -> void:
 	inventory_changed.emit()
 
 
+## The part of a durability point a generated item's wear has left over
+## (CombatManager._deduct_weapon_durability, perks P3: Quartermaster).
+func set_item_wear_carry(item_id: String, carry: float) -> void:
+	if _runtime_items.has(item_id):
+		_runtime_items[item_id]["wear_carry"] = carry
+
+
 ## Update durability on a runtime-generated item (static items don't track wear).
 ## Called by CombatManager after each weapon use.
 func update_item_durability(item_id: String, new_value: int) -> void:

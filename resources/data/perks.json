@@ -10237,7 +10237,15 @@
       ],
       "description": "Weapon coatings last for 5 hits and their effects are 25% stronger.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.oil_attacks",
+          "mode": "multiply",
+          "amount": 1.25
+        }
+      ]
     },
     "transmuters_eye": {
       "name": "Transmuter's Eye",
@@ -10493,7 +10501,15 @@
       "requires_perks": [],
       "description": "When an enemy dies, 20% chance to find an additional item beyond normal loot.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.loot_chance_pct",
+          "mode": "fortify",
+          "amount": 20
+        }
+      ]
     },
     "fortune_favors": {
       "name": "Fortune Favors",
@@ -12202,7 +12218,15 @@
       "requires_perks": [],
       "description": "Party weight capacity increased by 20%.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "stat.weight_limit",
+          "mode": "fortify",
+          "amount": 20
+        }
+      ]
     },
     "forage": {
       "name": "Forage",
@@ -12346,7 +12370,15 @@
       "requires_perks": [],
       "description": "Equipment degradation reduced by 30%. Consumables with limited uses gain +1 use.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "world.wear_pct",
+          "mode": "drain",
+          "amount": 30
+        }
+      ]
     },
     "master_of_the_supply_line": {
       "name": "Master of the Supply Line",
@@ -12364,7 +12396,37 @@
       "requires_perks": [],
       "description": "At the start of combat, all allies begin with +5% Stamina and +5% Mana (from proper pre-battle preparation).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "applied",
+          "radius": 99,
+          "effects": [
+            {
+              "op": "modify",
+              "value": "resource.stamina",
+              "mode": "restore",
+              "to": "allies_in_area",
+              "amount": {
+                "pct_of": "target.sheet.max_stamina",
+                "value": 5,
+                "round": "down"
+              }
+            },
+            {
+              "op": "modify",
+              "value": "resource.mana",
+              "mode": "restore",
+              "to": "allies_in_area",
+              "amount": {
+                "pct_of": "target.sheet.max_mana",
+                "value": 5,
+                "round": "down"
+              }
+            }
+          ]
+        }
+      ]
     },
     "strategic_withdrawal": {
       "name": "Strategic Withdrawal",
@@ -12418,7 +12480,15 @@
       ],
       "description": "Merchants restock faster and occasionally offer exclusive items to you.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "world.restock_rate_pct",
+          "mode": "fortify",
+          "amount": 50
+        }
+      ]
     },
     "luxury_goods": {
       "name": "Luxury Goods",
@@ -12436,7 +12506,21 @@
       "requires_perks": [],
       "description": "Passive income: gain gold at the end of each in-game day equal to 3% of your current gold (minimum 50).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "world.daily_gold_pct",
+          "mode": "fortify",
+          "amount": 3
+        },
+        {
+          "op": "modify",
+          "value": "world.daily_gold_min",
+          "mode": "fortify",
+          "amount": 50
+        }
+      ]
     },
     "appraiser": {
       "name": "Appraiser",
@@ -12468,7 +12552,21 @@
       ],
       "description": "Maintain up to 3 investments simultaneously. Returns increased to 200%.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "world.investment_slots",
+          "mode": "fortify",
+          "amount": 2
+        },
+        {
+          "op": "modify",
+          "value": "world.investment_return_pct",
+          "mode": "fortify",
+          "amount": 50
+        }
+      ]
     },
     "hired_help": {
       "name": "Hired Help",
@@ -12477,7 +12575,15 @@
       "requires_perks": [],
       "description": "Mercenary companions cost 15% less to recruit.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "world.mercenary_cost_pct",
+          "mode": "drain",
+          "amount": 15
+        }
+      ]
     },
     "headhunter": {
       "name": "Headhunter",
@@ -12517,7 +12623,15 @@
       "requires_perks": [],
       "description": "All party members benefit from 10% better prices when trading, even when the Trade specialist isn't doing the talking.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "world.shop_price_pct",
+          "mode": "fortify",
+          "amount": 10
+        }
+      ]
     },
     "patron_of_the_arts": {
       "name": "Patron of the Arts",

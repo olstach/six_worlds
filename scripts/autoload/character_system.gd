@@ -1612,6 +1612,21 @@ func world_value(character: Dictionary, name: String, base: float) -> float:
 	return ValuePaths.apply_to(holder_of(character), path, base + flat) * mult
 
 
+## A world value for the whole party (perks P3 Task 6: shop prices, restock,
+## mercenary cost, investments, daily gold, wear): the best member's, as every
+## party bonus is — the highest, or with `lowest` the lowest (a cost cut held
+## as a negative %). `base` with nobody in the party.
+func party_world_value(name: String, base: float, lowest: bool = false) -> float:
+	var best: float = base
+	var first: bool = true
+	for member in get_party():
+		var v: float = world_value(member, name, base)
+		if first or (v < best if lowest else v > best):
+			best = v
+			first = false
+	return best
+
+
 ## A map buff's stat -> the boon status that holds it (tools/migrate_world_5.py).
 const BOON_STATUS: Dictionary = {
 	"strength": "Map_Boon_Strength", "constitution": "Map_Boon_Constitution",

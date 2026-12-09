@@ -234,8 +234,19 @@ const SUMMONS_MODES: Array[String] = ["fortify", "drain", "set", "multiply"]
 ##   forage_yield      (perks P1) a multiplier (base 1) on what a member forages
 ##   rest_mantra_pct   (perks P1) % of a member's Yoga added to its mantra
 ##                     count on every rest (at least 1 when above 0)
+##   (perks P3 Task 6, each the party's best member's, read through
+##   CharacterSystem.party_world_value where that system decides:)
+##   shop_price_pct         % off every shop price (under the 50% cap)
+##   restock_rate_pct       % faster shop restocks
+##   mercenary_cost_pct     % on a mercenary's recruit cost (the lowest counts)
+##   investment_slots       investments that may stand at once, added
+##   investment_return_pct  % of the stake added to what one returns
+##   daily_gold_pct         % of the gold held paid in at each day's end
+##   daily_gold_min         ... at least this much
+##   wear_pct               % on how fast weapons wear (the lowest counts)
 const WORLD_VALUES: Array[String] = ["food_use", "rest_recovery", "travel_speed_pct",
-	"forage_yield", "rest_mantra_pct"]
+	"forage_yield", "rest_mantra_pct",
+	"shop_price_pct", "restock_rate_pct", "mercenary_cost_pct", "investment_slots", "investment_return_pct", "daily_gold_pct", "daily_gold_min", "wear_pct"]
 const WORLD_MULTIPLIERS: Array[String] = ["food_use", "rest_recovery", "forage_yield"]
 
 ## Namespaces a number is never READ from (a pct_of or a borrow): a group is

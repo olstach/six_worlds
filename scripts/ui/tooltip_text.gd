@@ -1074,7 +1074,15 @@ const STAT_WORDS: Dictionary = {
 
 ## Readable names for the `world.` values (EffectVocab.WORLD_VALUES).
 const WORLD_WORDS: Dictionary = {"food_use": "food eaten", "rest_recovery": "rest recovered",
-	"travel_speed_pct": "% travel speed on the map"}
+	"travel_speed_pct": "% travel speed on the map",
+	"shop_price_pct": "% off shop prices for the party",
+	"restock_rate_pct": "% faster shop restocks",
+	"mercenary_cost_pct": "% mercenary recruit cost",
+	"investment_slots": "investments at once",
+	"investment_return_pct": "% investment return",
+	"daily_gold_pct": "% of the party's gold earned each day",
+	"daily_gold_min": "gold a day at least",
+	"wear_pct": "% weapon wear"}
 
 
 ## " (for White spells)", " (for bolts)": who a modify's `applies_to` narrows it to.

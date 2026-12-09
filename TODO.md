@@ -1853,11 +1853,11 @@ Perk normalization P3 (`tools/fixtures/p3_triage.json`): these perks keep
 their description and do nothing until the system exists. Building one
 system builds its perks with it.
 
-- [ ] `dialogue_checks` — event rolls that know what they are about (deception, lore, intimidation, non-violence), a per-dialogue memory for once-per-dialogue effects, retries, and NPC attitudes that can shift during a scene. Waiting: say_it_like_you_mean_it, halftruth, they_think_it_was_their_idea, ask_the_right_question, good_with_a_crowd, read_the_room, steal_the_scene, command_the_narrative, first_impression, master_orator, the_room_agrees, web_of_words, the_word_that_turns, soothing_presence, voice_of_compassion, say_something_stupid, disarming_humor, nobody_wants_to_be_the_straight_man, it_was_a_joke, living_library, karmic_insight, gentleman_thief.
-- [ ] `crafting` — making items: recipes, quality tiers, a crafted-by mark on an item (so a crafter's perks reach what they made), salvage into materials, sockets. Waiting: bomb_maker, quick_brew, experimental_batch, philosophers_approach, potent_mixture, master_brewer, apprentice_smith, journeymans_touch, salvage, armor_specialist, weapon_specialist, socket, efficient_salvage, master_craftsman, masterwork_enhancement, legendary_artisan, master_enchanter, field_workshop, witch_doctor.
+- [ ] `dialogue_checks` — event rolls that know what they are about (deception, lore, intimidation, non-violence), a per-dialogue memory for once-per-dialogue effects, retries, and NPC attitudes that can shift during a scene. Waiting: say_it_like_you_mean_it, halftruth, they_think_it_was_their_idea, ask_the_right_question, good_with_a_crowd, read_the_room, steal_the_scene, command_the_narrative, first_impression, master_orator, the_room_agrees, web_of_words, the_word_that_turns, soothing_presence, voice_of_compassion, say_something_stupid, disarming_humor, nobody_wants_to_be_the_straight_man, it_was_a_joke, living_library, karmic_insight, gentleman_thief, friendly_aura.
+- [ ] `crafting` — making items: recipes, quality tiers, a crafted-by mark on an item (so a crafter's perks reach what they made), salvage into materials, sockets. Waiting: bomb_maker, quick_brew, experimental_batch, philosophers_approach, potent_mixture, master_brewer, apprentice_smith, journeymans_touch, salvage, armor_specialist, weapon_specialist, socket, efficient_salvage, master_craftsman, masterwork_enhancement, legendary_artisan, master_enchanter, field_workshop, witch_doctor, the_perfected_solution.
 - [ ] `identification` — items with hidden properties until identified, and a true-value readout in shops. Waiting: transmuters_eye, appraisers_eye, appraiser, know_the_market.
 - [ ] `theft` — locks, traps on the map, pickpocketing and stealing in events and in fights, and noise/discovery for theft. Waiting: light_touch, nimble_fingers, trap_sense, sticky_fingers, master_locksmith, nothing_is_locked, turn_the_tables, cat_burglar, everything_is_carried_loosely, saboteur.
-- [ ] `merchants` — a black market and fences, reputation with settlements, trade goods that differ in price between places, shop tiers. Waiting: black_market_contacts, fence, patron_of_the_arts, supply_and_demand, luxury_goods, the_golden_word.
+- [ ] `merchants` — a black market and fences, reputation with settlements, trade goods that differ in price between places, shop tiers. Waiting: black_market_contacts, fence, patron_of_the_arts, supply_and_demand, luxury_goods, the_golden_word, bulk_discount.
 - [ ] `battle_plans` — a pre-combat screen where the party chooses roles, a doctrine or a formation, and the role synergies they trigger. Waiting: roles_assigned, tactical_synergy, battle_doctrine, perfect_execution, tactical_assessment.
 - [ ] `spell_preparation` — prepared spells per rest, and casting above one's level as a prepared exception. Waiting: prepared_caster, theoretical_breakthrough.
 - [ ] `bestiary` — a record of enemy types met, examined and defeated, kept between fights and read at the next encounter. Waiting: nothing_surprises_me_twice, nihil_novi, battle_analyst.
@@ -1876,16 +1876,20 @@ system builds its perks with it.
 - [ ] `healing_cures` — healing curing wounds and diseases in a fight. Waiting: nothing_is_beyond_mending.
 - [ ] `roll_luck` — rerolls, natural 1-2 turned to 20, a critical-failure range, a failed roll making the next one easier, and random benefits made larger. Waiting: punchline, against_all_expectations, the_universe_loves_a_good_joke, the_last_laugh, remember_this, find_the_beat.
 - [ ] `nearby_reactions` — a perk reacting to what happens to or near other units: an enemy missing near the holder, an ally taking damage, the holder passing a save. Waiting: slapstick_interruption, shoulder_to_shoulder, steadfast_spirit, netineti.
-- [ ] `item_actions` — using consumables in a fight: free-action use, potion strength, grenade strength. Waiting: hands_already_moving, natural_remedies.
+- [ ] `item_actions` — using consumables in a fight: free-action use, potion strength, grenade strength. Waiting: hands_already_moving, natural_remedies, emergency_flask, splash_zone, volatile_compounds, chain_reaction, field_kitchen, master_of_the_supply_line.
 - [ ] `stealth_rules` — stealth in plain sight, and enemies forgetting a hidden unit. Waiting: never_was_anyone.
 - [ ] `examine_info` — what examining a unit reveals (its next action, an ally's conditions) and what follows from it. Waiting: predictive_model, know_the_symptoms.
 - [ ] `between_fights` — buffs carried from one fight to the next. Waiting: lessons_learned.
 - [ ] `spell_access` — learning spells without the skill, reading any language, and XP costs. Waiting: the_lineage_continues, nothing_is_withheld.
 - [ ] `bleed_out_rules` — stabilising a bleeding-out ally as an action. Waiting: steady_hands.
-- [ ] `technique_riders` — a perk changing another perk's technique (Field Medic's heal, its action). Waiting: triage, combat_surgeon.
+- [ ] `technique_riders` — a perk changing another perk's technique (Field Medic's heal, its action). Waiting: triage, combat_surgeon, vanishing_act.
 - [ ] `distraction` — a Distracted status and what it does to flanking and accuracy. Waiting: split_attention, now_you_see_it.
 - [ ] `performance_scaling` — Performance effects growing with inspired allies or uninterrupted turns. Waiting: the_crowd_carries_you, sustained_performance.
 - [ ] `pressure_rules` — emotional pressure decay rates and crisis immunity. Waiting: the_ground_of_being.
+- [ ] `scouting` — what scouting an encounter reveals, and the initiative a scouted fight gives. Waiting: lay_of_the_land.
+- [ ] `party_world_values` — world values that are the whole party's rather than one member's (food on the road, rest, camp costs). Waiting: the_road_provides.
+- [ ] `loot_rules` — a guaranteed rare drop once a fight. Waiting: fortune_favors.
+- [ ] `mercenaries` — mercenary quality, starting XP and free recruits. Waiting: headhunter, golden_tongue.
 - [ ] `climbing` — falling and jumping down between heights in a fight (fall damage, a landing). Waiting: cats_landing.
 - [ ] `magic_weapons` — resistance to non-magical blows, and blows that count as magic against it. Waiting: hands_like_iron (and the second half of empty_hand_full_world).
 

@@ -366,8 +366,10 @@ func _get_charm_discount() -> float:
 func _get_total_discount() -> float:
 	var trade_discount = _get_trade_discount()
 	var charm_discount = _get_charm_discount()
+	# world.shop_price_pct (perks P3: Merchant Prince): % off, the party's best.
+	var held: float = CharacterSystem.party_world_value("shop_price_pct", 0.0) / 100.0
 	# Combined discount, but cap at 50% max discount
-	return min(trade_discount + charm_discount, 0.50)
+	return min(trade_discount + charm_discount + held, 0.50)
 
 
 ## Get shop-specific price modifier (markup or discount)
@@ -853,7 +855,7 @@ func _generate_procedural_stock() -> void:
 	var rack: Dictionary = GameState.shop_stock.get(object_id, {})
 	var kept: Array = rack.get("slots", [])
 	var due: bool = rack.is_empty() \
-		or GameState.current_day - int(rack.get("day", 0)) >= RESTOCK_DAYS
+		or GameState.current_day - int(rack.get("day", 0)) >= restock_days()
 
 	if due:
 		GameState.shop_stock[object_id] = {
@@ -938,6 +940,28 @@ func _purse_capacity() -> int:
 	return maxi(1, int(base * float(_current_shop.get("price_modifier", 1.0))))
 
 
+## Days between restocks: RESTOCK_DAYS, shortened by the party's best
+## world.restock_rate_pct (perks P3: Preferred Customer; +50 restocks half
+## again as fast). At least 1.
+func restock_days() -> int:
+	var rate: float = CharacterSystem.party_world_value("restock_rate_pct", 0.0)
+	if rate <= 0.0:
+		return RESTOCK_DAYS
+	return maxi(1, int(ceil(RESTOCK_DAYS * 100.0 / (100.0 + rate))))
+
+
+## How many investments may stand at once: INVESTMENT_MAX_OUTSTANDING plus the
+## party's best world.investment_slots (perks P3: Diversified Portfolio).
+func investment_slots() -> int:
+	return INVESTMENT_MAX_OUTSTANDING + int(CharacterSystem.party_world_value("investment_slots", 0.0))
+
+
+## What a stake returns: INVESTMENT_RETURN plus the party's best
+## world.investment_return_pct, in % of the stake (Diversified Portfolio: +50).
+func investment_return() -> float:
+	return INVESTMENT_RETURN + CharacterSystem.party_world_value("investment_return_pct", 0.0) / 100.0
+
+
 ## Gold this shop can hand over right now. Refills on the rack's cadence, so a
 ## place you cleaned out last week can pay again — the same stock-and-refresh
 ## rule, applied to money.
@@ -947,7 +971,7 @@ func get_shop_purse() -> int:
 		return _purse_capacity()  # a one-off encounter has no ledger to keep
 	var purse: Dictionary = GameState.shop_purses.get(object_id, {})
 	if purse.is_empty() \
-			or GameState.current_day - int(purse.get("day", 0)) >= RESTOCK_DAYS:
+			or GameState.current_day - int(purse.get("day", 0)) >= restock_days():
 		purse = {"gold": _purse_capacity(), "day": GameState.current_day}
 		GameState.shop_purses[object_id] = purse
 	return int(purse.get("gold", 0))
@@ -1011,7 +1035,7 @@ func can_invest_here() -> Dictionary:
 		return {"ok": false, "reason": "Nobody in the party knows how to invest."}
 	if not get_investment_here().is_empty():
 		return {"ok": false, "reason": "You already have money working here."}
-	if GameState.investments.size() >= INVESTMENT_MAX_OUTSTANDING:
+	if GameState.investments.size() >= investment_slots():
 		return {"ok": false, "reason": "Your money is already tied up elsewhere."}
 	if GameState.get_gold() < INVESTMENT_MIN:
 		return {"ok": false, "reason": "You need at least %d gold to invest." % INVESTMENT_MIN}
@@ -1035,7 +1059,7 @@ func invest(amount: int) -> Dictionary:
 	# INVESTMENT_RETURN cannot reach back into a bet already placed.
 	var investment: Dictionary = {
 		"amount": amount,
-		"payout": int(round(amount * INVESTMENT_RETURN)),
+		"payout": int(round(amount * investment_return())),
 		"due_day": GameState.current_day + INVESTMENT_DAYS,
 		"settlement": get_settlement_name(),
 		"announced": false,
@@ -1069,9 +1093,24 @@ func collect_investment() -> Dictionary:
 	return {"collected": true, "payout": payout, "settlement": place, "days_left": 0}
 
 
+## Gold the party's trade brings in at a day's end (perks P3: Trade Empire):
+## the party's best world.daily_gold_pct of the gold it holds, at least its
+## best world.daily_gold_min. Nothing without a daily_gold_pct.
+func daily_gold() -> int:
+	var pct: float = CharacterSystem.party_world_value("daily_gold_pct", 0.0)
+	if pct <= 0.0:
+		return 0
+	var least: int = int(CharacterSystem.party_world_value("daily_gold_min", 0.0))
+	return maxi(least, int(GameState.get_gold() * pct / 100.0))
+
+
 ## Day tick: say once, in the overworld log, that an investment is ready.
 ## Nothing is paid here — the party has to go back for it.
 func _on_day_changed(_new_day: int) -> void:
+	var earned: int = daily_gold()
+	if earned > 0:
+		GameState.add_gold(earned)
+		GameState.append_overworld_log("Your trade brings in %d gold." % earned)
 	for object_id in GameState.investments:
 		var investment: Dictionary = GameState.investments[object_id]
 		if bool(investment.get("announced", false)) or not is_investment_mature(investment):

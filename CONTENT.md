@@ -4941,7 +4941,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Persistent Coating** `persistent_coating` — after applied_toxicology
+- **Persistent Coating** `persistent_coating` — after applied_toxicology · oil attacks x1.2
   - desc: Weapon coatings last for 5 hits and their effects are 25% stronger.
   - flavor: (empty)
 
@@ -4983,7 +4983,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Trap Sense** `trap_sense`
   - desc: Passively detect traps within 3 tiles. Can attempt to disarm them (Finesse + Thievery vs trap difficulty).
   - flavor: (empty)
-- **Opportunistic Grab** `opportunistic_grab`
+- **Opportunistic Grab** `opportunistic_grab` — +20 loot chance pct
   - desc: When an enemy dies, 20% chance to find an additional item beyond normal loot.
   - flavor: (empty)
 
@@ -5387,7 +5387,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Efficient Packing** `efficient_packing`
+- **Efficient Packing** `efficient_packing` — +20 weight limit
   - desc: Party weight capacity increased by 20%.
   - flavor: (empty)
 - **Scout Ahead** `scout_ahead`
@@ -5423,7 +5423,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Supply Cache** `supply_cache`
   - desc: Once per area, stash supplies that can be retrieved later. Stashed items don't count toward weight limit.
   - flavor: (empty)
-- **Quartermaster** `quartermaster`
+- **Quartermaster** `quartermaster` — −30% weapon wear
   - desc: Equipment degradation reduced by 30%. Consumables with limited uses gain +1 use.
   - flavor: (empty)
 
@@ -5438,7 +5438,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Tactical Assessment** `tactical_assessment`
   - desc: Before combat, see a summary of enemy types and approximate threat level. Choose your starting formation from 3 preset options.
   - flavor: (empty)
-- **Hurry Betrays Distraction** `hurry_betrays_distraction`
+- **Hurry Betrays Distraction** `hurry_betrays_distraction` — when it comes on (around it, within 99 tiles): restores 5% of max stamina, restores 5% of max mana
   - desc: At the start of combat, all allies begin with +5% Stamina and +5% Mana (from proper pre-battle preparation).
   - flavor: (empty)
 
@@ -5472,7 +5472,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Know the Market** `know_the_market`
   - desc: See the true value of all items. Overpriced items are highlighted in shops.
   - flavor: (empty)
-- **Hired Help** `hired_help`
+- **Hired Help** `hired_help` — −15% mercenary recruit cost
   - desc: Mercenary companions cost 15% less to recruit.
   - flavor: (empty)
 
@@ -5499,7 +5499,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Preferred Customer** `preferred_customer` — after know_the_market
+- **Preferred Customer** `preferred_customer` — after know_the_market · +50% faster shop restocks
   - desc: Merchants restock faster and occasionally offer exclusive items to you.
   - flavor: (empty)
 - **Supply and Demand** `supply_and_demand`
@@ -5517,13 +5517,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Luxury Goods** `luxury_goods`
   - desc: Access to a special tier of high-quality equipment at each merchant not normally available.
   - flavor: (empty)
-- **Merchant Prince** `merchant_prince`
+- **Merchant Prince** `merchant_prince` — +10% off shop prices for the party
   - desc: All party members benefit from 10% better prices when trading, even when the Trade specialist isn't doing the talking.
   - flavor: (empty)
 
 ### Level 8 `8`
 
-- **Diversified Portfolio** `diversified_portfolio` — after investment
+- **Diversified Portfolio** `diversified_portfolio` — after investment · +2 investments at once · +50% investment return
   - desc: Maintain up to 3 investments simultaneously. Returns increased to 200%.
   - flavor: (empty)
 
@@ -5535,7 +5535,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **Trade Empire** `trade_empire`
+- **Trade Empire** `trade_empire` — +3% of the party's gold earned each day · +50 gold a day at least
   - desc: Passive income: gain gold at the end of each in-game day equal to 3% of your current gold (minimum 50).
   - flavor: (empty)
 

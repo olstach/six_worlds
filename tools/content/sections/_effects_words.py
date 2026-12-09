@@ -105,7 +105,15 @@ TRIGGER_WORDS = {"expire": "when it runs out", "turn_start": "at the start of it
 PERIODIC_WORDS = {"turn_start": "at the start of each turn",
                   "turn_end": "at the end of each turn"}
 WORLD_WORDS = {"food_use": "food eaten", "rest_recovery": "rest recovered",
-               "travel_speed_pct": "% travel speed on the map"}
+               "travel_speed_pct": "% travel speed on the map",
+               "shop_price_pct": "% off shop prices for the party",
+               "restock_rate_pct": "% faster shop restocks",
+               "mercenary_cost_pct": "% mercenary recruit cost",
+               "investment_slots": "investments at once",
+               "investment_return_pct": "% investment return",
+               "daily_gold_pct": "% of the party's gold earned each day",
+               "daily_gold_min": "gold a day at least",
+               "wear_pct": "% weapon wear"}
 STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged weapon range",
               "mana_cost_pct": "% mana cost", "spellpower_pct": "% spellpower",
               "cast_burn_pct": "% of a spell's mana cost burns its caster as fire",

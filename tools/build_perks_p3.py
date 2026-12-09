@@ -567,6 +567,36 @@ AURAS.update({
 })
 
 
+# ── Task 6: alchemy, smithing, trade, thievery, logistics, persuasion ────────
+# The world halves: party-wide world. values, each the best member's
+# (CharacterSystem.party_world_value), read where that system decides.
+def world(name, amount, mode="fortify"):
+    return hold("world." + name, amount, mode=mode)
+
+
+PERKS.update({
+    # Trade
+    "merchant_prince": {"effects": [world("shop_price_pct", 10)]},
+    "preferred_customer": {"effects": [world("restock_rate_pct", 50)]},
+    "hired_help": {"effects": [world("mercenary_cost_pct", 15, mode="drain")]},
+    "diversified_portfolio": {"effects": [world("investment_slots", 2),
+                                          world("investment_return_pct", 50)]},
+    "trade_empire": {"effects": [world("daily_gold_pct", 3), world("daily_gold_min", 50)]},
+    # Logistics
+    "quartermaster": {"effects": [world("wear_pct", 30, mode="drain")]},
+    "efficient_packing": {"effects": [hold("stat.weight_limit", 20)]},
+    "hurry_betrays_distraction": {"triggers": [on("applied", [
+        {"op": "modify", "value": "resource.stamina", "mode": "restore", "to": "allies_in_area",
+         "amount": pct("target.sheet.max_stamina", 5)},
+        {"op": "modify", "value": "resource.mana", "mode": "restore", "to": "allies_in_area",
+         "amount": pct("target.sheet.max_mana", 5)}], radius=99)]},
+    # Thievery
+    "opportunistic_grab": {"while_active": [hold("stat.loot_chance_pct", 20)]},
+    # Alchemy
+    "persistent_coating": {"while_active": [hold("stat.oil_attacks", 1.25, mode="multiply")]},
+})
+
+
 def _write(path: Path, data, text: str) -> bool:
     out = canonical_dumps(data, detect_indent(text))
     if out == text:

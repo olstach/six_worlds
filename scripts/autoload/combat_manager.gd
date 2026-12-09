@@ -9461,8 +9461,21 @@ func _deduct_weapon_durability(unit: Node) -> void:
 	var item_id = ItemSystem.get_equipped_item(unit.character_data, "weapon_main")
 	if item_id == "" or not item_id.begins_with("gen_"):
 		return  # Static items don't track wear
+	# world.wear_pct (perks P3: Quartermaster, -30): a party member's gear wears
+	# by the party's lowest; anyone else's by its own.
+	var wear_pct: float = CharacterSystem.world_value(unit.character_data, "wear_pct", 0.0)
+	if unit.character_data in CharacterSystem.get_party():
+		wear_pct = CharacterSystem.party_world_value("wear_pct", 0.0, true)
+	var cost: int = int(ceil(fragility))
+	if wear_pct != 0.0:
+		# The cut applies to the blow's whole cost; the fraction left over is
+		# carried on the item to the next blow, so -30% is 70% over time.
+		var exact: float = cost * maxf(0.0, 1.0 + wear_pct / 100.0) \
+			+ float(weapon.get("wear_carry", 0.0))
+		cost = int(floor(exact))
+		ItemSystem.set_item_wear_carry(item_id, exact - cost)
 	var current_dur: int = weapon.get("durability", 1)
-	var new_dur: int = maxi(0, current_dur - int(ceil(fragility)))
+	var new_dur: int = maxi(0, current_dur - cost)
 	ItemSystem.update_item_durability(item_id, new_dur)
 	if new_dur == 0:
 		combat_log.emit("%s's %s has broken!" % [unit.unit_name, weapon.get("name", "weapon")])

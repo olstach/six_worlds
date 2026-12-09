@@ -26,7 +26,7 @@ const P3_TRIAGE_PATH: String = "res://tools/fixtures/p3_triage.json"
 const PERK_MECHANICS: Array[String] = ["effects", "while_active", "triggers", "flags",
 	"aura", "unlocks", "technique", "status"]
 
-const EXPECTED_CHECKS: int = 15
+const EXPECTED_CHECKS: int = 16
 
 var failures: int = 0
 var checks_run: int = 0
@@ -108,8 +108,9 @@ func _ready() -> void:
 		_check_p3_schools()
 		_check_p3_magic()
 		_check_p3_social()
-		if checks_run != 5:
-			_fail("%d of 5 P3 checks completed — one aborted partway" % checks_run)
+		_check_p3_world()
+		if checks_run != 6:
+			_fail("%d of 6 P3 checks completed — one aborted partway" % checks_run)
 		print("VERIFY %s (P3 checks only)" % ("OK" if failures == 0 else "FAILED"))
 		get_tree().quit(0 if failures == 0 else 1)
 		return
@@ -128,6 +129,7 @@ func _ready() -> void:
 	_check_p3_schools()
 	_check_p3_magic()
 	_check_p3_social()
+	_check_p3_world()
 
 	# Last, on purpose: it seeds the RNG before every measurement. On a fresh
 	# grid, as the baseline and --write-p3-changes measure (the blow checks
@@ -1380,6 +1382,83 @@ func _check_p3_social() -> void:
 	SpellMeasure._clear_field(grid)
 	SpellMeasure._let_go(held)
 	_done()
+
+
+## P3 Task 6: the world values — each hook once without the perk changes
+## nothing (Review Focus 4), and once with it changes what the perk says.
+## The party, gold and investments are this check's own and put back after.
+func _check_p3_world() -> void:
+	var saved_party: Array[Dictionary] = CharacterSystem.party.duplicate()
+	var saved_gold: int = GameState.get_gold()
+	var saved_investments: Dictionary = GameState.investments.duplicate(true)
+	var member: Dictionary = CharacterSystem.create_blank_character()
+	member["name"] = "Ledger"
+	CharacterSystem.update_derived_stats(member)
+	CharacterSystem.party.clear()
+	CharacterSystem.party.append(member)
+	var merc: String = str(CompanionSystem.get_all_definitions().keys()[0])
+	var weapon: String = ItemSystem.generate_weapon("", "common", "", "", "animal")
+	var reading := func() -> Dictionary:
+		GameState.gold = 1000
+		var a: int = GameState.get_gold()
+		GameState.gold = 10000
+		var b: int = ShopSystem.daily_gold()
+		GameState.gold = 100
+		var c: int = ShopSystem.daily_gold()
+		GameState.gold = a
+		return {"discount": ShopSystem._get_total_discount(), "restock": ShopSystem.restock_days(),
+			"slots": ShopSystem.investment_slots(), "return": ShopSystem.investment_return(),
+			"gold_rich": b, "gold_poor": c, "merc": CompanionSystem.get_recruit_cost(merc),
+			"wear": _wear_of(member, weapon)}
+	var plain: Dictionary = reading.call()
+	# Without the perks every hook is the game's own number.
+	var own: Dictionary = {"restock": ShopSystem.RESTOCK_DAYS,
+		"slots": ShopSystem.INVESTMENT_MAX_OUTSTANDING, "return": ShopSystem.INVESTMENT_RETURN,
+		"gold_rich": 0, "gold_poor": 0}
+	for key in own:
+		if not is_equal_approx(float(plain[key]), float(own[key])):
+			_fail("world hook %s without the perk is %s, wanted the game's %s" % [key, plain[key], own[key]])
+	member["perks"] = ["merchant_prince", "preferred_customer", "hired_help",
+		"diversified_portfolio", "trade_empire", "quartermaster"]
+	CharacterSystem.update_derived_stats(member)
+	var held: Dictionary = reading.call()
+	var want: Dictionary = {"discount": minf(plain.discount + 0.10, 0.50), "restock": 5, "slots": 3,
+		"return": 2.0, "gold_rich": 300, "gold_poor": 50,
+		"merc": maxi(10, int(plain.merc * 0.85)) if plain.merc > 10 else plain.merc,
+		"wear": int(floor(ceil(_wear_fragility(weapon)) * 0.7))}
+	for key in want:
+		if absf(float(held[key]) - float(want[key])) > 1.0 + (0.0 if key != "merc" else float(plain.merc) * 0.01):
+			_fail("world hook %s with the perk is %s, wanted %s (without: %s)"
+				% [key, held[key], want[key], plain[key]])
+	if int(held.wear) >= int(plain.wear):
+		_fail("Quartermaster: a blow wore the weapon %d with the perk, %d without; wanted less"
+			% [held.wear, plain.wear])
+	if "--debug-p3" in OS.get_cmdline_user_args():
+		print("   world plain ", plain, "\n   world held  ", held)
+	CharacterSystem.party.clear()
+	CharacterSystem.party.append_array(saved_party)
+	GameState.gold = saved_gold
+	GameState.investments = saved_investments
+	_done()
+
+
+## The durability `member` loses on one blow with `weapon` (a generated id),
+## through CombatManager._deduct_weapon_durability.
+func _wear_of(member: Dictionary, weapon: String) -> int:
+	ItemSystem._set_equipped_item(member, "weapon_main", weapon)
+	var unit := CombatUnit.new()
+	add_child(unit)
+	unit.init_from_character(member, CombatManager.Team.PLAYER)
+	unit.character_data = member
+	ItemSystem.update_item_durability(weapon, 1000)
+	CombatManager._deduct_weapon_durability(unit)
+	var lost: int = 1000 - int(ItemSystem.get_item(weapon).get("durability", 1000))
+	unit.queue_free()
+	return lost
+
+
+func _wear_fragility(weapon: String) -> float:
+	return ItemSystem.get_item_fragility(ItemSystem.get_item(weapon))
 
 
 ## --write-p3-changes=<group>: measure the traced perks, those the changes

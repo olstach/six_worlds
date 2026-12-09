@@ -42,13 +42,13 @@ SYSTEMS = {
         "command_the_narrative", "first_impression", "master_orator", "the_room_agrees",
         "web_of_words", "the_word_that_turns", "soothing_presence", "voice_of_compassion",
         "say_something_stupid", "disarming_humor", "nobody_wants_to_be_the_straight_man",
-        "it_was_a_joke", "living_library", "karmic_insight", "gentleman_thief"],
+        "it_was_a_joke", "living_library", "karmic_insight", "gentleman_thief", "friendly_aura"],
     "crafting": [
         "bomb_maker", "quick_brew", "experimental_batch", "philosophers_approach",
         "potent_mixture", "master_brewer", "apprentice_smith", "journeymans_touch", "salvage",
         "armor_specialist", "weapon_specialist", "socket", "efficient_salvage",
         "master_craftsman", "masterwork_enhancement", "legendary_artisan", "master_enchanter",
-        "field_workshop", "witch_doctor"],
+        "field_workshop", "witch_doctor", "the_perfected_solution"],
     "identification": ["transmuters_eye", "appraisers_eye", "appraiser", "know_the_market"],
     "theft": [
         "light_touch", "nimble_fingers", "trap_sense", "sticky_fingers", "master_locksmith",
@@ -56,7 +56,7 @@ SYSTEMS = {
         "saboteur"],
     "merchants": [
         "black_market_contacts", "fence", "patron_of_the_arts", "supply_and_demand",
-        "luxury_goods", "the_golden_word"],
+        "luxury_goods", "the_golden_word", "bulk_discount"],
     "battle_plans": [
         "roles_assigned", "tactical_synergy", "battle_doctrine", "perfect_execution",
         "tactical_assessment"],
@@ -84,16 +84,20 @@ SYSTEMS = {
     # Task 5 rulings.
     "roll_luck": ["punchline", "against_all_expectations", "the_universe_loves_a_good_joke", "the_last_laugh", "remember_this", "find_the_beat"],
     "nearby_reactions": ["slapstick_interruption", "shoulder_to_shoulder", "steadfast_spirit", "netineti"],
-    "item_actions": ["hands_already_moving", "natural_remedies"],
+    "item_actions": ["hands_already_moving", "natural_remedies", "emergency_flask", "splash_zone", "volatile_compounds", "chain_reaction", "field_kitchen", "master_of_the_supply_line"],
     "stealth_rules": ["never_was_anyone"],
     "examine_info": ["predictive_model", "know_the_symptoms"],
     "between_fights": ["lessons_learned"],
     "spell_access": ["the_lineage_continues", "nothing_is_withheld"],
     "bleed_out_rules": ["steady_hands"],
-    "technique_riders": ["triage", "combat_surgeon"],
+    "technique_riders": ["triage", "combat_surgeon", "vanishing_act"],
     "distraction": ["split_attention", "now_you_see_it"],
     "performance_scaling": ["the_crowd_carries_you", "sustained_performance"],
     "pressure_rules": ["the_ground_of_being"],
+    "scouting": ["lay_of_the_land"],
+    "party_world_values": ["the_road_provides"],
+    "loot_rules": ["fortune_favors"],
+    "mercenaries": ["headhunter", "golden_tongue"],
 }
 SYSTEM_OF = {pid: name for name, ids in SYSTEMS.items() for pid in ids}
 
