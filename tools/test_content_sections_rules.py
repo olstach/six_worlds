@@ -1,5 +1,5 @@
 # tools/test_content_sections_rules.py -- Task 5c: skills, perks, spells, statuses
-import json, os, re, shutil, sys, tempfile, unittest
+import json, os, shutil, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from content import jsonio, mdformat, sync
@@ -146,9 +146,8 @@ class RulesRoundTrip(unittest.TestCase):
             base = 1 + (1 if (s.get("duration") or {}).get("kind") else 0)
             self.assertGreater(len(line.split(" \u00b7 ")), base,
                                (s["name"], line))
-        vocab = (ROOT / "scripts/effects/effect_vocab.gd").read_text(encoding="utf-8")
-        block = vocab.split("const FLAGS: Array[String] = [", 1)[1].split("]", 1)[0]
-        for flag in re.findall(r'"([a-z_0-9]+)"', block):
+        vocab = json.loads((ROOT / "resources/data/vocab.json").read_text(encoding="utf-8"))
+        for flag in vocab["EffectVocab"]["FLAGS"]:
             self.assertIn(flag, statuses.FLAG_LABELS, flag)
 
     def test_python_wording_matches_the_game_for_every_status(self):

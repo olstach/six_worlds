@@ -11,6 +11,25 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import vocab  # noqa: E402
+import build_vocab  # noqa: E402
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+
+# Python files that still open a named .gd file, and why. Every other value a
+# tool needs comes from vocab.json. A new entry here needs a reason.
+GD_READERS_ALLOWED = {
+    # Content tables still written in GDScript; they move to data files of
+    # their own (TODO), not into the vocabulary.
+    ("effect_check.py", "scripts/autoload/game_state.gd"),          # WORLDS
+    ("validate_data.py", "scripts/autoload/relationship_system.gd"),  # bands
+    ("validate_data.py", "scripts/autoload/wound_system.gd"),       # WOUND_TYPES
+    # Wording: moves into vocab.json with the generator (phase 2).
+    ("_effects_words.py", "scripts/ui/tooltip_text.gd"),            # FLAG_LABELS
+    # A scan of code (the match arms), not a value read.
+    ("test_effect_vocab.py", "scripts/autoload/aoe_resolver.gd"),
+}
+# Scripts kept for the record: they ran once against code that is gone.
+HISTORICAL = ("build_vocab.py", "migrate_", "rename_statuses.py", "test_vocab.py")
 
 
 class VocabFile(unittest.TestCase):
@@ -46,6 +65,30 @@ class VocabFile(unittest.TestCase):
                 for k, x in v.items():
                     walk(x, f"{where}.{k}")
         walk(vocab.vocab_all(), "vocab")
+
+
+class NoValueReadsFromGDScript(unittest.TestCase):
+    def test_only_allowed_gd_reads(self):
+        import re
+        found = set()
+        for dirpath, _dirs, files in os.walk(TOOLS):
+            for name in files:
+                if not name.endswith(".py") or name.startswith(HISTORICAL):
+                    continue
+                src = open(os.path.join(dirpath, name), encoding="utf-8").read()
+                for path in re.findall(r'"(scripts/[\w/]+\.gd)"', src):
+                    found.add((name, path))
+        self.assertEqual(found - GD_READERS_ALLOWED, set(),
+                         "a tool reads a value from GDScript: put it in vocab.json")
+
+
+class FileMatchesCode(unittest.TestCase):
+    """While the GDScript literals still exist (until phase 1 Task 3 removes
+    them), vocab.json must equal them."""
+
+    def test_vocab_equals_gd_literals(self):
+        built, _skipped = build_vocab.build()
+        self.assertEqual(built, vocab.vocab_all())
 
 
 if __name__ == "__main__":

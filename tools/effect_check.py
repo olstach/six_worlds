@@ -4,10 +4,11 @@ validate_data.py runs all its checks at import time, so the effect validator
 lives here where tests and other tools can import it safely; validate_data.py
 imports it too.
 
-The GDScript file is the authority. Every list is READ from the .gd source
-(never restated here), and every name lookup that GDScript does through an
-autoload is done from the same JSON file. If you change a rule in
-effect_vocab.gd, change it here in the same commit.
+The lists live in resources/data/vocab.json, which this module and EffectVocab
+both read (never restated here), and every name lookup that GDScript does
+through an autoload is done from the same JSON file. The RULES (the validate_*
+functions) are mirrored: if you change a rule in effect_vocab.gd, change it here
+in the same commit.
 
     check_effect(effect, where)   -> list[str]  (empty means valid)
     check_effects(effects, where) -> list[str]
@@ -29,199 +30,154 @@ def _json(rel):
     return json.loads(_read(rel))
 
 
-def _strip_comments(src):
-    """Drop `# ...` comments (a '#' outside a quoted string) from GDScript."""
-    out = []
-    for line in src.split("\n"):
-        in_str = False
-        for i, ch in enumerate(line):
-            if ch == '"':
-                in_str = not in_str
-            elif ch == "#" and not in_str:
-                line = line[:i]
-                break
-        out.append(line)
-    return "\n".join(out)
+# The lists live in resources/data/vocab.json, grouped by the GDScript class
+# that uses each one; tools/vocab.py reads it (content editor phase 1).
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from vocab import vocab_dict, vocab_list, vocab_text  # noqa: E402
 
 
-def _gd_list(src, name):
-    """Ordered list of the quoted strings in `const NAME... = [ ... ]`."""
-    m = re.search(r"const %s\b[^=]*=\s*\[(.*?)\]" % name, _strip_comments(src), re.S)
-    if not m:
-        raise RuntimeError("effect_check: cannot read const %s from GDScript source" % name)
-    return re.findall(r'"([^"]*)"', m.group(1))
-
-
-def _gd_dict_of_lists(src, name):
-    """`const NAME: Dictionary = { "k": ["a", "b"], ... }` -> {k: [a, b]}."""
-    m = re.search(r"const %s\b[^=]*=\s*\{(.*?)\n\}" % name, _strip_comments(src), re.S)
-    if not m:
-        raise RuntimeError("effect_check: cannot read const %s from GDScript source" % name)
-    return {k: re.findall(r'"([^"]*)"', v)
-            for k, v in re.findall(r'"([^"]+)"\s*:\s*\[(.*?)\]', m.group(1), re.S)}
-
-
-def _gd_dict_keys(src, name):
-    """Keys of `const NAME: Dictionary = { "k": 1, ... }`, in order."""
-    m = re.search(r"const %s\b[^=]*=\s*\{(.*?)\n\}" % name, _strip_comments(src), re.S)
-    if not m:
-        raise RuntimeError("effect_check: cannot read const %s from GDScript source" % name)
-    return re.findall(r'"([^"]+)"\s*:', m.group(1))
-
-
-def _gd_string(src, name):
-    m = re.search(r'const %s\b[^=]*=\s*"([^"]*)"' % name, src)
-    if not m:
-        raise RuntimeError("effect_check: cannot read const %s from GDScript source" % name)
-    return m.group(1)
-
-
-# ── The approved lists, read from effect_vocab.gd ───────────────────────────
-_vocab_src = _read("scripts/effects/effect_vocab.gd")
-OPS_PY = _gd_list(_vocab_src, "OPS")
-TERRAIN_NAMES = _gd_list(_vocab_src, "TERRAIN_NAMES")
-CORPSE_ACTIONS = _gd_list(_vocab_src, "CORPSE_ACTIONS")
-OBSTACLE_NAMES = _gd_list(_vocab_src, "OBSTACLE_NAMES")
-MODES_PY = _gd_list(_vocab_src, "MODES")
-MODES_BY_NAMESPACE = _gd_dict_of_lists(_vocab_src, "MODES_BY_NAMESPACE")
-NAMESPACES = _gd_list(_vocab_src, "NAMESPACES")
-SUMMONS_NAMESPACES = _gd_list(_vocab_src, "SUMMONS_NAMESPACES")
-SUMMONS_MODES = _gd_list(_vocab_src, "SUMMONS_MODES")
-SUMMONS_PREFIX = "summons."   # EffectVocab.SUMMONS_PREFIX
-ATTRIBUTES = _gd_list(_vocab_src, "ATTRIBUTES")
-SKILL_GROUP_CATEGORIES = _gd_list(_vocab_src, "SKILL_GROUP_CATEGORIES")
-UNREADABLE_NAMESPACES = _gd_list(_vocab_src, "UNREADABLE_NAMESPACES")
-RESOURCES = _gd_list(_vocab_src, "RESOURCES")
-STATS = _gd_list(_vocab_src, "STATS")
-RESIST_GROUPS = _gd_list(_vocab_src, "RESIST_GROUPS")
-SELECTORS = _gd_list(_vocab_src, "SELECTORS")
-SHARED_FIELDS = _gd_list(_vocab_src, "SHARED_FIELDS")
-ON_SAVE = _gd_list(_vocab_src, "ON_SAVE")
-WORLD_VALUES = _gd_list(_vocab_src, "WORLD_VALUES")
-GRANT_FIELDS = _gd_dict_of_lists(_vocab_src, "GRANT_FIELDS")
-GRANT_REQUIRED = _gd_dict_of_lists(_vocab_src, "GRANT_REQUIRED")
-GRANT_TOKENS = _gd_list(_vocab_src, "GRANT_TOKENS")
-SUPPLY_KINDS = _gd_list(_vocab_src, "SUPPLY_KINDS")
-CURE_KINDS = _gd_list(_vocab_src, "CURE_KINDS")
-REVEAL_SHAPES = _gd_list(_vocab_src, "REVEAL_SHAPES")
+# ── The approved lists, from vocab.json ─────────────────────────────────────
+OPS_PY = vocab_list("EffectVocab", "OPS")
+TERRAIN_NAMES = vocab_list("EffectVocab", "TERRAIN_NAMES")
+CORPSE_ACTIONS = vocab_list("EffectVocab", "CORPSE_ACTIONS")
+OBSTACLE_NAMES = vocab_list("EffectVocab", "OBSTACLE_NAMES")
+MODES_PY = vocab_list("EffectVocab", "MODES")
+MODES_BY_NAMESPACE = vocab_dict("EffectVocab", "MODES_BY_NAMESPACE")
+NAMESPACES = vocab_list("EffectVocab", "NAMESPACES")
+SUMMONS_NAMESPACES = vocab_list("EffectVocab", "SUMMONS_NAMESPACES")
+SUMMONS_MODES = vocab_list("EffectVocab", "SUMMONS_MODES")
+SUMMONS_PREFIX = vocab_text("EffectVocab", "SUMMONS_PREFIX")
+ATTRIBUTES = vocab_list("EffectVocab", "ATTRIBUTES")
+SKILL_GROUP_CATEGORIES = vocab_list("EffectVocab", "SKILL_GROUP_CATEGORIES")
+UNREADABLE_NAMESPACES = vocab_list("EffectVocab", "UNREADABLE_NAMESPACES")
+RESOURCES = vocab_list("EffectVocab", "RESOURCES")
+STATS = vocab_list("EffectVocab", "STATS")
+RESIST_GROUPS = vocab_list("EffectVocab", "RESIST_GROUPS")
+SELECTORS = vocab_list("EffectVocab", "SELECTORS")
+SHARED_FIELDS = vocab_list("EffectVocab", "SHARED_FIELDS")
+ON_SAVE = vocab_list("EffectVocab", "ON_SAVE")
+WORLD_VALUES = vocab_list("EffectVocab", "WORLD_VALUES")
+GRANT_FIELDS = vocab_dict("EffectVocab", "GRANT_FIELDS")
+GRANT_REQUIRED = vocab_dict("EffectVocab", "GRANT_REQUIRED")
+GRANT_TOKENS = vocab_list("EffectVocab", "GRANT_TOKENS")
+SUPPLY_KINDS = vocab_list("EffectVocab", "SUPPLY_KINDS")
+CURE_KINDS = vocab_list("EffectVocab", "CURE_KINDS")
+REVEAL_SHAPES = vocab_list("EffectVocab", "REVEAL_SHAPES")
 _gs_src = _read("scripts/autoload/game_state.gd")
 _m_worlds = re.search(r"var WORLDS: Dictionary = \{(.*?)\n\}", _gs_src, re.S)
 WORLD_IDS = re.findall(r'^\t"(\w+)": \{', _m_worlds.group(1), re.M) if _m_worlds else []
-SCALE_PER = _gd_list(_vocab_src, "SCALE_PER")
-SCALE_STATUS_STACK_PREFIX = _gd_string(_vocab_src, "SCALE_STATUS_STACK_PREFIX")
-CONDITION_KEYS = _gd_list(_vocab_src, "CONDITION_KEYS")
-WEAPON_KINDS = _gd_list(_vocab_src, "WEAPON_KINDS")
-SPELL_DID = _gd_list(_vocab_src, "SPELL_DID")
-TARGET_SIDES = _gd_list(_vocab_src, "TARGET_SIDES")
-SPELL_SCHOOLS = _gd_list(_vocab_src, "SPELL_SCHOOLS")
-UPKEEP_RESOURCES = _gd_list(_vocab_src, "UPKEEP_RESOURCES")
-UPKEEP_PER = _gd_list(_vocab_src, "UPKEEP_PER")
-CLEARED_BY = _gd_list(_vocab_src, "CLEARED_BY")
-REST_KINDS = _gd_list(_vocab_src, "REST_KINDS")
-POLARITIES = _gd_list(_vocab_src, "POLARITIES")
-STATUS_CATEGORIES = _gd_list(_vocab_src, "STATUS_CATEGORIES")
-ELEMENTAL_CATEGORY_PREFIX = _gd_string(_vocab_src, "ELEMENTAL_CATEGORY_PREFIX")
-ELEMENTS = _gd_list(_vocab_src, "ELEMENTS")
-SCOPES = _gd_list(_vocab_src, "SCOPES")
-DURATION_KINDS = _gd_list(_vocab_src, "DURATION_KINDS")
-STACKING_MODES = _gd_list(_vocab_src, "STACKING_MODES")
-LASTING_MODES = _gd_list(_vocab_src, "LASTING_MODES")
-INSTANT_NAMESPACES = _gd_list(_vocab_src, "INSTANT_NAMESPACES")
-HOLD_MODES = _gd_list(_vocab_src, "HOLD_MODES")
-FLAGS = _gd_list(_vocab_src, "FLAGS")
-IMMUNE_FLAG_PREFIX = _gd_string(_vocab_src, "IMMUNE_FLAG_PREFIX")
-STATUS_TRIGGERS = _gd_list(_vocab_src, "STATUS_TRIGGERS")
-PERIODIC_WHEN = _gd_list(_vocab_src, "PERIODIC_WHEN")
-STATUS_FIELDS = _gd_list(_vocab_src, "STATUS_FIELDS")
-ITEM_BASE_FIELDS = _gd_list(_vocab_src, "ITEM_BASE_FIELDS")
-ITEM_FIELDS = _gd_list(_vocab_src, "ITEM_FIELDS")
-ITEM_PENDING_FIELDS = _gd_list(_vocab_src, "ITEM_PENDING_FIELDS")
-LEGACY_ITEM_FIELDS = _gd_list(_vocab_src, "LEGACY_ITEM_FIELDS")
-ITEM_TARGETINGS = _gd_list(_vocab_src, "ITEM_TARGETINGS")
-ANONYMOUS_STATUS_PREFIXES = _gd_list(_vocab_src, "ANONYMOUS_STATUS_PREFIXES")
-LEGACY_STATUS_FIELDS = _gd_list(_vocab_src, "LEGACY_STATUS_FIELDS")
-OP_FIELDS = _gd_dict_of_lists(_vocab_src, "OP_FIELDS")
-INTERCEPT_OPS = _gd_list(_vocab_src, "INTERCEPT_OPS")
-ATTACK_TARGETS = _gd_list(_vocab_src, "ATTACK_TARGETS")
-SUMMON_OWNERS = _gd_list(_vocab_src, "SUMMON_OWNERS")
-BORROW_SOURCES = _gd_list(_vocab_src, "BORROW_SOURCES")
-BORROW_UNIT_PREFIXES = _gd_list(_vocab_src, "BORROW_UNIT_PREFIXES")
-BORROW_FIELDS = _gd_list(_vocab_src, "BORROW_FIELDS")
-ROUNDINGS = _gd_list(_vocab_src, "ROUNDINGS")
-INTERCEPT_TRIGGERS = _gd_list(_vocab_src, "INTERCEPT_TRIGGERS")
-REACTION_TRIGGERS = _gd_list(_vocab_src, "REACTION_TRIGGERS")
-REACH_TRIGGERS = _gd_list(_vocab_src, "REACH_TRIGGERS")
-TRIGGER_FIELDS = _gd_list(_vocab_src, "TRIGGER_FIELDS")
-CURED_BY_KINDS = _gd_list(_vocab_src, "CURED_BY_KINDS")
-LIMIT_PER = _gd_list(_vocab_src, "LIMIT_PER")
-SAVE_WHEN = _gd_list(_vocab_src, "SAVE_WHEN")
-SPREAD_TO = _gd_list(_vocab_src, "SPREAD_TO")
-SPREAD_WHEN = _gd_list(_vocab_src, "SPREAD_WHEN")
-BUILT_IN_CREATURE_TAGS = _gd_list(_vocab_src, "BUILT_IN_CREATURE_TAGS")
-FLAT_ONLY_STATS = _gd_list(_vocab_src, "FLAT_ONLY_STATS")
-MULTIPLY_ONLY_STATS = _gd_list(_vocab_src, "MULTIPLY_ONLY_STATS")
-SUMMON_FROM = _gd_list(_vocab_src, "SUMMON_FROM")
-SAVE_FIELDS = _gd_list(_vocab_src, "SAVE_FIELDS")
-AURA_FIELDS = _gd_list(_vocab_src, "AURA_FIELDS")
-EMITTER_CONDITIONS = _gd_list(_vocab_src, "EMITTER_CONDITIONS")
-ZONE_FIELDS = _gd_list(_vocab_src, "ZONE_FIELDS")
-SPELL_FIELDS = _gd_list(_vocab_src, "SPELL_FIELDS")
-TRAVEL_HOW = _gd_list(_vocab_src, "TRAVEL_HOW")
-REVEAL_WHAT = _gd_list(_vocab_src, "REVEAL_WHAT")
-AFFECT_MOB_WHAT = _gd_list(_vocab_src, "AFFECT_MOB_WHAT")
-MAP_AIMS = _gd_list(_vocab_src, "MAP_AIMS")
-LEGACY_SPELL_FIELDS = _gd_list(_vocab_src, "LEGACY_SPELL_FIELDS")
-COST_FIELDS = _gd_list(_vocab_src, "COST_FIELDS")
-TARGET_FIELDS = _gd_list(_vocab_src, "TARGET_FIELDS")
-TARGET_TYPES = _gd_list(_vocab_src, "TARGET_TYPES")
-TARGET_AIM_HOLDS = _gd_list(_vocab_src, "TARGET_AIM_HOLDS")
-TARGET_ELIGIBLE = _gd_list(_vocab_src, "TARGET_ELIGIBLE")
-TARGET_RANGE_WORDS = _gd_list(_vocab_src, "TARGET_RANGE_WORDS")
-AREA_SHAPES = _gd_list(_vocab_src, "AREA_SHAPES")
-AREA_FIELDS = _gd_list(_vocab_src, "AREA_FIELDS")
-STRIKE_HITS = _gd_list(_vocab_src, "STRIKE_HITS")
-AREA_ORIGINS = _gd_list(_vocab_src, "AREA_ORIGINS")
-AREA_SIZE_WORDS = _gd_list(_vocab_src, "AREA_SIZE_WORDS")
+SCALE_PER = vocab_list("EffectVocab", "SCALE_PER")
+SCALE_STATUS_STACK_PREFIX = vocab_text("EffectVocab", "SCALE_STATUS_STACK_PREFIX")
+CONDITION_KEYS = vocab_list("EffectVocab", "CONDITION_KEYS")
+WEAPON_KINDS = vocab_list("EffectVocab", "WEAPON_KINDS")
+SPELL_DID = vocab_list("EffectVocab", "SPELL_DID")
+TARGET_SIDES = vocab_list("EffectVocab", "TARGET_SIDES")
+SPELL_SCHOOLS = vocab_list("EffectVocab", "SPELL_SCHOOLS")
+UPKEEP_RESOURCES = vocab_list("EffectVocab", "UPKEEP_RESOURCES")
+UPKEEP_PER = vocab_list("EffectVocab", "UPKEEP_PER")
+CLEARED_BY = vocab_list("EffectVocab", "CLEARED_BY")
+REST_KINDS = vocab_list("EffectVocab", "REST_KINDS")
+POLARITIES = vocab_list("EffectVocab", "POLARITIES")
+STATUS_CATEGORIES = vocab_list("EffectVocab", "STATUS_CATEGORIES")
+ELEMENTAL_CATEGORY_PREFIX = vocab_text("EffectVocab", "ELEMENTAL_CATEGORY_PREFIX")
+ELEMENTS = vocab_list("EffectVocab", "ELEMENTS")
+SCOPES = vocab_list("EffectVocab", "SCOPES")
+DURATION_KINDS = vocab_list("EffectVocab", "DURATION_KINDS")
+STACKING_MODES = vocab_list("EffectVocab", "STACKING_MODES")
+LASTING_MODES = vocab_list("EffectVocab", "LASTING_MODES")
+INSTANT_NAMESPACES = vocab_list("EffectVocab", "INSTANT_NAMESPACES")
+HOLD_MODES = vocab_list("EffectVocab", "HOLD_MODES")
+FLAGS = vocab_list("EffectVocab", "FLAGS")
+IMMUNE_FLAG_PREFIX = vocab_text("EffectVocab", "IMMUNE_FLAG_PREFIX")
+STATUS_TRIGGERS = vocab_list("EffectVocab", "STATUS_TRIGGERS")
+PERIODIC_WHEN = vocab_list("EffectVocab", "PERIODIC_WHEN")
+STATUS_FIELDS = vocab_list("EffectVocab", "STATUS_FIELDS")
+ITEM_BASE_FIELDS = vocab_list("EffectVocab", "ITEM_BASE_FIELDS")
+ITEM_FIELDS = vocab_list("EffectVocab", "ITEM_FIELDS")
+ITEM_PENDING_FIELDS = vocab_list("EffectVocab", "ITEM_PENDING_FIELDS")
+LEGACY_ITEM_FIELDS = vocab_list("EffectVocab", "LEGACY_ITEM_FIELDS")
+ITEM_TARGETINGS = vocab_list("EffectVocab", "ITEM_TARGETINGS")
+ANONYMOUS_STATUS_PREFIXES = vocab_list("EffectVocab", "ANONYMOUS_STATUS_PREFIXES")
+LEGACY_STATUS_FIELDS = vocab_list("EffectVocab", "LEGACY_STATUS_FIELDS")
+OP_FIELDS = vocab_dict("EffectVocab", "OP_FIELDS")
+INTERCEPT_OPS = vocab_list("EffectVocab", "INTERCEPT_OPS")
+ATTACK_TARGETS = vocab_list("EffectVocab", "ATTACK_TARGETS")
+SUMMON_OWNERS = vocab_list("EffectVocab", "SUMMON_OWNERS")
+BORROW_SOURCES = vocab_list("EffectVocab", "BORROW_SOURCES")
+BORROW_UNIT_PREFIXES = vocab_list("EffectVocab", "BORROW_UNIT_PREFIXES")
+BORROW_FIELDS = vocab_list("EffectVocab", "BORROW_FIELDS")
+ROUNDINGS = vocab_list("EffectVocab", "ROUNDINGS")
+INTERCEPT_TRIGGERS = vocab_list("EffectVocab", "INTERCEPT_TRIGGERS")
+REACTION_TRIGGERS = vocab_list("EffectVocab", "REACTION_TRIGGERS")
+REACH_TRIGGERS = vocab_list("EffectVocab", "REACH_TRIGGERS")
+TRIGGER_FIELDS = vocab_list("EffectVocab", "TRIGGER_FIELDS")
+CURED_BY_KINDS = vocab_list("EffectVocab", "CURED_BY_KINDS")
+LIMIT_PER = vocab_list("EffectVocab", "LIMIT_PER")
+SAVE_WHEN = vocab_list("EffectVocab", "SAVE_WHEN")
+SPREAD_TO = vocab_list("EffectVocab", "SPREAD_TO")
+SPREAD_WHEN = vocab_list("EffectVocab", "SPREAD_WHEN")
+BUILT_IN_CREATURE_TAGS = vocab_list("EffectVocab", "BUILT_IN_CREATURE_TAGS")
+FLAT_ONLY_STATS = vocab_list("EffectVocab", "FLAT_ONLY_STATS")
+MULTIPLY_ONLY_STATS = vocab_list("EffectVocab", "MULTIPLY_ONLY_STATS")
+SUMMON_FROM = vocab_list("EffectVocab", "SUMMON_FROM")
+SAVE_FIELDS = vocab_list("EffectVocab", "SAVE_FIELDS")
+AURA_FIELDS = vocab_list("EffectVocab", "AURA_FIELDS")
+EMITTER_CONDITIONS = vocab_list("EffectVocab", "EMITTER_CONDITIONS")
+ZONE_FIELDS = vocab_list("EffectVocab", "ZONE_FIELDS")
+SPELL_FIELDS = vocab_list("EffectVocab", "SPELL_FIELDS")
+TRAVEL_HOW = vocab_list("EffectVocab", "TRAVEL_HOW")
+REVEAL_WHAT = vocab_list("EffectVocab", "REVEAL_WHAT")
+AFFECT_MOB_WHAT = vocab_list("EffectVocab", "AFFECT_MOB_WHAT")
+MAP_AIMS = vocab_list("EffectVocab", "MAP_AIMS")
+LEGACY_SPELL_FIELDS = vocab_list("EffectVocab", "LEGACY_SPELL_FIELDS")
+COST_FIELDS = vocab_list("EffectVocab", "COST_FIELDS")
+TARGET_FIELDS = vocab_list("EffectVocab", "TARGET_FIELDS")
+TARGET_TYPES = vocab_list("EffectVocab", "TARGET_TYPES")
+TARGET_AIM_HOLDS = vocab_list("EffectVocab", "TARGET_AIM_HOLDS")
+TARGET_ELIGIBLE = vocab_list("EffectVocab", "TARGET_ELIGIBLE")
+TARGET_RANGE_WORDS = vocab_list("EffectVocab", "TARGET_RANGE_WORDS")
+AREA_SHAPES = vocab_list("EffectVocab", "AREA_SHAPES")
+AREA_FIELDS = vocab_list("EffectVocab", "AREA_FIELDS")
+STRIKE_HITS = vocab_list("EffectVocab", "STRIKE_HITS")
+AREA_ORIGINS = vocab_list("EffectVocab", "AREA_ORIGINS")
+AREA_SIZE_WORDS = vocab_list("EffectVocab", "AREA_SIZE_WORDS")
 # The one difficulty ladder (scripts/combat/difficulty.gd): save tiers are its words.
-DIFFICULTY_WORDS = _gd_list(_read("scripts/combat/difficulty.gd"), "WORDS")
+DIFFICULTY_WORDS = vocab_list("Difficulty", "WORDS")
 VOCAB_SAVE_TIERS = DIFFICULTY_WORDS   # EffectVocab.SAVE_TIERS = Difficulty.WORDS
-SAVE_STATS = _gd_list(_vocab_src, "SAVE_STATS")
-SPELL_SAVE_FIELDS = _gd_list(_vocab_src, "SPELL_SAVE_FIELDS")
-DURATION_WORDS = _gd_list(_vocab_src, "DURATION_WORDS")
-READ_TIME_NAMESPACES = _gd_list(_vocab_src, "READ_TIME_NAMESPACES")
-READ_TIME_MODES = _gd_list(_vocab_src, "READ_TIME_MODES")
-PER_TURN_OPS = _gd_list(_vocab_src, "PER_TURN_OPS")
-ZONE_SELECTORS = _gd_list(_vocab_src, "ZONE_SELECTORS")
-READ_TIME_BORROWS = _gd_list(_vocab_src, "READ_TIME_BORROWS")
-STATUS_ROLES = _gd_list(_vocab_src, "STATUS_ROLES")
-STATUS_INTO = _gd_list(_vocab_src, "STATUS_INTO")
-STATUS_TRANSFER_FIELDS = _gd_list(_vocab_src, "STATUS_TRANSFER_FIELDS")
-STATUS_CONVERT_FIELDS = _gd_list(_vocab_src, "STATUS_CONVERT_FIELDS")
-PICK_ONE_MEMBER_REFUSED = _gd_list(_vocab_src, "PICK_ONE_MEMBER_REFUSED")
+SAVE_STATS = vocab_list("EffectVocab", "SAVE_STATS")
+SPELL_SAVE_FIELDS = vocab_list("EffectVocab", "SPELL_SAVE_FIELDS")
+DURATION_WORDS = vocab_list("EffectVocab", "DURATION_WORDS")
+READ_TIME_NAMESPACES = vocab_list("EffectVocab", "READ_TIME_NAMESPACES")
+READ_TIME_MODES = vocab_list("EffectVocab", "READ_TIME_MODES")
+PER_TURN_OPS = vocab_list("EffectVocab", "PER_TURN_OPS")
+ZONE_SELECTORS = vocab_list("EffectVocab", "ZONE_SELECTORS")
+READ_TIME_BORROWS = vocab_list("EffectVocab", "READ_TIME_BORROWS")
+STATUS_ROLES = vocab_list("EffectVocab", "STATUS_ROLES")
+STATUS_INTO = vocab_list("EffectVocab", "STATUS_INTO")
+STATUS_TRANSFER_FIELDS = vocab_list("EffectVocab", "STATUS_TRANSFER_FIELDS")
+STATUS_CONVERT_FIELDS = vocab_list("EffectVocab", "STATUS_CONVERT_FIELDS")
+PICK_ONE_MEMBER_REFUSED = vocab_list("EffectVocab", "PICK_ONE_MEMBER_REFUSED")
 
 # Lists EffectVocab borrows from other classes.
-_cs_src = _read("scripts/combat/combat_stats.gd")
-CONDITIONS = _gd_list(_cs_src, "PERK_CONDITIONS")          # CombatStats.PERK_CONDITIONS
-TERRAIN_CONDITION_PREFIX = _gd_string(_cs_src, "TERRAIN_CONDITION_PREFIX")
-DERIVED = _gd_list(_cs_src, "DERIVED")                     # CombatStats.DERIVED
-_save_src = _read("scripts/combat/save_system.gd")
-SAVE_ATTRIBUTES = _gd_list(_save_src, "ATTRIBUTES")        # SaveSystem.ATTRIBUTES
+CONDITIONS = vocab_list("CombatStats", "PERK_CONDITIONS")          # CombatStats.PERK_CONDITIONS
+TERRAIN_CONDITION_PREFIX = vocab_text("CombatStats", "TERRAIN_CONDITION_PREFIX")
+DERIVED = vocab_list("CombatStats", "DERIVED")                     # CombatStats.DERIVED
+SAVE_ATTRIBUTES = vocab_list("SaveSystem", "ATTRIBUTES")        # SaveSystem.ATTRIBUTES
 SAVE_TIERS = DIFFICULTY_WORDS                               # SaveSystem.TIERS = Difficulty.SAVE_SHIFT
-STATUS_OPS = _gd_list(_read("scripts/combat/status_ops.gd"), "OPS")
-STATUS_TAGS = _gd_list(_read("scripts/combat/status_ops.gd"), "TAGS")
-REPOSITION_MODES = _gd_list(_read("scripts/combat/repositioning.gd"), "MODES")
-_res_src = _read("scripts/combat/resurrection.gd")
-RESURRECT_TIERS = _gd_list(_res_src, "TIERS")
-RESURRECT_SCOPES = _gd_list(_res_src, "SCOPES")
-MAGIC_SCHOOLS = _gd_list(_read("scripts/autoload/perk_system.gd"), "MAGIC_SCHOOLS")
-AFFLICTIONS = _gd_list(_read("scripts/combat/resistance.gd"), "AFFLICTIONS")   # Resistance.AFFLICTIONS
-AURA_AFFECTS = _gd_list(_read("scripts/combat/aura_system.gd"), "AFFECTS")    # AuraSystem.AFFECTS
-_zone_src = _read("scripts/combat/zone.gd")
-ZONE_TRIGGERS = _gd_list(_zone_src, "TRIGGERS")                                # Zone.TRIGGERS
-ZONE_AFFECTS = _gd_list(_zone_src, "AFFECTS")
-ZONE_DRIFTS = _gd_list(_zone_src, "DRIFTS")
-ZONE_PAIR_ROLES = _gd_list(_zone_src, "PAIR_ROLES")
-POSITION_OPS = _gd_list(_read("scripts/effects/effect_resolver.gd"), "POSITION_OPS")
+STATUS_OPS = vocab_list("StatusOps", "OPS")
+STATUS_TAGS = vocab_list("StatusOps", "TAGS")
+REPOSITION_MODES = vocab_list("Repositioning", "MODES")
+RESURRECT_TIERS = vocab_list("Resurrection", "TIERS")
+RESURRECT_SCOPES = vocab_list("Resurrection", "SCOPES")
+MAGIC_SCHOOLS = vocab_list("PerkSystem", "MAGIC_SCHOOLS")
+AFFLICTIONS = vocab_list("Resistance", "AFFLICTIONS")   # Resistance.AFFLICTIONS
+AURA_AFFECTS = vocab_list("AuraSystem", "AFFECTS")    # AuraSystem.AFFECTS
+ZONE_TRIGGERS = vocab_list("Zone", "TRIGGERS")                                # Zone.TRIGGERS
+ZONE_AFFECTS = vocab_list("Zone", "AFFECTS")
+ZONE_DRIFTS = vocab_list("Zone", "DRIFTS")
+ZONE_PAIR_ROLES = vocab_list("Zone", "PAIR_ROLES")
+POSITION_OPS = vocab_list("EffectResolver", "POSITION_OPS")
 
 
 # ── Name lookups GDScript does through autoloads, here done from the JSON ───
@@ -1643,16 +1599,16 @@ def _check_inside_effect(e, label, errs):
             errs.append(f"{label}: a while_inside modify's amount is a number, a status borrow or a pct_of")
 
 
-DELIVERY_FIELDS = _gd_list(_vocab_src, "DELIVERY_FIELDS")
-DELIVERY_KINDS = _gd_list(_vocab_src, "DELIVERY_KINDS")
-PROPAGATIONS = _gd_list(_vocab_src, "PROPAGATIONS")
-ATTACK_PROPAGATIONS = _gd_list(_vocab_src, "ATTACK_PROPAGATIONS")
-PROPAGATION_FIELDS = _gd_dict_of_lists(_vocab_src, "PROPAGATION_FIELDS")
-PROPAGATION_NUMBERS = _gd_dict_of_lists(_vocab_src, "PROPAGATION_NUMBERS")
-APPLIES_TO_KEYS = _gd_list(_vocab_src, "APPLIES_TO_KEYS")
-APPLIES_TO_STATS = _gd_list(_vocab_src, "APPLIES_TO_STATS")
-STATUS_RESIST_GROUPS = _gd_list(_vocab_src, "STATUS_RESIST_GROUPS")
-CASCADE_ON = _gd_list(_vocab_src, "CASCADE_ON")
+DELIVERY_FIELDS = vocab_list("EffectVocab", "DELIVERY_FIELDS")
+DELIVERY_KINDS = vocab_list("EffectVocab", "DELIVERY_KINDS")
+PROPAGATIONS = vocab_list("EffectVocab", "PROPAGATIONS")
+ATTACK_PROPAGATIONS = vocab_list("EffectVocab", "ATTACK_PROPAGATIONS")
+PROPAGATION_FIELDS = vocab_dict("EffectVocab", "PROPAGATION_FIELDS")
+PROPAGATION_NUMBERS = vocab_dict("EffectVocab", "PROPAGATION_NUMBERS")
+APPLIES_TO_KEYS = vocab_list("EffectVocab", "APPLIES_TO_KEYS")
+APPLIES_TO_STATS = vocab_list("EffectVocab", "APPLIES_TO_STATS")
+STATUS_RESIST_GROUPS = vocab_list("EffectVocab", "STATUS_RESIST_GROUPS")
+CASCADE_ON = vocab_list("EffectVocab", "CASCADE_ON")
 
 
 def _check_delivery(d, where, errs):
@@ -1758,16 +1714,16 @@ def check_item(item, where):
     return errs
 
 
-UPGRADE_FIELDS = _gd_list(_vocab_src, "UPGRADE_FIELDS")
-UNLOCKS = _gd_list(_vocab_src, "UNLOCKS")
-UNLOCK_PREFIXES = _gd_list(_vocab_src, "UNLOCK_PREFIXES")
-SHEET_CONDITIONS = _gd_list(_vocab_src, "SHEET_CONDITIONS")
+UPGRADE_FIELDS = vocab_list("EffectVocab", "UPGRADE_FIELDS")
+UNLOCKS = vocab_list("EffectVocab", "UNLOCKS")
+UNLOCK_PREFIXES = vocab_list("EffectVocab", "UNLOCK_PREFIXES")
+SHEET_CONDITIONS = vocab_list("EffectVocab", "SHEET_CONDITIONS")
 
 
 def is_unlock(what):
     """Mirror of EffectVocab.is_unlock."""
     return what in UNLOCKS or any(what.startswith(p) and len(what) > len(p) for p in UNLOCK_PREFIXES)
-SHEET_STATS = _gd_list(_cs_src, "DERIVED")
+SHEET_STATS = vocab_list("CombatStats", "DERIVED")
 
 
 def check_sheet_modifies(lst, where, errs, allow_pressure=False):
@@ -1834,14 +1790,14 @@ def check_upgrade(up, where):
     return errs
 
 
-PERK_FIELDS = _gd_list(_vocab_src, "PERK_FIELDS")
-PERK_FIGHT_FIELDS = _gd_list(_vocab_src, "PERK_FIGHT_FIELDS")
+PERK_FIELDS = vocab_list("EffectVocab", "PERK_FIELDS")
+PERK_FIGHT_FIELDS = vocab_list("EffectVocab", "PERK_FIGHT_FIELDS")
 
 
-TECHNIQUE_FIELDS = _gd_list(_vocab_src, "TECHNIQUE_FIELDS")
-TECHNIQUE_COSTS = _gd_list(_vocab_src, "TECHNIQUE_COSTS")
-TECHNIQUE_USES = _gd_list(_vocab_src, "TECHNIQUE_USES")
-TECHNIQUE_ACTIONS = _gd_list(_vocab_src, "TECHNIQUE_ACTIONS")
+TECHNIQUE_FIELDS = vocab_list("EffectVocab", "TECHNIQUE_FIELDS")
+TECHNIQUE_COSTS = vocab_list("EffectVocab", "TECHNIQUE_COSTS")
+TECHNIQUE_USES = vocab_list("EffectVocab", "TECHNIQUE_USES")
+TECHNIQUE_ACTIONS = vocab_list("EffectVocab", "TECHNIQUE_ACTIONS")
 
 
 def check_technique(t, where):
@@ -1903,7 +1859,7 @@ def check_perk(perk, where):
     return errs
 
 
-LEGACY_TRAIT_FIELDS = _gd_list(_vocab_src, "LEGACY_TRAIT_FIELDS")
+LEGACY_TRAIT_FIELDS = vocab_list("EffectVocab", "LEGACY_TRAIT_FIELDS")
 
 
 def check_trait(t, where):

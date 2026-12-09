@@ -54,28 +54,17 @@ def _aura_names() -> dict:
 FLAG_LABELS = _flag_labels()
 
 
-def _recent_rounds() -> int:
-    """EffectVocab.RECENT_ROUNDS, read from the gd file (2 if it cannot be)."""
-    path = _ROOT / "scripts/effects/effect_vocab.gd"
+def _vocab_int(name: str, default: int) -> int:
+    """EffectVocab.<name> from resources/data/vocab.json (`default` in a copy
+    of tools/ without the game, as the sync's own tests make)."""
+    path = _ROOT / "resources/data/vocab.json"
     if not path.is_file():
-        return 2
-    m = re.search(r"const RECENT_ROUNDS: int = (\d+)", path.read_text(encoding="utf-8"))
-    return int(m.group(1)) if m else 2
+        return default
+    return int(json.loads(path.read_text(encoding="utf-8"))["EffectVocab"][name])
 
 
-RECENT_ROUNDS = _recent_rounds()
-
-
-def _max_summon_count() -> int:
-    """EffectVocab.MAX_SUMMON_COUNT, read from the gd file (5 if it cannot be)."""
-    path = _ROOT / "scripts/effects/effect_vocab.gd"
-    if not path.is_file():
-        return 5
-    m = re.search(r"const MAX_SUMMON_COUNT: int = (\d+)", path.read_text(encoding="utf-8"))
-    return int(m.group(1)) if m else 5
-
-
-MAX_SUMMON_COUNT = _max_summon_count()
+RECENT_ROUNDS = _vocab_int("RECENT_ROUNDS", 2)
+MAX_SUMMON_COUNT = _vocab_int("MAX_SUMMON_COUNT", 5)
 AURA_NAMES = _aura_names()
 DAMAGE_NAMES = _damage_names()
 
@@ -702,16 +691,7 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
     return text
 
 
-def _crit_fail_margin() -> int:
-    """EffectVocab.CRIT_FAIL_MARGIN, read from the gd file (10 if it cannot be)."""
-    path = _ROOT / "scripts/effects/effect_vocab.gd"
-    if not path.is_file():
-        return 10
-    m = re.search(r"const CRIT_FAIL_MARGIN: int = (\d+)", path.read_text(encoding="utf-8"))
-    return int(m.group(1)) if m else 10
-
-
-CRIT_FAIL_MARGIN = _crit_fail_margin()
+CRIT_FAIL_MARGIN = _vocab_int("CRIT_FAIL_MARGIN", 10)
 
 
 def _save_words(e: dict) -> str:

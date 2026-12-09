@@ -16,6 +16,10 @@ import re
 import sys
 from collections import Counter
 
+# The vocabulary lists (resources/data/vocab.json, content editor phase 1).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from vocab import vocab_dict, vocab_list  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -59,12 +63,8 @@ for path in glob.glob(os.path.join(ROOT, "resources/data/enemies/*_encounters.js
 # to "normal" at runtime with a warning — so here it is an error instead.
 budgets_data = load("resources/data/enemies/encounter_budgets.json")
 FIGHT_DIFFICULTIES = {k for k in budgets_data.get("difficulty", {}) if not k.startswith("_")}
-# The one ladder (scripts/combat/difficulty.gd WORDS): fights, rolls and saves.
-_diff_src = open(os.path.join(ROOT, "scripts/combat/difficulty.gd"), encoding="utf-8").read()
-_words_block = re.search(r"const WORDS: Array\[String\] = \[(.*?)\]", _diff_src, re.S)
-LADDER_WORDS = re.findall(r'"(\w+)"', _words_block.group(1)) if _words_block else []
-if not LADDER_WORDS:
-    raise SystemExit("validate_data: could not read Difficulty.WORDS from difficulty.gd")
+# The one ladder (Difficulty.WORDS in vocab.json): fights, rolls and saves.
+LADDER_WORDS = vocab_list("Difficulty", "WORDS")
 
 events = {}
 for path in glob.glob(os.path.join(ROOT, "resources/data/events/*_events.json")):
@@ -81,7 +81,6 @@ ATTRIBUTES = {"strength", "constitution", "finesse", "focus", "awareness", "char
 ELEMENTS = {"space", "air", "fire", "water", "earth"}
 KARMA_REALMS = {"hell", "hungry_ghost", "animal", "human", "asura", "god"}
 
-_event_src = open(os.path.join(ROOT, "scripts/autoload/event_manager.gd"), encoding="utf-8").read()
 
 
 
@@ -754,9 +753,7 @@ def _conditions_flags(node):
             yield from _conditions_flags(_v)
 for _datafile in ("perks.json", "statuses.json", "items.json", "spells.json"):
     _flag_readers.update(_conditions_flags(load("resources/data/" + _datafile)))
-_vocab_flags = set(re.findall(r'"([a-z_0-9]+)"', re.search(
-    r"const FLAGS\b[^=]*=\s*\[(.*?)\]", open(os.path.join(
-        ROOT, "scripts/effects/effect_vocab.gd"), encoding="utf-8").read(), re.S).group(1)))
+_vocab_flags = set(vocab_list("EffectVocab", "FLAGS"))
 for _f in sorted(_vocab_flags):
     if _f not in _flag_readers:
         err("data->code", f"status flag '{_f}' is in EffectVocab.FLAGS but no code "
@@ -805,14 +802,7 @@ _spells_all = load("resources/data/spells.json")["spells"]
 _spells = {k: v for k, v in _spells_all.items()
            if not k.startswith("_") and isinstance(v, dict)}
 
-_ss_src = open(os.path.join(ROOT, "scripts/combat/save_system.gd"), encoding="utf-8").read()
-_m = re.search(r"const ATTRIBUTES[^=]*=\s*\[(.*?)\]", _ss_src, re.S)
-_save_attrs = set(re.findall(r'"([^"]+)"', _m.group(1))) if _m else set()
-
-
-def _gd_list(src, name):
-    m = re.search(r"const %s[^=]*=\s*\[(.*?)\]" % name, src, re.S)
-    return set(re.findall(r'"([^"]+)"', m.group(1))) if m else set()
+_save_attrs = set(vocab_list("SaveSystem", "ATTRIBUTES"))
 
 
 # ── Effect vocabulary ────────────────────────────────────────────────────────
@@ -919,15 +909,11 @@ for _sid, _sp in _spells.items():
 
 
 # ── Translocation ───────────────────────────────────────────────────────────
-_mm_src3 = open(os.path.join(ROOT, "scripts/autoload/map_manager.gd"), encoding="utf-8").read()
 # Stage 5: a spell's map side is its `world_effects` (travel, reveal,
 # affect_mob, grant); the vocabulary checks them, and these check what only
 # the data and MapManager can say.
-_mm_src2 = open(os.path.join(ROOT, "scripts/autoload/map_manager.gd"), encoding="utf-8").read()
-_m = re.search(r"const MOB_EFFECTS[^=]*=\s*\[(.*?)\]", _mm_src2, re.S)
-_mob_effects = set(re.findall(r'"(\w+)"', _m.group(1))) if _m else set()
-_m = re.search(r"const REVEAL_GROUPS[^=]*=\s*\{(.*?)\n\}", _mm_src2, re.S)
-_groups = set(re.findall(r'"(\w+)":\s*\[', _m.group(1))) if _m else set()
+_mob_effects = set(vocab_list("MapManager", "MOB_EFFECTS"))
+_groups = {k for k, v in vocab_dict("MapManager", "REVEAL_GROUPS").items() if isinstance(v, list)}
 if not _mob_effects or not _groups:
     err("data->code", "could not read MapManager.MOB_EFFECTS / REVEAL_GROUPS — map ops unchecked")
 for _sid, _sp in _spells.items():
@@ -1062,10 +1048,9 @@ for _i, _row in enumerate(_camp.get("activities", [])):
 # rather than the names that must stay put.
 _terrain_data = load("resources/data/terrain.json")["terrain"]
 _terrain_rows = {k: v for k, v in _terrain_data.items() if not k.startswith("_")}
-_ground_src = open(os.path.join(ROOT, "scripts/combat/ground.gd"), encoding="utf-8").read()
-_tile_types = _gd_list(_ground_src, "TILE_TYPES")
-_hazards = _gd_list(_ground_src, "HAZARDS")
-_obstacle_kinds = _gd_list(_ground_src, "OBSTACLES")
+_tile_types = set(vocab_list("Ground", "TILE_TYPES"))
+_hazards = set(vocab_list("Ground", "HAZARDS"))
+_obstacle_kinds = set(vocab_list("Ground", "OBSTACLES"))
 
 _seen_ids = {}
 for _key, _row in _terrain_rows.items():
@@ -1175,11 +1160,10 @@ _other_res = {k for k in _dt_data.get("other_resistances", {}) if not k.startswi
 
 # The class is the authority on which categories exist; read it rather than
 # restating the list here.
-_dt_src = open(os.path.join(ROOT, "scripts/combat/damage_type.gd"), encoding="utf-8").read()
-_dt_categories = _gd_list(_dt_src, "CATEGORIES")
+_dt_categories = set(vocab_list("DamageType", "CATEGORIES"))
 # Group keys a status may write in grants_resistance / grants_vulnerability —
 # `all`, `magic`. Read from the class, like the categories.
-_dt_scopes = _gd_list(_dt_src, "RESISTANCE_SCOPES")
+_dt_scopes = set(vocab_list("DamageType", "RESISTANCE_SCOPES"))
 if not _dt_scopes:
     err("data->code", "could not read DamageType.RESISTANCE_SCOPES — status "
         "resistance scopes unchecked")
@@ -1470,7 +1454,6 @@ for _section in ("skill_perks", "cross_perks"):
             _shapes.add(str(_aoe.get("shape", "circle")))
 check_vocabulary("aoe shape", _shapes)
 
-_cs_src = open(os.path.join(ROOT, "scripts/combat/combat_stats.gd"), encoding="utf-8").read()
 # (Perks P1: a perk's conditions are `if` words in its effect lists, checked by
 # check_perk like any container's; the typed `conditions` lists are gone.)
 
@@ -1479,11 +1462,10 @@ _cs_src = open(os.path.join(ROOT, "scripts/combat/combat_stats.gd"), encoding="u
 # work now lives in the data and CONTENT.md, so the checks live here instead,
 # against every perk rather than only the ones the scripts listed. Vocabularies
 # are read from the code that consumes them, never restated.
-_ss_src = open(os.path.join(ROOT, "scripts/combat/save_system.gd"), encoding="utf-8").read()
-_save_attrs = _gd_list(_ss_src, "ATTRIBUTES")
+_save_attrs = set(vocab_list("SaveSystem", "ATTRIBUTES"))
 _save_tiers = set(LADDER_WORDS)   # SaveSystem.TIERS = Difficulty.SAVE_SHIFT
-_live_stats = _gd_list(_cs_src, "MODIFIABLE") | _gd_list(_cs_src, "DATA_KEYWORDS")
-_derived_stats = _gd_list(_cs_src, "DERIVED")
+_live_stats = set(vocab_list("CombatStats", "MODIFIABLE")) | set(vocab_list("CombatStats", "DATA_KEYWORDS"))
+_derived_stats = set(vocab_list("CombatStats", "DERIVED"))
 _resist_types = {k for k, v in load("resources/data/damage_types.json").get("damage_types", {}).items()
                  if isinstance(v, dict)} | set(load("resources/data/damage_types.json").get("other_resistances", {}))
 if not (_save_attrs and _save_tiers and _live_stats and _derived_stats):
