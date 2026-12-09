@@ -26,7 +26,7 @@ const P3_TRIAGE_PATH: String = "res://tools/fixtures/p3_triage.json"
 const PERK_MECHANICS: Array[String] = ["effects", "while_active", "triggers", "flags",
 	"aura", "unlocks", "technique", "status"]
 
-const EXPECTED_CHECKS: int = 11
+const EXPECTED_CHECKS: int = 12
 
 var failures: int = 0
 var checks_run: int = 0
@@ -77,6 +77,40 @@ func _ready() -> void:
 			get_tree().quit(0)
 			return
 
+	# -- --measure=<perk>: print one perk's measurement three times (debugging
+	# a measurement that differs between runs).
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--measure="):
+			if "--after-checks" in OS.get_cmdline_user_args():
+				_check_perk_container()
+				_check_no_typed_perks()
+				_check_stat_perks()
+				_check_blow_perks()
+				_check_spell_perks()
+				_check_state_perks()
+				_check_world_perks()
+				_check_perk_triggers_do_not_loop()
+				_check_review_fixes()
+				_check_p3_accounted()
+				_check_p3_weapons()
+			for i in 3:
+				var m: Dictionary = PerkMeasure.measure(self, grid, arg.trim_prefix("--measure="))
+				var keys: Array = m.keys().filter(func(k): return str(k).begins_with("struck"))
+				print("measure %d: " % i, keys.map(func(k): return "%s=%s" % [k, m[k]]))
+				await get_tree().process_frame
+			get_tree().quit(0)
+			return
+
+	# -- --p3-only: the P3 scenario checks alone (a quick loop while building).
+	if "--p3-only" in OS.get_cmdline_user_args():
+		_check_p3_accounted()
+		_check_p3_weapons()
+		if checks_run != 2:
+			_fail("%d of 2 P3 checks completed — one aborted partway" % checks_run)
+		print("VERIFY %s (P3 checks only)" % ("OK" if failures == 0 else "FAILED"))
+		get_tree().quit(0 if failures == 0 else 1)
+		return
+
 	_check_perk_container()
 	_check_no_typed_perks()
 	_check_stat_perks()
@@ -87,8 +121,12 @@ func _ready() -> void:
 	_check_perk_triggers_do_not_loop()
 	_check_review_fixes()
 	_check_p3_accounted()
+	_check_p3_weapons()
 
-	# Last, on purpose: it seeds the RNG before every measurement.
+	# Last, on purpose: it seeds the RNG before every measurement. On a fresh
+	# grid, as the baseline and --write-p3-changes measure (the blow checks
+	# reshape `grid`, and a ranged probe's hit depends on the field).
+	_fresh_grid()
 	await _check_perks_match_baseline()
 
 	if checks_run != EXPECTED_CHECKS:
@@ -101,6 +139,15 @@ func _ready() -> void:
 	else:
 		print("VERIFY OK (%d checks)" % checks_run)
 		get_tree().quit(0)
+
+
+## A new, untouched battle grid for what follows (the measurements).
+func _fresh_grid() -> void:
+	if grid != null:
+		grid.queue_free()
+	grid = CombatGrid.new()
+	add_child(grid)
+	CombatManager.combat_grid = grid
 
 
 func _done() -> void:
@@ -1084,6 +1131,74 @@ func _check_p3_accounted() -> void:
 			_fail("perk %s waits on system %s, which TODO §14 does not list" % [id, t.get("system")])
 	if unaccounted > 5:
 		_fail("... and %d more perks with no mechanics and no triage entry" % (unaccounted - 5))
+	_done()
+
+
+## P3 Task 2: weapons, armour and the body — what the probes cannot reach.
+func _check_p3_weapons() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var P: int = CombatManager.Team.PLAYER
+	var E: int = CombatManager.Team.ENEMY
+	# Still Standing: a killing blow leaves 1 HP once a fight, not twice; the
+	# next fight has it again.
+	for fight in 2:
+		SpellMeasure._clear_field(grid)
+		var me: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["still_standing"], "iron_sword", [])
+		CombatManager.all_units = [me]
+		me.current_hp = 10
+		CombatManager.apply_damage(me, 50, "physical", null)
+		if me.current_hp != 1:
+			_fail("Still Standing (fight %d): a killing blow left %d HP, wanted 1" % [fight + 1, me.current_hp])
+		CombatManager.apply_damage(me, 50, "physical", null)
+		if me.current_hp > 0:
+			_fail("Still Standing (fight %d) saved its owner twice" % (fight + 1))
+	# Water over Stone: three foes adjacent, +10 dodge (5 per foe beyond the first).
+	var dodges: Array[int] = []
+	for perks in [[], ["water_over_stone"]]:
+		SpellMeasure._clear_field(grid)
+		var me: CombatUnit = _blow_unit(P, Vector2i(5, 5), perks, "iron_sword", [])
+		var everyone: Array[Node] = [me]
+		for at in [Vector2i(4, 5), Vector2i(6, 5), Vector2i(5, 4)]:
+			everyone.append(_blow_unit(E, at, [], "iron_sword", []))
+		CombatManager.all_units = everyone
+		dodges.append(me.get_dodge())
+	if dodges[1] - dodges[0] != 10:
+		_fail("Water over Stone with 3 foes adjacent gave %+d dodge, wanted +10" % (dodges[1] - dodges[0]))
+	# Unmovable Object: a push moves it nowhere.
+	SpellMeasure._clear_field(grid)
+	var rock: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["unmovable_object"], "iron_sword", [])
+	var shover: CombatUnit = _blow_unit(E, Vector2i(6, 5), [], "iron_sword", [])
+	CombatManager.all_units = [rock, shover]
+	CombatManager.reposition(rock, {"mode": "push", "tiles": 1}, shover)
+	if rock.grid_position != Vector2i(5, 5):
+		_fail("Unmovable Object was pushed to %s" % rock.grid_position)
+	# Intimidating Force on an ENEMY (Review Focus 1): the party member beside
+	# it loses 3 initiative, the enemy's own ally beside it loses nothing.
+	var inits: Array[int] = []
+	for perks in [[], ["intimidating_force"]]:
+		SpellMeasure._clear_field(grid)
+		var brute: CombatUnit = _blow_unit(E, Vector2i(5, 5), perks, "iron_sword", [])
+		var hero: CombatUnit = _blow_unit(P, Vector2i(4, 5), [], "iron_sword", [])
+		var friend: CombatUnit = _blow_unit(E, Vector2i(6, 5), [], "iron_sword", [])
+		CombatManager.all_units = [brute, hero, friend]
+		inits.append(hero.get_initiative())
+		inits.append(friend.get_initiative())
+	if inits[2] - inits[0] != -3 or inits[3] != inits[1]:
+		_fail("Intimidating Force on an enemy: hero %+d, its own ally %+d initiative; wanted -3 and 0"
+			% [inits[2] - inits[0], inits[3] - inits[1]])
+	# Welltempered: a 2-turn stun lasts 1; Damage Control soaks 10% of max HP a hit.
+	SpellMeasure._clear_field(grid)
+	var calm: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["welltempered", "damage_control"], "iron_sword", [])
+	CombatManager.all_units = [calm]
+	CombatManager._apply_status_effect(calm, "Stunned", 2, 0, null)
+	for e in calm.status_effects:
+		if str(e.get("status", "")) == "Stunned" and int(e.get("duration", 0)) != 1:
+			_fail("Welltempered: a 2-turn stun lasts %d turns, wanted 1" % int(e["duration"]))
+	CombatManager.apply_damage(calm, 150, "physical", null)
+	if calm.current_hp != 950:
+		_fail("Damage Control (max HP 1000) took a 150 hit down to %d HP, wanted 950" % calm.current_hp)
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(held)
 	_done()
 
 

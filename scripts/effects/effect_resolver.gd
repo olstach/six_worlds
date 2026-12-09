@@ -291,6 +291,17 @@ static func _borrowed_raw(source: String, ctx: EffectContext, recipient: Node) -
 			return float(n)
 		"event.mana_cost":
 			return float(ctx.event.get("mana_cost", 0))
+		"armor.pieces":
+			# Perks P3 (Wear It Well): armour pieces the recipient wears.
+			if recipient == null or not "character_data" in recipient:
+				return 0.0
+			var worn: int = 0
+			var equipment: Dictionary = recipient.character_data.get("equipment", {})
+			for slot in equipment:
+				if ItemSystem.is_armour_slot(str(slot)) \
+						and ItemSystem.get_equipped_item(recipient.character_data, str(slot)) != "":
+					worn += 1
+			return float(worn)
 		"trigger.damage_dealt":
 			return ctx.damage_dealt
 		"allies.hp_lost_pct":
@@ -1672,6 +1683,23 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 			return str(ctx.event.get("damage_type", "")) == arg
 		"spell_area":
 			return bool(ctx.event.get("area", false)) == bool(cond[key])
+		"damage_at_least_pct_of_hp":
+			# Perks P3 (Breaking Point): the event's damage against the max HP
+			# of the unit it struck (a hit trigger's source).
+			var struck: Node = ctx.source if ctx.source != null and is_instance_valid(ctx.source) else unit
+			if struck == null or not "max_hp" in struck or int(struck.max_hp) <= 0:
+				return false
+			return float(ctx.event.get("damage", 0)) * 100.0 >= float(cond[key]) * float(struck.max_hp)
+		"hits_on_target_at_least":
+			# Perks P3 (Perfect Pressure): the carrier's landed hits on the
+			# judged unit (the other unit of the attack, in a hold) this fight.
+			var judged: Node = unit
+			if ctx.caster != null and unit == ctx.caster and "perk_attack_target" in ctx.caster:
+				judged = ctx.caster.perk_attack_target
+			if judged == null or not is_instance_valid(judged) or ctx.caster == null \
+					or not "hits_on_target" in ctx.caster:
+				return false
+			return int(ctx.caster.hits_on_target.get(judged.get_instance_id(), 0)) >= int(cond[key])
 		"round_at_most":
 			return CombatManager.combat_round <= int(cond[key])
 		"source_has":

@@ -527,7 +527,28 @@
       "requires_perks": [],
       "description": "Passive. While you successfully parried last turn, sword attacks cost 1 less Stamina and your Parry threshold is treated as 5% higher.",
       "flavor": "The guard doesn't lower until it's decided to.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "dodged",
+          "if": [
+            "wielding_sword"
+          ],
+          "limit": {
+            "per": "turn",
+            "count": 1
+          },
+          "effects": [
+            {
+              "op": "modify",
+              "value": "resource.stamina",
+              "mode": "restore",
+              "to": "caster",
+              "amount": 1
+            }
+          ]
+        }
+      ]
     },
     "improved_parry": {
       "name": "Improved Parry",
@@ -622,7 +643,33 @@
       "requires_perks": [],
       "description": "Passive. Sword attacks against enemies who moved toward you this turn gain +15% damage and +10% accuracy.",
       "flavor": "The sword knows where the enemy will be.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.damage",
+            "value": 15,
+            "round": "down"
+          },
+          "if": [
+            "wielding_sword",
+            "target_moved"
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            "wielding_sword",
+            "target_moved"
+          ]
+        }
+      ]
     },
     "opportunist": {
       "name": "Opportunist",
@@ -738,7 +785,23 @@
       "requires_perks": [],
       "description": "Passive. Against enemies you have already hit once this combat, sword accuracy is treated as 10% higher.",
       "flavor": "Familiarity is already half the fight.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            "wielding_sword",
+            {
+              "none_of": [
+                "first_hit_on_target"
+              ]
+            }
+          ]
+        }
+      ]
     },
     "counterstrike": {
       "name": "Counterstrike",
@@ -778,7 +841,29 @@
       "requires_perks": [],
       "description": "Passive. Sword attacks against targets below 40% HP deal +20% damage and cannot be parried.",
       "flavor": "The clean ending is its own technique.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.damage",
+            "value": 20,
+            "round": "down"
+          },
+          "if": [
+            "wielding_sword",
+            {
+              "against": [
+                {
+                  "target_hp_pct_at_most": 40
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "final_cut": {
       "name": "Final Cut",
@@ -889,7 +974,19 @@
       "is_mantra": false,
       "also_requires": {
         "yoga": 1
-      }
+      },
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.accuracy",
+          "mode": "fortify",
+          "amount": 25,
+          "if": [
+            "wielding_sword",
+            "first_attack_combat"
+          ]
+        }
+      ]
     },
     "flowing_footwork": {
       "name": "Flowing Footwork",
@@ -1231,7 +1328,23 @@
       "requires_perks": [],
       "description": "Passive. Unarmed damage bonus equals 25% of your Spellpower in addition to normal attributes. The inner word speaks through the limb.",
       "flavor": "Where the mantra goes, force follows.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.spellpower",
+            "value": 25,
+            "round": "down",
+            "live": true
+          },
+          "if": [
+            "unarmed"
+          ]
+        }
+      ]
     },
     "widened_space": {
       "name": "Widened Space",
@@ -2362,7 +2475,18 @@
       "requires_perks": [],
       "description": "Ranged attacks suffer 50% reduced penalties from distance and cover.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.cover_ignore_pct",
+          "mode": "fortify",
+          "amount": 50,
+          "if": [
+            "wielding_ranged"
+          ]
+        }
+      ]
     },
     "clean_line": {
       "name": "Clean Line",
@@ -2402,7 +2526,24 @@
       "requires_perks": [],
       "description": "Passive. Each consecutive ranged attack against the same target this turn gains +8% accuracy (up to +24%).",
       "flavor": "Each shot narrows the question.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "if": [
+            "wielding_ranged"
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Ranging",
+              "duration": 1,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "exposed_target": {
       "name": "Exposed Target",
@@ -2622,7 +2763,33 @@
       "requires_perks": [],
       "description": "Passive. Ranged attacks against enemies with no adjacent allies deal +15% damage.",
       "flavor": "Alone and exposed, just as I like it.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.damage",
+            "value": 15,
+            "round": "down"
+          },
+          "if": [
+            "wielding_ranged",
+            {
+              "against": [
+                {
+                  "units_near": {
+                    "side": "ally",
+                    "range": 1,
+                    "at_most": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "no_safe_angle": {
       "name": "No Safe Angle",
@@ -2850,7 +3017,19 @@
       "requires_perks": [],
       "description": "Passive. Dagger attacks against enemies that are suffering any status effect gain +10% crit chance.",
       "flavor": "An open wound is an invitation.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.crit_chance",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            "wielding_dagger",
+            "target_debuffed"
+          ]
+        }
+      ]
     },
     "knife_storm": {
       "name": "Knife Storm",
@@ -2955,7 +3134,23 @@
       "requires_perks": [],
       "description": "Enemies that miss you in melee provoke a free dagger counterattack.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "dodged",
+          "if": [
+            "wielding_dagger",
+            {
+              "target_within": 1
+            }
+          ],
+          "effects": [
+            {
+              "op": "attack"
+            }
+          ]
+        }
+      ]
     },
     "where_you_thought_i_was": {
       "name": "Where You Thought I Was",
@@ -2964,7 +3159,27 @@
       "requires_perks": [],
       "description": "When you successfully Dodge, 50% chance to reposition behind the attacker, dealing 50% of one dagger hit as damage on the way.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "dodged",
+          "if": [
+            "wielding_dagger"
+          ],
+          "chance": 50,
+          "effects": [
+            {
+              "op": "move",
+              "mode": "behind",
+              "to": "source"
+            },
+            {
+              "op": "attack",
+              "power_pct": 50
+            }
+          ]
+        }
+      ]
     },
     "gust_step": {
       "name": "Gust Step",
@@ -4247,7 +4462,24 @@
       "requires_perks": [],
       "description": "Passive. If an axe attack misses, the next axe attack this turn gains +25% accuracy.",
       "flavor": "Study the misses no less than the hits.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "misses",
+          "if": [
+            "wielding_axe"
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Opening",
+              "duration": 1,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "commitment": {
       "name": "Commitment",
@@ -4427,7 +4659,29 @@
       "requires_perks": [],
       "description": "Enemies hit by axe critical hits must pass a Focus save or become Feared for 1 turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "crit",
+          "if": [
+            "wielding_axe"
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Feared",
+              "duration": 1,
+              "to": "source",
+              "save": {
+                "stat": "focus",
+                "tier": "medium"
+              },
+              "on_save": "fail"
+            }
+          ]
+        }
+      ]
     },
     "intimidating_force": {
       "name": "Intimidating Force",
@@ -4436,7 +4690,8 @@
       "requires_perks": [],
       "description": "Enemies adjacent to you suffer -3 Initiative and -10% Dodge.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "intimidating_force"
     },
     "overhead_chop": {
       "name": "Overhead Chop",
@@ -4505,7 +4760,27 @@
       "requires_perks": [],
       "description": "Passive. Axe attacks that deal more than 30% of target max HP in one hit reduce the target's armor by 15% for 2 turns.",
       "flavor": "What bends enough eventually yields.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "if": [
+            "wielding_axe",
+            {
+              "damage_at_least_pct_of_hp": 30
+            }
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Guard_Broken",
+              "duration": 2,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "all_in": {
       "name": "All In",
@@ -4539,7 +4814,23 @@
       "requires_perks": [],
       "description": "Two-handed axes gain +15% damage and cleave effects (Wide Arc, Cleave) deal 75% damage instead of 50%.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.damage",
+            "value": 15,
+            "round": "down"
+          },
+          "if": [
+            "wielding_axe",
+            "two_handed"
+          ]
+        }
+      ]
     },
     "hard_knuckles": {
       "name": "Hard Knuckles",
@@ -4851,7 +5142,24 @@
       "requires_perks": [],
       "description": "Taking damage from a ranged attack grants +50% Movement for 1 turn (non-stackable).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "damaged",
+          "if": [
+            "target_ranged"
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Fleet",
+              "duration": 1,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "borrowed_opening": {
       "name": "Borrowed Opening",
@@ -4940,7 +5248,21 @@
       "requires_perks": [],
       "description": "Passive. After hitting the same target 3 or more times in a combat, your attacks against them ignore 20% of their armor permanently for that fight.",
       "flavor": "Enough repetition and the shape of a thing becomes known.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.blow_armor",
+          "mode": "multiply",
+          "amount": 0.8,
+          "if": [
+            "unarmed",
+            {
+              "hits_on_target_at_least": 3
+            }
+          ]
+        }
+      ]
     },
     "one_inch": {
       "name": "One Inch",
@@ -5845,7 +6167,15 @@
       "requires_perks": [],
       "description": "Physical abilities cost 15% less Stamina.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.stamina_cost_pct",
+          "mode": "drain",
+          "amount": 15
+        }
+      ]
     },
     "second_wind": {
       "name": "Second Wind",
@@ -5913,7 +6243,18 @@
       "requires_perks": [],
       "description": "Passive. Crowd control effects on you last 1 fewer turn (minimum 1).",
       "flavor": "Trust you can find your balance regardless of circumstances.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns_taken",
+          "mode": "drain",
+          "amount": 1,
+          "applies_to": {
+            "category": "control"
+          }
+        }
+      ]
     },
     "breath_control": {
       "name": "Breath Control",
@@ -5922,7 +6263,25 @@
       "requires_perks": [],
       "description": "Regenerate 5% of max Stamina per turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "turn_start",
+          "effects": [
+            {
+              "op": "modify",
+              "value": "resource.stamina",
+              "mode": "restore",
+              "to": "caster",
+              "amount": {
+                "pct_of": "target.max_stamina",
+                "value": 5,
+                "round": "up"
+              }
+            }
+          ]
+        }
+      ]
     },
     "hold_the_line": {
       "name": "Hold the Line",
@@ -5931,7 +6290,15 @@
       "requires_perks": [],
       "description": "Enemies have -25% success when attempting to push, knockback, or reposition you.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Pushed",
+          "mode": "fortify",
+          "amount": 25
+        }
+      ]
     },
     "break_through": {
       "name": "Break Through",
@@ -5969,7 +6336,15 @@
       ],
       "description": "Immune to all forced movement effects.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Pushed",
+          "mode": "fortify",
+          "amount": 100
+        }
+      ]
     },
     "hit_back_harder": {
       "name": "Hit Back Harder",
@@ -6024,7 +6399,21 @@
       "requires_perks": [],
       "description": "Once per combat, an attack that would reduce you to 0 HP instead leaves you at 1 HP.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "applied",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Last_Breath",
+              "duration": 99,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "carry_the_world": {
       "name": "Carry the World",
@@ -6033,7 +6422,15 @@
       "requires_perks": [],
       "description": "+30% weight limit and halve penalties from heavy equipment.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "stat.weight_limit",
+          "mode": "fortify",
+          "amount": 30
+        }
+      ]
     },
     "nothing_wasted": {
       "name": "Nothing Wasted",
@@ -6904,7 +7301,22 @@
       "requires_perks": [],
       "description": "Reaction attacks (from First to Strike, Set for Charge, etc.) gain +15% damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.damage",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.damage",
+            "value": 15,
+            "round": "down"
+          },
+          "if": [
+            "reaction_blow"
+          ]
+        }
+      ]
     },
     "set_for_charge": {
       "name": "Set for Charge",
@@ -6994,7 +7406,8 @@
       ],
       "description": "Enemies within your reach also suffer -1 Movement and -10% Dodge.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "point_control"
     },
     "pinning_thrust": {
       "name": "Pinning Thrust",
@@ -7915,7 +8328,10 @@
       "requires_perks": [],
       "description": "Ignore difficult terrain movement penalties.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "flags": [
+        "ignores_difficult_terrain"
+      ]
     },
     "tumble": {
       "name": "Tumble",
@@ -7951,7 +8367,21 @@
       "requires_perks": [],
       "description": "After successfully dodging an attack, gain +10% Dodge until end of turn (stacks up to 3 times).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "dodged",
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Flowing",
+              "duration": 1,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "spring_step": {
       "name": "Spring Step",
@@ -8009,7 +8439,18 @@
       "requires_perks": [],
       "description": "+15% Dodge against ranged attacks.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            "target_ranged"
+          ]
+        }
+      ]
     },
     "water_over_stone": {
       "name": "Water Over Stone",
@@ -8018,7 +8459,69 @@
       "requires_perks": [],
       "description": "For each enemy adjacent to you beyond the first, gain +5% Dodge (up to +20% with 5 adjacent enemies).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 5,
+          "if": [
+            {
+              "units_near": {
+                "side": "enemy",
+                "range": 1,
+                "at_least": 2
+              }
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 5,
+          "if": [
+            {
+              "units_near": {
+                "side": "enemy",
+                "range": 1,
+                "at_least": 3
+              }
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 5,
+          "if": [
+            {
+              "units_near": {
+                "side": "enemy",
+                "range": 1,
+                "at_least": 4
+              }
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 5,
+          "if": [
+            {
+              "units_near": {
+                "side": "enemy",
+                "range": 1,
+                "at_least": 5
+              }
+            }
+          ]
+        }
+      ]
     },
     "momentum_shift": {
       "name": "Momentum Shift",
@@ -8027,7 +8530,25 @@
       "requires_perks": [],
       "description": "When you dodge a melee attack, you may immediately reposition 1 tile in any direction (free action).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "dodged",
+          "if": [
+            {
+              "target_within": 1
+            }
+          ],
+          "effects": [
+            {
+              "op": "move",
+              "mode": "withdraw",
+              "tiles": 1,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "perfect_balance": {
       "name": "Perfect Balance",
@@ -8036,7 +8557,15 @@
       "requires_perks": [],
       "description": "Cannot be knocked prone, tripped, or knocked down. Immune to ice and slippery terrain effects.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Knocked_Down",
+          "mode": "fortify",
+          "amount": 100
+        }
+      ]
     },
     "dance_of_the_river": {
       "name": "Dance of the River",
@@ -8111,7 +8640,18 @@
       "requires_perks": [],
       "description": "+1 Movement when starting your turn on elevated terrain.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.movement",
+          "mode": "fortify",
+          "amount": 1,
+          "if": [
+            "on_high_ground"
+          ]
+        }
+      ]
     },
     "read_the_flow": {
       "name": "Read the Flow",
@@ -8120,7 +8660,18 @@
       "requires_perks": [],
       "description": "+15% to saves against AoE effects (dodging out of the blast).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.save_bonus",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            "against_area"
+          ]
+        }
+      ]
     },
     "slippery": {
       "name": "Slippery",
@@ -8129,7 +8680,33 @@
       "requires_perks": [],
       "description": "+15% chance to escape grapples, bindings, and movement-restricting effects at the start of your turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Grappled",
+          "mode": "fortify",
+          "amount": 15
+        },
+        {
+          "op": "modify",
+          "value": "resist.Entangled",
+          "mode": "fortify",
+          "amount": 15
+        },
+        {
+          "op": "modify",
+          "value": "resist.Rooted",
+          "mode": "fortify",
+          "amount": 15
+        },
+        {
+          "op": "modify",
+          "value": "resist.Held",
+          "mode": "fortify",
+          "amount": 15
+        }
+      ]
     },
     "field_medic": {
       "name": "Field Medic",
@@ -8828,7 +9405,31 @@
       "requires_perks": [],
       "description": "Enemies who fail a stun save from your mace attacks also suffer -1 Movement for 3 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "if": [
+            "wielding_mace",
+            {
+              "against": [
+                {
+                  "target_has_status": "Stunned"
+                }
+              ]
+            }
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Weighed_Down",
+              "duration": 3,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "thunderous_impact": {
       "name": "Thunderous Impact",
@@ -8959,7 +9560,34 @@
       "requires_perks": [],
       "description": "If a mace attack reduces an enemy below 50% HP, immediately make a free attack against the same or an adjacent enemy at -25% damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "if": [
+            "wielding_mace",
+            {
+              "against": [
+                {
+                  "target_hp_pct_at_most": 50
+                }
+              ]
+            }
+          ],
+          "radius": 1,
+          "limit": {
+            "per": "turn",
+            "count": 1
+          },
+          "effects": [
+            {
+              "op": "attack",
+              "to": "random_enemy_in_area",
+              "power_pct": 75
+            }
+          ]
+        }
+      ]
     },
     "ground_slam": {
       "name": "Ground Slam",
@@ -9104,7 +9732,30 @@
       "requires_perks": [],
       "description": "Once per combat, when reduced below 25% HP, gain +30% Armor, +30% Damage, and immunity to stun for 3 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "damaged",
+          "if": [
+            {
+              "target_hp_pct_at_most": 25
+            }
+          ],
+          "limit": {
+            "per": "combat",
+            "count": 1
+          },
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Unyielding",
+              "duration": 3,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "heavy_armor_training": {
       "name": "Heavy Armor Training",
@@ -9177,7 +9828,22 @@
       "requires_perks": [],
       "description": "+15% Armor when wearing a complete set (head, chest, and legs all equipped).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.armor",
+            "value": 15,
+            "round": "down"
+          },
+          "if": [
+            "wearing_full_set"
+          ]
+        }
+      ]
     },
     "living_fortress": {
       "name": "Living Fortress",
@@ -9206,7 +9872,24 @@
       "requires_perks": [],
       "description": "Shields grant +10% more Armor than their base value.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.armor",
+            "value": 10,
+            "round": "down"
+          },
+          "if": [
+            {
+              "offhand_wielding": "shield"
+            }
+          ]
+        }
+      ]
     },
     "shield_bash": {
       "name": "Shield Bash",
@@ -9284,7 +9967,23 @@
       ],
       "description": "15% chance to completely block an incoming attack (reduce damage to 0). Requires a shield.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "incoming_attack",
+          "if": [
+            {
+              "offhand_wielding": "shield"
+            }
+          ],
+          "chance": 15,
+          "effects": [
+            {
+              "op": "negate"
+            }
+          ]
+        }
+      ]
     },
     "tower_shield": {
       "name": "Tower Shield",
@@ -9295,7 +9994,37 @@
       ],
       "description": "Block chance increases to 25%. Blocked ranged attacks are reflected back at the attacker for 30% damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "incoming_attack",
+          "if": [
+            {
+              "offhand_wielding": "shield"
+            }
+          ],
+          "chance": 12,
+          "effects": [
+            {
+              "op": "negate"
+            },
+            {
+              "op": "damage",
+              "to": "source",
+              "type": "physical",
+              "amount": {
+                "from": "source.stat.damage",
+                "pct": 30,
+                "round": "down",
+                "min": 1
+              },
+              "if": [
+                "target_ranged"
+              ]
+            }
+          ]
+        }
+      ]
     },
     "shield_wall": {
       "name": "Shield Wall",
@@ -9427,7 +10156,20 @@
       "requires_perks": [],
       "description": "When you take damage, reduce it by an additional flat amount equal to 10% of your max HP.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.damage_soak",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.max_hp",
+            "value": 10,
+            "round": "down",
+            "live": true
+          }
+        }
+      ]
     },
     "stone_body": {
       "name": "Stone Body",
@@ -9459,7 +10201,35 @@
       "requires_perks": [],
       "description": "While at or below 25% HP, gain +50% Armor and +25% to all saves. Cannot be killed by damage-over-time effects.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.armor",
+            "value": 50,
+            "round": "down"
+          },
+          "if": [
+            {
+              "target_hp_pct_at_most": 25
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "stat.save_bonus",
+          "mode": "fortify",
+          "amount": 25,
+          "if": [
+            {
+              "target_hp_pct_at_most": 25
+            }
+          ]
+        }
+      ]
     },
     "wear_it_well": {
       "name": "Wear It Well",
@@ -9468,7 +10238,26 @@
       "requires_perks": [],
       "description": "+5% Stamina recovery rate per piece of armor worn (up to +20% with 4 pieces).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "turn_start",
+          "effects": [
+            {
+              "op": "modify",
+              "value": "resource.stamina",
+              "mode": "restore",
+              "to": "caster",
+              "amount": {
+                "from": "armor.pieces",
+                "pct": 50,
+                "round": "up",
+                "cap": 2
+              }
+            }
+          ]
+        }
+      ]
     },
     "armor_of_faith": {
       "name": "Armor of Faith",
@@ -9477,7 +10266,25 @@
       "requires_perks": [],
       "description": "Gain bonus Armor equal to 10% of your highest elemental affinity total.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.armor",
+          "mode": "fortify",
+          "amount": {
+            "from": "caster.affinity.space",
+            "or_from": [
+              "caster.affinity.air",
+              "caster.affinity.fire",
+              "caster.affinity.water",
+              "caster.affinity.earth"
+            ],
+            "pct": 10,
+            "round": "down"
+          }
+        }
+      ]
     },
     "hardened": {
       "name": "Hardened",
@@ -10780,7 +11587,31 @@
       "requires_perks": [],
       "description": "Passive. Axe kills no longer end your momentum — momentum stacks persist through a kill and carry into the next turn. At 5+ stacks, every axe hit cleaves one adjacent enemy for full damage.",
       "flavor": "The swing does not stop because something got in the way.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "if": [
+            "wielding_axe",
+            {
+              "caster_has_status": "Momentum"
+            }
+          ],
+          "radius": 1,
+          "effects": [
+            {
+              "op": "damage",
+              "to": "random_enemy_in_area",
+              "type": "slashing",
+              "amount": {
+                "from": "event.damage",
+                "round": "down",
+                "min": 1
+              }
+            }
+          ]
+        }
+      ]
     },
     "thousand_cuts": {
       "name": "Thousand Cuts",
@@ -10789,7 +11620,25 @@
       "requires_perks": [],
       "description": "Passive. Every dagger hit on a target that is already Bleeding refreshes and deepens the bleed instead of reapplying it (stacking to 5). At 5 stacks the target takes double bleed damage and cannot be healed above half HP.",
       "flavor": "No single one of them was the wound.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "if": [
+            "wielding_dagger",
+            "target_bleeding"
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Bleeding",
+              "duration": 3,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "the_mountain_answers": {
       "name": "The Mountain Answers",
@@ -10829,7 +11678,24 @@
       "requires_perks": [],
       "description": "Passive. Your threatened area extends to 3 tiles. Enemies entering it are Slowed for 1 turn, and any reaction attack you make from a braced position cannot miss.",
       "flavor": "The spear does not need to move. That is the entire idea.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "enemy_enters_reach",
+          "if": [
+            "wielding_spear"
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Slowed",
+              "duration": 1,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "one_breath_one_kill": {
       "name": "One Breath, One Kill",
@@ -10868,7 +11734,24 @@
       "requires_perks": [],
       "description": "Passive. While carrying no weapon in either hand, gain +1 action per turn, and unarmed strikes count as magical for resistance purposes.",
       "flavor": "Nothing in the hands. Nothing needed in them.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "turn_start",
+          "if": [
+            "unarmed"
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Extra_Action",
+              "duration": 1,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "unbroken": {
       "name": "Unbroken",
@@ -11162,7 +12045,11 @@
       "requires_perks": [],
       "description": "Passive. You cannot be flanked, surrounded, or caught in an AoE you can see — you always slip to the nearest safe tile. Movement never provokes reactions.",
       "flavor": "You were not where the blow landed. You were not going to be.",
-      "is_mantra": false
+      "is_mantra": false,
+      "flags": [
+        "disengages",
+        "cannot_be_flanked"
+      ]
     },
     "never_was_anyone": {
       "name": "Never Was Anyone",
@@ -11211,7 +12098,35 @@
       ],
       "description": "Passive. No weight limit applies to you, and you may lift, drag, or break anything a party of four could. Enemies attempting to move, grapple, or knock you down fail automatically.",
       "flavor": "There is a point past which strength stops being about lifting.",
-      "is_mantra": false
+      "is_mantra": false,
+      "effects": [
+        {
+          "op": "modify",
+          "value": "stat.weight_limit",
+          "mode": "fortify",
+          "amount": 1000
+        }
+      ],
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "resist.Pushed",
+          "mode": "fortify",
+          "amount": 100
+        },
+        {
+          "op": "modify",
+          "value": "resist.Grappled",
+          "mode": "fortify",
+          "amount": 100
+        },
+        {
+          "op": "modify",
+          "value": "resist.Knocked_Down",
+          "mode": "fortify",
+          "amount": 100
+        }
+      ]
     },
     "the_sky_leans_in": {
       "name": "The Sky Leans In",
@@ -11233,7 +12148,26 @@
       ],
       "description": "Passive. When an axe attack kills, immediately make a free axe attack against any other enemy within reach. This can chain up to twice per turn.",
       "flavor": "The problem with stopping is deciding when.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "kills",
+          "if": [
+            "wielding_axe"
+          ],
+          "radius": 1,
+          "limit": {
+            "per": "turn",
+            "count": 2
+          },
+          "effects": [
+            {
+              "op": "attack",
+              "to": "random_enemy_in_area"
+            }
+          ]
+        }
+      ]
     },
     "the_form_completes_itself": {
       "name": "The Form Completes Itself",
@@ -11242,7 +12176,32 @@
       "requires_perks": [],
       "description": "Passive. Whenever you spend your entire turn on martial arts attacks, the last one costs no Stamina and knocks the target back 1 tile. Missing does not interrupt the sequence.",
       "flavor": "Halfway through, the form stops being something you are doing.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "if": [
+            "unarmed",
+            {
+              "none_of": [
+                "first_attack_turn"
+              ]
+            }
+          ],
+          "limit": {
+            "per": "turn",
+            "count": 1
+          },
+          "effects": [
+            {
+              "op": "move",
+              "mode": "push",
+              "tiles": 1,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "the_room_agrees": {
       "name": "The Room Agrees",
@@ -11308,7 +12267,26 @@
       ],
       "description": "Passive. Each turn, the first ranged attack that hits grants an immediate second shot at −25% damage against the same target or one adjacent to it.",
       "flavor": "The first one tells you where the wind is.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "hit",
+          "if": [
+            "wielding_ranged"
+          ],
+          "limit": {
+            "per": "turn",
+            "count": 1
+          },
+          "effects": [
+            {
+              "op": "attack",
+              "to": "source",
+              "power_pct": 75
+            }
+          ]
+        }
+      ]
     },
     "the_blade_decides": {
       "name": "The Blade Decides",
@@ -11319,7 +12297,54 @@
       ],
       "description": "Passive. When you parry, riposte, or land a critical sword hit, gain a Measure stack (max 3). Each stack adds +10% sword damage and +5% Armor. Stacks persist until you take damage.",
       "flavor": "There is a moment in the exchange where it stops being a contest.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "dodged",
+          "if": [
+            "wielding_sword"
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Measured",
+              "duration": 99,
+              "to": "caster"
+            }
+          ]
+        },
+        {
+          "on": "crit",
+          "if": [
+            "wielding_sword"
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Measured",
+              "duration": 99,
+              "to": "caster"
+            }
+          ]
+        },
+        {
+          "on": "damaged",
+          "effects": [
+            {
+              "op": "status",
+              "action": "remove",
+              "select": {
+                "names": [
+                  "Measured"
+                ]
+              },
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "nothing_is_beyond_mending": {
       "name": "Nothing Is Beyond Mending",
@@ -11341,7 +12366,24 @@
       ],
       "description": "Passive. Dagger attacks against a target that has not yet acted this combat, or that is unaware of you, ignore Armor entirely rather than 25%.",
       "flavor": "Armour covers what a person expects to be hit.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.blow_armor",
+          "mode": "set",
+          "amount": 0,
+          "if": [
+            "wielding_dagger",
+            {
+              "any_of": [
+                "target_not_acted",
+                "from_stealth"
+              ]
+            }
+          ]
+        }
+      ]
     },
     "sure_step": {
       "name": "Sure Step",

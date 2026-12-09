@@ -137,6 +137,14 @@ const PERK_CONDITIONS: Array[String] = [
 	"critical_blow",         # the weapon blow being worked out is a critical hit
 	"chanting",              # this unit is chanting a mantra
 	"target_weak",           # the target resists the damage being dealt below 0
+	# Perks P3 (each universal):
+	"target_ranged",         # the other unit wields a ranged weapon
+	"reaction_blow",         # the blow being worked out is a reaction (a free_reaction_attack)
+	"target_not_acted",      # the target has not had a turn yet this fight
+	"on_high_ground",        # this unit stands on a tile above height 0
+	"wearing_full_set",      # head, chest and legs armour all worn
+	"two_handed",            # the main weapon is two-handed
+	"against_area",          # the save being rolled is against an area spell
 ]
 
 ## Prefix of the terrain condition family — see PERK_CONDITIONS.

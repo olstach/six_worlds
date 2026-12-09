@@ -1534,6 +1534,46 @@
           ]
         }
       ]
+    },
+    "intimidating_force": {
+      "name": "Intimidating Force",
+      "radius": 1,
+      "affects": "enemies",
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.initiative",
+          "mode": "drain",
+          "amount": 3
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "drain",
+          "amount": 10
+        }
+      ]
+    },
+    "point_control": {
+      "name": "Point Control",
+      "radius": 2,
+      "affects": "enemies",
+      "one_source": true,
+      "while_inside": [
+        {
+          "op": "modify",
+          "value": "stat.movement",
+          "mode": "drain",
+          "amount": 1
+        },
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "drain",
+          "amount": 10
+        }
+      ]
     }
   },
   "_comment_immune_system": "Immune System guards against three afflictions — things that happen to you rather than things that hit you — with `resist.poison`, `resist.bleed` and `resist.disease`. Its 15 reads as a 15% chance not to catch them (Resistance.resists_affliction) and, for poison, 15% off poison damage too (Resistance.total)."

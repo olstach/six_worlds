@@ -2687,7 +2687,10 @@ const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_S
 	# Spread (Plague Waters, Witch Fire):
 	"Plague", "Witchfire",
 	# Stage 4: the freeze proc's status, applied by name for months and never defined.
-	"Chilled"]
+	"Chilled",
+	# Perks P3 Task 2: the statuses and auras the built perks name.
+	"Opening", "Flowing", "Unyielding", "Last_Breath", "Ranging", "Measured", "Fleet",
+	"intimidating_force", "point_control"]
 
 ## Flags a status gained when a spell's `special` key became one: the key
 ## used to do on the spell what the flag now does on the status.

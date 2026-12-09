@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""Perk normalization P3: the description-only perks, built from the vocabulary.
+
+Each P3 task adds its perks to PERKS (id -> the mechanics keys written into
+perks.json), the statuses they name to STATUSES and the auras to AURAS. The
+hand-written description stays the tooltip's text; numbers a description does
+not give are in the P3 ledger's number table for Olaf.
+
+    python3 tools/build_perks_p3.py           # what it would change
+    python3 tools/build_perks_p3.py --write   # write perks/statuses/auras.json
+
+Re-running is safe: a perk's mechanics are replaced by the table's, a status
+or aura by its row here; nothing else is touched.
+"""
+import json, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+from content.jsonio import canonical_dumps, detect_indent  # noqa: E402
+
+MECHANICS = ["effects", "while_active", "triggers", "flags", "aura", "unlocks"]
+
+
+def hold(value, amount, *conds, mode="fortify", **extra):
+    out = {"op": "modify", "value": value, "mode": mode, "amount": amount}
+    if conds:
+        out["if"] = list(conds)
+    out.update(extra)
+    return out
+
+
+def pct(path, value, live=False):
+    out = {"pct_of": path, "value": value, "round": "down"}
+    if live:
+        out["live"] = True
+    return out
+
+
+def apply(status, duration, to="caster", **extra):
+    out = {"op": "status", "action": "apply", "status": status, "duration": duration, "to": to}
+    out.update(extra)
+    return out
+
+
+def on(event, effects, *conds, **extra):
+    out = {"on": event}
+    if conds:
+        out["if"] = list(conds)
+    out.update(extra)
+    out["effects"] = effects
+    return out
+
+
+ONCE_A_FIGHT = {"per": "combat", "count": 1}
+ONCE_A_TURN = {"per": "turn", "count": 1}
+AFFINITIES = ["caster.affinity.space", "caster.affinity.air", "caster.affinity.fire",
+              "caster.affinity.water", "caster.affinity.earth"]
+
+# ── Task 2: weapons, armour and the body ─────────────────────────────────────
+PERKS = {
+    # Armour
+    "shield_mastery": {"while_active": [
+        hold("stat.armor", pct("caster.sheet.armor", 10), {"offhand_wielding": "shield"})]},
+    "wear_it_well": {"triggers": [on("turn_start", [
+        {"op": "modify", "value": "resource.stamina", "mode": "restore", "to": "caster",
+         "amount": {"from": "armor.pieces", "pct": 50, "round": "up", "cap": 2}}])]},
+    "deflection": {"triggers": [on("incoming_attack", [{"op": "negate"}],
+                                   {"offhand_wielding": "shield"}, chance=15)]},
+    "damage_control": {"while_active": [
+        hold("stat.damage_soak", pct("caster.max_hp", 10, live=True))]},
+    "fortified": {"while_active": [hold("stat.armor", pct("caster.sheet.armor", 15),
+                                        "wearing_full_set")]},
+    "tower_shield": {"triggers": [
+        on("incoming_attack", [{"op": "negate"},
+                               {"op": "damage", "to": "source", "type": "physical",
+                                "amount": {"from": "source.stat.damage", "pct": 30, "round": "down",
+                                           "min": 1}, "if": ["target_ranged"]}],
+           {"offhand_wielding": "shield"}, chance=12)]},
+    "armor_of_faith": {"while_active": [hold("stat.armor", {
+        "from": AFFINITIES[0], "or_from": AFFINITIES[1:], "pct": 10, "round": "down"})]},
+    "last_man_standing": {"while_active": [
+        hold("stat.armor", pct("caster.sheet.armor", 50), {"target_hp_pct_at_most": 25}),
+        hold("stat.save_bonus", 25, {"target_hp_pct_at_most": 25})]},
+    # Axes
+    "two_hands_no_regret": {"while_active": [
+        hold("stat.damage", pct("caster.sheet.damage", 15), "wielding_axe", "two_handed")]},
+    "find_the_gap": {"triggers": [on("misses", [apply("Opening", 1)], "wielding_axe")]},
+    "crack_the_line": {"triggers": [on("crit", [apply("Feared", 1, to="source",
+                                                      save={"stat": "focus", "tier": "medium"},
+                                                      on_save="fail")],
+                                       "wielding_axe")]},
+    "breaking_point": {"triggers": [on("hit", [apply("Guard_Broken", 2, to="source")],
+                                       "wielding_axe", {"damage_at_least_pct_of_hp": 30})]},
+    "intimidating_force": {"aura": "intimidating_force"},
+    "nothing_left_standing": {"triggers": [on("kills", [
+        {"op": "attack", "to": "random_enemy_in_area"}], "wielding_axe",
+        radius=1, limit={"per": "turn", "count": 2})]},
+    "the_whole_arc": {"triggers": [on("hit", [
+        {"op": "damage", "to": "random_enemy_in_area", "type": "slashing",
+         "amount": {"from": "event.damage", "round": "down", "min": 1}}],
+        "wielding_axe", {"caster_has_status": "Momentum"}, radius=1)]},
+    # Daggers
+    "aim_at_the_vitals": {"while_active": [
+        hold("stat.crit_chance", 10, "wielding_dagger", "target_debuffed")]},
+    "the_gap_in_the_guard": {"while_active": [
+        hold("stat.blow_armor", 0, "wielding_dagger", {"any_of": ["target_not_acted", "from_stealth"]},
+             mode="set")]},
+    "opportunist_daggers": {"triggers": [on("dodged", [{"op": "attack"}], "wielding_dagger",
+                                            {"target_within": 1})]},
+    "where_you_thought_i_was": {"triggers": [on("dodged", [
+        {"op": "move", "mode": "behind", "to": "source"},
+        {"op": "attack", "power_pct": 50}], "wielding_dagger", chance=50)]},
+    "thousand_cuts": {"triggers": [on("hit", [apply("Bleeding", 3, to="source")],
+                                      "wielding_dagger", "target_bleeding")]},
+    # Grace
+    "light_on_your_feet": {"flags": ["ignores_difficult_terrain"]},
+    "slippery": {"while_active": [hold("resist." + s, 15)
+                                  for s in ("Grappled", "Entangled", "Rooted", "Held")]},
+    "flowing_evasion": {"triggers": [on("dodged", [apply("Flowing", 1)])]},
+    "terrain_mastery": {"while_active": [hold("stat.movement", 1, "on_high_ground")]},
+    "read_the_flow": {"while_active": [hold("stat.save_bonus", 15, "against_area")]},
+    "uncatchable": {"while_active": [hold("stat.dodge", 15, "target_ranged")]},
+    "water_over_stone": {"while_active": [
+        hold("stat.dodge", 5, {"units_near": {"side": "enemy", "range": 1, "at_least": n}})
+        for n in (2, 3, 4, 5)]},
+    "momentum_shift": {"triggers": [on("dodged", [
+        {"op": "move", "mode": "withdraw", "tiles": 1, "to": "caster"}], {"target_within": 1})]},
+    "perfect_balance": {"while_active": [hold("resist.Knocked_Down", 100)]},
+    "the_water_finds_the_crack": {"flags": ["disengages", "cannot_be_flanked"]},
+    # Maces
+    "bone_breaker": {"triggers": [on("hit", [apply("Weighed_Down", 3, to="source")],
+                                     "wielding_mace", {"against": [{"target_has_status": "Stunned"}]})]},
+    "follow_through": {"triggers": [on("hit", [{"op": "attack", "to": "random_enemy_in_area",
+                                                "power_pct": 75}],
+                                       "wielding_mace",
+                                       {"against": [{"target_hp_pct_at_most": 50}]},
+                                       radius=1, limit=ONCE_A_TURN)]},
+    "the_immovable_object": {"triggers": [on("damaged", [apply("Unyielding", 3)],
+                                             {"target_hp_pct_at_most": 25}, limit=ONCE_A_FIGHT)]},
+    # Martial arts
+    "the_voice_carries_the_mind": {"while_active": [
+        hold("stat.damage", pct("caster.spellpower", 25, live=True), "unarmed")]},
+    "the_form_completes_itself": {"triggers": [on("hit", [
+        {"op": "move", "mode": "push", "tiles": 1, "to": "source"}],
+        "unarmed", {"none_of": ["first_attack_turn"]}, limit=ONCE_A_TURN)]},
+    # Might
+    "carry_the_world": {"effects": [hold("stat.weight_limit", 30)]},
+    "hard_to_tire": {"while_active": [hold("stat.stamina_cost_pct", 15, mode="drain")]},
+    "hold_the_line": {"while_active": [hold("resist.Pushed", 25)]},
+    "welltempered": {"while_active": [hold("stat.status_turns_taken", 1, mode="drain",
+                                           applies_to={"category": "control"})]},
+    "breath_control": {"triggers": [on("turn_start", [
+        {"op": "modify", "value": "resource.stamina", "mode": "restore", "to": "caster",
+         "amount": {"pct_of": "target.max_stamina", "value": 5, "round": "up"}}])]},
+    "still_standing": {"triggers": [on("applied", [apply("Last_Breath", 99)])]},
+    "unmovable_object": {"while_active": [hold("resist.Pushed", 100)]},
+    "what_cannot_be_carried": {
+        "effects": [hold("stat.weight_limit", 1000)],
+        "while_active": [hold("resist." + s, 100)
+                         for s in ("Pushed", "Grappled", "Knocked_Down")]},
+    # Ranged
+    "measured_distance": {"while_active": [hold("stat.cover_ignore_pct", 50, "wielding_ranged")]},
+    "walk_the_pattern": {"triggers": [on("hit", [apply("Ranging", 1)], "wielding_ranged")]},
+    "hunters_eye": {"while_active": [hold("stat.damage", pct("caster.sheet.damage", 15),
+                                          "wielding_ranged",
+                                          {"against": [{"units_near": {"side": "ally", "range": 1,
+                                                                       "at_most": 0}}]})]},
+    "the_second_arrow": {"triggers": [on("hit", [{"op": "attack", "to": "source", "power_pct": 75}],
+                                         "wielding_ranged", limit=ONCE_A_TURN)]},
+    # Spears
+    "long_memory": {"while_active": [hold("stat.damage", pct("caster.sheet.damage", 15),
+                                          "reaction_blow")]},
+    "point_control": {"aura": "point_control"},
+    "the_line_holds": {"triggers": [on("enemy_enters_reach", [apply("Slowed", 1, to="source")],
+                                       "wielding_spear")]},
+    # Swords
+    "read_the_line": {"while_active": [
+        hold("stat.damage", pct("caster.sheet.damage", 15), "wielding_sword", "target_moved"),
+        hold("stat.accuracy", 10, "wielding_sword", "target_moved")]},
+    "dont_lose_the_momentum": {"triggers": [on("dodged", [
+        {"op": "modify", "value": "resource.stamina", "mode": "restore", "to": "caster", "amount": 1}],
+        "wielding_sword", limit=ONCE_A_TURN)]},
+    "found_the_rhythm": {"while_active": [
+        hold("stat.accuracy", 10, "wielding_sword", {"none_of": ["first_hit_on_target"]})]},
+    "one_line_one_breath": {"while_active": [
+        hold("stat.accuracy", 25, "wielding_sword", "first_attack_combat")]},
+    "surgical": {"while_active": [hold("stat.damage", pct("caster.sheet.damage", 20),
+                                       "wielding_sword",
+                                       {"against": [{"target_hp_pct_at_most": 40}]})]},
+    "the_blade_decides": {"triggers": [
+        on("dodged", [apply("Measured", 99)], "wielding_sword"),
+        on("crit", [apply("Measured", 99)], "wielding_sword"),
+        on("damaged", [{"op": "status", "action": "remove", "select": {"names": ["Measured"]},
+                        "to": "caster"}])]},
+    # Unarmed
+    "burning_blood": {"triggers": [on("damaged", [apply("Fleet", 1)], "target_ranged")]},
+    "perfect_pressure": {"while_active": [hold("stat.blow_armor", 0.8, "unarmed",
+                                               {"hits_on_target_at_least": 3}, mode="multiply")]},
+    "empty_hand_full_world": {"triggers": [on("turn_start", [apply("Extra_Action", 1)], "unarmed")]},
+}
+
+STATUSES = {
+    "Opening": {"icon": "🎯", "polarity": "positive", "categories": ["physical"],
+                "scope": "combat", "duration": {"kind": "turns", "base": 1},
+                "stacking": {"mode": "refresh"},
+                "while_active": [hold("stat.accuracy", 25)],
+                "description": "A miss showed where the guard is thin."},
+    "Flowing": {"icon": "🌊", "polarity": "positive", "categories": ["physical"],
+                "scope": "combat", "duration": {"kind": "turns", "base": 1},
+                "stacking": {"mode": "stack", "max": 3},
+                "while_active": [hold("stat.dodge", 10)],
+                "description": "Each dodge flows into the next."},
+    "Unyielding": {"icon": "🗿", "polarity": "positive", "categories": ["physical"],
+                   "scope": "combat", "duration": {"kind": "turns", "base": 3},
+                   "stacking": {"mode": "refresh"},
+                   "while_active": [hold("stat.armor", pct("caster.sheet.armor", 30)),
+                                    hold("stat.damage", pct("caster.sheet.damage", 30)),
+                                    hold("resist.Stunned", 100)],
+                   "description": "Pressed to the edge, it will not be moved."},
+    "Last_Breath": {"icon": "🫁", "polarity": "positive", "categories": ["physical"],
+                    "scope": "combat", "duration": {"kind": "permanent"},
+                    "stacking": {"mode": "refresh"},
+                    "flags": ["death_resistance"],
+                    "description": "Once, a killing blow leaves one breath."},
+    "Ranging": {"icon": "🏹", "polarity": "positive", "categories": ["physical"],
+                "scope": "combat", "duration": {"kind": "turns", "base": 1},
+                "stacking": {"mode": "stack", "max": 3},
+                "while_active": [hold("stat.accuracy", 8)],
+                "description": "Each shot finds the range for the next."},
+    "Measured": {"icon": "📏", "polarity": "positive", "categories": ["physical"],
+                 "scope": "combat", "duration": {"kind": "permanent"},
+                 "stacking": {"mode": "stack", "max": 3},
+                 "while_active": [hold("stat.damage", pct("caster.sheet.damage", 10)),
+                                  hold("stat.armor", pct("caster.sheet.armor", 5))],
+                 "description": "The blade has taken the measure of the fight."},
+    "Fleet": {"icon": "💨", "polarity": "positive", "categories": ["physical"],
+              "scope": "combat", "duration": {"kind": "turns", "base": 1},
+              "stacking": {"mode": "refresh"},
+              "while_active": [hold("stat.movement", 1.5, mode="multiply")],
+              "description": "Stung into motion."},
+}
+
+AURAS = {
+    "intimidating_force": {"name": "Intimidating Force", "radius": 1, "affects": "enemies",
+                           "one_source": True,
+                           "while_inside": [hold("stat.initiative", 3, mode="drain"),
+                                            hold("stat.dodge", 10, mode="drain")]},
+    "point_control": {"name": "Point Control", "radius": 2, "affects": "enemies",
+                      "one_source": True,
+                      "while_inside": [hold("stat.movement", 1, mode="drain"),
+                                       hold("stat.dodge", 10, mode="drain")]},
+}
+
+
+def _write(path: Path, data, text: str) -> bool:
+    out = canonical_dumps(data, detect_indent(text))
+    if out == text:
+        return False
+    path.write_text(out, encoding="utf-8")
+    return True
+
+
+def main() -> None:
+    write = "--write" in sys.argv
+    perks_path = ROOT / "resources/data/perks.json"
+    text = perks_path.read_text(encoding="utf-8")
+    perks = json.loads(text)
+    changed = 0
+    for pid, body in PERKS.items():
+        sec = "skill_perks" if pid in perks["skill_perks"] else "cross_perks"
+        perk = perks[sec].get(pid)
+        if perk is None:
+            sys.exit(f"no perk {pid}")
+        before = {k: perk.get(k) for k in MECHANICS}
+        for k in MECHANICS:
+            perk.pop(k, None)
+        perk.update(json.loads(json.dumps(body)))
+        if before != {k: perk.get(k) for k in MECHANICS}:
+            changed += 1
+    st_path = ROOT / "resources/data/statuses.json"
+    st_text = st_path.read_text(encoding="utf-8")
+    statuses = json.loads(st_text)
+    by_name = {s["name"]: i for i, s in enumerate(statuses["statuses"])}
+    for name, body in STATUSES.items():
+        row = {"name": name, **json.loads(json.dumps(body))}
+        if name in by_name:
+            statuses["statuses"][by_name[name]] = row
+        else:
+            statuses["statuses"].append(row)
+    au_path = ROOT / "resources/data/auras.json"
+    au_text = au_path.read_text(encoding="utf-8")
+    auras = json.loads(au_text)
+    for aid, body in AURAS.items():
+        auras["auras"][aid] = json.loads(json.dumps(body))
+    print(f"{len(PERKS)} perks in the table ({changed} would change), "
+          f"{len(STATUSES)} statuses, {len(AURAS)} auras")
+    if write:
+        wrote = [p.name for p, d, t in ((perks_path, perks, text), (st_path, statuses, st_text),
+                                        (au_path, auras, au_text)) if _write(p, d, t)]
+        print("wrote", ", ".join(wrote) or "nothing")
+
+
+if __name__ == "__main__":
+    main()

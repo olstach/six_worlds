@@ -166,6 +166,9 @@ static func save_roll(ctx: EffectContext, target: Node) -> Dictionary:
 			String(spec.get("dc_stat", "focus")).to_lower(),
 			String(spec.get("tier", "medium")),
 			modifier)
+		# Is it an area spell (the against_area condition, perks P3)?
+		SaveSystem.against_area = str(ctx.spell.get("targeting", "")).begins_with("aoe") \
+			or ctx.spell.has("area")
 		roll = SaveSystem.roll(target, String(spec.get("stat", "constitution")).to_lower(), dc)
 		# `rolls`: the recipient rolls it that many times (Magnetism's two
 		# Charm saves); the result counts the fails, and EffectResolver.
@@ -181,6 +184,7 @@ static func save_roll(ctx: EffectContext, target: Node) -> Dictionary:
 			roll["rolls"] = rolls
 			roll["fails"] = fails
 			roll["success"] = fails == 0
+	SaveSystem.against_area = false
 	ctx.save_result[key] = roll
 	return roll
 

@@ -494,8 +494,10 @@ func is_occupied(grid_pos: Vector2i) -> bool:
 ## Get all tiles reachable within movement range
 ## movement_mode: MovementMode enum - affects height traversal and cost
 ## `water_walker`: water tiles cost 1, as dry ground does (Water Walking).
+## `sure_footed`: every walkable tile costs 1 (ignores_difficult_terrain, perks P3).
 func get_reachable_tiles(start: Vector2i, movement: int, movement_mode: int = MovementMode.NORMAL,
-		pass_through_units: bool = false, water_walker: bool = false) -> Array[Vector2i]:
+		pass_through_units: bool = false, water_walker: bool = false,
+		sure_footed: bool = false) -> Array[Vector2i]:
 	var reachable: Array[Vector2i] = []
 	var visited: Dictionary = {}
 	var frontier: Array = [[start, 0]]  # [position, cost]
@@ -539,6 +541,8 @@ func get_reachable_tiles(start: Vector2i, movement: int, movement_mode: int = Mo
 
 			var step_cost: int = tile_data.movement_cost
 			if water_walker and tile_data.type == TileType.WATER:
+				step_cost = mini(step_cost, 1)
+			if sure_footed and step_cost < 999:
 				step_cost = mini(step_cost, 1)
 			var new_cost = cost + step_cost
 

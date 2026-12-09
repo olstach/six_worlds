@@ -63,6 +63,9 @@ SYSTEMS = {
     "spell_preparation": ["prepared_caster", "theoretical_breakthrough"],
     "bestiary": ["nothing_surprises_me_twice", "nihil_novi", "battle_analyst"],
     "travel_fatigue": ["extended_march", "supply_cache"],
+    # Task 2 rulings: falls and jumps; blows that count as magic.
+    "climbing": ["cats_landing"],
+    "magic_weapons": ["hands_like_iron"],
 }
 SYSTEM_OF = {pid: name for name, ids in SYSTEMS.items() for pid in ids}
 

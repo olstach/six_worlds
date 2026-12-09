@@ -81,6 +81,9 @@ const FLAG_LABELS: Dictionary = {
 	"pierces_all_resistance": "Its damage ignores every resistance",
 	"pierces_magic_resistance": "Its magic damage ignores magic resistance",
 	"walks_on_water": "Walks on water as on dry ground",
+	# Perks P3
+	"ignores_difficult_terrain": "Crosses difficult ground as open ground",
+	"cannot_be_flanked": "Cannot be flanked",
 	"warms_relationships": "The party warms to it after the fight",
 	"joins_party_after_combat": "Joins the party if it lives through the fight",
 	"disengaged_from_combat": "Is out of the fight",
@@ -1002,10 +1005,19 @@ static func _borrowed_words(amount: Dictionary, entry: Dictionary) -> String:
 		return "%d%% of the spell's mana cost" % int(amount.get("pct", 100))
 	if from == "allies.hp_lost_pct":
 		return "the allies' average share of HP lost"
+	if from == "armor.pieces":
+		return "%d%% of the armour pieces worn" % int(amount.get("pct", 100)) \
+			+ (" (at most %s)" % _num(float(amount["cap"])) if amount.has("cap") else "")
 	# caster.skill.leadership, target.attribute.focus ...: "50% of the caster's Leadership".
 	var who: String = from.get_slice(".", 0)
 	var path: String = from.substr(who.length() + 1)
 	var shown: String = path.get_slice(".", path.get_slice_count(".") - 1).replace("_", " ").capitalize()
+	# `or_from`: the biggest of several (Armor of Faith's highest affinity).
+	if amount.has("or_from"):
+		var names: Array[String] = [shown]
+		for other in amount["or_from"]:
+			names.append(str(other).get_slice(".", str(other).get_slice_count(".") - 1).replace("_", " ").capitalize())
+		shown = "highest of " + ", ".join(names)
 	var pct: int = int(amount.get("pct", 100))
 	var text: String = "%d%% of the %s's %s" % [pct, who, shown]
 	if amount.has("add"):
@@ -1045,6 +1057,11 @@ const STAT_WORDS: Dictionary = {
 	"roll_bonus": "to every save", "healing_taken": "healing received",
 	"damage_redirect_pct": "% of the damage it takes goes to its protector",
 	"teleport_block": "% chance a teleport fails",
+	"save_bonus": "% to every save",
+	"status_turns_taken": "turns on the statuses put on it",
+	"stamina_cost_pct": "% stamina cost",
+	"cover_ignore_pct": "% of a target's cover ignored",
+	"damage_soak": "damage taken off every hit",
 }
 
 
@@ -1090,6 +1107,13 @@ const COND_WORDS: Dictionary = {
 	"target_debuffed": "against a debuffed foe", "target_moved": "against a foe that moved this turn",
 	"first_hit_on_target": "on its first hit on each foe", "critical_blow": "on a critical hit",
 	"chanting": "while chanting",
+	"target_ranged": "against a foe with a ranged weapon",
+	"reaction_blow": "on a reaction attack",
+	"target_not_acted": "against a foe that has not acted yet",
+	"on_high_ground": "on high ground",
+	"wearing_full_set": "in a full set of armour (head, chest and legs)",
+	"two_handed": "with a two-handed weapon",
+	"against_area": "against area spells",
 }
 
 
@@ -1111,6 +1135,8 @@ static func condition_words(cond) -> String:
 			return _units_near_words(arg)
 		"any_of":
 			return " or ".join(PackedStringArray((arg as Array).map(func(c): return condition_words(c))))
+		"none_of":
+			return "unless " + " or ".join(PackedStringArray((arg as Array).map(func(c): return condition_words(c))))
 		"against":
 			return "against a foe " + ", ".join(PackedStringArray((arg as Array).map(func(c): return condition_words(c))))
 		"target_has":
@@ -1151,6 +1177,10 @@ static func condition_words(cond) -> String:
 			return "on itself only" if bool(arg) else "not on itself"
 		"target_has_flag":
 			return "if it %s" % lowercase_first(str(FLAG_LABELS.get(str(arg), str(arg).replace("_", " "))))
+		"damage_at_least_pct_of_hp":
+			return "when the hit deals at least %d%% of the foe's max HP" % int(arg)
+		"hits_on_target_at_least":
+			return "after %d hits on the same foe" % int(arg)
 	return "%s %s" % [key.replace("_", " "), str(arg)]
 
 

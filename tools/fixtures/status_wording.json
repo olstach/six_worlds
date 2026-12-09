@@ -307,6 +307,12 @@
 	"Fireshield": [
 		"when struck in melee: 5 fire damage to the attacker (plus the spell's value)"
 	],
+	"Fleet": [
+		"movement x1.5"
+	],
+	"Flowing": [
+		"+10 dodge"
+	],
 	"Flying": [
 		"can fly",
 		"immune to ground effects",
@@ -481,6 +487,9 @@
 	"Knocked_Down": [
 		"−10 armor",
 		"loses 1 action"
+	],
+	"Last_Breath": [
+		"resists death"
 	],
 	"Lava_Walking": [],
 	"Law_Turned": [
@@ -778,6 +787,10 @@
 		"vulnerable to critical hits"
 	],
 	"Marshtread": [],
+	"Measured": [
+		"+10% of its base damage damage",
+		"+5% of its base armor armor"
+	],
 	"Melee_Attack_Debuff": [
 		"−40 accuracy"
 	],
@@ -808,6 +821,9 @@
 	],
 	"None_Shall_Pass": [
 		"when an enemy comes within reach (within 2 tiles, up to 3 times a turn): makes a free attack against the enemy that came close, Slowed (1 turn) on the enemy that came close"
+	],
+	"Opening": [
+		"+25 accuracy"
 	],
 	"Pacified": [
 		"is out of the fight",
@@ -891,6 +907,9 @@
 	],
 	"Ranged_Damage_Debuff": [
 		"−10 damage"
+	],
+	"Ranging": [
+		"+8 accuracy"
 	],
 	"Reflect": [
 		"when attacked (60% chance): it is turned back on whoever sent it"
@@ -1067,6 +1086,11 @@
 	"True_Sight": [
 		"+2 ranged weapon range",
 		"sees through stealth and invisibility"
+	],
+	"Unyielding": [
+		"+30% of its base armor armor",
+		"+30% of its base damage damage",
+		"immune to stunned"
 	],
 	"Water_Immune": [
 		"immune to ice"

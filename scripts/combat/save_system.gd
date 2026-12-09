@@ -148,6 +148,11 @@ static func _attribute_of(unit: Node, attribute: String) -> int:
 	return CharacterSystem.get_effective_attribute(unit.character_data, attribute)
 
 
+## True while SpellPipeline rolls a save against an area spell (perks P3:
+## the against_area condition, Read the Flow).
+static var against_area: bool = false
+
+
 ## Percentage-shaped resistances, converted to roll points.
 static func _bonus_for(unit: Node, save_type: String) -> int:
 	if unit == null:
@@ -157,6 +162,9 @@ static func _bonus_for(unit: Node, save_type: String) -> int:
 	# Booster Shot's "+25% resistance to the next status effect".
 	if unit.has_method("_get_stat_modifier_bonus"):
 		percent += float(unit._get_stat_modifier_bonus("save_bonus"))
+	# stat.save_bonus holds (perks P3: Last Man Standing, Read the Flow).
+	if "effect_holds" in unit:
+		percent += ValuePaths.apply_to(unit, "stat.save_bonus", 0.0)
 
 	# Mental resistance is mental: Focus saves are the mental ones, and this
 	# applied only to them before the rework too.

@@ -114,6 +114,9 @@
 		"lightning resistance +20%",
 		"space resistance +20%"
 	],
+	"aim_at_the_vitals": [
+		"+10 crit chance (with a dagger, against a debuffed foe)"
+	],
 	"aimed_shot": [
 		"target: yourself",
 		"+25 accuracy, +20 damage (1 turn)",
@@ -135,6 +138,9 @@
 		"target: yourself",
 		"loads its next arrow with the best single-target spell it knows (paid now)",
 		"costs 4 stamina, only with a ranged weapon"
+	],
+	"armor_of_faith": [
+		"+10% of the caster's highest of Space, Air, Fire, Water, Earth armor"
 	],
 	"armored_skin": [
 		"fire resistance +10% (in heavy armour)",
@@ -191,6 +197,9 @@
 		"Knocked Down (1 turn), when the blow lands",
 		"costs 3 stamina, needs its weapon in hand"
 	],
+	"bone_breaker": [
+		"when it hits: Weighed Down (3 turns) on the unit it hit"
+	],
 	"booster_shot": [
 		"target: one ally within 4 tiles",
 		"+5 to every save (3 turns)",
@@ -218,6 +227,12 @@
 		"Levitating (1 turn)",
 		"costs 4 stamina"
 	],
+	"breaking_point": [
+		"when it hits: Guard Broken (2 turns) on the unit it hit"
+	],
+	"breath_control": [
+		"at the start of its turn: restores 5% of max stamina"
+	],
 	"breath_easy": [
 		"target: your whole party",
 		"+90 armor (1 turn)",
@@ -229,6 +244,9 @@
 		"+100% spellpower, +25% of a spell's mana cost burns its caster as fire (for its next spell)",
 		"costs nothing"
 	],
+	"burning_blood": [
+		"when it takes damage: Fleet (1 turn)"
+	],
 	"call_the_shot": [
 		"target: one enemy within 6 tiles",
 		"marks the target",
@@ -236,6 +254,9 @@
 	],
 	"calm_mind": [
 		"+15 mental resistance pct"
+	],
+	"carry_the_world": [
+		"+30 weight limit"
 	],
 	"centered_stance": [
 		"+10% of its base initiative initiative (with a sword)",
@@ -293,6 +314,9 @@
 		"Counterstance (1 turn)",
 		"costs 6 stamina, cooldown 3 turns, needs its weapon in hand"
 	],
+	"crack_the_line": [
+		"crit: Feared (1 turn) on the other unit unless it passes a Focus save (medium)"
+	],
 	"creeping_cold": [
 		"when its spell lands: Weighed Down (2 turns) on the unit it landed on"
 	],
@@ -331,6 +355,9 @@
 		"Demoralized (2 turns)",
 		"costs nothing"
 	],
+	"damage_control": [
+		"+10% of its max hp damage taken off every hit"
+	],
 	"dance_of_the_river": [
 		"target: yourself",
 		"+30 dodge, +3 movement (1 turn)",
@@ -338,6 +365,9 @@
 	],
 	"deep_freeze": [
 		"aura: Deep Freeze"
+	],
+	"deflection": [
+		"when attacked (15% chance): the attack misses"
 	],
 	"diagnosis": [
 		"target: any one unit within 6 tiles",
@@ -360,6 +390,9 @@
 		"−15 armor (2 turns), when the blow lands",
 		"costs 4 stamina, needs its weapon in hand"
 	],
+	"dont_lose_the_momentum": [
+		"when a melee blow misses it (once a turn): restores 1 stamina"
+	],
 	"drowning_pressure": [
 		"target: enemies in the area within 5 tiles",
 		"area: Circle (radius 3)",
@@ -381,6 +414,9 @@
 		"stunned resistance +25%",
 		"knocked down resistance +25%",
 		"pushed resistance +25%"
+	],
+	"empty_hand_full_world": [
+		"at the start of its turn: Extra Action (1 turn)"
 	],
 	"every_opening_is_an_invitation": [
 		"+15 accuracy (against a debuffed foe)",
@@ -417,11 +453,17 @@
 		"restores 4 stamina (when the blow kills)",
 		"costs 8 stamina, needs its weapon in hand"
 	],
+	"find_the_gap": [
+		"when its attack misses: Opening (1 turn)"
+	],
 	"first_to_strike": [
 		"when an enemy comes within reach (within 2 tiles): makes a free attack against the other unit"
 	],
 	"flame_fist": [
 		"crit: Burning (3 turns) on the other unit"
+	],
+	"flowing_evasion": [
+		"when a melee blow misses it: Flowing (1 turn)"
 	],
 	"flowing_footwork": [
 		"+1 movement (unarmoured or in light armour)",
@@ -437,6 +479,9 @@
 		"fills the area with smoke for 3 turns",
 		"costs 5 mana"
 	],
+	"follow_through": [
+		"when it hits (around it, within 1 tiles, once a turn): makes a free attack against the other unit at 75% power"
+	],
 	"fools_courage": [
 		"target: your whole party",
 		"restores 15% of the target's max stamina",
@@ -444,6 +489,12 @@
 	],
 	"forage": [
 		"forage yield x1.5"
+	],
+	"fortified": [
+		"+15% of its base armor armor (in a full set of armour (head, chest and legs))"
+	],
+	"found_the_rhythm": [
+		"+10 accuracy (with a sword, unless on its first hit on each foe)"
 	],
 	"frost_warden": [
 		"when an enemy comes within reach (within 3 tiles): Slowed (2 turns) on the enemy that came close",
@@ -480,6 +531,9 @@
 	"hard_knuckles": [
 		"blow armor x0.8 (unarmed)"
 	],
+	"hard_to_tire": [
+		"−15% stamina cost"
+	],
 	"hardened": [
 		"+50 wound ward pct"
 	],
@@ -500,6 +554,9 @@
 	"hit_back_harder": [
 		"when it takes damage: Hit Back (1 turn)"
 	],
+	"hold_the_line": [
+		"pushed resistance +25%"
+	],
 	"holy_smite": [
 		"target: one enemy within 1 tile",
 		"strikes with its weapon at 130% damage",
@@ -507,6 +564,9 @@
 	],
 	"hungry_flames": [
 		"aura: Hungry Flames"
+	],
+	"hunters_eye": [
+		"+15% of its base damage damage (with a ranged weapon, against a foe with no allies beside it)"
 	],
 	"immune_system": [
 		"aura: Immune System"
@@ -535,6 +595,9 @@
 		"target: yourself",
 		"lays an inscribed circle zone for 5 turns",
 		"costs nothing"
+	],
+	"intimidating_force": [
+		"aura: Intimidating Force"
 	],
 	"intimidating_stance": [
 		"target: enemies in the area",
@@ -568,9 +631,16 @@
 	"knife_storm": [
 		"when it hits (25% chance, once a turn): makes a free attack against the other unit at 75% power"
 	],
+	"last_man_standing": [
+		"+50% of its base armor armor (at 25% HP or less)",
+		"+25% to every save (at 25% HP or less)"
+	],
 	"laughing_at_the_abyss": [
 		"immune to feared",
 		"immune to demoralized"
+	],
+	"light_on_your_feet": [
+		"crosses difficult ground as open ground"
 	],
 	"lingering_touch": [
 		"+33% of the caster's Enchantment status turns"
@@ -580,6 +650,9 @@
 	],
 	"living_fortress": [
 		"crit taken set to 0 (in heavy armour)"
+	],
+	"long_memory": [
+		"+15% of its base damage damage (on a reaction attack)"
 	],
 	"look_at_me": [
 		"target: yourself",
@@ -605,6 +678,9 @@
 		"doubles all positive effects",
 		"costs nothing, once a fight"
 	],
+	"measured_distance": [
+		"+50% of a target's cover ignored (with a ranged weapon)"
+	],
 	"measured_radiance": [
 		"when its spell lands (25% chance): Blinded (1 turn) on the unit it landed on"
 	],
@@ -625,6 +701,9 @@
 	"momentum": [
 		"when it hits: Momentum (1 turn), removes Momentum",
 		"when its attack misses: removes Momentum"
+	],
+	"momentum_shift": [
+		"when a melee blow misses it: moves itself 1 tile (withdraw)"
 	],
 	"mountain_falls": [
 		"target: one enemy within 1 tile",
@@ -659,6 +738,9 @@
 	"nothing_burns_alone": [
 		"when its spell lands (around that unit, within 1 tiles): Burning (2 turns)"
 	],
+	"nothing_left_standing": [
+		"kills (around it, within 1 tiles, up to 2 times a turn): makes a free attack against the other unit"
+	],
 	"nothing_wasted": [
 		"when it hits (around it, within 1 tiles): 50% of the damage dealt as crushing damage (at least 1)"
 	],
@@ -688,6 +770,9 @@
 		"strikes with its weapon at 300% damage, a sure hit (95%), ignores 100% of armor",
 		"costs 8 stamina, once a fight, needs its weapon in hand"
 	],
+	"one_line_one_breath": [
+		"+25 accuracy (with a sword, on its first attack of the fight)"
+	],
 	"one_perfect_sentence": [
 		"target: yourself",
 		"+200% spellpower, +100% mana cost (for its next spell)",
@@ -698,6 +783,9 @@
 	],
 	"opportunist": [
 		"when a melee blow misses it: makes a free attack against the other unit at 75% power"
+	],
+	"opportunist_daggers": [
+		"when a melee blow misses it: makes a free attack against the other unit"
 	],
 	"overhead_chop": [
 		"target: one enemy within 1 tile",
@@ -725,6 +813,12 @@
 	"patient_aim": [
 		"+8 accuracy (when it has not moved this turn, with a ranged weapon)"
 	],
+	"perfect_balance": [
+		"immune to knocked down"
+	],
+	"perfect_pressure": [
+		"blow armor x0.8 (unarmed, after 3 hits on the same foe)"
+	],
 	"perfect_volley": [
 		"target: your whole party",
 		"+15 accuracy, +10 crit chance (2 turns)",
@@ -749,6 +843,9 @@
 	],
 	"play_dirty": [
 		"when it hits (20% chance): one of Weakened (1 turn), Slowed (1 turn), Blinded (1 turn), Dodge Debuff (1 turn), Damage Debuff (1 turn), picked at random"
+	],
+	"point_control": [
+		"aura: Point Control"
 	],
 	"poisoner": [
 		"oil attacks x2"
@@ -797,6 +894,13 @@
 	],
 	"rattle_the_cage": [
 		"crit: Stunned (1 turn) on the other unit"
+	],
+	"read_the_flow": [
+		"+15% to every save (against area spells)"
+	],
+	"read_the_line": [
+		"+15% of its base damage damage (with a sword, against a foe that moved this turn)",
+		"+10 accuracy (with a sword, against a foe that moved this turn)"
 	],
 	"red_harvest": [
 		"target: enemies in the area within 1 tile",
@@ -860,6 +964,9 @@
 		"pushes the target 1 tile, when the blow lands",
 		"costs 3 stamina"
 	],
+	"shield_mastery": [
+		"+10% of its base armor armor (with a shield in the off hand)"
+	],
 	"shield_wall": [
 		"target: yourself",
 		"Shield Wall (1 turn)",
@@ -876,6 +983,12 @@
 	],
 	"skull_crack": [
 		"blow damage x1.2 (with a mace, against a foe carrying Stunned or carrying Dazed)"
+	],
+	"slippery": [
+		"grappled resistance +15%",
+		"entangled resistance +15%",
+		"rooted resistance +15%",
+		"held resistance +15%"
 	],
 	"smoke_and_mirrors": [
 		"target: yourself",
@@ -919,6 +1032,9 @@
 		"+20 crit chance, +15 dodge (1 turn)",
 		"costs 6 stamina, needs its weapon in hand"
 	],
+	"still_standing": [
+		"when it comes on: Last Breath (99 turns)"
+	],
 	"stone_adept": [
 		"+10% of its base armor armor"
 	],
@@ -956,6 +1072,9 @@
 		"−30 armor (3 turns), when the blow lands",
 		"costs 4 stamina, needs its weapon in hand"
 	],
+	"surgical": [
+		"+20% of its base damage damage (with a sword, against a foe at 40% HP or less)"
+	],
 	"sweeping_strike": [
 		"target: enemies in the area within 2 tiles",
 		"area: Arc (3 tiles wide, reach 2)",
@@ -973,15 +1092,32 @@
 		"save (Charm, medium): on a fail Pacified (3 turns) to enemies",
 		"costs nothing, once a fight"
 	],
+	"terrain_mastery": [
+		"+1 movement (on high ground)"
+	],
 	"that_was_supposed_to_miss": [
 		"target: one enemy within 6 tiles",
 		"Force Miss (2 turns)",
 		"costs nothing, once a fight"
 	],
+	"the_blade_decides": [
+		"when a melee blow misses it: Measured (99 turns)",
+		"crit: Measured (99 turns)",
+		"when it takes damage: removes Measured"
+	],
 	"the_door_stands_open": [
 		"target: any tile within 8 tiles",
 		"opens an open door gate between its tile and the aimed one for 3 turns",
 		"costs 15 mana, once a fight"
+	],
+	"the_form_completes_itself": [
+		"when it hits (once a turn): moves the unit it hit 1 tile (push)"
+	],
+	"the_gap_in_the_guard": [
+		"blow armor set to 0 (with a dagger, against a foe that has not acted yet or from stealth)"
+	],
+	"the_immovable_object": [
+		"when it takes damage (once a fight): Unyielding (3 turns)"
 	],
 	"the_invisible_hand": [
 		"target: one enemy within 1 tile",
@@ -993,6 +1129,9 @@
 		"area: Circle (radius 6, caster-centered)",
 		"save (Focus, medium): on a fail Confused (2 turns) to enemies, if it counts as demoralized",
 		"costs nothing, once a fight"
+	],
+	"the_line_holds": [
+		"when an enemy comes within reach: Slowed (1 turn) on the enemy that came close"
 	],
 	"the_mountain_answers": [
 		"target: enemies in the area within 2 tiles",
@@ -1013,11 +1152,27 @@
 		"Mental Immunity (3 turns)",
 		"costs nothing, once a fight"
 	],
+	"the_second_arrow": [
+		"when it hits (once a turn): makes a free attack against the other unit at 75% power"
+	],
+	"the_voice_carries_the_mind": [
+		"+25% of its spellpower damage (unarmed)"
+	],
+	"the_water_finds_the_crack": [
+		"moves without provoking reactions",
+		"cannot be flanked"
+	],
+	"the_whole_arc": [
+		"when it hits (around it, within 1 tiles): 100% of the damage dealt as slashing damage (at least 1)"
+	],
 	"this_is_the_moment": [
 		"target: allies in the area",
 		"area: Circle (radius 6, caster-centered)",
 		"gives 1 extra action, even past its most to the 4 nearest allies, not on itself",
 		"costs nothing, once a fight"
+	],
+	"thousand_cuts": [
+		"when it hits: Bleeding (3 turns) on the unit it hit"
 	],
 	"thunder_breaker": [
 		"when it hits: Silenced (1 turn) on the unit it hit"
@@ -1043,6 +1198,9 @@
 	"touch_of_gloom": [
 		"when its spell lands: Gloom Touched (2 turns) on the unit it landed on"
 	],
+	"tower_shield": [
+		"when attacked (12% chance): the attack misses, 30% of the source's Damage physical damage to the attacker"
+	],
 	"trap_maker": [
 		"target: a chosen tile within 1 tile",
 		"lays a snare trap zone for 6 turns",
@@ -1056,12 +1214,18 @@
 		"Levitating (1 turn)",
 		"costs 2 stamina"
 	],
+	"two_hands_no_regret": [
+		"+15% of its base damage damage (with an axe, with a two-handed weapon)"
+	],
 	"unbroken": [
 		"+1 wound downgrade",
 		"once a fight, stops at a quarter of its HP with its armour doubled"
 	],
 	"unbroken_circle": [
 		"aura: Unbroken Circle"
+	],
+	"uncatchable": [
+		"+15 dodge (against a foe with a ranged weapon)"
 	],
 	"undead_hunter": [
 		"immune to diseased (against a foe that is undead or that is diseased)"
@@ -1070,6 +1234,9 @@
 		"target: any tile within 3 tiles, aimed at an obstacle",
 		"brings down the obstacle there",
 		"costs nothing, once a fight"
+	],
+	"unmovable_object": [
+		"immune to pushed"
 	],
 	"unraveling": [
 		"target: one enemy within 5 tiles",
@@ -1083,6 +1250,9 @@
 		"strikes with its weapon at 60% damage, no roll to hit",
 		"costs 6 stamina, needs its weapon in hand"
 	],
+	"walk_the_pattern": [
+		"when it hits: Ranging (1 turn)"
+	],
 	"walking_meditation": [
 		"+2 movement (while chanting)"
 	],
@@ -1093,17 +1263,38 @@
 		"+15 accuracy (with a spear, against a foe that moved this turn)",
 		"blow armor x0.8 (with a spear, against a foe that moved this turn)"
 	],
+	"water_over_stone": [
+		"+5 dodge (with at least 2 enemies beside it)",
+		"+5 dodge (with at least 3 enemies beside it)",
+		"+5 dodge (with at least 4 enemies beside it)",
+		"+5 dodge (with at least 5 enemies beside it)"
+	],
 	"weakening_gaze": [
 		"+33% of the caster's Enchantment status turns (for Enchantment spells)"
 	],
 	"weapon_master": [
 		"+10% of its base damage damage"
 	],
+	"wear_it_well": [
+		"at the start of its turn: restores 50% of the armour pieces worn (at most 2) stamina"
+	],
 	"weight_of_the_mountain": [
 		"when its spell lands: Weighed Down (2 turns) on the unit it landed on"
 	],
+	"welltempered": [
+		"−1 turns on the statuses put on it"
+	],
+	"what_cannot_be_carried": [
+		"+1000 weight limit",
+		"immune to pushed",
+		"immune to grappled",
+		"immune to knocked down"
+	],
 	"where_i_meant_to_be": [
 		"unhides: Inspired (1 turn), Dodge Buff (1 turn)"
+	],
+	"where_you_thought_i_was": [
+		"when a melee blow misses it (50% chance): moves the attacker 1 tile (behind), makes a free attack against the other unit at 50% power"
 	],
 	"whirling_advance": [
 		"target: one enemy within 5 tiles",

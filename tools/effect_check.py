@@ -1562,6 +1562,8 @@ def _condition_error(cond):
             return "" if arg in DAMAGE_TYPES else f"spell_damage_type '{arg}' is not a damage type"
         if key == "round_at_most":
             return "" if _is_number(cond[key]) and cond[key] >= 1 else "round_at_most needs a round, 1 or more"
+        if key in ("damage_at_least_pct_of_hp", "hits_on_target_at_least"):
+            return "" if _is_number(cond[key]) and cond[key] > 0 else f"{key} needs a number above 0"
         if key == "source_has":
             return "" if not _status_error(arg) else f"source_has '{arg}' is not a status"
         if key == "has_resource":

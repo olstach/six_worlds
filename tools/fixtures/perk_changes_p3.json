@@ -1,1 +1,367 @@
-{"groups": {}}
+{
+	"groups": {
+		"task2_weapons": {
+			"entries": {
+				"breath_control": {
+					"turn.caster.stamina": 6.0
+				},
+				"crack_the_line": {
+					"strike_ambush.enemy.statuses": [
+						[
+							"Feared",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.enemy.statuses": [
+						[
+							"Feared",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.enemy.statuses": [
+						[
+							"Feared",
+							1.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"damage_control": {
+					"struck.caster.hp": 0.0,
+					"struck_crit.caster.hp": 0.0,
+					"struck_ranged.caster.hp": 0.0
+				},
+				"find_the_gap": {
+					"strike_many.crits": 4.0
+				},
+				"found_the_rhythm": {
+					"get.get_accuracy": 99.0,
+					"kill.attacker.accuracy": 99.0,
+					"strike.attacker.accuracy": 99.0,
+					"strike_ambush.attacker.accuracy": 99.0,
+					"strike_behind.attacker.accuracy": 99.0,
+					"strike_crit.attacker.accuracy": 99.0,
+					"strike_hurt.attacker.accuracy": 99.0,
+					"strike_low.attacker.accuracy": 99.0,
+					"strike_stealth.attacker.accuracy": 99.0,
+					"strike_twice.first.attacker.accuracy": 99.0,
+					"strike_twice.second.attacker.accuracy": 99.0
+				},
+				"intimidating_force": {
+					"kill.defender.dodge": 0.0,
+					"strike.defender.dodge": 0.0,
+					"strike_ambush.defender.dodge": 0.0,
+					"strike_behind.defender.dodge": 0.0,
+					"strike_crit.defender.dodge": 0.0,
+					"strike_hurt.defender.dodge": 0.0,
+					"strike_low.defender.dodge": 0.0,
+					"strike_many.crits": 4.0,
+					"strike_stealth.defender.dodge": 0.0,
+					"strike_twice.first.defender.dodge": 0.0,
+					"strike_twice.second.defender.dodge": 0.0
+				},
+				"one_line_one_breath": {
+					"get.get_accuracy": 125.0
+				},
+				"point_control": {
+					"kill.defender.dodge": 0.0,
+					"strike.defender.dodge": 0.0,
+					"strike_ambush.defender.dodge": 0.0,
+					"strike_behind.defender.dodge": 0.0,
+					"strike_crit.defender.dodge": 0.0,
+					"strike_hurt.defender.dodge": 0.0,
+					"strike_low.defender.dodge": 0.0,
+					"strike_many.crits": 9.0,
+					"strike_stealth.defender.dodge": 0.0,
+					"strike_twice.first.defender.dodge": 0.0,
+					"strike_twice.second.defender.dodge": 0.0
+				},
+				"still_standing": {
+					"approach.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"kill.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"struck.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"struck_crit.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"struck_ranged.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"turn.caster.statuses": [
+						[
+							"Last_Breath",
+							98.0,
+							0.0,
+							1.0
+						]
+					],
+					"withdraw.caster.statuses": [
+						[
+							"Last_Breath",
+							99.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"surgical": {
+					"kill.damage": 135.0,
+					"strike_low.damage": 135.0,
+					"strike_low.enemy.hp": -135.0
+				},
+				"the_blade_decides": {
+					"strike_ambush.caster.statuses": [
+						[
+							"Measured",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.caster.statuses": [
+						[
+							"Measured",
+							99.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.caster.statuses": [
+						[
+							"Measured",
+							99.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"the_gap_in_the_guard": {
+					"kill.damage": 129.0,
+					"strike.damage": 129.0,
+					"strike.enemy.hp": -129.0,
+					"strike_ambush.damage": 193.0,
+					"strike_ambush.enemy.hp": -193.0,
+					"strike_behind.damage": 129.0,
+					"strike_behind.enemy.hp": -129.0,
+					"strike_crit.damage": 194.0,
+					"strike_crit.enemy.hp": -194.0,
+					"strike_hurt.damage": 129.0,
+					"strike_hurt.enemy.hp": -129.0,
+					"strike_low.damage": 129.0,
+					"strike_low.enemy.hp": -129.0,
+					"strike_stealth.damage": 193.0,
+					"strike_stealth.enemy.hp": -193.0,
+					"strike_twice.first.damage": 129.0,
+					"strike_twice.first.enemy.hp": -129.0,
+					"strike_twice.second.damage": 126.0,
+					"strike_twice.second.enemy.hp": -126.0
+				},
+				"uncatchable": {
+					"struck_ranged.caster.hp": 0.0,
+					"struck_ranged.damage": 0.0,
+					"struck_ranged.hit": false
+				},
+				"walk_the_pattern": {
+					"kill.attacker.accuracy": 68.0,
+					"kill.caster.statuses": [
+						[
+							"Ranging",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike.attacker.accuracy": 68.0,
+					"strike.caster.statuses": [
+						[
+							"Ranging",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_ambush.attacker.accuracy": 68.0,
+					"strike_ambush.caster.statuses": [
+						[
+							"Ranging",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_behind.attacker.accuracy": 68.0,
+					"strike_behind.caster.statuses": [
+						[
+							"Ranging",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_crit.attacker.accuracy": 68.0,
+					"strike_crit.caster.statuses": [
+						[
+							"Ranging",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_hurt.attacker.accuracy": 68.0,
+					"strike_hurt.caster.statuses": [
+						[
+							"Ranging",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_low.attacker.accuracy": 68.0,
+					"strike_low.caster.statuses": [
+						[
+							"Ranging",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_stealth.attacker.accuracy": 68.0,
+					"strike_stealth.caster.statuses": [
+						[
+							"Ranging",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.first.attacker.accuracy": 68.0,
+					"strike_twice.first.caster.statuses": [
+						[
+							"Ranging",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"strike_twice.second.attacker.accuracy": 76.0,
+					"strike_twice.second.caster.statuses": [
+						[
+							"Ranging",
+							1.0,
+							0.0,
+							2.0
+						]
+					]
+				}
+			},
+			"ruling": "P3 Task 2: weapons, armour and the body built from the vocabulary (description-only before, so every trace here is new); rulings in the P3 ledger."
+		}
+	}
+}

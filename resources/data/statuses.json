@@ -9627,6 +9627,211 @@
 				}
 			],
 			"description": "The rhythm at its peak: the next spell costs 40% less mana."
+		},
+		{
+			"name": "Opening",
+			"icon": "🎯",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.accuracy",
+					"mode": "fortify",
+					"amount": 25
+				}
+			],
+			"description": "A miss showed where the guard is thin."
+		},
+		{
+			"name": "Flowing",
+			"icon": "🌊",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 3
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "fortify",
+					"amount": 10
+				}
+			],
+			"description": "Each dodge flows into the next."
+		},
+		{
+			"name": "Unyielding",
+			"icon": "🗿",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 3
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "fortify",
+					"amount": {
+						"pct_of": "caster.sheet.armor",
+						"value": 30,
+						"round": "down"
+					}
+				},
+				{
+					"op": "modify",
+					"value": "stat.damage",
+					"mode": "fortify",
+					"amount": {
+						"pct_of": "caster.sheet.damage",
+						"value": 30,
+						"round": "down"
+					}
+				},
+				{
+					"op": "modify",
+					"value": "resist.Stunned",
+					"mode": "fortify",
+					"amount": 100
+				}
+			],
+			"description": "Pressed to the edge, it will not be moved."
+		},
+		{
+			"name": "Last_Breath",
+			"icon": "🫁",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"flags": [
+				"death_resistance"
+			],
+			"description": "Once, a killing blow leaves one breath."
+		},
+		{
+			"name": "Ranging",
+			"icon": "🏹",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 3
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.accuracy",
+					"mode": "fortify",
+					"amount": 8
+				}
+			],
+			"description": "Each shot finds the range for the next."
+		},
+		{
+			"name": "Measured",
+			"icon": "📏",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "permanent"
+			},
+			"stacking": {
+				"mode": "stack",
+				"max": 3
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.damage",
+					"mode": "fortify",
+					"amount": {
+						"pct_of": "caster.sheet.damage",
+						"value": 10,
+						"round": "down"
+					}
+				},
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "fortify",
+					"amount": {
+						"pct_of": "caster.sheet.armor",
+						"value": 5,
+						"round": "down"
+					}
+				}
+			],
+			"description": "The blade has taken the measure of the fight."
+		},
+		{
+			"name": "Fleet",
+			"icon": "💨",
+			"polarity": "positive",
+			"categories": [
+				"physical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.movement",
+					"mode": "multiply",
+					"amount": 1.5
+				}
+			],
+			"description": "Stung into motion."
 		}
 	]
 }

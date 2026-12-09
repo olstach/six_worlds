@@ -309,13 +309,24 @@ const STATS: Array[String] = [
 	# Loose ends: % added to the budget its summons are built from
 	# (CombatManager.summon_budget; the Jeweled Pagoda's empowered summon).
 	"summon_budget_pct",
+	# Perks P3 (each universal):
+	#   save_bonus          % added to every save the holder rolls (as a
+	#                       status's save_bonus: SaveSystem._bonus_for)
+	#   status_turns_taken  turns added to the statuses put ON the holder
+	#                       (drain shortens; never below 1; narrowed by
+	#                       applies_to: status, polarity, category)
+	#   stamina_cost_pct    % added to the stamina its techniques cost (drain: cheaper)
+	#   cover_ignore_pct    % of a target's cover the holder's ranged attacks ignore
+	#   damage_soak         points taken off every hit the holder takes
+	"save_bonus", "status_turns_taken", "stamina_cost_pct", "cover_ignore_pct", "damage_soak",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
 ## total a getter can scale: only fortify and drain mean anything on them.
 const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "wound_ward_pct",
 	"status_turns", "stealth_dc", "cast_burn_pct", "summon_budget_pct",
-	"damage_redirect_pct", "teleport_block", "xp_gain_pct", "loot_chance_pct"]
+	"damage_redirect_pct", "teleport_block", "xp_gain_pct", "loot_chance_pct",
+	"save_bonus", "status_turns_taken", "stamina_cost_pct", "cover_ignore_pct", "damage_soak"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
 ## taken by them. Only `multiply` means anything here; a fortify of 0.2 would
@@ -587,7 +598,10 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	#   flag_at_least    {flag: n}: a world flag is a number n or more
 	#   has_unlock       an unlock (UNLOCKS) the one judged holds
 	#   count_at_least   {counter: n}: a sheet counter (the `count` op's)
-	"skill_at_least", "supply_at_least", "flag_at_least", "has_unlock", "count_at_least"]
+	"skill_at_least", "supply_at_least", "flag_at_least", "has_unlock", "count_at_least",
+	# Perks P3: the event's damage is at least N% of the struck unit's max HP;
+	# the judged unit has been hit N times by the carrier this fight.
+	"damage_at_least_pct_of_hp", "hits_on_target_at_least"]
 const SPELL_DID: Array[String] = ["damage", "status", "heal", "push", "cleanse"]
 ## What `offhand_wielding` may name.
 const WEAPON_KINDS: Array[String] = ["sword", "axe", "mace", "spear", "dagger", "staff",
@@ -643,7 +657,9 @@ const BORROW_SOURCES: Array[String] = ["status.value", "status.stacks", "event.d
 	"event.heal", "event.mana_cost",
 	# Perks P1: how many living allies the recipient has (itself left out).
 	"allies.count",
-	"trigger.damage_dealt", "allies.hp_lost_pct", "kin_count", "tile.value"]
+	"trigger.damage_dealt", "allies.hp_lost_pct", "kin_count", "tile.value",
+	# Perks P3: the armour pieces the recipient wears (head, chest, legs, feet, hands).
+	"armor.pieces"]
 const BORROW_UNIT_PREFIXES: Array[String] = ["caster", "target", "source"]
 ## per: whole divisions of the raw number first (1 + alchemy / 3); or_from:
 ## more sources, the biggest of them all read; chance_rest: the fraction left
@@ -808,6 +824,9 @@ const FLAGS: Array[String] = [
 	"stealth_bonus", "stun_chance_on_hit",
 	"treats_caster_as_ally", "walks_on_water", "warms_relationships", "will_not_attack",
 	"will_not_attack_caster",
+	# Perks P3: difficult ground costs the carrier what open ground does; the
+	# carrier is never flanked.
+	"ignores_difficult_terrain", "cannot_be_flanked",
 ]
 const IMMUNE_FLAG_PREFIX: String = "immune:"
 
@@ -1692,9 +1711,11 @@ const CASCADE_ON: Array[String] = ["kill"]
 ## Perks P1: `damage_type` (the spell's), and `status` / `polarity`, which
 ## narrow a stat.status_turns hold to the statuses it lengthens.
 const APPLIES_TO_KEYS: Array[String] = ["school", "tag", "delivery", "attack", "weapon_type",
-	"damage_type", "status", "polarity"]
+	"damage_type", "status", "polarity",
+	# Perks P3: a status category (control, mental ...), for status_turns(_taken).
+	"category"]
 const APPLIES_TO_STATS: Array[String] = ["stat.mana_cost_pct", "stat.spellpower_pct",
-	"stat.spell_damage", "stat.spell_healing", "stat.status_turns"]
+	"stat.spell_damage", "stat.spell_healing", "stat.status_turns", "stat.status_turns_taken"]
 
 
 static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
@@ -3265,6 +3286,10 @@ static func _condition_error(cond) -> String:
 				if _is_number(cond[key]) and cond[key] >= 1:
 					return ""
 				return "round_at_most needs a round, 1 or more"
+			"damage_at_least_pct_of_hp", "hits_on_target_at_least":
+				if _is_number(cond[key]) and cond[key] > 0:
+					return ""
+				return "%s needs a number above 0" % key
 			"source_has":
 				if _status_error(arg).is_empty():
 					return ""

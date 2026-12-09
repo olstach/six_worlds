@@ -1,7 +1,6 @@
 {
 	"_comment": "Perk normalization P3: every perk with no mechanics, as `build` (the task that builds it) or `system` (the system it waits on, listed in TODO §14). Written by tools/p3_triage.py; each build task takes its number out of open_tasks when its perks work.",
 	"open_tasks": [
-		2,
 		3,
 		4,
 		5,
@@ -130,8 +129,8 @@
 			"system": "theft"
 		},
 		"cats_landing": {
-			"class": "build",
-			"task": 2
+			"class": "system",
+			"system": "climbing"
 		},
 		"chain_of_command": {
 			"class": "build",
@@ -263,7 +262,7 @@
 		},
 		"earthquake": {
 			"class": "build",
-			"task": 2
+			"task": 3
 		},
 		"efficient_packing": {
 			"class": "build",
@@ -426,8 +425,8 @@
 			"task": 5
 		},
 		"hands_like_iron": {
-			"class": "build",
-			"task": 2
+			"class": "system",
+			"system": "magic_weapons"
 		},
 		"hard_to_tire": {
 			"class": "build",

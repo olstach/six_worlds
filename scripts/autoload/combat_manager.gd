@@ -1764,6 +1764,8 @@ func _start_current_turn() -> void:
 
 	# Reset actions for this turn
 	unit.actions_remaining = unit.get_max_actions()
+	if "turns_taken_this_combat" in unit:
+		unit.turns_taken_this_combat += 1
 
 	# Extra_Action status: grants 1 bonus action this turn, then the status is consumed
 	if StatusRules.has_flag(unit, "grants_extra_action"):
@@ -1996,7 +1998,10 @@ func get_movement_range(unit: Node) -> Array[Vector2i]:
 	var pass_through = StatusRules.has_flag(unit, "can_move_through_enemies")
 	# Water Walking: water costs what dry ground does.
 	var on_water: bool = StatusRules.has_flag(unit, "walks_on_water")
-	return combat_grid.get_reachable_tiles(unit.grid_position, movement, movement_mode, pass_through, on_water)
+	# Light on Your Feet (perks P3): difficult ground costs what open ground does.
+	var sure_footed: bool = StatusRules.has_flag(unit, "ignores_difficult_terrain")
+	return combat_grid.get_reachable_tiles(unit.grid_position, movement, movement_mode, pass_through,
+		on_water, sure_footed)
 
 
 ## Move a unit to a target position
@@ -2752,7 +2757,10 @@ func _calculate_hit_chance(attacker: Node, defender: Node) -> float:
 	if is_ranged and combat_grid:
 		var cover = combat_grid.get_cover_bonus(attacker.grid_position, defender.grid_position)
 		if cover.has_cover:
-			hit_chance -= cover.dodge_bonus
+			# stat.cover_ignore_pct (perks P3, Measured Distance).
+			var ignored: float = clampf(ValuePaths.apply_to(attacker, "stat.cover_ignore_pct", 0.0), 0.0, 100.0) \
+				if "effect_holds" in attacker else 0.0
+			hit_chance -= cover.dodge_bonus * (1.0 - ignored / 100.0)
 			_last_cover_result = cover
 
 	# Call the Shot (Leadership 1): next ally to attack a marked target gets +15% accuracy
@@ -3043,6 +3051,12 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 
 	# ── 5. Shields, and the things that keep a unit alive ───────────────────
 	#
+	# stat.damage_soak (perks P3, Damage Control): points off every hit.
+	if damage > 0 and "effect_holds" in unit:
+		var soak: int = int(ValuePaths.apply_to(unit, "stat.damage_soak", 0.0))
+		if soak > 0:
+			damage = maxi(0, damage - soak)
+	#
 	# Mantric_Armor: hp_shield absorbs damage before HP. Shield pool lives in the
 	# status entry's "value" field (0/unset → default 25); status expires when spent.
 	if damage > 0:
@@ -3066,14 +3080,14 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 	if damage > 0 and unit.has_method("trigger_unbroken"):
 		damage = unit.trigger_unbroken(damage)
 
-	# Ancestors_Blessing: death_resistance — survive one otherwise-fatal hit at 1 HP,
-	# consuming the blessing.
+	# death_resistance (Ancestors_Blessing, Still Standing's Last_Breath):
+	# survive one otherwise-fatal hit at 1 HP, consuming the status.
 	if damage >= unit.current_hp and unit.current_hp > 0 and StatusRules.has_flag(unit, "death_resistance"):
 		damage = unit.current_hp - 1
 		var dr_entry: Dictionary = StatusRules.entry_with_flag(unit, "death_resistance")
 		if not dr_entry.is_empty():
 			_remove_status_by_name(unit, dr_entry.get("status", ""))
-		combat_log.emit("The ancestors hold %s back from the brink!" % unit.unit_name)
+		combat_log.emit("%s is held back from the brink!" % unit.unit_name)
 		_mark_death_touched(unit)
 
 	# Swarmed: focus_save_on_damage — each hit forces a Focus save (DC 12) or the
@@ -5381,7 +5395,14 @@ func _apply_status_effect(unit: Node, status: String, duration: int, value: int 
 		var what: Dictionary = {"status": status, "polarity": str(def.get("polarity", ""))}
 		if "casting_spell" in source and not source.casting_spell.is_empty():
 			what["schools"] = source.casting_spell.get("schools", [])
+		what["categories"] = def.get("categories", [])
 		duration += int(ValuePaths.apply_to(source, "stat.status_turns", 0.0, what))
+	# Turns the RECIPIENT's stat.status_turns_taken holds add (perks P3:
+	# Welltempered's -1 on control); a status that lasts never drops below 1.
+	if duration > 0 and "effect_holds" in unit:
+		var taken: Dictionary = {"status": status, "polarity": str(def.get("polarity", "")),
+			"categories": def.get("categories", [])}
+		duration = maxi(1, duration + int(ValuePaths.apply_to(unit, "stat.status_turns_taken", 0.0, taken)))
 
 	# Check if already present and handle stacking.
 	#
@@ -8323,8 +8344,8 @@ func technique_refusal(user: Node, technique_id: String, source: Dictionary = {}
 			and user.used_this_turn.get(technique_id, false):
 		return "Already used this turn"
 	var cost: Dictionary = t.get("cost", {})
-	if int(cost.get("stamina", 0)) > user.current_stamina:
-		return "Not enough stamina (%d/%d)" % [user.current_stamina, int(cost.get("stamina", 0))]
+	if technique_stamina_cost(user, cost) > user.current_stamina:
+		return "Not enough stamina (%d/%d)" % [user.current_stamina, technique_stamina_cost(user, cost)]
 	if int(cost.get("mana", 0)) > user.current_mana:
 		return "Not enough mana (%d/%d)" % [user.current_mana, int(cost.get("mana", 0))]
 	if int(cost.get("hp", 0)) >= user.current_hp and int(cost.get("hp", 0)) > 0:
@@ -8382,6 +8403,17 @@ func _carries_charm(unit: Node, school: String) -> bool:
 ## be used and aimed there, cast it through the spell pipeline, then pay — the
 ## cost, the action (free / standard / ends_turn) and the uses. Nothing is
 ## spent when it does not go off.
+## The stamina a technique costs `user`: its listed cost, raised or cut by
+## the user's stat.stamina_cost_pct holds (perks P3, Hard to Tire), never
+## below 0. The arena shows this number and use_technique spends it.
+func technique_stamina_cost(user: Node, cost: Dictionary) -> int:
+	var listed: int = int(cost.get("stamina", 0))
+	if listed <= 0 or user == null or not "effect_holds" in user:
+		return maxi(0, listed)
+	var pct: float = ValuePaths.apply_to(user, "stat.stamina_cost_pct", 0.0)
+	return maxi(0, int(round(listed * (1.0 + pct / 100.0))))
+
+
 func use_technique(user: Node, technique_id: String, target_pos: Vector2i,
 		source: Dictionary = {}, choice: int = -1) -> Dictionary:
 	var why: String = technique_refusal(user, technique_id, source)
@@ -8413,8 +8445,8 @@ func use_technique(user: Node, technique_id: String, target_pos: Vector2i,
 	if not result.get("success", false):
 		return result
 	var cost: Dictionary = t.get("cost", {})
-	if int(cost.get("stamina", 0)) > 0:
-		user.use_stamina(int(cost["stamina"]))
+	if technique_stamina_cost(user, cost) > 0:
+		user.use_stamina(technique_stamina_cost(user, cost))
 	if int(cost.get("mana", 0)) > 0:
 		user.current_mana = maxi(0, user.current_mana - int(cost["mana"]))
 	if int(cost.get("hp", 0)) > 0:
@@ -8595,6 +8627,9 @@ func _applies_to_spell(applies_to: Dictionary, spell: Dictionary) -> bool:
 	if applies_to.has("status") and str(spell.get("status", "")) != str(applies_to["status"]):
 		return false
 	if applies_to.has("polarity") and str(spell.get("polarity", "")) != str(applies_to["polarity"]):
+		return false
+	# A status category (perks P3): only a status being put on has categories.
+	if applies_to.has("category") and not str(applies_to["category"]) in spell.get("categories", []):
 		return false
 	# The damage type being dealt (SpellPipeline passes it), else the spell's own.
 	if applies_to.has("damage_type") and str(spell.get("damage_type", SpellInfo.damage_type_of(spell))) \
@@ -9353,6 +9388,9 @@ func _process_on_hit_perks(attacker: Node, defender: Node, result: Dictionary) -
 	# The `first_hit_on_target` condition: this foe has now been hit.
 	if "enemies_hit_this_combat" in attacker and not defender in attacker.enemies_hit_this_combat:
 		attacker.enemies_hit_this_combat.append(defender)
+	if "hits_on_target" in attacker:
+		var hid: int = defender.get_instance_id()
+		attacker.hits_on_target[hid] = int(attacker.hits_on_target.get(hid, 0)) + 1
 
 	# Electrified_Weapon: stun_chance_on_hit — 25% chance to Stun defender for 1 turn on any hit
 	if StatusRules.has_flag(attacker, "stun_chance_on_hit") and randf() < 0.25:

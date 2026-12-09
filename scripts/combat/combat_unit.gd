@@ -87,6 +87,11 @@ var dealing_type: String = ""
 var casting_spell: Dictionary = {}
 var selected_ammo_id: String = ""  # Which ammo is loaded; "" = default (bone arrow/bolt)
 var enemies_hit_this_combat: Array = []  # Tracks enemies hit for cheap_shot (first-attack crit bonus)
+## Perks P3: hits landed on each unit this fight, by instance id
+## (the hits_on_target_at_least condition), and turns this unit has begun
+## (target_not_acted). A fight is a fresh CombatUnit, so both start at zero.
+var hits_on_target: Dictionary = {}
+var turns_taken_this_combat: int = 0
 var marked_target: Node = null             # Target marked by call_the_shot; first ally to attack gets bonus
 var is_marked: bool = false               # Set on the defender by call_the_shot; cleared on first hit or defender's turn start
 var is_stealthed: bool = false             # Whether this unit is in stealth (shadow_strike system)
@@ -880,6 +885,27 @@ func _perk_condition_met(condition: String, target: Node = null) -> bool:
 		"chanting":
 			return not active_mantras.is_empty()
 
+		# ── Perks P3 ──
+		"target_ranged":
+			return target != null and target.has_method("is_ranged_weapon") and target.is_ranged_weapon()
+		"reaction_blow":
+			return CombatManager._reaction_depth > 0
+		"target_not_acted":
+			return target != null and "turns_taken_this_combat" in target \
+				and target.turns_taken_this_combat == 0
+		"on_high_ground":
+			return CombatManager.combat_grid != null \
+				and CombatManager.combat_grid.get_tile_height(grid_position) > 0
+		"wearing_full_set":
+			for slot in ["head", "chest", "legs"]:
+				if ItemSystem.get_equipped_item(character_data, slot) == "":
+					return false
+			return true
+		"two_handed":
+			return bool(get_equipped_weapon().get("two_handed", false))
+		"against_area":
+			return SaveSystem.against_area
+
 	# ── The ground under this unit: on_terrain_<ground key> ──
 	if condition.begins_with(CombatStats.TERRAIN_CONDITION_PREFIX):
 		var ground: Dictionary = Ground.by_key(
@@ -907,6 +933,9 @@ func is_wearing_heavy_armor() -> bool:
 
 ## True when an enemy stands directly behind this unit, relative to its facing.
 func is_flanked() -> bool:
+	# `cannot_be_flanked` (perks P3, The Water Finds the Crack).
+	if StatusRules.has_flag(self, "cannot_be_flanked"):
+		return false
 	var behind: Vector2i = grid_position - facing
 	var unit_behind = CombatManager.get_unit_at(behind)
 	return unit_behind != null and unit_behind.is_alive() and unit_behind.team != team

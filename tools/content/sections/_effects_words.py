@@ -111,7 +111,13 @@ STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged
               "summon_budget_pct": "% to the budget its summons are built from",
               "roll_bonus": "to every save", "healing_taken": "healing received",
               "damage_redirect_pct": "% of the damage it takes goes to its protector",
-              "teleport_block": "% chance a teleport fails"}
+              "teleport_block": "% chance a teleport fails",
+              "save_bonus": "% to every save",
+              "status_turns_taken": "turns on the statuses put on it",
+              "stamina_cost_pct": "% stamina cost",
+              "cover_ignore_pct": "% of a target's cover ignored",
+              "damage_soak": "damage taken off every hit",
+}
 
 
 def _applies_words(e: dict) -> str:
@@ -207,8 +213,15 @@ def _amount(a) -> str:
             return f"{int(a.get('pct', 100))}% of the spell's mana cost"
         if a.get("from") == "allies.hp_lost_pct":
             return "the allies' average share of HP lost"
+        if a.get("from") == "armor.pieces":
+            return f"{int(a.get('pct', 100))}% of the armour pieces worn" + \
+                (f" (at most {_num(a['cap'])})" if "cap" in a else "")
         who, _, path = str(a.get("from", "")).partition(".")
-        text = f"{int(a.get('pct', 100))}% of the {who}'s {path.split('.')[-1].replace('_', ' ').capitalize()}"
+        shown = path.split('.')[-1].replace('_', ' ').capitalize()
+        if "or_from" in a:
+            shown = "highest of " + ", ".join(
+                [shown] + [str(o).split(".")[-1].replace("_", " ").capitalize() for o in a["or_from"]])
+        text = f"{int(a.get('pct', 100))}% of the {who}'s {shown}"
         if "add" in a:
             text += " + " + _num(a["add"])
         if "cap" in a:
@@ -270,6 +283,13 @@ COND_WORDS = {
     "target_debuffed": "against a debuffed foe", "target_moved": "against a foe that moved this turn",
     "first_hit_on_target": "on its first hit on each foe", "critical_blow": "on a critical hit",
     "chanting": "while chanting",
+    "target_ranged": "against a foe with a ranged weapon",
+    "reaction_blow": "on a reaction attack",
+    "target_not_acted": "against a foe that has not acted yet",
+    "on_high_ground": "on high ground",
+    "wearing_full_set": "in a full set of armour (head, chest and legs)",
+    "two_handed": "with a two-handed weapon",
+    "against_area": "against area spells",
 }
 
 
@@ -288,6 +308,8 @@ def condition_words(cond) -> str:
         return _units_near_words(arg)
     if key == "any_of":
         return " or ".join(condition_words(c) for c in arg)
+    if key == "none_of":
+        return "unless " + " or ".join(condition_words(c) for c in arg)
     if key == "against":
         return "against a foe " + ", ".join(condition_words(c) for c in arg)
     if key == "target_has":
@@ -326,6 +348,10 @@ def condition_words(cond) -> str:
         return "on itself only" if arg else "not on itself"
     if key == "target_has_flag":
         return "if it " + _lc(FLAG_LABELS.get(str(arg), str(arg).replace("_", " ")))
+    if key == "damage_at_least_pct_of_hp":
+        return f"when the hit deals at least {int(arg)}% of the foe's max HP"
+    if key == "hits_on_target_at_least":
+        return f"after {int(arg)} hits on the same foe"
     return "%s %s" % (key.replace("_", " "), arg)
 
 
