@@ -44,7 +44,7 @@ const ABSORPTION_CAP: float = 200.0
 ## things that happen to you: you resist catching them, not the harm once
 ## caught. `disease` and `poison` are read by WoundSystem; `bleed` is read by
 ## CombatManager when a status is applied.
-const AFFLICTIONS: Array[String] = ["bleed", "poison", "disease"]
+static var AFFLICTIONS: Array[String] = VocabData.list("Resistance", "AFFLICTIONS")
 
 ## The highest chance any affliction resistance may reach. Something must always
 ## be able to go wrong.

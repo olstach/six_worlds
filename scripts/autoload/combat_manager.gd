@@ -5414,7 +5414,7 @@ func _equipment_grants_immunity(unit: Node, status: String) -> bool:
 	return false
 
 
-const IMMUNE_PREFIX: String = EffectVocab.IMMUNE_FLAG_PREFIX
+static var IMMUNE_PREFIX: String = VocabData.text("EffectVocab", "IMMUNE_FLAG_PREFIX")
 
 
 ## A chance to shrug off `status` (stage 4): `resist.<Status>`, plus

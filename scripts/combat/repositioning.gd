@@ -27,20 +27,20 @@ class_name Repositioning
 ## actually moving it, the same split AuraSystem uses.
 
 ## How a unit may be moved.
-const MODES: Array[String] = [
-	"push",      # travelled, away from the source
-	"pull",      # travelled, toward the source
-	"scatter",   # placed, random walkable tile within range
-	"teleport",  # placed, to a named tile
-	"swap",      # placed, exchanging with the unit at the aim tile
-	"behind",    # placed, to the far side of the target from the source
-	"adjacent",  # placed, to any free tile beside the target
-	"dash",      # the caster runs (its own paths, up to `tiles` steps) to the
-	             # tile nearest the target within its weapon's reach (perks P2:
-	             # Lunge). CombatManager.dash_toward moves it, not reposition().
-	"withdraw",  # placed, to the first free tile of its own side's back line
-	             # (perks P2: Strategic Withdrawal)
-]
+## In vocab.json; notes kept from the old literal:
+##   push: travelled, away from the source
+##   pull: travelled, toward the source
+##   scatter: placed, random walkable tile within range
+##   teleport: placed, to a named tile
+##   swap: placed, exchanging with the unit at the aim tile
+##   behind: placed, to the far side of the target from the source
+##   adjacent: placed, to any free tile beside the target
+##   dash: the caster runs (its own paths, up to `tiles` steps) to the
+##   tile nearest the target within its weapon's reach (perks P2:
+##   Lunge). CombatManager.dash_toward moves it, not reposition().
+##   withdraw: placed, to the first free tile of its own side's back line
+##   (perks P2: Strategic Withdrawal)
+static var MODES: Array[String] = VocabData.list("Repositioning", "MODES")
 
 ## Modes that cross the ground between origin and destination, and so can be
 ## stopped part-way. Everything else arrives regardless of what is in between.

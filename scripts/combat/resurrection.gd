@@ -28,10 +28,10 @@ class_name Resurrection
 ## asks "is there room in the party".
 
 ## The three acts, in ascending order of what they undo.
-const TIERS: Array[String] = ["stabilise", "revive", "raise"]
+static var TIERS: Array[String] = VocabData.list("Resurrection", "TIERS")
 
 ## Scopes a resurrection effect may cover.
-const SCOPES: Array[String] = ["single", "all_allies"]
+static var SCOPES: Array[String] = VocabData.list("Resurrection", "SCOPES")
 
 
 static func is_tier(tier: String) -> bool:

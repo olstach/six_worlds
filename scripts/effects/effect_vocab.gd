@@ -14,11 +14,12 @@ extends RefCounted
 ##     refactor exists to end.
 ##   * Unknown names are errors, never silently defaulted. validate() returns
 ##     human-readable strings; an empty array means the effect is valid.
-##   * tools/effect_check.py (the Python mirror, imported by
+##   * The lists live in resources/data/vocab.json (content editor phase 1).
+##     Each is a `static var` read through VocabData, so the code still writes
+##     EffectVocab.OPS; tools/effect_check.py (the Python mirror, imported by
 ##     tools/validate_data.py and tested by tools/test_effect_vocab.py) reads
-##     the literal `const NAME: Array[String] = [...]` lists and the two
-##     Dictionary consts below with a regex, so every list it needs stays a
-##     plain literal of quoted strings. Change a rule here, change it there.
+##     the same file. A list is changed in vocab.json, once. The RULES (the
+##     validate_* functions) are mirrored: change a rule here, change it there.
 
 # ── The approved lists ───────────────────────────────────────────────────────
 
@@ -38,192 +39,156 @@ extends RefCounted
 ##            (Mudra of Touching the Earth). One of the four per effect.
 ##   corpse   `action: destroy` leaves its recipient no body to raise
 ##            (Balefire, Funeral Pyre, Death Rites)
-const OPS: Array[String] = [
-	"damage", "heal", "modify", "status", "move", "kill", "summon", "zone", "resurrect",
-	"attack", "negate", "reflect", "pick_one", "terrain", "corpse", "raise", "grant",
-	# Stage 5, the map (WorldOps): the party goes somewhere, sees something,
-	# or a creature out on the map is put to sleep, pushed away, banished.
-	"travel", "reveal", "affect_mob",
-	# Perks P1, each universal: the recipient enters stealth (`stealth`),
-	# regains `amount` actions up to its most (`action`), advances its
-	# chanted mantras by `advance` (`chant`).
-	"stealth", "action", "chant",
-	# Perks P2: the caster's weapon blow at the recipient — a hit roll and its
-	# weapon's damage, no procs, at `power_pct` (the old deals_damage); it
-	# tells the effects after it whether it landed (`blow_landed`). And the
-	# caster marks the recipient (Call the Shot's mark).
-	"strike", "mark",
-	# Perks P2 Task 4: the caster's next ranged attack carries a single-target
-	# spell it knows (`spell`, or the best it can pay for), paid now.
-	"imbue",
-	# Perks P1: nobody marks the recipient any more (Call the Shot's marks).
-	"unmark",
-	# Perks P2 Task 6, each universal: the caster studies the recipient (the
-	# arena shows what it learns, `examine`); one option of `of`, as its user
-	# chooses (`choose`); the recipient puts on a charm it carries, with
-	# `adds` held for that charm's school too (`attune`); the recipient
-	# changes to the caster's side (`recruit`); the caster takes one item the
-	# recipient carries (`steal_item`).
-	"examine", "choose", "attune", "recruit", "steal_item",
-	# Normalization loose ends (camp activities as data), each universal and
-	# resolved off the battlefield (WorldOps):
-	#   first_of      the first of `of` ({if?, effects}) whose `if` holds
-	#                 (judged on the effect's target); the rest are skipped
-	#   calm          eases each recipient's emotional pressure `amount`
-	#                 toward its baseline
-	#   purify_karma  a purification at `tier` (0-3), the caster's `skill`
-	#                 its strength (KarmaSystem.perform_purification)
-	#   purge_trait   tries to shed one trait: for each of `by` ({skill,
-	#                 min?}) in turn, the party's best at that skill tries the
-	#                 traits that skill purges (and no earlier one does);
-	#                 `ease` lowers the difficulty; one at most
-	#   count         adds `by` to a counter on the recipient's sheet (`name`;
-	#                 the condition count_at_least reads it)
-	#   repair        every item the recipient wears back to full durability
-	#   teach_spell   the caster teaches the most advanced spell it knows to
-	#                 a member who can work its school and lacks it
-	#   improve_item  the first of `slots` the caster wears becomes its own
-	#                 copy with its biggest stat `pct`% better (at least 1)
-	#   cure          wounds healed across the party: `kind` wounds (field
-	#                 surgery, the caster's `skill`; `all`: every one) or
-	#                 spirit (a spiritual cure by the caster's `skill`)
-	#   camp_event    a camp event follows (with the effect's `chance`)
-	#   forage        what the ground under the party yields (terrain.json),
-	#                 more with the caster's `skill` (one per `per` levels)
-	"first_of", "calm", "purify_karma", "purge_trait", "count", "repair", "teach_spell",
-	"improve_item", "cure", "camp_event", "forage",
-]
+## In vocab.json; notes kept from the old literal:
+##   Stage 5, the map (WorldOps): the party goes somewhere, sees something,
+##   or a creature out on the map is put to sleep, pushed away, banished.
+##   Perks P1, each universal: the recipient enters stealth (`stealth`),
+##   regains `amount` actions up to its most (`action`), advances its
+##   chanted mantras by `advance` (`chant`).
+##   Perks P2: the caster's weapon blow at the recipient — a hit roll and its
+##   weapon's damage, no procs, at `power_pct` (the old deals_damage); it
+##   tells the effects after it whether it landed (`blow_landed`). And the
+##   caster marks the recipient (Call the Shot's mark).
+##   Perks P2 Task 4: the caster's next ranged attack carries a single-target
+##   spell it knows (`spell`, or the best it can pay for), paid now.
+##   Perks P1: nobody marks the recipient any more (Call the Shot's marks).
+##   Perks P2 Task 6, each universal: the caster studies the recipient (the
+##   arena shows what it learns, `examine`); one option of `of`, as its user
+##   chooses (`choose`); the recipient puts on a charm it carries, with
+##   `adds` held for that charm's school too (`attune`); the recipient
+##   changes to the caster's side (`recruit`); the caster takes one item the
+##   recipient carries (`steal_item`).
+##   Normalization loose ends (camp activities as data), each universal and
+##   resolved off the battlefield (WorldOps):
+##   first_of      the first of `of` ({if?, effects}) whose `if` holds
+##   (judged on the effect's target); the rest are skipped
+##   calm          eases each recipient's emotional pressure `amount`
+##   toward its baseline
+##   purify_karma  a purification at `tier` (0-3), the caster's `skill`
+##   its strength (KarmaSystem.perform_purification)
+##   purge_trait   tries to shed one trait: for each of `by` ({skill,
+##   min?}) in turn, the party's best at that skill tries the
+##   traits that skill purges (and no earlier one does);
+##   `ease` lowers the difficulty; one at most
+##   count         adds `by` to a counter on the recipient's sheet (`name`;
+##   the condition count_at_least reads it)
+##   repair        every item the recipient wears back to full durability
+##   teach_spell   the caster teaches the most advanced spell it knows to
+##   a member who can work its school and lacks it
+##   improve_item  the first of `slots` the caster wears becomes its own
+##   copy with its biggest stat `pct`% better (at least 1)
+##   cure          wounds healed across the party: `kind` wounds (field
+##   surgery, the caster's `skill`; `all`: every one) or
+##   spirit (a spiritual cure by the caster's `skill`)
+##   camp_event    a camp event follows (with the effect's `chance`)
+##   forage        what the ground under the party yields (terrain.json),
+##   more with the caster's `skill` (one per `per` levels)
+static var OPS: Array[String] = VocabData.list("EffectVocab", "OPS")
 ## The camp ops above done once per effect, not once per recipient.
-const ONCE_WORLD_OPS: Array[String] = ["first_of", "purify_karma", "purge_trait", "teach_spell",
-	"improve_item", "cure", "camp_event", "forage"]
+static var ONCE_WORLD_OPS: Array[String] = VocabData.list("EffectVocab", "ONCE_WORLD_OPS")
 ## What a `cure` op heals.
-const CURE_KINDS: Array[String] = ["wounds", "spirit"]
+static var CURE_KINDS: Array[String] = VocabData.list("EffectVocab", "CURE_KINDS")
 
 ## `travel` how: a tile on this map (aimed, within `range`), the nearest
 ## refuge, another plane for `steps` (excursion) or for good (gate, toward
 ## `world` when the caster chose one), the last place the party healed.
-const TRAVEL_HOW: Array[String] = ["tile", "refuge", "excursion", "gate", "sanctuary"]
+static var TRAVEL_HOW: Array[String] = VocabData.list("EffectVocab", "TRAVEL_HOW")
 ## `reveal` what (MapManager.reveal): the ground, creatures, places worth
 ## walking to, the nearest shelter, or all of it; `radius` (-1: the map),
 ## `nearest` (how many of the nearest).
-const REVEAL_WHAT: Array[String] = ["terrain", "mobs", "places", "shelter", "all"]
+static var REVEAL_WHAT: Array[String] = VocabData.list("EffectVocab", "REVEAL_WHAT")
 ## The ground a `reveal` maps: a square of `radius` (the default) or a diamond
 ## (steps along the grid: a watch walking the camp's edge).
-const REVEAL_SHAPES: Array[String] = ["square", "diamond"]
+static var REVEAL_SHAPES: Array[String] = VocabData.list("EffectVocab", "REVEAL_SHAPES")
 ## `affect_mob` what (MapManager.MOB_EFFECTS) on the creature at the aimed tile.
-const AFFECT_MOB_WHAT: Array[String] = ["sleep", "befriend", "displace", "banish"]
+static var AFFECT_MOB_WHAT: Array[String] = VocabData.list("EffectVocab", "AFFECT_MOB_WHAT")
 ## A spell's map aim (`target.map.aim`): a tile, a creature, a world.
-const MAP_AIMS: Array[String] = ["tile", "mob", "world"]
+static var MAP_AIMS: Array[String] = VocabData.list("EffectVocab", "MAP_AIMS")
 
 ## `grant` (stage 5): something given to (or, with `spend`, taken from) the
 ## party or a member that is not a number on a sheet — what an event, a
 ## quest or a shrine hands out (Grants does each). `what` -> its own fields:
-const GRANT_FIELDS: Dictionary = {
-	"xp": ["amount", "own"],              # to the party, shared as any XP (own: to the recipient)
-	"gold": ["amount", "spend"],          # a number or a GRANT_TOKENS word
-	"item": ["id", "one_of", "count"],    # an item id or a random token; or `count` picks of `one_of`
-	"spell": ["school", "id"],            # that spell, or a random one of the school
-	# pct: of the stores; up_to: tops the stores up to that (x the party's
-	# size with per_member) and no further.
-	"supply": ["kind", "amount", "spend", "pct", "up_to", "per_member"],
-	"flag": ["name", "value", "add"],     # a world flag (add: a number added to it)
-	"karma": ["realm", "amount"],
-	"trait": ["id", "remove"],            # on each recipient
-	"wound": ["id", "body_location"],     # on each recipient
-	"sever": ["part"],                    # a body part, on each recipient
-	"skill": ["id", "amount", "cap"],     # the bought level, to `cap` at most
-	"attribute": ["id", "amount"],        # the bought value ("random": any one)
-	"resurrect": ["hp_pct"],              # the party's most recent loss
-	"quest": ["quest"],                   # a quest definition, registered
-	# A charm of the recipient's best school of `schools` (at least `min`, and
-	# its `skill` too): middling when the two make `middling_at`, else common.
-	"charm": ["schools", "skill", "min", "middling_at"],
-}
+## In vocab.json; notes kept from the old literal:
+##   xp: to the party, shared as any XP (own: to the recipient)
+##   gold: a number or a GRANT_TOKENS word
+##   item: an item id or a random token; or `count` picks of `one_of`
+##   spell: that spell, or a random one of the school
+##   pct: of the stores; up_to: tops the stores up to that (x the party's
+##   size with per_member) and no further.
+##   flag: a world flag (add: a number added to it)
+##   trait: on each recipient
+##   wound: on each recipient
+##   sever: a body part, on each recipient
+##   skill: the bought level, to `cap` at most
+##   attribute: the bought value ("random": any one)
+##   resurrect: the party's most recent loss
+##   quest: a quest definition, registered
+##   A charm of the recipient's best school of `schools` (at least `min`, and
+##   its `skill` too): middling when the two make `middling_at`, else common.
+static var GRANT_FIELDS: Dictionary = VocabData.dict("EffectVocab", "GRANT_FIELDS")
 ## The grants given once, however many recipients `to` names (they are the
 ## party's, not a member's).
-const GRANT_ONCE: Array[String] = ["xp", "gold", "item", "spell", "supply", "flag", "karma",
-	"resurrect", "quest", "charm"]
+static var GRANT_ONCE: Array[String] = VocabData.list("EffectVocab", "GRANT_ONCE")
 ## The fields each `what` cannot do without.
-const GRANT_REQUIRED: Dictionary = {
-	"xp": ["amount"], "gold": ["amount"], "supply": ["kind"],
-	"charm": ["schools", "skill"],
-	"flag": ["name"], "karma": ["realm", "amount"], "trait": ["id"], "wound": ["id"],
-	"skill": ["id"], "attribute": ["id", "amount"], "quest": ["quest"],
-}
+static var GRANT_REQUIRED: Dictionary = VocabData.dict("EffectVocab", "GRANT_REQUIRED")
 ## The words an amount of gold or supply may be (Grants resolves them).
-const GRANT_TOKENS: Array[String] = ["small", "small_moderate", "moderate", "large", "some"]
-const SUPPLY_KINDS: Array[String] = ["food", "herbs", "reagents", "scrap"]
+static var GRANT_TOKENS: Array[String] = VocabData.list("EffectVocab", "GRANT_TOKENS")
+static var SUPPLY_KINDS: Array[String] = VocabData.list("EffectVocab", "SUPPLY_KINDS")
 
 ## The terrain effects a `terrain` op may name: CombatGrid.TerrainEffect, in
-## lower case. A literal, so the Python mirror can read it.
-const TERRAIN_NAMES: Array[String] = [
-	"fire", "ice", "poison", "acid", "blessed", "cursed", "wet", "stormy", "void", "smoke",
-]
+## lower case.
+static var TERRAIN_NAMES: Array[String] = VocabData.list("EffectVocab", "TERRAIN_NAMES")
 
 ## What a `corpse` op does to the body.
-const CORPSE_ACTIONS: Array[String] = ["destroy"]
+static var CORPSE_ACTIONS: Array[String] = VocabData.list("EffectVocab", "CORPSE_ACTIONS")
 
 ## The obstacles a `terrain` op may leave: CombatGrid.ObstacleType, lower case.
-const OBSTACLE_NAMES: Array[String] = ["tree", "rock", "pillar", "barricade", "fallen_tree"]
+static var OBSTACLE_NAMES: Array[String] = VocabData.list("EffectVocab", "OBSTACLE_NAMES")
 
 ## Ops that only make sense BEFORE an attack or spell lands, because they
 ## change what it does: `negate` (it misses outright) and `reflect` (it turns
 ## back on whoever sent it). They are refused anywhere except in a status
 ## trigger whose `on` is one of INTERCEPT_TRIGGERS, where the hook that fired
 ## the trigger reads them and acts on the attack itself.
-const INTERCEPT_OPS: Array[String] = ["negate", "reflect"]
+static var INTERCEPT_OPS: Array[String] = VocabData.list("EffectVocab", "INTERCEPT_OPS")
 
 ## Whom an `attack` op swings at. `source` is whoever set the trigger off.
 ## `target` is the recipient of the effect (Burrow strikes whom it surfaced by).
-const ATTACK_TARGETS: Array[String] = ["source", "target"]
+static var ATTACK_TARGETS: Array[String] = VocabData.list("EffectVocab", "ATTACK_TARGETS")
 
 ## Whose side a `summon` fights on: the caster's (default) or the target's.
 ## `target` is for a status whose expiry hatches something out of its carrier
 ## (Infected), which has always joined the carrier's side.
-const SUMMON_OWNERS: Array[String] = ["caster", "target"]
+static var SUMMON_OWNERS: Array[String] = VocabData.list("EffectVocab", "SUMMON_OWNERS")
 
 ## How a `modify` changes a value.
-const MODES: Array[String] = [
-	"fortify", "drain", "damage", "restore", "absorb", "set", "multiply", "raise_to",
-]
+static var MODES: Array[String] = VocabData.list("EffectVocab", "MODES")
 
 ## Which modes each namespace accepts. `resource` modes are all instant
 ## (restore / drain / absorb act once); the others last while their status does.
-const MODES_BY_NAMESPACE: Dictionary = {
-	"resource": ["restore", "drain", "absorb"],
-	# `raise_to` (leftovers): lifts the value to at least `amount`, as a
-	# fortify by the difference worked out when it lands (Multiplying's Deity
-	# Yoga casts as if at level 5).
-	"attribute": ["fortify", "drain", "damage", "restore", "raise_to"],
-	"skill": ["fortify", "drain", "damage", "restore", "raise_to"],
-	"stat": ["fortify", "drain", "set", "multiply"],
-	"resist": ["fortify", "drain", "set"],
-	# Group targets: one effect on many `skill.` / `attribute.` values.
-	"skills": ["fortify", "drain", "damage", "restore", "raise_to"],
-	"attributes": ["fortify", "drain", "damage", "restore", "raise_to"],
-	# Affinity is held on the unit like a stat; pressure is instant.
-	"affinity": ["fortify", "drain", "set", "multiply"],
-	"pressure": ["fortify", "drain"],
-	# A spell's propagation numbers, held by a status or item (stage 3c):
-	# `propagation.<kind>.<field>`, filtered by the modify's `applies_to`.
-	"propagation": ["fortify", "drain"],
-	"world": ["fortify", "drain", "multiply"],
-}
+## In vocab.json; notes kept from the old literal:
+##   `raise_to` (leftovers): lifts the value to at least `amount`, as a
+##   fortify by the difference worked out when it lands (Multiplying's Deity
+##   Yoga casts as if at level 5).
+##   Group targets: one effect on many `skill.` / `attribute.` values.
+##   Affinity is held on the unit like a stat; pressure is instant.
+##   A spell's propagation numbers, held by a status or item (stage 3c):
+##   `propagation.<kind>.<field>`, filtered by the modify's `applies_to`.
+static var MODES_BY_NAMESPACE: Dictionary = VocabData.dict("EffectVocab", "MODES_BY_NAMESPACE")
 
 ## The categories of skills.json a group path `skills.<category>` may name.
-const SKILL_GROUP_CATEGORIES: Array[String] = ["magic", "combat", "general"]
+static var SKILL_GROUP_CATEGORIES: Array[String] = VocabData.list("EffectVocab", "SKILL_GROUP_CATEGORIES")
 
 ## The first word of a value path ("attribute.strength"). `propagation`,
 ## `spell`, `party` and `world` are added in later stages.
-const NAMESPACES: Array[String] = ["attribute", "skill", "resource", "stat", "resist",
-	"skills", "attributes", "affinity", "pressure", "propagation", "world"]
+static var NAMESPACES: Array[String] = VocabData.list("EffectVocab", "NAMESPACES")
 
 ## `summons.<path>` (normalization loose ends): a hold its holder keeps for
 ## every summon it owns (ValuePaths reads it on each one, live) — "+10 max HP
 ## for all my summons". Only a held value can be lent so, and only by a hold.
-const SUMMONS_PREFIX: String = "summons."
-const SUMMONS_NAMESPACES: Array[String] = ["stat", "resist", "attribute", "skill", "attributes", "skills"]
-const SUMMONS_MODES: Array[String] = ["fortify", "drain", "set", "multiply"]
+static var SUMMONS_PREFIX: String = VocabData.text("EffectVocab", "SUMMONS_PREFIX")
+static var SUMMONS_NAMESPACES: Array[String] = VocabData.list("EffectVocab", "SUMMONS_NAMESPACES")
+static var SUMMONS_MODES: Array[String] = VocabData.list("EffectVocab", "SUMMONS_MODES")
 
 ## The `world.` values (stage 5): numbers about life off the battlefield,
 ## held like stats (a trait's `effects`, a status's holds) and read through
@@ -244,26 +209,21 @@ const SUMMONS_MODES: Array[String] = ["fortify", "drain", "set", "multiply"]
 ##   daily_gold_pct         % of the gold held paid in at each day's end
 ##   daily_gold_min         ... at least this much
 ##   wear_pct               % on how fast weapons wear (the lowest counts)
-const WORLD_VALUES: Array[String] = ["food_use", "rest_recovery", "travel_speed_pct",
-	"forage_yield", "rest_mantra_pct",
-	"shop_price_pct", "restock_rate_pct", "mercenary_cost_pct", "investment_slots", "investment_return_pct", "daily_gold_pct", "daily_gold_min", "wear_pct"]
-const WORLD_MULTIPLIERS: Array[String] = ["food_use", "rest_recovery", "forage_yield"]
+static var WORLD_VALUES: Array[String] = VocabData.list("EffectVocab", "WORLD_VALUES")
+static var WORLD_MULTIPLIERS: Array[String] = VocabData.list("EffectVocab", "WORLD_MULTIPLIERS")
 
 ## Namespaces a number is never READ from (a pct_of or a borrow): a group is
 ## many values, and pressure is only ever pushed.
-const UNREADABLE_NAMESPACES: Array[String] = ["skills", "attributes", "pressure", "propagation"]
+static var UNREADABLE_NAMESPACES: Array[String] = VocabData.list("EffectVocab", "UNREADABLE_NAMESPACES")
 
-const ATTRIBUTES: Array[String] = [
-	"strength", "constitution", "finesse", "focus", "awareness", "charm", "luck",
-]
+static var ATTRIBUTES: Array[String] = VocabData.list("EffectVocab", "ATTRIBUTES")
 
-const RESOURCES: Array[String] = ["hp", "mana", "stamina", "temp_hp"]
+static var RESOURCES: Array[String] = VocabData.list("EffectVocab", "RESOURCES")
 
 ## The stats a `stat.` path may name in stage 1: exactly the ones whose
 ## CombatUnit getter reads timed modifiers back (CombatStats.MODIFIABLE minus
 ## save_bonus, which SaveSystem reads instead). Keys from CombatStats.DERIVED
-## join this list when a later stage reads them through ValuePaths. A literal
-## on purpose, so the Python mirror can read it.
+## join this list when a later stage reads them through ValuePaths.
 ##
 ## Stage 2b Task 8 added four that auras and zones needed, each with its reader:
 ##   max_hp                 CombatManager._refresh_aura_max_hp (stored as a delta)
@@ -277,85 +237,65 @@ const RESOURCES: Array[String] = ["hp", "mana", "stamina", "temp_hp"]
 ##                          spellpower bonus (a charm's; any status's)
 ##   lifesteal_pct          CombatManager._process_on_hit_perks: the % of a
 ##                          landed weapon blow's damage returned as HP
-const STATS: Array[String] = [
-	"initiative", "movement", "accuracy", "dodge",
-	"damage", "armor", "crit_chance", "spellpower",
-	"max_hp", "magic_damage_taken", "physical_damage_taken", "mana_cost_pct",
-	"range", "spellpower_pct", "lifesteal_pct",
-	# Leftovers (mantra descriptions), each universal:
-	#   roll_bonus           added to every d20 save the unit rolls
-	#   healing_taken        a multiplier (base 1) on every heal the unit gets
-	#   damage_redirect_pct  this % of the damage the unit takes goes instead
-	#                        to whoever gives it (an aura's emitter, a
-	#                        status's applier)
-	#   teleport_block       % chance a placed move (teleport, swap ...) of
-	#                        the unit fails
-	"roll_bonus", "healing_taken", "damage_redirect_pct", "teleport_block",
-	# Stage 5 (map boons): what a member's share of XP and the Luck jackpot
-	# are raised by, in % (they were derived numbers a map buff wrote into).
-	"xp_gain_pct", "loot_chance_pct",
-	# Perks P1, a weapon blow's own numbers (CombatManager._calculate_physical_damage),
-	# held by the attacker:
-	#   blow_power       a multiplier (base 1) on the blow before armour
-	#   blow_armor       a multiplier (base 1) on the armour it meets (set 0: none)
-	#   blow_damage      a multiplier (base 1) on what gets through
-	#   crit_multiplier  what a crit multiplies the blow by (1.5; set to change)
-	"blow_power", "blow_armor", "blow_damage", "crit_multiplier",
-	# Perks P1, held by the one struck:
-	#   wound_ward_pct  % chance a critical hit's lasting wound is shrugged off
-	#   crit_taken      a multiplier (base 1) on critical hits landing (0: none)
-	"wound_ward_pct", "crit_taken",
-	# Perks P1, held by a caster:
-	#   spell_damage    a multiplier (base 1) on its spells' damage
-	#   spell_healing   a multiplier (base 1) on its spells' healing
-	#   status_turns    turns added to the statuses it puts on (narrowed by
-	#                   applies_to: status, polarity, school of the spell cast)
-	"spell_damage", "spell_healing", "status_turns",
-	# Perks P1: added to the DC an enemy must beat to spot the hidden carrier
-	# (Soft Step); a multiplier (base 1) on a weapon oil's doses (Poisoner).
-	"stealth_dc", "oil_attacks",
-	# Perks P2: % of a spell's mana cost its caster takes as fire damage
-	# (Burn the Breath's overcast).
-	"cast_burn_pct",
-	# Loose ends: % added to the budget its summons are built from
-	# (CombatManager.summon_budget; the Jeweled Pagoda's empowered summon).
-	"summon_budget_pct",
-	# Perks P3 (each universal):
-	#   save_bonus          % added to every save the holder rolls (as a
-	#                       status's save_bonus: SaveSystem._bonus_for)
-	#   status_turns_taken  turns added to the statuses put ON the holder
-	#                       (drain shortens; never below 1; narrowed by
-	#                       applies_to: status, polarity, category)
-	#   stamina_cost_pct    % added to the stamina its techniques cost (drain: cheaper)
-	#   cover_ignore_pct    % of a target's cover the holder's ranged attacks ignore
-	#   damage_soak         points taken off every hit the holder takes
-	"save_bonus", "status_turns_taken", "stamina_cost_pct", "cover_ignore_pct", "damage_soak",
-	# Perks P3 Task 3, a caster's (each narrowed by applies_to):
-	#   spell_range  tiles added to its spells' range (a touch stays a touch)
-	#   spell_area   tiles added to its spells' area size
-	#   spell_dc     added to the DC of its spells' saves
-	#   push_tiles   tiles added to every push it makes
-	"spell_range", "spell_area", "spell_dc", "push_tiles",
-	# Perks P3 Task 4, a caster's (narrowed by applies_to):
-	#   spell_splash      a single-target spell also lands on the aimed
-	#                     unit's side within this many tiles of it
-	#   spell_splash_pct  ... at this % of its strength (none: 100)
-	"spell_splash", "spell_splash_pct",
-]
+## In vocab.json; notes kept from the old literal:
+##   Leftovers (mantra descriptions), each universal:
+##   roll_bonus           added to every d20 save the unit rolls
+##   healing_taken        a multiplier (base 1) on every heal the unit gets
+##   damage_redirect_pct  this % of the damage the unit takes goes instead
+##   to whoever gives it (an aura's emitter, a
+##   status's applier)
+##   teleport_block       % chance a placed move (teleport, swap ...) of
+##   the unit fails
+##   Stage 5 (map boons): what a member's share of XP and the Luck jackpot
+##   are raised by, in % (they were derived numbers a map buff wrote into).
+##   Perks P1, a weapon blow's own numbers (CombatManager._calculate_physical_damage),
+##   held by the attacker:
+##   blow_power       a multiplier (base 1) on the blow before armour
+##   blow_armor       a multiplier (base 1) on the armour it meets (set 0: none)
+##   blow_damage      a multiplier (base 1) on what gets through
+##   crit_multiplier  what a crit multiplies the blow by (1.5; set to change)
+##   Perks P1, held by the one struck:
+##   wound_ward_pct  % chance a critical hit's lasting wound is shrugged off
+##   crit_taken      a multiplier (base 1) on critical hits landing (0: none)
+##   Perks P1, held by a caster:
+##   spell_damage    a multiplier (base 1) on its spells' damage
+##   spell_healing   a multiplier (base 1) on its spells' healing
+##   status_turns    turns added to the statuses it puts on (narrowed by
+##   applies_to: status, polarity, school of the spell cast)
+##   Perks P1: added to the DC an enemy must beat to spot the hidden carrier
+##   (Soft Step); a multiplier (base 1) on a weapon oil's doses (Poisoner).
+##   Perks P2: % of a spell's mana cost its caster takes as fire damage
+##   (Burn the Breath's overcast).
+##   Loose ends: % added to the budget its summons are built from
+##   (CombatManager.summon_budget; the Jeweled Pagoda's empowered summon).
+##   Perks P3 (each universal):
+##   save_bonus          % added to every save the holder rolls (as a
+##   status's save_bonus: SaveSystem._bonus_for)
+##   status_turns_taken  turns added to the statuses put ON the holder
+##   (drain shortens; never below 1; narrowed by
+##   applies_to: status, polarity, category)
+##   stamina_cost_pct    % added to the stamina its techniques cost (drain: cheaper)
+##   cover_ignore_pct    % of a target's cover the holder's ranged attacks ignore
+##   damage_soak         points taken off every hit the holder takes
+##   Perks P3 Task 3, a caster's (each narrowed by applies_to):
+##   spell_range  tiles added to its spells' range (a touch stays a touch)
+##   spell_area   tiles added to its spells' area size
+##   spell_dc     added to the DC of its spells' saves
+##   push_tiles   tiles added to every push it makes
+##   Perks P3 Task 4, a caster's (narrowed by applies_to):
+##   spell_splash      a single-target spell also lands on the aimed
+##   unit's side within this many tiles of it
+##   spell_splash_pct  ... at this % of its strength (none: 100)
+static var STATS: Array[String] = VocabData.list("EffectVocab", "STATS")
 
 ## Stats read as a plain number of points added to something else, never as a
 ## total a getter can scale: only fortify and drain mean anything on them.
-const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_pct", "wound_ward_pct",
-	"status_turns", "stealth_dc", "cast_burn_pct", "summon_budget_pct",
-	"damage_redirect_pct", "teleport_block", "xp_gain_pct", "loot_chance_pct",
-	"save_bonus", "status_turns_taken", "stamina_cost_pct", "cover_ignore_pct", "damage_soak",
-	"spell_range", "spell_area", "spell_dc", "push_tiles", "spell_splash", "spell_splash_pct"]
+static var FLAT_ONLY_STATS: Array[String] = VocabData.list("EffectVocab", "FLAT_ONLY_STATS")
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
 ## taken by them. Only `multiply` means anything here; a fortify of 0.2 would
 ## turn a x1.2 into a x21 without a word, so the other modes are refused.
-const MULTIPLY_ONLY_STATS: Array[String] = ["magic_damage_taken", "physical_damage_taken",
-	"healing_taken", "blow_power", "blow_damage", "spell_damage", "spell_healing", "oil_attacks"]
+static var MULTIPLY_ONLY_STATS: Array[String] = VocabData.list("EffectVocab", "MULTIPLY_ONLY_STATS")
 
 ## Extra resist names beyond the damage types in damage_types.json. Each names
 ## a group of types, and Resistance decides which hits it reaches:
@@ -364,13 +304,13 @@ const MULTIPLY_ONLY_STATS: Array[String] = ["magic_damage_taken", "physical_dama
 ##   magic          every type marked `magic` (the elements, white, black)
 ## `resist.physical` also reaches the three physical subtypes; that is
 ## DamageType.scope_covers(), not a group here.
-const RESIST_GROUPS: Array[String] = ["all_elemental", "all", "magic"]
+static var RESIST_GROUPS: Array[String] = VocabData.list("EffectVocab", "RESIST_GROUPS")
 ## Resistances to STATUSES rather than damage (stage 4): `resist.<Status>` is
 ## the % chance that very status is shrugged off, and `resist.debuffs` the %
 ## chance any negative status is (CombatManager._resists_status).
 ## `resist.mental` (leftovers): the chance any status of category `mental`
 ## is (Feared, Charmed, Confused ...).
-const STATUS_RESIST_GROUPS: Array[String] = ["debuffs", "mental"]
+static var STATUS_RESIST_GROUPS: Array[String] = VocabData.list("EffectVocab", "STATUS_RESIST_GROUPS")
 ## `resist.<affliction>` (Resistance.AFFLICTIONS: bleed, poison, disease) is a
 ## resistance to CATCHING it, read by Resistance.resists_affliction. Poison is
 ## also a damage type, so resist.poison reduces poison damage as well.
@@ -379,7 +319,7 @@ const STATUS_RESIST_GROUPS: Array[String] = ["debuffs", "mental"]
 ## the effect is aimed at, which must be dead (Grave Soil's raise).
 ## `corpses_in_area`: one creature on every body in the spell's area, each
 ## body used up (Spore Explosion raises Fungal Zombies from the dead it made).
-const SUMMON_FROM: Array[String] = ["corpse", "corpses_in_area"]
+static var SUMMON_FROM: Array[String] = VocabData.list("EffectVocab", "SUMMON_FROM")
 
 ## The fields of a `save`: {stat, tier} builds the DC from the caster's
 ## `dc_stat` (Focus when it is left out); {stat, dc} is a fixed DC. Both add
@@ -388,167 +328,127 @@ const SUMMON_FROM: Array[String] = ["corpse", "corpses_in_area"]
 ## `dc_per_stack` (stage 4): a fixed `dc` rises this much per stack of the
 ## status (or the aura's carrier) the effect comes from: a mantra that grows
 ## harder to resist.
-const SAVE_FIELDS: Array[String] = ["stat", "tier", "dc", "dc_drop_per_pass", "dc_stat",
-	"dc_per_stack"]
+static var SAVE_FIELDS: Array[String] = VocabData.list("EffectVocab", "SAVE_FIELDS")
 
 # ── Spells (stage 3a) ────────────────────────────────────────────────────────
 
 ## The keys a migrated spell may have (spec 4.3). `upgrades` is data only
 ## (spec 9). Anything else fails as a typo; `special` is gone since 3b.
-const SPELL_FIELDS: Array[String] = [
-	"name", "schools", "subschool", "level", "theme", "tags", "description", "notes",
-	"cost", "target", "area", "save", "duration", "effects", "on_kill", "domain", "delivery",
-	"requires", "upgrades",
-	# Stage 5: what the spell does when cast on the map (WorldOps, grants,
-	# and the party ops), resolved by EffectResolver.resolve_world.
-	"world_effects",
-]
+## In vocab.json; notes kept from the old literal:
+##   Stage 5: what the spell does when cast on the map (WorldOps, grants,
+##   and the party ops), resolved by EffectResolver.resolve_world.
+static var SPELL_FIELDS: Array[String] = VocabData.list("EffectVocab", "SPELL_FIELDS")
 
 ## The old spell blocks, all converted to `cost`, `target`, `area`, `save` and
 ## `effects` by tools/migrate_spells.py (stage 3a Task 4). Nothing reads them
 ## any more, so validate_spell refuses a spell that still carries one.
-const LEGACY_SPELL_FIELDS: Array[String] = [
-	"mana_cost", "damage", "damage_type", "heal", "statuses_caused", "statuses_removed",
-	"status_ops", "resource_ops", "aoe", "save_type", "save_tier", "on_failed_save",
-	"on_passed_save", "on_allies", "on_enemies", "requires_status", "summon",
-	"summon_count", "zone", "push", "reposition", "scatter", "resurrection", "aura",
-	"enemy_only", "range", "damage_per_turn", "cost_modifier", "damage_modifier",
-	# Stage 3b: every key was dropped, kept as a note, or built
-	# (tools/migrate_special_3b.py).
-	"special",
-]
+## In vocab.json; notes kept from the old literal:
+##   Stage 3b: every key was dropped, kept as a note, or built
+##   (tools/migrate_special_3b.py).
+static var LEGACY_SPELL_FIELDS: Array[String] = VocabData.list("EffectVocab", "LEGACY_SPELL_FIELDS")
 
 ## What a spell costs. Mana is the only cost the casting code charges.
-const COST_FIELDS: Array[String] = ["mana"]
+static var COST_FIELDS: Array[String] = VocabData.list("EffectVocab", "COST_FIELDS")
 
 ## The keys of a spell's `target` block: the three the game reads plus the
 ## hints today's spell data carries for the targeting UI.
-const TARGET_FIELDS: Array[String] = [
-	"type", "eligible", "range", "projectile", "creates", "requires_two_points",
-	"requires_los", "origin", "min_count", "max_count", "count_scales_with",
-	"upgrade_scaling", "note",
-	# Perks P2: the aimed tile must hold an obstacle, or one its user put up
-	# (TARGET_AIM_HOLDS).
-	"aim_holds",
-	# Stage 5: what the spell aims at on the map, {aim, range} (MAP_AIMS).
-	"map",
-]
+## In vocab.json; notes kept from the old literal:
+##   Perks P2: the aimed tile must hold an obstacle, or one its user put up
+##   (TARGET_AIM_HOLDS).
+##   Stage 5: what the spell aims at on the map, {aim, range} (MAP_AIMS).
+static var TARGET_FIELDS: Array[String] = VocabData.list("EffectVocab", "TARGET_FIELDS")
 
 ## What `target.aim_holds` asks of the aimed tile.
-const TARGET_AIM_HOLDS: Array[String] = ["obstacle", "own_obstacle"]
+static var TARGET_AIM_HOLDS: Array[String] = VocabData.list("EffectVocab", "TARGET_AIM_HOLDS")
 
 ## How a spell picks its target, as written in today's spells.json.
-const TARGET_TYPES: Array[String] = [
-	"single", "aoe", "ground", "self", "party", "corpse", "global", "multi_target",
-	"two_allies", "battlefield", "special",
-]
+static var TARGET_TYPES: Array[String] = VocabData.list("EffectVocab", "TARGET_TYPES")
 
 ## Who may be picked, as written in today's spells.json.
-const TARGET_ELIGIBLE: Array[String] = [
-	"enemy", "ally", "all", "self", "corpse", "ally_or_self", "any", "living_enemy",
-	"undead_enemy", "dead_ally", "others",
-]
+static var TARGET_ELIGIBLE: Array[String] = VocabData.list("EffectVocab", "TARGET_ELIGIBLE")
 
 ## `target.range` besides a number of tiles.
 ## (Empty since 3c: "melee" became `delivery.kind: touch`.)
-const TARGET_RANGE_WORDS: Array[String] = []
+static var TARGET_RANGE_WORDS: Array[String] = VocabData.list("EffectVocab", "TARGET_RANGE_WORDS")
 
 ## The shapes AoEResolver.get_tiles resolves today.
-const AREA_SHAPES: Array[String] = [
-	"circle", "nova", "around_caster", "line", "arc", "cone", "cone_forward", "cross",
-	"band", "vertical_line", "field_of_view", "wall",
-]
+static var AREA_SHAPES: Array[String] = VocabData.list("EffectVocab", "AREA_SHAPES")
 
 ## The keys of an `area` block.
 ## `falloff` (perks P2): % of the damage per ring of the shape, the first ring
 ## first; the last value holds for every ring after it.
-const AREA_FIELDS: Array[String] = ["shape", "size", "origin", "width", "safe_center", "falloff"]
+static var AREA_FIELDS: Array[String] = VocabData.list("EffectVocab", "AREA_FIELDS")
 
 ## How sure a `strike` is: its roll; "sure" a 95% hit whatever the dodge (a
 ## natural miss still misses); "always" no roll at all (a sweep that catches
 ## whoever stands there).
-const STRIKE_HITS: Array[String] = ["roll", "sure", "always"]
+static var STRIKE_HITS: Array[String] = VocabData.list("EffectVocab", "STRIKE_HITS")
 
 ## Where an area anchors (AoEResolver._resolve_origin). "ground" is "target".
-const AREA_ORIGINS: Array[String] = ["target", "caster", "ground"]
+static var AREA_ORIGINS: Array[String] = VocabData.list("EffectVocab", "AREA_ORIGINS")
 
 ## An area `size` that is not a number: the whole battlefield.
-const AREA_SIZE_WORDS: Array[String] = ["battlefield"]
+static var AREA_SIZE_WORDS: Array[String] = VocabData.list("EffectVocab", "AREA_SIZE_WORDS")
 
 ## The save tiers (SaveSystem.TIERS keys, which _spell_save reads).
-const SAVE_TIERS: Array[String] = Difficulty.WORDS
+static var SAVE_TIERS: Array[String] = VocabData.list("Difficulty", "WORDS")
 
 ## The attributes a save may be rolled on (SaveSystem.ATTRIBUTES).
-const SAVE_STATS: Array[String] = [
-	"strength", "constitution", "finesse", "focus", "awareness", "charm", "luck",
-]
+static var SAVE_STATS: Array[String] = VocabData.list("EffectVocab", "SAVE_STATS")
 
 ## `duration` besides a number of turns: spellpower scales it, the rest are
 ## open-ended until something happens.
 ## "combat" lasts the fight (CombatManager._calculate_status_duration: 999).
-const DURATION_WORDS: Array[String] = ["spellpower", "until_save", "permanent", "until_destroyed",
-	"combat"]
+static var DURATION_WORDS: Array[String] = VocabData.list("EffectVocab", "DURATION_WORDS")
 
 
 ## The `to` field: who an effect hits, relative to its container.
 ## `source` is whoever set a status trigger off (the attacker, the mover).
 ## `touched`: whoever a moving summon passed or burst on (Ball Lightning,
 ## Searing Orb); CombatManager's mover fills the context's area with them.
-const SELECTORS: Array[String] = [
-	"target", "caster", "allies_in_area", "enemies_in_area", "all_in_area", "party", "source",
-	"touched",
-	# Stage 4: of the caster and its allies in the area, the one with the
-	# lowest share of its HP (a healer's choice).
-	"weakest_ally",
-	# Stage 5: the party's leader, one party member at random, and whoever
-	# enabled the choice (an event's blue option; the leader when nobody did).
-	# Off the battlefield they are party sheets (EffectResolver.resolve_world).
-	"leader", "random_member", "chooser",
-	# Perks P1: one living enemy of the caster in the area, at random, the
-	# trigger's source left out (Wide Arc's splash); the nearest living enemy
-	# of the caster beside the source's tile, the source left out (Cleave).
-	"random_enemy_in_area", "enemy_beside_source",
-	# Perks P1: one living ally of the caster in the area, at random, the
-	# caster left out (Hungry Flames spreads from a burning foe to its kin).
-	"random_ally_in_area",
-]
+## In vocab.json; notes kept from the old literal:
+##   Stage 4: of the caster and its allies in the area, the one with the
+##   lowest share of its HP (a healer's choice).
+##   Stage 5: the party's leader, one party member at random, and whoever
+##   enabled the choice (an event's blue option; the leader when nobody did).
+##   Off the battlefield they are party sheets (EffectResolver.resolve_world).
+##   Perks P1: one living enemy of the caster in the area, at random, the
+##   trigger's source left out (Wide Arc's splash); the nearest living enemy
+##   of the caster beside the source's tile, the source left out (Cleave).
+##   Perks P1: one living ally of the caster in the area, at random, the
+##   caster left out (Hungry Flames spreads from a burning foe to its kin).
+static var SELECTORS: Array[String] = VocabData.list("EffectVocab", "SELECTORS")
 
 ## What `on_save` may say. `crit_fail` (leftovers): the save failed by 10 or
 ## more, or rolled a natural 1 (Red Lotus Lady's Deity Yoga dominates those).
 ## `mixed` (perks P2): a save with `rolls` above 1 that failed some and
 ## passed some (with rolls, `fail` is every roll failed, `pass` every passed).
-const ON_SAVE: Array[String] = ["fail", "pass", "crit_fail", "mixed"]
+static var ON_SAVE: Array[String] = VocabData.list("EffectVocab", "ON_SAVE")
 ## How far below the DC a save must land to be a critical failure.
-const CRIT_FAIL_MARGIN: int = 10
+static var CRIT_FAIL_MARGIN: int = VocabData.integer("EffectVocab", "CRIT_FAIL_MARGIN")
 
 ## Fields any effect may carry, whatever its op.
-const SHARED_FIELDS: Array[String] = [
-	"op", "to", "chance", "save", "on_save", "if", "scale", "bonus_vs", "cleared_by",
-	# Perks P2: of the recipients `to` names, only the `nearest` n to the
-	# caster (This Is the Moment's four nearest allies).
-	"nearest",
-	# `splash` (leftovers): tiles. The effect also lands on every unit on the
-	# recipient's side within that many tiles of it, with the amount worked
-	# out on the recipient (Lotus Blaze's burning foes explode).
-	"splash",
-	# Off the battlefield (camp activities): `site` takes the place's 1.5x
-	# (ctx.site_mult) on the op's number; `needed`: if this effect does
-	# nothing, the whole activity is refused and its costs given back.
-	"site", "needed",
-]
+## In vocab.json; notes kept from the old literal:
+##   Perks P2: of the recipients `to` names, only the `nearest` n to the
+##   caster (This Is the Moment's four nearest allies).
+##   `splash` (leftovers): tiles. The effect also lands on every unit on the
+##   recipient's side within that many tiles of it, with the amount worked
+##   out on the recipient (Lotus Blaze's burning foes explode).
+##   Off the battlefield (camp activities): `site` takes the place's 1.5x
+##   (ctx.site_mult) on the op's number; `needed`: if this effect does
+##   nothing, the whole activity is refused and its costs given back.
+static var SHARED_FIELDS: Array[String] = VocabData.list("EffectVocab", "SHARED_FIELDS")
 
 ## What a `scale` may grow with. `status_stack:<name>` is accepted by prefix.
 ## `turn_active` is the number of turns the status running the effect has been
 ## on (read from its entry, so it only means something inside a status).
-const SCALE_PER: Array[String] = [
-	"spellpower", "debuff_on_target", "buff_on_target", "ally_in_area", "turn_active",
-]
-const SCALE_STATUS_STACK_PREFIX: String = "status_stack:"
+static var SCALE_PER: Array[String] = VocabData.list("EffectVocab", "SCALE_PER")
+static var SCALE_STATUS_STACK_PREFIX: String = VocabData.text("EffectVocab", "SCALE_STATUS_STACK_PREFIX")
 
 ## Plain-string conditions: whatever CombatUnit._perk_condition_met answers.
 ## The structured forms {"target_has": ...} and {"target_is": ...} are checked
 ## in _condition_error(). See CONDITION_KEYS.
-const CONDITIONS: Array[String] = CombatStats.PERK_CONDITIONS
+static var CONDITIONS: Array[String] = VocabData.list("CombatStats", "PERK_CONDITIONS")
 ## `target_lacks` is the opposite of `target_has`: a retaliation that only
 ## stuns someone not already stunned.
 ## `target_has_status` is true when the recipient carries that very status (a
@@ -577,78 +477,60 @@ const CONDITIONS: Array[String] = CombatStats.PERK_CONDITIONS
 ##       (a Smoking Mirror calls imps every 2nd turn)
 ##   target_in_terrain  the recipient stands in that terrain effect
 ##       (TERRAIN_NAMES; Choking Smoke is worse in smoke)
-const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks", "spell_school",
-	"target_has_status", "target_side", "target_hp_at_most", "target_hp_above",
-	"target_had_recently", "target_in_terrain", "target_hp_pct_at_most", "target_hp_pct_above",
-	"stacks_at_least", "target_summoned_by_caster", "caster_has_status", "target_within",
-	"target_attacked_recently", "every_n_turns",
-	# Perks P1, each universal:
-	#   units_near   {side: ally|enemy, range, at_least?, at_most?, tag?, status?}: how
-	#                many living units of that side (relative to the one judged)
-	#                stand within `range` of it, itself left out; `tag` counts
-	#                only units whose sheet carries it ("summoned")
-	#   any_of       [conditions]: true when any one of them is
-	#   against      [conditions]: judged on the OTHER unit of the attack in
-	#                progress (perk_attack_target), not on the one holding it
-	#   offhand_wielding  a weapon type: what the off hand holds
-	#   target_status_count  {names?: [statuses], at_least}: how many of them
-	#                the one judged carries (no names: any status at all)
-	"units_near", "any_of", "against", "offhand_wielding", "target_status_count",
-	#   none_of      [conditions]: true when none of them is
-	#   source_fell  true: the trigger's source is down (the blow killed it)
-	#   has_resource {mana|stamina|hp: n}: the one judged has at least n of it
-	"none_of", "source_fell", "has_resource",
-	#   spell_did    damage|status|heal|push|cleanse: the spell that set the
-	#                trigger off did that to its source (spell_lands)
-	#   spell_damage_type  a damage type: the spell's
-	#   spell_area   true: it was an area spell
-	#   round_at_most  n: the fight's round is at most n
-	#   source_has   a status: the trigger's source carries it
-	"spell_did", "spell_damage_type", "spell_area", "round_at_most", "source_has",
-	#   blow_landed  true: this cast's `strike` hit (perks P2)
-	#   removed_any  true: this cast's status removal took something off
-	#   target_is_self  true / false: the one judged is the caster
-	#   target_has_flag  a flag the one judged carries
-	"blow_landed", "removed_any", "target_is_self", "target_has_flag",
-	#   blow_killed  true: this cast's `strike` brought its target down
-	"blow_killed",
-	#   stat_at_most  {stat: n}: the one judged has at most n of that stat
-	#                 (its getter: movement, initiative ...)
-	"stat_at_most",
-	# Loose ends (camp activities), each universal:
-	#   skill_at_least   {skill: n, ...}: the one judged has each at n or more
-	#   supply_at_least  {kind: n, ...}: the party's stores hold that much
-	#   flag_at_least    {flag: n}: a world flag is a number n or more
-	#   has_unlock       an unlock (UNLOCKS) the one judged holds
-	#   count_at_least   {counter: n}: a sheet counter (the `count` op's)
-	"skill_at_least", "supply_at_least", "flag_at_least", "has_unlock", "count_at_least",
-	# Perks P3: the event's damage is at least N% of the struck unit's max HP;
-	# the judged unit has been hit N times by the carrier this fight.
-	"damage_at_least_pct_of_hp", "hits_on_target_at_least",
-	# Perks P3 Task 3: the event's spell carries this tag.
-	"spell_tag",
-	# Perks P3 Task 4: the one judged is a summon called by this school.
-	"summon_school",
-	# Perks P3 Task 5: true / false: the one judged was examined this fight
-	# by the caster's side.
-	"examined"]
-const SPELL_DID: Array[String] = ["damage", "status", "heal", "push", "cleanse"]
+## In vocab.json; notes kept from the old literal:
+##   Perks P1, each universal:
+##   units_near   {side: ally|enemy, range, at_least?, at_most?, tag?, status?}: how
+##   many living units of that side (relative to the one judged)
+##   stand within `range` of it, itself left out; `tag` counts
+##   only units whose sheet carries it ("summoned")
+##   any_of       [conditions]: true when any one of them is
+##   against      [conditions]: judged on the OTHER unit of the attack in
+##   progress (perk_attack_target), not on the one holding it
+##   offhand_wielding  a weapon type: what the off hand holds
+##   target_status_count  {names?: [statuses], at_least}: how many of them
+##   the one judged carries (no names: any status at all)
+##   none_of      [conditions]: true when none of them is
+##   source_fell  true: the trigger's source is down (the blow killed it)
+##   has_resource {mana|stamina|hp: n}: the one judged has at least n of it
+##   spell_did    damage|status|heal|push|cleanse: the spell that set the
+##   trigger off did that to its source (spell_lands)
+##   spell_damage_type  a damage type: the spell's
+##   spell_area   true: it was an area spell
+##   round_at_most  n: the fight's round is at most n
+##   source_has   a status: the trigger's source carries it
+##   blow_landed  true: this cast's `strike` hit (perks P2)
+##   removed_any  true: this cast's status removal took something off
+##   target_is_self  true / false: the one judged is the caster
+##   target_has_flag  a flag the one judged carries
+##   blow_killed  true: this cast's `strike` brought its target down
+##   stat_at_most  {stat: n}: the one judged has at most n of that stat
+##   (its getter: movement, initiative ...)
+##   Loose ends (camp activities), each universal:
+##   skill_at_least   {skill: n, ...}: the one judged has each at n or more
+##   supply_at_least  {kind: n, ...}: the party's stores hold that much
+##   flag_at_least    {flag: n}: a world flag is a number n or more
+##   has_unlock       an unlock (UNLOCKS) the one judged holds
+##   count_at_least   {counter: n}: a sheet counter (the `count` op's)
+##   Perks P3: the event's damage is at least N% of the struck unit's max HP;
+##   the judged unit has been hit N times by the carrier this fight.
+##   Perks P3 Task 3: the event's spell carries this tag.
+##   Perks P3 Task 4: the one judged is a summon called by this school.
+##   Perks P3 Task 5: true / false: the one judged was examined this fight
+##   by the caster's side.
+static var CONDITION_KEYS: Array[String] = VocabData.list("EffectVocab", "CONDITION_KEYS")
+static var SPELL_DID: Array[String] = VocabData.list("EffectVocab", "SPELL_DID")
 ## What `offhand_wielding` may name.
-const WEAPON_KINDS: Array[String] = ["sword", "axe", "mace", "spear", "dagger", "staff",
-	"bow", "thrown", "shield"]
+static var WEAPON_KINDS: Array[String] = VocabData.list("EffectVocab", "WEAPON_KINDS")
 ## How far back `target_had_recently` looks, in combat rounds.
-const RECENT_ROUNDS: int = 2
+static var RECENT_ROUNDS: int = VocabData.integer("EffectVocab", "RECENT_ROUNDS")
 ## What a `target_side` condition may name.
-const TARGET_SIDES: Array[String] = ["ally", "enemy"]
+static var TARGET_SIDES: Array[String] = VocabData.list("EffectVocab", "TARGET_SIDES")
 
 ## The schools a `spell_school` condition may name (lower case; spells.json
 ## writes them capitalised and the comparison ignores case). It is true when
 ## the spell that set the trigger off carries that school, so it is only
 ## meaningful in a `casts` trigger or a `stacking.grow` that grows on `casts`.
-const SPELL_SCHOOLS: Array[String] = [
-	"space", "air", "fire", "water", "earth",
-	"sorcery", "enchantment", "summoning", "white", "black",
-]
+static var SPELL_SCHOOLS: Array[String] = VocabData.list("EffectVocab", "SPELL_SCHOOLS")
 
 ## Borrowed values (spec §10.3 extension 3): a magnitude may be read from
 ## somewhere else instead of written as a number,
@@ -683,25 +565,21 @@ const SPELL_SCHOOLS: Array[String] = [
 ##   round    "down" or "up" to a whole number
 ##   min      the smallest the result may be
 ##   cap      the largest (Mana Flare takes half a target's mana, at most 40)
-const BORROW_SOURCES: Array[String] = ["status.value", "status.stacks", "event.damage",
-	"event.heal", "event.mana_cost",
-	# Perks P1: how many living allies the recipient has (itself left out).
-	"allies.count",
-	"trigger.damage_dealt", "allies.hp_lost_pct", "kin_count", "tile.value",
-	# Perks P3: the armour pieces the recipient wears (head, chest, legs, feet, hands).
-	"armor.pieces"]
-const BORROW_UNIT_PREFIXES: Array[String] = ["caster", "target", "source"]
+## In vocab.json; notes kept from the old literal:
+##   Perks P1: how many living allies the recipient has (itself left out).
+##   Perks P3: the armour pieces the recipient wears (head, chest, legs, feet, hands).
+static var BORROW_SOURCES: Array[String] = VocabData.list("EffectVocab", "BORROW_SOURCES")
+static var BORROW_UNIT_PREFIXES: Array[String] = VocabData.list("EffectVocab", "BORROW_UNIT_PREFIXES")
 ## per: whole divisions of the raw number first (1 + alchemy / 3); or_from:
 ## more sources, the biggest of them all read; chance_rest: the fraction left
 ## after `per` is a chance of one more (loose ends, camp activities).
-const BORROW_FIELDS: Array[String] = ["from", "pct", "default", "add", "round", "min", "cap",
-	"per", "or_from", "chance_rest"]
-const ROUNDINGS: Array[String] = ["down", "up"]
+static var BORROW_FIELDS: Array[String] = VocabData.list("EffectVocab", "BORROW_FIELDS")
+static var ROUNDINGS: Array[String] = VocabData.list("EffectVocab", "ROUNDINGS")
 
 ## What may clear a `damage`-mode modify. `cleanse` clears when a status of the
 ## named category is removed ({"cleanse": {"category": "curse"}}); `service`
 ## and `time` come in stage 5.
-const CLEARED_BY: Array[String] = ["rest", "heal", "restore", "cleanse"]
+static var CLEARED_BY: Array[String] = VocabData.list("EffectVocab", "CLEARED_BY")
 
 # ── The status shape (stage 2b) ──────────────────────────────────────────────
 # A status is a container of effects, like a spell. validate_status() checks
@@ -709,34 +587,28 @@ const CLEARED_BY: Array[String] = ["rest", "heal", "restore", "cleanse"]
 # (tools/effect_check.py) can read them.
 
 ## Is the status good or bad for whoever carries it.
-const POLARITIES: Array[String] = ["positive", "negative", "neutral"]
+static var POLARITIES: Array[String] = VocabData.list("EffectVocab", "POLARITIES")
 
 ## What a status IS, for cleansing and immunity. `elemental.<element>` is also
 ## accepted, by prefix, for each of ELEMENTS.
-const STATUS_CATEGORIES: Array[String] = [
-	"magical", "physical", "mental", "disease", "poison", "curse", "blessing",
-	"control", "stance", "transformation", "stealth", "shield", "aura", "wound", "quest",
-	# A weapon coating and a charm (stage 4): one of each at a time, a new
-	# one replaces the old.
-	"oil", "charm",
-	# A chanted mantra and its Deity Yoga form (stage 4): ended together when
-	# the chant is interrupted or stopped.
-	"mantra",
-	# What a creature is by nature (stage 5, a sheet's `innate` list): never
-	# dispelled, cleansed, stolen or moved, so never also `magical`.
-	"innate",
-	# How a status leaves. `cleansable` is INFORMATION ONLY: the old design word
-	# for "a cleanse lifts it", kept for stage 3b and read by nothing. What a
-	# cleanse really takes is every negative `magical` status (StatusOps
-	# `negative` / `all_negative`). `breaks_on_damage` ends when its carrier
-	# takes damage (Pacified).
-	"cleansable", "breaks_on_damage",
-]
-const ELEMENTAL_CATEGORY_PREFIX: String = "elemental."
-const ELEMENTS: Array[String] = ["space", "air", "fire", "water", "earth"]
+## In vocab.json; notes kept from the old literal:
+##   A weapon coating and a charm (stage 4): one of each at a time, a new
+##   one replaces the old.
+##   A chanted mantra and its Deity Yoga form (stage 4): ended together when
+##   the chant is interrupted or stopped.
+##   What a creature is by nature (stage 5, a sheet's `innate` list): never
+##   dispelled, cleansed, stolen or moved, so never also `magical`.
+##   How a status leaves. `cleansable` is INFORMATION ONLY: the old design word
+##   for "a cleanse lifts it", kept for stage 3b and read by nothing. What a
+##   cleanse really takes is every negative `magical` status (StatusOps
+##   `negative` / `all_negative`). `breaks_on_damage` ends when its carrier
+##   takes damage (Pacified).
+static var STATUS_CATEGORIES: Array[String] = VocabData.list("EffectVocab", "STATUS_CATEGORIES")
+static var ELEMENTAL_CATEGORY_PREFIX: String = VocabData.text("EffectVocab", "ELEMENTAL_CATEGORY_PREFIX")
+static var ELEMENTS: Array[String] = VocabData.list("EffectVocab", "ELEMENTS")
 
 ## Where a status lives: one fight, the overworld clock, or until removed.
-const SCOPES: Array[String] = ["combat", "world", "persistent"]
+static var SCOPES: Array[String] = VocabData.list("EffectVocab", "SCOPES")
 
 ## What `duration.kind` may be.
 ## `attacks` (stage 4): counted down by one each time the carrier's weapon blow
@@ -746,13 +618,10 @@ const SCOPES: Array[String] = ["combat", "world", "persistent"]
 ## `scope` is not `combat` lives on a character off the battlefield too: its
 ## turns run down one a map step there, and it crosses into a fight and back
 ## (CombatManager.carry_statuses_in / carry_statuses_out).
-const DURATION_KINDS: Array[String] = [
-	"turns", "spellpower", "until_save", "until_destroyed", "permanent", "instant", "attacks",
-	"combats",
-	# Perks P1: spent by the carrier's next cast (when its spellpower is
-	# worked out): Spell Like a Knife's +50%.
-	"casts",
-]
+## In vocab.json; notes kept from the old literal:
+##   Perks P1: spent by the carrier's next cast (when its spellpower is
+##   worked out): Spell Like a Knife's +50%.
+static var DURATION_KINDS: Array[String] = VocabData.list("EffectVocab", "DURATION_KINDS")
 
 ## What `stacking.mode` may be. A status with no `stacking` block stacks
 ## (owner ruling 2026-11-27: stacking is the default; refresh is the opt-out).
@@ -763,23 +632,23 @@ const DURATION_KINDS: Array[String] = [
 ##                aura or zone owner keeping it up each round only refreshes.
 ##   independent  every application is its own entry with its own duration
 ##                (Burning: two fires burn twice)
-const STACKING_MODES: Array[String] = ["refresh", "stack", "independent"]
+static var STACKING_MODES: Array[String] = VocabData.list("EffectVocab", "STACKING_MODES")
 
 ## The `modify` modes that LAST (and so may sit in a status's `while_active`).
 ## restore and absorb are instant, so they belong in `periodic` or a trigger.
-const LASTING_MODES: Array[String] = ["fortify", "drain", "set", "multiply", "damage", "raise_to"]
+static var LASTING_MODES: Array[String] = VocabData.list("EffectVocab", "LASTING_MODES")
 
 ## Namespaces a `while_active` modify may not change, whatever its mode: every
 ## change to a resource (hp, mana ...) and every push of pressure happens once,
 ## so it would never be released, and it would run again each time a stack is
 ## gained or lost (CombatManager._refresh_status_holds).
-const INSTANT_NAMESPACES: Array[String] = ["resource", "pressure"]
+static var INSTANT_NAMESPACES: Array[String] = VocabData.list("EffectVocab", "INSTANT_NAMESPACES")
 
 ## The modes that become holds (ValuePaths.add_hold). Two of these on the same
 ## value in one `while_active` list would share one source id, and a hold
 ## replaces any other hold of its source on that value, so the first would be
 ## lost without a word. `damage` is not a hold (it lives on the character).
-const HOLD_MODES: Array[String] = ["fortify", "drain", "set", "multiply"]
+static var HOLD_MODES: Array[String] = VocabData.list("EffectVocab", "HOLD_MODES")
 
 ## Rule flags a status may carry: the yes/no rules statuses.json used to say
 ## as words in `effects` (and the status-name lists CombatManager kept in code).
@@ -787,78 +656,42 @@ const HOLD_MODES: Array[String] = ["fortify", "drain", "set", "multiply"]
 ## validate_data.py fails on a flag nothing asks for. The form
 ## `immune:<status name | category | polarity>` is always accepted as well.
 ## Alphabetical. The word-by-word record is docs/plans/STATUS_MIGRATION_2026-11.md.
-const FLAGS: Array[String] = [
-	# Perks P1: the carrier's moves set off no reactions (Skirmisher); its
-	# ranged attacks keep it hidden unless an enemy spots it (Shady Dealings);
-	# when an arm's blow kills, the rest of the chain finds a new target
-	# (Coordinated Strikes).
-	"disengages", "ranged_keeps_stealth", "chain_redirects",
-	# Perks P1: casting a spell does not break the carrier's chant.
-	"chants_through_casting",
-	# Perks P1: an invisibility running out leaves the carrier hidden (Blend
-	# In); once a fight, a blow that would take it below a quarter of its HP
-	# leaves it at a quarter with its armour doubled that turn (Unbroken);
-	# its medical items also try to treat a wound, d20 + Medicine vs 14
-	# (Field Surgeon).
-	"stays_hidden", "stands_fast", "treats_wounds",
-	# Perks P2: the AI goes for the carrier first (Taunt); a blow at the
-	# carrier may strike the status's applier instead, the entry's value the
-	# % chance (Stalwart Guardian); the carrier's spells ignore resistance
-	# (Too Fast to React, spent with its cast).
-	"taunting", "guarded", "spells_unresisted",
-	# Stage 4, mantras' Deity Yoga: the carrier's summons act at once, and a
-	# foe dying within 4 may rise for it (the Lord of Death); its next summon
-	# comes at triple HP and double damage, which spends the status (the
-	# Jeweled Pagoda).
-	"commands_the_dead", "empowers_next_summon",
-	# Leftovers (mantra descriptions), each universal:
-	#   no_critical_fail        a natural 1 on the carrier's save is not an
-	#                           automatic failure
-	#   statuses_unresistable   statuses the carrier applies skip the
-	#                           recipient's saves and resistances
-	#   buffs_undispellable     the carrier's positive statuses cannot be
-	#                           dispelled, cleansed or removed by an enemy
-	#   debuffs_uncleansable    the carrier's negative statuses cannot be
-	#                           cleansed or removed
-	#   buffs_suppressed        the carrier's positive statuses hold nothing
-	# Stage 5: smoke does not block the carrier's sight (a Smoke Imp's); the
-	# party on the map is hidden from creatures while one member carries
-	# conceals_party (Rahula's Cloak).
-	"see_through_smoke", "conceals_party",
-	"no_critical_fail", "statuses_unresistable", "buffs_undispellable",
-	"debuffs_uncleansable", "buffs_suppressed",
-	"attack_breaks_invisibility", "attack_damage_buff_when_ally_dies",
-	"attacks_closest_creature", "attacks_have_miss_chance",
-	"breaks_concentration", "breaks_on_damage_from_source", "breaks_on_offensive_action",
-	"can_move_through_enemies", "cannot_act", "cannot_attack", "cannot_be_targeted",
-	"cannot_cast", "cannot_deal_physical", "cannot_die", "cannot_flee",
-	"cannot_make_weapon_attacks", "cannot_move", "cannot_target_enemies",
-	"cannot_target_spells", "cannot_use_ranged",
-	"charm_chance_on_enemy_melee_approach",
-	"copies_absorb_attacks", "counts_as_demoralized", "crit_vulnerability",
-	"damage_on_move_attempt", "death_resistance",
-	"disengaged_from_combat", "enters_stealth", "flee_from_source",
-	"joins_caster_side", "joins_party_after_combat", "karma_sight", "knocked_back", "focus_save_on_damage",
-	"forced_movement_toward_target", "grants_extra_action", "grants_flight",
-	"grants_stealth", "hp_cannot_drop_below_1", "hp_shield", "ignores_allegiance",
-	"immune_to_ground_effects", "immune_to_melee_unless_flyer", "immune_to_ranged",
-	"immune_to_terrain_hazards", "immune_to_water_terrain",
-	"increase_burning_damage_dealt", "lifesteals_on_hit", "loses_flight",
-	"must_attack_taunter", "next_attack_misses", "next_ranged_guaranteed_hit",
-	"pierces_all_resistance", "pierces_magic_resistance",
-	"prevents_teleportation", "prone_chance_on_movement", "random_movement",
-	"random_spells", "random_target", "ranged_damage_reduction", "remove_all_debuffs",
-	"return_on_death_next_turn", "reveals", "riposte_next_sword_attack", "rooted",
-	"see_through_stealth", "share_healing_75_percent", "skip_next_action", "skip_turn",
-	"spell_damage_reduction",
-	"stealth_bonus", "stun_chance_on_hit",
-	"treats_caster_as_ally", "walks_on_water", "warms_relationships", "will_not_attack",
-	"will_not_attack_caster",
-	# Perks P3: difficult ground costs the carrier what open ground does; the
-	# carrier is never flanked.
-	"ignores_difficult_terrain", "cannot_be_flanked",
-]
-const IMMUNE_FLAG_PREFIX: String = "immune:"
+## In vocab.json; notes kept from the old literal:
+##   Perks P1: the carrier's moves set off no reactions (Skirmisher); its
+##   ranged attacks keep it hidden unless an enemy spots it (Shady Dealings);
+##   when an arm's blow kills, the rest of the chain finds a new target
+##   (Coordinated Strikes).
+##   Perks P1: casting a spell does not break the carrier's chant.
+##   Perks P1: an invisibility running out leaves the carrier hidden (Blend
+##   In); once a fight, a blow that would take it below a quarter of its HP
+##   leaves it at a quarter with its armour doubled that turn (Unbroken);
+##   its medical items also try to treat a wound, d20 + Medicine vs 14
+##   (Field Surgeon).
+##   Perks P2: the AI goes for the carrier first (Taunt); a blow at the
+##   carrier may strike the status's applier instead, the entry's value the
+##   % chance (Stalwart Guardian); the carrier's spells ignore resistance
+##   (Too Fast to React, spent with its cast).
+##   Stage 4, mantras' Deity Yoga: the carrier's summons act at once, and a
+##   foe dying within 4 may rise for it (the Lord of Death); its next summon
+##   comes at triple HP and double damage, which spends the status (the
+##   Jeweled Pagoda).
+##   Leftovers (mantra descriptions), each universal:
+##   no_critical_fail        a natural 1 on the carrier's save is not an
+##   automatic failure
+##   statuses_unresistable   statuses the carrier applies skip the
+##   recipient's saves and resistances
+##   buffs_undispellable     the carrier's positive statuses cannot be
+##   dispelled, cleansed or removed by an enemy
+##   debuffs_uncleansable    the carrier's negative statuses cannot be
+##   cleansed or removed
+##   buffs_suppressed        the carrier's positive statuses hold nothing
+##   Stage 5: smoke does not block the carrier's sight (a Smoke Imp's); the
+##   party on the map is hidden from creatures while one member carries
+##   conceals_party (Rahula's Cloak).
+##   Perks P3: difficult ground costs the carrier what open ground does; the
+##   carrier is never flanked.
+static var FLAGS: Array[String] = VocabData.list("EffectVocab", "FLAGS")
+static var IMMUNE_FLAG_PREFIX: String = VocabData.text("EffectVocab", "IMMUNE_FLAG_PREFIX")
 
 ## When a status's `triggers` may fire.
 ##   expire              the status ran out (its duration, or its upkeep), not
@@ -892,50 +725,39 @@ const IMMUNE_FLAG_PREFIX: String = "immune:"
 ## turn_start and turn_end) the carrier acts: it is the effects' caster, and
 ## `to: "source"` names the other unit (the attacker, the mover, or for `hit`
 ## the unit that was hit).
-const STATUS_TRIGGERS: Array[String] = [
-	"expire", "turn_start", "turn_end", "struck", "hit",
-	"attacked_in_melee", "incoming_attack", "incoming_spell",
-	"enemy_enters_reach", "ally_threatened", "casts", "damaged", "crit", "kills",
-	# Stage 4: the moment the status comes on (a mantra's Deity Yoga burst).
-	"applied",
-	"enemy_damaged",
-	# Perks P1: a melee blow aimed at the carrier missed (Borrowed Opening).
-	"dodged",
-	# Perks P1: the carrier's weapon attack missed (`source`: its target);
-	# an enemy moved out of the carrier's reach (`source`: the mover).
-	"misses", "enemy_leaves_reach",
-	# Perks P1: the carrier's spell landed on one unit (`source`: that unit);
-	# its event: schools, damage, damage_type, heal, did (what it did there),
-	# mana_cost, statuses (the ones it put on), area (true for an area spell).
-	"spell_lands",
-	# Perks P1: the carrier went into stealth / came out of it.
-	"hides", "unhides",
-	# Perks P3: a unit on the carrier's side fell (began bleeding out);
-	# `source` is the fallen unit.
-	"ally_downed",
-]
+## In vocab.json; notes kept from the old literal:
+##   Stage 4: the moment the status comes on (a mantra's Deity Yoga burst).
+##   Perks P1: a melee blow aimed at the carrier missed (Borrowed Opening).
+##   Perks P1: the carrier's weapon attack missed (`source`: its target);
+##   an enemy moved out of the carrier's reach (`source`: the mover).
+##   Perks P1: the carrier's spell landed on one unit (`source`: that unit);
+##   its event: schools, damage, damage_type, heal, did (what it did there),
+##   mana_cost, statuses (the ones it put on), area (true for an area spell).
+##   Perks P1: the carrier went into stealth / came out of it.
+##   Perks P3: a unit on the carrier's side fell (began bleeding out);
+##   `source` is the fallen unit.
+static var STATUS_TRIGGERS: Array[String] = VocabData.list("EffectVocab", "STATUS_TRIGGERS")
 
 ## What `upkeep` may charge, and how often. A status with an upkeep costs its
 ## carrier this much at the start of every turn, before `periodic` runs; one
 ## that cannot pay ends (reason `upkeep`) and its `expire` triggers fire, which
 ## is how a comedown is written. HP upkeep never takes a unit below 1.
-const UPKEEP_RESOURCES: Array[String] = ["mana", "stamina", "hp"]
-const UPKEEP_PER: Array[String] = ["turn"]
+static var UPKEEP_RESOURCES: Array[String] = VocabData.list("EffectVocab", "UPKEEP_RESOURCES")
+static var UPKEEP_PER: Array[String] = VocabData.list("EffectVocab", "UPKEEP_PER")
 
 ## Triggers that run BEFORE the attack or spell resolves. Only these may use
 ## INTERCEPT_OPS. Their other effects (a counter-attack, a step away) wait
 ## until the attack is over, so they answer it rather than pre-empt it.
-const INTERCEPT_TRIGGERS: Array[String] = ["attacked_in_melee", "incoming_attack", "incoming_spell"]
+static var INTERCEPT_TRIGGERS: Array[String] = VocabData.list("EffectVocab", "INTERCEPT_TRIGGERS")
 
 ## Triggers that answer a unit near the carrier. REACTION_TRIGGERS are limited
 ## to DEFAULT_TRIGGER_LIMIT firings a turn when they do not say otherwise, so
 ## that a stance cannot end a fight on its own. REACH_TRIGGERS may take a
 ## `reach` (tiles, or "weapon" for the carrier's own attack range; a `struck`
 ## with reach 1 answers melee attackers only).
-const REACTION_TRIGGERS: Array[String] = ["attacked_in_melee", "enemy_enters_reach", "enemy_leaves_reach", "ally_threatened"]
-const REACH_TRIGGERS: Array[String] = ["struck", "attacked_in_melee", "enemy_enters_reach", "enemy_leaves_reach", "ally_threatened",
-	"enemy_damaged"]
-const DEFAULT_TRIGGER_LIMIT: int = 3
+static var REACTION_TRIGGERS: Array[String] = VocabData.list("EffectVocab", "REACTION_TRIGGERS")
+static var REACH_TRIGGERS: Array[String] = VocabData.list("EffectVocab", "REACH_TRIGGERS")
+static var DEFAULT_TRIGGER_LIMIT: int = VocabData.integer("EffectVocab", "DEFAULT_TRIGGER_LIMIT")
 
 ## Fields a trigger may carry. `limit` is {per: "turn", count, once_per_source?}:
 ## at most `count` firings until the carrier's next turn begins, and with
@@ -947,36 +769,31 @@ const DEFAULT_TRIGGER_LIMIT: int = 3
 ## it can see are the trigger's area.
 ## `ritual` (perks P1): the trigger's `chance` is raised by its carrier's
 ## Ritual, as an on-hit proc's is (CombatManager.ritual_chance).
-const TRIGGER_FIELDS: Array[String] = ["on", "if", "chance", "effects", "reach", "limit",
-	"consume", "radius", "line_of_sight", "ritual", "around"]
+static var TRIGGER_FIELDS: Array[String] = VocabData.list("EffectVocab", "TRIGGER_FIELDS")
 ## `around` (perks P1): "source" — the trigger's `radius` is measured from its
 ## source, not its carrier (Nothing Burns Alone spreads round the fallen).
-const TRIGGER_AROUND: Array[String] = ["carrier", "source"]
+static var TRIGGER_AROUND: Array[String] = VocabData.list("EffectVocab", "TRIGGER_AROUND")
 ## `combat` (stage 4): once a fight (a Second Wind); the count is never reset
 ## within it, and a fight's statuses are new.
-const LIMIT_PER: Array[String] = ["turn", "combat"]
+static var LIMIT_PER: Array[String] = VocabData.list("EffectVocab", "LIMIT_PER")
 
 ## When a status's `periodic` effects run: the start or the end of the
 ## carrier's turn. Left out, `when` means turn_start.
-const PERIODIC_WHEN: Array[String] = ["turn_start", "turn_end"]
+static var PERIODIC_WHEN: Array[String] = VocabData.list("EffectVocab", "PERIODIC_WHEN")
 
 ## Top-level fields of a status definition, in the new shape.
 ## A dispel takes `magical` statuses and a cleanse the negative `magical` ones.
 ## The old `dispel_methods` words live on as the categories `cleansable`
 ## (informational: nothing reads it) and `breaks_on_damage`.
-const STATUS_FIELDS: Array[String] = [
-	"name", "icon", "polarity", "categories", "scope", "duration", "stacking",
-	"flags", "while_active", "periodic", "triggers", "save", "aura", "spread",
-	"cleared_by", "upkeep", "link", "description", "notes", "cured_by",
-	# The level the summons its flag makes come at (commands_the_dead).
-	"summon_level",
-]
+## In vocab.json; notes kept from the old literal:
+##   The level the summons its flag makes come at (commands_the_dead).
+static var STATUS_FIELDS: Array[String] = VocabData.list("EffectVocab", "STATUS_FIELDS")
 
 ## A status's `cured_by`: what ends it in the fight (stage 3b, the old
 ## dispel_methods words). {"damage": <type>}: taking that damage type (fire
 ## thaws Frozen, water puts out Burning); {"status": <name>}: being given
 ## that status (Hasted ends Slowed, Encouraged ends Feared).
-const CURED_BY_KINDS: Array[String] = ["damage", "status"]
+static var CURED_BY_KINDS: Array[String] = VocabData.list("EffectVocab", "CURED_BY_KINDS")
 
 ## Old fields a few statuses still carry, outside stage 2b's scope: each is
 ## read by its own code (Glass_Globe's `special`, the map's movement and
@@ -986,16 +803,13 @@ const CURED_BY_KINDS: Array[String] = ["damage", "status"]
 ## retaliation, reaction, save_type, the *_on_expire keys ...) are NOT here,
 ## so validate_status rejects them; nor is `aura_value`, which Task 8 turned
 ## into a {"from": "status.value"} on the aura's own effects.
-const LEGACY_STATUS_FIELDS: Array[String] = [
-	"affliction", "special", "default_duration_range",
-	"grants_movement_ability", "_comment", "_note",
-]
+static var LEGACY_STATUS_FIELDS: Array[String] = VocabData.list("EffectVocab", "LEGACY_STATUS_FIELDS")
 
 ## A status's own `save` {stat, dc, when}: at `when` the carrier rolls d20 +
 ## its effective `stat` against `dc`, and the status ends on a success.
 ## (A tier needs a caster attribute to build the DC from; a status save uses a
 ## fixed `dc`, which is what Stunned has always rolled against.)
-const SAVE_WHEN: Array[String] = ["turn_start"]
+static var SAVE_WHEN: Array[String] = VocabData.list("EffectVocab", "SAVE_WHEN")
 
 ## A status's `spread` {to, reach?, chance, when}: at `when`, with `chance`
 ## percent, it jumps to one unit within `reach` tiles (default 1) that does
@@ -1004,110 +818,60 @@ const SAVE_WHEN: Array[String] = ["turn_start"]
 ## through the enemy ranks, not into the healer who came to look). A spread
 ## may also `need` a status tag on the one it jumps to (Witchfire only takes
 ## the already afflicted).
-const SPREAD_TO: Array[String] = ["adjacent", "adjacent_allies"]
-const SPREAD_WHEN: Array[String] = ["turn_start"]
+static var SPREAD_TO: Array[String] = VocabData.list("EffectVocab", "SPREAD_TO")
+static var SPREAD_WHEN: Array[String] = VocabData.list("EffectVocab", "SPREAD_WHEN")
 
 ## Values of {"rest": ...}.
-const REST_KINDS: Array[String] = ["quick", "camp", "full"]
+static var REST_KINDS: Array[String] = VocabData.list("EffectVocab", "REST_KINDS")
 
 ## Fields each op may carry besides SHARED_FIELDS. `required` ones are listed
 ## separately in _validate_op().
-const OP_FIELDS: Dictionary = {
-	# `drain`: the caster regains this % of the damage dealt as HP (Life Drain).
-	"damage": ["amount", "type", "plain", "drain"],
-	"heal": ["amount"],
-	# `overflow_to` (perks P2, a resource drain): what the pool lacks comes
-	# out of this resource instead ("hp": as damage, the Chöd offering).
-	"modify": ["value", "mode", "amount", "applies_to", "overflow_to"],
-	# `value` (leftovers): a magnitude put on the applied entry, what its
-	# effects borrow as status.value (a shield's pool, a burn's tick).
-	"status": ["action", "status", "duration", "stacks", "select", "count", "value",
-		"from", "onto", "into", "per_status", "damage_type", "radius",
-	# Perks P2: share (copies the caster's selected statuses onto the
-	# recipient, each lasting at most `max_duration`), amplify (multiplies the
-	# selected statuses' stacks by `factor`).
-	"max_duration", "factor"],
-	"move": ["mode", "tiles", "blocked_damage", "variance", "direction", "per_spellpower"],
-	"kill": ["immune"],
-	# `duration`: the creature's lifetime in rounds (a number, or "spellpower"
-	# clamped 2..12 as a zone's is); without one it stays. `count` may grow
-	# with the cast: {base, per_spellpower}, at most MAX_SUMMON_COUNT.
-	# `max_owned` (stage 4): no more than this many of `as` serving the owner
-	# at once; the summon makes up the difference (the Four Guardian Kings).
-	# `acts_now` (leftovers, true): each creature takes a turn at once (the
-	# Roaring One's Rudras).
-	"summon": ["as", "count", "owner", "from", "duration", "max_owned", "acts_now", "level", "budget_pct"],
-	# `sinks`: a heavy cloud keeps to the low ground (Miasma): it leaves the
-	# tiles above the aimed one and pours into the lower tiles round its edge.
-	"zone": ["zone", "aoe", "duration", "gate", "sinks"],
-	"resurrect": ["tier", "hp_pct", "scope", "cleanse"],
-	"attack": ["target", "power_pct"],
-	"negate": [],
-	"reflect": [],
-	"pick_one": ["of"],
-	# Perks P2: `aoe` (its own footprint, like a zone's; an obstacle otherwise
-	# stands on the aimed tile alone), `hp` (an obstacle's, a magnitude),
-	# `value` (the terrain's strength, Prepared Ground's blessed 5) and
-	# `topple` (the obstacle on the aimed tile comes down).
-	"terrain": ["place", "clear", "clouds", "obstacle", "break_obstacles", "turns",
-		"aoe", "hp", "value", "topple"],
-	"corpse": ["action"],
-	# `raise`: the recipient's body gets up on the caster's side as a copy of
-	# itself at `hp_pct` of its max HP (Hungry Ghost Binding's slain enemies).
-	"raise": ["hp_pct"],
-	"stealth": [],
-	"unmark": [],
-	"action": ["amount", "beyond_max"],
-	# A strike's own fields: % of the weapon's damage, + to hit, how sure the
-	# hit is (STRIKE_HITS), % of armor and of resistance ignored, and a push
-	# made before the damage (a spell's push block; blocked_damage_bonus_pct
-	# adds to the blow when the target has nowhere to go).
-	"strike": ["power_pct", "accuracy", "hit", "armor_ignore_pct", "resist_ignore_pct", "push"],
-	"imbue": ["spell"],
-	"examine": [],
-	"choose": ["of", "default"],
-	"attune": ["school", "adds"],
-	"recruit": [],
-	"steal_item": [],
-	"mark": [],
-	"chant": ["advance"],
-	"travel": ["how", "range", "steps"],
-	"reveal": ["what", "radius", "nearest", "shape"],
-	"first_of": ["of"],
-	"calm": ["amount"],
-	"purify_karma": ["skill", "tier"],
-	"purge_trait": ["by", "ease"],
-	"count": ["name", "by"],
-	"repair": [],
-	"teach_spell": [],
-	"improve_item": ["pct", "slots"],
-	"cure": ["kind", "skill", "all"],
-	"camp_event": [],
-	"forage": ["skill", "per"],
-	"affect_mob": ["what", "radius", "steps", "distance", "variance"],
-	"grant": ["what", "amount", "spend", "id", "school", "kind", "pct", "up_to", "per_member", "name", "value",
-		"realm", "remove", "body_location", "part", "cap", "hp_pct", "quest", "own", "one_of", "count",
-		"add", "schools", "skill", "min", "middling_at"],
-}
+## In vocab.json; notes kept from the old literal:
+##   `drain`: the caster regains this % of the damage dealt as HP (Life Drain).
+##   `overflow_to` (perks P2, a resource drain): what the pool lacks comes
+##   out of this resource instead ("hp": as damage, the Chöd offering).
+##   `value` (leftovers): a magnitude put on the applied entry, what its
+##   effects borrow as status.value (a shield's pool, a burn's tick).
+##   Perks P2: share (copies the caster's selected statuses onto the
+##   recipient, each lasting at most `max_duration`), amplify (multiplies the
+##   selected statuses' stacks by `factor`).
+##   `duration`: the creature's lifetime in rounds (a number, or "spellpower"
+##   clamped 2..12 as a zone's is); without one it stays. `count` may grow
+##   with the cast: {base, per_spellpower}, at most MAX_SUMMON_COUNT.
+##   `max_owned` (stage 4): no more than this many of `as` serving the owner
+##   at once; the summon makes up the difference (the Four Guardian Kings).
+##   `acts_now` (leftovers, true): each creature takes a turn at once (the
+##   Roaring One's Rudras).
+##   `sinks`: a heavy cloud keeps to the low ground (Miasma): it leaves the
+##   tiles above the aimed one and pours into the lower tiles round its edge.
+##   Perks P2: `aoe` (its own footprint, like a zone's; an obstacle otherwise
+##   stands on the aimed tile alone), `hp` (an obstacle's, a magnitude),
+##   `value` (the terrain's strength, Prepared Ground's blessed 5) and
+##   `topple` (the obstacle on the aimed tile comes down).
+##   `raise`: the recipient's body gets up on the caster's side as a copy of
+##   itself at `hp_pct` of its max HP (Hungry Ghost Binding's slain enemies).
+##   A strike's own fields: % of the weapon's damage, + to hit, how sure the
+##   hit is (STRIKE_HITS), % of armor and of resistance ignored, and a push
+##   made before the damage (a spell's push block; blocked_damage_bonus_pct
+##   adds to the blow when the target has nowhere to go).
+static var OP_FIELDS: Dictionary = VocabData.dict("EffectVocab", "OP_FIELDS")
 
 ## Who a status operation takes statuses `from` and puts them `onto`
 ## (CombatManager._units_for_role). "target" is the effect's recipient.
-const STATUS_ROLES: Array[String] = [
-	"caster", "target", "all_allies", "all_enemies", "nearest_enemy",
-]
+static var STATUS_ROLES: Array[String] = VocabData.list("EffectVocab", "STATUS_ROLES")
 
 ## What a `convert` turns the statuses it spends into.
-const STATUS_INTO: Array[String] = ["damage"]
+static var STATUS_INTO: Array[String] = VocabData.list("EffectVocab", "STATUS_INTO")
 
 ## The fields that only one kind of status operation reads.
 ##   steal, transfer: from, onto
 ##   convert:         into, per_status, damage_type, radius
-const STATUS_TRANSFER_FIELDS: Array[String] = ["from", "onto"]
-const STATUS_CONVERT_FIELDS: Array[String] = ["into", "per_status", "damage_type", "radius"]
+static var STATUS_TRANSFER_FIELDS: Array[String] = VocabData.list("EffectVocab", "STATUS_TRANSFER_FIELDS")
+static var STATUS_CONVERT_FIELDS: Array[String] = VocabData.list("EffectVocab", "STATUS_CONVERT_FIELDS")
 
 ## Shared fields a member of a `pick_one` group may not carry: who, whether
 ## and on which save branch belong to the group as a whole.
-const PICK_ONE_MEMBER_REFUSED: Array[String] = ["to", "if", "chance", "save", "on_save"]
+static var PICK_ONE_MEMBER_REFUSED: Array[String] = VocabData.list("EffectVocab", "PICK_ONE_MEMBER_REFUSED")
 
 ## Creature tags can't be a const: they come from enemy and race data. Cached
 ## on first use by creature_tags().
@@ -1117,10 +881,10 @@ static var _creature_tags_loaded: bool = false
 ## Creature tags that mean something to the rules without appearing in data.
 ## "diseased" (perks P1): a creature that carries disease (CombatManager's
 ## disease procs and Undead Hunter read it).
-const BUILT_IN_CREATURE_TAGS: Array[String] = ["boss", "living", "summon", "illusion", "diseased"]
+static var BUILT_IN_CREATURE_TAGS: Array[String] = VocabData.list("EffectVocab", "BUILT_IN_CREATURE_TAGS")
 
 ## The most creatures one summon effect may make when its count grows.
-const MAX_SUMMON_COUNT: int = 5
+static var MAX_SUMMON_COUNT: int = VocabData.integer("EffectVocab", "MAX_SUMMON_COUNT")
 
 const ENEMY_DATA_DIR: String = "res://resources/data/enemies"
 const RACES_PATH: String = "res://resources/data/races.json"
@@ -1514,40 +1278,31 @@ static func validate_list(effects: Array, where: String, intercepting: bool = fa
 ## Plain condition words an aura's or zone's `while_inside` `if` may hold: each
 ## is about the EMITTER's own equipment (AuraSystem._inside_if_met judges it
 ## there), as Phalanx Fighter's "with spear and shield" (perks P3 Task 7).
-const EMITTER_CONDITIONS: Array[String] = ["wielding_sword", "wielding_axe", "wielding_mace",
-	"wielding_spear", "wielding_dagger", "wielding_staff", "wielding_ranged", "wielding_shield",
-	"unarmed"]
+static var EMITTER_CONDITIONS: Array[String] = VocabData.list("EffectVocab", "EMITTER_CONDITIONS")
 
-const AURA_FIELDS: Array[String] = [
-	"name", "radius", "affects", "self_included", "invert_for_enemies", "while_inside",
-	"scales_with_stacks", "line_of_sight", "one_source",
-	# Perks P3 Task 7: "summons" — carried by each of the holder's summons
-	# instead of the holder (AuraSystem.emitted_by), of `summon_school` only
-	# when given.
-	"worn_by", "summon_school",
-]
+## In vocab.json; notes kept from the old literal:
+##   Perks P3 Task 7: "summons" — carried by each of the holder's summons
+##   instead of the holder (AuraSystem.emitted_by), of `summon_school` only
+##   when given.
+static var AURA_FIELDS: Array[String] = VocabData.list("EffectVocab", "AURA_FIELDS")
 
 ## The keys a zone definition may have. The effect lists are on the second
 ## line. `cloud: true` marks a zone that Clear Air blows away.
-const ZONE_FIELDS: Array[String] = [
-	"name", "affects", "trap", "pair", "drift", "cloud", "hides_traps",
-	"while_inside", "on_enter", "turn_start_inside", "turn_end_inside", "on_death_inside",
-	"area", "duration",
-]
+static var ZONE_FIELDS: Array[String] = VocabData.list("EffectVocab", "ZONE_FIELDS")
 
 ## What a read-time modify may change, and how.
-const READ_TIME_NAMESPACES: Array[String] = ["stat", "resist"]
-const READ_TIME_MODES: Array[String] = ["fortify", "drain", "multiply"]
+static var READ_TIME_NAMESPACES: Array[String] = VocabData.list("EffectVocab", "READ_TIME_NAMESPACES")
+static var READ_TIME_MODES: Array[String] = VocabData.list("EffectVocab", "READ_TIME_MODES")
 
 ## Ops a `while_inside` list may fire each turn (aura) or each round (zone).
-const PER_TURN_OPS: Array[String] = ["status", "heal", "damage"]
+static var PER_TURN_OPS: Array[String] = VocabData.list("EffectVocab", "PER_TURN_OPS")
 
 ## The `to` a zone effect may carry, judged by the zone owner's team. An aura's
 ## effects carry none: whom they reach is the aura's `affects` and radius.
-const ZONE_SELECTORS: Array[String] = ["allies_in_area", "enemies_in_area", "all_in_area"]
+static var ZONE_SELECTORS: Array[String] = VocabData.list("EffectVocab", "ZONE_SELECTORS")
 
 ## The borrowed values a read-time modify may use.
-const READ_TIME_BORROWS: Array[String] = ["status.value", "status.stacks", "kin_count", "allies.count"]
+static var READ_TIME_BORROWS: Array[String] = VocabData.list("EffectVocab", "READ_TIME_BORROWS")
 
 
 ## Validate one spells.json entry in the migrated shape (spec 4.3). Empty
@@ -1688,8 +1443,8 @@ static func _validate_area(a, where: String, errs: Array[String]) -> void:
 ##   touch    single target, in reach of the caster's hand (range 1)
 ## A projectile that stays on the field is a summon with a `mover` (Ball
 ## Lightning), not a delivery kind.
-const DELIVERY_FIELDS: Array[String] = ["kind", "propagation"]
-const DELIVERY_KINDS: Array[String] = ["instant", "bolt", "beam", "touch"]
+static var DELIVERY_FIELDS: Array[String] = VocabData.list("EffectVocab", "DELIVERY_FIELDS")
+static var DELIVERY_KINDS: Array[String] = VocabData.list("EffectVocab", "DELIVERY_KINDS")
 ##   chain    {count, range, falloff}: after the first target, it jumps to the
 ##            nearest other enemy within `range` of the last one hit, `count`
 ##            times (a number or {base, per_spellpower}), each jump `falloff`
@@ -1709,43 +1464,19 @@ const DELIVERY_KINDS: Array[String] = ["instant", "bolt", "beam", "touch"]
 ##            way back
 ## `cleave` (stage 5): up to `count` more units beside the one first struck,
 ## on its side, at `power` (a spell's splash of steel, an axe's sweep).
-const PROPAGATIONS: Array[String] = ["chain", "cascade", "pierce", "bounce", "split",
-	"linger", "return", "cleave"]
+static var PROPAGATIONS: Array[String] = VocabData.list("EffectVocab", "PROPAGATIONS")
 ## The kinds a weapon blow can carry (an `applies_to` naming `attack` or a
 ## `weapon_type`): the others need a spell (a cascade re-casts it, a linger
 ## leaves its zone, a return flies back).
-const ATTACK_PROPAGATIONS: Array[String] = ["chain", "pierce", "bounce", "split", "cleave"]
-const PROPAGATION_FIELDS: Dictionary = {
-	"chain": ["count", "range", "falloff"],
-	"cascade": ["on", "max", "range"],
-	"pierce": ["count"],
-	"bounce": ["count", "range"],
-	"split": ["count", "spread", "power"],
-	"linger": ["zone", "turns"],
-	"cleave": ["count", "power"],
-}
+static var ATTACK_PROPAGATIONS: Array[String] = VocabData.list("EffectVocab", "ATTACK_PROPAGATIONS")
+static var PROPAGATION_FIELDS: Dictionary = VocabData.dict("EffectVocab", "PROPAGATION_FIELDS")
 ## The numbers a `propagation.<kind>.<field>` value path may name, so a status
 ## or item can change them (a modify with `applies_to`: "+1 chain to
 ## lightning spells").
-const PROPAGATION_NUMBERS: Dictionary = {
-	"chain": ["count", "range", "falloff"],
-	"cascade": ["max", "range"],
-	"pierce": ["count"],
-	"bounce": ["count", "range"],
-	"split": ["count", "spread", "power"],
-	"linger": ["turns"],
-	"cleave": ["count", "power"],
-}
+static var PROPAGATION_NUMBERS: Dictionary = VocabData.dict("EffectVocab", "PROPAGATION_NUMBERS")
 ## What a propagation starts from when a hold grants one the spell lacks.
-const PROPAGATION_DEFAULTS: Dictionary = {
-	"chain": {"count": 0, "range": 3, "falloff": 0.15},
-	"cascade": {"on": "kill", "max": 0, "range": 3},
-	"pierce": {"count": 0},
-	"bounce": {"count": 0, "range": 3},
-	"split": {"count": 0, "spread": 1, "power": 0.5},
-	"cleave": {"count": 0, "power": 0.5},
-}
-const CASCADE_ON: Array[String] = ["kill"]
+static var PROPAGATION_DEFAULTS: Dictionary = VocabData.dict("EffectVocab", "PROPAGATION_DEFAULTS")
+static var CASCADE_ON: Array[String] = VocabData.list("EffectVocab", "CASCADE_ON")
 ## What a modify's `applies_to` may filter on: a spell school, a spell tag,
 ## or its delivery kind. It is read where a spell is in play, so it may narrow
 ## only a value read there: a propagation number, or one of APPLIES_TO_STATS.
@@ -1754,14 +1485,10 @@ const CASCADE_ON: Array[String] = ["kill"]
 ## neither reaches spells only.
 ## Perks P1: `damage_type` (the spell's), and `status` / `polarity`, which
 ## narrow a stat.status_turns hold to the statuses it lengthens.
-const APPLIES_TO_KEYS: Array[String] = ["school", "tag", "delivery", "attack", "weapon_type",
-	"damage_type", "status", "polarity",
-	# Perks P3: a status category (control, mental ...), for status_turns(_taken).
-	"category"]
-const APPLIES_TO_STATS: Array[String] = ["stat.mana_cost_pct", "stat.spellpower_pct",
-	"stat.spell_damage", "stat.spell_healing", "stat.status_turns", "stat.status_turns_taken",
-	"stat.spell_range", "stat.spell_area", "stat.spell_dc", "stat.push_tiles",
-	"stat.spell_splash", "stat.spell_splash_pct"]
+## In vocab.json; notes kept from the old literal:
+##   Perks P3: a status category (control, mental ...), for status_turns(_taken).
+static var APPLIES_TO_KEYS: Array[String] = VocabData.list("EffectVocab", "APPLIES_TO_KEYS")
+static var APPLIES_TO_STATS: Array[String] = VocabData.list("EffectVocab", "APPLIES_TO_STATS")
 
 
 static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
@@ -1820,22 +1547,18 @@ static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
 ##   while_active, triggers   what it does in a fight, as an `upgrade:<id>`
 ##                 status built at its start (CombatManager.prepare_unit_for_combat)
 ##   unlocks       what it opens up (UNLOCKS)
-const UPGRADE_FIELDS: Array[String] = ["name", "description", "category", "requirements",
-	"rarity", "effects", "while_active", "triggers", "unlocks", "notes"]
-const UNLOCKS: Array[String] = ["manual_deployment",
-	# Perks P1: a camp activity or a shop option only the owner may use.
-	"camp:scout_ahead", "camp:guided_practice", "camp:reinforce", "camp:inspiring_sermon",
-	"shop:investment",
-	# Perks P1: the examine window shows a foe's resistances.
-	"examine:resistances",
-	# Perks P1: brewing weapon coatings at camp; field surgery that treats
-	# every wound; a camp nobody disturbs; a full rest that leaves the party
-	# primed for the next fight (Well Rested's boons).
-	"camp:brew_coatings", "camp:surgery_all", "camp:safe_campsite", "rest:well_rested"]
+static var UPGRADE_FIELDS: Array[String] = VocabData.list("EffectVocab", "UPGRADE_FIELDS")
+## In vocab.json; notes kept from the old literal:
+##   Perks P1: a camp activity or a shop option only the owner may use.
+##   Perks P1: the examine window shows a foe's resistances.
+##   Perks P1: brewing weapon coatings at camp; field surgery that treats
+##   every wound; a camp nobody disturbs; a full rest that leaves the party
+##   primed for the next fight (Well Rested's boons).
+static var UNLOCKS: Array[String] = VocabData.list("EffectVocab", "UNLOCKS")
 ## An unlock may also name a map movement ability: "movement:<ability>"
 ## (MapManager.refresh_movement_abilities; surefoot_<ground>, flight,
 ## water_walking ...).
-const UNLOCK_PREFIXES: Array[String] = ["movement:"]
+static var UNLOCK_PREFIXES: Array[String] = VocabData.list("EffectVocab", "UNLOCK_PREFIXES")
 
 
 static func is_unlock(what: String) -> bool:
@@ -1851,7 +1574,7 @@ static func is_unlock(what: String) -> bool:
 ## alone answers (what is worn), so a lasting modify can depend on them.
 ## CharacterSystem.sheet_condition_met judges them. Any live condition (moved
 ## this turn, a target's state) belongs in a fight hold instead.
-const SHEET_CONDITIONS: Array[String] = ["wearing_heavy_armor"]
+static var SHEET_CONDITIONS: Array[String] = VocabData.list("EffectVocab", "SHEET_CONDITIONS")
 
 
 ## A list of modifies a character sheet sums (an upgrade's or a trait's
@@ -1935,16 +1658,13 @@ static func validate_upgrade(up: Dictionary, where: String) -> Array[String]:
 ##                 unit owning it, party and enemies alike
 ##   unlocks       what it opens up (UNLOCKS)
 ## The rest is what the perk screen reads (requirements, text).
-const PERK_FIELDS: Array[String] = ["name", "description", "flavor", "is_mantra", "skill",
-	"required_level", "requires_perks", "category", "requirements", "special_requirement",
-	"required_attributes", "also_requires", "or_skill_requirements", "status",
-	"effects", "while_active", "triggers", "flags", "aura", "unlocks", "notes",
-	# Perks P2: an active perk's technique (validate_technique).
-	"technique"]
+## In vocab.json; notes kept from the old literal:
+##   Perks P2: an active perk's technique (validate_technique).
+static var PERK_FIELDS: Array[String] = VocabData.list("EffectVocab", "PERK_FIELDS")
 
 
 ## What a perk's fight status holds: the perk's own fight fields.
-const PERK_FIGHT_FIELDS: Array[String] = ["while_active", "triggers", "flags", "aura"]
+static var PERK_FIGHT_FIELDS: Array[String] = VocabData.list("EffectVocab", "PERK_FIGHT_FIELDS")
 
 
 ## A technique (perk normalization P2): an active perk's `technique`, cast
@@ -1958,11 +1678,10 @@ const PERK_FIGHT_FIELDS: Array[String] = ["while_active", "triggers", "flags", "
 ##                    word or object, judged on the user): ["wielding_ranged"]
 ##   statuses         {key: a status definition}: the technique's own
 ##                    statuses, registered as "technique:<id>.<key>"
-const TECHNIQUE_FIELDS: Array[String] = ["cost", "target", "area", "save", "effects", "delivery",
-	"uses", "action", "requires_weapon", "statuses", "requires"]
-const TECHNIQUE_COSTS: Array[String] = ["stamina", "mana", "hp"]
-const TECHNIQUE_USES: Array[String] = ["cooldown", "once_per_combat", "once_per_turn"]
-const TECHNIQUE_ACTIONS: Array[String] = ["standard", "free", "ends_turn"]
+static var TECHNIQUE_FIELDS: Array[String] = VocabData.list("EffectVocab", "TECHNIQUE_FIELDS")
+static var TECHNIQUE_COSTS: Array[String] = VocabData.list("EffectVocab", "TECHNIQUE_COSTS")
+static var TECHNIQUE_USES: Array[String] = VocabData.list("EffectVocab", "TECHNIQUE_USES")
+static var TECHNIQUE_ACTIONS: Array[String] = VocabData.list("EffectVocab", "TECHNIQUE_ACTIONS")
 
 
 static func validate_technique(t: Dictionary, where: String) -> Array[String]:
@@ -2031,10 +1750,9 @@ static func validate_perk(perk: Dictionary, where: String) -> Array[String]:
 
 ## A trait (traits.json): its `effects` are sheet modifies, `pressure.`
 ## allowed. The old keys are LEGACY_TRAIT_FIELDS.
-const LEGACY_TRAIT_FIELDS: Array[String] = ["stat_modifiers", "skill_modifiers",
-	"resistances", "pressure_modifiers",
-	# Stage 5: world.food_use / world.rest_recovery modifies in `effects`.
-	"food_multiplier", "rest_recovery_multiplier"]
+## In vocab.json; notes kept from the old literal:
+##   Stage 5: world.food_use / world.rest_recovery modifies in `effects`.
+static var LEGACY_TRAIT_FIELDS: Array[String] = VocabData.list("EffectVocab", "LEGACY_TRAIT_FIELDS")
 
 
 static func validate_trait(t: Dictionary, where: String) -> Array[String]:
@@ -2054,16 +1772,7 @@ static func validate_trait(t: Dictionary, where: String) -> Array[String]:
 ## fields), and the named handlers a few items keep (active_ability). Not
 ## effects. (A Damaru's rhythm, an Urumi's sweep and a Chakram's pass-through
 ## are triggers and propagation holds since the normalization loose ends.)
-const ITEM_BASE_FIELDS: Array[String] = [
-	"name", "type", "slot", "rarity", "weight", "value", "description", "material",
-	"quality", "enchantment", "stats", "two_handed", "requirements", "abilities",
-	"skill_bonuses", "element", "weapon_class", "durability", "max_durability",
-	"set_pair", "supply_type", "supply_amount",
-	"chod_cost_pct", "active_ability", "throw_mana_cost",
-	"throw_base_damage", "throw_save_dc", "spell_id", "spell_bonus",
-	"prosthetic_region", "prosthetic_mitigation", "damage", "accuracy", "skill",
-	"gilding", "random_generate", "armor_pierce", "notes", "aura_value",
-]
+static var ITEM_BASE_FIELDS: Array[String] = VocabData.list("EffectVocab", "ITEM_BASE_FIELDS")
 ## What an item DOES, in the effect language:
 ##   targeting   who a consumable is used on (ITEM_TARGETINGS)
 ##   effects     what using it does (a consumable), resolved as a spell's are
@@ -2073,19 +1782,15 @@ const ITEM_BASE_FIELDS: Array[String] = [
 ##   while_equipped, flags, triggers, aura   what wearing it does: the worn
 ##               item is a status for the fight ("worn:<slot>")
 ##   grants_statuses   named statuses worn equipment puts on its wearer
-const ITEM_FIELDS: Array[String] = [
-	"targeting", "effects", "area", "range", "status", "while_equipped", "flags",
-	"triggers", "periodic", "aura", "grants_statuses",
-	# Perks P2: what using it in a fight does, as an active perk's (a
-	# Kangling's Chöd offering, a Phurba's throw): validate_technique.
-	"technique",
-]
+## In vocab.json; notes kept from the old literal:
+##   Perks P2: what using it in a fight does, as an active perk's (a
+##   Kangling's Chöd offering, a Phurba's throw): validate_technique.
+static var ITEM_FIELDS: Array[String] = VocabData.list("EffectVocab", "ITEM_FIELDS")
 ## The old fields each stage 4 task retires, still read until it does.
-const ITEM_PENDING_FIELDS: Array[String] = []
+static var ITEM_PENDING_FIELDS: Array[String] = VocabData.list("EffectVocab", "ITEM_PENDING_FIELDS")
 ## Retired: nothing reads them, so an item carrying one fails.
-const LEGACY_ITEM_FIELDS: Array[String] = ["effect", "passive", "resistances", "grants_status",
-	"on_crit_status", "on_crit_duration", "passive_aura"]
-const ITEM_TARGETINGS: Array[String] = ["self", "ally", "enemy", "ground"]
+static var LEGACY_ITEM_FIELDS: Array[String] = VocabData.list("EffectVocab", "LEGACY_ITEM_FIELDS")
+static var ITEM_TARGETINGS: Array[String] = VocabData.list("EffectVocab", "ITEM_TARGETINGS")
 
 
 ## Validate one items.json entry: its fields, its consumable effects, its
@@ -2161,7 +1866,7 @@ static func _validate_spell_duration(d, where: String, errs: Array[String]) -> v
 ## `dc` (perks P2): a fixed DC instead (a technique's number as the code had
 ## it, Crumbling Avalanche's 13), still raised by Ritual when it gates a status.
 ## `rolls`: how many times the recipient rolls it (Magnetism's two Charm saves).
-const SPELL_SAVE_FIELDS: Array[String] = ["stat", "tier", "dc_stat", "dc", "rolls"]
+static var SPELL_SAVE_FIELDS: Array[String] = VocabData.list("EffectVocab", "SPELL_SAVE_FIELDS")
 static func _validate_spell_save(s, where: String, errs: Array[String]) -> void:
 	if typeof(s) != TYPE_DICTIONARY:
 		errs.append("%s: must be {stat, tier}" % where)
@@ -3179,8 +2884,7 @@ static func _status_error(status_name: String) -> String:
 ## An anonymous status: defined inline by its owner and registered under one
 ## of these prefixes (CombatManager.register_anonymous_status), never in
 ## statuses.json.
-const ANONYMOUS_STATUS_PREFIXES: Array[String] = ["item:", "worn:", "upgrade:", "ammo:", "perk:",
-	"technique:"]
+static var ANONYMOUS_STATUS_PREFIXES: Array[String] = VocabData.list("EffectVocab", "ANONYMOUS_STATUS_PREFIXES")
 
 
 static func is_anonymous_status(status_name: String) -> bool:

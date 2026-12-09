@@ -26,18 +26,13 @@ const DATA_PATH := "res://resources/data/terrain.json"
 
 ## Battle tile types a terrain may default its tiles to. These are the names
 ## of CombatGrid.TileType values; the grid owns the enum, this owns the word.
-const TILE_TYPES: Array[String] = ["floor", "wall", "pit", "water", "difficult"]
+static var TILE_TYPES: Array[String] = VocabData.list("Ground", "TILE_TYPES")
 
 ## Hazards a terrain may sprinkle. Names of CombatGrid.TerrainEffect values.
-const HAZARDS: Array[String] = [
-	"none", "fire", "ice", "poison", "acid", "blessed", "cursed", "wet",
-	"stormy", "void", "smoke",
-]
+static var HAZARDS: Array[String] = VocabData.list("Ground", "HAZARDS")
 
 ## Cover objects a terrain may scatter. Names of CombatGrid.ObstacleType values.
-const OBSTACLES: Array[String] = [
-	"tree", "rock", "pillar", "barricade", "fallen_tree",
-]
+static var OBSTACLES: Array[String] = VocabData.list("Ground", "OBSTACLES")
 
 static var _by_key: Dictionary = {}
 static var _by_id: Dictionary = {}

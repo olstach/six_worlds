@@ -35,7 +35,7 @@ extends RefCounted
 
 
 ## Ops placed at a ground tile rather than done to a unit.
-const POSITION_OPS: Array[String] = ["summon", "zone", "terrain"]
+static var POSITION_OPS: Array[String] = VocabData.list("EffectResolver", "POSITION_OPS")
 
 
 # ── Public API ───────────────────────────────────────────────────────────────

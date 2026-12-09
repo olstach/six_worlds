@@ -25,11 +25,7 @@ const WEAPON_SKILLS: Array[String] = [
 	"axes", "unarmed", "spears", "maces"
 ]
 
-const MAGIC_SCHOOLS: Array[String] = [
-	"space_magic", "white_magic", "black_magic", "air_magic",
-	"fire_magic", "water_magic", "earth_magic", "sorcery",
-	"enchantment", "summoning"
-]
+static var MAGIC_SCHOOLS: Array[String] = VocabData.list("PerkSystem", "MAGIC_SCHOOLS")
 
 const ELEMENTAL_MAGICS: Array[String] = [
 	"space_magic", "air_magic", "fire_magic", "water_magic", "earth_magic"

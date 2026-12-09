@@ -36,12 +36,10 @@ class_name SaveSystem
 
 ## How much harder than even the effect is to resist: the ladder's save
 ## shifts (Difficulty.SAVE_SHIFT; trivial -8 ... impossible +12).
-const TIERS: Dictionary = Difficulty.SAVE_SHIFT
+static var TIERS: Dictionary = VocabData.dict("Difficulty", "SAVE_SHIFT")
 
 ## Attributes a save or a DC may be built on.
-const ATTRIBUTES: Array[String] = [
-	"strength", "constitution", "finesse", "focus", "awareness", "charm", "luck",
-]
+static var ATTRIBUTES: Array[String] = VocabData.list("SaveSystem", "ATTRIBUTES")
 
 ## Every DC starts here, so an average attacker against an average defender is
 ## a coin flip rather than a formality.

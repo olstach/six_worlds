@@ -22,15 +22,15 @@ class_name DamageType
 const DATA_PATH := "res://resources/data/damage_types.json"
 
 ## Categories a type may belong to. `special` types answer to nothing.
-const CATEGORIES: Array[String] = [
-	"physical",  # physical and its three subtypes
-	"element",   # the five elements, plus ice
-	"school",    # white and black
-	"bodily",    # poison — not magic, and not force either
-	"compound",  # dealt as its components in equal shares
-	"random",    # one of `choices`, rolled at the moment of damage
-	"special",   # true, sacrifice: resistance and armour do not apply
-]
+## In vocab.json; notes kept from the old literal:
+##   physical: physical and its three subtypes
+##   element: the five elements, plus ice
+##   school: white and black
+##   bodily: poison — not magic, and not force either
+##   compound: dealt as its components in equal shares
+##   random: one of `choices`, rolled at the moment of damage
+##   special: true, sacrifice: resistance and armour do not apply
+static var CATEGORIES: Array[String] = VocabData.list("DamageType", "CATEGORIES")
 
 ## Names a `resist.<name>` effect hold may use (a status's `while_active`
 ## modify, once `grants_resistance` / `grants_vulnerability`) that name a group
@@ -49,7 +49,7 @@ const CATEGORIES: Array[String] = [
 ##
 ## They used to be effect strings with a table in Resistance translating them,
 ## `immune_to_all_damage` and friends. See scope_covers() for what each means.
-const RESISTANCE_SCOPES: Array[String] = ["all", "magic"]
+static var RESISTANCE_SCOPES: Array[String] = VocabData.list("DamageType", "RESISTANCE_SCOPES")
 
 static var _types: Dictionary = {}
 static var _other: Dictionary = {}

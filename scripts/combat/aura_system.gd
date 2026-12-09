@@ -59,7 +59,7 @@ class_name AuraSystem
 ## the radius; an ally who is not a summon is preferred, so a ward a spirit
 ## guardian gives goes to a fighter, not to the guardian beside it. A tie goes
 ## to the unit first in the fight's list.
-const AFFECTS: Array[String] = ["allies", "enemies", "all", "self", "own_summons", "nearest_ally"]
+static var AFFECTS: Array[String] = VocabData.list("AuraSystem", "AFFECTS")
 
 const DATA_PATH := "res://resources/data/auras.json"
 

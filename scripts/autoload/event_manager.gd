@@ -393,7 +393,7 @@ func evaluate_choice_availability(choice: Dictionary) -> Dictionary:
 # DC tier modifiers — success when d20 >= modifier, so P(success) = (21 - modifier) / 20:
 # trivial 95%, easy 80%, medium 60%, hard 40%, very_hard 20%, impossible 5% (nat-20 only).
 ## The roll DC words: the ladder's (Difficulty.ROLL_DC).
-const DC_TIER_MODIFIERS: Dictionary = Difficulty.ROLL_DC
+static var DC_TIER_MODIFIERS: Dictionary = VocabData.dict("Difficulty", "ROLL_DC")
 
 ## Resolve a roll difficulty to an absolute DC.
 ## Accepts a ladder word ("medium", "hard", …; Difficulty.WORDS) or an integer DC.

@@ -21,26 +21,26 @@ class_name Zone
 ##   * Drift. A tornado is a zone that will not stay put.
 
 ## When a zone's effects happen.
-const TRIGGERS: Array[String] = [
-	"while_inside",       # modifies: read while standing in it; the rest each round
-	"on_enter",           # once, to a unit that steps in
-	"turn_start_inside",  # at the start of the turn of a unit standing in it
-	"turn_end_inside",    # at the end of the turn of a unit standing in it
-	"on_death_inside",    # when a unit dies on its ground
-]
+## In vocab.json; notes kept from the old literal:
+##   while_inside: modifies: read while standing in it; the rest each round
+##   on_enter: once, to a unit that steps in
+##   turn_start_inside: at the start of the turn of a unit standing in it
+##   turn_end_inside: at the end of the turn of a unit standing in it
+##   on_death_inside: when a unit dies on its ground
+static var TRIGGERS: Array[String] = VocabData.list("Zone", "TRIGGERS")
 
 ## Who a zone reaches (its `affects`). An effect's own `to` overrides it — see
 ## effect_reaches().
-const AFFECTS: Array[String] = ["allies", "enemies", "all"]
+static var AFFECTS: Array[String] = VocabData.list("Zone", "AFFECTS")
 
 ## How a zone moves, if it moves.
-const DRIFTS: Array[String] = ["", "random"]
+static var DRIFTS: Array[String] = VocabData.list("Zone", "DRIFTS")
 
 ## A zone may be one end of a pair. Stepping into one end puts you out of the
 ## other, which is the whole of what a gate is — and the reason zones needed a
 ## way to know about each other at all. `vajra_gate` wanted this and was
 ## deferred when zones were built; The Door Stands Open wants the same thing.
-const PAIR_ROLES: Array[String] = ["", "gate"]
+static var PAIR_ROLES: Array[String] = VocabData.list("Zone", "PAIR_ROLES")
 
 ## A zone may be a TRAP: something hidden, which somebody with the training may
 ## notice and step around. Thievery's `trap_detection_pct` had been written into

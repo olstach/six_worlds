@@ -28,80 +28,64 @@ class_name CombatStats
 ##
 ## Adding a name here without also adding it to a getter recreates the original
 ## bug. `tools/verify_active_perks.tscn` checks the pairing.
-const MODIFIABLE: Array[String] = [
-	"initiative",   # CombatUnit.get_initiative()
-	"movement",     # CombatUnit.get_movement()
-	"accuracy",     # CombatUnit.get_accuracy()
-	"dodge",        # CombatUnit.get_dodge()
-	"damage",       # CombatUnit.get_damage()
-	"armor",        # CombatUnit.get_armor()
-	"crit_chance",  # CombatUnit.get_crit_chance()
-	"spellpower",   # CombatUnit.get_spellpower()
-	"save_bonus",   # SaveSystem._bonus_for()
-]
+## In vocab.json; notes kept from the old literal:
+##   initiative: CombatUnit.get_initiative()
+##   movement: CombatUnit.get_movement()
+##   accuracy: CombatUnit.get_accuracy()
+##   dodge: CombatUnit.get_dodge()
+##   damage: CombatUnit.get_damage()
+##   armor: CombatUnit.get_armor()
+##   crit_chance: CombatUnit.get_crit_chance()
+##   spellpower: CombatUnit.get_spellpower()
+##   save_bonus: SaveSystem._bonus_for()
+static var MODIFIABLE: Array[String] = VocabData.list("CombatStats", "MODIFIABLE")
 
 ## Keywords that may appear as a `stat` in perk and spell data but that never
 ## reach a stat modifier — a resolver translates each into something above
 ## before applying it. Valid to author, invalid to store.
-const DATA_KEYWORDS: Array[String] = [
-	"movement_mode",      # buff_self / stance: applies a status instead
-	"skill_bonus",        # buff_ally: becomes accuracy + spellpower
-	"status_resistance",  # buff_ally: becomes save_bonus
-]
+## In vocab.json; notes kept from the old literal:
+##   movement_mode: buff_self / stance: applies a status instead
+##   skill_bonus: buff_ally: becomes accuracy + spellpower
+##   status_resistance: buff_ally: becomes save_bonus
+static var DATA_KEYWORDS: Array[String] = VocabData.list("CombatStats", "DATA_KEYWORDS")
 
 ## Stats a passive perk may add to `character.derived`, each annotated with what
 ## consumes it. Same rule as MODIFIABLE and the same reason: PerkSystem's
 ## affinity bonuses computed mental_resistance_pct, healing_pct and damage_pct
 ## for months and dropped all three on the floor, because update_derived_stats
 ## only folded in the keys it happened to name.
-const DERIVED: Array[String] = [
-	# Flat combat stats, read by the matching CombatUnit getter.
-	"max_hp",
-	"max_mana",
-	"max_stamina",
-	"initiative",
-	"movement",
-	"dodge",
-	"accuracy",
-	"damage",
-	"armor",
-	"armor_pierce",
-	"crit_chance",
-	"spellpower",
-	"weight_limit",
-	# Percentage stats, each read at the point the percentage applies.
-	"damage_reduction_pct",    # CombatManager.apply_damage()
-	"mental_resistance_pct",   # SaveSystem._bonus_for()
-	"healing_pct",             # CombatUnit.heal()
-	"damage_pct",              # CombatUnit.get_damage()
-	"mana_cost_reduction",     # CombatManager.cast_spell()
-	"mana_cost_pct",           # CombatManager.cast_spell(), from zones and auras
-	"magic_resistance_pct",    # CombatManager.apply_damage(), magic types only
-	"movement_pct",            # CharacterSystem.update_derived_stats()
-	"summon_budget_pct",       # CombatManager.summon_budget()
-	"consumable_power_pct",    # CombatManager._apply_potion_effect()
-	"repair_efficiency_pct",   # Deep Repair's cost_cut (camp_activities.json)
-	"crafting_yield_pct",      # Brew Coatings' count (camp_activities.json)
-	"effect_duration_turns",   # CombatManager._calculate_status_duration()
-	"burning_damage_pct",      # CombatManager fire damage-over-time tick
-	"poison_damage_pct",       # CombatManager poison damage-over-time tick
-	"status_effect_chance_pct",# CombatManager.effective_status_chance()
-	"stun_chance_pct",         # CombatManager._process_on_hit_perks(), mace only
-	"party_social_roll_pct",   # EventManager.get_roll_bonus(), social checks
-	"party_max_companions",    # CharacterSystem.get_max_party_size()
-	# Out-of-combat, read by their own systems.
-	"xp_gain_pct",             # CompanionSystem
-	"loot_chance_pct",         # CombatManager.luck_jackpot_chance()
-	# Perks P1: a multiplier (base 1) on heavy armour's movement and dodge
-	# penalties, read by ItemSystem.calculate_equipment_stats.
-	"armor_penalty",
-	# Perks P1: % added to every extra arm's chance to strike (Akimbo), and how
-	# many extra arms, from the second, always strike (Iron Cortex).
-	"arm_chance", "sure_arms",
-	# Perks P1: extra rests before an untreated wound worsens (Stubborn Body);
-	# a wound taken counts one severity lighter while above 0 (Unbroken).
-	"wound_delay", "wound_downgrade",
-]
+## In vocab.json; notes kept from the old literal:
+##   Flat combat stats, read by the matching CombatUnit getter.
+##   Percentage stats, each read at the point the percentage applies.
+##   damage_reduction_pct: CombatManager.apply_damage()
+##   mental_resistance_pct: SaveSystem._bonus_for()
+##   healing_pct: CombatUnit.heal()
+##   damage_pct: CombatUnit.get_damage()
+##   mana_cost_reduction: CombatManager.cast_spell()
+##   mana_cost_pct: CombatManager.cast_spell(), from zones and auras
+##   magic_resistance_pct: CombatManager.apply_damage(), magic types only
+##   movement_pct: CharacterSystem.update_derived_stats()
+##   summon_budget_pct: CombatManager.summon_budget()
+##   consumable_power_pct: CombatManager._apply_potion_effect()
+##   repair_efficiency_pct: Deep Repair's cost_cut (camp_activities.json)
+##   crafting_yield_pct: Brew Coatings' count (camp_activities.json)
+##   effect_duration_turns: CombatManager._calculate_status_duration()
+##   burning_damage_pct: CombatManager fire damage-over-time tick
+##   poison_damage_pct: CombatManager poison damage-over-time tick
+##   status_effect_chance_pct: CombatManager.effective_status_chance()
+##   stun_chance_pct: CombatManager._process_on_hit_perks(), mace only
+##   party_social_roll_pct: EventManager.get_roll_bonus(), social checks
+##   party_max_companions: CharacterSystem.get_max_party_size()
+##   Out-of-combat, read by their own systems.
+##   xp_gain_pct: CompanionSystem
+##   loot_chance_pct: CombatManager.luck_jackpot_chance()
+##   Perks P1: a multiplier (base 1) on heavy armour's movement and dodge
+##   penalties, read by ItemSystem.calculate_equipment_stats.
+##   Perks P1: % added to every extra arm's chance to strike (Akimbo), and how
+##   many extra arms, from the second, always strike (Iron Cortex).
+##   Perks P1: extra rests before an untreated wound worsens (Stubborn Body);
+##   a wound taken counts one severity lighter while above 0 (Unbroken).
+static var DERIVED: Array[String] = VocabData.list("CombatStats", "DERIVED")
 
 
 ## True when a passive may add to this derived stat.
@@ -117,40 +101,35 @@ static func is_derived(stat: String) -> bool:
 ## `on_terrain_<ground>` is a family rather than one word: the suffix is any
 ## key of resources/data/terrain.json ("on_terrain_forest"), read through
 ## Ground, so it is checked against that file rather than listed here.
-const PERK_CONDITIONS: Array[String] = [
-	# Perks P3 Task 7: a shield in the off hand.
-	"wielding_shield",
-	"wielding_sword", "wielding_axe", "wielding_mace", "wielding_spear",
-	"wielding_dagger", "wielding_staff", "wielding_ranged", "unarmed",
-	"not_flanked", "did_not_move", "moved_this_turn", "from_stealth",
-	"below_half_hp", "above_half_hp",
-	"wearing_heavy_armor",   # any worn armour piece with a Strength requirement
-	"unarmored_or_light",    # CombatManager._unit_is_unarmored(unit, true)
-	"first_attack_combat",   # no weapon attack made yet this fight
-	"first_attack_turn",     # no weapon attack made yet this turn
-	"from_behind",           # attacker stands in the target's rear arc
-	"target_bleeding",       # the target has Bleeding
-	"target_debuffed",       # the target carries any status typed debuff
-	# Perks P1 (each universal):
-	"unarmored",             # no armour at all (the strict _unit_is_unarmored)
-	"from_flank",            # attacker stands in the target's flank arc
-	"target_moved",          # the target moved this turn
-	"first_hit_on_target",   # this unit has not hit the target yet this fight
-	"critical_blow",         # the weapon blow being worked out is a critical hit
-	"chanting",              # this unit is chanting a mantra
-	"target_weak",           # the target resists the damage being dealt below 0
-	# Perks P3 (each universal):
-	"target_ranged",         # the other unit wields a ranged weapon
-	"reaction_blow",         # the blow being worked out is a reaction (a free_reaction_attack)
-	"target_not_acted",      # the target has not had a turn yet this fight
-	"on_high_ground",        # this unit stands on a tile above height 0
-	"wearing_full_set",      # head, chest and legs armour all worn
-	"two_handed",            # the main weapon is two-handed
-	"against_area",          # the save being rolled is against an area spell
-]
+## In vocab.json; notes kept from the old literal:
+##   Perks P3 Task 7: a shield in the off hand.
+##   wearing_heavy_armor: any worn armour piece with a Strength requirement
+##   unarmored_or_light: CombatManager._unit_is_unarmored(unit, true)
+##   first_attack_combat: no weapon attack made yet this fight
+##   first_attack_turn: no weapon attack made yet this turn
+##   from_behind: attacker stands in the target's rear arc
+##   target_bleeding: the target has Bleeding
+##   target_debuffed: the target carries any status typed debuff
+##   Perks P1 (each universal):
+##   unarmored: no armour at all (the strict _unit_is_unarmored)
+##   from_flank: attacker stands in the target's flank arc
+##   target_moved: the target moved this turn
+##   first_hit_on_target: this unit has not hit the target yet this fight
+##   critical_blow: the weapon blow being worked out is a critical hit
+##   chanting: this unit is chanting a mantra
+##   target_weak: the target resists the damage being dealt below 0
+##   Perks P3 (each universal):
+##   target_ranged: the other unit wields a ranged weapon
+##   reaction_blow: the blow being worked out is a reaction (a free_reaction_attack)
+##   target_not_acted: the target has not had a turn yet this fight
+##   on_high_ground: this unit stands on a tile above height 0
+##   wearing_full_set: head, chest and legs armour all worn
+##   two_handed: the main weapon is two-handed
+##   against_area: the save being rolled is against an area spell
+static var PERK_CONDITIONS: Array[String] = VocabData.list("CombatStats", "PERK_CONDITIONS")
 
 ## Prefix of the terrain condition family — see PERK_CONDITIONS.
-const TERRAIN_CONDITION_PREFIX: String = "on_terrain_"
+static var TERRAIN_CONDITION_PREFIX: String = VocabData.text("CombatStats", "TERRAIN_CONDITION_PREFIX")
 
 
 ## True when a passive may name this condition. Terrain conditions are checked

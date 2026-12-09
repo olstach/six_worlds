@@ -14,7 +14,7 @@ extends Node
 ## Exits non-zero if any check fails.
 
 const SNAPSHOT_PATH: String = "res://tools/fixtures/vocab_snapshot.json"
-const EXPECTED_CHECKS: int = 2
+const EXPECTED_CHECKS: int = 3
 
 var failures: int = 0
 var checks_run: int = 0
@@ -34,6 +34,7 @@ func _ready() -> void:
 		return
 	_check_snapshot(pairs)
 	_check_file_matches_class(pairs)
+	_check_aliases()
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway" % [checks_run, EXPECTED_CHECKS])
 		failures += 1
@@ -77,6 +78,27 @@ func _check_file_matches_class(pairs: Dictionary) -> void:
 		var from_file: String = var_to_str(pairs[key][1])
 		if from_class != from_file:
 			_fail("%s: the class has %s, vocab.json gives %s" % [key, from_class, from_file])
+	checks_run += 1
+
+
+## A class that keeps its own name for another class's list reads vocab.json
+## itself. Copying the other class's static var (`= Difficulty.WORDS`) can run
+## before that class has filled it, and then holds an empty value: that is
+## how CombatManager.IMMUNE_PREFIX came out "" and smoked lenses stopped
+## refusing Blinded. Each alias must equal what it stands for.
+func _check_aliases() -> void:
+	var aliases: Dictionary = {
+		"EffectVocab.SAVE_TIERS": [EffectVocab.SAVE_TIERS, Difficulty.WORDS],
+		"EffectVocab.CONDITIONS": [EffectVocab.CONDITIONS, CombatStats.PERK_CONDITIONS],
+		"SaveSystem.TIERS": [SaveSystem.TIERS, Difficulty.SAVE_SHIFT],
+		"CombatManager.IMMUNE_PREFIX": [CombatManager.IMMUNE_PREFIX, EffectVocab.IMMUNE_FLAG_PREFIX],
+		"EventManager.DC_TIER_MODIFIERS": [EventManager.DC_TIER_MODIFIERS, Difficulty.ROLL_DC],
+	}
+	for key in aliases:
+		var a: String = var_to_str(aliases[key][0])
+		var b: String = var_to_str(aliases[key][1])
+		if a != b or a in ["\"\"", "[]", "{}"]:
+			_fail("%s is %s, should be %s" % [key, a, b])
 	checks_run += 1
 
 

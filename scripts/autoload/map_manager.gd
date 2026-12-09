@@ -921,11 +921,10 @@ func clear_movement_abilities() -> void:
 ## map object from another — there is no type field finer than
 ## EVENT/PICKUP/PORTAL — so the groups are named here rather than guessed at
 ## each call site.
-const REVEAL_GROUPS: Dictionary = {
-	"shelter": ["rest", "shop", "merchant"],        # somewhere to stop and be helped
-	"places":  ["rest", "shop", "merchant", "shrine", "dungeon", "event",
-				"treasure", "npc", "portal"],        # everything worth walking to
-}
+## In vocab.json; notes kept from the old literal:
+##   shelter: somewhere to stop and be helped
+##   treasure, npc, portal: everything worth walking to
+static var REVEAL_GROUPS: Dictionary = VocabData.dict("MapManager", "REVEAL_GROUPS")
 
 
 ## Show the party something they have not walked to.
@@ -1001,11 +1000,11 @@ func reveal(origin: Vector2i, spec: Dictionary) -> Dictionary:
 
 
 ## What can be done to a creature on the map without fighting it.
-const MOB_EFFECTS: Array[String] = [
-	"sleep",     # stops moving, stops pursuing, and lets the party step past
-	"displace",  # shunted a short way in a random direction
-	"banish",    # sent to a random tile anywhere on the map
-]
+## In vocab.json; notes kept from the old literal:
+##   sleep: stops moving, stops pursuing, and lets the party step past
+##   displace: shunted a short way in a random direction
+##   banish: sent to a random tile anywhere on the map
+static var MOB_EFFECTS: Array[String] = VocabData.list("MapManager", "MOB_EFFECTS")
 
 
 ## Apply an effect to the creature standing on `tile`.

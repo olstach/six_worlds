@@ -11,7 +11,6 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import vocab  # noqa: E402
-import build_vocab  # noqa: E402
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 
@@ -80,15 +79,6 @@ class NoValueReadsFromGDScript(unittest.TestCase):
                     found.add((name, path))
         self.assertEqual(found - GD_READERS_ALLOWED, set(),
                          "a tool reads a value from GDScript: put it in vocab.json")
-
-
-class FileMatchesCode(unittest.TestCase):
-    """While the GDScript literals still exist (until phase 1 Task 3 removes
-    them), vocab.json must equal them."""
-
-    def test_vocab_equals_gd_literals(self):
-        built, _skipped = build_vocab.build()
-        self.assertEqual(built, vocab.vocab_all())
 
 
 if __name__ == "__main__":

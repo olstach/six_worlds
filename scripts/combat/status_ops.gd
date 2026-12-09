@@ -24,26 +24,26 @@ class_name StatusOps
 ## one way on the map and another in a fight.
 
 ## What can be done with a selection.
-const OPS: Array[String] = [
-	"remove",    # take them off
-	"steal",     # take them off one unit and put them on another
-	"transfer",  # move them from one unit to another, keeping stack counts
-	"convert",   # spend them for something else — damage, healing
-	"share",     # copy the caster's onto the target (perks P2: Absolute Presence)
-	"amplify",   # multiply their stacks (perks P2: Masterwork)
-]
+## In vocab.json; notes kept from the old literal:
+##   remove: take them off
+##   steal: take them off one unit and put them on another
+##   transfer: move them from one unit to another, keeping stack counts
+##   convert: spend them for something else — damage, healing
+##   share: copy the caster's onto the target (perks P2: Absolute Presence)
+##   amplify: multiply their stacks (perks P2: Masterwork)
+static var OPS: Array[String] = VocabData.list("StatusOps", "OPS")
 
 ## Named groups a selector may ask for, alongside or instead of literal names.
-const TAGS: Array[String] = [
-	"all_negative",     # every magical negative status
-	"negative",         # the same thing; both spellings appear in the data
-	"positive",         # every magical positive status
-	"mental_negative",  # the mind-affecting negative ones
-	"any_negative",     # every negative status, magical or not (perks P1)
-	"any_positive",     # every positive status, magical or not (perks P2)
-	"any_mental",       # every status of category mental (perks P2)
-	"magical",          # positive and negative alike, which is what a true dispel is
-]
+## In vocab.json; notes kept from the old literal:
+##   all_negative: every magical negative status
+##   negative: the same thing; both spellings appear in the data
+##   positive: every magical positive status
+##   mental_negative: the mind-affecting negative ones
+##   any_negative: every negative status, magical or not (perks P1)
+##   any_positive: every positive status, magical or not (perks P2)
+##   any_mental: every status of category mental (perks P2)
+##   magical: positive and negative alike, which is what a true dispel is
+static var TAGS: Array[String] = VocabData.list("StatusOps", "TAGS")
 
 static func is_op(op: String) -> bool:
 	return op in OPS
