@@ -182,6 +182,13 @@ what the engine cannot consume and refuses a perk id quoted in a script;
 `verify_perks` measures every perk against `tools/fixtures/perk_baseline.json`
 and pins the ones the baseline could not reach.
 
+Every perk either works or waits on a named system (perks P3): of the 605,
+449 have mechanics and 156 are description-only, each listed in
+`tools/fixtures/p3_triage.json` against one of the 39 systems in TODO §14
+(dialogue checks, crafting, summon rules ...). `validate_data.py` refuses a
+description-only perk that is not accounted for, and one that works but is
+still listed as waiting.
+
 ### How to tune fight difficulty
 
 Every number that decides how strong enemies are lives in one file,

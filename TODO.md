@@ -1633,7 +1633,7 @@ Spec: `docs/superpowers/specs/2026-08-31-enemy-xp-generation-design.md`
 
 ---
 
-## 13a. Perk normalization — P1 built (2026-12-02), P2 built (2026-12-07), loose ends built (2026-12-08); P3 next
+## 13a. Perk normalization — P1 built (2026-12-02), P2 built (2026-12-07), loose ends built (2026-12-08), P3 built (2026-12-09)
 
 P1 (spec `docs/superpowers/specs/2026-12-01-perk-normalization-design.md`,
 plan `docs/superpowers/plans/2026-12-01-perk-normalization-p1.md`): every
@@ -1644,7 +1644,8 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
 - [ ] **Perks the old code never made work** (carried as they were; P3 builds
       them as described):
       - **No Warning** — read a `damage` key a spell's per-target result
-        never has; its +30% was always 0. No data yet.
+        never has; its +30% was always 0. Built in P3 (x1.3 Sorcery damage
+        in round 1).
       - **First to Strike, Sentinel** — their reaction attack is out of reach
         when it fires (a spear's range is 1; a leaver has already gone), so
         **Skirmisher** guards against nothing. Data in the old shape.
@@ -1676,8 +1677,8 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
       itself); the defender aimed at its attacker lets Parry's live share of
       accuracy see target-dependent accuracy holds (+3 armour with Every
       Opening vs a debuffed attacker); `live` hold amounts have no recursion
-      guard; an aura modify's `if` judges object conditions only (a word is
-      ignored — refuse it in the validator); fight-start aura seeding runs in
+      guard; (fixed in P3: an aura modify's `if` judges a plain word on the
+      emitter — EMITTER_CONDITIONS — and refuses any other); fight-start aura seeding runs in
       both prepare_unit_for_combat and _begin_first_round, so a resisted aura
       status gets a second roll; `duration_at_most` is not validated;
       `derived.armor_penalty` is a dead key (ItemSystem reads static_modifies).
@@ -1717,8 +1718,20 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
       fires. Normalize it with the rest: the rhythm as a stacking status the
       item's `triggers` add on `spell_lands`, the discount a hold on that
       status, `special_mechanic` and `CombatUnit.damaru_charges` gone.
-- [ ] **P3 — the 290 description-only perks** (middle way: small hooks built,
-      big systems listed — §14).
+- [x] **P3 — the description-only perks** (built 2026-12-09; plan
+      `docs/superpowers/plans/2026-12-09-perk-normalization-p3.md`, spec 11):
+      167 built from the vocabulary, 156 wait on 39 systems in §14. The
+      rulings (approximations, what each perk does where the text asks for
+      more) are recorded with each group in `tools/fixtures/perk_changes_p3.json`.
+- [ ] **P3 numbers for Olaf** — every number below is a first-pass
+      placeholder; the perk text's own number where it gave one. "text: X"
+      marks where the build differs from the description.
+      - **Weapons, armour and the body (Task 2):** numbers for Olaf (perk: placeholder): wear_it_well +1 stamina a turn per 2 armour pieces (max 2); tower_shield 12%; find_the_gap Opening +25 accuracy, 1 turn; crack_the_line Focus save medium; breaking_point Guard_Broken -10% armour (text: 15%); nothing_left_standing 2 a turn; where_you_thought_i_was 50% power; thousand_cuts Bleeding 3 turns; flowing_evasion +10 dodge, 1 turn, max 3; the_immovable_object Unyielding 3 turns; bone_breaker Weighed_Down 3 turns; follow_through 75% power, once a turn; carry_the_world +30 weight; what_cannot_be_carried +1000 weight; walk_the_pattern Ranging +8 accuracy, max 3; point_control radius 2; the_line_holds Slowed 1 turn; burning_blood Fleet x1.5 movement, 1 turn; damage_control soak 10% of max HP on every hit (incl. DoT; large); perfect_pressure armour x0.8 after 3 hits; the_second_arrow 75% power; dont_lose_the_momentum 1 stamina.
+      - **The elemental schools (Task 3):** numbers for Olaf: gust_step Hasted 2 turns (+2 move +5 init; text +1/+2); chorus_of_birds 20%, 3 turns, radius 2; swift_zephyr +10 dodge; the_sky_leans_in +1/+1; conduit_of_vayu +1 move +2 init +5 dodge; iron_shirt_training +15% spellpower on Earth buffs; bedrock +5% armour, +5 push resist; root_and_summit push 100, all resist +30; touch_the_flame 15%, Burning 2 turns; choking_heat -15 accuracy -10 dodge; feed_the_fire x1.2; blazing_mind -30 fire resist; permafrost x1.3 damage taken, 25% shatter; spring_of_life 10% HP; crowded_mind Unsettled -20 mental resist, 2 turns.
+      - **Sorcery, enchantment, white, black, summoning, ritual (Task 4):** numbers for Olaf: tough_flesh +15% owner HP, x1.1 damage; legion_tactics +3 init +10 acc; master_of_shadows +20 acc x1.2; hot_blooded +15 acc +1 move; empowered_creatures +15 acc x1.1; resilient_summons +10 all resist; pack_tactics +10 acc; shared_hunger 2 tiles 50%; generous_spirit 1 tile 75%; spreading_warmth 2 tiles 60%; shared_heat 1 tile 100%; shared_strength 1 tile 5%; widened_grace / shared_shelter 1 tile 50%; residual_power 5-10%; no_followup_needed 50%; where_the_web_thins +1 area +25% mana; no_warning x1.3 round 1; calculated_intensity +8%; now_im_there Displaced +15 dodge +3 init 1 turn; unavoidable_truth Revealed 3 turns; horde_master -15% summon mana; soul_feast 15% / 10% within 3.
+      - **Leadership, performance, comedy, medicine, yoga, learning, guile (Task 5):** numbers for Olaf: comic_timing 15%; play_to_the_crowd +2/+2 Luck; heckle -15 acc; cosmic_banana_peel 10%; comic_relief x0.8; gadgeteer x1.5; formation_discipline +5%/+5; chain_of_command 1 tile 50%; command_presence +5 acc +5 resist, Air +2/turn; the_company_you_keep +2; know_the_pattern +10; preventive_care 10% max HP; the_physician_of_the_dead 1% HP; misdirection +15 dodge; stage_fright -3 init; heckle_the_will 20%; lift_the_chorus 2 tiles 50%; all_the_world_a_stage Air +3/-3; inner_focus -1 turn; aura_of_peace 33%, 2 turns.
+      - **Trade, logistics, thievery, alchemy (Task 6):** numbers for Olaf: merchant_prince 10%; preferred_customer +50% restock (7 days -> 5); hired_help -15%; diversified_portfolio 3 investments, 200%; trade_empire 3%, min 50; quartermaster -30% wear; efficient_packing +20 weight; hurry_betrays_distraction 5%/5%; opportunistic_grab +20; persistent_coating x1.25.
+      - **The cross perks (Task 7):** numbers for Olaf: axe_and_board x1.1; field_commander +1 move round 1; flame_adept x1.15 fire, +1 turn; know_your_enemy x1.1; phalanx_fighter +15% armour; sacred_authority x1.25, Emboldened x1.1; stone_covenant +2 turns; storm_summoner 10% owner spellpower; supply_chain +50%; tactical_adaptation +5/+5; tide_adept x1.15/x1.15, +20 ice; void_adept -15%; void_necromancy +1; war_chant +1; host_of_the_winds +5 dodge +2 init within 2; spreading_flame 2 fire a turn.
 
 ## 13. The passive perk backlog (2026-09-10) — superseded by 13a
 

@@ -180,6 +180,14 @@ both are kept current; this section is only a summary.**
   resolved through the spell pipeline by `CombatManager.use_technique`; an
   item may carry one too (Kangling, Phurba). There is no `combat_data` any
   more; the arena and AI read techniques (`_techniques_of`)
+- Perks P3 (spec 11): the description-only perks built from the vocabulary;
+  the rest wait on a system named in TODO §14 (`tools/fixtures/p3_triage.json`).
+  Universal additions: caster stats `spell_range` / `spell_area` / `spell_dc` /
+  `push_tiles` / `spell_splash(_pct)` (`CombatManager.spell_as_cast_by`),
+  `summon_school` / `examined` / `spell_tag` conditions, `ally_downed`
+  trigger, party-wide `world.` values (`CharacterSystem.party_world_value`:
+  prices, restock, investments, daily gold, mercenaries, wear), auras
+  `worn_by: summons`; morale is Air pressure; a fallen emitter projects no aura
 - Loose ends (spec `docs/superpowers/specs/2026-12-07-normalization-loose-ends-design.md`):
   one difficulty ladder for fights, event rolls and saves — `trivial`,
   `easy`, `medium`, `hard`, `very_hard`, `impossible`, no aliases
@@ -242,8 +250,9 @@ The largest remaining gaps, for orientation only:
 - **Three realms have no content at all** — human, asura, god.
 - **Nothing has been played end to end.** Systems are verified individually;
   the full reincarnation loop has not been sat down with.
-- **297 passive perks are description-only**, and the passive effects engine
-  that would read them is built but barely used.
+- **156 perks are description-only**, each waiting on one of 39 systems
+  named in `TODO.md` §14 (dialogue checks, crafting, summon rules, theft ...);
+  `tools/fixtures/p3_triage.json` is the accounting.
 - **Long-standing design questions:** realm-specific mechanics (hell = combat,
   human = dialogue), the klesha system (affinities causing emotional statuses),
   and Yidam/Dharmapala — the last two have complete designs in `TODO.md` Part II.

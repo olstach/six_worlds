@@ -261,3 +261,51 @@ handlers, `get_active_skill_targets`, `_skill_save`, `_units_in_skill_aoe`,
 differences are `tools/fixtures/technique_changes_p2.json`, each with its
 ruling). What Olaf should look at is TODO §13a.
 
+
+## 11. As built — P3 (2026-12-09)
+
+Tasks 1-8 of the P3 plan (`docs/superpowers/plans/2026-12-09-perk-normalization-p3.md`).
+The description-only perks were triaged (`tools/fixtures/p3_triage.json`):
+167 are built from the vocabulary by `tools/build_perks_p3.py` (the table is
+the record of what each became), 156 wait on a system named in TODO §14. The
+accounting is enforced: `validate_data.py` (category `perk-p3`) and
+`verify_perks._check_p3_accounted` refuse a description-only perk that is not
+listed, a listed system TODO §14 does not name, and a working perk still
+listed as waiting.
+
+The universal vocabulary added on the way, each in both validators and both
+renderers:
+
+- caster stats `spell_range`, `spell_area` (`CombatManager.spell_as_cast_by`,
+  called by every cast and technique), `spell_dc`, `push_tiles`,
+  `spell_splash` / `spell_splash_pct` (a single-target spell spreads to the
+  aimed unit's side at a share of its damage, heal and status turns),
+  `save_bonus`, `status_turns_taken`, `stamina_cost_pct`, `cover_ignore_pct`,
+  `damage_soak`; applies_to keys `category`, and statuses read their casting
+  spell's tags;
+- conditions `spell_tag`, `summon_school` (summons carry their calling
+  spell's schools), `examined` (examine_unit remembers the studying sides),
+  `damage_at_least_pct_of_hp`, `hits_on_target_at_least`, and the words
+  `target_ranged`, `reaction_blow`, `target_not_acted`, `on_high_ground`,
+  `wearing_full_set`, `two_handed`, `against_area`, `wielding_shield`;
+- trigger `ally_downed`; a `resurrect` aimed at `source` reaches the fallen;
+- flags `ignores_difficult_terrain`, `cannot_be_flanked`;
+- party-wide `world.` values read where each system decides
+  (`CharacterSystem.party_world_value`, the best member's):
+  `shop_price_pct`, `restock_rate_pct`, `mercenary_cost_pct`,
+  `investment_slots`, `investment_return_pct`, `daily_gold_pct`,
+  `daily_gold_min`, `wear_pct`;
+- auras `worn_by: "summons"` (+ `summon_school`), carried by each of the
+  holder's summons and resolved as the owner's; an aura `if` may hold words
+  about the emitter's own kit (`EffectVocab.EMITTER_CONDITIONS`), judged on
+  the emitter.
+
+Rules changed on purpose: a fallen emitter (dead or bleeding out) projects no
+aura; "morale" is emotional pressure on Air (owner ruling 2026-12-09), and
+pressure pushes are worded ("Air pressure +2 (toward wisdom)"); weapon wear
+carries its fraction on the item so a cut is exact over time. Defects found
+and fixed: the aura reader got 0 from `target.sheet.<stat>`; a splash was
+dropped when range and area did not grow. `verify_perks` gained one scenario
+check per group (`_check_p3_*`, 17 checks in all) and resets the grid and the
+fight round before the baseline comparison. What Olaf should look at is
+TODO §13a (the number table) and the rulings in `perk_changes_p3.json`.
