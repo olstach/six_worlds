@@ -1564,6 +1564,8 @@ def _condition_error(cond):
             return "" if isinstance(cond[key], str) and cond[key] else "spell_tag needs a tag name"
         if key == "summon_school":
             return "" if isinstance(cond[key], str) and cond[key] else "summon_school needs a school name"
+        if key == "examined":
+            return "" if isinstance(cond[key], bool) else "examined is true or false"
         if key == "round_at_most":
             return "" if _is_number(cond[key]) and cond[key] >= 1 else "round_at_most needs a round, 1 or more"
         if key in ("damage_at_least_pct_of_hp", "hits_on_target_at_least"):

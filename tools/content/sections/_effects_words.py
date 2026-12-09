@@ -366,6 +366,8 @@ def condition_words(cond) -> str:
         return f"with a {str(arg).replace('_', ' ')} spell"
     if key == "summon_school":
         return f"for {str(arg).capitalize()} summons"
+    if key == "examined":
+        return "examined by its side" if arg else "not yet examined"
     if key == "round_at_most":
         return "in the first round" if int(arg) == 1 else f"in the first {int(arg)} rounds"
     return "%s %s" % (key.replace("_", " "), arg)
@@ -398,6 +400,12 @@ def _modify(e: dict) -> str:
     if value.startswith("summons."):
         inner = _modify({**e, "value": value[len("summons."):]})
         return f"your summons: {inner[:1].lower()}{inner[1:]}" if inner else ""
+    # Emotional pressure (perks P3: what the perk texts called morale): a push
+    # toward wisdom (fortify) or toward klesha (drain).
+    if value.startswith("pressure.") and not isinstance(amt, dict):
+        toward = mode == "fortify"
+        return (f"{value[9:].capitalize()} pressure {'+' if toward else '−'}{int(amt)} "
+                f"(toward {'wisdom' if toward else 'klesha'})")
     ns, _, name = value.partition(".")
     shown, note = _amount(amt), _note(amt)
     num = isinstance(amt, (int, float))

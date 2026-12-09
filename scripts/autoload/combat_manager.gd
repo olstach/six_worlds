@@ -6961,7 +6961,7 @@ func _process_status_spread(unit: Node) -> void:
 ## Magnetizing_Aura's charm fires on approach. An aura is a standing field; a
 ## trigger is a response.
 func _process_auras(unit: Node) -> void:
-	if unit == null or not is_instance_valid(unit) or unit.is_dead:
+	if unit == null or not is_instance_valid(unit) or unit.is_dead or unit.is_bleeding_out:
 		return
 	if not "grid_position" in unit:
 		return
@@ -8180,6 +8180,11 @@ func examine_unit(examiner: Node, target: Node) -> bool:
 	if target == null or not is_instance_valid(target) or not target.is_alive():
 		return false
 	combat_log.emit("%s studies %s." % [examiner.unit_name, target.unit_name])
+	# The sides that have studied it this fight (the `examined` condition).
+	var by: Array = target.get_meta("examined_by_teams", [])
+	if "team" in examiner and not examiner.team in by:
+		by.append(examiner.team)
+	target.set_meta("examined_by_teams", by)
 	unit_examined.emit(examiner, target)
 	return true
 

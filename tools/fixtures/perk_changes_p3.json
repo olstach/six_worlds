@@ -544,6 +544,57 @@
 				}
 			},
 			"ruling": "P3 Task 4: sorcery, enchantment, white, black, summoning and ritual perks built from the vocabulary (description-only before); rulings in the P3 ledger."
+		},
+		"task5_social": {
+			"entries": {
+				"aura_of_peace": {
+					"turn.enemy.statuses": [
+						[
+							"Pacified",
+							2.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"comic_timing": {
+					"struck.caster.hp": 0.0,
+					"struck.damage": 0.0,
+					"struck.hit": false,
+					"struck_crit.caster.hp": 0.0,
+					"struck_crit.crit": false,
+					"struck_crit.damage": 0.0,
+					"struck_crit.hit": false
+				},
+				"command_presence": {
+					"get.get_accuracy": 5.0,
+					"kill.attacker.accuracy": 5.0,
+					"strike.attacker.accuracy": 5.0,
+					"strike_ambush.attacker.accuracy": 5.0,
+					"strike_behind.attacker.accuracy": 5.0,
+					"strike_crit.attacker.accuracy": 5.0,
+					"strike_hurt.attacker.accuracy": 5.0,
+					"strike_low.attacker.accuracy": 5.0,
+					"strike_many.crits": 5.0,
+					"strike_stealth.attacker.accuracy": 5.0,
+					"strike_twice.first.attacker.accuracy": 5.0,
+					"strike_twice.second.attacker.accuracy": 5.0
+				},
+				"cosmic_banana_peel": {
+					"turn.enemy.statuses": [
+						[
+							"Stumbling",
+							1.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"play_to_the_crowd": {
+					"sheet.max_mana": 50.0
+				}
+			},
+			"ruling": "P3 Task 5: the combat halves of leadership, performance, comedy, medicine, yoga, learning and guile built from the vocabulary (description-only before); morale is Air pressure; rulings in the P3 ledger."
 		}
 	}
 }

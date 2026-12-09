@@ -617,7 +617,10 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	# Perks P3 Task 3: the event's spell carries this tag.
 	"spell_tag",
 	# Perks P3 Task 4: the one judged is a summon called by this school.
-	"summon_school"]
+	"summon_school",
+	# Perks P3 Task 5: true / false: the one judged was examined this fight
+	# by the caster's side.
+	"examined"]
 const SPELL_DID: Array[String] = ["damage", "status", "heal", "push", "cleanse"]
 ## What `offhand_wielding` may name.
 const WEAPON_KINDS: Array[String] = ["sword", "axe", "mace", "spear", "dagger", "staff",
@@ -3311,6 +3314,8 @@ static func _condition_error(cond) -> String:
 				if typeof(cond[key]) == TYPE_STRING and str(cond[key]) != "":
 					return ""
 				return "summon_school needs a school name"
+			"examined":
+				return "" if typeof(cond[key]) == TYPE_BOOL else "examined is true or false"
 			"round_at_most":
 				if _is_number(cond[key]) and cond[key] >= 1:
 					return ""

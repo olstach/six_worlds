@@ -73,7 +73,7 @@ SYSTEMS = {
     # Task 4 rulings.
     "summon_auras": ["host_of_the_winds", "spreading_flame"],
     "sight_targeting": ["dooming_presence", "circle_of_embers", "fractured_perception", "universal_refuge"],
-    "summon_rules": ["strength_in_numbers", "lasting_bond", "shared_vitality", "elemental_infusion", "alpha_and_omega", "apex_predator", "coordinated_assault", "host_of_the_faithful", "guardian_instinct"],
+    "summon_rules": ["strength_in_numbers", "lasting_bond", "shared_vitality", "elemental_infusion", "alpha_and_omega", "apex_predator", "coordinated_assault", "host_of_the_faithful", "guardian_instinct", "zazouken"],
     "buff_rules": ["deep_roots", "reactive_shielding", "dual_aspect", "layered_enchantments", "sympathetic_bond"],
     "ritual_tools": ["prepared_implements", "focused_diagram", "perfect_correspondence", "the_rite_completes_itself", "dabbler"],
     "overcast_riders": ["say_it_louder"],
@@ -81,6 +81,19 @@ SYSTEMS = {
     "cast_interrupts": ["clear_light"],
     "karma_in_combat": ["burn_away_impurity"],
     "healing_cures": ["nothing_is_beyond_mending"],
+    # Task 5 rulings.
+    "roll_luck": ["punchline", "against_all_expectations", "the_universe_loves_a_good_joke", "the_last_laugh", "remember_this", "find_the_beat"],
+    "nearby_reactions": ["slapstick_interruption", "shoulder_to_shoulder", "steadfast_spirit", "netineti"],
+    "item_actions": ["hands_already_moving", "natural_remedies"],
+    "stealth_rules": ["never_was_anyone"],
+    "examine_info": ["predictive_model", "know_the_symptoms"],
+    "between_fights": ["lessons_learned"],
+    "spell_access": ["the_lineage_continues", "nothing_is_withheld"],
+    "bleed_out_rules": ["steady_hands"],
+    "technique_riders": ["triage", "combat_surgeon"],
+    "distraction": ["split_attention", "now_you_see_it"],
+    "performance_scaling": ["the_crowd_carries_you", "sustained_performance"],
+    "pressure_rules": ["the_ground_of_being"],
 }
 SYSTEM_OF = {pid: name for name, ids in SYSTEMS.items() for pid in ids}
 

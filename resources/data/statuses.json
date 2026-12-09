@@ -9914,6 +9914,41 @@
 				}
 			],
 			"description": "Not where the blow was aimed."
+		},
+		{
+			"name": "Stumbling",
+			"icon": "🍌",
+			"polarity": "negative",
+			"categories": [
+				"mental"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.movement",
+					"mode": "drain",
+					"amount": 1
+				},
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "drain",
+					"amount": {
+						"pct_of": "target.sheet.armor",
+						"value": 5,
+						"round": "down"
+					}
+				}
+			],
+			"description": "Something on the ground that was not there a moment ago."
 		}
 	]
 }

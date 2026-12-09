@@ -1,14 +1,13 @@
 {
 	"_comment": "Perk normalization P3: every perk with no mechanics, as `build` (the task that builds it) or `system` (the system it waits on, listed in TODO §14). Written by tools/p3_triage.py; each build task takes its number out of open_tasks when its perks work.",
 	"open_tasks": [
-		5,
 		6,
 		7
 	],
 	"perks": {
 		"against_all_expectations": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "roll_luck"
 		},
 		"aim_at_the_vitals": {
 			"class": "build",
@@ -155,8 +154,8 @@
 			"system": "cast_interrupts"
 		},
 		"combat_surgeon": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "technique_riders"
 		},
 		"comic_relief": {
 			"class": "build",
@@ -323,8 +322,8 @@
 			"system": "crafting"
 		},
 		"find_the_beat": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "roll_luck"
 		},
 		"find_the_gap": {
 			"class": "build",
@@ -419,8 +418,8 @@
 			"system": "dialogue_checks"
 		},
 		"hands_already_moving": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "item_actions"
 		},
 		"hands_like_iron": {
 			"class": "system",
@@ -511,8 +510,8 @@
 			"task": 5
 		},
 		"know_the_symptoms": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "examine_info"
 		},
 		"know_your_enemy": {
 			"class": "build",
@@ -547,8 +546,8 @@
 			"task": 4
 		},
 		"lessons_learned": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "between_fights"
 		},
 		"lift_the_chorus": {
 			"class": "build",
@@ -627,16 +626,16 @@
 			"task": 2
 		},
 		"natural_remedies": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "item_actions"
 		},
 		"netineti": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "nearby_reactions"
 		},
 		"never_was_anyone": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "stealth_rules"
 		},
 		"nihil_novi": {
 			"class": "system",
@@ -671,8 +670,8 @@
 			"system": "theft"
 		},
 		"nothing_is_withheld": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "spell_access"
 		},
 		"nothing_left_standing": {
 			"class": "build",
@@ -687,8 +686,8 @@
 			"task": 4
 		},
 		"now_you_see_it": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "distraction"
 		},
 		"one_line_one_breath": {
 			"class": "build",
@@ -755,8 +754,8 @@
 			"system": "crafting"
 		},
 		"predictive_model": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "examine_info"
 		},
 		"preferred_customer": {
 			"class": "build",
@@ -779,8 +778,8 @@
 			"task": 5
 		},
 		"punchline": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "roll_luck"
 		},
 		"quartermaster": {
 			"class": "build",
@@ -807,8 +806,8 @@
 			"system": "dialogue_checks"
 		},
 		"remember_this": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "roll_luck"
 		},
 		"residual_power": {
 			"class": "build",
@@ -887,12 +886,12 @@
 			"system": "spell_crits"
 		},
 		"shoulder_to_shoulder": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "nearby_reactions"
 		},
 		"slapstick_interruption": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "nearby_reactions"
 		},
 		"slippery": {
 			"class": "build",
@@ -919,8 +918,8 @@
 			"task": 6
 		},
 		"split_attention": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "distraction"
 		},
 		"spreading_flame": {
 			"class": "system",
@@ -943,12 +942,12 @@
 			"task": 5
 		},
 		"steadfast_spirit": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "nearby_reactions"
 		},
 		"steady_hands": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "bleed_out_rules"
 		},
 		"steal_the_scene": {
 			"class": "system",
@@ -995,8 +994,8 @@
 			"task": 2
 		},
 		"sustained_performance": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "performance_scaling"
 		},
 		"swift_zephyr": {
 			"class": "build",
@@ -1039,8 +1038,8 @@
 			"task": 5
 		},
 		"the_crowd_carries_you": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "performance_scaling"
 		},
 		"the_fire_that_does_not_consume": {
 			"class": "build",
@@ -1059,24 +1058,24 @@
 			"system": "merchants"
 		},
 		"the_ground_of_being": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "pressure_rules"
 		},
 		"the_immovable_object": {
 			"class": "build",
 			"task": 2
 		},
 		"the_last_laugh": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "roll_luck"
 		},
 		"the_line_holds": {
 			"class": "build",
 			"task": 2
 		},
 		"the_lineage_continues": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "spell_access"
 		},
 		"the_perfected_solution": {
 			"class": "build",
@@ -1111,8 +1110,8 @@
 			"task": 3
 		},
 		"the_universe_loves_a_good_joke": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "roll_luck"
 		},
 		"the_voice_carries_the_mind": {
 			"class": "build",
@@ -1179,8 +1178,8 @@
 			"system": "theft"
 		},
 		"triage": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "technique_riders"
 		},
 		"turn_the_tables": {
 			"class": "system",
@@ -1295,8 +1294,8 @@
 			"system": "crafting"
 		},
 		"zazouken": {
-			"class": "build",
-			"task": 5
+			"class": "system",
+			"system": "summon_rules"
 		}
 	}
 }

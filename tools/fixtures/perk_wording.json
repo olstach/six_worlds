@@ -128,6 +128,9 @@
 	"all_in": [
 		"+25% of its base damage damage (below half HP, with an axe)"
 	],
+	"all_the_world_a_stage": [
+		"at the start of its turn (around it, within 99 tiles): Air pressure +3 (toward wisdom), Air pressure −3 (toward klesha)"
+	],
 	"amplified_misfortune": [
 		"when its spell lands (around that unit, within 1 tiles): the spell's statuses (2 turns)"
 	],
@@ -152,6 +155,9 @@
 		"target: yourself",
 		"one of, as its user picks — power: puts on a charm it carries, with +20% spellpower for that charm's school; duration: puts on a charm it carries, with +1 status turns for that charm's school; aim: puts on a charm it carries, with +10% spellpower for that charm's school",
 		"costs nothing, a free action"
+	],
+	"aura_of_peace": [
+		"aura: Aura of Peace"
 	],
 	"avatar_of_the_storm": [
 		"aura: Avatar of the Storm"
@@ -281,6 +287,10 @@
 		"confused resistance +15% (with a sword)",
 		"berserk resistance +15% (with a sword)"
 	],
+	"chain_of_command": [
+		"+1 tiles its single-target spells spread to (for Leadership spells)",
+		"+50% strength where they spread (for Leadership spells)"
+	],
 	"chain_spark": [
 		"when its spell lands (30% chance, around that unit, within 2 tiles): 50% of the damage dealt as lightning damage (at least 1)"
 	],
@@ -314,6 +324,16 @@
 		"Levitating (1 turn)",
 		"costs 3 stamina, needs its weapon in hand"
 	],
+	"comic_relief": [
+		"aura: Comic Relief"
+	],
+	"comic_timing": [
+		"when attacked in melee (15% chance): the attack misses"
+	],
+	"command_presence": [
+		"at the start of its turn (around it, within 99 tiles): Air pressure +2 (toward wisdom)",
+		"aura: Command Presence"
+	],
 	"commitment": [
 		"+20% of its base damage damage (when it has not moved this turn, with an axe)"
 	],
@@ -336,6 +356,9 @@
 	],
 	"coordinated_strikes": [
 		"when an arm's blow kills, the rest strike a new foe"
+	],
+	"cosmic_banana_peel": [
+		"aura: Cosmic Banana Peel"
 	],
 	"counterstrike": [
 		"target: yourself",
@@ -541,10 +564,15 @@
 	"fools_courage": [
 		"target: your whole party",
 		"restores 15% of the target's max stamina",
+		"air pressure +8 (toward wisdom)",
+		"space pressure +5 (toward wisdom)",
 		"costs nothing"
 	],
 	"forage": [
 		"forage yield x1.5"
+	],
+	"formation_discipline": [
+		"aura: Formation Discipline"
 	],
 	"fortified": [
 		"+15% of its base armor armor (in a full set of armour (head, chest and legs))"
@@ -560,6 +588,9 @@
 		"target: yourself",
 		"+20 damage (1 turn)",
 		"costs 5 stamina"
+	],
+	"gadgeteer": [
+		"oil attacks x1.5"
 	],
 	"generous_spirit": [
 		"+1 tiles its single-target spells spread to (for buff spells)",
@@ -614,6 +645,12 @@
 	"heavy_swing": [
 		"when it hits: Hewn (1 turn) on the unit it hit"
 	],
+	"heckle": [
+		"aura: Heckle"
+	],
+	"heckle_the_will": [
+		"aura: Heckle the Will"
+	],
 	"hit_back_harder": [
 		"when it takes damage: Hit Back (1 turn)"
 	],
@@ -661,6 +698,9 @@
 		"one of, as its user picks — Inspire: +10 accuracy, +10 dodge, +10 damage (2 turns) to allies; Demoralize: −10 accuracy, −10 dodge, −10 damage (2 turns) to enemies (on a failed save); Distract: −15 accuracy (2 turns) to enemies (on a failed save)",
 		"costs nothing"
 	],
+	"inner_focus": [
+		"−1 turns on the statuses put on it"
+	],
 	"inscribed_circle": [
 		"target: yourself",
 		"lays an inscribed circle zone for 5 turns",
@@ -704,6 +744,9 @@
 	"knife_storm": [
 		"when it hits (25% chance, once a turn): makes a free attack against the other unit at 75% power"
 	],
+	"know_the_pattern": [
+		"aura: Know the Pattern"
+	],
 	"last_man_standing": [
 		"+50% of its base armor armor (at 25% HP or less)",
 		"+25% to every save (at 25% HP or less)"
@@ -718,6 +761,10 @@
 	"legion_tactics": [
 		"your summons: +3 initiative (for Black summons)",
 		"your summons: +10 accuracy (for Black summons)"
+	],
+	"lift_the_chorus": [
+		"+2 tiles its single-target spells spread to (for Performance spells)",
+		"+50% strength where they spread (for Performance spells)"
 	],
 	"light_on_your_feet": [
 		"crosses difficult ground as open ground"
@@ -736,7 +783,7 @@
 	],
 	"look_at_me": [
 		"target: yourself",
-		"enemies go for it first (2 turns)",
+		"draws enemies to it first (2 turns)",
 		"costs nothing"
 	],
 	"lucid_rest": [
@@ -781,6 +828,9 @@
 		"target: a fallen ally within 2 tiles",
 		"raises the fallen ally with 30% HP and cleanses them",
 		"costs nothing, once a fight"
+	],
+	"misdirection": [
+		"+15 dodge (if it draws enemies to it first)"
 	],
 	"momentum": [
 		"when it hits: Momentum (1 turn), removes Momentum",
@@ -947,6 +997,10 @@
 	"play_dirty": [
 		"when it hits (20% chance): one of Weakened (1 turn), Slowed (1 turn), Blinded (1 turn), Dodge Debuff (1 turn), Damage Debuff (1 turn), picked at random"
 	],
+	"play_to_the_crowd": [
+		"+2 Luck (with at least 2 allies within 3 tiles)",
+		"+2 Luck (with at least 2 enemies within 3 tiles)"
+	],
 	"point_control": [
 		"aura: Point Control"
 	],
@@ -961,13 +1015,16 @@
 		"costs nothing, once a fight"
 	],
 	"press_the_advantage": [
-		"when it hits (around it, within 3 tiles): Pressing (2 turns)"
+		"when it hits (around it, within 3 tiles): Pressing (2 turns), Earth pressure +5 (toward wisdom), Fire pressure +3 (toward wisdom)"
 	],
 	"pressure_before_impact": [
 		"when its spell lands: moves the unit it landed on 1 tile (push)"
 	],
 	"pressure_points": [
 		"when it hits (15% chance): one of Damage Debuff (2 turns), Dodge Debuff (2 turns), Slowed (2 turns), picked at random within 1 tiles if it is a biological"
+	],
+	"preventive_care": [
+		"when it comes on (around it, within 99 tiles): restores 10% of max temporary HP"
 	],
 	"purifying_stream": [
 		"when its spell lands: removes statuses"
@@ -1159,6 +1216,9 @@
 		"+2 movement (1 turn)",
 		"costs 3 stamina, a free action"
 	],
+	"stage_fright": [
+		"aura: Stage Fright"
+	],
 	"stalwart_guardian": [
 		"target: one ally within 1 tile",
 		"a blow at it may strike whoever guards it instead (1 turn)",
@@ -1242,7 +1302,7 @@
 	],
 	"taunt": [
 		"target: yourself",
-		"enemies go for it first (2 turns)",
+		"draws enemies to it first (2 turns)",
 		"costs nothing"
 	],
 	"terms_of_engagement": [
@@ -1266,6 +1326,9 @@
 		"when a melee blow misses it: Measured (99 turns)",
 		"crit: Measured (99 turns)",
 		"when it takes damage: removes Measured"
+	],
+	"the_company_you_keep": [
+		"aura: The Company You Keep"
 	],
 	"the_door_stands_open": [
 		"target: any tile within 8 tiles",
@@ -1311,6 +1374,9 @@
 		"+25 damage (2 turns) to allies",
 		"save (Focus, medium): on a fail −25 accuracy (2 turns) to enemies",
 		"costs nothing, once a fight"
+	],
+	"the_physician_of_the_dead": [
+		"when an ally falls (once a fight): raises the fallen"
 	],
 	"the_river_has_no_shape": [
 		"target: yourself",

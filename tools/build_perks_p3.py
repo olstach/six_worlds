@@ -472,6 +472,101 @@ STATUSES.update({
 })
 
 
+# ── Task 5: leadership, performance, comedy, medicine, yoga, learning, guile ─
+# "Morale" is emotional pressure on Air (fear is dark Air; Fool's Courage
+# already lifts low morale as +Air): morale up is pressure.air fortify.
+def nameless(effect):
+    return {k: v for k, v in effect.items() if k != "to"}
+
+
+DERIVED_PLUS_2 = ["stat.initiative", "stat.movement", "stat.accuracy", "stat.dodge",
+                  "stat.damage", "stat.armor", "stat.crit_chance", "stat.spellpower"]
+PERKS.update({
+    # Comedy
+    "comic_timing": {"triggers": [on("attacked_in_melee", [{"op": "negate"}], chance=15)]},
+    "play_to_the_crowd": {"while_active": [
+        hold("attribute.luck", 2, {"units_near": {"side": "ally", "range": 3, "at_least": 2}}),
+        hold("attribute.luck", 2, {"units_near": {"side": "enemy", "range": 3, "at_least": 2}})]},
+    "heckle": {"aura": "heckle"},
+    "cosmic_banana_peel": {"aura": "cosmic_banana_peel"},
+    "comic_relief": {"aura": "comic_relief"},
+    # Guile
+    "gadgeteer": {"while_active": [hold("stat.oil_attacks", 1.5, mode="multiply")]},
+    # Leadership
+    "formation_discipline": {"aura": "formation_discipline"},
+    "chain_of_command": {"while_active": splash(1, 50, school="leadership")},
+    "command_presence": {"aura": "command_presence",
+                         "triggers": [on("turn_start", [
+                             {"op": "modify", "value": "pressure.air", "mode": "fortify", "amount": 2,
+                              "to": "allies_in_area"}], radius=99)]},
+    "the_company_you_keep": {"aura": "the_company_you_keep"},
+    # Learning
+    "know_the_pattern": {"aura": "know_the_pattern"},
+    # Medicine
+    "preventive_care": {"triggers": [on("applied", [
+        {"op": "modify", "value": "resource.temp_hp", "mode": "restore", "to": "allies_in_area",
+         "amount": pct("target.sheet.max_hp", 10)}], radius=99)]},
+    "the_physician_of_the_dead": {"triggers": [on("ally_downed", [
+        {"op": "resurrect", "tier": "revive", "hp_pct": 1, "to": "source"}], limit=ONCE_A_FIGHT)]},
+    # Performance
+    "misdirection": {"while_active": [
+        hold("stat.dodge", 15, {"target_has_flag": "taunting"})]},
+    "stage_fright": {"aura": "stage_fright"},
+    "heckle_the_will": {"aura": "heckle_the_will"},
+    "lift_the_chorus": {"while_active": splash(2, 50, school="performance")},
+    "all_the_world_a_stage": {"triggers": [on("turn_start", [
+        {"op": "modify", "value": "pressure.air", "mode": "fortify", "amount": 3, "to": "allies_in_area"},
+        {"op": "modify", "value": "pressure.air", "mode": "drain", "amount": 3, "to": "enemies_in_area"}],
+        {"units_near": {"side": "enemy", "range": 99, "at_least": 1}}, radius=99)]},
+    # Yoga
+    "inner_focus": {"while_active": [hold("stat.status_turns_taken", -1,
+                                          applies_to={"polarity": "negative"})]},
+    "aura_of_peace": {"aura": "aura_of_peace"},
+})
+
+STATUSES.update({
+    "Stumbling": {"icon": "🍌", "polarity": "negative", "categories": ["mental"],
+                  "scope": "combat", "duration": {"kind": "turns", "base": 1},
+                  "stacking": {"mode": "refresh"},
+                  "while_active": [hold("stat.movement", 1, mode="drain"),
+                                   hold("stat.armor", pct("target.sheet.armor", 5), mode="drain")],
+                  "description": "Something on the ground that was not there a moment ago."},
+})
+
+AURAS.update({
+    "heckle": {"name": "Heckle", **FOES_ALL,
+               "while_inside": [hold("stat.accuracy", 15, {"any_of": [
+                   {"target_has_status": "Taunt"}, {"target_has_status": "Confused"}]}, mode="drain")]},
+    "cosmic_banana_peel": {"name": "Cosmic Banana Peel", **FOES_ALL,
+                           "while_inside": [nameless(apply("Stumbling", 1, chance=10))]},
+    "comic_relief": {"name": "Comic Relief", "radius": 3, "affects": "allies", "self_included": True,
+                     "one_source": True,
+                     "while_inside": [hold("stat.crit_taken", 0.8, mode="multiply")]},
+    "formation_discipline": {"name": "Formation Discipline", "radius": 1, "affects": "allies",
+                             "one_source": True,
+                             "while_inside": [hold("stat.armor", pct("target.sheet.armor", 5)),
+                                              hold("resist.all", 5)]},
+    "command_presence": {"name": "Command Presence", **FRIENDS_ALL,
+                         "while_inside": [hold("stat.accuracy", 5), hold("resist.all", 5)]},
+    "the_company_you_keep": {"name": "The Company You Keep", "radius": 99, "affects": "allies",
+                             "one_source": True,
+                             "while_inside": [hold(v, 2) for v in DERIVED_PLUS_2]},
+    "know_the_pattern": {"name": "Know the Pattern", **FRIENDS_ALL,
+                         "while_inside": [hold("stat.accuracy", 10, {"against": [{"examined": True}]})]},
+    "stage_fright": {"name": "Stage Fright", **FOES_ALL,
+                     "while_inside": [hold("stat.initiative", 3, {"any_of": [
+                         {"target_has_status": "Feared"}, {"target_has_status": "Demoralized"}]},
+                         mode="drain")]},
+    "heckle_the_will": {"name": "Heckle the Will", **FOES_ALL,
+                        "while_inside": [nameless(apply("Stunned", 1, chance=20,
+                            **{"if": [{"target_has_status": "Demoralized"}]}))]},
+    "aura_of_peace": {"name": "Aura of Peace", "radius": 2, "affects": "enemies", "one_source": True,
+                      "while_inside": [nameless(apply("Pacified", 2, chance=33,
+                          save={"stat": "focus", "tier": "medium"}, on_save="fail",
+                          **{"if": [{"target_lacks": "Pacified"}]}))]},
+})
+
+
 def _write(path: Path, data, text: str) -> bool:
     out = canonical_dumps(data, detect_indent(text))
     if out == text:

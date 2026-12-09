@@ -275,6 +275,11 @@ static func _equipped_item_ids(char_data: Dictionary) -> Array[String]:
 static func reaches(aura: Dictionary, source: Node, target: Node, distance: int) -> bool:
 	if target == null or (("is_dead" in target) and target.is_dead):
 		return false
+	# A fallen emitter (dead, or bleeding out) projects nothing (perks P3: The
+	# Company You Keep holds "while you are conscious").
+	if source != null and (("is_dead" in source and source.is_dead)
+			or ("is_bleeding_out" in source and source.is_bleeding_out)):
+		return false
 	if distance > int(aura.get("radius", 2)):
 		return false
 	if bool(aura.get("line_of_sight", false)) and target != source and CombatManager.combat_grid \

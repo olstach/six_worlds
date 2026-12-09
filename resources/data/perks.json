@@ -2681,7 +2681,18 @@
       "requires_perks": [],
       "description": "Reduce the duration of all debuffs on you by 1 turn (minimum 1).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns_taken",
+          "mode": "fortify",
+          "amount": -1,
+          "applies_to": {
+            "polarity": "negative"
+          }
+        }
+      ]
     },
     "soothing_presence": {
       "name": "Soothing Presence",
@@ -2737,7 +2748,8 @@
       ],
       "description": "Passive. Enemies entering a 2-tile radius around the caster, and every 3rd turn thereafter, must pass a Focus save or become Pacified for 2 turns. Each enemy can only be affected by this aura once per combat.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "aura_of_peace"
     },
     "mantra_of_the_white_saviouress": {
       "name": "Mantra of the White Saviouress",
@@ -4329,7 +4341,8 @@
       ],
       "description": "After examining an enemy, all allies gain +10% Attack and +10% to saves against that enemy for the rest of combat.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "know_the_pattern"
     },
     "nothing_surprises_me_twice": {
       "name": "Nothing Surprises Me Twice",
@@ -4751,7 +4764,15 @@
       "requires_perks": [],
       "description": "Grenades and oils are 50% more effective (damage, duration, and area).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.oil_attacks",
+          "mode": "multiply",
+          "amount": 1.5
+        }
+      ]
     },
     "comic_timing": {
       "name": "Comic Timing",
@@ -4760,7 +4781,18 @@
       "requires_perks": [],
       "description": "15% chance to distract an enemy attempting a melee attack against you, cancelling the attack. The enemy wastes their action.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "attacked_in_melee",
+          "chance": 15,
+          "effects": [
+            {
+              "op": "negate"
+            }
+          ]
+        }
+      ]
     },
     "say_something_stupid": {
       "name": "Say Something Stupid",
@@ -4849,7 +4881,8 @@
       ],
       "description": "Taunted or confused enemies suffer -15% Attack for the duration.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "heckle"
     },
     "slapstick_interruption": {
       "name": "Slapstick Interruption",
@@ -4867,7 +4900,8 @@
       "requires_perks": [],
       "description": "20% chance to convert a critical hit against an ally within 3 tiles into a normal hit.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "comic_relief"
     },
     "punchline": {
       "name": "Punchline",
@@ -4885,7 +4919,8 @@
       "requires_perks": [],
       "description": "Enemies have a 10% chance each turn to suffer a random mishap: miss next attack, stumble (-1 Movement), or self-debuff (-5% Armor for 1 turn).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "cosmic_banana_peel"
     },
     "against_all_expectations": {
       "name": "Against All Expectations",
@@ -4912,7 +4947,39 @@
       "requires_perks": [],
       "description": "Gain +2% Luck for each unit (ally or enemy) within 3 tiles.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "attribute.luck",
+          "mode": "fortify",
+          "amount": 2,
+          "if": [
+            {
+              "units_near": {
+                "side": "ally",
+                "range": 3,
+                "at_least": 2
+              }
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "attribute.luck",
+          "mode": "fortify",
+          "amount": 2,
+          "if": [
+            {
+              "units_near": {
+                "side": "enemy",
+                "range": 3,
+                "at_least": 2
+              }
+            }
+          ]
+        }
+      ]
     },
     "laughing_at_the_abyss": {
       "name": "Laughing at the Abyss",
@@ -7311,7 +7378,8 @@
       "requires_perks": [],
       "description": "Adjacent allies gain +5% Armor and +5% resistance. Bonus increases by +2% per additional adjacent ally.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "formation_discipline"
     },
     "shoulder_to_shoulder": {
       "name": "Shoulder to Shoulder",
@@ -7463,7 +7531,27 @@
       ],
       "description": "Leadership buffs jump to a second nearby ally at 50% strength.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "leadership"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "stat.spell_splash_pct",
+          "mode": "fortify",
+          "amount": 50,
+          "applies_to": {
+            "school": "leadership"
+          }
+        }
+      ]
     },
     "rally_the_banner": {
       "name": "Rally the Banner",
@@ -7613,7 +7701,23 @@
       "requires_perks": [],
       "description": "All allies in line of sight gain passive bonuses: +5% accuracy, +5% resistance, and +5% morale. Each additional ally in line of sight adds +1% to all bonuses.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "command_presence",
+      "triggers": [
+        {
+          "on": "turn_start",
+          "radius": 99,
+          "effects": [
+            {
+              "op": "modify",
+              "value": "pressure.air",
+              "mode": "fortify",
+              "amount": 2,
+              "to": "allies_in_area"
+            }
+          ]
+        }
+      ]
     },
     "this_is_the_moment": {
       "name": "This Is the Moment",
@@ -7692,7 +7796,27 @@
       "requires_perks": [],
       "description": "When you apply an inspiration effect to one ally, allies within 2 tiles gain a 50%-strength version.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 2,
+          "applies_to": {
+            "school": "performance"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "stat.spell_splash_pct",
+          "mode": "fortify",
+          "amount": 50,
+          "applies_to": {
+            "school": "performance"
+          }
+        }
+      ]
     },
     "the_crowd_carries_you": {
       "name": "The Crowd Carries You",
@@ -7765,7 +7889,8 @@
       ],
       "description": "Enemies affected by fear or morale loss suffer -3 Initiative and -10% reaction speed for the duration.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "stage_fright"
     },
     "heckle_the_will": {
       "name": "Heckle the Will",
@@ -7774,7 +7899,8 @@
       "requires_perks": [],
       "description": "Demoralized enemies have a 20% chance each turn to waste their action (hesitate, reposition poorly, or fumble).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "heckle_the_will"
     },
     "the_laughter_turns": {
       "name": "The Laughter Turns",
@@ -7868,7 +7994,20 @@
       "requires_perks": [],
       "description": "While drawing enemy attention (Look at Me active), gain +15% Dodge and +15% resistance to ranged attacks.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.dodge",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            {
+              "target_has_flag": "taunting"
+            }
+          ]
+        }
+      ]
     },
     "split_attention": {
       "name": "Split Attention",
@@ -8108,7 +8247,38 @@
       "requires_perks": [],
       "description": "As long as at least one enemy or neutral observer is present: - Allies gain 3% morale regeneration per turn - Enemies suffer 3% morale decay per turn - Social and mental effects by the performer cannot critically fail",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "turn_start",
+          "if": [
+            {
+              "units_near": {
+                "side": "enemy",
+                "range": 99,
+                "at_least": 1
+              }
+            }
+          ],
+          "radius": 99,
+          "effects": [
+            {
+              "op": "modify",
+              "value": "pressure.air",
+              "mode": "fortify",
+              "amount": 3,
+              "to": "allies_in_area"
+            },
+            {
+              "op": "modify",
+              "value": "pressure.air",
+              "mode": "drain",
+              "amount": 3,
+              "to": "enemies_in_area"
+            }
+          ]
+        }
+      ]
     },
     "first_to_strike": {
       "name": "First to Strike",
@@ -9753,7 +9923,26 @@
       "requires_perks": [],
       "description": "At the start of combat, all allies gain a damage shield equal to 10% of their max HP.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "applied",
+          "radius": 99,
+          "effects": [
+            {
+              "op": "modify",
+              "value": "resource.temp_hp",
+              "mode": "restore",
+              "to": "allies_in_area",
+              "amount": {
+                "pct_of": "target.sheet.max_hp",
+                "value": 10,
+                "round": "down"
+              }
+            }
+          ]
+        }
+      ]
     },
     "booster_shot": {
       "name": "Booster Shot",
@@ -13040,7 +13229,24 @@
       "requires_perks": [],
       "description": "Passive. You can treat any wound or disease regardless of its cure level, in the field, without supplies. A party member who would bleed out in combat instead stabilises at 1 HP once per combat.",
       "flavor": "There is no condition that cannot be attended to. There are only ones that cannot be reversed.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "ally_downed",
+          "limit": {
+            "per": "combat",
+            "count": 1
+          },
+          "effects": [
+            {
+              "op": "resurrect",
+              "tier": "revive",
+              "hp_pct": 1,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "the_perfected_solution": {
       "name": "The Perfected Solution",
@@ -13094,7 +13300,8 @@
       "requires_perks": [],
       "description": "Passive. All allies gain +2 to every derived stat while you are conscious. When you fall in combat, allies immediately gain an extra action rather than losing morale.",
       "flavor": "Eat last. Sleep where they can see you.",
-      "is_mantra": false
+      "is_mantra": false,
+      "aura": "the_company_you_keep"
     },
     "the_last_laugh": {
       "name": "The Last Laugh",

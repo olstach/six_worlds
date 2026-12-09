@@ -3222,7 +3222,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Inner Focus** `inner_focus`
+- **Inner Focus** `inner_focus` — −1 turns on the statuses put on it
   - desc: Reduce the duration of all debuffs on you by 1 turn (minimum 1).
   - flavor: (empty)
 
@@ -3270,7 +3270,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Neti-neti** `netineti` — after steadfast_spirit
   - desc: Passing a saving throw against a status effect has a 50% chance to reflect it back to the caster.
   - flavor: (empty)
-- **Aura of Peace** `aura_of_peace` — after pacify_the_confused
+- **Aura of Peace** `aura_of_peace` — after pacify_the_confused · aura: Aura of Peace
   - desc:
     > Passive. Enemies entering a 2-tile radius around the caster, and every 3rd turn thereafter, must pass a Focus save or become Pacified for 2 turns. Each enemy can only be affected by this aura once per combat.
   - flavor: (empty)
@@ -3637,7 +3637,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Know the Pattern** `know_the_pattern` — after observe_carefully
+- **Know the Pattern** `know_the_pattern` — after observe_carefully · aura: Know the Pattern
   - desc: After examining an enemy, all allies gain +10% Attack and +10% to saves against that enemy for the rest of combat.
   - flavor: (empty)
 
@@ -3723,7 +3723,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Gadgeteer** `gadgeteer`
+- **Gadgeteer** `gadgeteer` — oil attacks x1.5
   - desc: Grenades and oils are 50% more effective (damage, duration, and area).
   - flavor: (empty)
 
@@ -3757,16 +3757,16 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Comic Timing** `comic_timing`
+- **Comic Timing** `comic_timing` — when attacked in melee (15% chance): the attack misses
   - desc: 15% chance to distract an enemy attempting a melee attack against you, cancelling the attack. The enemy wastes their action.
   - flavor: (empty)
-- **Play to the Crowd** `play_to_the_crowd`
+- **Play to the Crowd** `play_to_the_crowd` — +2 Luck (with at least 2 allies within 3 tiles) · +2 Luck (with at least 2 enemies within 3 tiles)
   - desc: Gain +2% Luck for each unit (ally or enemy) within 3 tiles.
   - flavor: (empty)
 
 ### Level 2 `2`
 
-- **Taunt** `taunt` — target: yourself · enemies go for it first (2 turns) · costs nothing
+- **Taunt** `taunt` — target: yourself · draws enemies to it first (2 turns) · costs nothing
   - desc: Active. Force an enemy to focus attacks on you for 2 turns (Focus save negates).
   - flavor: (empty)
 
@@ -3781,7 +3781,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Heckle** `heckle` — after taunt
+- **Heckle** `heckle` — after taunt · aura: Heckle
   - desc: Taunted or confused enemies suffer -15% Attack for the duration.
   - flavor: (empty)
 
@@ -3796,13 +3796,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Cosmic Banana Peel** `cosmic_banana_peel`
+- **Cosmic Banana Peel** `cosmic_banana_peel` — aura: Cosmic Banana Peel
   - desc: Enemies have a 10% chance each turn to suffer a random mishap: miss next attack, stumble (-1 Movement), or self-debuff (-5% Armor for 1 turn).
   - flavor: (empty)
 
 ### Level 7 `7`
 
-- **Comic Relief** `comic_relief`
+- **Comic Relief** `comic_relief` — aura: Comic Relief
   - desc: 20% chance to convert a critical hit against an ally within 3 tiles into a normal hit.
   - flavor: (empty)
 - **Against All Expectations** `against_all_expectations`
@@ -4300,7 +4300,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Formation Discipline** `formation_discipline`
+- **Formation Discipline** `formation_discipline` — aura: Formation Discipline
   - desc: Adjacent allies gain +5% Armor and +5% resistance. Bonus increases by +2% per additional adjacent ally.
   - flavor: (empty)
 - **Call the Shot** `call_the_shot` — target: one enemy within 6 tiles · marks the target · costs nothing, once a turn, a free action
@@ -4312,7 +4312,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Chain of Command** `chain_of_command` — after bark_orders
+- **Chain of Command** `chain_of_command` — after bark_orders · +1 tiles its single-target spells spread to (for Leadership spells) · +50% strength where they spread (for Leadership spells)
   - desc: Leadership buffs jump to a second nearby ally at 50% strength.
   - flavor: (empty)
 
@@ -4347,7 +4347,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Press the Advantage** `press_the_advantage` — when it hits (around it, within 3 tiles): Pressing (2 turns)
+- **Press the Advantage** `press_the_advantage` — when it hits (around it, within 3 tiles): Pressing (2 turns), Earth pressure +5 (toward wisdom), Fire pressure +3 (toward wisdom)
   - desc: When an enemy is defeated, allies within 3 tiles gain +3 Initiative and +10% Attack for 2 turns.
   - flavor: (empty)
 - **Battle Doctrine** `battle_doctrine`
@@ -4367,7 +4367,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Role synergies are guaranteed and enhanced (doubled). Once per combat, all allies act as perfectly coordinated for 1 full round: synergies trigger on every action.
   - flavor: (empty)
-- **Command Presence** `command_presence`
+- **Command Presence** `command_presence` — at the start of its turn (around it, within 99 tiles): Air pressure +2 (toward wisdom) · aura: Command Presence
   - desc: All allies in line of sight gain passive bonuses: +5% accuracy, +5% resistance, and +5% morale. Each additional ally in line of sight adds +1% to all bonuses.
   - flavor: (empty)
 - **This Is the Moment** `this_is_the_moment` — target: allies in the area · area: Circle (radius 6, caster-centered) · gives 1 extra action, even past its most to the 4 nearest allies, not on itself · costs nothing, once a fight
@@ -4376,7 +4376,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **The Company You Keep** `the_company_you_keep`
+- **The Company You Keep** `the_company_you_keep` — aura: The Company You Keep
   - desc:
     > Passive. All allies gain +2 to every derived stat while you are conscious. When you fall in combat, allies immediately gain an extra action rather than losing morale.
   - flavor: Eat last. Sleep where they can see you.
@@ -4397,7 +4397,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Cutting Remark** `cutting_remark` — target: one enemy within 6 tiles · −10 accuracy (2 turns) · Demoralized (2 turns) · costs nothing
   - desc: Active (1 action). Inflict -10% morale and -10% accuracy on a visible enemy for 2 turns.
   - flavor: (empty)
-- **Look at Me** `look_at_me` — target: yourself · enemies go for it first (2 turns) · costs nothing
+- **Look at Me** `look_at_me` — target: yourself · draws enemies to it first (2 turns) · costs nothing
   - desc: Active (1 action). For 2 turns, enemies within 3 tiles have +25% chance to target you.
   - flavor: (empty)
 
@@ -4412,19 +4412,19 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Stage Fright** `stage_fright` — after cutting_remark
+- **Stage Fright** `stage_fright` — after cutting_remark · aura: Stage Fright
   - desc: Enemies affected by fear or morale loss suffer -3 Initiative and -10% reaction speed for the duration.
   - flavor: (empty)
-- **Misdirection** `misdirection`
+- **Misdirection** `misdirection` — +15 dodge (if it draws enemies to it first)
   - desc: While drawing enemy attention (Look at Me active), gain +15% Dodge and +15% resistance to ranged attacks.
   - flavor: (empty)
 
 ### Level 5 `5`
 
-- **Lift the Chorus** `lift_the_chorus`
+- **Lift the Chorus** `lift_the_chorus` — +2 tiles its single-target spells spread to (for Performance spells) · +50% strength where they spread (for Performance spells)
   - desc: When you apply an inspiration effect to one ally, allies within 2 tiles gain a 50%-strength version.
   - flavor: (empty)
-- **Heckle the Will** `heckle_the_will`
+- **Heckle the Will** `heckle_the_will` — aura: Heckle the Will
   - desc: Demoralized enemies have a 20% chance each turn to waste their action (hesitate, reposition poorly, or fumble).
   - flavor: (empty)
 
@@ -4464,7 +4464,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Command the Narrative** `command_the_narrative`
   - desc: Once per major dialogue, automatically succeed on a Performance-gated blue check.
   - flavor: (empty)
-- **All the World a Stage** `all_the_world_a_stage`
+- **All the World a Stage** `all_the_world_a_stage` — at the start of its turn (around it, within 99 tiles): Air pressure +3 (toward wisdom), Air pressure −3 (toward klesha)
   - desc:
     > As long as at least one enemy or neutral observer is present: - Allies gain 3% morale regeneration per turn - Enemies suffer 3% morale decay per turn - Social and mental effects by the performer cannot critically fail
   - flavor: (empty)
@@ -4821,7 +4821,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Know the Symptoms** `know_the_symptoms` — after diagnosis
   - desc: After diagnosing an ally, gain +20% effectiveness when healing or curing that ally's conditions for the rest of combat.
   - flavor: (empty)
-- **Preventive Care** `preventive_care`
+- **Preventive Care** `preventive_care` — when it comes on (around it, within 99 tiles): restores 10% of max temporary HP
   - desc: At the start of combat, all allies gain a damage shield equal to 10% of their max HP.
   - flavor: (empty)
 
@@ -4878,7 +4878,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **Physician of the Dead** `the_physician_of_the_dead`
+- **Physician of the Dead** `the_physician_of_the_dead` — when an ally falls (once a fight): raises the fallen
   - desc:
     > Passive. You can treat any wound or disease regardless of its cure level, in the field, without supplies. A party member who would bleed out in combat instead stabilises at 1 HP once per combat.
   - flavor: There is no condition that cannot be attended to. There are only ones that cannot be reversed.
@@ -5757,7 +5757,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Field Commander** `field_commander` — needs leadership 5, logistics 3
   - desc: At the start of combat, all companions may reposition up to 2 tiles before the first turn. All companions gain +1 Movement for the first round.
   - flavor: (empty)
-- **Fool's Courage** `fools_courage` — needs comedy 5, leadership 3 · target: your whole party · restores 15% of the target's max stamina · costs nothing
+- **Fool's Courage** `fools_courage` — needs comedy 5, leadership 3 · target: your whole party · restores 15% of the target's max stamina · air pressure +8 (toward wisdom) · space pressure +5 (toward wisdom) · costs nothing
   - desc: Active (1 action). Tell a joke that restores 15% Stamina to all allies within earshot. Outside of combat, removes Fear and restores low morale.
   - flavor: "We're not going to die here. I haven't finished my bit."
 - **Healer General** `healer_general` — needs medicine 5, leadership 3
@@ -7867,6 +7867,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Caught flat-footed.
 - **Unsettled** `Unsettled` — negative · turns 2 · mental resistance −20%
   - desc: What it saw is still not sure it was there.
+- **Stumbling** `Stumbling` — negative · turns 1 · −1 movement · −5% of the target's base armor armor
+  - desc: Something on the ground that was not there a moment ago.
 
 # Traits
 
@@ -11347,7 +11349,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > They look at you for a long moment, then stand, rolling their shoulders.
         >
         > "Alright. Can't be worse than this."
-    - [blue] You know that particular way of sitting apart. `homesick_recognises` — requires trait: homesick · result: +20 XP
+    - [blue] You know that particular way of sitting apart. `homesick_recognises` — requires trait: homesick · result: +20 XP · Water pressure +10 (toward wisdom)
       - result:
         > You sit down at the same distance from them that they are sitting from everything, which is the only approach that was ever going to work.
         >
@@ -11397,17 +11399,17 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: The details remain hazy, but you quickly perceive the shape of the danger ahead and proceed accordingly. You emerge with a few useful finds.
     - [blue] Enter the cave with lightness and poise `graceful_entry` — requires grace 2 · result: +8 XP · an item: Health potion · an item: Mana potion · karma: Human +2 · karma: Animal +2
       - result: Nimbly avoiding the obvious trap, you move through the cave with ease and soon find the hidden cache.
-    - [blue] Go in first. Somebody has to and it may as well be you. `brave_first` — requires trait: brave · result: +12 XP
+    - [blue] Go in first. Somebody has to and it may as well be you. `brave_first` — requires trait: brave · result: +12 XP · Air pressure +10 (toward wisdom)
       - result:
         > You go in first. The dark does what dark does and you keep walking through it, and the thing at the back of the cave turns out to be smaller than the sound suggested, which is usually the way.
         >
         > The party comes in behind you considerably steadier than they would have.
-    - [blue] You are not going in there. You are simply not. `timid_hangs_back` — requires trait: timid · result: +22 XP
+    - [blue] You are not going in there. You are simply not. `timid_hangs_back` — requires trait: timid · result: Air pressure −15 (toward klesha) · +22 XP
       - result:
         > You are not, and no argument is going to move you, and the party goes in without you.
         >
         > You hold the entrance for an hour listening to sounds you cannot interpret, which is very much worse than having gone in, and you know it the whole time.
-    - [blue] The floor is ice at an angle and your foot is what it is. `clubfooted_slow` — requires trait: clubfooted · result: 5% of max HP as true damage · +22 XP
+    - [blue] The floor is ice at an angle and your foot is what it is. `clubfooted_slow` — requires trait: clubfooted · result: 5% of max HP as true damage · Earth pressure −8 (toward klesha) · +22 XP
       - result:
         > You go down twice on the way in and the second one is bad — a knee into stone, the sound of it loud in the cave.
         >
@@ -11428,7 +11430,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: You write a mandala of liberation by sight around her. She dissolves into light, leaving a piece of turquoise behind.
     - [grey] Walk past — you have enough of your own problems `ignore` — result: karma: Hell +3 · karma: Animal +2
       - result: The weeping grows quieter, then stops. The cold deepens.
-    - [blue] You know what it is like when the memory arrives uninvited. `haunted_knows` — requires trait: haunted · result: +15 XP · karma: Human +4 · karma: Hungry ghost −3
+    - [blue] You know what it is like when the memory arrives uninvited. `haunted_knows` — requires trait: haunted · result: +15 XP · Water pressure +12 (toward wisdom) · karma: Human +4 · karma: Hungry ghost −3
       - result:
         > You do not offer advice, because there is none, and you do not tell them it passes, because you would be lying.
         >
@@ -11456,12 +11458,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: Vows outlast bodies. The incense smoke briefly dances in the still air.
     - [grey] Continue on your way `pass`
       - result: You nod respectfully and continue on your way.
-    - [blue] Stop properly. This is what the road is for. `pilgrim_stop` — requires trait: pilgrim · result: +20 XP · karma: Human +4 · karma: God +3
+    - [blue] Stop properly. This is what the road is for. `pilgrim_stop` — requires trait: pilgrim · result: +20 XP · Space pressure +10 (toward wisdom) · Earth pressure +8 (toward wisdom) · karma: Human +4 · karma: God +3
       - result:
         > You do it the long way — circumambulation, the full prostrations, the offering placed rather than dropped.
         >
         > The demons on the road watch with the blank incomprehension of people watching someone garden during a siege. You leave steadier than you arrived.
-    - [blue] Check which way the offerings are facing before you do anything. `superstition_read` — requires trait: superstitious · result: +15 XP
+    - [blue] Check which way the offerings are facing before you do anything. `superstition_read` — requires trait: superstitious · result: +15 XP · Air pressure +8 (toward wisdom)
       - result:
         > Three of them face the road. One faces away.
         >
@@ -11481,7 +11483,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: (empty)
     - [grey] Ask for directions and local knowledge `directions` — result: +3 XP · karma: Human +2
       - result: He starts talking a lot but making little sense. You catch bits and pieces about frozen ghosts on the lake, wandering monks and torture chambers.
-    - [yellow] Grab his pack and run `steal` — requires roll finesse vs easy · success: an item: Iron dagger · an item: Leather cap · an item: Health potion · karma: Hungry ghost +5 · failure: karma: Hungry ghost +2
+    - [yellow] Grab his pack and run `steal` — requires roll finesse vs easy · success: an item: Iron dagger · an item: Leather cap · an item: Health potion · Water pressure −15 (toward klesha) · Earth pressure −8 (toward klesha) · karma: Hungry ghost +5 · failure: karma: Hungry ghost +2
       - success:
         > You snatch the pack and sprint. Behind you, the peddler's shouts fade into confused silence. The bag contains more than you expected — and something that rattles like it's alive.
       - failure:
@@ -11512,12 +11514,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] My eyelids are frozen in place, friend — but you have my full attention `comedy_frozen` — requires comedy 2 · result: +8 XP · karma: Human +5
       - result:
         > He laughs in surprise — a real laugh, not a polite one. The conversation that follows is warm in a way that has nothing to do with temperature. You both leave a little lighter.
-    - [blue] He looks at what you are carrying, which is very little. `ascetic_recognised` — requires trait: ascetic · result: +20 XP
+    - [blue] He looks at what you are carrying, which is very little. `ascetic_recognised` — requires trait: ascetic · result: +20 XP · Fire pressure +12 (toward wisdom) · Space pressure +10 (toward wisdom)
       - result:
         > 'Ah,' he says, and something in his posture changes from courteous to interested.
         >
         > What follows is not a teaching so much as a comparison of notes between two people who have both decided that most things are optional. You come away with one instruction, and it is a good one.
-    - [blue] He is here. Be here. `present_sits_down` — requires trait: present · result: +20 XP
+    - [blue] He is here. Be here. `present_sits_down` — requires trait: present · result: +20 XP · Space pressure +15 (toward wisdom)
       - result:
         > There is no teaching. You sit down opposite him in the snow and neither of you says anything for a considerable time.
         >
@@ -11533,7 +11535,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: Time dissolves into the frozen cascades.
     - [grey] Watch the yogi's meditation in silence `observe` — result: +5 XP · karma: God +2 · karma: Human +2
       - result: The cold seems to lessen when you stop fighting it.
-    - [blue] Sit down beside them. Do not announce it. `steady_practice_sits` — requires trait: steady_practice · result: +20 XP · gains the trait Enlightened insight
+    - [blue] Sit down beside them. Do not announce it. `steady_practice_sits` — requires trait: steady_practice · result: +20 XP · Space pressure +15 (toward wisdom) · Water pressure +10 (toward wisdom) · gains the trait Enlightened insight
       - result:
         > You sit. The cold is immediate and then, some considerable time later, less immediate.
         >
@@ -11561,7 +11563,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You kneel before the flames, feeling their warmth on your face. A prayer rises unbidden — not for protection from fire, but for the strength to face whatever lies ahead.
         >
         > The flames flare briefly, and you feel a surge of resolve.
-    - [blue] Stand at the edge. You have not done this in a long time. `lapsed_hesitates` — requires trait: lapsed · result: +15 XP
+    - [blue] Stand at the edge. You have not done this in a long time. `lapsed_hesitates` — requires trait: lapsed · result: +15 XP · Space pressure +12 (toward wisdom)
       - result:
         > The words are there. That is the surprise — you had assumed they had gone with everything else, and they have simply been waiting, filed and dusty.
         >
@@ -11624,7 +11626,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Offer a ritual purification to shorten their suffering `purification` — requires ritual 3 · result: +8 XP · karma: Human +3 · karma: God +4 · karma: Hell −3
       - result:
         > They nod somewhat absent-mindedly, numbed by the pain. You perform the rite as best you can under the circumstances. By the end they seem somewhat relieved — not freed, but perhaps a little less alone in their torment.
-    - [grey] Ask what crime brought them here `talk` — result: +4 XP · karma: Human +3 · karma: Hell −2
+    - [grey] Ask what crime brought them here `talk` — result: +4 XP · Water pressure −20 (toward klesha) · Space pressure −8 (toward klesha) · karma: Human +3 · karma: Hell −2
       - result:
         > 'I was a warlord,' they whisper. 'I burned a hundred homes. I thought fear was power. Now I know — fear is just fear. And cruelty is just cruelty dressed up as strength.'
         >
@@ -11632,7 +11634,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Use your gauntlets to grip the molten chain `armored_grip` — requires armor 3 · result: +10 XP · an item: Demon key · karma: Hell −6 · karma: Human +5 · karma: God +4
       - result:
         > You know exactly where to grip through the gauntlets — the cooler sections, the fulcrum points. It takes strength and technique both. The chain holds long enough to matter, then a link gives way with a sound like a bell. The prisoner slides free and looks at their hands as if seeing them for the first time in a long while.
-    - [blue] You are not going to be able to walk past this. `merciful_cannot_pass` — requires trait: merciful · result: +30 XP · 10% of max HP as true damage · gains the trait Merciful · karma: Human +6 · karma: Hell −4
+    - [blue] You are not going to be able to walk past this. `merciful_cannot_pass` — requires trait: merciful · result: +30 XP · 10% of max HP as true damage · Water pressure +15 (toward wisdom) · gains the trait Merciful · karma: Human +6 · karma: Hell −4
       - result:
         > You are not. Everyone in the party works this out at approximately the same moment you do, and the argument that follows is short.
         >
@@ -11695,7 +11697,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Then you notice: the flow pulses. There are moments when it thins, gaps between surges...
   - choices:
-    - [yellow] Time the surges and dash across during a gap `time_it` — requires roll finesse vs medium · success: +8 XP · karma: Human +2 · karma: Animal +2 · failure: +3 XP · karma: Hell +1
+    - [yellow] Time the surges and dash across during a gap `time_it` — requires roll finesse vs medium · success: +8 XP · Fire pressure +12 (toward wisdom) · Air pressure +10 (toward wisdom) · karma: Human +2 · karma: Animal +2 · failure: +3 XP · karma: Hell +1
       - success:
         > You watch the rhythm of the flow, counting between surges. Three... two... one... NOW!
         >
@@ -11714,7 +11716,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > The gap is not really a gap. You are across it before it has finished being one, and the second surge arrives where you were standing rather than where you are.
         >
         > You throw the rope back for everyone else.
-    - [blue] There is a way across. Going around is not a way across. `stubborn_refuses_around` — requires trait: stubborn · result: +10 XP
+    - [blue] There is a way across. Going around is not a way across. `stubborn_refuses_around` — requires trait: stubborn · result: +10 XP · Earth pressure −5 (toward klesha)
       - result:
         > Everyone else has already agreed to go around and you have not, and the argument takes twenty minutes that could have been spent walking.
         >
@@ -11739,7 +11741,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > It takes the better part of an hour in cold that makes an hour expensive.
         >
         > On the third circuit you notice the thing the first two missed: a niche at the base, sheltered from the wind, with something still in it.
-    - [blue] You are carrying something you have been meaning to put down. `renunciate_leaves_it` — requires trait: renunciate · result: gains the trait Renunciate · +20 XP
+    - [blue] You are carrying something you have been meaning to put down. `renunciate_leaves_it` — requires trait: renunciate · result: gains the trait Renunciate · +20 XP · Fire pressure +15 (toward wisdom) · Earth pressure +8 (toward wisdom)
       - result:
         > You put it in the niche. It is not an offering exactly — nobody is being asked for anything — it is simply somewhere to leave a thing so that it stops being yours.
         >
@@ -11764,7 +11766,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: A 40-minute forensic argument takes place. The bureaucrat is shaken and visibly tired. Finally, he waves you through, muttering to himself.
     - [blue] Point out that you cannot be subject to an official without a valid 16-F operating license `comedy_license` — requires comedy 2 · result: +10 XP · karma: Human +5
       - result: Stumped at first, the devil taps his quill against his chin, then nods slowly. Game recognizes game. He waves you through without another word.
-    - [blue] Do not give your name. Do not give any name. `debtor_avoids` — requires trait: debtor · result: +30 XP
+    - [blue] Do not give your name. Do not give any name. `debtor_avoids` — requires trait: debtor · result: +30 XP · Air pressure −8 (toward klesha)
       - result:
         > The clerk wants a name for the ledger and you supply one, fluently, along with a district and a plausible reason for travel.
         >
@@ -11779,7 +11781,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You answer every question in order, including the four that are the same question, and you do not once indicate that you have noticed.
         >
         > The clerk, who is braced for a fight the way clerks always are, has nothing to push against and stamps the thing in half the usual time.
-    - [blue] You have been standing at this table for a very long time. `hot_tempered_snaps` — requires trait: hot_tempered · result: +-15 gold · +10 XP
+    - [blue] You have been standing at this table for a very long time. `hot_tempered_snaps` — requires trait: hot_tempered · result: +-15 gold · Water pressure −12 (toward klesha) · +10 XP
       - result:
         > You are two sentences into telling him what you think of the table, the quill and the entire apparatus before anyone can get a hand on your arm.
         >
@@ -11813,7 +11815,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > She says four things. Two are true of anyone, one is unfalsifiable, and the fourth is specific, checkable, and delivered in a completely different tone from the others.
         >
         > You keep the fourth. It is worth keeping.
-    - [blue] Every word of it matters. Write it down. `superstitious_takes_all` — requires trait: superstitious · result: +22 XP
+    - [blue] Every word of it matters. Write it down. `superstitious_takes_all` — requires trait: superstitious · result: +22 XP · Air pressure −8 (toward klesha) · Space pressure −5 (toward klesha)
       - result:
         > You get all of it, including the parts she probably did not mean as prophecy.
         >
@@ -11863,7 +11865,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You ask what happened here. It tells you, precisely and without sentiment. A plague, a decision, a long argument about whether to stay or go, and the people who chose wrong and knew it immediately. You listen until it dissolves on its own.
         >
         > The village doesn't feel empty anymore — it feels, now, like somewhere that used to be full.
-    - [blue] Do what nobody has done here in a long time: keep their days. `mourner_keeps_days` — requires trait: mourner · result: +20 XP · karma: Human +5 · karma: Hungry ghost −5
+    - [blue] Do what nobody has done here in a long time: keep their days. `mourner_keeps_days` — requires trait: mourner · result: +20 XP · Water pressure +15 (toward wisdom) · karma: Human +5 · karma: Hungry ghost −5
       - result:
         > You do not know their names or their calendar, so you use yours, and you set out what can be spared at each door rather than at the centre.
         >
@@ -12097,12 +12099,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Assess it with professional eyes — you've handled worse `thievery_bypass` — requires thievery 3 · result: +8 XP · an item: Health potion · +45 gold · karma: Human +3
       - result:
         > The trigger mechanism is amateur work — a pressure seal under the bow. You disable it in thirty seconds without opening the package, then open it cleanly. Good loot, poorly protected.
-    - [blue] Do not touch it. Find who is watching it. `paranoid_perimeter` — requires trait: paranoid · result: +20 XP
+    - [blue] Do not touch it. Find who is watching it. `paranoid_perimeter` — requires trait: paranoid · result: +20 XP · Air pressure +10 (toward wisdom)
       - result:
         > You spend twenty minutes on the surrounding rocks instead of the package, and you find him — a small demon flat behind a ridge with a good view and a bad hiding place.
         >
         > He runs. The package turns out to be exactly as bad as you assumed, and you do not open it.
-    - [blue] It is a box. Walk past the box. `incurious_shrug` — requires trait: incurious · result: +22 XP
+    - [blue] It is a box. Walk past the box. `incurious_shrug` — requires trait: incurious · result: Space pressure −5 (toward klesha) · +22 XP
       - result:
         > You walk past the box. Some hours later there is a sound behind you that you decline to investigate.
         >
@@ -12124,12 +12126,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Challenge the legal legitimacy of this checkpoint `argue` — requires guile 1 · result: +8 XP · karma: Human +3 · karma: Hell −2
       - result:
         > An argument ensues, moving from the absence of appropriate seals though three different handwritings on the sign, to suspicious provisions. Finally you hear: "You can go. But only because we choose to be magnanimous."
-    - [blue] Ten gold. For a chain. Explain in detail why this will not happen. `scrimper_refuses` — requires trait: scrimper · result: +20 XP
+    - [blue] Ten gold. For a chain. Explain in detail why this will not happen. `scrimper_refuses` — requires trait: scrimper · result: +20 XP · Earth pressure +5 (toward wisdom)
       - result:
         > You itemise. You are thorough. You establish the market rate for chain, the labour involved in stretching it across a road, and the total absence of any service rendered.
         >
         > By the end the lead demon is arguing about the price of iron rather than collecting a toll, and the chain has somehow already been lowered.
-    - [blue] There is a faster way to settle this and everyone here knows it. `duelist_answers` — requires trait: duelist · result: +20 XP
+    - [blue] There is a faster way to settle this and everyone here knows it. `duelist_answers` — requires trait: duelist · result: +20 XP · Fire pressure +8 (toward wisdom)
       - result:
         > You name the terms before anyone has decided whether to be offended: one of theirs, one of yours, first to yield, no toll either way.
         >
@@ -12153,7 +12155,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > The chain is an enchantment you can read, if not immediately undo — a layered binding keyed to the pilgrim's own guilt, tightening every time they try to escape and loosening, slightly, when they accept the weight of what they did. You explain this to the pilgrim. Their breathing changes.
         >
         > 'So it responds to understanding, not force,' they say. They look at the chain differently. You leave them with a map.
-    - [blue] Ask what the vow was. Not why they are still keeping it. `oath_keeper_understands` — requires trait: oath_keeper · result: +20 XP · karma: Human +3
+    - [blue] Ask what the vow was. Not why they are still keeping it. `oath_keeper_understands` — requires trait: oath_keeper · result: +20 XP · Earth pressure +12 (toward wisdom) · karma: Human +3
       - result:
         > Nobody has asked them that. Everyone asks the other question.
         >
@@ -12198,7 +12200,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > The formation tells you what happened: they were not caught marching. They were caught *forming up*, which means they saw it coming and had time to do the wrong thing about it.
         >
         > You find the officer by where he is standing. What he is holding is worth taking.
-    - [blue] Somebody should say something. Nobody has. `mourner_names_them` — requires trait: mourner · result: +20 XP · gains the trait Mourner · karma: Human +4 · karma: Hungry ghost −4
+    - [blue] Somebody should say something. Nobody has. `mourner_names_them` — requires trait: mourner · result: +20 XP · Water pressure +15 (toward wisdom) · Space pressure +8 (toward wisdom) · gains the trait Mourner · karma: Human +4 · karma: Hungry ghost −4
       - result:
         > You do not know a single name, so you say the words without them, which is how it is done for the unnamed anyway.
         >
@@ -12229,7 +12231,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > 'I came looking for my student,' she says. 'He made bad choices. He ended up here. I found his ghost eventually. Spent ten years helping him move on.' A pause. 'He did, in the end. But I stayed. I thought I owed this place something.' She looks at the path behind her. 'I'm not sure that's true anymore.'
         >
         > She steps aside without being asked. Her flames continue their orbit, but slower — more contemplative than aggressive.
-    - [blue] She has not finished the challenge. You have already accepted. `duelist_accepts` — requires trait: duelist · result: +20 XP
+    - [blue] She has not finished the challenge. You have already accepted. `duelist_accepts` — requires trait: duelist · result: +20 XP · Fire pressure +10 (toward wisdom)
       - result:
         > The scars on her hands say she has done this often. Yours say something similar, and she reads them at about the same moment you read hers.
         >
@@ -12277,12 +12279,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > They are, and boredom is the only currency you have never been short of.
         >
         > You do not buy anything at a discount. You are simply given three things over the course of an afternoon, by three different people, each of whom believes they started it.
-    - [blue] You walk the whole market and want none of it. `content_buys_nothing` — requires trait: content · result: +15 XP
+    - [blue] You walk the whole market and want none of it. `content_buys_nothing` — requires trait: content · result: +15 XP · Earth pressure +10 (toward wisdom) · Fire pressure +8 (toward wisdom)
       - result:
         > This is a strange sensation in a place engineered to produce the opposite, and one of the vendors follows you for a while trying to work out what is wrong with you.
         >
         > You leave with your purse intact and an unusual amount of goodwill from the one stallholder who understood.
-    - [blue] The crowd noise here is total. `hard_of_hearing_misses` — requires trait: hard_of_hearing · result: +-20 gold · +22 XP
+    - [blue] The crowd noise here is total. `hard_of_hearing_misses` — requires trait: hard_of_hearing · result: +-20 gold · Air pressure −8 (toward klesha) · +22 XP
       - result:
         > You catch about one word in four, and the one in four does not include the part where the vendor names the real price, or the part where somebody behind you says your description out loud.
         >
@@ -12328,7 +12330,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You find fire-hardened bricks from the outer wall, a metal frame, hinges from a collapsed cabinet. The construction takes twenty minutes you don't quite have. But it works — a crude sealed box, clay-and-ash compound holding against the heat.
         >
         > You carry it in, load the best of the center shelf's contents methodically, and exit as the roof comes down behind you. The box is intact. The books inside are dusty but unburned.
-    - [blue] It is a burning building. Leave the burning building. `incurious_leaves` — requires trait: incurious · result: +22 XP
+    - [blue] It is a burning building. Leave the burning building. `incurious_leaves` — requires trait: incurious · result: Space pressure −8 (toward klesha) · +22 XP
       - result:
         > You leave the burning building. This turns out to have been the correct structural assessment by a margin of about ninety seconds.
         >
@@ -12391,12 +12393,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > There is. It is crooked in a way you identify within four throws and decline to mention, since it is crooked in a direction you can work with.
         >
         > You leave before it becomes impolite to keep winning.
-    - [blue] Sit down. These are, regrettably, your people. `drunk_belongs` — requires trait: drunk · result: +30 XP
+    - [blue] Sit down. These are, regrettably, your people. `drunk_belongs` — requires trait: drunk · result: +30 XP · Fire pressure −10 (toward klesha) · Water pressure +5 (toward wisdom)
       - result:
         > They make room without being asked, which is the thing about the damned — they can spot it.
         >
         > You are welcome here in a way that is not entirely comfortable to be welcome, and you leave with a name to drop and a headache.
-    - [blue] They have a fire and a bottle and no particular plans. `night_drinker_stays_late` — requires trait: night_drinker · result: gains the trait Addiction · +30 XP
+    - [blue] They have a fire and a bottle and no particular plans. `night_drinker_stays_late` — requires trait: night_drinker · result: gains the trait Addiction · Fire pressure −15 (toward klesha) · Earth pressure −8 (toward klesha) · +30 XP
       - result:
         > So do you, now. The talk is good and the bottle is worse than the talk, and at some point in the small hours it stops being an evening and starts being a habit that has followed you into another realm.
         >
@@ -12551,12 +12553,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > He looks at you carefully. The recognition is mutual — you have both thought about the same thing. 'You understand it,' he says. It isn't a question. He stands and picks up his pack.
     - [blue] Offer him something worth serving — not just somewhere to be. `offer_purpose` — requires leadership 4 · result: karma: Human +2
       - result: He listens to what you are doing and why. Something shifts behind his eyes for the first time in a while. 'That I could follow,' he says.
-    - [blue] You know exactly what he is doing, because you did it. `oath_breaker_recognises` — requires trait: oath_breaker · result: +20 XP
+    - [blue] You know exactly what he is doing, because you did it. `oath_breaker_recognises` — requires trait: oath_breaker · result: +20 XP · Earth pressure +8 (toward wisdom)
       - result:
         > You do not tell him it gets easier. You tell him the specific practical things: which roads have checkpoints, what they ask, and how long before anyone stops looking.
         >
         > He listens like a man taking down an address.
-    - [blue] A vow is a vow. Say so, plainly, and then help anyway. `oath_keeper_disapproves` — requires trait: oath_keeper · result: +20 XP
+    - [blue] A vow is a vow. Say so, plainly, and then help anyway. `oath_keeper_disapproves` — requires trait: oath_keeper · result: +20 XP · Earth pressure +10 (toward wisdom) · Water pressure +5 (toward wisdom)
       - result:
         > You tell him what you think of it. He takes it without arguing, which is worse than arguing.
         >
@@ -12575,7 +12577,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Sit down `#0`
       - result: You take a seat. Nobody bothers you.
-    - [blue] Watch how they are making it. Ask for the pot, not the cup. `tea_properly` — requires trait: tea_ritualist · result: +20 XP
+    - [blue] Watch how they are making it. Ask for the pot, not the cup. `tea_properly` — requires trait: tea_ritualist · result: +20 XP · Water pressure +10 (toward wisdom) · Fire pressure +5 (toward wisdom)
       - result:
         > The proprietor looks at you for a moment longer than is comfortable, and then hands over the pot without a word, which in this establishment is an honour roughly equivalent to a title.
         >
@@ -12592,12 +12594,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Step inside `#0`
       - result: The heat inside is almost comfortable compared to outside.
-    - [blue] There is more than tea behind that counter, and you know it. `drunk_relapse` — requires trait: drunk · result: +-20 gold · gains the trait Night drinker · +30 XP
+    - [blue] There is more than tea behind that counter, and you know it. `drunk_relapse` — requires trait: drunk · result: +-20 gold · Fire pressure −12 (toward klesha) · Earth pressure −8 (toward klesha) · gains the trait Night drinker · +30 XP
       - result:
         > There is. It is bad, and there is a lot of it, and the proprietor pours without being asked twice.
         >
         > The evening goes somewhere. In the morning the party is short some coin and you are short some hours you would like back.
-    - [blue] You know what is behind the counter and you know how many nights this makes. `night_drinker_again` — requires trait: night_drinker · result: gains the trait Drunk · +-25 gold · +30 XP
+    - [blue] You know what is behind the counter and you know how many nights this makes. `night_drinker_again` — requires trait: night_drinker · result: gains the trait Drunk · +-25 gold · Fire pressure −12 (toward klesha) · +30 XP
       - result:
         > You do know how many nights this makes. That is new — the counting is new — and you order anyway, which is the part that settles the question.
         >
@@ -12618,12 +12620,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Ask about training `#0`
       - result: "We can teach two things. Once each. Make your choices."
-    - [blue] Sit down without being invited. They will not mind. `war_hardened_sits` — requires trait: war_hardened · result: +15 XP
+    - [blue] Sit down without being invited. They will not mind. `war_hardened_sits` — requires trait: war_hardened · result: +15 XP · Water pressure +8 (toward wisdom)
       - result:
         > They do not mind. Nobody asks where you served, because the question is not interesting to anyone here — what is interesting is whether you know how to sit at a fire without talking.
         >
         > You do. By morning you have been told three things about the road ahead that are not on any map.
-    - [blue] One of them looks at you and knows. `sole_survivor_recognised` — requires trait: sole_survivor · result: +20 XP
+    - [blue] One of them looks at you and knows. `sole_survivor_recognised` — requires trait: sole_survivor · result: +20 XP · Water pressure +15 (toward wisdom) · Space pressure +8 (toward wisdom)
       - result:
         > She does not say anything about it. She moves along the log to make room, and later, when the fire is low, she says: 'It doesn't get quieter. You just get better at the noise.'
         >
@@ -12657,7 +12659,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Draw on your knowledge — you've seen this symbol before, or something like it `recognize_symbol` — requires learning 1 · result: +8 XP · karma: Asura +2 · karma: Human +2
       - result:
         > You recognize the horned emblem as a Garuda boundary marker — a sign this place is protected from the worst hell denizens. The worshippers confirm it quietly, impressed you knew. They share a fragment of lore about the great birds who sometimes pass through even here.
-    - [blue] Greet them the way you greet anything with feathers. `pet_lover_greets` — requires trait: pet_lover · result: +20 XP · karma: Animal +3
+    - [blue] Greet them the way you greet anything with feathers. `pet_lover_greets` — requires trait: pet_lover · result: +20 XP · Water pressure +8 (toward wisdom) · karma: Animal +3
       - result:
         > This is, by every account, a serious error of protocol. The garuda are not birds and take a dim view of being addressed as such.
         >
@@ -13292,7 +13294,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Melt him out slowly `warmth` — requires fire_magic 4 · result: +30 XP · a random item · sets the flag cold_prisoner_freed · karma: God +6 · karma: Human +5 · karma: Hell −4
       - result:
         > Fast heat would kill him. You spend most of a day bringing the pillar up by degrees, and he comes out of it able to speak, which he could not have done any other way. He tells you his name and the number he had reached. Both are worth writing down.
-    - [grey] There is nothing you can do here `leave` — result: +3 XP · karma: Hell +3 · karma: Animal +2
+    - [grey] There is nothing you can do here `leave` — result: +3 XP · Water pressure −12 (toward klesha) · karma: Hell +3 · karma: Animal +2
       - result: You walk on. Behind you, at the edge of hearing, the counting continues.
 - **Blisterfang** `hell_blisterfang` — realm: hell
   - text:
@@ -13365,13 +13367,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > He takes the case without understanding what it is, and then understands, and stops.
         >
         > He reads the third repetition off the page, out loud, correctly, for the first time in eleven days — and the cold goes out of the hollow. Not metaphorically: the snow wall starts dripping. He keeps reading. You leave him at the seventh repetition with his eyes shut and his shelter melting around him.
-    - [blue] Recite the third repetition for him from memory `recite` — requires yoga 4 · result: +30 XP · sets the flag mantra_returned · gains the trait Steady practice · karma: God +10 · karma: Human +4
+    - [blue] Recite the third repetition for him from memory `recite` — requires yoga 4 · result: +30 XP · sets the flag mantra_returned · Space pressure +20 (toward wisdom) · gains the trait Steady practice · karma: God +10 · karma: Human +4
       - result:
         > You do not have his scroll but you have the shape of the thing, and mantras are not private property. You give him the third repetition. He takes it up, gets it, carries on — and by the fifth he has remembered the rest himself, the way you remember a road once someone names the first turning.
     - [grey] Build his wall up properly and share your fire `shelter` — result: +14 XP · gains the trait Merciful · karma: Human +5 · karma: God +2
       - result:
         > You cannot give him the words but you can give him another few days to find them. The wall goes up to head height, the fire is banked to last, and he thanks you without once breaking the recitation, which keeps going wrong in the same place.
-    - [grey] Leave him to it `leave` — result: +3 XP · karma: Animal +2
+    - [grey] Leave him to it `leave` — result: +3 XP · Space pressure −10 (toward klesha) · karma: Animal +2
       - result: "Third repetition," he says behind you, starting again. "Third repetition."
 
 ### Cold `cold`
@@ -13393,17 +13395,17 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: They were a corrupt tax collector. They tell you plainly, without excuses. They understand now what their life cost others.
     - [grey] Walk past without stopping `pass` — result: karma: Hell +2 · karma: Animal +2
       - result: They watch you go in silence. The cold feels a little sharper afterward.
-    - [blue] Help, but count what it costs first. `scrimper_counts` — requires trait: scrimper · result: +20 XP
+    - [blue] Help, but count what it costs first. `scrimper_counts` — requires trait: scrimper · result: +20 XP · Earth pressure +5 (toward wisdom)
       - result:
         > Two rations, a blanket you were not using, and an hour. You total it as you go, out of habit, and find the total does not bother you as much as you expected.
         >
         > The traveller lives. The accounting is, you decide, still worth having done.
-    - [blue] There is no decision here. Get them warm. `warm_hearted_no_question` — requires trait: warm_hearted · result: +15 XP · karma: Human +5
+    - [blue] There is no decision here. Get them warm. `warm_hearted_no_question` — requires trait: warm_hearted · result: +15 XP · Water pressure +12 (toward wisdom) · Fire pressure +8 (toward wisdom) · karma: Human +5
       - result:
         > You are already moving before the question has finished being asked, and the party follows because that is what happens when someone moves first.
         >
         > They live. They will tell someone about it, somewhere down the road.
-    - [blue] You want to carry them and you cannot. `frail_cannot_carry` — requires trait: frail · result: +22 XP
+    - [blue] You want to carry them and you cannot. `frail_cannot_carry` — requires trait: frail · result: Earth pressure −10 (toward klesha) · +22 XP
       - result:
         > You get about forty paces before your legs make the decision for you, and somebody else takes the weight without comment, which is worse than comment.
         >
@@ -13438,12 +13440,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > "There is no meal that ends hunger. There is no object that ends want. The relief you seek cannot be found in a bowl." The preta goes still. Its eyes, desperate a moment ago, grow strangely clear. It doesn't answer. But something in its posture changes.
     - [grey] Turn your eyes away and walk past `turn_away` — result: karma: Hungry ghost +3
       - result: The whisper fades behind you. You tell yourself it's not your problem. The realm of hungry ghosts is full of such creatures. You can't save them all.
-    - [blue] Give it something. It will not be enough and give it anyway. `generous_feeds` — requires trait: generous · result: +14 XP · karma: Hungry ghost −6 · karma: Human +4
+    - [blue] Give it something. It will not be enough and give it anyway. `generous_feeds` — requires trait: generous · result: +14 XP · Water pressure +12 (toward wisdom) · karma: Hungry ghost −6 · karma: Human +4
       - result:
         > It is not enough. Nothing would be — the throat is a needle and the belly is a room.
         >
         > But it stops, for a moment, being a thing that is starving and becomes a thing that is being fed, and it looks at you differently for the length of that moment.
-    - [blue] Work out exactly how little will satisfy it. `scrimper_calculates` — requires trait: scrimper · result: +30 XP · karma: Hungry ghost +4
+    - [blue] Work out exactly how little will satisfy it. `scrimper_calculates` — requires trait: scrimper · result: Earth pressure −8 (toward klesha) · +30 XP · karma: Hungry ghost +4
       - result:
         > The answer is: nothing will, so the correct expenditure is the smallest amount that buys passage.
         >
@@ -13496,7 +13498,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You take the damage. The water burns where it touches skin, and something bumps against your leg in the darkness. You push through on will alone and drag yourself up the far bank, filthy and hurting. But through.
     - [blue] Look for another way around `find_path` — requires awareness 13 · result: +7 XP
       - result: There — a line of flat stones barely visible below the surface, an old ford hidden by the murk. You pick your way across with dry boots.
-    - [blue] Black water to the chest, and you are not built for this. `frail_struggles` — requires trait: frail · result: 10% of max HP as true damage · +22 XP
+    - [blue] Black water to the chest, and you are not built for this. `frail_struggles` — requires trait: frail · result: 10% of max HP as true damage · Earth pressure −8 (toward klesha) · +22 XP
       - result:
         > You are not. You make it across and you make it across badly, and you spend the next day with something in your lungs that should not be in them.
         >
@@ -13556,7 +13558,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Demonstrate your dark workings `black_magic` — requires black_magic 3 · result: +15 XP · karma: Human +3
       - result:
         > You show it something that makes its eyes go wide with professional appreciation. "Oh, you ARE interesting," it says. "Someone actually worth talking to." It grants passage and, before you leave, whispers the shape of a spell you hadn't known before.
-    - [blue] You cannot help it. You simply cannot help it. `fastidious_appalled` — requires trait: fastidious · result: +14 XP
+    - [blue] You cannot help it. You simply cannot help it. `fastidious_appalled` — requires trait: fastidious · result: +14 XP · Earth pressure −8 (toward klesha)
       - result:
         > It is not fear, which would at least be respectable. It is that everything here is *touching* everything else, and you spend the whole passage moving in a way the vetala find frankly hilarious.
         >
@@ -13592,7 +13594,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - success:
         > The dead crowd goes quiet as you begin. Then something stirs in them — the memory of being moved by something beautiful. Coins appear on tables. The teamaster nods at you with something like approval.
       - failure: Silence. Then an awkward clicking of bones. The teamaster sets a cup of tea gently in front of you. "Sit," they say. "Drink. We all have bad days."
-    - [blue] There is a right way to take a last cup. `tea_ritualist_last_cup` — requires trait: tea_ritualist · result: +20 XP
+    - [blue] There is a right way to take a last cup. `tea_ritualist_last_cup` — requires trait: tea_ritualist · result: +20 XP · Water pressure +12 (toward wisdom)
       - result:
         > There is, and you do it — the whole form, in a bone teahouse at the edge of the grey.
         >
@@ -13654,7 +13656,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You are, and the vetala can tell, and it is so pleased to have a genuine participant that it gives you the second riddle for free.
         >
         > You get one of the two. It considers this a good afternoon's work for both of you.
-    - [blue] It said the riddle. You heard the riddle. `forgetful_loses_it` — requires trait: forgetful · result: +22 XP
+    - [blue] It said the riddle. You heard the riddle. `forgetful_loses_it` — requires trait: forgetful · result: Space pressure −10 (toward klesha) · +22 XP
       - result:
         > You heard the riddle and it has gone, entirely, in the time it took to start thinking about it.
         >
@@ -14030,7 +14032,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Speak to the faces in the water `speak_faces` — requires black_magic 3 · result: +16 XP · gains the trait Grief struck · karma: God +4
       - result:
         > You reach into the current with dark working and the faces turn toward you, speaking in voices like water over stone. They tell you things about this realm that aren't written anywhere. The lore is old and the weight of it stays with you.
-    - [blue] You have heard this note before, from the inside. `melancholic_listens` — requires trait: melancholic · result: +15 XP
+    - [blue] You have heard this note before, from the inside. `melancholic_listens` — requires trait: melancholic · result: +15 XP · Water pressure +8 (toward wisdom)
       - result:
         > The faces are not saying anything. That is what everyone gets wrong — they assume the sound is speech.
         >
@@ -14160,7 +14162,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Meditate beside it `meditate` — requires yoga 3 · result: +20 XP · gains the trait Clear eyed · karma: God +7
       - result:
         > You sit with the visions rather than fighting them. The pool shows you the cycle — not as horror, but as mechanism. Something in the understanding frees a knot you didn't know was there.
-    - [blue] Of course you are going to look. `vain_looks_too_long` — requires trait: vain · result: +18 XP
+    - [blue] Of course you are going to look. `vain_looks_too_long` — requires trait: vain · result: +18 XP · Earth pressure −12 (toward klesha)
       - result:
         > You look. It shows you accurately, which is the cruelty of it — not distorted, not aged, simply seen from outside for the first time.
         >
@@ -14232,7 +14234,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Consecrate the site `consecrate` — requires white_magic 3 · result: +30 XP · gains the trait Merciful · karma: God +10 · karma: Human +4
       - result:
         > The undertaking takes everything you have. The pulse of dark energy fights you for an hour before it yields. When it's done, the ground is quiet for the first time since the catastrophe that filled it. This will matter to someone, somewhere, even if you never know who.
-    - [blue] You are already carrying one. What is a thousand more. `grief_struck_kneels` — requires trait: grief_struck · result: +20 XP · karma: Hungry ghost −6
+    - [blue] You are already carrying one. What is a thousand more. `grief_struck_kneels` — requires trait: grief_struck · result: +20 XP · Water pressure +10 (toward wisdom) · karma: Hungry ghost −6
       - result:
         > It is not the same, and you know it is not the same, and you kneel anyway because the difference is not the point.
         >
@@ -14311,7 +14313,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: The nearest dancer stops and looks at you with an expression that somehow works without a face. "Why don't you?"
     - [grey] Decline politely `politely_decline` — result: karma: Animal +1 · karma: Human +2
       - result: They wave goodbye with genuine warmth. The music follows you for a while.
-    - [blue] They are enjoying themselves. Join in. `celebrant_joins` — requires trait: celebrant · result: +20 XP
+    - [blue] They are enjoying themselves. Join in. `celebrant_joins` — requires trait: celebrant · result: +20 XP · Air pressure +15 (toward wisdom) · Fire pressure +10 (toward wisdom)
       - result:
         > You are terrible at it. This turns out to be entirely beside the point — the troupe's delight is not in the standard of the dancing but in the fact of somebody dancing.
         >
@@ -14341,7 +14343,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Smash its sword arm — end the fight before it starts `smash_sword_arm` — requires maces 3 · result: +14 XP · karma: Asura +3
       - result:
         > Your first move is not a block — it's a strike at the wrist holding the sword. Iron on iron. The skeleton stumbles back, sword arm compromised. The duel continues, but on your terms now.
-    - [blue] A sword in the ground at a crossroads is a sentence with one ending. `duelist_cannot_walk_past` — requires trait: duelist · result: +20 XP
+    - [blue] A sword in the ground at a crossroads is a sentence with one ending. `duelist_cannot_walk_past` — requires trait: duelist · result: +20 XP · Fire pressure +10 (toward wisdom)
       - result:
         > You draw before it has finished standing up, which it takes as the courtesy it was intended to be.
         >
@@ -14405,12 +14407,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - success:
         > You trigger the collapse and run. The bridge drops away beneath you and you catch the far edge with both hands, hauling yourself over as the horror falls into the dark below.
       - failure: You both go over. You catch the edge. It does not.
-    - [blue] It is made of people and it is over a hole that howls. `timid_will_not_cross` — requires trait: timid · result: +22 XP
+    - [blue] It is made of people and it is over a hole that howls. `timid_will_not_cross` — requires trait: timid · result: Air pressure −12 (toward klesha) · +22 XP
       - result:
         > It is, and you cannot, and the party has to spend an hour finding a way that does not involve it.
         >
         > The hour costs supplies. Nobody says anything about it, which somehow does not help.
-    - [blue] Somebody crosses first or nobody crosses. `brave_goes_across` — requires trait: brave · result: +12 XP
+    - [blue] Somebody crosses first or nobody crosses. `brave_goes_across` — requires trait: brave · result: +12 XP · Air pressure +8 (toward wisdom)
       - result:
         > You go. The bridge says things while you are on it, in several voices, and you keep walking through all of them.
         >
@@ -14457,7 +14459,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > The existing pyre was assembled wrong — too loose, wrong timber arrangement, no heat concentration. You break it down and rebuild it properly in forty minutes, using the scavenged materials as they should be used.
         >
         > The dré watches you work in silence. When you light it, the fire catches cleanly and burns hot. Not the same as the proper rites — the spirit knows the difference — but the dré settles at the fire's edge with something that is almost quiet.
-    - [blue] Somebody started this and did not finish it. Finish it. `mourner_finishes` — requires trait: mourner · result: +20 XP · karma: Hungry ghost −8 · karma: Human +5
+    - [blue] Somebody started this and did not finish it. Finish it. `mourner_finishes` — requires trait: mourner · result: +20 XP · Water pressure +15 (toward wisdom) · karma: Hungry ghost −8 · karma: Human +5
       - result:
         > You know the order. You have done this often enough that your hands know the order, which is the part nobody warns you about.
         >
@@ -14479,7 +14481,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Ask how it came to this `ask_history` — result: +6 XP · karma: Human +2
       - result:
         > A story of accumulated small greeds, none of them spectacular. It builds a picture of a life structured entirely around taking without giving — not evil, just narrow, for a very long time. The warning in the story is precise.
-    - [blue] You know what it is to want and not take. `ascetic_recognises_it` — requires trait: ascetic · result: +20 XP · karma: Hungry ghost −8 · karma: Human +5
+    - [blue] You know what it is to want and not take. `ascetic_recognises_it` — requires trait: ascetic · result: +20 XP · Fire pressure +15 (toward wisdom) · karma: Hungry ghost −8 · karma: Human +5
       - result:
         > You sit down in front of it, which nobody does, and you do not offer it anything, which everybody does and which has never once worked.
         >
@@ -14522,7 +14524,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [yellow] Take one of the lanterns `steal_lantern` — requires roll finesse vs medium · success: a random item · karma: Hungry ghost +4
       - success: The lantern comes away in your hands, warm and surprisingly heavy.
       - failure: The invisible hand does not let go. What was carrying the lantern turns its attention to you.
-    - [blue] It is the middle of the night and you are wide awake. `night_owl_falls_in` — requires trait: night_owl · result: +12 XP
+    - [blue] It is the middle of the night and you are wide awake. `night_owl_falls_in` — requires trait: night_owl · result: +12 XP · Space pressure +10 (toward wisdom)
       - result:
         > Everyone else is asleep or nearly. You are at your best, and you fall in at the back of the procession and walk with it for a mile before it notices you.
         >
@@ -14551,7 +14553,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Offer to help him find his way home `offer_home` — requires charm 13 · result: +4 XP · karma: Human +4 · karma: God +3
       - result:
         > He stops digging. Considers it for a long moment. "Who'd dig the graves?" He goes back to work. But something about him looks lighter after the question was asked.
-    - [blue] He is alive. Ask him how he is, before anything else. `warm_hearted_asks_why` — requires trait: warm_hearted · result: +15 XP
+    - [blue] He is alive. Ask him how he is, before anything else. `warm_hearted_asks_why` — requires trait: warm_hearted · result: +15 XP · Water pressure +10 (toward wisdom)
       - result:
         > Nobody has asked him that. He gets asked what he is doing here, and how he got here, and whether he can be bought.
         >
@@ -14632,7 +14634,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Study the bones academically `study_bones` — requires medicine 2 · result: +8 XP · karma: Human +2
       - result:
         > The collection here is unusual — varied, old, well-preserved by the dry air. You learn something about anatomy and something else, harder to name, about impermanence.
-    - [blue] You have sat in places like this before. `ash_marked_belongs` — requires trait: ash_marked · result: +20 XP
+    - [blue] You have sat in places like this before. `ash_marked_belongs` — requires trait: ash_marked · result: +20 XP · Space pressure +15 (toward wisdom) · Water pressure +10 (toward wisdom)
       - result:
         > The stone is worn smooth in the shape of people who have done exactly this, and you fit the shape.
         >
@@ -14815,7 +14817,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Read the obligations back to him — enumerate the full cost of what he is holding `read_obligations_back` — requires black_magic 3 · result: karma: Human +4
       - result:
         > You read them back slowly. Each one. He is very still. When you finish, the hall is quiet. 'I know,' he says. 'Say it again. Slower.' You do. When you finish the second time, something changes in his face. 'I have been very foolish,' he says quietly. 'Will you walk with me? I need to think outside these walls.'
-    - [blue] Offer to hold one of them. You are good for it. `oath_keeper_offers` — requires trait: oath_keeper · result: gains the trait Oath keeper · +20 XP
+    - [blue] Offer to hold one of them. You are good for it. `oath_keeper_offers` — requires trait: oath_keeper · result: gains the trait Oath keeper · +20 XP · Earth pressure +15 (toward wisdom)
       - result:
         > You take one obligation off the web — the smallest, and even the smallest is heavier than it looks — and the gomchen watches you accept it with an expression that has not been used in a long time.
         >
@@ -14961,7 +14963,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Sing for the musician `sing` — requires performance 3 · result: +22 XP · Map Boon Charm (1 turn) · karma: Human +3
       - result:
         > It tilts its head at you, then picks up the tempo to match your voice. For a few minutes, in a graveyard in the hungry ghost realm, something like music happens.
-    - [blue] It is playing a form. Give it words. `poet_answers_it` — requires trait: poet · result: +20 XP
+    - [blue] It is playing a form. Give it words. `poet_answers_it` — requires trait: poet · result: +20 XP · Air pressure +12 (toward wisdom) · Fire pressure +8 (toward wisdom)
       - result:
         > You put words to what it is playing, roughly and out of metre, and it stops dead for the length of a breath before picking the line back up underneath your voice.
         >
@@ -14988,7 +14990,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [yellow] Join the ring — dance with them `join_ring` — requires roll finesse vs easy · success: +18 XP · Map Boon Finesse (1 turn) · Map Boon Luck (1 turn) · karma: Hungry ghost +2
       - success: Your body finds the rhythm. For a moment you are part of something very old and very strange. When the dance ends, you are on the other side of the ring.
       - failure: You misstep. The ring shifts. They look at you all at once. Then, somehow worse, they resume — leaving you outside it.
-    - [blue] Let them have it. Watch properly. `celebrant_watches_kindly` — requires trait: celebrant · result: +20 XP · karma: Hungry ghost −4
+    - [blue] Let them have it. Watch properly. `celebrant_watches_kindly` — requires trait: celebrant · result: +20 XP · Water pressure +10 (toward wisdom) · karma: Hungry ghost −4
       - result:
         > They are dancing around an absence and they are doing it in total silence and they have clearly been doing it a long time.
         >
@@ -15019,12 +15021,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Sit with the nature of what you're seeing `yoga_observe` — requires yoga 3 · result: +55 XP · Map Boon Focus (1 turn) · gains the trait Clear eyed · karma: Human +3 · karma: Hungry ghost −3
       - result:
         > You observe the feast without hunger. The pretas slow, one by one, and watch you — the strange creature at the edge of the table who is not reaching. Something about this interests them.
-    - [blue] You have been hungrier than this on purpose. `ascetic_unmoved` — requires trait: ascetic · result: +20 XP
+    - [blue] You have been hungrier than this on purpose. `ascetic_unmoved` — requires trait: ascetic · result: +20 XP · Fire pressure +15 (toward wisdom)
       - result:
         > You look at the table the way you look at any table, which is to say briefly.
         >
         > Whatever laid it was counting on the wanting, and there is not enough of that in you to work with. The hall loses interest and the food stops being convincing halfway down the table.
-    - [blue] You can tell from here that the lamb is done properly. `gourmand_tempted` — requires trait: gourmand · result: 10% of max HP as true damage · +30 XP
+    - [blue] You can tell from here that the lamb is done properly. `gourmand_tempted` — requires trait: gourmand · result: 10% of max HP as true damage · Fire pressure −12 (toward klesha) · +30 XP
       - result:
         > You can. That is the trouble — it is not a general temptation, it is a specific and extremely well-observed one, and something went to the effort of knowing what you would want.
         >
@@ -15250,14 +15252,14 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Cut a path through `fight` — result: karma: Asura +3 · karma: Hungry ghost +2
       - result: (empty)
-    - [yellow] Go low into the reeds and let them pass over you `reeds` — requires roll constitution vs hard · success: +14 XP · karma: Animal +3 · failure: karma: Hungry ghost +2
+    - [yellow] Go low into the reeds and let them pass over you `reeds` — requires roll constitution vs hard · success: +14 XP · Water pressure −10 (toward klesha) · karma: Animal +3 · failure: karma: Hungry ghost +2
       - success:
         > Face-down in black water breathing through a reed while a hundred waterlogged feet go past inches from your ribs. It takes forty minutes. Nobody coughs. That is the whole achievement and it is enormous.
       - failure: Somebody's lungs give out. A head turns. Then all of them turn.
     - [blue] Set the marsh gas alight behind you `firebreak` — requires fire_magic 3 · result: +18 XP · karma: Asura +3 · karma: Hell +2
       - result:
         > There is more methane over this bog than anyone should stand in. You touch it off from the far side and the whole flat goes up in a low blue sheet. The horde does not so much burn as simply stop, mid-step, and keep standing there while the fire takes them. You are well clear. You watch longer than you meant to.
-    - [blue] Sever what is holding them upright `release` — requires white_magic 4 · result: +24 XP · karma: God +8 · karma: Human +3
+    - [blue] Sever what is holding them upright `release` — requires white_magic 4 · result: +24 XP · Water pressure +15 (toward wisdom) · karma: God +8 · karma: Human +3
       - result:
         > Rolang are not animate by their own will — something keeps them walking, and it is thin here. You speak the release across the whole flat at once and the horde goes down in a long ragged wave, like a field of wheat. In the silence afterwards the swamp sounds almost ordinary.
 - **Zombie Toll** `hg_swamp_toll` — realm: hungry_ghost
@@ -15313,12 +15315,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Ask how a living man got into the realm of the dead `why_here` — requires awareness 13 · result: +16 XP · a random item · karma: Human +3 · karma: God +2
       - result:
         > He does not know, and the not-knowing is the whole horror of it. But in the telling he mentions a doorway in a hillside, a smell of jasmine, and a woman who asked him to carry something. You write down everything he says. Some of it will matter later.
-    - [blue] He is not lost. He is somewhere he does not want to be. `homesick_understands` — requires trait: homesick · result: +20 XP
+    - [blue] He is not lost. He is somewhere he does not want to be. `homesick_understands` — requires trait: homesick · result: +20 XP · Water pressure +10 (toward wisdom)
       - result:
         > Lost is a thing you can fix with directions. This is the other thing, and you recognise it because you are carrying a version of it yourself.
         >
         > You do not give him directions. You sit in the water next to him for a while, and then you both get up.
-    - [blue] Break whatever is turning him in a circle `circle` — requires space_magic 3 · result: +22 XP · karma: God +6 · karma: Human +5
+    - [blue] Break whatever is turning him in a circle `circle` — requires space_magic 3 · result: +22 XP · Space pressure +20 (toward wisdom) · karma: God +6 · karma: Human +5
       - result:
         > The loop is real and it is thin — a fold in the swamp about a mile across that returns everything to its own footprints. You cut it. The change is not visible; it is simply that the horizon means something now. He starts crying, which he seems as surprised by as you are.
 - **Sunken Village** `hg_sunken_village` — realm: hungry_ghost
@@ -15368,7 +15370,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Cut the rope and let whatever it is go back down `cut` — requires black_magic 2 · result: +16 XP · karma: God +4 · karma: Human +3
       - result:
         > You can feel it up the rope like a pulse — patient, attentive, entirely aware that someone has come. You cut the rope near the winch and the tension goes out of it, and something a long way down makes a sound of what is unmistakably disappointment. Then nothing. You fill the shaft with stones for an hour to be certain.
-    - [blue] Purify the shaft `purify` — requires white_magic 3 · result: +24 XP · restores 40% of max HP · karma: God +8
+    - [blue] Purify the shaft `purify` — requires white_magic 3 · result: +24 XP · restores 40% of max HP · Water pressure +20 (toward wisdom) · karma: God +8
       - result:
         > You work the rite down the shaft in stages, and what is on the rope comes apart quietly on the way up — not destroyed, released, the way a knot is released. What finally reaches the top is a bucket. In the bucket is clean water, the first you have seen in this realm, and it tastes of nothing at all, which is extraordinary.
 - **Preta Feast** `hg_preta_feast_swamp` — realm: hungry_ghost
@@ -15377,20 +15379,20 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > The pretas are seated around it. None of them is eating. They are all just looking at it, and have been for a long time.
   - choices:
-    - [grey] Walk on past the table `leave` — result: +4 XP · karma: Animal +2
+    - [grey] Walk on past the table `leave` — result: +4 XP · Water pressure −8 (toward klesha) · karma: Animal +2
       - result: Nobody at the table looks up as you go. The food is still steaming when you lose sight of it.
-    - [grey] Sit down and eat `eat` — result: +8 XP · +10 food · karma: Hungry ghost +6
+    - [grey] Sit down and eat `eat` — result: +8 XP · +10 food · Water pressure −20 (toward klesha) · Fire pressure +10 (toward wisdom) · karma: Hungry ghost +6
       - result:
         > It is real, and it is good, and it is the best meal you have had in weeks. Every preta at the table watches every mouthful. Nobody stops you. Nobody says anything. You finish because stopping halfway would somehow be worse.
-    - [blue] Take a bowl and feed the nearest one by hand `feed_one` — requires medicine 3 · result: +22 XP · karma: God +8 · karma: Human +4
+    - [blue] Take a bowl and feed the nearest one by hand `feed_one` — requires medicine 3 · result: +22 XP · Water pressure +20 (toward wisdom) · karma: God +8 · karma: Human +4
       - result:
         > The throat is the width of a straw and the swallowing has to be taught — small, slow, wait, again. It takes twenty minutes to get four mouthfuls into her. She keeps them down. The others watch this happen with an attention that is difficult to be the subject of. When you leave, three of them have moved their chairs closer to hers.
-    - [blue] Look at what is actually on the table first. `sworn_vegetarian_declines` — requires trait: sworn_vegetarian · result: +20 XP
+    - [blue] Look at what is actually on the table first. `sworn_vegetarian_declines` — requires trait: sworn_vegetarian · result: +20 XP · Fire pressure +10 (toward wisdom) · Earth pressure +8 (toward wisdom)
       - result:
         > You look, and having looked you decline, and the declining is easy in a way it has not been easy for years.
         >
         > The pretas cannot make you want it. They have nothing else to offer and drift off to find someone who can be worked with.
-    - [blue] Ask why nobody is eating `why_not` — requires yoga 3 · result: +26 XP · karma: God +10 · karma: Human +4
+    - [blue] Ask why nobody is eating `why_not` — requires yoga 3 · result: +26 XP · Water pressure +25 (toward wisdom) · Space pressure +15 (toward wisdom) · karma: God +10 · karma: Human +4
       - result:
         > "Because it will end," says the one at the head of the table, without looking away from the rice. "While we do not begin, it is still whole." You sit with that for a while. Then you point out, gently, that the food is going cold, and that this is also an ending, and that it is happening whether or not anyone begins. There is a very long silence. Then somebody picks up a spoon.
 - **Medicinal Garden** `hg_medicinal_garden` — realm: hungry_ghost
@@ -15416,7 +15418,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > She has not mentioned them because most people do not ask, and most people who do ask are not asking about medicine.
         >
         > She establishes which you are with one question, and appears satisfied with the answer.
-    - [blue] Ask how anything grows in the realm of hunger `how` — requires earth_magic 3 · result: +24 XP · +8 herbs · karma: God +6 · karma: Human +4
+    - [blue] Ask how anything grows in the realm of hunger `how` — requires earth_magic 3 · result: +24 XP · +8 herbs · Earth pressure +20 (toward wisdom) · Water pressure −10 (toward klesha) · karma: God +6 · karma: Human +4
       - result:
         > "It doesn't," she says. "I feed it." She shows you the trench at the garden's edge, where she has been composting her own substance — a little at a time, for a very long time, into the soil. She is markedly less than she was when she started. She considers this an entirely reasonable arrangement and will not be argued with.
 - **Grave Hound** `hg_graveyard_dog` — realm: hungry_ghost
@@ -15432,7 +15434,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Look at what dug the mound `read_dig` — requires awareness 13 · result: +16 XP · karma: Human +4 · karma: Animal +4
       - result:
         > Tool marks, not claws — somebody came for this grave with a spade and left in a hurry. The hound is not guarding the grave from you; it is guarding it from whoever is coming back. You reset the turf and stack stones over it while the hound watches, and when you finish it lies down. It is still lying there when you look back.
-    - [blue] It is a dog. You are going to do this whatever anyone says. `pet_lover_approaches` — requires trait: pet_lover · result: +20 XP · karma: Animal +4
+    - [blue] It is a dog. You are going to do this whatever anyone says. `pet_lover_approaches` — requires trait: pet_lover · result: +20 XP · Water pressure +10 (toward wisdom) · karma: Animal +4
       - result:
         > It is a dog in the way that a burnt-out house is a house, and you go toward it anyway with your hand out, and the party makes noises.
         >
@@ -15453,7 +15455,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Give the order to stand down `dismiss` — requires leadership 5 · result: +30 XP · +220 gold · a random item · +20 scrap · karma: God +8 · karma: Human +5
       - result:
         > You walk to the front, face the ranks, and dismiss them — properly, with the form and the cadence, the way it is done at the end of a campaign. It takes a moment. Then ten thousand skeletons ground their arms in one enormous rattling crash and the formation simply ceases to be a formation. Some of them sit down. Most of them come apart. What is left is a valley full of bones and a great deal of abandoned equipment.
-    - [blue] Ranks do not attack what walks through them like it belongs. `composed_walks_through` — requires trait: composed · result: gains the trait Composed · +12 XP
+    - [blue] Ranks do not attack what walks through them like it belongs. `composed_walks_through` — requires trait: composed · result: gains the trait Composed · +12 XP · Water pressure +10 (toward wisdom)
       - result:
         > You walk down the middle at an even pace with your hands where they can be seen, and you do not speed up at any point, including the point at which the second rank turns its head.
         >
@@ -15501,7 +15503,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Inside, on a throne, he is still sitting. He turns his head as you enter. "Do you know my name?"
   - choices:
-    - [grey] "No." `no` — result: +10 XP · karma: Human +3
+    - [grey] "No." `no` — result: +10 XP · Space pressure −10 (toward klesha) · karma: Human +3
       - result:
         > "No," he agrees. "Nobody does. That was the sentence." He sits back. He does not attack, does not threaten, does not ask for anything. After a while it becomes clear the audience is simply over, and you leave him in the dark he has been sitting in for eight hundred years.
     - [grey] Whatever he was, he is a corpse on a chair now `fight` — result: karma: Asura +3 · karma: Hungry ghost +3
@@ -15511,7 +15513,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > They were thorough on the walls and careless underneath — the mason's setting-out marks are still there, cut deep and never intended to be read. You work it letter by letter and then say it out loud.
         >
         > The effect is not gratitude. He goes very still, and then he begins, quietly and with great precision, to come apart, because being named was the only thing still holding the shape together. What is left on the throne is a crown and a considerable quantity of dust.
-    - [blue] Sit down on the step and keep him company a while `sit_with` — requires yoga 4 · result: +26 XP · karma: God +9 · karma: Human +4
+    - [blue] Sit down on the step and keep him company a while `sit_with` — requires yoga 4 · result: +26 XP · Space pressure +20 (toward wisdom) · Water pressure +15 (toward wisdom) · karma: God +9 · karma: Human +4
       - result:
         > You do not ask him anything and you do not tell him anything. You sit on the tomb step for a couple of hours in the company of a man whose entire punishment was to be alone with himself indefinitely. Eventually he says, "Thank you," in a voice that has clearly not been used for that before. He is still there when you go. But he is sitting differently.
 - **Dusty Library** `hg_dusty_library` — realm: hungry_ghost
@@ -15524,10 +15526,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: You put the weight back on the corner of the document on your way out, which is a small courtesy to nobody in particular.
     - [grey] Take whatever looks valuable `loot` — result: +8 XP · +90 gold · a random item · karma: Hungry ghost +3
       - result: Scroll-cases of good bronze, a silver inkwell, and three documents that look important enough to sell to somebody.
-    - [blue] Read the half-copied document `read` — requires learning 4 · result: +22 XP · a random spell · karma: Human +5 · karma: God +3
+    - [blue] Read the half-copied document `read` — requires learning 4 · result: +22 XP · a random spell · Space pressure +15 (toward wisdom) · karma: Human +5 · karma: God +3
       - result:
         > It is a commentary on a sutra you know, and the copyist was arguing with it in the margins — sharp, funny, occasionally wrong, entirely alive. The hand stops mid-word. You finish the sentence yourself, in your own hand, underneath, because it is obvious how it was going to end and it seems a shame to leave it hanging.
-    - [blue] A collapsed roof over wet paper. Move on. `incurious_passes` — requires trait: incurious · result: +22 XP
+    - [blue] A collapsed roof over wet paper. Move on. `incurious_passes` — requires trait: incurious · result: Space pressure −5 (toward klesha) · +22 XP
       - result: You move on. The roof comes down the rest of the way about an hour later, which you hear from some distance and do not go back to investigate.
     - [blue] Work out what the collection was *for* `catalogue` — requires ritual 3 · result: +24 XP · a random item · +1 Ritual (to 8 at most) · karma: God +5 · karma: Human +3
       - result:
@@ -15546,7 +15548,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Help him find matched pairs `help` — requires medicine 3 · result: +18 XP · a random item · +6 scrap · karma: Human +5 · karma: Hungry ghost +2
       - result:
         > You know what he does not: matched femurs are far easier to find if you stop opening random graves and start reading the markers for age at death. Inside an hour you have found him six pairs, which is better than his last two months. He is so pleased he gives you his spare tools and a genuinely useful map of the graveyard's dry routes.
-    - [blue] Ask whether the dead consented to being a bridge `ethics` — requires yoga 3 · result: +20 XP · karma: God +4 · karma: Human +4
+    - [blue] Ask whether the dead consented to being a bridge `ethics` — requires yoga 3 · result: +20 XP · Earth pressure +15 (toward wisdom) · karma: God +4 · karma: Human +4
       - result:
         > He stops the cart. It is clear nobody has ever put it to him and equally clear he has put it to himself, many times, at night. "They're not using them," he says, and then, after a while: "I ask. Every one. If it feels wrong I put it back." He shows you the reject pile. It is much larger than the cart.
 - **Ancestor Spirit** `hg_ancestor_spirit` — realm: hungry_ghost
@@ -15560,7 +15562,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Leave something in the bowl anyway `offer` — result: +10 XP · karma: God +4 · karma: Human +3
       - result:
         > "Not of my line," it observes again, differently this time. The offering is accepted. Something eases in the air around the shrine that had been held for a long time.
-    - [blue] Ask who has been sweeping the shrine `who_tends` — requires awareness 13 · result: +20 XP · karma: God +6 · karma: Human +5
+    - [blue] Ask who has been sweeping the shrine `who_tends` — requires awareness 13 · result: +20 XP · Water pressure +15 (toward wisdom) · karma: God +6 · karma: Human +5
       - result:
         > Silence. Then: "I do." An ancestor spirit with no descendants left, maintaining its own shrine, raking its own dust, keeping up the observances for a family that ended. It has not admitted this out loud before. You spend an hour helping with the raking and it talks the entire time, about people eight hundred years dead, and you listen.
     - [blue] Somebody has been maintaining this. Take a turn. `mourner_keeps_it_up` — requires trait: mourner · result: +30 XP · karma: Human +4 · karma: Hungry ghost −4
@@ -15603,7 +15605,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Ask the occupant `ask_first` — requires black_magic 3 · result: +22 XP · a random item · +60 gold · karma: Human +5 · karma: God +3
       - result:
         > She is still in there and she is entirely lucid and she has been listening to people discuss her possessions for two hundred years without once being consulted. Being asked improves her mood immeasurably. She grants you the sword, declines to part with the cloth, and asks — as her condition — that you push the earth back afterwards, which you do.
-    - [blue] It is in the open. That makes it nobody's. `greedy_takes` — requires trait: greedy · result: +(moderate) gold · +18 XP · karma: Hungry ghost +5
+    - [blue] It is in the open. That makes it nobody's. `greedy_takes` — requires trait: greedy · result: +(moderate) gold · Earth pressure −10 (toward klesha) · +18 XP · karma: Hungry ghost +5
       - result:
         > You have the reasoning worked out before your hand arrives, which is the sign of a well-practised reasoning.
         >
@@ -15620,18 +15622,18 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] "Not much further." `yes` — result: +8 XP · karma: Human +3 · karma: God +2
       - result:
         > "Good," it says, and gets up, and sets off in the direction it was facing at a pace that suggests it believes you. You watch it go. You have no idea whether you told it the truth.
-    - [grey] Sit down beside it for a while `sit` — result: +10 XP · karma: Human +4
+    - [grey] Sit down beside it for a while `sit` — result: +10 XP · Earth pressure +12 (toward wisdom) · karma: Human +4
       - result:
         > Neither of you says anything for a long time. It is restful in a way very little in this realm is. When you stand up to go it lifts the staff an inch off its knees in farewell.
     - [blue] Ask where the pilgrimage was going `where` — requires charm 13 · result: +16 XP · a random item · karma: God +5 · karma: Human +3
       - result:
         > It cannot remember the destination, only the walking, and it is not distressed by this — it stopped needing the destination somewhere around the fourth century. "The road was the observance," it says. "I just liked to have somewhere to point it." It gives you its spare flags, which it has been carrying for no reason it can name.
-    - [blue] You know this particular tiredness. `pilgrim_sits_with` — requires trait: pilgrim · result: +20 XP · karma: Human +3
+    - [blue] You know this particular tiredness. `pilgrim_sits_with` — requires trait: pilgrim · result: +20 XP · Earth pressure +10 (toward wisdom) · karma: Human +3
       - result:
         > It is not the walking. It is never the walking — it is the arithmetic of how much road is left against how much of you there is.
         >
         > You sit down at the roadside with it and do not offer any encouragement, which is what it needed and what nobody else has managed.
-    - [blue] Walk with it as far as you are going `walk_with` — requires yoga 3 · result: +24 XP · karma: God +8 · karma: Human +3
+    - [blue] Walk with it as far as you are going `walk_with` — requires yoga 3 · result: +24 XP · Earth pressure +20 (toward wisdom) · Space pressure +15 (toward wisdom) · karma: God +8 · karma: Human +3
       - result:
         > Six miles of shared road, in step, in silence, with a dead pilgrim who has been walking since before your language existed. Around the fourth mile you stop being someone accompanying it and start simply being on a pilgrimage, and the difference is not subtle. At the crossroads it goes one way and you go the other and both of you are, briefly, going somewhere.
 - **The Ossuary** `hg_ossuary_bargain` — realm: hungry_ghost
@@ -15680,18 +15682,18 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Refuse `refuse` — result: +5 XP · karma: Human +3
       - result: "Worth asking," it says, unoffended, and goes back to swinging its heels. "Someone always says yes eventually."
-    - [grey] Accept the bargain `accept` — result: +24 XP · a random spell of Black · gains the trait Oath breaker · karma: Hungry ghost +6 · karma: Hell +2
+    - [grey] Accept the bargain `accept` — result: +24 XP · a random spell of Black · Space pressure −20 (toward klesha) · gains the trait Oath breaker · karma: Hungry ghost +6 · karma: Hell +2
       - result:
         > You wake a day and a night later exactly where you lay down, with everything where you left it and a head full of somebody else's knowledge — genuinely useful, precisely as promised. Your hands smell faintly of smoke. Nobody in the party will tell you what they saw you doing, and you decide, on balance, not to press.
     - [blue] Accept — but negotiate the terms first `terms` — requires persuasion 5 · result: +30 XP · a random spell of Black · +120 gold · karma: Human +5 · karma: Hungry ghost +3
       - result:
         > Four hours of hard bargaining. You get: a witness, a fixed return time, a prohibition on violence while wearing you, and the knowledge transferred up front. It agrees to all of it, with increasing respect, and then keeps every clause to the letter — because a vetala that breaks terms in front of a witness stops being able to make bargains, and bargains are what it eats.
-    - [blue] You know what it is going to ask for, because you have given it before. `oath_breaker_knows` — requires trait: oath_breaker · result: +20 XP
+    - [blue] You know what it is going to ask for, because you have given it before. `oath_breaker_knows` — requires trait: oath_breaker · result: +20 XP · Earth pressure +10 (toward wisdom)
       - result:
         > It wants a promise. It does not much care what the promise is about — the value is in the breaking, later, when it can be collected on.
         >
         > You recognise the shape because you have been on the other side of it, and you decline in terms it finds genuinely disappointing.
-    - [blue] Ask what happened to the ones who said yes `see_cost` — requires awareness 15 · result: +22 XP · karma: Human +4 · karma: God +3
+    - [blue] Ask what happened to the ones who said yes `see_cost` — requires awareness 15 · result: +22 XP · Space pressure +15 (toward wisdom) · karma: Human +4 · karma: God +3
       - result:
         > "Returned. Every one." True, and not the answer. You keep asking, and eventually get the rest: returned, yes — but a body worn by a vetala for a day and a night is a body that has been *somewhere*, and the ones who said yes have all, without exception, come back a little easier to persuade the second time. It admits this freely. It considers it a feature.
 - **Illusory Palace** `hg_illusory_palace` — realm: hungry_ghost
@@ -15700,24 +15702,24 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Everything in this realm is grey and cold and starving. This is none of those things, which tells you everything you need to know and does not make it one bit easier to walk past.
   - choices:
-    - [grey] Walk past without looking in the windows `pass` — result: +12 XP · karma: God +4 · karma: Human +3
+    - [grey] Walk past without looking in the windows `pass` — result: +12 XP · Fire pressure −10 (toward klesha) · karma: God +4 · karma: Human +3
       - result: It takes more out of the party than the last three fights combined. Half a mile on, the music stops abruptly, mid-phrase.
     - [grey] Go in `enter` — result: karma: Hungry ghost +4
       - result: The warmth lasts about as long as it takes for the door to close. Then the hall is a charnel pit with a very good acoustic, and the hosts are already seated.
     - [blue] Take the illusion apart from outside `dispel` — requires space_magic 4 · result: +26 XP · +140 gold · a random item · karma: Human +4 · karma: God +3
       - result:
         > It is an excellent working — layered, self-repairing, with the smell built in, which is the part most illusionists skip. You unpick it from the outside like a knitted seam. Underneath is a pit with fourteen vetala in it looking extremely startled and, for the moment, extremely visible.
-    - [blue] A palace was not here an hour ago. `suspicious_wont_enter` — requires trait: suspicious · result: +15 XP
+    - [blue] A palace was not here an hour ago. `suspicious_wont_enter` — requires trait: suspicious · result: +15 XP · Air pressure +8 (toward wisdom)
       - result:
         > A palace was not here an hour ago, and you say so, repeatedly, until the party stops arguing about it.
         >
         > You make camp at a distance and watch. At some point in the small hours the lit windows go out one row at a time, which settles the matter.
-    - [blue] It is a warm building with the door open. `trusting_walks_in` — requires trait: trusting · result: +15 XP
+    - [blue] It is a warm building with the door open. `trusting_walks_in` — requires trait: trusting · result: +15 XP · Water pressure +8 (toward wisdom)
       - result:
         > It is. You are three rooms in and being handed something warm before anyone else has crossed the threshold.
         >
         > What saves you is that you are genuinely, transparently pleased to be there, and whatever runs the palace finds it has nothing to work with. It lets you go, baffled.
-    - [blue] Go in, take nothing, eat nothing, leave `walk_the_line` — requires yoga 5 · result: +30 XP · karma: God +10 · karma: Human +3
+    - [blue] Go in, take nothing, eat nothing, leave `walk_the_line` — requires yoga 5 · result: +30 XP · Fire pressure +25 (toward wisdom) · Space pressure +20 (toward wisdom) · karma: God +10 · karma: Human +3
       - result:
         > You walk the whole length of the hall through the music and the light and the smell of roast lamb, decline everything offered with perfect courtesy, and go out the far door. The hosts cannot touch a guest who accepts no hospitality; that is the entire rule the illusion is built to exploit, and you have simply not broken it. Behind you somebody throws a plate.
 - **Glittering Trove** `hg_illusory_treasure` — realm: hungry_ghost
@@ -15733,7 +15735,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Test it from a safe distance first `test` — requires awareness 14 · result: +20 XP · +150 gold · a random item · karma: Human +3 · karma: Hungry ghost +2
       - result:
         > You throw a stone into it. The stone does not clink; it lands with the soft sound of gravel. Everything above the third layer is glamour over grit — but the bottom layer, interestingly, is real, and the thing guarding it is asleep. You take the real part slowly and leave the glitter for the next fool.
-    - [blue] You have already started walking toward it. `covetous_cannot` — requires trait: covetous · result: +22 XP
+    - [blue] You have already started walking toward it. `covetous_cannot` — requires trait: covetous · result: Air pressure −12 (toward klesha) · Earth pressure −8 (toward klesha) · +22 XP
       - result:
         > You have. Someone catches your arm and you shake it off, and the arm-catcher lets you go because there is a limit to how much you can save a person from themselves.
         >
@@ -15759,7 +15761,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Work out what the seating means `read_hall` — requires learning 4 · result: +24 XP · +200 gold · a random item · karma: Human +4 · karma: Hungry ghost +2
       - result:
         > The guests are arranged by precedence and the empty chair is not the host's — it is the *guest of honour's*, and it is set for someone who never came. This entire hall has been holding a place at a party for a person who declined the invitation, for four hundred years, out of spite. You do not sit down. You do steal the silver, which is superb, and nothing at the tables has any protocol for that.
-    - [blue] Dismiss the guests `release` — requires white_magic 4 · result: +30 XP · +150 gold · karma: God +10 · karma: Human +4
+    - [blue] Dismiss the guests `release` — requires white_magic 4 · result: +30 XP · +150 gold · Water pressure +20 (toward wisdom) · karma: God +10 · karma: Human +4
       - result:
         > You go to the head of the table, take the clean place-setting, and clear it — which is, in the grammar of the hall, the host announcing that the last guest is not coming and the meal is over. A hundred bound guests are released from a dinner party at once. Several of them weep. Most simply come apart with an air of enormous relief.
 - **Uninvited Guest** `hg_body_possession` — realm: hungry_ghost
@@ -15773,15 +15775,15 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Negotiate for its departure `bargain` — result: +10 XP · karma: Hungry ghost +3 · karma: Human +2
       - result:
         > It wants passage, not the body specifically — it is simply tired of walking. You pay it off. It leaves without argument and with genuine thanks, and your companion drops to their knees swearing in a language nobody knew they spoke.
-    - [blue] Put it out properly `exorcise` — requires white_magic 3 · result: +20 XP · karma: God +6 · karma: Human +3
+    - [blue] Put it out properly `exorcise` — requires white_magic 3 · result: +20 XP · Space pressure −10 (toward klesha) · karma: God +6 · karma: Human +3
       - result:
         > The rite is short and extremely unpleasant for everyone in the room. It comes out backwards, complaining bitterly about professional courtesy, and is gone before it hits the ground. Your companion is fine. Your companion is going to want to talk about this later.
-    - [blue] Whatever is in there is in one of yours. Do not let go. `grudge_bearer_holds_on` — requires trait: grudge_bearer · result: +22 XP
+    - [blue] Whatever is in there is in one of yours. Do not let go. `grudge_bearer_holds_on` — requires trait: grudge_bearer · result: +22 XP · Water pressure −8 (toward klesha)
       - result:
         > You do not let go. This is the one circumstance in which the thing that is wrong with you is exactly the thing required.
         >
         > It tries several exits. You are still holding the arm at the end of it, and the face that comes back is the right one.
-    - [blue] It is in there. Ask it things while it is `question` — requires black_magic 4 · result: +26 XP · +80 gold · a random item · karma: Hungry ghost +4 · karma: Human −2
+    - [blue] It is in there. Ask it things while it is `question` — requires black_magic 4 · result: +26 XP · +80 gold · a random item · Space pressure −15 (toward klesha) · karma: Hungry ghost +4 · karma: Human −2
       - result:
         > A possessing spirit is, briefly, a captive audience — it cannot leave without giving up the body, and it does not want to give up the body. You spend a fascinating and deeply unethical twenty minutes interrogating it about the charnel grounds, the courts, and who exactly rules here. Then you let it out. Your companion is going to want to talk about this too, and rather more loudly.
 - **Corpse Sorcerer** `hg_sorcerer_of_corpses` — realm: hungry_ghost
@@ -15808,15 +15810,15 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Leave it standing `leave`
       - result: It is visible from a very long way off, in every direction, for the rest of the day.
-    - [yellow] Climb it `climb` — requires roll finesse vs hard · success: +22 XP · a random item · karma: Human +3 · karma: God +3 · failure: +6 XP · 10% of max HP as true damage · karma: Animal +2
+    - [yellow] Climb it `climb` — requires roll finesse vs hard · success: +22 XP · a random item · Air pressure +20 (toward wisdom) · karma: Human +3 · karma: God +3 · failure: +6 XP · 10% of max HP as true damage · Air pressure −12 (toward klesha) · karma: Animal +2
       - success:
         > Nine storeys of no rail. At the top there is a flat platform, a stone bench, and a view of the entire charnel grounds — every fire, every court, every road — laid out like a map somebody drew for you. You sit on the bench for an hour and learn more about this realm than in all the walking that got you here.
       - failure:
         > Somewhere around the sixth storey the wind gets under the party and everyone's nerve goes at once. Coming down is worse than going up. Somebody is sick over the side from a great height.
-    - [blue] Work out what it is for `read_tower` — requires learning 4 · result: +20 XP · karma: God +4 · karma: Human +2
+    - [blue] Work out what it is for `read_tower` — requires learning 4 · result: +20 XP · Space pressure +15 (toward wisdom) · karma: God +4 · karma: Human +2
       - result:
         > It is a practice structure. The bench at the top faces west; the whole thing is oriented for a specific meditation done at a specific hour, and the climb without a rail is not an obstacle but the first part of the exercise. Somebody built a nine-storey teaching aid out of bones and then, presumably, used it.
-    - [blue] Climb it and do what it was built for `practice` — requires yoga 5 · result: +32 XP · karma: God +10
+    - [blue] Climb it and do what it was built for `practice` — requires yoga 5 · result: +32 XP · Space pressure +30 (toward wisdom) · Air pressure +20 (toward wisdom) · karma: God +10
       - result:
         > Up without a rail, sit facing west, and do the thing the structure is asking for — which becomes obvious the moment you are seated, because the whole tower has been shaped to make one particular state of mind the easiest thing available. Whoever built this was extremely good. You come down at dusk not entirely the same.
 - **Royal Messenger** `hg_king_messenger` — realm: hungry_ghost
@@ -15849,13 +15851,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Join no queues today `leave`
       - result: The line shuffles forward by one. Somebody at the front leans in, listens, and walks away looking much worse.
-    - [grey] Take your turn and listen `listen` — result: +14 XP · karma: Human +3
+    - [grey] Take your turn and listen `listen` — result: +14 XP · Water pressure −15 (toward klesha) · Space pressure +10 (toward wisdom) · karma: Human +3
       - result:
         > You lean over the open mouth. What you hear is one sentence, in your own voice, about something you did before you came to this realm. It is entirely accurate. It is not advice and there is nothing to be done about it. You give up your place in the queue.
     - [blue] Frame a question the truth can actually answer `ask_well` — requires learning 4 · result: +24 XP · a random item · karma: Human +5
       - result:
         > An oracle that only says true things is useless if you ask it what you should do. You ask it something checkable instead — where the horizontal pass lies, what holds the bone bridge together, who the King's messenger reports to. Three answers, all verifiable, all worth having. The vetala managing the queue watches you do this and takes notes.
-    - [blue] It is an oracle. Write down every word. `superstitious_takes_it_all` — requires trait: superstitious · result: +22 XP
+    - [blue] It is an oracle. Write down every word. `superstitious_takes_it_all` — requires trait: superstitious · result: +22 XP · Air pressure −5 (toward klesha)
       - result:
         > You take it down complete, including the parts that are clearly the mechanism rather than the message.
         >
@@ -15863,7 +15865,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Sort the prophecy from the plumbing. `clear_eyed_separates` — requires trait: clear_eyed · result: +15 XP
       - result:
         > Half of it is the propped jaw and the wind. A quarter is what any dead mouth says. The remaining quarter is specific, and specific is the only part that can be wrong, which is what makes it worth having.
-    - [blue] Close the mouth `release_it` — requires ritual 4 · result: +26 XP · karma: God +8 · karma: Human +3
+    - [blue] Close the mouth `release_it` — requires ritual 4 · result: +26 XP · Water pressure +15 (toward wisdom) · karma: God +8 · karma: Human +3
       - result:
         > Nobody in the queue has thought to ask whether the corpse consented to being an amenity. You perform the closing, and the truth-telling stops, and there is a small ugly moment where the queue considers being angry with you. Then the vetala at the head of it says, "Well. It never said anything good anyway," and the crowd disperses, and the body is allowed to be a body.
 - **Charnel Hermit** `hg_charnel_hermit` — realm: hungry_ghost
@@ -15877,15 +15879,15 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Sit down and hear it `listen` — result: +18 XP · +6 food · karma: Human +5 · karma: God +2
       - result:
         > An hour of extremely practical advice about the charnel grounds: which fires to walk upwind of, what the courts consider an insult, why you never accept food, and how to tell an illusion by the smell. It is the single most useful hour of your time in this realm.
-    - [blue] Ask why a living woman lives in a burning ground `why_here` — requires awareness 14 · result: +22 XP · karma: God +6 · karma: Human +3
+    - [blue] Ask why a living woman lives in a burning ground `why_here` — requires awareness 14 · result: +22 XP · Earth pressure +20 (toward wisdom) · Water pressure +15 (toward wisdom) · karma: God +6 · karma: Human +3
       - result:
         > "Because it is the only honest place I have ever lived." She has been here nineteen years. She came to do the corpse-ground meditation for a season and found she had no further use for anywhere else. She is not mad, and she is not enlightened, and she is entirely at ease, which in this realm is the rarest thing you have seen.
-    - [blue] Ask to sit with her. You will not need it explained. `steady_practice_asks` — requires trait: steady_practice · result: +20 XP
+    - [blue] Ask to sit with her. You will not need it explained. `steady_practice_asks` — requires trait: steady_practice · result: +20 XP · Space pressure +12 (toward wisdom)
       - result:
         > She looks at you for slightly too long and then moves over on the mat.
         >
         > No instruction is given. None is needed and both of you know it, and the afternoon goes by in a burning ground in complete silence and is one of the better afternoons.
-    - [blue] Ask to sit the corpse-ground practice with her `practice_with` — requires yoga 4 · result: +30 XP · gains the trait Ash marked · karma: God +10
+    - [blue] Ask to sit the corpse-ground practice with her `practice_with` — requires yoga 4 · result: +30 XP · Water pressure +25 (toward wisdom) · Space pressure +25 (toward wisdom) · gains the trait Ash marked · karma: God +10
       - result:
         > She takes you out among the bodies at the hour when the fires are low and sits you down facing one, and gives you no instruction whatsoever, because there is none. It goes on for a long time. Twice you want to leave. Around the third hour the thing the practice is for happens, briefly, and then you are just a person sitting near a corpse in the cold, which turns out to be the same thing.
 - **Vetala Arena** `hg_vetala_arena` — realm: hungry_ghost
@@ -15910,15 +15912,15 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > None of it goes in. Their throats will not pass it. They stay anyway, because being near it is the closest thing available.
   - choices:
-    - [grey] Leave them their proximity `leave` — result: +5 XP · karma: Animal +2
+    - [grey] Leave them their proximity `leave` — result: +5 XP · Water pressure −10 (toward klesha) · karma: Animal +2
       - result: You go quietly. It is the second-worst thing you have seen in this realm and you are aware you will not remember which was first.
-    - [grey] Burn the food — smoke, they can take `burn_offering` — result: +20 XP · karma: God +8 · karma: Human +4
+    - [grey] Burn the food — smoke, they can take `burn_offering` — result: +20 XP · Water pressure +15 (toward wisdom) · karma: God +8 · karma: Human +4
       - result:
         > It is the oldest solution and the reason the offerings get burnt in the first place: a preta cannot swallow rice but it can take the smoke. You build the fire properly and feed everything into it. The ring closes around the smoke and breathes, and for a while the sound they make is not the sound they were making.
-    - [blue] Do it as the rite prescribes, with the words `rite` — requires ritual 4 · result: +30 XP · karma: God +12 · karma: Human +4
+    - [blue] Do it as the rite prescribes, with the words `rite` — requires ritual 4 · result: +30 XP · Water pressure +25 (toward wisdom) · karma: God +12 · karma: Human +4
       - result:
         > Burnt offering with the dedication spoken over it is a different order of thing from a bonfire — the words are what turn smoke into food. You perform the whole sequence. The ring of pretas eats, properly, for the first time in however long, and one of them thanks you in a language that died before the offerings were stacked.
-    - [blue] Teach them to make the smoke themselves `teach` — requires yoga 4 · result: +34 XP · karma: God +14 · karma: Human +5
+    - [blue] Teach them to make the smoke themselves `teach` — requires yoga 4 · result: +34 XP · Water pressure +20 (toward wisdom) · Space pressure +15 (toward wisdom) · karma: God +14 · karma: Human +5
       - result:
         > Feeding them once is an afternoon's work. You spend three days instead, teaching the ring to build and dedicate the fire without you — which is harder, because they have to stop clinging to the heap long enough to learn. Two of them get it. Those two will teach the others. You leave a functioning arrangement behind rather than a full stomach, which is the difference between charity and something better.
 - **A Glint in the Dark** `hg_recruit_mehr` — realm: hungry_ghost
@@ -15959,7 +15961,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > "Oh," she says. And then, after a while: "Where are you going?"
     - [grey] Ask her to come along and offer to pay `hire` — result: +6 XP · karma: Human +2
       - result: She looks at the coin without much interest, and then at you. "You want me to come." That part seems to land. She comes.
-    - [grey] Leave her to the water `leave` — result: +4 XP · karma: Animal +2
+    - [grey] Leave her to the water `leave` — result: +4 XP · Water pressure −12 (toward klesha) · karma: Animal +2
       - result: "There should have been a sound," she says again, behind you.
 - **Mid-Sentence** `hg_recruit_nangwa` — realm: hungry_ghost
   - text:
@@ -16209,12 +16211,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Sit down `sit`
       - result: You take a platform seat. A vanara sets down cups without ceremony.
-    - [blue] A teahouse a hundred feet up. Do this properly. `tea_ritualist_canopy` — requires trait: tea_ritualist · result: +20 XP
+    - [blue] A teahouse a hundred feet up. Do this properly. `tea_ritualist_canopy` — requires trait: tea_ritualist · result: +20 XP · Water pressure +12 (toward wisdom)
       - result:
         > You do the whole form on a swaying platform in the canopy, which is objectively ridiculous and which the proprietor watches with total seriousness.
         >
         > At the end she brings out the other pot — the one that does not get offered — and does the form back at you.
-    - [blue] You are up before the canopy is light. So is she. `early_riser_first_pot` — requires trait: early_riser · result: +20 XP
+    - [blue] You are up before the canopy is light. So is she. `early_riser_first_pot` — requires trait: early_riser · result: +20 XP · Fire pressure +8 (toward wisdom)
       - result:
         > The proprietor is doing the first firing of the day when you come up the rope ladder, and there is a particular understanding between people who are awake at that hour by choice.
         >
@@ -16366,7 +16368,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You bow in the naga manner — low, without breaking eye contact — and withdraw. The court watches. A minor official nods very slightly.
         >
         > You have not been insulted. In naga terms, this is an achievement.
-    - [blue] You have been ambushed by this before. `beauty_struck_again` — requires trait: beauty_struck · result: +20 XP
+    - [blue] You have been ambushed by this before. `beauty_struck_again` — requires trait: beauty_struck · result: +20 XP · Space pressure +10 (toward wisdom) · Fire pressure +8 (toward wisdom)
       - result:
         > The arch alone would have done it. You stand in front of it for some time with the specific helplessness of somebody who knows exactly what is happening to them and cannot speed it up.
         >
@@ -16416,7 +16418,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You sit at the base of the tree for the full congress — hours, perhaps longer. The birds speak in twenty overlapping languages and you understand almost none of it.
         >
         > But near the end, when the elder names the purpose of the journey, you understand that part. Not the words — the shape of it. The search that finds itself.
-    - [blue] You can name most of the delegations from here. `bird_lover_knows_them` — requires trait: bird_lover · result: +20 XP · karma: Animal +4
+    - [blue] You can name most of the delegations from here. `bird_lover_knows_them` — requires trait: bird_lover · result: +20 XP · Air pressure +12 (toward wisdom) · karma: Animal +4
       - result:
         > You can, and you do, quietly, and the naming turns out to be the credential — the congress has been addressed by a great many people who did not know a shyena from a garuda.
         >
@@ -16438,7 +16440,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You take your position across the body from the practitioner and mirror their movements as best you can. The ritual has its own grammar; you improvise where you don't know the words.
         >
         > The khadga's presence, enormous even in death, seems to hold still for a moment. Then it passes, as presences do.
-    - [blue] The skulls face east. Somebody decided that. `mourner_reads_arrangement` — requires trait: mourner · result: +20 XP · karma: Animal +3 · karma: Human +2
+    - [blue] The skulls face east. Somebody decided that. `mourner_reads_arrangement` — requires trait: mourner · result: +20 XP · Water pressure +10 (toward wisdom) · karma: Animal +3 · karma: Human +2
       - result:
         > Somebody decided it, and kept deciding it, for what must be generations — the arrangement is maintained, not merely made.
         >
@@ -16503,7 +16505,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > When you finish, she unwinds from the coral pillar and gestures toward the open water. 'The western currents carry the faster trade. The eastern ones are watched.' She does not explain by whom.
         >
         > You have been received.
-    - [yellow] Stand your ground without speaking `stand_ground` — requires roll constitution vs 12 · success: +15 XP
+    - [yellow] Stand your ground without speaking `stand_ground` — requires roll constitution vs 12 · success: +15 XP · failure: Air pressure −10 (toward klesha)
       - success:
         > You hold her gaze without flinching. She is silent for a long moment.
         >
@@ -16527,7 +16529,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > The thermal vent behind her produces a faint heat that rises through the passage. This is her vent. This is her pass. These things are not in question.
   - choices:
-    - [yellow] Attempt to negotiate passage `negotiate` — requires roll charm vs 14 · success: +20 XP
+    - [yellow] Attempt to negotiate passage `negotiate` — requires roll charm vs 14 · success: +20 XP · failure: Earth pressure −8 (toward klesha)
       - success:
         > You speak to her in terms she respects — this is her territory, you acknowledge it; you need to pass, you explain why; you will not return unless invited.
         >
@@ -16563,7 +16565,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You lower your gaze, expose your throat briefly, and then meet his eyes again without aggression — the grammar of predator recognition. It takes composure you didn't know you had.
         >
         > He considers this for a long moment. Then he stands, turns, and walks to the edge of the ledge, leaving the path clear. He watches you cross without looking away.
-    - [yellow] Proceed slowly, making no threatening gesture `proceed` — requires roll finesse vs 13 · success: +15 XP · failure: 10% of max HP as true damage
+    - [yellow] Proceed slowly, making no threatening gesture `proceed` — requires roll finesse vs 13 · success: +15 XP · failure: 10% of max HP as true damage · Air pressure −10 (toward klesha)
       - success:
         > You walk forward with the deliberate calm of something that does not consider itself prey. Each step measured. Gaze steady.
         >
@@ -16579,7 +16581,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You set a portion of food on the rock and retreat two steps. He looks at the offering, looks at you, and then — with the total lack of embarrassment of something that does not require gratitude — takes it.
         >
         > The path is yours.
-    - [blue] He is enormous and beautiful and you want to say hello. `pet_lover_wrong_instinct` — requires trait: pet_lover · result: +30 XP
+    - [blue] He is enormous and beautiful and you want to say hello. `pet_lover_wrong_instinct` — requires trait: pet_lover · result: +30 XP · Water pressure +5 (toward wisdom) · Air pressure −5 (toward klesha)
       - result:
         > You want to. Everything in you wants to, and the part of you that knows better is losing the argument until somebody takes your elbow.
         >
@@ -16603,7 +16605,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > 'You have learned something here,' he says, in a voice like the ground settling. 'Go forward. Don't waste it.'
         >
         > He stands and walks aside. The portal is clear.
-    - [yellow] Offer tribute worthy of a king `tribute` — requires roll charm vs 16 · success: +30 XP
+    - [yellow] Offer tribute worthy of a king `tribute` — requires roll charm vs 16 · success: +30 XP · failure: Earth pressure −12 (toward klesha)
       - success:
         > You present what you have with the ceremony the moment deserves. He examines it without touching it — not the goods, but the gesture.
         >
@@ -16619,7 +16621,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > He rises slowly — no urgency, no anger. He has simply agreed to your terms. His voice carries one last note before the charge:
         >
         > 'Good. I wanted to see if you could.'
-    - [yellow] Attempt to find another way through `circle` — requires roll finesse vs 18 · success: +20 XP
+    - [yellow] Attempt to find another way through `circle` — requires roll finesse vs 18 · success: +20 XP · failure: Space pressure −10 (toward klesha)
       - success:
         > You study the roots, the shadows, the angles. There is a gap — not much of one, but enough.
         >
@@ -16796,7 +16798,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: You walk the shoreline past her. At the low point of the tide the rail shows for a moment, like something surfacing to look.
     - [grey] Work the accessible upper decks `salvage` — result: +8 XP · +8 scrap · +30 gold · gains the trait Covetous · karma: Hungry ghost +2
       - result: The upper cabins are stripped — someone has been here — but the deck fittings are bronze and nobody bothered with them.
-    - [yellow] Dive the flooded hold `hold_dive` — requires roll constitution vs hard · success: +16 XP · +140 gold · a random item · karma: Hungry ghost +2 · karma: Animal +2 · failure: +5 XP · 25% of max HP as true damage · karma: Animal +2
+    - [yellow] Dive the flooded hold `hold_dive` — requires roll constitution vs hard · success: +16 XP · +140 gold · a random item · karma: Hungry ghost +2 · karma: Animal +2 · failure: +5 XP · 25% of max HP as true damage · Water pressure −10 (toward klesha) · karma: Animal +2
       - success:
         > Three trips down, lungs burning each time. The hold's manifest was accurate: bolts of oiled cloth still dry inside their wrapping, a strongbox, and a case of somebody's carefully packed instruments.
       - failure:
@@ -16827,7 +16829,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You go down and do the circuit, which underwater takes longer and hurts more and is in every other respect identical.
         >
         > The naga who find you doing it are so thoroughly disarmed that the conversation afterwards starts from a position no negotiation would have reached.
-    - [blue] Sit through a full tide in the flooded nave `meditate` — requires yoga 4 · result: +22 XP · karma: God +8
+    - [blue] Sit through a full tide in the flooded nave `meditate` — requires yoga 4 · result: +22 XP · Water pressure +30 (toward wisdom) · Space pressure +20 (toward wisdom) · karma: God +8
       - result:
         > The water comes to your chest and goes away again and comes back. Somewhere in the fourth hour the distinction between the tide's patience and your own stops being useful. You get up when it is over without any clear sense of having decided to.
 - **Thermal Vents** `animal_ocean_thermal_vents` — realm: animal
@@ -16865,7 +16867,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You take the upstream end and plant yourself, and the cold gets into your legs and stays there while five people cross a rope you are personally holding in place.
         >
         > You go last. You are shaking by then and it does not matter.
-    - [blue] Roped or not, the bottom here is round stones. `clubfooted_footing` — requires trait: clubfooted · result: +22 XP
+    - [blue] Roped or not, the bottom here is round stones. `clubfooted_footing` — requires trait: clubfooted · result: Earth pressure −8 (toward klesha) · +22 XP
       - result:
         > Round stones and a fast current and a foot that has never once been reliable on either.
         >
@@ -16883,10 +16885,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - result: You load up fast and do not look at the cooking pot, which has three bowls set beside it.
     - [grey] Set the packs upright, say something, and leave it be `rites` — result: +10 XP · karma: God +4 · karma: Human +4
       - result: You do not know their names or their rites. You say the words you do know, badly, and go. The tide comes back in behind you and takes the cooking pot.
-    - [blue] Read the mud — find out what happened here `track` — requires logistics 3 · result: +18 XP · +100 gold · a random item · karma: Human +4 · karma: Hungry ghost +2
+    - [blue] Read the mud — find out what happened here `track` — requires logistics 3 · result: +18 XP · +100 gold · a random item · Water pressure −15 (toward klesha) · karma: Human +4 · karma: Hungry ghost +2
       - result:
         > No struggle, no scatter, no drag-marks. Everyone set down what they were holding and walked into the water together, in step, and the last set of prints is the smallest. You take nothing from the caravan after that. Further up the flat you find a cache they had buried before it happened — the only thing here that was hidden rather than surrendered.
-    - [blue] Feel for what is still standing here `sense` — requires black_magic 3 · result: +20 XP · karma: Hungry ghost +4 · karma: God +4
+    - [blue] Feel for what is still standing here `sense` — requires black_magic 3 · result: +20 XP · Water pressure −20 (toward klesha) · Space pressure +15 (toward wisdom) · karma: Hungry ghost +4 · karma: God +4
       - result:
         > They have not gone. They are standing exactly where they stood, in the same arrangement, facing the water, and they have been standing there through every tide since. One of them notices you noticing. She raises a hand — not a warning. A greeting, from someone with nothing left to warn anyone about. You leave the goods and go.
 - **Rakshasa Ambush** `animal_forest_rakshasa_ambush` — realm: animal
@@ -16942,7 +16944,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Speak to the small one — the others already are `address_leader` — requires leadership 4 · result: +18 XP · karma: Animal +5 · karma: Human +3
       - result:
         > You ignore the big males entirely and address the small female directly, which is both correct and clearly unexpected. She holds your eye for an uncomfortably long time. Then she yawns — enormous, deliberate, a gesture of dismissal that is also a gesture of safe-conduct — and the whole pack loses interest at once. One of them walks you to the ridge, for reasons of its own.
-    - [blue] This is not an ambush. This is a working formation. `hunter_recognises_work` — requires trait: hunter · result: +20 XP
+    - [blue] This is not an ambush. This is a working formation. `hunter_recognises_work` — requires trait: hunter · result: +20 XP · Air pressure +8 (toward wisdom)
       - result:
         > It is the shape you would use yourself, if you had six people and needed them to arrive around something at once.
         >
@@ -16964,7 +16966,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Read the charge line and move the party off it `step_aside` — requires awareness 14 · result: +14 XP · karma: Animal +5
       - result:
         > A varaha charge is a commitment, not a decision — she is going to arrive exactly where she is pointed. You get everyone four paces left and she goes past close enough to feel, and does not turn, because turning is not part of it. The sounder follows her through and the trail is clear.
-    - [blue] Do not climb. Stand. `brave_stands` — requires trait: brave · result: +12 XP
+    - [blue] Do not climb. Stand. `brave_stands` — requires trait: brave · result: +12 XP · Air pressure +12 (toward wisdom)
       - result:
         > Standing still in front of a charging sounder is a terrible idea that happens to be the correct one, and you are the only person present capable of doing it.
         >
@@ -17012,7 +17014,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > The varaha does not stop or explain. She does move over slightly, which is permission.
         >
         > What she is doing is grafting — one network into another, at a join she has prepared over what must be months. Nobody in the party had known this was a thing that could be done.
-    - [blue] Ask what the mycelium is connected to `network` — requires earth_magic 4 · result: +20 XP · a random spell of Earth · karma: God +5 · karma: Animal +4
+    - [blue] Ask what the mycelium is connected to `network` — requires earth_magic 4 · result: +20 XP · a random spell of Earth · Earth pressure +25 (toward wisdom) · karma: God +5 · karma: Animal +4
       - result:
         > She looks up for the first time. "Everything. That is the whole point." And she shows you: hands flat on the soil, the slow enormous conversation running under the entire forest, older than the trees standing in it, patient beyond any possible use. You take your hands off the ground eventually. She lets you sit with it for as long as you need.
 - **The Sounder Matron** `animal_forest_sounder_matron` — realm: animal
@@ -17026,7 +17028,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Ask her the safe way through `ask_road` — result: +10 XP · karma: Animal +3 · karma: Human +2
       - result:
         > She tells you, in detail, with landmarks, and includes which stretches are contested and by whom and at what hours. It is the single most useful conversation you have had since arriving in this realm.
-    - [blue] Sit down in the mud and stay a while `sit_with` — requires yoga 3 · result: +16 XP · karma: Animal +5 · karma: God +3
+    - [blue] Sit down in the mud and stay a while `sit_with` — requires yoga 3 · result: +16 XP · Earth pressure +30 (toward wisdom) · Fire pressure +15 (toward wisdom) · karma: Animal +5 · karma: God +3
       - result:
         > You get into the wallow. It is warm and appalling and after ten minutes you understand it completely. Nobody says anything for two hours. Piglets walk over you. When you finally rise, the matron says: "You may come back," which from a varaha of her standing is close to adoption.
     - [blue] She is lying in a wallow, not guarding a pass. Approach accordingly. `beast_tender_approaches` — requires trait: beast_tender · result: +20 XP · karma: Animal +4
@@ -17070,7 +17072,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Call up and ask what she can see `call_up` — result: +8 XP · karma: Animal +2 · karma: Human +2
       - result:
         > "Everything," she calls back, unhelpfully. Then, relenting: the smoke to the north-east, the migration two days out, the gap in the ridge that the maps do not have. She gives it freely and goes back to watching.
-    - [yellow] Climb up and join her `climb` — requires roll finesse vs hard · success: +18 XP · karma: Animal +4 · karma: God +3 · failure: +5 XP · 25% of max HP as true damage · karma: Animal +2
+    - [yellow] Climb up and join her `climb` — requires roll finesse vs hard · success: +18 XP · Air pressure +25 (toward wisdom) · Space pressure +15 (toward wisdom) · karma: Animal +4 · karma: God +3 · failure: +5 XP · 25% of max HP as true damage · karma: Animal +2
       - success:
         > Forty minutes of climbing to sit beside something that got there in nine seconds. She says nothing about it, which is its own kind of courtesy. From up here the forest is not trees; it is one continuous green surface with weather moving over it, and you can see the ridge, the meadow, the sea. You stay until the light goes.
       - failure:
@@ -17117,27 +17119,27 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Decline and keep walking `decline` — result: +3 XP · karma: Human +2
       - result: "Suit yourselves," he says, wounded on your behalf rather than his own, and pours another.
-    - [grey] Stay the night `stay` — result: +8 XP · restores 40% of max HP · restores 60% of max stamina · gains the trait Gourmand · karma: Animal +5 · karma: Hungry ghost +3
+    - [grey] Stay the night `stay` — result: +8 XP · restores 40% of max HP · restores 60% of max stamina · Fire pressure +20 (toward wisdom) · Water pressure +15 (toward wisdom) · gains the trait Gourmand · karma: Animal +5 · karma: Hungry ghost +3
       - result:
         > It is a very good night. It is a considerably less good morning. You lose most of a day and some indeterminate amount of money, and the party is in a better mood than it has been in weeks.
-    - [yellow] Match him gourd for gourd `out_drink` — requires roll constitution vs very hard · success: +16 XP · a random item · +6 reagents · gains the trait Night drinker · karma: Animal +4 · karma: Asura +3 · failure: +5 XP · karma: Hungry ghost +4 · karma: Animal +2
+    - [yellow] Match him gourd for gourd `out_drink` — requires roll constitution vs very hard · success: +16 XP · a random item · +6 reagents · gains the trait Night drinker · karma: Animal +4 · karma: Asura +3 · failure: +5 XP · Earth pressure −15 (toward klesha) · karma: Hungry ghost +4 · karma: Animal +2
       - success:
         > At some point around the fourth gourd he stops treating it as a joke. At the sixth he concedes with enormous grace, declares you a person of substance, and gives you the good stuff — the sealed one he had not been intending to open for anybody.
       - failure: You do not remember the end of the contest. He does, and tells everyone in the forest about it for the next several years.
-    - [blue] You have opinions about this camp and you keep them to yourself. `ascetic_declines` — requires trait: ascetic · result: +20 XP
+    - [blue] You have opinions about this camp and you keep them to yourself. `ascetic_declines` — requires trait: ascetic · result: +20 XP · Fire pressure +12 (toward wisdom)
       - result:
         > You decline everything — the gourd, the cushions, the extremely good food — politely and without comment, and your host finds this so novel that he follows you to the edge of the clearing asking questions.
         >
         > He is, under all of it, lonely. You had guessed that from the size of the camp.
-    - [blue] He is pouring and you are not going anywhere. `drunk_stays` — requires trait: drunk · result: +-30 gold · +30 XP
+    - [blue] He is pouring and you are not going anywhere. `drunk_stays` — requires trait: drunk · result: +-30 gold · Fire pressure −12 (toward klesha) · Space pressure −8 (toward klesha) · +30 XP
       - result:
         > You are not. The evening is genuinely excellent and the following day is not, and somewhere in the middle you agreed to something you cannot reconstruct.
         >
         > Your host, when you leave, looks briefly like someone watching a colleague go.
-    - [blue] He has more than drink out here and you can smell it. `bhang_shares` — requires trait: bhang_enjoyer · result: +5 herbs · +20 XP
+    - [blue] He has more than drink out here and you can smell it. `bhang_shares` — requires trait: bhang_enjoyer · result: +5 herbs · +20 XP · Water pressure +8 (toward wisdom)
       - result:
         > He does. The two of you spend an hour agreeing about a number of things that will not survive contact with morning, and one thing that will: he tells you where the good stands are, and he is not wrong.
-    - [blue] Ask what he is drinking away `see_through` — requires yoga 4 · result: +20 XP · gains the trait Composed · karma: God +6 · karma: Human +4
+    - [blue] Ask what he is drinking away `see_through` — requires yoga 4 · result: +20 XP · Fire pressure +15 (toward wisdom) · Space pressure +15 (toward wisdom) · gains the trait Composed · karma: God +6 · karma: Human +4
       - result:
         > The question lands like a dropped plate. For a moment the whole performance is visible from the inside — the fire, the gourds, the impressive meal, all of it built nightly against a silence he cannot sit in. He does not answer. But he stops pouring, and after a while he asks you how one learns to sit still, and you tell him, and he listens.
 - **Gana Ceremony** `animal_forest_gana_ceremony` — realm: animal
@@ -17146,14 +17148,14 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Nobody is watching. That is not what it is for.
   - choices:
-    - [grey] Watch from the treeline `watch` — result: +8 XP · karma: Animal +3 · karma: God +2
+    - [grey] Watch from the treeline `watch` — result: +8 XP · Earth pressure +10 (toward wisdom) · karma: Animal +3 · karma: God +2
       - result: You stay for an hour, understanding none of it, moved anyway. When you leave nobody has acknowledged you, and it does not feel like a slight.
     - [grey] Go around the clearing without disturbing it `skirt`
       - result: You add an hour to the day's walk and disturb nothing. The drumming follows you for a long way.
-    - [blue] Join the outer ring `join` — requires grace 4 · result: +20 XP · gains the trait Celebrant · karma: Animal +6 · karma: God +4
+    - [blue] Join the outer ring `join` — requires grace 4 · result: +20 XP · Earth pressure +25 (toward wisdom) · Water pressure +20 (toward wisdom) · gains the trait Celebrant · karma: Animal +6 · karma: God +4
       - result:
         > You step in on the beat and the ring absorbs you without breaking stride. It is harder than it looks and then, abruptly, much easier — the pattern does the thinking if you let it. Somewhere in the third hour you stop being a visitor. At dawn the eldest presses her forehead to yours and says nothing at all.
-    - [blue] Whatever it is for, they are glad about it. Be glad too. `celebrant_joins_ring` — requires trait: celebrant · result: +20 XP · karma: Animal +4
+    - [blue] Whatever it is for, they are glad about it. Be glad too. `celebrant_joins_ring` — requires trait: celebrant · result: +20 XP · Air pressure +12 (toward wisdom) · Fire pressure +8 (toward wisdom) · karma: Animal +4
       - result:
         > You do not know the steps and you join the outer ring anyway, and the outer ring is precisely where people who do not know the steps are supposed to be.
         >
@@ -17184,9 +17186,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > After twenty minutes you pass the same distinctively split cap for the second time.
   - choices:
-    - [grey] Retrace your steps and go around `backtrack` — result: +5 XP · karma: Human +2
+    - [grey] Retrace your steps and go around `backtrack` — result: +5 XP · Space pressure −10 (toward klesha) · karma: Human +2
       - result: It takes an unnerving amount of time to find the edge again, but you find it. The party is quiet for a while afterwards.
-    - [yellow] Push on and trust your sense of direction `push_through` — requires roll awareness vs hard · success: +14 XP · +10 reagents · +6 herbs · karma: Animal +3 · failure: +6 XP · 10% of max HP as true damage · karma: Animal +2
+    - [yellow] Push on and trust your sense of direction `push_through` — requires roll awareness vs hard · success: +14 XP · +10 reagents · +6 herbs · karma: Animal +3 · failure: +6 XP · 10% of max HP as true damage · Space pressure −20 (toward klesha) · karma: Animal +2
       - success:
         > You keep the slope on your left and refuse to be argued out of it, and the corridors eventually run out of ways to disagree with you. You come out the far side having crossed in a third of the time the detour would have taken — and having gathered a great deal on the way.
       - failure:
@@ -17194,7 +17196,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Work the maze deliberately for what grows here `harvest` — requires alchemy 4 · result: +18 XP · +18 reagents · +10 herbs · karma: Human +3 · karma: Animal +2
       - result:
         > You stop trying to get out and start trying to get value, which turns out to be the correct relationship with the place. Half a day later you leave by the entrance you came in, loaded, having mapped the good stands by the smell of the air in each corridor.
-    - [blue] There is something to be heard here and you are not going to hear it. `hard_of_hearing_misses_it` — requires trait: hard_of_hearing · result: +22 XP
+    - [blue] There is something to be heard here and you are not going to hear it. `hard_of_hearing_misses_it` — requires trait: hard_of_hearing · result: Air pressure −8 (toward klesha) · +22 XP
       - result:
         > The others stop and tilt their heads and go quiet, and you watch them do it and understand only that something has been heard.
         >
@@ -17204,7 +17206,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You mark every third turning, consistently, on the same side, at the same height.
         >
         > It is fussy and slow and the party complains about it right up until the point where you walk everyone back out in a fifth of the time it took to walk in.
-    - [blue] Stop moving and listen to the maze `listen` — requires space_magic 4 · result: +20 XP · karma: God +4 · karma: Animal +2
+    - [blue] Stop moving and listen to the maze `listen` — requires space_magic 4 · result: +20 XP · Space pressure +25 (toward wisdom) · karma: God +4 · karma: Animal +2
       - result:
         > The corridors are not a maze. They are one organism's idea of a shape, and it is not trying to trap you — it has simply never had a reason to consider the concept of a straight line. Once you stop expecting corridors to behave like corridors, the way out is obvious, and always was.
 - **Ancient Banyan** `animal_forest_banyan_hollow` — realm: animal
@@ -17213,14 +17215,14 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Things have been left here. Not hidden. Left.
   - choices:
-    - [grey] Take nothing, disturb nothing `leave` — result: +6 XP · karma: God +3
+    - [grey] Take nothing, disturb nothing `leave` — result: +6 XP · Earth pressure +10 (toward wisdom) · karma: God +3
       - result: You walk through and out the other side. The quality of the silence stays with you for days.
     - [grey] Take what has been left `take_offerings` — result: +8 XP · +130 gold · a random item · karma: Hungry ghost +6 · karma: Animal +2
       - result: Coins, tools, a folded cloth with something heavy inside. Nobody stops you. Nothing happens at all, which somehow makes it worse.
     - [grey] Leave something of your own and take something in exchange `trade_offering` — result: +12 XP · a random item · karma: Animal +3 · karma: Human +3
       - result:
         > You set down coin and lift a small carved thing in its place, and the exchange feels correct in a way you could not defend to anyone. The banyan does not comment.
-    - [blue] Address the tree properly `ask_the_tree` — requires summoning 4 · result: +24 XP · a random spell of Summoning · karma: God +8 · karma: Animal +3
+    - [blue] Address the tree properly `ask_the_tree` — requires summoning 4 · result: +24 XP · a random spell of Summoning · Earth pressure +30 (toward wisdom) · Space pressure +20 (toward wisdom) · karma: God +8 · karma: Animal +3
       - result:
         > You call, and something enormous and extremely slow turns a fraction of its attention toward you. It is not a spirit inhabiting the banyan; it is the banyan, thinking, at a speed that makes a human life look like a spark. It permits you one question. You are still deciding whether you asked the right one.
 - **Cliff Aerie** `animal_forest_cliff_aerie` — realm: animal
@@ -17275,7 +17277,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Give him the story `story` — requires performance 3 · result: +16 XP · a random item · karma: Animal +4 · karma: Human +3
       - result:
         > You tell him about the hell realms — the frost, the Warden's gate, a thing with four arms that judged souls at a doorway. He sits down halfway through and does not move again until you finish. When you do, he pulls his spear out of the ground, hands you a drinking-horn from his belt, and asks whether you would consider coming back this way.
-    - [blue] There is a spear in the ground across the trail. `duelist_meadow` — requires trait: duelist · result: +20 XP
+    - [blue] There is a spear in the ground across the trail. `duelist_meadow` — requires trait: duelist · result: +20 XP · Fire pressure +10 (toward wisdom)
       - result:
         > There is, and there is only one thing a spear planted across a trail has ever meant, and you have been walking all morning.
         >
@@ -17315,17 +17317,17 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - success:
         > You wait until you can see the individual hairs on its horn and then take one long pace left. It goes past close enough to knock you flat with the wind of it, and keeps going, because that is what a committed khadga does.
       - failure: You step the wrong way. It adjusts. They can adjust, it turns out, right at the end.
-    - [blue] You will not need to hold until the last moment. You are faster than the last moment. `quick_steps_off` — requires trait: quick · result: +12 XP
+    - [blue] You will not need to hold until the last moment. You are faster than the last moment. `quick_steps_off` — requires trait: quick · result: +12 XP · Air pressure +10 (toward wisdom)
       - result:
         > You step off the line with time to spare, and having time to spare means you can watch the whole thing go past from a yard away, which almost nobody gets to do.
         >
         > It is enormous. You will be describing it for weeks.
-    - [blue] You are already running and it has not started yet. `timid_scatters_early` — requires trait: timid · result: 10% of max HP as true damage · +22 XP
+    - [blue] You are already running and it has not started yet. `timid_scatters_early` — requires trait: timid · result: 10% of max HP as true damage · Air pressure −12 (toward klesha) · +22 XP
       - result:
         > You are, and the running is the problem — a khadga follows movement, and you have supplied the only movement on the plain.
         >
         > It follows you a long way before losing interest. The party finds you eventually.
-    - [blue] Do not move at all `still_hunter` — requires yoga 4 · result: +18 XP · karma: Animal +5 · karma: God +2
+    - [blue] Do not move at all `still_hunter` — requires yoga 4 · result: +18 XP · Earth pressure +20 (toward wisdom) · karma: Animal +5 · karma: God +2
       - result:
         > A khadga charges movement. You stop being movement. It comes to a halt six feet away, snorting, genuinely confused, and stands there for a full minute trying to resolve you into something worth hitting. Then it wanders off to eat. The rest of the party unfreezes considerably later than you do.
 - **Bhramara Swarm** `animal_meadow_bhramara_swarm` — realm: animal
@@ -17339,7 +17341,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Burn damp grass and go through the smoke `smoke` — result: +10 XP · karma: Animal +3 · karma: Human +2
       - result:
         > Smoke makes them sluggish and, more importantly, makes the chord fall apart — a swarm that cannot hear itself is just a lot of individual insects. You walk out through the confusion, coughing.
-    - [blue] Answer the chord `match_chord` — requires performance 4 · result: +20 XP · karma: Animal +6 · karma: God +3
+    - [blue] Answer the chord `match_chord` — requires performance 4 · result: +20 XP · Air pressure +25 (toward wisdom) · karma: Animal +6 · karma: God +3
       - result:
         > You find the root note and hold it, and then the fifth, and the swarm — which is a single distributed mind conducting a conversation with itself — abruptly has something else to talk to. The chord resolves into something almost welcoming. They escort you across their range in a loose column and peel away at the boundary, still singing.
     - [blue] Do not run from a swarm. Nobody has ever outrun one. `beast_tender_stands_still` — requires trait: beast_tender · result: +20 XP
@@ -17358,23 +17360,23 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Step out of his light and go `leave`
       - result: "Thank you," he says, without moving. "Very few people think of it."
-    - [grey] Ask what the practice is for `ask` — result: +10 XP · karma: God +3 · karma: Animal +2
+    - [grey] Ask what the practice is for `ask` — result: +10 XP · Fire pressure +10 (toward wisdom) · karma: God +3 · karma: Animal +2
       - result:
         > "To want the fire and not enter it. Anyone can burn. Standing at the edge is the discipline." He has been at it, he mentions, for eleven years. His wings are scarred to lace.
-    - [blue] Stand with him until sundown `practice` — requires yoga 5 · result: +24 XP · gains the trait Ascetic · karma: God +8 · karma: Human +2
+    - [blue] Stand with him until sundown `practice` — requires yoga 5 · result: +24 XP · Fire pressure +35 (toward wisdom) · Space pressure +20 (toward wisdom) · gains the trait Ascetic · karma: God +8 · karma: Human +2
       - result:
         > Nine hours. The heat is unspeakable and the boredom is worse and somewhere in the seventh hour the two stop being different from each other. At sundown he folds his wings and looks at you for the first time. "You wanted to leave at the fourth hour," he says. "You stayed. That is the whole teaching. There is nothing else."
-    - [blue] You know what he is doing. Stand in it with him. `ascetic_stands_with` — requires trait: ascetic · result: +20 XP
+    - [blue] You know what he is doing. Stand in it with him. `ascetic_stands_with` — requires trait: ascetic · result: +20 XP · Fire pressure +15 (toward wisdom)
       - result:
         > Wings spread, in the open, in full sun, until sundown. It is a stupid practice and you both know it is a stupid practice and that is not an argument against it.
         >
         > When the light goes he folds his wings and says one sentence to you, and it is not about the practice.
-    - [blue] You have already given up more than a day of sun. `renunciate_stands_longer` — requires trait: renunciate · result: gains the trait Renunciate · +20 XP
+    - [blue] You have already given up more than a day of sun. `renunciate_stands_longer` — requires trait: renunciate · result: gains the trait Renunciate · +20 XP · Fire pressure +15 (toward wisdom)
       - result:
         > You stand past sundown, which he does not, and he comes back at moonrise to find out what you are doing.
         >
         > The conversation that follows is the first one in months in which neither of you has to explain the premise.
-    - [blue] Argue that the discipline is just a slower burning `argue` — requires learning 4 · result: +22 XP · karma: God +5 · karma: Human +4
+    - [blue] Argue that the discipline is just a slower burning `argue` — requires learning 4 · result: +22 XP · Fire pressure −10 (toward klesha) · Space pressure +20 (toward wisdom) · karma: God +5 · karma: Human +4
       - result:
         > You put it to him: that standing at the edge for eleven years is not restraint but an extended indulgence, the wanting kept alive deliberately because he is afraid of what he would be without it. He is silent for a very long time. Then: "Yes." Just that. He folds his wings and walks away north, and you never learn where he goes.
 - **Yaksha Shaman** `animal_meadow_yaksha_shaman` — realm: animal
@@ -17396,7 +17398,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > The bones land where she puts them. That is not a fraud — she is not pretending otherwise, and when she sees you watching her hands she nods as though a question has been settled.
         >
         > What she tells you afterwards, without the bones, is the useful part.
-    - [blue] Ask her what she can see of where you are going after this life `ask_karma` — requires yoga 5 · result: +18 XP · karma: God +6
+    - [blue] Ask her what she can see of where you are going after this life `ask_karma` — requires yoga 5 · result: +18 XP · Space pressure +20 (toward wisdom) · karma: God +6
       - result:
         > She looks for a long time. Then she gathers the bones up without answering and says, gently: "It is not fixed. That is the good news, and it is also the only news." You get the distinct impression she saw something and chose kindness over accuracy — and that she was right to.
 - **Dura Artisan** `animal_meadow_dura_artisan` — realm: animal
@@ -17419,7 +17421,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > It is very good work. It is also, you notice, made from about nine different things that do not occur within a hundred miles of here.
         >
         > You say so. The artisan is delighted — nobody has ever recognised the sourcing before, only the arrangement.
-    - [blue] Read "the mistake" panel carefully `read_history` — requires learning 4 · result: +16 XP · karma: Human +4 · karma: God +2
+    - [blue] Read "the mistake" panel carefully `read_history` — requires learning 4 · result: +16 XP · Earth pressure +15 (toward wisdom) · Water pressure −10 (toward klesha) · karma: Human +4 · karma: God +2
       - result:
         > The colony sealed a corridor with a work party still inside it, to stop a flood, and saved nine hundred lives. The panel does not editorialise; it simply records, in the same careful hand as everything else, each of the forty-one names. "We carve it so nobody has to argue about whether it happened," she says. "Only about whether it was right."
 - **Cliff Oracle** `animal_meadow_cliff_oracle` — realm: animal
@@ -17433,7 +17435,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Ask something practical anyway `ask_road` — result: +8 XP · karma: Human +2
       - result:
         > She sighs, opens one eye, and answers your dull question about the northern route accurately and at length, with the air of a scholar asked to fetch tea. The information is excellent. She is visibly disappointed in you.
-    - [blue] Ask the one you have been avoiding `hard_question` — requires charm 14 · result: +20 XP · karma: God +5 · karma: Human +3
+    - [blue] Ask the one you have been avoiding `hard_question` — requires charm 14 · result: +20 XP · Space pressure +20 (toward wisdom) · Water pressure −10 (toward klesha) · karma: God +5 · karma: Human +3
       - result:
         > Both eyes open. She listens to the whole question, including the part you did not mean to say out loud, and then answers it in one sentence that you will be turning over for months. It is not comforting. It is, unmistakably, true.
     - [blue] An upside-down owl in a cliff. Ask the question properly. `superstitious_asks_properly` — requires trait: superstitious · result: +15 XP
@@ -17441,7 +17443,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > There is a way of asking, and you know it, because you have always known these things without being able to say where from.
         >
         > The uluka answers the question you asked rather than the one you meant, which is the risk you accepted by asking properly.
-    - [blue] Offer her an omen of your own in trade `omen_trade` — requires black_magic 4 · result: +18 XP · +90 gold · karma: Hungry ghost +3 · karma: God +3
+    - [blue] Offer her an omen of your own in trade `omen_trade` — requires black_magic 4 · result: +18 XP · +90 gold · Water pressure +20 (toward wisdom) · karma: Hungry ghost +3 · karma: God +3
       - result:
         > You show her the death you have been carrying since the last realm — the shape of it, not the fact. Uluka trade in ill omens the way other people trade in grain, and this is good stock. She takes it off you, which is a service you did not know you needed, and pays for it besides.
 - **Dura Warren** `animal_meadow_dura_warren` — realm: animal
@@ -17472,10 +17474,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Trade at the doorway `trade_at_door` — result: +8 XP · +12 food · +8 reagents · karma: Human +2 · karma: Animal +2
       - result:
         > The guards will not let you in, but they will exchange: your metal for their stores, at a rate they clearly consider generous and you cannot argue with because you cannot argue.
-    - [blue] Enter as the hive-mind's guest `enter` — requires summoning 4 · result: +24 XP · +14 reagents · karma: God +6 · karma: Animal +4
+    - [blue] Enter as the hive-mind's guest `enter` — requires summoning 4 · result: +24 XP · +14 reagents · Air pressure +30 (toward wisdom) · Earth pressure +15 (toward wisdom) · karma: God +6 · karma: Animal +4
       - result:
         > You touch the wall and let the hum have you, and the distributed mind on the other side takes an interest. Inside there is no darkness — the whole structure glows faintly with worked wax — and the hive shows you its nurseries, its stores, its dead, with the unselfconsciousness of something that has never had a private thought in its existence. You come out three hours later, changed in a way that takes weeks to name.
-    - [blue] Whatever else this is, it is also the best food in the realm. `gourmand_at_the_door` — requires trait: gourmand · result: +20 XP · +8 food
+    - [blue] Whatever else this is, it is also the best food in the realm. `gourmand_at_the_door` — requires trait: gourmand · result: +20 XP · +8 food · Fire pressure +10 (toward wisdom)
       - result:
         > It is. You trade properly for it rather than raiding, because you are greedy and not stupid, and you are given a comb still warm from the wall.
         >
@@ -17497,18 +17499,18 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Walk around the ring `leave`
       - result: You give it a wide berth, and are aware of doing so, and cannot entirely say why.
-    - [grey] Walk into the ring `enter` — result: +8 XP · karma: Animal +2
+    - [grey] Walk into the ring `enter` — result: +8 XP · Space pressure +10 (toward wisdom) · karma: Animal +2
       - result:
         > It is markedly quieter inside. Not silent — quieter, as though the ring holds a slightly smaller amount of world. Nothing happens. You leave feeling that something declined to.
-    - [blue] Wake the ring `wake_stones` — requires earth_magic 5 · result: +26 XP · a random spell of Earth · karma: God +8 · karma: Animal +4
+    - [blue] Wake the ring `wake_stones` — requires earth_magic 5 · result: +26 XP · a random spell of Earth · Earth pressure +30 (toward wisdom) · Space pressure +25 (toward wisdom) · karma: God +8 · karma: Animal +4
       - result:
         > You put your hands on the northern stone and give it what it has been waiting a long time for. The nine faces do not move — they simply become, briefly, faces again, and the ring remembers that it is a ring. For about four heartbeats you are standing somewhere else, in a much older meadow, among a great many yaksha who are all looking at you with enormous surprise. Then it is a field with rocks in it.
-    - [blue] Nine stones. Count them again. `superstitious_counts` — requires trait: superstitious · result: +22 XP
+    - [blue] Nine stones. Count them again. `superstitious_counts` — requires trait: superstitious · result: +22 XP · Space pressure −5 (toward klesha) · Air pressure +8 (toward wisdom)
       - result:
         > You count them again. There are nine. You count a third time from the other direction and there are nine, and the fact that you needed to check three times is the thing worth paying attention to.
         >
         > You make the offering at the one you kept losing.
-    - [blue] Work out what the ring was for `survey` — requires learning 5 · result: +20 XP · a random item · karma: Human +3 · karma: Hungry ghost +3
+    - [blue] Work out what the ring was for `survey` — requires learning 5 · result: +20 XP · a random item · Space pressure −15 (toward klesha) · karma: Human +3 · karma: Hungry ghost +3
       - result:
         > The stones are not aligned to the sun. They are aligned to each other, in a pattern that only makes sense if you assume a tenth stone that is no longer there. Something was held in this ring, by nine, and one of the nine failed. You do not find the tenth stone. You do find, at its position, a hollow where nothing will grow.
 - **Patanga Cloud** `animal_meadow_patanga_cloud` — realm: animal
@@ -17519,9 +17521,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Walk on past `pass`
       - result: The column is still turning when you look back an hour later.
-    - [grey] Stop and watch it for a while `watch` — result: +6 XP · karma: God +3 · karma: Human +2
+    - [grey] Stop and watch it for a while `watch` — result: +6 XP · Fire pressure +12 (toward wisdom) · Air pressure +12 (toward wisdom) · karma: God +3 · karma: Human +2
       - result: Twenty minutes of doing nothing at all, in good light, watching something beautiful that has no purpose. The party is measurably better afterwards.
-    - [yellow] Walk through the column `walk_through` — requires roll constitution vs easy · success: +10 XP · karma: Animal +4 · failure: +3 XP · 10% of max HP as true damage · karma: Animal +2
+    - [yellow] Walk through the column `walk_through` — requires roll constitution vs easy · success: +10 XP · Fire pressure +20 (toward wisdom) · karma: Animal +4 · failure: +3 XP · 10% of max HP as true damage · karma: Animal +2
       - success:
         > Wings against every inch of exposed skin, light coming through in fragments, absolute disorientation for about ninety seconds. You come out the far side laughing and covered in scale-dust that will not brush off for a week.
       - failure: Somebody inhales. There follows a great deal of coughing, some panic, and an undignified exit at speed.
@@ -17541,7 +17543,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > Second rank, north side, not grazing. Everything the herd will do in the next minute is already decided by her.
         >
         > You plan the crossing around one animal instead of forty, and the herd never breaks.
-    - [blue] Walk in slowly. They will make room. `beast_tender_walks_it` — requires trait: beast_tender · result: +20 XP · karma: Animal +3
+    - [blue] Walk in slowly. They will make room. `beast_tender_walks_it` — requires trait: beast_tender · result: +20 XP · Earth pressure +8 (toward wisdom) · karma: Animal +3
       - result:
         > They make room. It is not tameness — nothing here is tame — it is that you are moving at a speed that reads as weather rather than as threat.
         >
@@ -17566,12 +17568,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
       - success:
         > You go with the current at an angle, never against it, the way you would ford a river. Forty minutes inside a moving wall of animals that mostly ignore you. You come out a mile north of where you meant to and entirely intact.
       - failure: Somebody stumbles and the party fragments. You spend the rest of the day being carried north by a river of grazers and the following morning walking back south.
-    - [blue] It is going somewhere. That is the part that gets you. `homesick_watches` — requires trait: homesick · result: +20 XP
+    - [blue] It is going somewhere. That is the part that gets you. `homesick_watches` — requires trait: homesick · result: +20 XP · Water pressure +8 (toward wisdom) · Space pressure +5 (toward wisdom)
       - result:
         > Two days of animals that know exactly where they are going and why, and will be there by a particular week, and have been doing it since before anyone was counting.
         >
         > You watch a good deal more of it than the crossing requires.
-    - [blue] Walk with the migration as long as it goes your way `join` — requires grace 4 · result: +20 XP · gains the trait Beauty struck · karma: Animal +6 · karma: God +3
+    - [blue] Walk with the migration as long as it goes your way `join` — requires grace 4 · result: +20 XP · Earth pressure +20 (toward wisdom) · Water pressure +20 (toward wisdom) · gains the trait Beauty struck · karma: Animal +6 · karma: God +3
       - result:
         > You match the pace and join it, and for six hours you are simply part of the thing, walking north among a hundred thousand animals under the truce. A marjara walks beside you for a mile. Neither of you acknowledges the other. It is, on later reflection, one of the great experiences of the run.
 - **Grassfire** `animal_meadow_grassfire` — realm: animal
@@ -17585,7 +17587,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Burn a firebreak and shelter in the black `backburn` — requires logistics 4 · result: +18 XP · karma: Human +5 · karma: Animal +2
       - result:
         > You light your own fire downwind and let it eat a patch bare, then stand in the ash while the main front arrives and finds nothing to eat. It is loud, and hot, and completely survivable, and the party looks at whoever suggested it with new respect.
-    - [blue] Take the fire in hand `fire_command` — requires fire_magic 5 · result: +22 XP · karma: Animal +3 · karma: Asura +3 · karma: God +2
+    - [blue] Take the fire in hand `fire_command` — requires fire_magic 5 · result: +22 XP · Fire pressure +25 (toward wisdom) · karma: Animal +3 · karma: Asura +3 · karma: God +2
       - result:
         > You do not put it out — it is a mile wide and older than your involvement. You persuade it to part. Two walls of flame go by on either side of a corridor thirty feet across, and for about four minutes the party walks through the middle of a grassfire in perfect safety and total terror.
     - [blue] A fire front is a line. You have worked a line before. `war_hardened_organises` — requires trait: war_hardened · result: +15 XP
@@ -17593,7 +17595,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You stop the party from running, which is the entire job, and then you give four people four tasks in the order they need doing.
         >
         > It is not courage. It is that panic is a thing you stopped being able to do some years ago, and it turns out to be worth more than courage here.
-    - [blue] There are animals in front of that fire. `pet_lover_drives_them` — requires trait: pet_lover · result: +30 XP · 10% of max HP as true damage · karma: Animal +6 · karma: Human +3
+    - [blue] There are animals in front of that fire. `pet_lover_drives_them` — requires trait: pet_lover · result: +30 XP · 10% of max HP as true damage · Water pressure +12 (toward wisdom) · karma: Animal +6 · karma: Human +3
       - result:
         > There are, and you are already moving toward them, and the argument about whether this is sensible happens behind you at volume.
         >
@@ -17607,7 +17609,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > At ground level it is simply a warm rock. It makes a good place to stop.
   - choices:
-    - [grey] Rest on the warm rock `rest` — result: +6 XP · restores 25% of max HP · restores 50% of max stamina · karma: Human +2
+    - [grey] Rest on the warm rock `rest` — result: +6 XP · restores 25% of max HP · restores 50% of max stamina · Fire pressure +10 (toward wisdom) · Air pressure +10 (toward wisdom) · karma: Human +2
       - result: An hour in the sun on hot stone with birds turning overhead. The party's aches ease and nobody says anything of consequence the entire time.
     - [grey] Keep moving while the light holds `pass`
       - result: You make good distance. The column is still there behind you at dusk, thinning as the rock cools.
@@ -17647,7 +17649,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Demonstrate mastery of earth. Let them see what the deep stone knows. `earth_magic` — requires earth_magic 7 · result: karma: God +4 · karma: Human +3 · karma: Animal +2
       - result:
         > You call stone and soil to your hands and let the deep vibration speak. The mudlings go utterly still. Then, one by one, they prostrate themselves in the mud. The elder rises and presses both palms against your chest — it recognises a peer, and is willing to teach.
-    - [blue] They are not a mob. Look at how they are arranged. `beast_tender_reads` — requires trait: beast_tender · result: +20 XP
+    - [blue] They are not a mob. Look at how they are arranged. `beast_tender_reads` — requires trait: beast_tender · result: +20 XP · Air pressure +8 (toward wisdom)
       - result:
         > They are arranged the way a nesting colony is arranged — the small ones inward, the big ones facing out, and the whole thing pointed away from something rather than toward you.
         >
@@ -17710,9 +17712,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Sit at the base and meditate. Stop trying to climb. `meditate_at_base` — requires yoga 5 · result: gains the trait Beauty struck · karma: God +6 · karma: Human +3
       - result:
         > You sit. The mountain does not move. You stop expecting it to. At some point — you cannot say when — you are at the summit, seated in the same posture, and the glass spirits are circling you in their glitching arcs, throwing light across your closed eyelids in patterns that carry meaning. You have not climbed the mountain. You have stopped being someone who needed to.
-    - [blue] It is a mountain made of glass. Note it and go around. `incurious_walks_on` — requires trait: incurious · result: +22 XP
+    - [blue] It is a mountain made of glass. Note it and go around. `incurious_walks_on` — requires trait: incurious · result: Space pressure −8 (toward klesha) · +22 XP
       - result: You go around. It takes an extra day and involves no revelation of any kind, which is precisely the outcome you were after.
-    - [blue] Stop. Do not climb it, do not speak to it. Look at it. `beauty_struck_stops` — requires trait: beauty_struck · result: +20 XP
+    - [blue] Stop. Do not climb it, do not speak to it. Look at it. `beauty_struck_stops` — requires trait: beauty_struck · result: +20 XP · Space pressure +12 (toward wisdom) · Fire pressure +8 (toward wisdom)
       - result:
         > You have seen something like this before — that is the trouble with having been struck once. You know what it is you are looking at.
         >
@@ -17806,7 +17808,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Pay the entry fee and use the baths `bathe` — result: restores 100% of max HP · restores 100% of max mana · restores 100% of max stamina · karma: Human +2
       - result:
         > You hand over the coins, receive a worn linen towel, and are waved through. The water is exactly the right temperature. Somewhere, a flute plays a tune you almost recognize. When you finally climb out, you feel entirely new.
-    - [blue] Ask whether they serve tea on the hot side. They will. `tea_bath` — requires trait: tea_ritualist · result: +20 XP
+    - [blue] Ask whether they serve tea on the hot side. They will. `tea_bath` — requires trait: tea_ritualist · result: +20 XP · Water pressure +12 (toward wisdom) · Fire pressure +5 (toward wisdom)
       - result:
         > They do, and it is served in the manner of a place that has been serving it to the same twelve people for three hundred years.
         >
@@ -17887,7 +17889,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > You walk the circle three times, quietly, and place what you have brought at the edge of their warmth. None of them acknowledge this directly. But as you turn to leave, the youngest yogi's shivering has stopped.
         >
         > Something of their steadiness travels with you.
-    - [blue] You have sat in worse for less reason. `ascetic_sits` — requires trait: ascetic · result: +20 XP
+    - [blue] You have sat in worse for less reason. `ascetic_sits` — requires trait: ascetic · result: +20 XP · Fire pressure +12 (toward wisdom) · Space pressure +10 (toward wisdom)
       - result:
         > You sit. The cold does what cold does and you let it, and at some point the distinction between enduring it and not minding it stops being available.
         >
@@ -17931,7 +17933,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > 'I don't need this, child.'
         >
         > The coins reappear in the bowl on your side, one by one.
-    - [blue] She has not spoken in thirty years. You can manage an hour. `secret_bearer_waits` — requires trait: secret_bearer · result: +20 XP
+    - [blue] She has not spoken in thirty years. You can manage an hour. `secret_bearer_waits` — requires trait: secret_bearer · result: +20 XP · Space pressure +12 (toward wisdom)
       - result:
         > You wait. You do not fill the silence, which is apparently the examination.
         >
@@ -17981,7 +17983,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] "What are you doing here?" `what_are_you_doing` — result: +10 XP
       - result:
         > "Observing the unceasing movement of the stream of the sky, friend." The yogi says nothing more, but the simplicity of the answer lingers with you long after you leave.
-    - [blue] Ask the question you stopped asking years ago. `lapsed_asks` — requires trait: lapsed · result: +15 XP · loses the trait Lapsed
+    - [blue] Ask the question you stopped asking years ago. `lapsed_asks` — requires trait: lapsed · result: +15 XP · Space pressure +15 (toward wisdom) · loses the trait Lapsed
       - result:
         > It comes out badly. It comes out, which is more than it has done in a long while.
         >
@@ -18016,7 +18018,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [grey] Ask if they could spare anything for travelers. `ask_for_donation` — result: +8 gold · sets the flag musician_prince_closed
       - result:
         > The servant blinks, as if the question has surprised him from a great distance. He produces a few coins from somewhere about his person and presses them into your hand with the vague goodwill of someone performing a gesture they have been taught. You find yourself outside. The door closes quietly.
-    - [blue] He is playing a form. Answer it in the form. `poet_answers` — requires trait: poet · result: +20 XP
+    - [blue] He is playing a form. Answer it in the form. `poet_answers` — requires trait: poet · result: +20 XP · Fire pressure +10 (toward wisdom) · Air pressure +10 (toward wisdom)
       - result:
         > You do not have his hands. You do have the shape of the thing, and you give him back the second half of a line he had left open — badly, in the wrong metre, and unmistakably the right line.
         >
@@ -18043,7 +18045,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Speak to it — ask what it wants. `speak_to_it` — requires ritual 2 · result: +10 XP · karma: Hungry ghost −15
       - result:
         > It does not answer with words, but it turns toward the sound of your voice and then recedes, as if the acknowledgement itself was enough. A small thing done well.
-    - [blue] Set out a place for it. Properly. `mourner_receives` — requires trait: mourner · result: +20 XP · karma: Hungry ghost −5 · karma: Human +3
+    - [blue] Set out a place for it. Properly. `mourner_receives` — requires trait: mourner · result: +20 XP · Water pressure +12 (toward wisdom) · karma: Hungry ghost −5 · karma: Human +3
       - result:
         > You do it the way it is done at home: a place, not an offering. Somewhere to sit rather than something to take.
         >
@@ -18103,7 +18105,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > Three rounds of negotiation in the cold air. You emerge with an arrangement no one is happy with, which is the mark of a good deal. The creditor departs without incident. The ledger, as far as you can tell, now balances.
     - [grey] Pay what it asks without argument. `pay` — result: karma: Hungry ghost −5
       - result: It accepts payment. It looks faintly disappointed that there was nothing to argue about. It leaves. The camp feels lighter.
-    - [blue] You have had this conversation before, with worse. `debtor_knows_the_form` — requires trait: debtor · result: +20 XP
+    - [blue] You have had this conversation before, with worse. `debtor_knows_the_form` — requires trait: debtor · result: +20 XP · Air pressure +10 (toward wisdom)
       - result:
         > You know the form: never deny the debt, never accept the figure, and always counter-propose a schedule.
         >
@@ -18120,7 +18122,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Record what you remember before it fades. `write_it_down` — requires learning 2 · result: +15 XP
       - result:
         > Committed to paper, the dream becomes a document. Whether it's useful or not, it's no longer just a feeling in the air between you — it's a record, and records have a way of meaning something eventually.
-    - [blue] You dream like this most nights. Take the lead. `dreamer_leads` — requires trait: dreamer · result: +15 XP
+    - [blue] You dream like this most nights. Take the lead. `dreamer_leads` — requires trait: dreamer · result: +15 XP · Space pressure +10 (toward wisdom)
       - result:
         > The others describe a dream. You describe the *shape* of one, which turns out to be the thing they were all failing to say.
         >
@@ -18152,7 +18154,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     - [blue] Let {a} play, but set a limit before they go. `play_it_safe` — requires persuasion 3 · result: +(small) gold · +15 XP
       - result:
         > {a} agrees to the limit with the easy sincerity of someone who has agreed to limits before. This time, remarkably, they keep it — and come back with more than they left with, and with the name of a man who buys things quietly.
-    - [yellow] Let it run. {a} knows what they are doing. `play_deep` — requires roll luck vs medium · success: +(moderate) gold · +20 XP
+    - [yellow] Let it run. {a} knows what they are doing. `play_deep` — requires roll luck vs medium · success: +(moderate) gold · +20 XP · failure: Earth pressure −10 (toward klesha)
       - success:
         > It goes late. It goes badly, and then very well, and then the other fire goes quiet in the way fires do when the stranger is winning.
         >
@@ -18161,7 +18163,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > The game turns. It turns the way games do when someone else at the fire has also been doing this for years.
         >
         > {a} comes back with empty hands and a story about the light being bad.
-    - [grey] Nobody is playing anything. We move at dawn. `forbid`
+    - [grey] Nobody is playing anything. We move at dawn. `forbid` — result: Fire pressure −10 (toward klesha)
       - result: {a} does not argue, which is worse than arguing. They sit with their back to the other fire for the rest of the night, and are notably unrested in the morning.
 - **Someone Has Been Asking** `trait_debtor_collector` — realm: any · trigger: trait · requires_trait: debtor · rarity: uncommon
   - text:
@@ -18169,7 +18171,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > He is described as patient. That is the word the traveller uses. Patient.
   - choices:
-    - [grey] Send the money ahead with the traveller. `pay_ahead`
+    - [grey] Send the money ahead with the traveller. `pay_ahead` — result: Air pressure +15 (toward wisdom)
       - result:
         > It is most of what you have. The traveller takes it with the blank courtesy of a man who has carried worse.
         >
@@ -18179,7 +18181,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > The letter is careful. It admits the debt, proposes a schedule, and contains one line that a certain kind of creditor will recognise as an offer rather than a plea.
         >
         > The asking stops for a while.
-    - [grey] Let him ask. The world is large. `ignore_it`
+    - [grey] Let him ask. The world is large. `ignore_it` — result: Air pressure −12 (toward klesha)
       - result:
         > The world is large. {a} spends the rest of the night working out exactly how large, and how many roads there are through it, and how few of them a patient man would need to watch.
 - **The Long Night** `trait_ascetic_fast` — realm: any · trigger: trait · requires_trait: ascetic · rarity: uncommon
@@ -18188,10 +18190,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > It is not clear whether this is discipline or something that has stopped being discipline a while ago.
   - choices:
-    - [grey] Sit up with them. Say nothing. `sit_with_them` — result: +15 XP
+    - [grey] Sit up with them. Say nothing. `sit_with_them` — result: +15 XP · Space pressure +10 (toward wisdom)
       - result:
         > You sit. The fire goes down. Around the fourth hour {a} says one sentence about their teacher, and then nothing else, and in the morning something between you has been settled without being discussed.
-    - [blue] Give the fast a shape — make it a practice, not a punishment. `guide_it` — requires yoga 4 · result: +30 XP
+    - [blue] Give the fast a shape — make it a practice, not a punishment. `guide_it` — requires yoga 4 · result: +30 XP · Fire pressure +15 (toward wisdom) · Space pressure +10 (toward wisdom)
       - result:
         > You give them the frame: the hours, the posture, what to do with the part of the mind that starts bargaining around midnight.
         >
@@ -18206,13 +18208,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [grey] Pretend not to have heard. `let_it_go`
       - result: You let it lie. {a} is grateful in the particular way of someone who has just been spared, and sits a little closer to the fire afterwards.
-    - [yellow] Ask gently. Some things want carrying together. `draw_it_out` — requires roll charm vs medium · success: +25 XP
+    - [yellow] Ask gently. Some things want carrying together. `draw_it_out` — requires roll charm vs medium · success: +25 XP · Water pressure +20 (toward wisdom) · failure: Space pressure −5 (toward klesha)
       - success:
         > It takes an hour and it costs them something.
         >
         > What comes out is smaller than you expected and much heavier than it looks, and {a} is a different kind of tired at the end of it — the kind that heals.
       - failure: They talk around it for a while, pleasantly, and tell you nothing at all. By the end you are not certain there was ever a sentence.
-    - [grey] Push. Whatever it is, it is walking with us. `press_hard`
+    - [grey] Push. Whatever it is, it is walking with us. `press_hard` — result: Air pressure −10 (toward klesha)
       - result: {a} closes like a door. Whatever was nearly said is now considerably further from being said than it was an hour ago.
 - **A Stone Off the Road** `trait_pilgrim_detour` — realm: any · trigger: trait · requires_trait: pilgrim · rarity: uncommon
   - text:
@@ -18220,7 +18222,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Someone tended this within living memory. Nobody has for a while.
   - choices:
-    - [grey] Clear it properly. It costs an hour. `tend_it` — result: +15 XP · karma: Human +3 · karma: God +2
+    - [grey] Clear it properly. It costs an hour. `tend_it` — result: +15 XP · Earth pressure +10 (toward wisdom) · karma: Human +3 · karma: God +2
       - result:
         > You clear the base, straighten the stone, leave what can be spared. {a} does the words from memory.
         >
@@ -18230,7 +18232,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > The script is three languages old and mostly worn, but enough survives: a name, a direction, and a warning that was specific once.
         >
         > {a} copies it down. It will mean something later.
-    - [grey] Note it and keep walking. `walk_on`
+    - [grey] Note it and keep walking. `walk_on` — result: Space pressure −8 (toward klesha)
       - result: You keep walking. {a} looks back twice, and then makes a point of not looking back again.
 - **It Has Decided** `trait_beast_tender_stray` — realm: any · trigger: trait · requires_trait: beast_tender · rarity: uncommon
   - text:
@@ -18238,9 +18240,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > {a} has already fed it, which settles the matter as far as it is concerned.
   - choices:
-    - [grey] It can come. It eats what we can spare. `keep_it` — result: karma: Animal +4
+    - [grey] It can come. It eats what we can spare. `keep_it` — result: Water pressure +10 (toward wisdom) · Fire pressure +5 (toward wisdom) · karma: Animal +4
       - result: It comes. It is useless in every way that can be measured and the camp is measurably better for it.
-    - [grey] Drive it off before it starves with us. `send_it_off`
+    - [grey] Drive it off before it starves with us. `send_it_off` — result: Water pressure −10 (toward klesha)
       - result: {a} does it themselves, which is the kindest way it can be done and does not appear to help.
     - [blue] Anything that eats can earn. `put_it_to_work` — requires logistics 3 · result: +25 XP · karma: Animal +2
       - result: Within three days it is walking point, and doing it better than anyone you would have assigned.
@@ -18250,17 +18252,17 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > You have seen this before. It is never nothing, and it is never recent.
   - choices:
-    - [grey] Ask who it is. Let them say the name. `hear_it`
+    - [grey] Ask who it is. Let them say the name. `hear_it` — result: Water pressure +8 (toward wisdom)
       - result:
         > They say it. Then they say it again, with the details, and the details have not softened by a single degree in however many years it has been.
         >
         > Saying it out loud does not fix it. It does make the night shorter.
-    - [blue] Tell them plainly what carrying it is costing. `cut_it` — requires yoga 4 · result: +25 XP
+    - [blue] Tell them plainly what carrying it is costing. `cut_it` — requires yoga 4 · result: +25 XP · Water pressure +15 (toward wisdom)
       - result:
         > It lands badly and then, some hours later, it lands properly.
         >
         > {a} does not forgive anyone. But they put the ledger down for the night, which is not nothing.
-    - [grey] Let it sharpen. There will be a use for it. `sharpen_it` — result: karma: Hell +3
+    - [grey] Let it sharpen. There will be a use for it. `sharpen_it` — result: Water pressure −10 (toward klesha) · Fire pressure +5 (toward wisdom) · karma: Hell +3
       - result: You leave them to it. In the morning {a} is rested in the specific way of someone who has spent the night deciding something.
 - **It Knows the Weather** `trait_scarred_weather` — realm: any · trigger: trait · requires_trait: scarred · rarity: uncommon
   - text:
@@ -18270,10 +18272,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - choices:
     - [blue] Work on it properly before it stiffens. `treat_it` — requires medicine 3 · result: +15 XP · restores 15% of max HP
       - result: Heat, pressure, and twenty patient minutes. {a} is functional by dawn instead of by noon, and says so in about four words.
-    - [grey] Ask how they got it. `ask_about_it`
+    - [grey] Ask how they got it. `ask_about_it` — result: Water pressure +5 (toward wisdom)
       - result:
         > They tell it flatly, which is how the bad ones get told. It is shorter than you expected and there is a second story underneath it that does not get told tonight.
-    - [grey] Say nothing and set an easy pace tomorrow. `say_nothing`
+    - [grey] Say nothing and set an easy pace tomorrow. `say_nothing` — result: Earth pressure +8 (toward wisdom)
       - result: You set the pace without mentioning why. {a} notices, and does not mention that either. This is apparently how it is done.
 - **It Has Been Building** `rel_rivals_flashpoint` — realm: any · trigger: relationship · requires_band: rival · rarity: uncommon
   - text:
@@ -18281,12 +18283,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > The rest of the camp has gone very quiet.
   - choices:
-    - [grey] Let them have it out. Words only. `let_them`
+    - [grey] Let them have it out. Words only. `let_them` — result: Fire pressure −5 (toward klesha)
       - result:
         > It is ugly and thorough and it takes about twenty minutes.
         >
         > At the end of it they are not friends, but the thing that was under the surface is now above it, where everyone can see it, which is safer.
-    - [blue] Get between them and make them each say the actual grievance. `mediate` — requires persuasion 5 · result: +30 XP
+    - [blue] Get between them and make them each say the actual grievance. `mediate` — requires persuasion 5 · result: +30 XP · Air pressure +10 (toward wisdom)
       - result:
         > You make them do it properly, one at a time, no interruptions.
         >
@@ -18302,7 +18304,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > In the morning {b} works it out from the burn-down of the fire and says nothing about it, which is its own kind of answer.
   - choices:
-    - [grey] Leave them to it. `leave_it`
+    - [grey] Leave them to it. `leave_it` — result: Water pressure +10 (toward wisdom) · Earth pressure +5 (toward wisdom)
       - result: Whatever the two of them have built, it does not require your supervision. The party moves a little easier for the rest of the week.
     - [blue] Two who trust each other that far should be fighting together. `use_it` — requires leadership 4 · result: +30 XP · Map Boon Initiative (1 turn)
       - result:
@@ -18320,9 +18322,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
         > It takes them most of the morning, mostly in silence.
         >
         > They come back having not discussed it at all, and having somehow discussed it entirely.
-    - [blue] Talk to each of them separately. Find out what it actually is. `talk_to_each` — requires persuasion 4 · result: +25 XP
+    - [blue] Talk to each of them separately. Find out what it actually is. `talk_to_each` — requires persuasion 4 · result: +25 XP · Air pressure +8 (toward wisdom)
       - result: It is, as it usually is, one remark made two weeks ago that one of them does not remember making and the other has not stopped hearing.
-    - [grey] They are adults. Leave it. `ignore`
+    - [grey] They are adults. Leave it. `ignore` — result: Water pressure −5 (toward klesha)
       - result: They are adults, and it does not improve. The politeness gets a little more scrupulous.
 
 # Quests

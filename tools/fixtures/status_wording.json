@@ -1045,6 +1045,10 @@
 	"Strengthened": [
 		"+5 damage"
 	],
+	"Stumbling": [
+		"−1 movement",
+		"−5% of the target's base armor armor"
+	],
 	"Stunned": [
 		"skips next turn",
 		"cannot act",

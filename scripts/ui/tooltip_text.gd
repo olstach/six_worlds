@@ -58,7 +58,7 @@ const FLAG_LABELS: Dictionary = {
 	"charm_chance_on_enemy_melee_approach": "May charm enemies that approach in melee",
 	"copies_absorb_attacks": "Its copies absorb attacks",
 	"counts_as_demoralized": "Counts as demoralized",
-	"taunting": "Enemies go for it first",
+	"taunting": "Draws enemies to it first",
 	"guarded": "A blow at it may strike whoever guards it instead",
 	"spells_unresisted": "Its next spell answers to no resistance",
 	"crit_vulnerability": "Vulnerable to critical hits",
@@ -1195,6 +1195,8 @@ static func condition_words(cond) -> String:
 			return "with a %s spell" % str(arg).replace("_", " ")
 		"summon_school":
 			return "for %s summons" % str(arg).capitalize()
+		"examined":
+			return "examined by its side" if bool(arg) else "not yet examined"
 		"round_at_most":
 			return "in the first round" if int(arg) == 1 else "in the first %d rounds" % int(arg)
 	return "%s %s" % [key.replace("_", " "), str(arg)]
@@ -1229,6 +1231,12 @@ static func _modify_sentence(effect: Dictionary, entry: Dictionary, note: String
 		lent["value"] = value.substr(EffectVocab.SUMMONS_PREFIX.length())
 		var inner: String = _modify_sentence(lent, entry, note)
 		return "your summons: " + inner.substr(0, 1).to_lower() + inner.substr(1) if inner != "" else ""
+	# Emotional pressure (perks P3: what the perk texts called morale): a push
+	# toward wisdom (fortify) or toward klesha (drain).
+	if value.begins_with("pressure.") and typeof(effect.get("amount", 0)) != TYPE_DICTIONARY:
+		var toward: bool = str(effect.get("mode", "")) == "fortify"
+		return "%s pressure %s%d (toward %s)" % [value.substr(9).capitalize(), "+" if toward else "−",
+			int(effect.get("amount", 0)), "wisdom" if toward else "klesha"]
 	var mode: String = str(effect.get("mode", ""))
 	var amount_raw = effect.get("amount", 0)
 	var ns: String = value.get_slice(".", 0)

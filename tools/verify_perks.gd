@@ -26,7 +26,7 @@ const P3_TRIAGE_PATH: String = "res://tools/fixtures/p3_triage.json"
 const PERK_MECHANICS: Array[String] = ["effects", "while_active", "triggers", "flags",
 	"aura", "unlocks", "technique", "status"]
 
-const EXPECTED_CHECKS: int = 14
+const EXPECTED_CHECKS: int = 15
 
 var failures: int = 0
 var checks_run: int = 0
@@ -107,8 +107,9 @@ func _ready() -> void:
 		_check_p3_weapons()
 		_check_p3_schools()
 		_check_p3_magic()
-		if checks_run != 4:
-			_fail("%d of 4 P3 checks completed — one aborted partway" % checks_run)
+		_check_p3_social()
+		if checks_run != 5:
+			_fail("%d of 5 P3 checks completed — one aborted partway" % checks_run)
 		print("VERIFY %s (P3 checks only)" % ("OK" if failures == 0 else "FAILED"))
 		get_tree().quit(0 if failures == 0 else 1)
 		return
@@ -126,6 +127,7 @@ func _ready() -> void:
 	_check_p3_weapons()
 	_check_p3_schools()
 	_check_p3_magic()
+	_check_p3_social()
 
 	# Last, on purpose: it seeds the RNG before every measurement. On a fresh
 	# grid, as the baseline and --write-p3-changes measure (the blow checks
@@ -1321,6 +1323,60 @@ func _check_p3_magic() -> void:
 			or foe.current_hp != 400:
 		_fail("Widened Grace: healed the aimed ally %d, the one beside %d, the enemy beside %d; wanted half beside, none to the enemy"
 			% [healed_aimed, healed_beside, foe.current_hp - 400])
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(held)
+	_done()
+
+
+## P3 Task 5: leadership, medicine, learning — what the probes cannot reach.
+func _check_p3_social() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var P: int = CombatManager.Team.PLAYER
+	var E: int = CombatManager.Team.ENEMY
+	# The Company You Keep (Review Focus 1): +2 accuracy to the holder's side,
+	# on the party and on an enemy leader's side alike, gone once it falls.
+	for side in [P, E]:
+		var other_side: int = E if side == P else P
+		var accs: Array[int] = []
+		for perks in [[], ["the_company_you_keep"]]:
+			SpellMeasure._clear_field(grid)
+			var leader: CombatUnit = _blow_unit(side, Vector2i(5, 5), perks, "iron_sword", [])
+			var friend: CombatUnit = _blow_unit(side, Vector2i(6, 5), [], "iron_sword", [])
+			var foe: CombatUnit = _blow_unit(other_side, Vector2i(4, 5), [], "iron_sword", [])
+			CombatManager.all_units = [leader, friend, foe]
+			accs.append(friend.get_accuracy())
+			accs.append(foe.get_accuracy())
+			if not perks.is_empty():
+				CombatManager._start_bleed_out(leader)
+				accs.append(friend.get_accuracy())
+		if accs[2] - accs[0] != 2 or accs[3] != accs[1] or accs[4] != accs[0]:
+			_fail("The Company You Keep (side %d): friend %+d, foe %+d, friend once it fell %+d; wanted +2, 0, 0"
+				% [side, accs[2] - accs[0], accs[3] - accs[1], accs[4] - accs[0]])
+	# Preventive Care: as the fight begins, every ally gets a shield of 10% max HP.
+	SpellMeasure._clear_field(grid)
+	var medic: CombatUnit = _blow_unit(P, Vector2i(5, 5), [], "", [])
+	var patient: CombatUnit = _blow_unit(P, Vector2i(7, 5), [], "", [])
+	CombatManager.all_units = [medic, patient]
+	patient.temp_hp = 0
+	medic.character_data["perks"] = ["preventive_care"]
+	CombatManager.prepare_unit_for_combat(medic)
+	var want: int = int(patient.character_data.get("derived", {}).get("max_hp", 0) * 0.1)
+	if want <= 0 or patient.temp_hp != want:
+		_fail("Preventive Care: the ally's shield is %d, wanted 10%% of max HP (%d)" % [patient.temp_hp, want])
+	# Know the Pattern: +10 accuracy against a foe its side has examined only.
+	SpellMeasure._clear_field(grid)
+	var scholar: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["know_the_pattern"], "iron_sword", [])
+	var studied: CombatUnit = _blow_unit(E, Vector2i(6, 5), [], "iron_sword", [])
+	var unknown: CombatUnit = _blow_unit(E, Vector2i(4, 5), [], "iron_sword", [])
+	CombatManager.all_units = [scholar, studied, unknown]
+	CombatManager.examine_unit(scholar, studied)
+	var vs: Array[int] = []
+	for foe in [studied, unknown]:
+		scholar.perk_attack_target = foe
+		vs.append(scholar.get_accuracy())
+	scholar.perk_attack_target = null
+	if vs[0] - vs[1] != 10:
+		_fail("Know the Pattern: %+d accuracy against the examined foe over the other; wanted +10" % (vs[0] - vs[1]))
 	SpellMeasure._clear_field(grid)
 	SpellMeasure._let_go(held)
 	_done()

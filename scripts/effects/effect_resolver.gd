@@ -1695,6 +1695,12 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 			return str(ctx.event.get("damage_type", "")) == arg
 		"spell_area":
 			return bool(ctx.event.get("area", false)) == bool(cond[key])
+		"examined":
+			# Perks P3 Task 5: the one judged was examined this fight by the
+			# side of the effect's caster (Know the Pattern).
+			var seen: bool = unit != null and is_instance_valid(unit) and ctx.caster != null \
+				and "team" in ctx.caster and ctx.caster.team in (unit.get_meta("examined_by_teams", []) as Array)
+			return seen == bool(cond[key])
 		"summon_school":
 			# Perks P3 Task 4: the one judged is a summon called by a spell of
 			# this school (a summons. hold lent to it: "Black summons gain").
