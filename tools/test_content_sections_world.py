@@ -157,27 +157,28 @@ class CompanionSkillsImport(unittest.TestCase):
         sync.run(self.tmp, write=True)
         text = self.doc.read_text(encoding="utf-8")
         i = text.index("`karnak`")
-        j = text.index("- flavour: (empty)", i)
-        self.doc.write_text(text[:j] + "- flavour: Newly written." + text[j + len("- flavour: (empty)"):],
+        j = text.index("- flavor: (empty)", i)
+        self.doc.write_text(text[:j] + "- flavor: Newly written." + text[j + len("- flavor: (empty)"):],
                             encoding="utf-8")
         r = sync.run(self.tmp, write=True)
         self.assertEqual(r.exit_code, 0)
         self.assertEqual(self.comps()["karnak"]["flavor"], "Newly written.")
 
-    def test_old_flavor_label_still_imports(self):
-        # A line written under the old label `flavor:` (before it became
-        # `flavour:`) imports into the same field and comes back relabelled.
+    def test_old_flavour_label_still_imports(self):
+        # A line written under the label `flavour:` (used for a day before the
+        # project settled on American spelling) imports into the same field
+        # and comes back as `flavor:`.
         sync.run(self.tmp, write=True)
         text = self.doc.read_text(encoding="utf-8")
         i = text.index("`karnak`")
-        j = text.index("- flavour: ", i)
+        j = text.index("- flavor: ", i)
         k = text.index("\n", j)
-        self.doc.write_text(text[:j] + "- flavor: Written under the old label." + text[k:],
+        self.doc.write_text(text[:j] + "- flavour: Written under the old label." + text[k:],
                             encoding="utf-8")
         r = sync.run(self.tmp, write=True)
         self.assertEqual(r.exit_code, 0)
         self.assertEqual(self.comps()["karnak"]["flavor"], "Written under the old label.")
-        self.assertIn("- flavour: Written under the old label.", self.doc.read_text(encoding="utf-8"))
+        self.assertIn("- flavor: Written under the old label.", self.doc.read_text(encoding="utf-8"))
 
     def test_untouched_skills_never_rewrite_weights(self):
         before = json.dumps(self.comps(), sort_keys=True)

@@ -23,7 +23,7 @@ goes, `flavor_text` becomes `flavor`, and the rules-text style guide is drafted.
 **Tech Stack:** Godot 4.7 / GDScript, Python 3 tools.
 
 **Spec:** `docs/superpowers/specs/2026-12-09-content-editor-design.md`
-(5.1, 5.2 flavour, 5.3, 5.9, 6 phase 1).
+(5.1, 5.2 flavor, 5.3, 5.9, 6 phase 1).
 
 ## Decisions taken in this plan
 
@@ -165,7 +165,8 @@ goes, `flavor_text` becomes `flavor`, and the rules-text style guide is drafted.
   `flavor` gets `flavor` (beside `migrate_character_statuses`). A verifier case
   loads a dictionary in the old shape.
 - [ ] `CONTENT.md` labels: the field is shown as `flavour:` for companions and
-  perks. The parser accepts `flavor:` too for one release, so an edit Olaf made
+  perks (as built: back to `flavor:` the same day, American spelling; the
+  alias reads `flavour:`). The parser accepts `flavor:` too for one release, so an edit Olaf made
   under the old label is not lost; the doc is written with `flavour:`.
 - [ ] `content_sync --write`, `verify_all.sh` green.
 

@@ -30,12 +30,12 @@ Companion documents:
       live values in the game's tooltips. **Phase 1 built 2026-12-09** (plan
       `docs/superpowers/plans/2026-12-09-content-editor-phase1.md`): the
       vocabulary is `resources/data/vocab.json`, read by `VocabData` and
-      `tools/vocab.py`; no summon cap; `flavor_text` merged into `flavor`
-      (shown as `flavour:` in `CONTENT.md`). Next: phase 2, the generator.
-  - [ ] Olaf's review of `docs/rules-text-style.md` (DRAFT): its four open
-        questions (who a status's text speaks of, turns or rounds, British
-        spelling in player text, MTG habits to keep or avoid). The generator
-        is written against it.
+      `tools/vocab.py`; no summon cap; `flavor_text` merged into `flavor`.
+      Next: phase 2, the generator.
+  - [x] ~~Olaf's review of `docs/rules-text-style.md`~~ — settled
+        2026-12-09: statuses speak of "it", durations in turns (zones and
+        summon lifetimes in rounds, as the game counts them), American
+        spelling, no MTG habits beyond the split of mechanics and flavor.
   - [ ] Content tables still written in GDScript, which the editor will want
         as data: `WoundSystem.WOUND_TYPES` (names and descriptions),
         `RelationshipSystem`'s bands, `GameState.WORLDS`. Each moves to a
@@ -97,7 +97,7 @@ Worth watching for specifically:
 Then, depending on appetite:
 
 - **Content:** more quests (the board works but holds three, all hell),
-  empty perk flavour (the Perks section of `CONTENT.md`), cursed items.
+  empty perk flavor (the Perks section of `CONTENT.md`), cursed items.
 - **Systems:** the three approved combat designs below, prosthetic items
   (small, unblocks a fully-coded flow), or combat-UI polish (wound icons,
   per-arm damage popups).

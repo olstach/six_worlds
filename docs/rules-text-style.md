@@ -1,14 +1,15 @@
-# Rules text — style guide (DRAFT for Olaf's review)
+# Rules text — style guide
 
 How a `description` is written: the sentence a player reads to know exactly
 what something does. Spec: `docs/superpowers/specs/2026-12-09-content-editor-design.md`
-(5.2-5.4). The model is Magic: The Gathering's templating. The mechanics may be
-complex, but the text is complete, exact, and always worded the same way, so a
-player who has read one card can read them all.
+(5.2-5.4). What is taken from Magic: The Gathering is one thing: a clean split
+between a no-nonsense description of the mechanics and the flavor. The
+mechanics may be complex, but the description is complete, exact, and always
+worded the same way, so a player who has read one entry can read them all.
 
 `flavor` is the other field and none of this applies to it.
 
-Open questions are marked **[?]** and collected at the end.
+Settled with Olaf on 2026-12-09 (section 12).
 
 ## 1. What a description must do
 
@@ -31,7 +32,7 @@ One effect per sentence, in this order:
 > At the start of your turn, each enemy within 2 tiles takes 5 fire damage.
 >
 > Each enemy in the area must make a Finesse save (hard). On a fail, it is
-> **Blinded** for 3 rounds.
+> **Blinded** for 3 turns.
 
 Several effects: one sentence each, in the order the game resolves them.
 
@@ -45,9 +46,9 @@ Several effects: one sentence each, in the order the game resolves them.
 - **It**: the unit carrying a status, inside that status's own text.
 - **Its source**: whoever applied the status.
 
-**[?]** A status's text is read on whoever carries it, often an enemy. "You"
-is wrong there. Proposal: a status speaks of "it" and "its source"; a perk,
-item or spell speaks of "you".
+A status's text is read on whoever carries it, often an enemy, so a status
+speaks of "it" and "its source"; a perk, item, trait, spell or technique
+speaks of "you".
 
 ## 4. Time
 
@@ -57,16 +58,20 @@ Fixed words, nothing else:
 |---|---|
 | at the start of your turn / its turn | once, as that unit's turn begins |
 | at the end of your turn / its turn | once, as that unit's turn ends |
-| for N rounds | **[?]** see below |
+| for N turns | a status: N of its carrier's turns |
+| for N rounds | a zone or a summon's lifetime: N rounds |
 | until the end of the fight | the rest of this fight |
 | once per turn / once per fight | the limit on a trigger |
 | this turn / this round | until that turn / round ends |
 
-**[?] Turns or rounds.** A round is every unit acting once; a turn is one
-unit's. Today the tooltips say "turns" for status durations. The guide should
-pick the word that matches how durations count down (by the carrier's turns,
-or by rounds), and the glossary defines both. To check in code before the
-generator is written.
+**Turns and rounds.** A round is every unit acting once; a turn is one unit's
+go. A status counts down at the start of its carrier's turn
+(`CombatManager._process_status_effects`), so its duration is in **turns**.
+Things that belong to the ground or the fight, not to a unit (zones, a
+summon's lifetime), count down once per round (`_tick_zones`,
+`_tick_decoys`), so theirs is in **rounds**. Usually the same number of
+beats, but not always: a unit given a bonus turn burns a turn of each of its
+statuses, and a zone does not care. The glossary defines both words.
 
 ## 5. When, while, if
 
@@ -81,15 +86,15 @@ generator is written.
 
 ## 6. Numbers
 
-- Always digits: "3 rounds", "5 fire damage", never "three".
+- Always digits: "3 turns", "5 fire damage", never "three".
 - A number that grows is a token (spec 5.4), worded as what it equals:
   - "damage equal to twice your spellpower"
   - "20 fire damage plus your spellpower"
   - "1 more creature per 40 spellpower"
 - Percentages: "25% of its maximum HP", "+10% dodge".
 - A range: "2–12" with an en dash.
-- **Every limit is stated.** A duration kept within 2–12 rounds says so: "for
-  rounds equal to your spellpower (2–12)". A trigger's default limit (3 per
+- **Every limit is stated.** A duration kept within 2–12 says so: "for
+  turns equal to your spellpower (2–12)". A trigger's default limit (3 per
   turn) is stated whenever the trigger has one.
 - No placeholder phrases. "(or the spell's value)" and "(the spell's
   duration)" are not rules text; the generator states the number, or the token
@@ -102,7 +107,7 @@ generator is written.
 One template:
 
 > The target must make a Constitution save (medium). On a fail, it is
-> **Poisoned** for 3 rounds. On a pass, it takes half damage.
+> **Poisoned** for 3 turns. On a pass, it takes half damage.
 
 - The save's attribute is capitalised; the difficulty word follows in
   brackets, from the one ladder: trivial, easy, medium, hard, very hard,
@@ -128,8 +133,8 @@ a new application renews its duration."
 
 ## 10. Words and spelling
 
-- British spelling in player text ("armour", "colour", "defence"). **[?]** The
-  data and code say `armor`; the player-facing word can differ from the key.
+- American spelling everywhere, player text included ("armor", "color",
+  "defense"), matching the data keys.
 - Damage types in lower case: "fire damage", "physical damage".
 - Attributes capitalised: Strength, Finesse, Focus.
 - Resources lower case: HP, mana, stamina.
@@ -141,11 +146,14 @@ a new application renews its duration."
 | 1 physical damage (or the spell's value) at the start of each turn | At the start of its turn, it takes `{1|value}` physical damage. (The token shows the number the applying spell set, 1 if none.) |
 | at the start of its turn (around it, within 3 tiles): heals 5% of the caster's Spellpower HP | At the start of its turn, each ally within 3 tiles regains HP equal to 5% of its source's spellpower. |
 | Mantra Medicine Buddha Deity (999 turns) | ... it gains **Mantra Medicine Buddha Deity** until the end of the fight. |
-| Blinded (the spell's duration) | **Blinded** for rounds equal to your spellpower (2–12). |
+| Blinded (the spell's duration) | **Blinded** for turns equal to your spellpower (2–12). |
 
-## 12. Open questions for Olaf
+## 12. Settled (Olaf, 2026-12-09)
 
-1. Statuses speak of "it" and "its source"; perks, items and spells of "you"?
-2. Turns or rounds for durations (once the code is checked).
-3. British spelling in player text while keys stay `armor`?
-4. Anything from MTG's templating you want kept or avoided?
+1. A status speaks of "it" and "its source"; perks, items, traits, spells
+   and techniques of "you" (section 3).
+2. Durations are in turns. Zones and summon lifetimes count rounds, because
+   that is what the game does; the glossary defines both (section 4).
+3. American spelling throughout. A British spelling met in the code or the
+   docs is fixed then; no sweep.
+4. Nothing from MTG beyond the clean split of mechanics and flavor.

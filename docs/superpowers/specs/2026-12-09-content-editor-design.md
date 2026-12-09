@@ -8,7 +8,7 @@ overview. This stage gives Olaf two things:
 
 - **An atlas and editor**: a local web app with a tab per kind of content
   (perks, spells, items, companions ...), where any entry can be read, its
-  description and flavour written, its effects picked from the vocabulary
+  description and flavor written, its effects picked from the vocabulary
   with tooltips, and its numbers tweaked. It also shows what everything does
   and where the gaps are.
 - **Player-facing rules text**: every entry's `description` is a clear,
@@ -36,9 +36,9 @@ from this stage:
 1. **`vocab.json`**: the vocabulary (names, field tables, defaults, wordings,
    glossary) as data, read by Godot, the Python validator, the rules-text
    generator and the editor.
-2. **`description` / `flavour` split**: `description` is the mechanics
+2. **`description` / `flavor` split**: `description` is the mechanics
    sentence, generated from the effects and hand-polishable; `flavor` is
-   flavour.
+   flavor.
 3. **Tokenized descriptions**: the moving parts of a description point at
    the data, so the game can show their live value.
 4. **The editor**: atlas (read-only) first, then editing, then building
@@ -84,9 +84,9 @@ Rejected: three copies (GDScript, the Python mirror, the schema). (b) A data
 file every reader loads. *Chosen*: it removes the regex mirror and the
 "change it here, change it there" duty.
 
-**The flavour key.** `flavor` (605 entries, read by code) vs `flavour`.
-*Chosen*: the key is `flavor`, the smaller migration. Every label Olaf
-reads (the editor, `CONTENT.md`) says **Flavour**. `flavor_text` (118
+**The flavor key.** `flavor` (605 entries, read by code) vs `flavour`.
+*Chosen*: the key is `flavor`, the smaller migration, and (Olaf, 2026-12-09)
+the project uses American spelling throughout, labels included. `flavor_text` (118
 entries, companions only) merges into `flavor`.
 
 ## 5. The design
@@ -117,12 +117,12 @@ The rule "a list contains only what is built" stays. A new check: a name
 with no wording fails validation, as `verify_tooltips`' every-flag check
 does today.
 
-### 5.2 Description and flavour
+### 5.2 Description and flavor
 
 - `description` is the mechanics: clear, complete, player-facing. It is
   stored in the entry, written by the generator from the effects, and may
   be polished by hand.
-- `flavor` is flavour. The generator never touches it.
+- `flavor` is flavor. The generator never touches it.
 - The 156 description-only perks keep their descriptions as they are. There
   the text is the design of a system not yet built (TODO §14), and the
   generator has no effects to word.
@@ -232,7 +232,7 @@ it warns if `CONTENT.md` changes while it is open. A Verify button runs
 item generation tables, Upgrades, Traits, Races, Companions, Enemies,
 Summons, Terrain, Camp, Shops, Glossary, plus read-only Events and Quests.
 
-**Each entry**: description (tokens as chips), flavour, the numbers, the
+**Each entry**: description (tokens as chips), flavor, the numbers, the
 effects as an indented tree, the raw JSON one click away, and links both
 ways: a status lists the spells, perks and items that apply it; a perk
 lists the statuses it uses.
@@ -253,7 +253,7 @@ statuses per category; empty cells are the holes.
 
 **The review queue** for the existing descriptions: each beside its
 generated draft, with three actions: keep (it becomes hand-written), take
-the draft, or move it to flavour and take the draft. Nothing is changed in
+the draft, or move it to flavor and take the draft. Nothing is changed in
 bulk.
 
 **The effect builder**: "add effect" opens the ops grouped by what they do
@@ -304,7 +304,7 @@ nothing; without the file the balance view is simply absent.
    description states and their checks in `verify_all`.
 3. **The atlas, read-only.** Server, tabs, entries, links, search, gaps,
    coverage, what changed.
-4. **Editing.** Numbers, description, flavour; the review queue.
+4. **Editing.** Numbers, description, flavor; the review queue.
 5. **The effect builder.**
 6. **Create, duplicate, delete.**
 7. **The game shows the descriptions** (home): tokens with live values,
@@ -357,10 +357,12 @@ Plan: `docs/superpowers/plans/2026-12-09-content-editor-phase1.md`.
 - No summon cap, and no placement radius either (it was a second hidden cap:
   48 tiles). Recorded in `spell_changes_3b.json` (Mirror Image, strong caster:
   39 images).
-- `flavor_text` merged into `flavor`; `CONTENT.md` labels it `flavour:` and
-  still reads the old `flavor:` label (`mdformat.LABEL_ALIASES`). Old saves
+- `flavor_text` merged into `flavor`, labelled `flavor:` in `CONTENT.md`
+  (for a day it was `flavour:`; `mdformat.LABEL_ALIASES` still reads that). Old saves
   migrate (`SaveManager.migrate_character_fields`).
-- `docs/rules-text-style.md`: the style guide, a DRAFT with four open
-  questions for Olaf.
+- `docs/rules-text-style.md`: the style guide; Olaf answered its four
+  questions the same day (statuses speak of "it", durations in turns,
+  American spelling, no MTG habits beyond the clean split of mechanics and
+  flavor).
 - Deferred as the plan said: field types (phase 5, with the effect builder
   that reads them), wordings and the glossary (phase 2).

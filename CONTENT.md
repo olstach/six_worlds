@@ -1811,7 +1811,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Red Devil `red_devil`
 
 - **Brother Karnak** `karnak` — cost 750 · background guard
-  - flavour: A red devil cast out of the Infernal Guard for showing mercy to a damned soul. He carries the contradiction quietly.
+  - flavor: A red devil cast out of the Infernal Guard for showing mercy to a damned soul. He carries the contradiction quietly.
   - skills: martial_arts, unarmed, yoga, fire_magic
   - traits: devout, brave
   - notes:
@@ -1819,7 +1819,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why devout, brave: Showed mercy at great personal cost — faith-driven act, genuine courage
 - **Serji** `serji` — cost 650 · background former_soldier
-  - flavour: The biggest man in the hot hell gym — and the one who walked out. Not because he won, but because winning there stopped meaning anything.
+  - flavor: The biggest man in the hot hell gym — and the one who walked out. Not because he won, but because winning there stopped meaning anything.
   - skills: unarmed, might, leadership
   - traits: war_hardened, composed
   - notes:
@@ -1827,7 +1827,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why war_hardened, composed: Left the gym when winning stopped meaning anything — violence-desensitised but at peace with that
 - **Red Peony** `red_peony` — cost 600 · background former_soldier
-  - flavour: She carries a two-handed club the size of a small tree and moves like she knows exactly how much space she takes up. A lot.
+  - flavor: She carries a two-handed club the size of a small tree and moves like she knows exactly how much space she takes up. A lot.
   - skills: maces, might, armor
   - traits: strong, hot_tempered
   - notes:
@@ -1835,7 +1835,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why strong, hot_tempered: Enormous physical presence, moves like she owns the space
 - **Raktamatta** `raktamatta` — cost 550 · background farmer
-  - flavour: A law-abiding butcher who followed every regulation, filed every permit, and enjoyed his work with a thoroughness that made inspectors nervous.
+  - flavor: A law-abiding butcher who followed every regulation, filed every permit, and enjoyed his work with a thoroughness that made inspectors nervous.
   - skills: axes, spears, smithing
   - traits: fastidious, stubborn
   - notes:
@@ -1843,7 +1843,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why fastidious, stubborn: Every permit filed, every regulation followed — meticulous, inflexible
 - **Jawbreaker** `jawbreaker` — cost 500 · background raider
-  - flavour: Fast, reckless, and deeply committed to the principle that the best defence is a fractured orbital bone. Also picks pockets while they're down.
+  - flavor: Fast, reckless, and deeply committed to the principle that the best defence is a fractured orbital bone. Also picks pockets while they're down.
   - skills: unarmed, daggers, thievery
   - traits: quick, gambler
   - notes:
@@ -1851,7 +1851,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why quick, gambler: Fast, reckless, pocket-picking mid-fight — natural reflexes and high-risk instincts
 - **Tejasimha** `tejasimha` — cost 750 · background raider
-  - flavour: First matches, then houses, then whole districts. He died laughing in a fire he started — hearty, genuine laughter, right to the end.
+  - flavor: First matches, then houses, then whole districts. He died laughing in a fire he started — hearty, genuine laughter, right to the end.
   - skills: fire_magic, ritual, sorcery
   - traits: curious, vain
   - notes:
@@ -1862,7 +1862,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Blue Devil `blue_devil`
 
 - **Water Lily** `water_lily` — cost 700 · background farmer
-  - flavour: A village girl drowned as punishment for being found in bed with another girl. She has been very quiet ever since, but her stillness is not grief.
+  - flavor: A village girl drowned as punishment for being found in bed with another girl. She has been very quiet ever since, but her stillness is not grief.
   - skills: water_magic, yoga, white_magic
   - traits: composed, brave
   - notes:
@@ -1870,7 +1870,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why composed, brave: "Her stillness is not grief" — resolved, not broken; brave enough to be who she was
 - **Dvijihva** `dvijihva` — cost 800 · background scholar
-  - flavour:
+  - flavor:
     > A sorcerer for hire who worked for two rival clients simultaneously, studying both thoroughly. He was killed when they compared notes. He considers this an occupational hazard.
   - skills: enchantment, sorcery, learning
   - traits: greedy, stubborn
@@ -1879,7 +1879,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why greedy, stubborn: Worked two rivals simultaneously and was shocked it went wrong — greedy and absolutely certain it would work
 - **Yaga Mataji** `yaga_mataji` — cost 700 · background merchant
-  - flavour: An old innkeeper who poisoned guests she found sinful. Her criteria were specific, her dosing was precise, and she kept excellent records.
+  - flavor: An old innkeeper who poisoned guests she found sinful. Her criteria were specific, her dosing was precise, and she kept excellent records.
   - skills: alchemy, black_magic, ritual
   - traits: fastidious, suspicious
   - notes:
@@ -1887,7 +1887,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why fastidious, suspicious: Specific criteria for who gets poisoned; trusted no one's judgment but her own
 - **Niyamendra** `niyamendra` — cost 600 · background noble
-  - flavour:
+  - flavor:
     > Court bureaucrat of a petty king, who found his true calling in the invention of regulations. He can freeze any ordinary process in place — paperwork is eternal.
   - skills: persuasion, logistics, water_magic
   - traits: fastidious, patient
@@ -1899,7 +1899,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Green Devil `green_devil`
 
 - **Leraya** `leraya` — cost 650 · background hunter
-  - flavour: A huntsman who grew bored with animals and started tracking people instead. The challenge was the point. He is still tracking.
+  - flavor: A huntsman who grew bored with animals and started tracking people instead. The challenge was the point. He is still tracking.
   - skills: ranged, guile, daggers
   - traits: curious, stubborn
   - notes:
@@ -1907,7 +1907,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why curious, stubborn: Switched from animals to people for the challenge; relentless once he picks a target
 - **Samvibrahmi** `samvibrahmi` — cost 600 · background noble
-  - flavour:
+  - flavor:
     > Driven by constant suspicion of assassination, he prepared obsessively for every conceivable threat. He was ultimately killed by a cabbage cart. He still doesn't know how they did it.
   - skills: guile, daggers, learning
   - traits: paranoid, suspicious
@@ -1916,7 +1916,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why paranoid, suspicious: Obsessively prepared for every threat; died to a cabbage cart
 - **Vāyuvega** `vayuvega` — cost 750 · background former_soldier
-  - flavour: Battle mage for a gang in life — a firm believer in hitting hard first and letting the questions sort themselves out among the survivors.
+  - flavor: Battle mage for a gang in life — a firm believer in hitting hard first and letting the questions sort themselves out among the survivors.
   - skills: air_magic, sorcery, ritual
   - traits: hot_tempered, brave
   - notes:
@@ -1924,7 +1924,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why hot_tempered, brave: Hit hard first, let survivors ask questions — impulsive but fearless
 - **Angulimāla** `angulimala` — cost 700 · background executioner
-  - flavour: Executioner of a crime syndicate, known for a particular professional habit involving fingers. He is fast, precise, and oddly graceful about it.
+  - flavor: Executioner of a crime syndicate, known for a particular professional habit involving fingers. He is fast, precise, and oddly graceful about it.
   - skills: swords, grace, ranged
   - traits: fastidious, sharp_memory
   - notes:
@@ -1935,7 +1935,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Yellow Devil `yellow_devil`
 
 - **Kanjus** `kanjus` — cost 600 · background merchant
-  - flavour:
+  - flavor:
     > Owner of a textile manufactory, maximiser of profit, minimiser of worker wellbeing. In hell he applies the same efficiency to whatever operation he finds himself part of.
   - skills: logistics, trade, smithing
   - traits: greedy, stubborn
@@ -1944,7 +1944,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why greedy, stubborn: Maximum profit, minimum worker wellbeing — inflexible efficiency maximiser
 - **Sarpatailaka** `sarpatailaka` — cost 650 · background merchant
-  - flavour: A trader in snake oil and false cures, who offered hope where real treatment was available. The daggers are for customers who want a refund.
+  - flavor: A trader in snake oil and false cures, who offered hope where real treatment was available. The daggers are for customers who want a refund.
   - skills: trade, daggers, earth_magic
   - traits: greedy, gambler
   - notes:
@@ -1952,7 +1952,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why greedy, gambler: Snake oil merchant — high-margin, high-risk operation
 - **Shiny Needle** `shiny_needle` — cost 750 · background noble
-  - flavour:
+  - flavor:
     > She prided herself on being the prettiest. When age threatened that, she found an elegant solution — draining the lifeforce of rivals through carefully rehearsed enchantments. She called it skincare.
   - skills: performance, enchantment, earth_magic
   - traits: vain, addiction
@@ -1964,7 +1964,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Black Devil `black_devil`
 
 - **Princess Spiderface** `princess_spiderface` — cost 800 · background noble
-  - flavour: Actually rather nice, though the face doesn't help first impressions. She calls the spirits she summons by name and asks how they've been.
+  - flavor: Actually rather nice, though the face doesn't help first impressions. She calls the spirits she summons by name and asks how they've been.
   - skills: space_magic, white_magic, persuasion
   - traits: generous, trusting
   - notes:
@@ -1972,7 +1972,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why generous, trusting: Actually rather nice; calls spirits by name, asks how they've been
 - **Sineater Thirteen** `sineater_thirteen` — cost 900 · background penitent
-  - flavour:
+  - flavor:
     > Born from a splinter of dark energy left when a primordial Srid was shattered by a wrathful Buddha. It has absorbed twelve previous identities and is still hungry.
   - skills: black_magic, space_magic, ritual
   - traits: haunted, curious
@@ -1981,7 +1981,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why haunted, curious: Absorbed twelve previous identities and is still hungry — each one haunts, each one fascinates
 - **Dyūtapati** `dyutapati` — cost 700 · background merchant
-  - flavour: Owner of a casino in hell — cigar always lit, odds always in his favour, smile always present. The house wins. He is the house.
+  - flavor: Owner of a casino in hell — cigar always lit, odds always in his favour, smile always present. The house wins. He is the house.
   - skills: persuasion, trade, guile
   - traits: greedy, patient
   - notes:
@@ -1989,7 +1989,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why greedy, patient: Casino owner, odds always in his favour — calculating and willing to wait as long as it takes
 - **Coolhead Hotblood** `coolhead_hotblood` — cost 700 · background infernal_scribe
-  - flavour: A people-pleasing librarian who let frustration build in his innards like an alchemical retort. One day the seal broke. He found the experience clarifying.
+  - flavor: A people-pleasing librarian who let frustration build in his innards like an alchemical retort. One day the seal broke. He found the experience clarifying.
   - skills: black_magic, sorcery, unarmed
   - traits: hot_tempered, sharp_memory
   - notes:
@@ -2000,7 +2000,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### White Devil `white_devil`
 
 - **Ayurmangala** `ayurmangala` — cost 850 · background scholar
-  - flavour:
+  - flavor:
     > Fascinated by humanoid anatomy the way a botanist is fascinated by plants. Can be persuaded to forego vivisection of party members — keeping them alive is, after all, a more interesting experiment.
   - skills: medicine, daggers, alchemy
   - traits: curious, fastidious
@@ -2009,7 +2009,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why curious, fastidious: Studies anatomy with botanical thoroughness — fascinated, precise
 - **Amlamarjari** `amlamarjari` — cost 750 · background reveler
-  - flavour: Party girl who found ways to patch up her comrades long after they couldn't go on. Her healing is excellent. Her bedside manner is chaotic.
+  - flavor: Party girl who found ways to patch up her comrades long after they couldn't go on. Her healing is excellent. Her bedside manner is chaotic.
   - skills: white_magic, comedy, alchemy
   - traits: generous, night_drinker
   - notes:
@@ -2017,7 +2017,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why generous, night_drinker: Patches everyone up after the party; reliable at both
 - **Vimohini** `vimohini` — cost 850 · background penitent
-  - flavour:
+  - flavor:
     > In life, a mystic whose visions were so vivid that entire communities reshaped themselves around her prophecies. She wasn't lying. She genuinely saw another reality. In hell, the visions have teeth.
   - skills: enchantment, summoning, guile
   - traits: dreamer, haunted
@@ -2031,7 +2031,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Rolang `rolang`
 
 - **Tsering** `tsering` — cost 500 · background shambler
-  - flavour:
+  - flavor:
     > Worked every day of his life with diligence and nothing to show for it. No time to rest, no time to reflect. He is still moving, still laboring. He is not entirely sure why.
   - skills: axes, armor, logistics
   - traits: stubborn, war_hardened
@@ -2040,7 +2040,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why stubborn, war_hardened: Still moving, still laboring — habit outlasted understanding; the body just keeps going
 - **Drupchen** `drupchen` — cost 650 · background monk
-  - flavour:
+  - flavor:
     > Performed every ritual, recited every text, accumulated every merit point. Believed none of it. He is in the hungry ghost realm, which he finds philosophically interesting now that he can no longer attribute it to coincidence.
   - skills: ritual, yoga, maces
   - traits: lapsed, stubborn
@@ -2052,7 +2052,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Preserved `preserved`
 
 - **Rasabhava** `rasabhava` — cost 800 · background charnel_yogi
-  - flavour: His formula for eternal preservation was correct in every detail. He finished mixing it the night before he died. He has had some time to consider the timing.
+  - flavor: His formula for eternal preservation was correct in every detail. He finished mixing it the night before he died. He has had some time to consider the timing.
   - skills: alchemy, summoning, enchantment
   - traits: curious, composed
   - notes:
@@ -2060,7 +2060,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why curious, composed: Formula was perfect; timing was not. Still reviewing it calmly.
 - **Saka** `saka` — cost 650 · background hunter
-  - flavour:
+  - flavor:
     > Desiccated by the white salt flats of a desert that keeps its dead well. Still carrying the composite bow he carved from horn and sinew. Still knows which direction the game runs.
   - skills: ranged, guile, logistics
   - traits: patient, stubborn
@@ -2069,7 +2069,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why patient, stubborn: Desiccated but still carrying the bow; still knows which way the game runs
 - **Mehr** `mehr` — cost 900 · background priest
-  - flavour: Tall, one-eyed, recovered from a tar pit with most of her prophecies intact. The one that failed was accurate. The court simply did not want to hear it.
+  - flavor: Tall, one-eyed, recovered from a tar pit with most of her prophecies intact. The one that failed was accurate. The court simply did not want to hear it.
   - skills: fire_magic, space_magic, medicine
   - traits: sharp_eyed, brave
   - notes:
@@ -2077,7 +2077,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why sharp_eyed, brave: One-eyed prophet who told the truth the court didn't want to hear
 - **Khedrup** `khedrup` — cost 750 · background charnel_yogi
-  - flavour:
+  - flavor:
     > Treated the dharma as a system to be optimized. Found every multiplying formula, every auspicious day, every legitimate shortcut. He preserved himself flawlessly. He is still in the hungry ghost realm. He is reviewing his calculations.
   - skills: alchemy, ritual, black_magic
   - traits: stubborn, superstitious
@@ -2089,7 +2089,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Shaza `shaza`
 
 - **Vilasa** `vilasa` — cost 700 · background noble
-  - flavour:
+  - flavor:
     > Boredom is a dangerous condition in a man without constraints and an unshakeable certainty of his own superiority. He passed through every conventional pleasure and kept going. By the end, the only question was what came next.
   - skills: persuasion, guile, black_magic
   - traits: vain, greedy
@@ -2098,7 +2098,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why vain, greedy: Certainty of superiority led to consuming every experience — vanity feeding hunger
 - **Marmajna** `marmajna` — cost 750 · background healer
-  - flavour:
+  - flavor:
     > A physician of genuine skill who understood the body as a system of resources. He began with cadavers. The logic that followed was, he still insists, impeccable. Exactly where the line was — he is still working on that.
   - skills: medicine, alchemy, sorcery
   - traits: curious, stubborn
@@ -2110,7 +2110,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Yidag `yidag`
 
 - **Kripana** `kripana` — cost 500 · background merchant
-  - flavour:
+  - flavor:
     > A wealthy man who spent nothing, ate little, and wore his clothing until it dissolved. He died sitting on his gold. In the hungry ghost realm, the gold is gone. The hunger is not.
   - skills: trade, thievery, daggers
   - traits: greedy, addiction
@@ -2119,7 +2119,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why greedy, addiction: Died sitting on his gold. The gold is gone. The hunger is not.
 - **Yasha** `yasha` — cost 550 · background bone_dancer
-  - flavour:
+  - flavor:
     > Always one performance away from being truly seen, truly remembered. Still performing. The halls are empty now but the hunger for recognition does not consult the audience.
   - skills: performance, persuasion, comedy
   - traits: vain, melancholic
@@ -2131,7 +2131,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Skeleton `skeleton`
 
 - **Nurse Bones** `nurse_bones` — cost 750 · background healer
-  - flavour: Non-violent by choice. She patches up whoever needs patching up, including enemies, which the party finds occasionally inconvenient.
+  - flavor: Non-violent by choice. She patches up whoever needs patching up, including enemies, which the party finds occasionally inconvenient.
   - skills: white_magic, medicine, grace
   - traits: generous, devout
   - notes:
@@ -2139,7 +2139,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why generous, devout: Non-violent by principle; patches enemies if they need it — principled care
 - **Hustle Bones** `hustle_bones` — cost 650 · background merchant
-  - flavour: Has traded his finger joints for better deals, his ribs for bulk discounts, and one femur for something he won't discuss. Still in profit, last he checked.
+  - flavor: Has traded his finger joints for better deals, his ribs for bulk discounts, and one femur for something he won't discuss. Still in profit, last he checked.
   - skills: trade, logistics, earth_magic
   - traits: greedy, gambler
   - notes:
@@ -2150,7 +2150,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Vetala `vetala`
 
 - **Prashan** `prashan` — cost 800 · background scholar
-  - flavour:
+  - flavor:
     > Spent centuries asking riddles at crossroads. When the charnel grounds ran short of interesting passersby, he went looking for them. He is still looking for the question no one can answer.
   - skills: learning, persuasion, ritual
   - traits: curious, sharp_memory
@@ -2162,7 +2162,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Dralha `dralha`
 
 - **Temba** `temba` — cost 850 · background warrior
-  - flavour:
+  - flavor:
     > Outcast at twelve. Followed at twenty. United the clans at thirty-five through sheer force of demonstrated possibility — showing them what happened when people stopped fighting each other long enough to eat. He never stopped being the outcast kid trying to feed people through a bad winter.
   - skills: leadership, swords, armor
   - traits: generous, brave
@@ -2174,7 +2174,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Iron Skeleton `skeleton_iron`
 
 - **Iron Oath** `iron_oath` — cost 650 · background former_soldier
-  - flavour:
+  - flavor:
     > His commanding officer fell in battle three hundred years ago. The order to stand down was never transmitted. He kept his post. He is not pleased about having been relieved of it.
   - skills: swords, might, armor
   - traits: stubborn, war_hardened
@@ -2186,7 +2186,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Turquoise Skeleton `skeleton_turquoise`
 
 - **The Chronicler** `the_chronicler` — cost 700 · background bone_dancer
-  - flavour: Remembers the genealogies of peoples who left no other trace anywhere in the six worlds. Recites them anyway. Someone has to.
+  - flavor: Remembers the genealogies of peoples who left no other trace anywhere in the six worlds. Recites them anyway. Someone has to.
   - skills: learning, performance, comedy
   - traits: sharp_memory, melancholic
   - notes:
@@ -2197,7 +2197,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Silver Skeleton `skeleton_silver`
 
 - **Nyingje** `nyingje` — cost 800 · background monk
-  - flavour:
+  - flavor:
     > Made a vow to remain until every being in this realm found its way out. Still here. Still trying. Probably the oldest being in the charnel grounds, and the least troubled by it.
   - skills: yoga, white_magic, medicine
   - traits: patient, devout
@@ -2209,7 +2209,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Copper Skeleton `skeleton_copper`
 
 - **Shantipala** `shantipala` — cost 750 · background diplomat
-  - flavour:
+  - flavor:
     > Brokered peace between enemies by naming what each side secretly needed and daring them to deny it out loud. Now performs the same service at the Skeleton King's copper mirror court, with mixed results.
   - skills: persuasion, leadership, fire_magic
   - traits: trusting, generous
@@ -2221,7 +2221,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Golden Skeleton `skeleton_golden`
 
 - **Peldon** `peldon` — cost 600 · background merchant
-  - flavour:
+  - flavor:
     > Ran the village market for forty years. Knew every price, every shortage, every family's circumstances. Indispensable and invisible in equal measure. She finds she cannot stop being useful.
   - skills: logistics, trade, medicine
   - traits: generous, patient
@@ -2233,7 +2233,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Dré `dre`
 
 - **Chöki** `choki` — cost 700 · background wanderer
-  - flavour:
+  - flavor:
     > Left to gather in the forest. Came back to find the village gone — a flash flood, no warning, nothing left. Drowned herself in the same river three days later. Still here, still not sure what she is waiting for.
   - skills: water_magic, enchantment, logistics
   - traits: grief_struck, melancholic
@@ -2242,7 +2242,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why grief_struck, melancholic: Lost her entire village to a flash flood; still not sure what she is waiting for
 - **Nangwa** `nangwa` — cost 750 · background scholar
-  - flavour:
+  - flavor:
     > Died mid-sentence, mid-proof, mid-thought. The argument is almost certainly sound. He just needs a moment to finish it. He has needed this moment for quite some time now.
   - skills: learning, space_magic, enchantment
   - traits: curious, stubborn
@@ -2254,7 +2254,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Gyelpo `gyelpo`
 
 - **Durvasa** `durvasa` — cost 900 · background plague_victim
-  - flavour:
+  - flavor:
     > Professional curse-caster, contract work only, reliable until his final commission. His target had a solid practice of the Devourer of Curses. The invoice was never collected.
   - skills: sorcery, air_magic, ritual
   - traits: blood_handed, stubborn
@@ -2263,7 +2263,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     >
     > Why blood_handed, stubborn: Professional curse work; final commission backfired. The invoice was never collected.
 - **Gomchen** `gomchen` — cost 850 · background monk
-  - flavour:
+  - flavor:
     > A master of ten thousand sutras who found that political dominance within the monastery walls required a different kind of mastery. He acquired it. He was very good at it. He is here.
   - skills: ritual, sorcery, leadership
   - traits: lapsed, vain
@@ -2277,23 +2277,23 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Naga `naga`
 
 - **Shesharati** `shesharati` — cost 900 · background tide_seer · zone ocean
-  - flavour:
+  - flavor:
     > Reads the tide the way other people read faces, and has stopped pretending this is a metaphor. She left the palace because the court wanted prophecies and she only had weather.
   - skills: water_magic, sorcery, enchantment
   - traits: patient, curious
 - **Anavatapta** `anavatapta` — cost 950 · background palace_vizier · zone ocean
-  - flavour: Forty years of naga court administration and not one raised voice. He can find the sentence that ends an argument, and he has never once enjoyed using it.
+  - flavor: Forty years of naga court administration and not one raised voice. He can find the sentence that ends an argument, and he has never once enjoyed using it.
   - skills: persuasion, water_magic, grace
   - traits: patient, composed
 
 ### Karka `karka`
 
 - **Kambu** `kambu` — cost 700 · background coral_guard · zone ocean
-  - flavour: Held one gap in the reef wall for nineteen years. Nothing got past. He does not consider this an achievement — it was simply his place in this life.
+  - flavor: Held one gap in the reef wall for nineteen years. Nothing got past. He does not consider this an achievement — it was simply his place in this life.
   - skills: armor, spears, might
   - traits: stubborn, brave
 - **Vajradanti** `vajradanti` — cost 850 · background vent_warden · zone ocean
-  - flavour:
+  - flavor:
     > Farms the boiling seams where the water comes up from under the world. Everything she knows about sorcery she worked out alone, at depth, with only the spirits to correct her.
   - skills: fire_magic, water_magic, sorcery
   - traits: hard_of_hearing, iron_stomach
@@ -2301,25 +2301,25 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Makara `makara`
 
 - **Timingila** `timingila` — cost 800 · background deep_hunter · zone ocean
-  - flavour: Hunts alone in water where the light does not reach. Speaks rarely and with long pauses, as though surfacing between each sentence.
+  - flavor: Hunts alone in water where the light does not reach. Speaks rarely and with long pauses, as though surfacing between each sentence.
   - skills: spears, ranged, water_magic
   - traits: quick, suspicious
 - **Setubandha** `setubandha` — cost 1000 · background boundary_walker · zone ocean
-  - flavour: Walks the line between salt and fresh, deep and shallow, this realm and the next. Claims the boundaries are the only places where anything real happens.
+  - flavor: Walks the line between salt and fresh, deep and shallow, this realm and the next. Claims the boundaries are the only places where anything real happens.
   - skills: water_magic, black_magic, space_magic
   - traits: curious, night_owl
 
 ### Matsya `matsya`
 
 - **Minakshi** `minakshi` — cost 750 · background sea_dancer · zone ocean
-  - flavour: Dances the shoal-turns that keep a school alive — a thousand bodies changing direction as one. Out of the water she is merely extraordinary.
+  - flavor: Dances the shoal-turns that keep a school alive — a thousand bodies changing direction as one. Out of the water she is merely extraordinary.
   - skills: performance, water_magic, grace
   - traits: attractive, quick
 
 ### Kapota `kapota`
 
 - **Phenaka** `phenaka` — cost 650 · background post_runner · zone ocean
-  - flavour:
+  - flavor:
     > Carries messages up and down four hundred miles of coast and knows every waypoint, every teahouse, and everyone's business. Delivers all of it, whether or not it was the message.
   - skills: grace, ranged, logistics
   - traits: quick, curious
@@ -2327,104 +2327,104 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Varaha `varaha`
 
 - **Ekadamshtra** `ekadamshtra` — cost 950 · background sounder_matron · zone forest
-  - flavour: Ran a sounder of forty for thirty years and handed it on cleanly, a rare event indeed. She eats last, sleeps with one eye open.
+  - flavor: Ran a sounder of forty for thirty years and handed it on cleanly, a rare event indeed. She eats last, sleeps with one eye open.
   - skills: might, earth_magic, logistics
   - traits: patient, generous
 - **Kandali** `kandali` — cost 800 · background mycelium_tender · zone forest
-  - flavour: Cultivates the fungal network under nine acres of forest floor and speaks about it the way other people speak about family. Do not step on the nine-year patch.
+  - flavor: Cultivates the fungal network under nine acres of forest floor and speaks about it the way other people speak about family. Do not step on the nine-year patch.
   - skills: medicine, earth_magic, alchemy
   - traits: fastidious, patient
 - **Phulla** `phulla` — cost 900 · background mycelium_tender · zone forest
-  - flavour:
+  - flavor:
     > They started out with oyster mushrooms, then learned the way of the morel, finally graduated to the little ones that speak. Now, they work healing and miracles, insisting the power flows through, not from them.
   - skills: white_magic, alchemy, earth_magic
   - traits: ascetic, warm_hearted
 - **Mrichha** `mrichha` — cost 1000 · background truffle_hunter · zone forest
-  - flavour: Disappearing from one clearing and appearing in another, bringing food and medicine. Others say they travel through the roots and hyphae.
+  - flavor: Disappearing from one clearing and appearing in another, bringing food and medicine. Others say they travel through the roots and hyphae.
   - skills: earth_magic, space_magic, yoga
   - traits: patient, pilgrim
 - **Runborn** `runborn` — cost 800 · background young_brave · zone forest
-  - flavour: Exiled from the sounder for killing a brother in a fit of rage. Now they seek redemption and self-discipline.
+  - flavor: Exiled from the sounder for killing a brother in a fit of rage. Now they seek redemption and self-discipline.
   - skills: might, unarmed, yoga
   - traits: hot_tempered, homesick
 - **Ghoraka** `ghoraka` — cost 1050 · background ancestor_priest · zone forest
-  - flavour:
+  - flavor:
     > When the wolves killed his sounder, he found a source of power deep in the grief and bloodlust. Now the wolves keep their distance, seeing the oily smoke seeping from his eyes.
   - skills: black_magic, ritual, earth_magic
   - traits: grudge_bearer, mourner
 - **Vasuda** `vasuda` — cost 850 · background hunter · zone forest
-  - flavour: Born too early, she was the weakest in the sounder. She found inventive ways to pull her weight and protect her kin.
+  - flavor: Born too early, she was the weakest in the sounder. She found inventive ways to pull her weight and protect her kin.
   - skills: ranged, armor, logistics
   - traits: quick, frail
 
 ### Marjara `marjara`
 
 - **Chitrangada** `chitrangada` — cost 850 · background canopy_ambush · zone forest
-  - flavour: Pale as limestone, silent as weather, entirely without malice. Killing is what a cat does, isn't it?
+  - flavor: Pale as limestone, silent as weather, entirely without malice. Killing is what a cat does, isn't it?
   - skills: unarmed, guile, grace
   - traits: quick, brave
 - **Kshanaka** `kshanaka` — cost 950 · background pleasure_dancer · zone forest
-  - flavour: How can you resist her eyes, her hips, her laughter? Wait — what did you say happened to her last master?
+  - flavor: How can you resist her eyes, her hips, her laughter? Wait — what did you say happened to her last master?
   - skills: persuasion, guile, grace
   - traits: attractive, flirt
 - **Sthiraka** `sthiraka` — cost 900 · background monk · zone forest
-  - flavour: The changing texture of the light is enough to keep him entertained. Better not bother him without a good reason, though.
+  - flavor: The changing texture of the light is enough to keep him entertained. Better not bother him without a good reason, though.
   - skills: martial_arts, yoga, grace
   - traits: patient, ascetic
 - **Niloka** `niloka` — cost 900 · background healer · zone forest
-  - flavour: I'm here to patch you up, child. Why? And why do you care, pray tell?
+  - flavor: I'm here to patch you up, child. Why? And why do you care, pray tell?
   - skills: white_magic, medicine, black_magic
   - traits: secret_bearer, clear_eyed
 - **Varika** `varika` — cost 850 · background smuggler · zone forest
-  - flavour: This, my lord? How did I acquire it? Oh, from a middle aged person of no particular characteristics, of course!
+  - flavor: This, my lord? How did I acquire it? Oh, from a middle aged person of no particular characteristics, of course!
   - skills: trade, thievery, daggers
   - traits: greedy, gossip
 - **Mandaka** `mandaka` — cost 950 · background cat_burglar · zone forest
-  - flavour: Third storey, no rope, and back down with the thing before the dog finished turning its head. Considers locks a personal challenge.
+  - flavor: Third storey, no rope, and back down with the thing before the dog finished turning its head. Considers locks a personal challenge.
   - skills: thievery, guile, grace
   - traits: quick, covetous
 - **Rupaka** `rupaka` — cost 1000 · background witch · zone forest
-  - flavour: They tried to change her into a proper little lady and failed. She tried to change them into newts and succeeded.
+  - flavor: They tried to change her into a proper little lady and failed. She tried to change them into newts and succeeded.
   - skills: sorcery, black_magic, enchantment
   - traits: stubborn, suspicious
 
 ### Rakshasa `rakshasa`
 
 - **Nishkasita** `nishkasita` — cost 700 · background hedonist · zone forest
-  - flavour:
+  - flavor:
     > A rakshasa who stopped hunting and started entertaining. His reasons are as mysterious as his past, but some things may be gleaned from how he handles a knife when cutting an onion.
   - skills: performance, daggers, grace
   - traits: vain, haunted
 - **Khara** `khara` — cost 1100 · background maneater · zone forest
-  - flavour: The one from the stories. She is aware there are stories, and has opinions about which of them are accurate.
+  - flavor: The one from the stories. She is aware there are stories, and has opinions about which of them are accurate.
   - skills: guile, unarmed, grace
   - traits: patient, hunter
 - **Kruddha** `kruddha` — cost 1100 · background blood_drinker · zone forest
-  - flavour: Taking such delight in the hunt, in the kill, in the tearing of flesh, must have a downside. But this is for the philosophers to ponder another day.
+  - flavor: Taking such delight in the hunt, in the kill, in the tearing of flesh, must have a downside. But this is for the philosophers to ponder another day.
   - skills: might, guile, black_magic
   - traits: hot_tempered, hunter
 - **Kabandha** `kabandha` — cost 1050 · background lord_of_the_range · zone forest
-  - flavour: Three valleys, every tree marked, and not one of them argued about it. Finds the party's habit of walking through places baffling.
+  - flavor: Three valleys, every tree marked, and not one of them argued about it. Finds the party's habit of walking through places baffling.
   - skills: might, martial_arts, armor
   - traits: stubborn, composed
 - **Takshari** `takshari` — cost 1000 · background ancestor_priest · zone forest
-  - flavour: Keeps the trophies, pours the mead, remembers which hero did what and to whom. The dead are less trouble than the living and better company.
+  - flavor: Keeps the trophies, pours the mead, remembers which hero did what and to whom. The dead are less trouble than the living and better company.
   - skills: ritual, white_magic, black_magic
   - traits: superstitious, mourner
 - **Unmatta** `unmatta` — cost 1150 · background the_sensate · zone forest
-  - flavour: Came down from the hills for one season of silk and wine and has not gone back in nine years. Insists he could stop. Nobody has asked him to.
+  - flavor: Came down from the hills for one season of silk and wine and has not gone back in nine years. Insists he could stop. Nobody has asked him to.
   - skills: persuasion, fire_magic, performance
   - traits: flirt, gourmand
 
 ### Vanara `vanara`
 
 - **Brihannala** `brihannala` — cost 750 · background troop_elder · zone forest
-  - flavour:
+  - flavor:
     > Retired from leading a troop of sixty and now collects stolen objects and unlikely stories with equal enthusiasm. Will trade you either for something you don't know.
   - skills: thievery, learning, trade
   - traits: curious, sharp_memory
 - **Phalguna** `phalguna` — cost 700 · background jugaad · zone forest
-  - flavour:
+  - flavor:
     > Can build anything out of anything given an afternoon and no supervision. Every solution is temporary, every temporary solution has now been load-bearing for six years.
   - skills: smithing, sorcery, ranged
   - traits: curious, forgetful
@@ -2432,123 +2432,123 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Gana `gana`
 
 - **Dirghajihva** `dirghajihva` — cost 900 · background elder_voice · zone forest
-  - flavour: She has never given an order; she yawns at the right moment and the argument ends. Now, greater challenges await her and the pack is fretful to see her go.
+  - flavor: She has never given an order; she yawns at the right moment and the argument ends. Now, greater challenges await her and the pack is fretful to see her go.
   - skills: ranged, persuasion, leadership
   - traits: composed, brave
 - **Saramaya** `saramaya` — cost 700 · background herbalist · zone forest
-  - flavour:
+  - flavor:
     > Gathers what grows on the ridge and treats whatever she finds hurt. Charges nothing, accepts everything, and so today again she went to sleep on an empty stomach.
   - skills: medicine, white_magic, earth_magic
   - traits: generous, trusting
 - **Dhvanika** `dhvanika` — cost 850 · background herbalist · zone forest
-  - flavour: She may be old, but she is far from senile — a glint in her eye, and in the knife she keeps half hidden.
+  - flavor: She may be old, but she is far from senile — a glint in her eye, and in the knife she keeps half hidden.
   - skills: water_magic, medicine, daggers
   - traits: patient, sharp_memory
 - **Sphotana** `sphotana` — cost 900 · background monk · zone forest
-  - flavour:
+  - flavor:
     > He woke from a nightmare to see his lair and his fur on fire, spreading from the dream into the world through his eyes and his breath. Now exiled, Sphotana seeks a way to contain his gifts.
   - skills: fire_magic, sorcery, yoga
   - traits: homesick, dreamer
 - **Ghoshaka** `ghoshaka` — cost 950 · background warrior · zone forest
-  - flavour: Born on a city wall a long way from any forest, and paid up as of last spring. Now he has come to the homeland of his ancestors for the first time in his life.
+  - flavor: Born on a city wall a long way from any forest, and paid up as of last spring. Now he has come to the homeland of his ancestors for the first time in his life.
   - skills: armor, swords, spears
   - traits: stubborn, pilgrim
 - **Nadaka** `nadaka` — cost 900 · background forest_singer · zone forest
-  - flavour: They were always a strange kid, unnerving others unable to figure out what it is that they really think, behind all those jokes and evasion.
+  - flavor: They were always a strange kid, unnerving others unable to figure out what it is that they really think, behind all those jokes and evasion.
   - skills: comedy, space_magic, guile
   - traits: curious, secret_bearer
 
 ### Mriga `mriga`
 
 - **Enakshi** `enakshi` — cost 750 · background antler_speaker · zone forest
-  - flavour: Has held the clearing eleven seasons running and has never once had to touch anyone to do it.
+  - flavor: Has held the clearing eleven seasons running and has never once had to touch anyone to do it.
   - skills: performance, grace, persuasion
   - traits: vain, duelist
 - **Shrutidhara** `shrutidhara` — cost 900 · background scarred_lead · zone forest
-  - flavour: Wrong twice in thirty years, and she will tell you about both before she tells you her name. Walks at the back now, where she can see everyone.
+  - flavor: Wrong twice in thirty years, and she will tell you about both before she tells you her name. Walks at the back now, where she can see everyone.
   - skills: leadership, persuasion, logistics
   - traits: patient, sharp_memory
 - **Trinavati** `trinavati` — cost 700 · background slope_herbalist · zone forest
-  - flavour: Knows the slope, the clay, and which of the two you need. Will not be hurried down a mountain.
+  - flavor: Knows the slope, the clay, and which of the two you need. Will not be hurried down a mountain.
   - skills: medicine, earth_magic, white_magic
   - traits: warm_hearted, early_riser
 - **Nayanika** `nayanika` — cost 950 · background reveler · zone forest
-  - flavour: Taken young, sold south, came back in silk with rings on every point. Holds your eye a moment past comfortable. Answers nothing.
+  - flavor: Taken young, sold south, came back in silk with rings on every point. Holds your eye a moment past comfortable. Answers nothing.
   - skills: enchantment, performance, yoga
   - traits: attractive, secret_bearer
 - **Himasara** `himasara` — cost 800 · background merchant · zone forest
-  - flavour: Comes down from the snow every second season with moss, antler-glue and prices. Has never once been cold in your presence and finds your fire excessive.
+  - flavor: Comes down from the snow every second season with moss, antler-glue and prices. Has never once been cold in your presence and finds your fire excessive.
   - skills: trade, medicine, spears
   - traits: scrimper, iron_stomach
 - **Vishanin** `vishanin` — cost 750 · background antler_speaker · zone forest
-  - flavour: Met a boar head-on once and has been dining out on it since. The scar is real. So, annoyingly, is the boar's.
+  - flavor: Met a boar head-on once and has been dining out on it since. The scar is real. So, annoyingly, is the boar's.
   - skills: unarmed, might, grace
   - traits: brave, braggart
 - **Chapala** `chapala` — cost 800 · background spy · zone forest
-  - flavour: Born between two wheels on a road nobody names. Prices everything, respects nothing, and is already somewhere else.
+  - flavor: Born between two wheels on a road nobody names. Prices everything, respects nothing, and is already somewhere else.
   - skills: daggers, trade, performance
   - traits: flirt, gossip
 - **Sarangi** `sarangi` — cost 1000 · background scholar · zone forest
-  - flavour: Comes back to the same meadow every dozen years for the tea and the grass, in that order. Remembers the meadow better than the meadow remembers itself.
+  - flavor: Comes back to the same meadow every dozen years for the tea and the grass, in that order. Remembers the meadow better than the meadow remembers itself.
   - skills: earth_magic, white_magic, alchemy
   - traits: ascetic, tea_ritualist
 
 ### Yaksha `yaksha`
 
 - **Sthanumati** `sthanumati` — cost 900 · background meadow_ward · zone meadow
-  - flavour:
+  - flavor:
     > Maintains the standing stones nobody else remembers the purpose of. She does not know either. She maintains them anyway, on the grounds that somebody clearly meant it.
   - skills: armor, maces, earth_magic
   - traits: devout, stubborn
 - **Maryadaka** `maryadaka` — cost 850 · background caravan_guard · zone meadow
-  - flavour:
+  - flavor:
     > Treats the trade road as a boundary, since for the length of the contract it is one. Has never lost a cargo, never been told what was in one, and would like to keep it that way.
   - skills: spears, armor, persuasion
   - traits: suspicious, incurious
 - **Palaka** `palaka` — cost 800 · background still_hunter · zone meadow
-  - flavour:
+  - flavor:
     > Has stood at the same gap in the thorn wall for nine days. Whatever is coming will come through here. So far she has been right every time, which is the trouble with arguing with her.
   - skills: daggers, guile, air_magic
   - traits: patient, sharp_eyed
 - **Kshetraka** `kshetraka` — cost 950 · background pollen_rishi · zone meadow
-  - flavour:
+  - flavor:
     > Knows which field was sown and which merely happened, and holds the difference to be the beginning of philosophy. Will explain, at length, from downwind, as etiquette requires.
   - skills: learning, space_magic, yoga
   - traits: curious, storyteller
 - **Dharanaka** `dharanaka` — cost 1000 · background ancestor_priest · zone meadow
-  - flavour: Keeper of an old contract signed by four parties, three of them dead. Reads it aloud to them every full moon, so that none can later claim they were not told.
+  - flavor: Keeper of an old contract signed by four parties, three of them dead. Reads it aloud to them every full moon, so that none can later claim they were not told.
   - skills: ritual, white_magic, black_magic
   - traits: mourner, sharp_memory
 
 ### Shyena `shyena`
 
 - **Balavardhana** `balavardhana` — cost 750 · background sky_lord · zone meadow
-  - flavour: Holds a thermal over the meadow as his personal fief. Comes down only to settle things, and settles them quickly.
+  - flavor: Holds a thermal over the meadow as his personal fief. Comes down only to settle things, and settles them quickly.
   - skills: grace, might, swords
   - traits: hot_tempered, brave
 
 ### Dura `dura`
 
 - **Valmika** `valmika` — cost 700 · background tunneler · zone meadow
-  - flavour: Digs. Braces. Digs again. Has opinions about load-bearing timber that she will share whether or not you have expressed interest in load-bearing timber.
+  - flavor: Digs. Braces. Digs again. Has opinions about load-bearing timber that she will share whether or not you have expressed interest in load-bearing timber.
   - skills: might, maces, enchantment
   - traits: stubborn, iron_stomach
 - **Staraka** `staraka` — cost 800 · background tunnel_merchant · zone meadow
-  - flavour:
+  - flavor:
     > Runs four beetles and a ledger down roads no surface trader knows are there, and quotes her prices by depth. Anything you can buy above ground she can get you cheaper from below. Eventually.
   - skills: trade, logistics, earth_magic
   - traits: scrimper, content
 - **Mulaka** `mulaka` — cost 900 · background root_shaper · zone meadow
-  - flavour:
+  - flavor:
     > Spent forty years persuading a single root to turn left. It turned. He considers it the most forceful thing he has ever done, and still feels a little bad about it.
   - skills: enchantment, earth_magic, medicine
   - traits: steady_practice, warm_hearted
 - **Khataka** `khataka` — cost 900 · background shell_wright · zone meadow
-  - flavour: Works in shed carapace, his own old ones included. Has measured you for armour by the time you finish saying hello, and is quietly offended by what he found.
+  - flavor: Works in shed carapace, his own old ones included. Has measured you for armour by the time you finish saying hello, and is quietly offended by what he found.
   - skills: smithing, armor, maces
   - traits: collector, strong
 - **Nilara** `nilara` — cost 800 · background caravan_guard · zone meadow
-  - flavour:
+  - flavor:
     > Twenty years on the Migration Road, heavy and slow, and nothing has touched the cargo. Still sleeps sitting up with her back against it, even on nights when there is no cargo.
   - skills: spears, armor, might
   - traits: long_marched, light_sleeper
@@ -2556,57 +2556,57 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Uluka `uluka`
 
 - **Kshudraka** `kshudraka` — cost 800 · background fortune_seeker · zone meadow
-  - flavour: Trades in omens, debts, and things people would rather forget they said. Nocturnal, immaculately polite, and never once has she been the one holding the loss.
+  - flavor: Trades in omens, debts, and things people would rather forget they said. Nocturnal, immaculately polite, and never once has she been the one holding the loss.
   - skills: guile, black_magic, space_magic
   - traits: greedy, night_owl
 
 ### Khadga `khadga`
 
 - **Tikshnashringa** `tikshnashringa` — cost 900 · background blade_contemplative · zone meadow
-  - flavour: Charges in a straight line and meditates on why. Twenty years of practice have not made him stop charging; they have made him extremely precise about when.
+  - flavor: Charges in a straight line and meditates on why. Twenty years of practice have not made him stop charging; they have made him extremely precise about when.
   - skills: swords, might, yoga
   - traits: composed, stubborn
 - **Nirvikalpa** `nirvikalpa` — cost 950 · background jaina · zone meadow
-  - flavour:
+  - flavor:
     > Will not eat anything that had a face and will not walk where she cannot see the ground, in case of insects. Weighs two thousand pounds. Has never harmed anything.
   - skills: yoga, white_magic, persuasion
   - traits: devout, patient
 - **Dhritaka** `dhritaka` — cost 900 · background still_hunter · zone meadow
-  - flavour: Held still on a grass stalk all afternoon while your party walked past arguing about whether anything was there. Something was. She has decided you will do.
+  - flavor: Held still on a grass stalk all afternoon while your party walked past arguing about whether anything was there. Something was. She has decided you will do.
   - skills: martial_arts, daggers, guile
   - traits: hunter, present
 - **Vajraka** `vajraka` — cost 850 · background caravan_guard · zone meadow
-  - flavour:
+  - flavor:
     > Hired to guard a bhramara caravan, and ate one of the clients in the second week. Has been scrupulously correct ever since and would be grateful if nobody brought it up.
   - skills: spears, martial_arts, armor
   - traits: blood_handed, oath_keeper
 - **Sthirava** `sthirava` — cost 950 · background dancer · zone meadow
-  - flavour: Sways on the stalk the way the grass sways, until you notice the rhythm is wrong a moment too late. Performs it now for coin, and only rarely for keeps.
+  - flavor: Sways on the stalk the way the grass sways, until you notice the rhythm is wrong a moment too late. Performs it now for coin, and only rarely for keeps.
   - skills: grace, martial_arts, performance
   - traits: vain, flirt
 
 ### Bhramara `bhramara`
 
 - **Madhuvrata** `madhuvrata` — cost 850 · background swarm_caller · zone meadow
-  - flavour: One voice in a hive of four thousand, seconded to the surface for reasons the hive has not explained to them either. Sings in three parts by themselves.
+  - flavor: One voice in a hive of four thousand, seconded to the surface for reasons the hive has not explained to them either. Sings in three parts by themselves.
   - skills: performance, summoning, comedy
   - traits: curious, night_owl
 - **Kosaka** `kosaka` — cost 800 · background hive_architect · zone meadow
-  - flavour:
+  - flavor:
     > Built eleven hundred cells of the Flower Mountain comb and can name each one by touch in the dark. Inspects your tent on arrival, and is too polite to say anything, audibly.
   - skills: smithing, earth_magic, logistics
   - traits: fastidious, clear_eyed
 - **Gunaka** `gunaka` — cost 950 · background network_node · zone meadow
-  - flavour:
+  - flavor:
     > Six seasons a relay in the hive's mind, and still hears the hum, faint, from very far off. Finishes your sentences, usually correctly, and cannot see why that would bother anyone.
   - skills: ritual, water_magic, yoga
   - traits: homesick, dreamer
 - **Rasika** `rasika` — cost 850 · background honey_alchemist · zone meadow
-  - flavour: Carries three jars of honey and will not say which is which. Two of them will save your life. The third is between her and whoever asks too many questions.
+  - flavor: Carries three jars of honey and will not say which is which. Two of them will save your life. The third is between her and whoever asks too many questions.
   - skills: alchemy, medicine, black_magic
   - traits: secret_bearer, generous
 - **Bhramari** `bhramari` — cost 750 · background far_scout · zone meadow
-  - flavour:
+  - flavor:
     > Mapped the meadow out to the Dry Crossing and back, and danced the whole of it in eleven minutes to a hive that wept. Has not stood still since and sees no reason to start.
   - skills: air_magic, logistics, ranged
   - traits: quick, early_riser
@@ -2614,26 +2614,26 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 ### Patanga `patanga`
 
 - **Agnishikha** `agnishikha` — cost 1000 · background flame_seeker · zone meadow
-  - flavour:
+  - flavor:
     > Stands facing the sun with his wings spread until sundown, every day, for eleven years. Wants the fire. Does not enter it. That is the whole practice and there is nothing else.
   - skills: yoga, fire_magic, ritual
   - traits: devout, addiction
 - **Ulkika** `ulkika` — cost 750 · background far_scout · zone meadow
-  - flavour:
+  - flavor:
     > Navigates by the stars and arrives by the lamps — always, and always through whichever window was left open. Her maps are excellent. Her antennae have grown back twice.
   - skills: air_magic, logistics, guile
   - traits: superstitious, scarred
 - **Prakasha** `prakasha` — cost 950 · background pollen_rishi · zone meadow
-  - flavour:
+  - flavor:
     > Not the light, he says, but what the light does. Gathers dust and doctrine among the night-flowering nodes, and can no longer tell you which of the two he is carrying.
   - skills: learning, space_magic, alchemy
   - traits: ascetic, poet
 - **Jvalita** `jvalita` — cost 1000 · background witch · zone meadow
-  - flavour: Her silks are the colour of poison, and so, she would like you to know, is she. Came to the meadow to be worshipped and has settled, for now, for being feared.
+  - flavor: Her silks are the colour of poison, and so, she would like you to know, is she. Came to the meadow to be worshipped and has settled, for now, for being feared.
   - skills: sorcery, black_magic, alchemy
   - traits: hot_tempered, attractive
 - **Havanaka** `havanaka` — cost 900 · background penitent · zone meadow
-  - flavour: Went to the Offering Ground to burn, and at the last wingbeat did not. Nobody there blamed him. He has not yet decided whether he does.
+  - flavor: Went to the Offering Ground to burn, and at the last wingbeat did not. Nobody there blamed him. He has not yet decided whether he does.
   - skills: yoga, medicine, white_magic
   - traits: renunciate, melancholic
 
@@ -2752,81 +2752,81 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Measured Strike** `measured_strike` — target: one enemy within 1 tile · strikes with its weapon, +20 to hit · +15 armor (1 turn), when the blow lands · costs 3 stamina, needs its weapon in hand
   - desc: Active (3 Stamina). Make an attack with +20% accuracy. On hit, gain +15% Armor for 1 turn.
-  - flavour: The sword teaches restraint before aggression.
+  - flavor: The sword teaches restraint before aggression.
 - **Read the Line** `read_the_line` — +15% of its base damage damage (with a sword, against a foe that moved this turn) · +10 accuracy (with a sword, against a foe that moved this turn)
   - desc: Passive. Sword attacks against enemies who moved toward you this turn gain +15% damage and +10% accuracy.
-  - flavour: The sword knows where the enemy will be.
+  - flavor: The sword knows where the enemy will be.
 - **Opportunist** `opportunist` — when a melee blow misses it: makes a free attack against the other unit at 75% power
   - desc:
     > Passive. While wielding a sword, enemies cannot move through your tile or any tile adjacent to you without provoking a free sword attack (once per enemy per turn).
-  - flavour: The line is not drawn on the ground. It passes through you.
+  - flavor: The line is not drawn on the ground. It passes through you.
 
 ### Level 2 `2`
 
 - **Lunge** `lunge` — target: one enemy within 3 tiles · runs up to 2 tiles to the target · strikes with its weapon at 125% damage · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Leap up to 2 tiles toward an enemy and make a sword attack with +25% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Parry** `parry` — +20% of its accuracy armor (with a sword)
   - desc: Passive. 20% of your Attack is added to Armor while wielding a sword. Does not apply if flanked.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Centered Stance** `centered_stance` — +10% of its base initiative initiative (with a sword) · feared resistance +15% (with a sword) · charmed resistance +15% (with a sword) · confused resistance +15% (with a sword) · berserk resistance +15% (with a sword)
   - desc: Passive. +10% Initiative and +15% resistance to mental effects while wielding a sword.
-  - flavour: Stillness before motion.
+  - flavor: Stillness before motion.
 
 ### Level 4 `4`
 
 - **Don't Lose the Momentum** `dont_lose_the_momentum` — when a melee blow misses it (once a turn): restores 1 stamina
   - desc: Passive. While you successfully parried last turn, sword attacks cost 1 less Stamina and your Parry threshold is treated as 5% higher.
-  - flavour: The guard doesn't lower until it's decided to.
+  - flavor: The guard doesn't lower until it's decided to.
 
 ### Level 5 `5`
 
 - **Riposte** `riposte` — when a melee blow misses it: Riposte Ready (2 turns)
   - desc: Passive trigger. When you successfully Dodge or Parry a melee attack, your next sword attack costs 2 less Stamina and gains +25% damage.
-  - flavour: Defense is stored motion.
+  - flavor: Defense is stored motion.
 - **Stand in the Gap** `stand_in_the_gap` — target: yourself · Guarding The Gap (1 turn) · costs nothing, ends the turn, needs its weapon in hand
   - desc: Active. End your turn. Until your next turn, enemies moving past or attacking allies within 1 tile of you provoke a free sword attack.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Found the Rhythm** `found_the_rhythm` — +10 accuracy (with a sword, unless on its first hit on each foe)
   - desc: Passive. Against enemies you have already hit once this combat, sword accuracy is treated as 10% higher.
-  - flavour: Familiarity is already half the fight.
+  - flavor: Familiarity is already half the fight.
 
 ### Level 7 `7`
 
 - **Improved Parry** `improved_parry` — after parry · +20% of its accuracy armor (with a sword)
   - desc: Passive. 40% of your Attack is added to Armor. Parry applies against the first melee hit each round even if flanked.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Counterstrike** `counterstrike` — target: yourself · Counterstance (1 turn) · costs 6 stamina, cooldown 3 turns, needs its weapon in hand
   - desc: Active (6 Stamina, 3-turn cooldown). Until your next turn, each melee attack against you triggers a counterattack (once per attacker per round).
-  - flavour: (empty)
+  - flavor: (empty)
 - **One Line, One Breath** `one_line_one_breath` — +25 accuracy (with a sword, on its first attack of the fight)
   - desc: Passive. The first sword attack each combat has +25% accuracy and cannot critically fail.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Surgical** `surgical` — +20% of its base damage damage (with a sword, against a foe at 40% HP or less)
   - desc: Passive. Sword attacks against targets below 40% HP deal +20% damage and cannot be parried.
-  - flavour: The clean ending is its own technique.
+  - flavor: The clean ending is its own technique.
 
 ### Level 9 `9`
 
 - **The Blade Decides** `the_blade_decides` — after surgical · when a melee blow misses it: Measured (99 turns) · crit: Measured (99 turns) · when it takes damage: removes Measured
   - desc:
     > Passive. When you parry, riposte, or land a critical sword hit, gain a Measure stack (max 3). Each stack adds +10% sword damage and +5% Armor. Stacks persist until you take damage.
-  - flavour: There is a moment in the exchange where it stops being a contest.
+  - flavor: There is a moment in the exchange where it stops being a contest.
 
 ### Level 10 `10`
 
 - **Final Cut** `final_cut` — target: one enemy within 1 tile · strikes with its weapon, ignores 50% of armor, ignores 50% of resistance · restores 4 stamina (when the blow kills) · costs 8 stamina, needs its weapon in hand
   - desc: Active (8 Stamina). A precise strike that ignores 50% of Armor and 50% of Resistances. If it kills the target, refund 4 Stamina.
-  - flavour: Conflict ends when the line is drawn cleanly.
+  - flavor: Conflict ends when the line is drawn cleanly.
 
 ## Martial Arts `martial_arts`
 
@@ -2834,67 +2834,67 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Flowing Footwork** `flowing_footwork` — +1 movement (unarmoured or in light armour) · +10 dodge (unarmoured or in light armour)
   - desc: Passive. +1 Movement and +10% Dodge while unarmored or in light armor.
-  - flavour: The fight begins with how you stand.
+  - flavor: The fight begins with how you stand.
 - **Cloud Step** `cloud_step` — target: yourself · Levitating (1 turn) · costs 3 stamina, needs its weapon in hand
   - desc: Active (3 Stamina). Move through enemies and difficult terrain this turn without penalty.
-  - flavour: Two inches above the ground.
+  - flavor: Two inches above the ground.
 
 ### Level 2 `2`
 
 - **Whirling Advance** `whirling_advance` — target: one enemy within 5 tiles · runs up to 4 tiles to the target · strikes with its weapon · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Move up to your full Speed and make a melee attack at any point during the movement.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Open the Gate** `open_the_gate` — +15 crit chance (after moving this turn)
   - desc: Passive. Attacks made after moving at least 1 tile gain +15% crit chance.
-  - flavour: Motion creates openings.
+  - flavor: Motion creates openings.
 
 ### Level 4 `4`
 
 - **The Voice Carries the Mind** `the_voice_carries_the_mind` — +25% of its spellpower damage (unarmed)
   - desc: Passive. Unarmed damage bonus equals 25% of your Spellpower in addition to normal attributes. The inner word speaks through the limb.
-  - flavour: Where the mantra goes, force follows.
+  - flavor: Where the mantra goes, force follows.
 
 ### Level 5 `5`
 
 - **Borrowed Force** `borrowed_force` — when a melee blow misses it: Borrowed Force (1 turn)
   - desc: Passive trigger. When you Dodge a melee attack, your next attack gains +30% damage.
-  - flavour: The enemy supplies the power.
+  - flavor: The enemy supplies the power.
 
 ### Level 6 `6`
 
 - **Disrupting Palm** `disrupting_palm` — target: one enemy within 1 tile · strikes with its weapon · −15 armor (2 turns), when the blow lands · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Make an unarmed or light-weapon attack. On hit, choose one: -15% Armor, -15% Focus, or -3 Initiative for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Empty Center** `empty_center` — feared resistance +20% · charmed resistance +20% · confused resistance +20% · berserk resistance +20% · stunned resistance +25% · knocked down resistance +25% · pushed resistance +25%
   - desc: Passive. +20% resistance to mental effects. +25% to saving throws against forced movement, stuns, and knockdowns.
-  - flavour: Stillness inside motion.
+  - flavor: Stillness inside motion.
 
 ### Level 8 `8`
 
 - **Step Between Moments** `step_between_moments` — target: a chosen tile within 3 tiles · teleports the caster up to 3 tiles · +20 crit chance, +15 dodge (1 turn) · costs 6 stamina, needs its weapon in hand
   - desc:
     > Active (6 Stamina). Teleport up to 3 tiles. Your next attack this round has +20% crit chance and ignores Dodge. After teleporting, gain +15% Dodge until your next turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **The Form Completes Itself** `the_form_completes_itself` — when it hits (once a turn): moves the unit it hit 1 tile (push)
   - desc:
     > Passive. Whenever you spend your entire turn on martial arts attacks, the last one costs no Stamina and knocks the target back 1 tile. Missing does not interrupt the sequence.
-  - flavour: Halfway through, the form stops being something you are doing.
+  - flavor: Halfway through, the form stops being something you are doing.
 
 ### Level 10 `10`
 
 - **Heavenly Counterflow** `heavenly_counterflow` — target: yourself · Heavenly Counterflow (1 turn) · costs 8 stamina, once a fight, needs its weapon in hand
   - desc:
     > Active (8 Stamina, once per combat). Until your next turn, the first melee attack against you is automatically Dodged, and you immediately reposition up to 2 tiles and counterattack with +30% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ## Space Magic `space_magic`
 
@@ -2902,79 +2902,79 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Derealization** `derealization` — when its spell lands: Initiative Debuff (2 turns) on the unit it landed on
   - desc: Passive. Space magic debuffs applied to enemies reduce their Initiative by 2 for the duration.
-  - flavour: What confuses the mind slows the body.
+  - flavor: What confuses the mind slows the body.
 
 ### Level 2 `2`
 
 - **Widened Space** `widened_space` — +1 tiles of spell range (for Space spells) · +1 tiles to every push (for Space spells)
   - desc: Passive. Your Space-tagged spells gain +1 tile of range. Movement and displacement effects carry targets or allies 1 additional tile.
-  - flavour: Space is not a container. It is a tendency.
+  - flavor: Space is not a container. It is a tendency.
 
 ### Level 3 `3`
 
 - **Deceptive Reach** `deceptive_reach` — +1 tiles its single-target spells spread to (for illusion spells)
   - desc: Illusion spells that target a single entity gain a 1-tile AoE around the target.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Shared Step** `shared_step` — +1 tiles its single-target spells spread to (for Space mobility spells)
   - desc: Single-target teleport spells also affect allies within 1 tile of the original target.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Lady of the Turquoise Mirror Mantra** `lady_of_the_turquoise_mirror_mantra` — mantra
   - desc:
     > Ongoing effect: Each turn, the caster gains stacking +5% Dodge and +5% magic resistance (stacks up to 5 times). Deity Yoga — Hall of Reflections: All attacks and single-target spells targeting the caster have a 60% chance of reflecting fully to the attacker. Dodge bonuses are shared with allies within 3 tiles.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Extended Binding** `extended_binding` — +1 tiles its single-target spells spread to (for Space cc spells)
   - desc: Single-target binding effects gain a 1-tile AoE.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Crowded Mind** `crowded_mind` — when its spell lands: Unsettled (2 turns) on the unit it landed on
   - desc: Enemies affected by illusion effects suffer -20% resistance to mental status effects for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **No Escape** `no_escape` — after extended_binding · aura: No Escape
   - desc: Bound enemies suffer -20% to saving throws against magic.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mental Aftershock** `mental_aftershock` — when its spell lands: Aftershocked (2 turns) on the unit it landed on
   - desc: Enemies hit by Space damage spells suffer -10% Focus and -3 Initiative for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Diamond Nail Mantra** `diamond_nail_mantra` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, enemies suffer stacking -1 Movement, -10% teleport success, and -5% Dodge (stacks up to 5 times). Deity Yoga — Pierce the Obstructors: All enemies in a 4-tile radius take major Space damage (50% Spellpower) each turn in addition to the movement penalties.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Fractured Perception** `fractured_perception` — after deceptive_reach
   - desc: Illusion spells that already affect an AoE now affect all enemies in line of sight.
-  - flavour: (empty)
+  - flavor: (empty)
 - **This Place Is Fixed** `this_place_is_fixed`
   - desc: Area control spells gain +2 turns duration and prevent all teleport-style movement within their area.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Forced Translation** `forced_translation`
   - desc: Teleport spells may now target enemies (Focus save to resist). On success, enemies are displaced to a random adjacent tile rather than freely placed.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Everyone Is Somewhere Else Now** `everyone_is_somewhere_else_now` — after forced_translation · target: enemies in the area · area: All visible tiles · scatters the target up to 4 tiles · costs 20 mana, once a fight
   - desc: Active (20 Mana, once per combat). A teleport spell affects all allies _or_ all enemies in line of sight.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Door Stands Open** `the_door_stands_open` — target: any tile within 8 tiles · opens an open door gate between its tile and the aimed one for 3 turns · costs 15 mana, once a fight
   - desc:
     > Active (once per combat, 15 Mana). Open a gate between any two tiles you can see. It persists for 3 turns; any unit may step through, and allies who do gain +2 Initiative.
-  - flavour: Distance was always a courtesy, not a law.
+  - flavor: Distance was always a courtesy, not a law.
 
 ## White Magic `white_magic`
 
@@ -2982,80 +2982,80 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Clear Light** `clear_light`
   - desc: Passive. White spells you cast cannot be interrupted by damage on the turn they are cast. Any damage taken that turn resolves after the spell completes.
-  - flavour: The light does not wait to be asked.
+  - flavor: The light does not wait to be asked.
 - **Still the Troubled Water** `still_the_troubled_water` — spell healing x1.15 (for White spells) (against a foe carrying a status)
   - desc: Passive. White healing spells cast on a target that currently has a negative status effect restore 15% more HP.
-  - flavour: The suffering appreciate kindness more deeply.
+  - flavor: The suffering appreciate kindness more deeply.
 
 ### Level 2 `2`
 
 - **Gentle Removal** `gentle_removal` — when its spell lands: heals 20% of the caster's Spellpower HP for the unit it landed on
   - desc: Cleansing spells also heal the target for 20% of the caster's Spellpower.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Measured Radiance** `measured_radiance` — when its spell lands (25% chance): Blinded (1 turn) on the unit it landed on
   - desc: White damage spells have a 25% chance to blind enemies for 1 turn (Focus save negates).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Lotus Refuge Mantra** `lotus_refuge_mantra` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, allies gain stacking regeneration (+3% max HP/turn, stacks up to 5 times) and +10% resistance to fear and despair. Deity Yoga — Field of Refuge: - All allies automatically succeed morale and fear saves - 30% of incoming damage to allies is redirected to the caster - All healing effects are maximized (no variance, full value)
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Widened Grace** `widened_grace` — +1 tiles its single-target spells spread to (for heal spells) · +50% strength where they spread (for heal spells)
   - desc: Single-target healing spells also affect allies within 1 tile of the target at 50% effectiveness.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Shared Shelter** `shared_shelter` — +1 tiles its single-target spells spread to (for defensive spells) · +50% strength where they spread (for defensive spells)
   - desc: Single-target protection or blessing spells also affect allies within 1 tile of the target at 50% effectiveness.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Lingering Warmth** `lingering_warmth` — when its spell lands: Regenerating (3 turns) on the unit it landed on
   - desc: Healing spells apply a regeneration effect: 15% of the spell's healing over 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Golden Wheel Mantra** `golden_wheel_mantra` — mantra
   - desc:
     > Ongoing effect (line of sight): Each turn, enemies who attacked last turn suffer stacking -5% Attack and -5% Damage (stacks up to 5 times). Deity Yoga — Turning the Law: - Enemies who attack take 30% of their dealt damage as reflected White damage - Allies gain +20% Attack against enemies affected by the Wheel - Status effects applied by allies cannot be resisted for 1 round
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Burn Away Impurity** `burn_away_impurity`
   - desc: Cleansing spells also reduce the target's worst karma realm by a small amount (hidden). The impurity of the world is slightly lifted.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Unavoidable Truth** `unavoidable_truth` — when its spell lands: Revealed (3 turns) on the unit it landed on
   - desc: Enemies struck by White magic cannot benefit from invisibility, illusions, or stealth for 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Immovable Light Mantra** `immovable_light_mantra` — mantra
   - desc:
     > Ongoing effect: Each turn, the caster gains stacking +5% Armor, +5% all resistances, and immunity to forced movement (stacks up to 5 times). Deity Yoga — Pillar of the World: - The caster cannot drop below 1 HP - Allies within 3 tiles gain +30% all resistances - Area denial and corruption terrain effects are suppressed within 4 tiles
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Universal Refuge** `universal_refuge` — after widened_grace
   - desc: Healing spells that already affect an AoE now affect all allies in line of sight at 75% effectiveness.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Nothing Is Beyond Mending** `nothing_is_beyond_mending` — after universal_refuge
   - desc:
     > Passive. Your healing spells also cure one wound or disease from the target, lowest cure level first. An ally you heal from below 10% HP additionally recovers a spent action.
-  - flavour: The body is very willing. It mostly needs to be told it is allowed.
+  - flavor: The body is very willing. It mostly needs to be told it is allowed.
 
 ### Level 10 `10`
 
 - **Breath Easy** `breath_easy` — target: your whole party · +90 armor (1 turn) · Mental Immunity (1 turn) · costs nothing, once a fight
   - desc: Active (once per combat, 12 Mana). For 1 turn, all allies take 90% reduced damage and are immune to status effects.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ## Black Magic `black_magic`
 
@@ -3063,79 +3063,79 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Blood Pact** `blood_pact` — lifesteal pct x1.25
   - desc: Lifesteal effects heal 25% more HP.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Tough Flesh** `tough_flesh` — your summons: +15% of its base max hp max HP (for Black summons) · your summons: damage x1.1 (for Black summons)
   - desc: Black summons gain +15% HP and +10% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Touch of Gloom** `touch_of_gloom` — when its spell lands: Gloom Touched (2 turns) on the unit it landed on
   - desc: Debuff spells also apply -1 Movement and -3 Initiative for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Amplified Misfortune** `amplified_misfortune` — when its spell lands (around that unit, within 1 tiles): the spell's statuses (2 turns)
   - desc: Debuff spells gain a 1-tile AoE around the primary target.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Shared Hunger** `shared_hunger` — after blood_pact · +2 tiles its single-target spells spread to (for vampiric spells) · +50% strength where they spread (for vampiric spells)
   - desc: Vampiric/lifesteal buffs also affect allies within 2 tiles at 50% effectiveness.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Fear Is the Mindkiller** `fear_is_the_mindkiller` — when its spell lands: 60% chance of Feared (2 turns) on the unit it landed on, unless already Feared
   - desc: When you land a Black debuff on an enemy already carrying 2+ debuffs, they must save or become Feared (once per enemy per combat).
-  - flavour: The mind consumes itself long before the body fails.
+  - flavor: The mind consumes itself long before the body fails.
 
 ### Level 5 `5`
 
 - **Chains of Suffering** `chains_of_suffering` — spell damage x1.15 (for black damage) (against a foe carrying a status)
   - desc: Enemies currently affected by any debuff take +15% damage from Black spells.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Legion Tactics** `legion_tactics` — your summons: +3 initiative (for Black summons) · your summons: +10 accuracy (for Black summons)
   - desc: Black summons gain +3 Initiative and +10% Attack.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Mantra of the Great Black One** `mantra_of_the_great_black_one` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, enemies suffer stacking -5% Armor and -5% resistance, and lose 3% of max Stamina and Mana (stacks up to 5 times). Deity Yoga — Abyssal Gaze: All enemies in line of sight suffer -20% Attack, -20% Armor, -5 Initiative, and lose 8% of max Stamina and Mana each turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **What the Mind Clings To** `what_the_mind_clings_to` — when its spell lands (once a turn): Feared (1 turn) on the unit it landed on unless it passes a Focus save (medium)
   - desc: Enemies affected by 2+ Black debuffs must pass a Focus save or become Feared for 1 turn (once per enemy per combat).
-  - flavour: Samsara does not need chains. The mind provides its own.
+  - flavor: Samsara does not need chains. The mind provides its own.
 
 ### Level 8 `8`
 
 - **Mantra of the Blood Drinkers** `mantra_of_the_blood_drinkers` — mantra
   - desc:
     > Ongoing effect (line of sight): Enemies suffer stacking Black damage (5% Spellpower/turn, stacks up to 5 times). Damage dealt is reflected as healing to the caster and allies within 2 tiles. Deity Yoga — Wrathful Dance: - All damage dealt to enemies by any source is reflected as healing to allies in line of sight (50% of damage dealt) - Enemies suffer -20% Armor
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Dooming Presence** `dooming_presence` — after amplified_misfortune
   - desc: Debuff spells target all enemies in line of sight.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Master of Shadows** `master_of_shadows` — your summons: +20 accuracy (for Black summons) · your summons: damage x1.2 (for Black summons)
   - desc: Black summons gain +20% Attack, +20% Damage, and a status effect on hit: poison (zombies), curse (skeletons), lifesteal (vetalas).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Lord of Death** `mantra_of_the_lord_of_death` — mantra
   - desc:
     > Ongoing effect (4-tile radius): Each turn, Black summons regain 10% max HP and enemies in the area take stacking Black damage (3% Spellpower/turn, stacks up to 5 times). Deity Yoga — Nowhere to Run: - Summons act immediately at the start of each turn with +30% damage - Any enemy killed in the area has a 40% chance to rise as a temporary Black summon
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Soul Feast** `soul_feast` — when its spell lands (around it, within 3 tiles): heals 15% of that damage, heals 10% of that damage
   - desc: Damage from Black spells heals the caster for 15% and allies within 3 tiles for 10% of the damage dealt.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ## Persuasion `persuasion`
 
@@ -3143,68 +3143,68 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Friendly Aura** `friendly_aura`
   - desc: +10% success chance on dialogue checks.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **First Impression** `first_impression`
   - desc: Passive. The first dialogue check of each encounter automatically succeeds regardless of the roll. (Once per dialogue.)
-  - flavour: How you enter the room is half the conversation.
+  - flavor: How you enter the room is half the conversation.
 
 ### Level 3 `3`
 
 - **Compelling Proposal** `compelling_proposal` — target: one enemy within 6 tiles · Dominated (1 turn) · costs nothing
   - desc: Active. Attempt to control an enemy for 1 turn (Focus save negates). Costs 1 action.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Intimidating Stance** `intimidating_stance` — target: enemies in the area · area: Circle (radius 2, caster-centered) · save (Focus, medium): on a fail Stunned (1 turn) to enemies · costs nothing
   - desc: Active. Stun enemies in a 2-tile radius who fail a Focus save for 1 turn. Also functions as a blue option in intimidation dialogue events.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Master Orator** `master_orator` — after friendly_aura
   - desc: Critical dialogue successes have amplified effects: price reductions are 50% larger, reputation gains are doubled.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **The Room Agrees** `the_room_agrees` — after master_orator
   - desc:
     > Passive. When you succeed on a Persuasion check with witnesses present, every other NPC in the scene shifts one step friendlier for the rest of the encounter — including ones who were hostile.
-  - flavour: You never have to convince everybody. Only enough of them, loudly.
+  - flavor: You never have to convince everybody. Only enough of them, loudly.
 
 ### Level 7 `7`
 
 - **Magnetism** `magnetism` — after compelling_proposal · target: one enemy within 4 tiles · save (Charm, DC 13, rolled 2 times): if every roll fails wins it over to the user's side; if some fail Pacified (3 turns) · costs nothing
   - desc: Active. Attempt to recruit an enemy. Target makes two Charm saves. Fail both: joins your party. Fail one: becomes Pacified for 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Terms of Engagement** `terms_of_engagement` — after magnetism · target: enemies in the area · area: Circle (radius 10, caster-centered) · save (Charm, medium): on a fail Pacified (3 turns) to enemies · costs nothing, once a fight
   - desc:
     > Active (once per combat). Name terms before blood is drawn. Enemies below half HP must save or withdraw from the fight entirely; those who stay take −15% damage for 2 turns from having heard you out.
-  - flavour: Most fights continue because nobody thought to offer an alternative.
+  - flavor: Most fights continue because nobody thought to offer an alternative.
 
 ### Level 9 `9`
 
 - **Web of Words** `web_of_words` — after master_orator
   - desc: The effective DC of Persuasion checks in dialogue is halved. Checks that would already be trivial become automatic successes.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Crowd Influence** `crowd_influence` — target: everyone in the area · area: Circle (radius 99, caster-centered) · +3 initiative, +10 armor (3 turns) to allies · save (Focus, medium): on a fail −3 initiative, −10 armor (3 turns) to enemies · costs nothing, once a fight
   - desc:
     > Active (once per combat). All allies gain +3 Initiative and +10% Armor. All enemies in line of sight who fail a Focus save suffer -3 Initiative and -10% Armor for 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Word That Turns** `the_word_that_turns`
   - desc:
     > Passive. Once per event, a failed Persuasion roll may be re-rolled. Blue Persuasion choices unlock two levels below their stated requirement, and hostile NPCs will always hear one sentence before acting.
-  - flavour: Nobody has ever been argued out of anything. They have been given somewhere better to stand.
+  - flavor: Nobody has ever been argued out of anything. They have been given somewhere better to stand.
 
 ## Yoga `yoga`
 
@@ -3212,75 +3212,75 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Calm Mind** `calm_mind` — +15 mental resistance pct
   - desc: +15% to all mental saving throws.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Soothing Presence** `soothing_presence`
   - desc: +10% success chance on rolls for non-violent solutions in dialogue.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Inner Focus** `inner_focus` — −1 turns on the statuses put on it (for debuffs)
   - desc: Reduce the duration of all debuffs on you by 1 turn (minimum 1).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Mantra of the White Saviouress** `mantra_of_the_white_saviouress` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, the caster and allies regain 2% max HP, 2% max Mana, and 2% max Stamina (increases by 1% each turn, up to 5%). Deity Yoga — Tranquil Flow: All allies gain immunity to mental effects and 50% chance to resist all debuffs.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Steadfast Spirit** `steadfast_spirit` — after calm_mind
   - desc: Passing a saving throw against a debuff grants 50% resistance to that damage/effect type for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Voice of Compassion** `voice_of_compassion` — after soothing_presence
   - desc: Non-violent dialogue successes also improve karma (small hidden reduction to negative karma) and grant 10% bonus rewards.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Pacify the Confused** `pacify_the_confused` — target: one enemy within 6 tiles · Pacified (3 turns) · costs nothing
   - desc:
     > Active. Target enemy makes a Focus save. On failure, stops fighting for 2-4 turns. If combat ends during this time, the enemy does not re-engage. Full XP still granted.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Aegis of Tranquility** `aegis_of_tranquility` — fire resistance +20% · ice resistance +20% · lightning resistance +20% · space resistance +20%
   - desc: +20% resistance to all elemental damage.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Lucid Rest** `lucid_rest` — +50 rest mantra pct
   - desc: During any rest, quietly accumulates mantra at half your Yoga level (minimum 1). Does not require a Mantra Recitation activity slot.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Mantra of the Lotus Pinnacle** `mantra_of_the_lotus_pinnacle` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, raise all resistances of allies by +3% (stacks up to +15%). Deity Yoga — Immovable Spirit: Every turn, all enemies in line of sight make a Focus save. On failure: Pacified. On success: -50% Attack and Damage (non-stackable) until next turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Neti-neti** `netineti` — after steadfast_spirit
   - desc: Passing a saving throw against a status effect has a 50% chance to reflect it back to the caster.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Aura of Peace** `aura_of_peace` — after pacify_the_confused · aura: Aura of Peace
   - desc:
     > Passive. Enemies entering a 2-tile radius around the caster, and every 3rd turn thereafter, must pass a Focus save or become Pacified for 2 turns. Each enemy can only be affected by this aura once per combat.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Ground of Being** `the_ground_of_being`
   - desc:
     > Passive. Emotional pressure decays toward baseline at triple rate, and you are immune to crisis states in every element. Once per rest you may extend this immunity to the whole party until the next combat ends.
-  - flavour: Not calm because nothing is happening. Calm because something is.
+  - flavor: Not calm because nothing is happening. Calm because something is.
 
 ## Ranged `ranged`
 
@@ -3288,77 +3288,77 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Steady Aim** `steady_aim` — blow damage x1.1 (with a ranged weapon, when it has not moved this turn)
   - desc: If you did not move this turn, +10% damage on ranged attacks.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Aimed Shot** `aimed_shot` — target: yourself · +25 accuracy, +20 damage (1 turn) · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Gain +25% accuracy and +20% damage on your next ranged attack this turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Patient Aim** `patient_aim` — +8 accuracy (when it has not moved this turn, with a ranged weapon)
   - desc: Passive. If you didn't move last turn, ranged attacks gain +8% accuracy.
-  - flavour: Still ground is the first lesson.
+  - flavor: Still ground is the first lesson.
 
 ### Level 3 `3`
 
 - **Measured Distance** `measured_distance` — +50% of a target's cover ignored (with a ranged weapon)
   - desc: Ranged attacks suffer 50% reduced penalties from distance and cover.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Clean Line** `clean_line` — +10 crit chance (with a ranged weapon, against a foe with no allies beside it)
   - desc: +10% crit chance against enemies not adjacent to any ally.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Walk the Pattern** `walk_the_pattern` — when it hits: Ranging (1 turn)
   - desc: Passive. Each consecutive ranged attack against the same target this turn gains +8% accuracy (up to +24%).
-  - flavour: Each shot narrows the question.
+  - flavor: Each shot narrows the question.
 
 ### Level 5 `5`
 
 - **Exposed Target** `exposed_target` — crit: Exposed (2 turns) on the other unit
   - desc: Ranged critical hits apply -15% Dodge for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Pinning Shot** `pinning_shot` — target: one enemy within 8 tiles · strikes with its weapon · Immobilized (1 turn), when the blow lands · costs 5 stamina, needs its weapon in hand
   - desc: Active (5 Stamina). Make a ranged attack. On hit, target's Movement is reduced to 0 for 1 turn (Constitution save negates the pin, damage still applies).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Volley** `volley` — target: enemies in the area within 6 tiles · area: Circle (radius 1) · strikes with its weapon at 60% damage, no roll to hit · costs 6 stamina, needs its weapon in hand
   - desc: Active (6 Stamina). Attack all enemies in a 2-tile-wide, 3-tile-long cone at 60% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Kill Zone** `kill_zone` — target: yourself · Kill Zone (1 turn) · costs 7 stamina, ends the turn, needs its weapon in hand
   - desc: Active (7 Stamina). End your turn. Until your next turn, make a free ranged attack against each enemy that moves within your weapon range (max 3 attacks).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Hunter's Eye** `hunters_eye` — +15% of its base damage damage (with a ranged weapon, against a foe with no allies beside it)
   - desc: Passive. Ranged attacks against enemies with no adjacent allies deal +15% damage.
-  - flavour: Alone and exposed, just as I like it.
+  - flavor: Alone and exposed, just as I like it.
 
 ### Level 7 `7`
 
 - **One Breath, One Arrow** `one_breath_one_arrow` — +15 accuracy (with a ranged weapon, on its first attack of a turn) · blow armor set to 0 (with a ranged weapon, on its first attack of a turn, on a critical hit)
   - desc: First ranged attack each turn gains +15% accuracy. If it crits, ignore all armor for that hit.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **The Second Arrow** `the_second_arrow` — after one_breath_one_arrow · when it hits (once a turn): makes a free attack against the other unit at 75% power
   - desc: Passive. Each turn, the first ranged attack that hits grants an immediate second shot at −25% damage against the same target or one adjacent to it.
-  - flavour: The first one tells you where the wind is.
+  - flavor: The first one tells you where the wind is.
 
 ### Level 9 `9`
 
 - **No Safe Angle** `no_safe_angle` — target: yourself · +100 crit chance (1 turn) · costs nothing, once a fight, needs its weapon in hand
   - desc: Active (once per combat). Your next ranged attack is a guaranteed critical hit.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **One Breath, One Kill** `one_breath_one_kill` — target: one enemy within 80 tiles · strikes with its weapon, a sure hit (95%), ignores 100% of armor · costs 6 stamina, once a fight, needs its weapon in hand
   - desc:
     > Active (once per combat, 6 Stamina). Spend your whole turn aiming. The shot ignores cover, line of sight, and Armor entirely, and critically hits if the target is below half HP.
-  - flavour: The arrow was released a long time before it left the string.
+  - flavor: The arrow was released a long time before it left the string.
 
 ## Daggers `daggers`
 
@@ -3366,74 +3366,74 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Soft Step** `soft_step` — +4 stealth dc
   - desc: While stealthed, enemy detection checks only trigger when passing within 1 tile (instead of 2).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Offhand Jab** `offhand_jab` — +10 accuracy (with a dagger, with a dagger in the off hand) · +5 crit chance (with a dagger, with a dagger in the off hand)
   - desc: Off-hand dagger attacks gain +10% accuracy and +5% crit chance.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Aim at the Vitals** `aim_at_the_vitals` — +10 crit chance (with a dagger, against a debuffed foe)
   - desc: Passive. Dagger attacks against enemies that are suffering any status effect gain +10% crit chance.
-  - flavour: An open wound is an invitation.
+  - flavor: An open wound is an invitation.
 
 ### Level 3 `3`
 
 - **Backstab** `backstab` — +35 crit chance (with a dagger, from stealth, from behind) · +25 crit chance (with a dagger, from stealth, from the flank) · crit multiplier set to 2 (with a dagger, from stealth, from behind or from the flank)
   - desc: Attacks from behind gain +20% crit chance and +50% crit damage.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Between the Ribs** `between_the_ribs` — blow armor x0.75 (with a dagger)
   - desc: Dagger attacks ignore 25% of target's Armor.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Blood in the Wind** `blood_in_the_wind` — +1 movement (with at least 1 enemy on the field)
   - desc: +1 Movement and +10% Dodge when any enemy within line of sight is bleeding or poisoned.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Knife Storm** `knife_storm` — when it hits (25% chance, once a turn): makes a free attack against the other unit at 75% power
   - desc: Each successful dagger hit has a 25% chance to trigger one free extra attack (max 1 extra per turn).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **The Gap in the Guard** `the_gap_in_the_guard` — after between_the_ribs · blow armor set to 0 (with a dagger, against a foe that has not acted yet or from stealth)
   - desc: Passive. Dagger attacks against a target that has not yet acted this combat, or that is unaware of you, ignore Armor entirely rather than 25%.
-  - flavour: Armour covers what a person expects to be hit.
+  - flavor: Armour covers what a person expects to be hit.
 
 ### Level 7 `7`
 
 - **Opportunist** `opportunist_daggers` — when a melee blow misses it: makes a free attack against the other unit
   - desc: Enemies that miss you in melee provoke a free dagger counterattack.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Sudden End** `sudden_end` — blow damage x2 (from stealth) · when it hits: Bleeding (3 turns) on the unit it hit
   - desc: Your first attack made from stealth deals +100% crit damage and applies a severe bleed (10% max HP/turn for 3 turns).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Gone Before the Body Falls** `gone_before_the_body_falls`
   - desc: Killing an enemy with a dagger attack grants a free action (move or re-enter stealth).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Too Fast to Count** `too_fast_to_count` — +1000 accuracy (with a dagger, on its first attack of a turn)
   - desc: Once per turn, your first dagger attack is a guaranteed hit.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Where You Thought I Was** `where_you_thought_i_was` — when a melee blow misses it (50% chance): moves the attacker 1 tile (behind), makes a free attack against the other unit at 50% power
   - desc: When you successfully Dodge, 50% chance to reposition behind the attacker, dealing 50% of one dagger hit as damage on the way.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Thousand Cuts** `thousand_cuts` — when it hits: Bleeding (3 turns) on the unit it hit
   - desc:
     > Passive. Every dagger hit on a target that is already Bleeding refreshes and deepens the bleed instead of reapplying it (stacking to 5). At 5 stacks the target takes double bleed damage and cannot be healed above half HP.
-  - flavour: No single one of them was the wound.
+  - flavor: No single one of them was the wound.
 
 ## Air Magic `air_magic`
 
@@ -3441,86 +3441,86 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Sharpened Aim** `sharpened_aim` — target: yourself · +15 accuracy, +10 crit chance (2 turns) · costs nothing
   - desc: Active (3 Mana). Buff the caster's Attack by +15% and crit chance by +10% for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Static Edge** `static_edge` — when it hits: 10% of the damage dealt as lightning damage (at least 1) to the unit it hit
   - desc: All your attacks deal an additional 10% of weapon damage as Air damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Gust Step** `gust_step` — when it casts a spell: Hasted (2 turns)
   - desc: Jump, Levitate, and Fly spells also grant +1 Movement and +2 Initiative for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Chorus of Birds** `chorus_of_birds` — when it casts a spell (20% chance, around it, within 2 tiles): one of Jewel Boon Initiative (3 turns), Jewel Boon Dodge (3 turns), Jewel Boon Armor (3 turns), Hasted (3 turns), picked at random
   - desc:
     > All Air spells have a 20% chance to summon a Songbird (1 HP, high Dodge, non-attacking). Each turn, a Songbird sings, granting a random buff to one nearby ally: +3 Initiative, +1 Movement, +5% Dodge, or +5% Armor. Lasts 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Green Saviouress** `mantra_of_the_green_saviouress` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Allies gain a stacking +1 bonus to all d20 rolls (stacks up to +5). Deity Yoga — All-Accomplishing Wisdom: All of the caster's rolls gain +10 and cannot critically fail.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Scattering Gust** `scattering_gust` — when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on
   - desc: Spells that push enemies also have a 25% chance of knockdown (Constitution save).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Swift Zephyr** `swift_zephyr` — after gust_step · +10 dodge (caster has status Hasted or caster has status Fleet)
   - desc: Buffs that increase Movement also grant +10% Dodge for their duration.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Roaring One** `mantra_of_the_roaring_one` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, allies gain stacking +1 Movement and +3% crit chance (stacks up to 5 times). Deity Yoga — Lord of Hosts: Each turn, summon 1-3 Rudras (low HP, high Speed and damage, Air/Sorcery-tagged). They act immediately.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Avatar of the Storm** `avatar_of_the_storm` — aura: Avatar of the Storm
   - desc: Aura. All allies' attacks deal +5% bonus Air damage and gain a 10% chance to Stun for 1 turn.
-  - flavour: The sky fights beside you.
+  - flavor: The sky fights beside you.
 - **Avatar of the Wind** `avatar_of_the_wind` — aura: Avatar of the Wind
   - desc: Aura. At the start of your turn, all other allies gain +1 Movement, +2 Initiative, and +5% Dodge for 1 round.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Perfect Volley** `perfect_volley` — target: your whole party · +15 accuracy, +10 crit chance (2 turns) · costs nothing
   - desc: Active (8 Mana). Allies within 2 tiles gain +15% ranged Attack and +10% crit chance for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Chain Spark** `chain_spark` — when its spell lands (30% chance, around that unit, within 2 tiles): 50% of the damage dealt as lightning damage (at least 1)
   - desc: Lightning spells have a 30% chance to chain to 1 additional target within 2 tiles for 50% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Host of the Winds** `host_of_the_winds` — after chorus_of_birds · aura: Host of the Winds
   - desc: Passive. Your active Air summons also provide +5% Dodge and +2 Initiative to allies within 2 tiles.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Cyclone Mastery** `cyclone_mastery` — after scattering_gust · +1 tiles to every push
   - desc: Push effects are 50% stronger (push 1 extra tile) and knockdown chance increases to 40%.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **The Sky Leans In** `the_sky_leans_in` — after cyclone_mastery · +1 tiles of spell range (for Air spells) · +1 tiles of spell area (for Air spells)
   - desc:
     > Passive. Air spells you cast gain +1 tile of range and +1 tile of AoE size. Enemies pushed into walls, obstacles, or each other take crushing damage equal to half the tiles they were moved.
-  - flavour: It was already moving. You only asked it to move here.
+  - flavor: It was already moving. You only asked it to move here.
 
 ### Level 10 `10`
 
 - **Conduit of Vayu** `conduit_of_vayu` — after swift_zephyr · aura: Conduit of Vayu
   - desc: All allies gain +1 Movement, +2 Initiative, and +5% Dodge passively while you are in combat.
-  - flavour: Vayu moves through the one who has learned to stop resisting.
+  - flavor: Vayu moves through the one who has learned to stop resisting.
 - **Conduit of Rudra** `conduit_of_rudra` — after chain_spark · aura: Conduit of Rudra
   - desc: All allies' attacks deal an additional 5% of weapon damage as Air damage and have a 10% chance to stun for 1 turn.
-  - flavour: The roar of Rudra passes through the warrior's hands.
+  - flavor: The roar of Rudra passes through the warrior's hands.
 
 ## Ritual `ritual`
 
@@ -3528,76 +3528,76 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Residual Power** `residual_power` — when it casts a spell: one of restores 5% of the spell's mana cost mana, restores 6% of the spell's mana cost mana, restores 7% of the spell's mana cost mana, restores 8% of the spell's mana cost mana, restores 9% of the spell's mana cost mana, restores 10% of the spell's mana cost mana, picked at random for itself
   - desc: After casting a spell, regain 5-10% of the mana spent (random within range).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Attune Charm** `attune_charm` — target: yourself · one of, as its user picks — power: puts on a charm it carries, with +20% spellpower for that charm's school; duration: puts on a charm it carries, with +1 status turns for that charm's school; aim: puts on a charm it carries, with +10% spellpower for that charm's school · costs nothing, a free action
   - desc: Active. Consume a charm to empower the next spell from its school: +20% Spellpower, +1 turn duration, or +10% Spellpower.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Symbolic Weight** `symbolic_weight` — +1 status turns
   - desc: Status effects applied by your spells last 1 additional turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Prepared Implements** `prepared_implements`
   - desc: You may have 2 charged implements prepared at once (instead of 1).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of Interdependent Arising** `mantra_of_interdependent_arising` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, the caster and allies regain 2% max Mana (increases by 1%/turn, up to 5%). Deity Yoga — The Rainbow Web: All spell costs reduced by 50% and Spellpower increased by 50% for all allies.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Inscribed Circle** `inscribed_circle` — target: yourself · lays an inscribed circle zone for 5 turns · costs nothing
   - desc: Active (1 action). Create a ritual circle on your tile. While standing in it, -25% mana cost on all spells.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Continuous Recitation** `continuous_recitation` — casting does not break its chant
   - desc: Casting spells does not interrupt active mantras.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Focused Diagram** `focused_diagram` — after inscribed_circle
   - desc: Casting a spell inside a ritual circle grants +25% Spellpower.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Perfect Correspondence** `perfect_correspondence` — after ['attune_charm', 'prepared_implements']
   - desc: When using a charm aligned with the spell's element: +30% Spellpower and -25% mana cost.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Layered Meaning** `layered_meaning` — when its spell lands: one of Slowed (2 turns), Unsettled (2 turns), Initiative Debuff (2 turns), picked at random
   - desc: Spells that apply a status effect gain a secondary rider (choose one at time of casting): -1 Movement, -10% to one resistance, or -2 Initiative for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of Multiplying** `mantra_of_multiplying` — mantra
   - desc:
     > Ongoing effect: Each turn, the caster gains a stacking +5% Spellpower bonus (stacks up to 5 times). Deity Yoga — Bottomless Well: All spells are cast as if the caster has level 5 in the relevant skill. If they already do, +50% Spellpower.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Dabbler** `dabbler`
   - desc: Unlock all level 1 spells from every school.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Grand Working** `grand_working` — target: yourself · +100% spellpower (for its next spell) · costs nothing
   - desc: Active (must be in a ritual circle, 1 full turn of preparation). The next spell gains +100% Spellpower (additive with other overcast effects).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Rite Completes Itself** `the_rite_completes_itself`
   - desc:
     > Passive. Mandalas and ritual circles you create persist for the whole run rather than a single use, and any ritual you begin continues correctly even if you are interrupted, unconscious, or elsewhere.
-  - flavour: The ceremony does not depend on the celebrant. That is rather the point of a ceremony.
+  - flavor: The ceremony does not depend on the celebrant. That is rather the point of a ceremony.
 
 ## Learning `learning`
 
@@ -3605,70 +3605,70 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Ask the Right Question** `ask_the_right_question`
   - desc: +10% to social checks in dialogue involving knowledge, lore, or investigation.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Observe Carefully** `observe_carefully` — target: one enemy within 8 tiles · studies the target (you see its stats) · costs nothing, a free action
   - desc: Active (free action). Examine an enemy to reveal basic stats (HP, Armor, top 2 resistances) and one weakness.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Guided Practice** `guided_practice`
   - desc: Active (out of combat). Teach a known spell to another character who meets the basic school requirements.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Predictive Model** `predictive_model` — after observe_carefully
   - desc: Examination also reveals the enemy's likely next action (attack target, spell, or movement).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Lessons Learned** `lessons_learned`
   - desc:
     > After a difficult encounter, the party gains a temporary buff for the next encounter based on what was fought: +10% damage resistance, +10% accuracy, or +10% to saves (whichever is most relevant).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Cross-Disciplinary Insight** `crossdisciplinary_insight` — target: one ally within 4 tiles · +10 accuracy, +4 spellpower (3 turns) · costs nothing
   - desc: Active (6 Mana, 3-turn duration). Grant an ally +2 to one of the caster's trained skills (caster must have at least 3 in that skill).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Know the Pattern** `know_the_pattern` — after observe_carefully · aura: Know the Pattern
   - desc: After examining an enemy, all allies gain +10% Attack and +10% to saves against that enemy for the rest of combat.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Remember This** `remember_this`
   - desc: When a character fails a specific roll type (attack, save, etc.) in combat, the next roll of that type by any party member gains +25%.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Nothing Surprises Me Twice** `nothing_surprises_me_twice` — after observe_carefully
   - desc: Once an enemy type has been examined, all future encounters with that type start partially revealed (basic stats visible from turn 1).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Nihil Novi** `nihil_novi` — after know_the_pattern
   - desc: The +10% Attack and +10% save bonuses against examined enemies persist across encounters with the same enemy type.
-  - flavour: (empty)
+  - flavor: (empty)
 - **The Lineage Continues** `the_lineage_continues`
   - desc:
     > Teach a spell to a character who doesn't meet the skill requirements. They can't cast it yet, but it's instantly available once they gain the appropriate skills.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Nothing Is Withheld** `nothing_is_withheld`
   - desc:
     > Passive. Skill checks that use Learning may be attempted twice, taking the better result. XP costs for all skills are reduced by 15%, and you may read any text in any realm regardless of language or age.
-  - flavour: Everything was always going to be legible. It was only ever a question of sitting down with it.
+  - flavor: Everything was always going to be legible. It was only ever a question of sitting down with it.
 
 ## Guile `guile`
 
@@ -3676,82 +3676,82 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Blend In** `blend_in` — stays hidden when an invisibility runs out
   - desc: You can enter stealth in combat (costs 1 action) and attempt stealth-based decisions in dialogue.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Cheap Shot** `cheap_shot` — +15 crit chance (on its first hit on each foe)
   - desc: Your first attack against each enemy in a combat gains +15% crit chance.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Say It Like You Mean It** `say_it_like_you_mean_it`
   - desc: +10% to social checks in dialogue involving deception, negotiation, or intimidation.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Now You See Me** `now_you_see_me` — hides: removes statuses
   - desc: Entering stealth removes all minor debuffs (1-turn duration) and breaks enemy targeting.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Hands Already Moving** `hands_already_moving`
   - desc: Using a consumable item is a free action once per turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Play Dirty** `play_dirty` — when it hits (20% chance): one of Weakened (1 turn), Slowed (1 turn), Blinded (1 turn), Dodge Debuff (1 turn), Damage Debuff (1 turn), picked at random
   - desc: Successful hits have a 20% chance to apply a random minor debuff for 1 turn: blind (-25% accuracy), slow (-1 Movement), pin (can't move), or bleed (5% max HP).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Where I Meant to Be** `where_i_meant_to_be` — unhides: Inspired (1 turn), Dodge Buff (1 turn)
   - desc: After leaving stealth, gain +15% Attack and +15% Dodge for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Every Opening Is an Invitation** `every_opening_is_an_invitation` — +15 accuracy (against a debuffed foe) · +10 crit chance (against a debuffed foe)
   - desc: +15% Attack and +10% crit chance against enemies suffering from any status effect.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Smoke and Mirrors** `smoke_and_mirrors` — target: yourself · summons False Image x1-3 for 3 turns · costs 5 stamina
   - desc:
     > Active (5 Stamina). Create 1-3 false images around you. Images have 1 HP, high Dodge, and draw enemy attention. They move randomly but do not attack. Last 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Half-Truth** `halftruth`
   - desc: Failed dialogue checks involving lies or persuasion have 50% reduced negative consequences.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Gadgeteer** `gadgeteer` — oil attacks x1.5
   - desc: Grenades and oils are 50% more effective (damage, duration, and area).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Shady Dealings** `shady_dealings` — ranged attacks and spells do not break stealth unless spotted
   - desc:
     > Only melee attacks break stealth automatically. Ranged attacks, spell casting, and item use trigger an Awareness check (+5 bonus) for enemies within 2 tiles instead of automatically revealing you.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **That Was Supposed to Miss** `that_was_supposed_to_miss` — target: one enemy within 6 tiles · Force Miss (2 turns) · costs nothing, once a fight
   - desc: Active (once per combat). Force an enemy's attack to miss. That enemy loses their remaining action for the turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Zazouken** `zazouken` — after smoke_and_mirrors
   - desc: False images now attack adjacent enemies for 30% of your damage. Still 1 HP.
-  - flavour: (empty)
+  - flavor: (empty)
 - **They Think It Was Their Idea** `they_think_it_was_their_idea`
   - desc: Persuasion checks also benefit from your Guile skill bonus.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Never Was Anyone** `never_was_anyone`
   - desc:
     > Passive. You may enter stealth in plain sight, once per combat, even while observed. Enemies who lose track of you forget you were present at all and revert to their pre-combat behaviour.
-  - flavour: The trick is not hiding. The trick is not having been there.
+  - flavor: The trick is not hiding. The trick is not having been there.
 
 ## Comedy `comedy`
 
@@ -3759,81 +3759,81 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Comic Timing** `comic_timing` — when attacked in melee (15% chance): the attack misses
   - desc: 15% chance to distract an enemy attempting a melee attack against you, cancelling the attack. The enemy wastes their action.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Play to the Crowd** `play_to_the_crowd` — +2 Luck (with at least 2 allies within 3 tiles) · +2 Luck (with at least 2 enemies within 3 tiles)
   - desc: Gain +2% Luck for each unit (ally or enemy) within 3 tiles.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Taunt** `taunt` — target: yourself · draws enemies to it first (2 turns) · costs nothing
   - desc: Active. Force an enemy to focus attacks on you for 2 turns (Focus save negates).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Say Something Stupid** `say_something_stupid`
   - desc: Comedy dialogue options may allow you to exit a situation without combat, though rewards may be reduced or altered.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Punchline** `punchline`
   - desc: When a random effect benefits you (lucky loot, random buff, etc.), increase its magnitude by 25%.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Heckle** `heckle` — after taunt · aura: Heckle
   - desc: Taunted or confused enemies suffer -15% Attack for the duration.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Disarming Humor** `disarming_humor`
   - desc: Before some combat encounters, a Comedy check may cancel the fight entirely (Charm + Comedy vs encounter difficulty).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Slapstick Interruption** `slapstick_interruption`
   - desc: When an enemy misses an attack within 2 tiles of you, 25% chance they fall prone (knockdown for 1 turn).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Cosmic Banana Peel** `cosmic_banana_peel` — aura: Cosmic Banana Peel
   - desc: Enemies have a 10% chance each turn to suffer a random mishap: miss next attack, stumble (-1 Movement), or self-debuff (-5% Armor for 1 turn).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Comic Relief** `comic_relief` — aura: Comic Relief
   - desc: 20% chance to convert a critical hit against an ally within 3 tiles into a normal hit.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Against All Expectations** `against_all_expectations`
   - desc: If you roll a natural 1-2 on a d20, 25% chance to convert it into a natural 20.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Nobody Wants to Be the Straight Man** `nobody_wants_to_be_the_straight_man` — after disarming_humor
   - desc: A cancelled combat opens a trade screen with the option to recruit the earlier enemies at normal prices.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Laughing at the Abyss** `laughing_at_the_abyss` — immune to feared · immune to demoralized
   - desc: Immune to fear, despair, and intimidation effects. Allies within 2 tiles gain +25% resistance to these effects.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **It Was a Joke** `it_was_a_joke`
   - desc:
     > Before engaging in combat, see all enemy stats. You may choose to avoid the fight entirely, keeping partial rewards (scouting info, a small item, XP equal to 25% of the encounter).
-  - flavour: (empty)
+  - flavor: (empty)
 - **The Universe Loves a Good Joke** `the_universe_loves_a_good_joke`
   - desc: Once per combat, force a reroll of any single failed roll and take the better result.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Last Laugh** `the_last_laugh`
   - desc:
     > Passive. Enemies that would land a critical hit on you must first save or lose the attack to a fit of something they cannot name. Once per combat, one enemy simply refuses to keep fighting you.
-  - flavour: The universe is not hostile. It is a very long joke with a slow delivery.
+  - flavor: The universe is not hostile. It is a very long joke with a slow delivery.
 
 ## Axes `axes`
 
@@ -3841,81 +3841,81 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Heavy Swing** `heavy_swing` — when it hits: Hewn (1 turn) on the unit it hit
   - desc: Successful axe hits reduce the target's Armor by 5% until end of turn (stacks with multiple hits).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Overhead Chop** `overhead_chop` — target: one enemy within 1 tile · strikes with its weapon at 130% damage, ignores 15% of armor · −15 dodge (1 turn), when the blow lands · costs 3 stamina, needs its weapon in hand
   - desc: Active (3 Stamina). A slow attack with +30% damage and +15% armor penetration, but you suffer -15% Dodge until next turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Two Hands, No Regret** `two_hands_no_regret` — +15% of its base damage damage (with an axe, with a two-handed weapon)
   - desc: Two-handed axes gain +15% damage and cleave effects (Wide Arc, Cleave) deal 75% damage instead of 50%.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Momentum** `momentum` — when it hits: Momentum (1 turn), removes Momentum · when its attack misses: removes Momentum
   - desc:
     > Each consecutive axe hit increases damage of the next by +10% (resets on miss or turn without attacking, cap: +50%). At maximum stacks, your next axe attack is a guaranteed hit.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Wide Arc** `wide_arc` — when it hits (around it, within 1 tiles): 50% of the damage dealt as slashing damage (at least 1)
   - desc: Axe attacks deal 50% damage to one adjacent enemy.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Sundering Blow** `sundering_blow` — target: one enemy within 1 tile · strikes with its weapon · −30 armor (3 turns), when the blow lands · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Make an attack that reduces target's Armor by 30% for 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Find the Gap** `find_the_gap` — when its attack misses: Opening (1 turn)
   - desc: Passive. If an axe attack misses, the next axe attack this turn gains +25% accuracy.
-  - flavour: Study the misses no less than the hits.
+  - flavor: Study the misses no less than the hits.
 
 ### Level 5 `5`
 
 - **Commitment** `commitment` — +20% of its base damage damage (when it has not moved this turn, with an axe)
   - desc: If you did not move before attacking, gain +20% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Cleave** `cleave` — after wide_arc · kills: makes a free attack against the other unit
   - desc: When you kill an enemy with an axe, immediately make a free attack against another adjacent enemy.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Crack the Line** `crack_the_line` — crit: Feared (1 turn) on the other unit unless it passes a Focus save (medium)
   - desc: Enemies hit by axe critical hits must pass a Focus save or become Feared for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Breaking Point** `breaking_point` — when it hits: Guard Broken (2 turns) on the unit it hit
   - desc: Passive. Axe attacks that deal more than 30% of target max HP in one hit reduce the target's armor by 15% for 2 turns.
-  - flavour: What bends enough eventually yields.
+  - flavor: What bends enough eventually yields.
 
 ### Level 7 `7`
 
 - **Intimidating Force** `intimidating_force` — aura: Intimidating Force
   - desc: Enemies adjacent to you suffer -3 Initiative and -10% Dodge.
-  - flavour: (empty)
+  - flavor: (empty)
 - **All In** `all_in` — +25% of its base damage damage (below half HP, with an axe)
   - desc: When below 50% HP, axe attacks deal +25% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Red Harvest** `red_harvest` — target: enemies in the area within 1 tile · area: Arc (3 tiles wide, reach 1) · strikes with its weapon, no roll to hit · costs 8 stamina, needs its weapon in hand
   - desc: Active (8 Stamina). Attack all enemies in a 180-degree arc for full damage with +15% crit chance.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Nothing Left Standing** `nothing_left_standing` — after red_harvest · kills (around it, within 1 tiles, up to 2 times a turn): makes a free attack against the other unit
   - desc: Passive. When an axe attack kills, immediately make a free axe attack against any other enemy within reach. This can chain up to twice per turn.
-  - flavour: The problem with stopping is deciding when.
+  - flavor: The problem with stopping is deciding when.
 
 ### Level 10 `10`
 
 - **The Whole Arc** `the_whole_arc` — when it hits (around it, within 1 tiles): 100% of the damage dealt as slashing damage (at least 1)
   - desc:
     > Passive. Axe kills no longer end your momentum — momentum stacks persist through a kill and carry into the next turn. At 5+ stacks, every axe hit cleaves one adjacent enemy for full damage.
-  - flavour: The swing does not stop because something got in the way.
+  - flavor: The swing does not stop because something got in the way.
 
 ## Unarmed `unarmed`
 
@@ -3923,83 +3923,83 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Hard Knuckles** `hard_knuckles` — blow armor x0.75 (unarmed)
   - desc: Unarmed attacks ignore 25% of target's Armor.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Body Blow** `body_blow` — target: one enemy within 1 tile · strikes with its weapon · Knocked Down (1 turn), when the blow lands · costs 3 stamina, needs its weapon in hand
   - desc: Active (3 Stamina). A heavy strike that knocks an enemy prone for 1 turn (Constitution save negates).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Rattle the Cage** `rattle_the_cage` — crit: Stunned (1 turn) on the other unit
   - desc: Critical unarmed hits apply Stun for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Close and Personal** `close_and_personal` — +15 accuracy (with exactly 1 enemy beside it) · blow power x1.15 (with exactly 1 enemy beside it)
   - desc: +15% Attack and +15% Damage when adjacent to exactly one enemy.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Keep Hitting** `keep_hitting` — when it hits: Momentum (1 turn), removes Momentum · when its attack misses: removes Momentum
   - desc:
     > Each consecutive unarmed hit increases damage by +10% (resets on miss or turn without attacking, cap: +50%). At maximum stacks, your next unarmed attack also stuns for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Hands Like Iron** `hands_like_iron`
   - desc: Unarmed attacks count as magical for overcoming damage resistances.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Burning Blood** `burning_blood` — when it takes damage: Fleet (1 turn)
   - desc: Taking damage from a ranged attack grants +50% Movement for 1 turn (non-stackable).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Short Range Violence** `short_range_violence` — +10 crit chance (unarmed)
   - desc: Unarmed attacks gain +10% crit chance.
-  - flavour: (empty)
+  - flavor: (empty)
 - **No Time to Breathe** `no_time_to_breathe` — when it hits: Breathless (2 turns) on the unit it hit
   - desc: Enemies hit by unarmed attacks suffer stacking -5% Dodge and -2 Initiative (stacks up to 3 times, lasts 2 turns).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Borrowed Opening** `borrowed_opening` — when a melee blow misses it: Seized Opening (1 turn)
   - desc: Passive. When an enemy's melee attack misses you, your next unarmed attack gains +20% crit chance.
-  - flavour: You learn the shape of the miss.
+  - flavor: You learn the shape of the miss.
 
 ### Level 7 `7`
 
 - **See Stars** `see_stars` — when it hits (25% chance): one of Knocked Down (1 turn), Blinded (1 turn), Stunned (1 turn), picked at random
   - desc: Unarmed hits against enemies already suffering from a status effect have a 25% chance to apply a random additional effect: Stun, Knockdown, or Blind for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Bare Chest** `bare_chest` — feared resistance +25% (unarmoured or in light armour)
   - desc: +25% resistance to fear and pain effects while unarmored or in light armor.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Iron Shirt Technique** `iron_shirt_technique` — +30% of its damage armor (unarmoured)
   - desc: 30% of your Unarmed Attack value is added to your Armor while unarmored.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Perfect Pressure** `perfect_pressure` — blow armor x0.8 (unarmed, after 3 hits on the same foe)
   - desc: Passive. After hitting the same target 3 or more times in a combat, your attacks against them ignore 20% of their armor permanently for that fight.
-  - flavour: Enough repetition and the shape of a thing becomes known.
+  - flavor: Enough repetition and the shape of a thing becomes known.
 - **One Inch** `one_inch` — target: one enemy within 1 tile · strikes with its weapon at 300% damage, a sure hit (95%), ignores 100% of armor · costs 8 stamina, once a fight, needs its weapon in hand
   - desc: Active (once per combat, 8 Stamina). Deal triple damage with an unarmed strike that cannot be Dodged or blocked by Armor.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Relentless** `relentless` — crit: makes a free attack against the other unit
   - desc: Gain a free unarmed attack after scoring a critical hit.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Empty Hand, Full World** `empty_hand_full_world` — at the start of its turn: Extra Action (1 turn)
   - desc: Passive. While carrying no weapon in either hand, gain +1 action per turn, and unarmed strikes count as magical for resistance purposes.
-  - flavour: Nothing in the hands. Nothing needed in them.
+  - flavor: Nothing in the hands. Nothing needed in them.
 
 ## No skill `none`
 
@@ -4007,14 +4007,14 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Akimbo** `akimbo` — needs finesse 14 · +20 arm chance
   - desc: Passive. All secondary arm attack chances in the multi-arm chain are increased by +20% (e.g. off-hand chance 50%→70% at Finesse 10).
-  - flavour: Two weapons, one intent.
+  - flavor: Two weapons, one intent.
 - **Coordinated Strikes** `coordinated_strikes` — after akimbo · needs finesse 16 · when an arm's blow kills, the rest strike a new foe
   - desc: Passive (multi-arm species only). If an arm in the attack chain kills its target, reset the chain — the next arm rolls independently rather than stopping.
-  - flavour: The body learns to celebrate without pausing.
+  - flavor: The body learns to celebrate without pausing.
 - **Iron Cortex** `iron_cortex` — needs finesse 12 · +1 sure arms
   - desc:
     > Passive (multi-arm species and dual-wielders). Your second arm always fires in the multi-arm chain — no roll — so arms 1 and 2 always attack. Arms 3+ still roll their normal Finesse-based chance, and the chain still stops at the first arm that fails.
-  - flavour: Two hands, one will.
+  - flavor: Two hands, one will.
 
 ## Fire Magic `fire_magic`
 
@@ -4022,104 +4022,104 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Kindled** `kindled` — +1 status turns (for Burning)
   - desc: Burning effects last 1 additional turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Touch the Flame** `touch_the_flame` — when its spell lands (15% chance): Burning (2 turns) on the unit it landed on
   - desc: Passive. Your Fire spells have a 15% chance to apply 1 stack of Burning to the target even if the spell does not naturally cause Burning.
-  - flavour: Even warmth leaves a mark.
+  - flavor: Even warmth leaves a mark.
 - **Pressure Before Impact** `pressure_before_impact` — when its spell lands: moves the unit it landed on 1 tile (push)
   - desc: Passive. If a Fire spell deals no Burning but hits successfully, it still pushes the target 1 tile away from you.
-  - flavour: The pressure arrives before the heat.
+  - flavor: The pressure arrives before the heat.
 
 ### Level 2 `2`
 
 - **Hot Blooded** `hot_blooded` — your summons: +15 accuracy (for Fire summons) · your summons: +1 movement (for Fire summons)
   - desc: Fire summons gain +15% Attack and +1 Movement.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Warm Smile** `warm_smile` — +1 status turns (for Charmed)
   - desc: Charm effects gain +1 turn duration.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Choking Heat** `choking_heat` — aura: Choking Heat
   - desc: Enemies inside smoke suffer -15% Attack and -10% Dodge.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Red Lotus Lady** `mantra_of_the_red_lotus_lady` — mantra
   - desc:
     > Ongoing effect (3-tile radius): All enemies must pass increasingly difficult Focus saves (starting DC 10, +2 per turn) or become Charmed for 2 turns. Deity Yoga — The Dance that Magnetizes the World: Enemies who critically fail the Focus save become Dominated instead of Charmed. Any enemy targeting the caster must pass a Focus save or lose their action.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Feed the Fire** `feed_the_fire` — spell damage x1.2 (for Fire spells) (against a foe carrying Burning)
   - desc: Enemies suffering from Burning take +20% damage from Fire spells.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Shared Heat** `shared_heat` — +1 tiles its single-target spells spread to (for Fire buff spells)
   - desc: Fire enchantments (Burning Weapon, Bloodlust, Fan the Flames) gain a 1-tile AoE around the target.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Hungry Flames** `hungry_flames` — aura: Hungry Flames
   - desc: Burning enemies have a 25% chance per turn to spread Burning (1 stack) to enemies within 1 tile.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Blazing Mind** `blazing_mind` — aura: Blazing Mind
   - desc: Charmed or berserk enemies gain 30% Fire vulnerability.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Horse Lord** `mantra_of_the_horse_lord` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Caster and allies gain stacking +2 Initiative and +1 Movement per turn (stacks up to 5 times). Deity Yoga — The Neigh that Shakes the Steppe: All allies gain the full Initiative/Movement bonus plus +20% Attack and +20% Damage, and all melee attacks apply 1 stack of Burning.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Spreading Heat** `spreading_heat` — kills (around it, within 2 tiles): Flammable (1 turn)
   - desc: Passive. When a Fire spell kills a target that was Burning, all other Burning enemies within 2 tiles take 20% more fire damage for 1 turn.
-  - flavour: The air itself starts to boil.
+  - flavor: The air itself starts to boil.
 - **Mantra of the Lotus Blaze** `mantra_of_the_lotus_blaze` — mantra
   - desc:
     > Ongoing effect (line of sight): All enemies must pass increasingly difficult Constitution saves (starting DC 10, +2 per turn) or gain 1 stack of Burning. Deity Yoga — Body of the Lotus Sun: At the start of each turn, all burning enemies explode, dealing Fire damage in a 1-tile radius equal to 10% of their max HP per Burning stack.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Nothing Burns Alone** `nothing_burns_alone` — when its spell lands (around that unit, within 1 tiles): Burning (2 turns)
   - desc: When a burning enemy dies, all enemies within 1 tile gain Burning (stacks equal to half the dead enemy's stacks, minimum 1).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Circle of Embers** `circle_of_embers` — after shared_heat
   - desc: Fire enchantments affect all allies or all enemies in line of sight (chosen at cast time).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Fire Sees Through Smoke** `fire_sees_through_smoke` — sees through smoke
   - desc: Your Fire spells ignore line-of-sight penalties caused by smoke.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Spreading Flame** `spreading_flame` — aura: Spreading Flame
   - desc: Fire summons gain a burning aura: enemies within 1 tile take 2 fire damage per turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Critical Combustion** `critical_combustion`
   - desc: Passive. Fire spell crits cause the target to take double Burning damage on their next turn.
-  - flavour: We offer this world of grass to the hungry mouth of Agni!
+  - flavor: We offer this world of grass to the hungry mouth of Agni!
 
 ### Level 9 `9`
 
 - **Ashes Remember Heat** `ashes_remember_heat`
   - desc: Enemies killed while burning leave behind a burning terrain effect (2 fire damage/turn for 3 turns) on their tile.
-  - flavour: (empty)
+  - flavor: (empty)
 - **The Sun Does Not Ask** `the_sun_does_not_ask` — +4 to its spells' save DC (for mental spells)
   - desc: Dominate and Charm spells gain +20% success chance.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Where There Is Smoke** `where_there_is_smoke` — aura: Where There Is Smoke
   - desc: Smoke areas deal 3 fire damage per turn and have a 20% chance per turn to ignite (become burning terrain).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Fire That Does Not Consume** `the_fire_that_does_not_consume` — +3 status turns (for Burning) · kills (around it, within 1 tiles): 50% of the damage dealt as fire damage (at least 1)
   - desc:
     > Passive. Your Fire spells no longer damage allies or destroy terrain you wish to preserve. Burning you apply lasts until dispelled, and enemies killed while Burning explode for half the spell's damage.
-  - flavour: It has learned the difference between burning and destroying. That took longer than the fire did.
+  - flavor: It has learned the difference between burning and destroying. That took longer than the fire did.
 
 ## Sorcery `sorcery`
 
@@ -4127,93 +4127,93 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Clean Cast** `clean_cast` — −10% mana cost (for Sorcery spells)
   - desc: Sorcery spells cost 10% less mana.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Blink Reflex** `blink_reflex` — +2 tiles of spell range (for mobility spells)
   - desc: Instant movement spells (blink, short teleport) gain +2 tiles range.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Where the Web Thins** `where_the_web_thins` — +1 tiles of spell area (for Sorcery aoe spells) · +25% mana cost (for Sorcery aoe spells)
   - desc: AoE Sorcery spells gain +1 tile radius but cost 25% more mana.
-  - flavour: The spell doesn't expand. The caster stops pretending the boundary was ever there.
+  - flavor: The spell doesn't expand. The caster stops pretending the boundary was ever there.
 - **Push the Words** `push_the_words` — target: yourself · +100% spellpower, +50% mana cost (for its next spell) · costs nothing
   - desc: Active. The next spell gains +100% Spellpower but costs 50% more mana. (Additive with other overcast effects.)
-  - flavour: (empty)
+  - flavor: (empty)
 - **Now I'm There** `now_im_there` — when it casts a spell: Displaced (1 turn)
   - desc: After casting an instant movement spell, gain +15% Dodge and +3 Initiative until next turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Calculated Intensity** `calculated_intensity` — +8% spellpower (when it has not moved this turn)
   - desc: Passive. Casting a spell without moving that turn grants +8% spellpower to the next spell this turn.
-  - flavour: Rest is stored velocity.
+  - flavor: Rest is stored velocity.
 
 ### Level 5 `5`
 
 - **No Warning** `no_warning` — spell damage x1.3 (for Sorcery spells) (in the first round)
   - desc: Sorcery spells cast on your first turn of combat deal +30% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Sudden Silence** `sudden_silence` — when its spell lands: Shaken Focus (1 turn) on the unit it landed on
   - desc: Sorcery damage spells reduce the target's Spellpower by 25% for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Lion-Headed Curse Devourer** `mantra_of_the_lionheaded_curse_devourer` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, allies gain stacking +5% magic damage resistance and +5% chance to negate incoming debuffs (stacks up to 5 times). Deity Yoga — She Would Drink the Blood of the World: Calculate the average percentage of HP lost across all allies. Deal that percentage of max HP as Sorcery damage to all enemies. Transfer all debuffs from allies to enemies, distributed randomly.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Cascading Effect** `cascading_effect` — spell damage x1.1 (for aoe spells)
   - desc: Passive. If a spell hits 2 or more targets in one cast, each additional target beyond the first takes +10% damage.
-  - flavour: The resonance spreads across the web of causation.
+  - flavor: The resonance spreads across the web of causation.
 - **Short Words, Sharp Meaning** `short_words_sharp_meaning`
   - desc: Sorcery spells can critically hit (15% chance, +50% damage).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Say It Louder** `say_it_louder` — after ['push_the_words', 'burn_the_breath']
   - desc: Overcast Sorcery spells gain a secondary effect (choose one): knockback 2 tiles, Burning 1 stack, Stun 1 turn, or Freeze 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Snap Decision** `snap_decision` — when its spell lands: Startled (1 turn) on the unit it landed on
   - desc: Enemies hit by Sorcery spells suffer -25% Initiative for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **No Follow-Up Needed** `no_followup_needed` — when its spell lands: restores 50% of the spell's mana cost mana
   - desc: Killing an enemy with a Sorcery spell refunds 50% of the mana cost.
-  - flavour: (empty)
+  - flavor: (empty)
 - **No Follow-Up Needed** `no_follow_up_needed` — when its spell lands: restores 50% of the spell's mana cost mana
   - desc: Killing an enemy with a Sorcery spell refunds 50% of the mana cost.
-  - flavour: One word, correctly spoken, suffices.
+  - flavor: One word, correctly spoken, suffices.
 
 ### Level 8 `8`
 
 - **Burn the Breath** `burn_the_breath` — target: yourself · +100% spellpower, +25% of a spell's mana cost burns its caster as fire (for its next spell) · costs nothing
   - desc: Active. The next spell gains +100% Spellpower, but you take damage equal to 25% of the mana cost as HP loss. (Additive with other overcast effects.)
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Too Fast to React** `too_fast_to_react` — target: yourself · its next spell answers to no resistance (for its next spell) · costs nothing, once a fight
   - desc: Active (once per combat). Your next Sorcery spell ignores all resistances.
-  - flavour: (empty)
+  - flavor: (empty)
 - **One Perfect Sentence** `one_perfect_sentence` — target: yourself · +200% spellpower, +100% mana cost (for its next spell) · costs nothing, once a fight
   - desc: Active (once per combat). The next spell gains +200% Spellpower and costs double mana. (Additive with other overcast effects.)
-  - flavour: (empty)
+  - flavor: (empty)
 - **Spell Like a Knife** `spell_like_a_knife` — after no_followup_needed · when its spell lands: Knife Ready (1 turn)
   - desc: If a single-target Sorcery spell kills the target, your next spell gains +50% Spellpower.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Word and the Silence** `the_word_and_the_silence` — after one_perfect_sentence
   - desc:
     > Passive. Once per combat, a single-target Sorcery spell may be cast with no mana cost and no chance of failure. If it kills its target, you recover the mana of the most expensive spell you have cast this combat.
-  - flavour: Say it once. Correctly. Then stop talking.
+  - flavor: Say it once. Correctly. Then stop talking.
 
 ## Might `might`
 
@@ -4221,80 +4221,80 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Put Your Weight Into It** `put_your_weight_into_it` — when it hits (15% chance): one of Knocked Down (1 turn), Stunned (1 turn), picked at random within 1 tiles
   - desc: Melee attacks have a 15% chance to knockback 1 tile or stun for 1 turn (Constitution save negates).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Hard to Tire** `hard_to_tire` — −15% stamina cost
   - desc: Physical abilities cost 15% less Stamina.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Carry the World** `carry_the_world` — +30 weight limit
   - desc: +30% weight limit and halve penalties from heavy equipment.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Grounded** `grounded` — +15% of its base armor armor (when it has not moved this turn)
   - desc: +15% Armor when you do not move before attacking.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Second Wind** `second_wind` — target: yourself · restores 30% of the target's max stamina · +10 armor (2 turns) · costs nothing, cooldown 3 turns
   - desc: Active (3-turn cooldown). Recover 30% of max Stamina and gain +10% damage resistance for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Hold the Line** `hold_the_line` — pushed resistance +25%
   - desc: Enemies have -25% success when attempting to push, knockback, or reposition you.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Hit Back Harder** `hit_back_harder` — when it takes damage: Hit Back (1 turn)
   - desc: After taking damage, your next melee attack deals +20% damage. Lasts until your next turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Full-Body Strike** `fullbody_strike` — target: yourself · +20 damage (1 turn) · costs 5 stamina
   - desc: Active (5 Stamina). Double the Strength bonus on your next melee attack.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Break Through** `break_through` — target: yourself · Levitating (1 turn) · costs 4 stamina
   - desc: Active (4 Stamina). Move through enemy-occupied tiles this turn, pushing enemies 1 tile to the side.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Well-Tempered** `welltempered` — −1 turns on the statuses put on it
   - desc: Passive. Crowd control effects on you last 1 fewer turn (minimum 1).
-  - flavour: Trust you can find your balance regardless of circumstances.
+  - flavor: Trust you can find your balance regardless of circumstances.
 - **Pain Is Just Information** `pain_is_just_information` — stunned resistance +25% · knocked down resistance +25%
   - desc: +25% resistance to Stun, Knockdown, and Exhaustion effects.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Breath Control** `breath_control` — at the start of its turn: restores 5% of max stamina
   - desc: Regenerate 5% of max Stamina per turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Nothing Wasted** `nothing_wasted` — when it hits (around it, within 1 tiles): 50% of the damage dealt as crushing damage (at least 1)
   - desc: When you kill an enemy with overkill damage, 50% of the excess carries over as damage to another adjacent enemy.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Still Standing** `still_standing` — when it comes on: Last Breath (99 turns)
   - desc: Once per combat, an attack that would reduce you to 0 HP instead leaves you at 1 HP.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Unmovable Object** `unmovable_object` — after hold_the_line · immune to pushed
   - desc: Immune to all forced movement effects.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **What Cannot Be Carried** `what_cannot_be_carried` — after unmovable_object · +1000 weight limit · immune to pushed · immune to grappled · immune to knocked down
   - desc:
     > Passive. No weight limit applies to you, and you may lift, drag, or break anything a party of four could. Enemies attempting to move, grapple, or knock you down fail automatically.
-  - flavour: There is a point past which strength stops being about lifting.
+  - flavor: There is a point past which strength stops being about lifting.
 
 ## Leadership `leadership`
 
@@ -4302,84 +4302,84 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Formation Discipline** `formation_discipline` — aura: Formation Discipline
   - desc: Adjacent allies gain +5% Armor and +5% resistance. Bonus increases by +2% per additional adjacent ally.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Call the Shot** `call_the_shot` — target: one enemy within 6 tiles · marks the target · costs nothing, once a turn, a free action
   - desc: Active (free action, once per turn). Mark an enemy. The first ally to attack that enemy gains +15% accuracy and +15% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Bark Orders** `bark_orders` — target: one ally within 6 tiles · +1 movement, +10 accuracy (2 turns) · costs nothing
   - desc: Active (1 action). Grant one ally +1 Movement and +10% accuracy until end of their next turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Chain of Command** `chain_of_command` — after bark_orders · +1 tiles its single-target spells spread to (for Leadership spells) · +50% strength where they spread (for Leadership spells)
   - desc: Leadership buffs jump to a second nearby ally at 50% strength.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Shoulder to Shoulder** `shoulder_to_shoulder` — after formation_discipline
   - desc: When an ally takes damage, 15% is redistributed among allies within 2 tiles (each absorbs an equal share).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Roles Assigned** `roles_assigned` — after call_the_shot
   - desc:
     > At combat start, designate each ally as **Vanguard** (+10% Armor, +10% HP), **Striker** (+10% Damage, +5% Crit), **Support** (+10% Spellpower, +10% Healing), or **Control** (+10% Status Chance, +10% Duration).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **No One Left Behind** `no_one_left_behind` — aura: No One Left Behind
   - desc: Allies below 30% HP gain +20% Armor and +20% healing received. Allies who disengage or reposition do not provoke opportunity attacks.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Rally the Banner** `rally_the_banner` — target: allies in the area · area: Circle (radius 3, caster-centered) · removes Stunned, Feared, Confused, Charmed, Dominated, Demoralized from allies · removes all mental effects from allies · +3 initiative (2 turns) to allies · costs nothing, cooldown 3 turns
   - desc: Active (1 action, 3-turn cooldown). Remove mental status effects and Stun from allies within 3 tiles. Grant +3 Initiative for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Tactical Synergy** `tactical_synergy` — after roles_assigned
   - desc:
     > When allies of different roles interact, bonus effects trigger: Control debuff then Striker attack gains +15% damage; Support buff then Vanguard gains +10% Armor for 1 turn; etc.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Press the Advantage** `press_the_advantage` — when it hits (around it, within 3 tiles): Pressing (2 turns), Earth pressure +5 (toward wisdom), Fire pressure +3 (toward wisdom)
   - desc: When an enemy is defeated, allies within 3 tiles gain +3 Initiative and +10% Attack for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Battle Doctrine** `battle_doctrine`
   - desc:
     > Before combat, choose a doctrine: - **Aggressive:** +10% Damage, +3 Initiative - **Defensive:** +10% all resistances, +15% healing received - **Adaptive:** +5% to all stats, allies gain +2 Initiative whenever an enemy is defeated
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Unbroken Circle** `unbroken_circle` — aura: Unbroken Circle
   - desc: As long as 2+ allies are standing, all allies gain +15% resistance to mental status effects. Each additional ally adds +3%.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Perfect Execution** `perfect_execution` — after tactical_synergy
   - desc:
     > Role synergies are guaranteed and enhanced (doubled). Once per combat, all allies act as perfectly coordinated for 1 full round: synergies trigger on every action.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Command Presence** `command_presence` — at the start of its turn (around it, within 99 tiles): Air pressure +2 (toward wisdom) · aura: Command Presence
   - desc: All allies in line of sight gain passive bonuses: +5% accuracy, +5% resistance, and +5% morale. Each additional ally in line of sight adds +1% to all bonuses.
-  - flavour: (empty)
+  - flavor: (empty)
 - **This Is the Moment** `this_is_the_moment` — target: allies in the area · area: Circle (radius 6, caster-centered) · gives 1 extra action, even past its most to the 4 nearest allies, not on itself · costs nothing, once a fight
   - desc: Active (once per combat). Up to 4 allies immediately gain an extra action. That action cannot be interrupted, countered, or delayed.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Company You Keep** `the_company_you_keep` — aura: The Company You Keep
   - desc:
     > Passive. All allies gain +2 to every derived stat while you are conscious. When you fall in combat, allies immediately gain an extra action rather than losing morale.
-  - flavour: Eat last. Sleep where they can see you.
+  - flavor: Eat last. Sleep where they can see you.
 
 ## Performance `performance`
 
@@ -4387,94 +4387,94 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Rousing Display** `rousing_display` — when it comes on (around it, within 3 tiles): Roused (1 turn)
   - desc: When combat starts, allies within 3 tiles gain +2 Initiative for the first round.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Good with a Crowd** `good_with_a_crowd`
   - desc: +10% to social rolls when 2+ NPCs are present.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Cutting Remark** `cutting_remark` — target: one enemy within 6 tiles · −10 accuracy (2 turns) · Demoralized (2 turns) · costs nothing
   - desc: Active (1 action). Inflict -10% morale and -10% accuracy on a visible enemy for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Look at Me** `look_at_me` — target: yourself · draws enemies to it first (2 turns) · costs nothing
   - desc: Active (1 action). For 2 turns, enemies within 3 tiles have +25% chance to target you.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Find the Beat** `find_the_beat`
   - desc: Inspired allies have their critical failure range reduced by 1 (nat 1 only instead of nat 1-2).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Read the Room** `read_the_room`
   - desc: Failed social checks reveal partial information about what would have succeeded. Retries suffer only half the normal penalty.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Stage Fright** `stage_fright` — after cutting_remark · aura: Stage Fright
   - desc: Enemies affected by fear or morale loss suffer -3 Initiative and -10% reaction speed for the duration.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Misdirection** `misdirection` — +15 dodge (if it draws enemies to it first)
   - desc: While drawing enemy attention (Look at Me active), gain +15% Dodge and +15% resistance to ranged attacks.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Lift the Chorus** `lift_the_chorus` — +2 tiles its single-target spells spread to (for Performance spells) · +50% strength where they spread (for Performance spells)
   - desc: When you apply an inspiration effect to one ally, allies within 2 tiles gain a 50%-strength version.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Heckle the Will** `heckle_the_will` — aura: Heckle the Will
   - desc: Demoralized enemies have a 20% chance each turn to waste their action (hesitate, reposition poorly, or fumble).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Split Attention** `split_attention`
   - desc: Distracted enemies suffer -10% accuracy against all targets, not just the performer.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Steal the Scene** `steal_the_scene`
   - desc: Once per dialogue, convert a failed social roll into a partial success.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **The Crowd Carries You** `the_crowd_carries_you`
   - desc: Each inspired ally increases the strength and duration of your Performance effects by 5% (stacks up to +25% with 5 inspired allies).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Now You See It** `now_you_see_it`
   - desc: Distracted enemies cannot benefit from flanking bonuses or coordinated attacks.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Improvised Masterpiece** `improvised_masterpiece` — target: everyone in the area · area: Circle (radius 3, caster-centered) · one of, as its user picks — Inspire: +10 accuracy, +10 dodge, +10 damage (2 turns) to allies; Demoralize: −10 accuracy, −10 dodge, −10 damage (2 turns) to enemies (on a failed save); Distract: −15 accuracy (2 turns) to enemies (on a failed save) · costs nothing
   - desc:
     > Active (1 action). Choose one: Inspire (allies gain +10% all stats), Demoralize (enemies suffer -10% all stats), or Distract (enemies suffer -15% accuracy). Affects all valid targets within 3 tiles for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Sustained Performance** `sustained_performance`
   - desc: Performance effects intensify by +5% for each consecutive turn the performer is uninterrupted (no damage taken). Stacks up to 3 times.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **The Laughter Turns** `the_laughter_turns` — target: enemies in the area · area: Circle (radius 6, caster-centered) · save (Focus, medium): on a fail Confused (2 turns) to enemies, if it counts as demoralized · costs nothing, once a fight
   - desc: Active (once per combat). All demoralized enemies must make a Focus save or become Confused or Panicked for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Command the Narrative** `command_the_narrative`
   - desc: Once per major dialogue, automatically succeed on a Performance-gated blue check.
-  - flavour: (empty)
+  - flavor: (empty)
 - **All the World a Stage** `all_the_world_a_stage` — at the start of its turn (around it, within 99 tiles): Air pressure +3 (toward wisdom), Air pressure −3 (toward klesha)
   - desc:
     > As long as at least one enemy or neutral observer is present: - Allies gain 3% morale regeneration per turn - Enemies suffer 3% morale decay per turn - Social and mental effects by the performer cannot critically fail
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Performance of a Lifetime** `the_performance_of_a_lifetime` — target: everyone in the area · area: Circle (radius 99, caster-centered) · +25 damage (2 turns) to allies · save (Focus, medium): on a fail −25 accuracy (2 turns) to enemies · costs nothing, once a fight
   - desc:
     > Active (once per combat). Hold the field. All enemies who can see you must save or spend their turn watching; allies gain +25% damage and immunity to fear for 2 turns.
-  - flavour: They came to kill you and they stayed to find out how it ends.
+  - flavor: They came to kill you and they stayed to find out how it ends.
 
 ## Spears `spears`
 
@@ -4482,75 +4482,75 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Long Memory** `long_memory` — +15% of its base damage damage (on a reaction attack)
   - desc: Reaction attacks (from First to Strike, Set for Charge, etc.) gain +15% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **First to Strike** `first_to_strike` — when an enemy comes within reach (within 2 tiles): makes a free attack against the other unit
   - desc: When an enemy enters your reach (2 tiles), make a free reaction attack (once per enemy per round).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Wall of Points** `wall_of_points` — +10 dodge (with a spear, against a foe within 2 tiles)
   - desc: Enemies within your reach suffer -10% accuracy on their attacks.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Sweeping Strike** `sweeping_strike` — target: enemies in the area within 2 tiles · area: Arc (3 tiles wide, reach 2) · strikes with its weapon at 75% damage, no roll to hit · costs 4 stamina, needs its weapon in hand
   - desc: Active (4 Stamina). Attack all enemies within reach in a 180-degree arc at 75% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Set for Charge** `set_for_charge` — target: yourself · Set For Charge (1 turn) · costs nothing, ends the turn, needs its weapon in hand
   - desc: Active. End your turn. If an enemy moves into your reach before your next turn, your reaction attack deals double damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Disciplined Formation** `disciplined_formation` — +10% of its base armor armor (with at least 1 ally beside it) · +10% of its base damage damage (with at least 1 ally beside it) · +10 accuracy (with at least 1 ally beside it)
   - desc: While adjacent to an ally, gain +10% Attack and +10% Armor.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Water Finds the Gap** `water_finds_the_gap` — +15 accuracy (with a spear, against a foe that moved this turn) · blow armor x0.85 (with a spear, against a foe that moved this turn)
   - desc: Spear attacks against enemies who moved this turn gain +15% accuracy and ignore 15% Armor.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Point Control** `point_control` — after wall_of_points · aura: Point Control
   - desc: Enemies within your reach also suffer -1 Movement and -10% Dodge.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Pinning Thrust** `pinning_thrust` — target: one enemy within 2 tiles · strikes with its weapon · Immobilized (2 turns), when the blow lands · costs 5 stamina, needs its weapon in hand
   - desc: Active (5 Stamina). Make a spear attack. On hit, target's Movement is reduced to 0 for 2 turns (Constitution save negates the pin, damage still applies).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Tidal Patience** `tidal_patience` — at the start of its turn: Patient (999 turns) · at the start of its turn: removes Patient
   - desc: Each consecutive turn you don't move, gain stacking +5% Damage and +5% Armor (stacks up to 3 times). Moving resets all stacks.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Flowing Tide** `flowing_tide` — when it hits: Tide Surge (1 turn)
   - desc: After killing an enemy, gain +2 Movement and may immediately reposition up to 2 tiles (free action).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Impaling Strike** `impaling_strike` — target: enemies in the area within 2 tiles · area: Line (length 2), damage by ring 100/60% · strikes with its weapon, no roll to hit · costs 6 stamina, needs its weapon in hand
   - desc: Active (6 Stamina). Attack in a line, hitting up to 2 enemies. Full damage to the first, 60% to the second.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **None Shall Pass** `none_shall_pass` — target: yourself · None Shall Pass (1 turn) · costs nothing, ends the turn, needs its weapon in hand
   - desc:
     > Active. End your turn. Until your next turn, enemies cannot move through your threatened area (2-tile reach) without taking a free attack and suffering -2 Movement for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Line Holds** `the_line_holds` — when an enemy comes within reach: Slowed (1 turn) on the enemy that came close
   - desc:
     > Passive. Your threatened area extends to 3 tiles. Enemies entering it are Slowed for 1 turn, and any reaction attack you make from a braced position cannot miss.
-  - flavour: The spear does not need to move. That is the entire idea.
+  - flavor: The spear does not need to move. That is the entire idea.
 
 ## Water Magic `water_magic`
 
@@ -4558,85 +4558,85 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Creeping Cold** `creeping_cold` — when its spell lands: Weighed Down (2 turns) on the unit it landed on
   - desc: Ice spells that deal damage also apply -1 Movement for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Healing Waters** `healing_waters` — spell healing x1.15 (for Water spells)
   - desc: Water healing spells gain +15% effectiveness.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Water's Memory** `waters_memory`
   - desc: Water spells that create terrain effects persist 1 additional turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Purifying Stream** `purifying_stream` — when its spell lands: removes statuses
   - desc: Water healing spells that restore HP also remove 1 negative status effect.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Tidal Surge** `tidal_surge` — when it casts a spell: Advancing (1 turn)
   - desc: After casting a Water spell, gain +1 Movement for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Fog of War** `fog_of_war` — target: any tile within 5 tiles · area: Circle (radius 2) · lays a fog of war zone for 3 turns · fills the area with smoke for 3 turns · costs 5 mana
   - desc:
     > Active (5 Mana). Create a fog bank in a 2-tile radius. Enemies inside suffer -20% accuracy. Ranged attacks and targeted spells cannot pass through fog. Lasts 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Deep Freeze** `deep_freeze` — after creeping_cold · aura: Deep Freeze
   - desc: Enemies whose Movement is reduced to 0 by ice effects become Frozen (incapacitated) for 1 turn (no save).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Riptide** `riptide` — when its spell lands (40% chance): Knocked Down (1 turn) on the unit it landed on
   - desc: Spells that push or pull enemies gain +1 tile of displacement. Displaced enemies must pass a Constitution save or be knocked prone.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Medicine Buddha** `mantra_of_the_medicine_buddha` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, the ally with the lowest HP% in radius regains increasing HP (5% Spellpower per stack, stacks up to 5). All allies gain +5% resistance to poison and disease per stack. Deity Yoga — The Healing That Asks Nothing: All allies are healed for 50% of max HP and cleansed of all negative status effects. For 2 turns, all healing effects on allies are tripled.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Black Ice** `black_ice` — target: any tile within 5 tiles · area: Circle (radius 2) · lays a black ice zone for 3 turns · fills the area with ice for 3 turns · costs 6 mana
   - desc: Active (6 Mana). Create ice terrain in a 2-tile radius for 3 turns. Enemies moving through it must pass a Finesse save or fall prone. Allies are unaffected.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Crushing Depths** `crushing_depths` — +15 accuracy (against a foe carrying 2 of Slowed/Frozen/Chilled/Rooted)
   - desc: Enemies standing on water or ice terrain, or affected by 2+ Water debuffs, suffer -15% to all saves.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Unshakeable One** `mantra_of_the_unshakeable_one` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, enemies suffer stacking cold damage (3% Spellpower, stacks up to 5) and -1 Movement per stack. Allies gain +3% resistance to all damage per stack. Deity Yoga — Mirror of Still Water: All incoming damage to the caster and allies within 3 tiles is reflected back at 50%. All enemies in line of sight are Frozen for 1 turn (no save).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Spring of Life** `spring_of_life` — after healing_waters · when an ally falls (once a fight): raises the fallen
   - desc: Once per combat, when an ally would begin bleeding out, automatically cast a free heal on them (30% of your Spellpower as HP).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Permafrost** `permafrost` — after deep_freeze · kills (around it, within 1 tiles): 25% of the damage dealt as ice damage (at least 1) · aura: Permafrost
   - desc:
     > Frozen enemies take +30% damage from all sources. Shattering a Frozen enemy (killing them while Frozen) deals 25% of the kill damage to all enemies within 1 tile.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Drowning Pressure** `drowning_pressure` — target: enemies in the area within 5 tiles · area: Circle (radius 3) · 75% of the caster's Spellpower crushing damage · save (Focus, medium): on a fail Silenced (2 turns) · costs nothing, once a fight
   - desc:
     > Active (once per combat, 15 Mana). All enemies in a 3-tile radius take crushing Water damage (75% Spellpower) and are Silenced for 2 turns (Focus save negates silence, damage still applies).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The River Has No Shape** `the_river_has_no_shape` — target: yourself · Levitating (3 turns) · Mental Immunity (3 turns) · costs nothing, once a fight
   - desc:
     > Active (once per combat, 15 Mana). For 3 turns you cannot be Immobilized, Rooted, Grappled or Knocked_Down, you move through occupied tiles freely, and every Water spell you cast costs half.
-  - flavour: Ask the river to hold still and see how the conversation goes.
+  - flavor: Ask the river to hold still and see how the conversation goes.
 
 ## Enchantment `enchantment`
 
@@ -4644,84 +4644,84 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Weakening Gaze** `weakening_gaze` — +33% of the caster's Enchantment status turns (for Enchantment spells)
   - desc: Debuffs you cast are 10% more effective (higher penalties).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Efficient Enchanting** `efficient_enchanting` — −10% mana cost (for Enchantment spells)
   - desc: Enchantment spells cost 10% less mana.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Lingering Touch** `lingering_touch` — +33% of the caster's Enchantment status turns (for buffs)
   - desc: Buffs you cast last 1 additional turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Deep Roots** `deep_roots`
   - desc: Buffs you cast are 25% harder to dispel or overwrite.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Wish-Fulfilling Jewel** `mantra_of_the_wishfulfilling_jewel` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, allies gain a random minor buff (+5% to one of: Attack, Armor, Dodge, Spellpower, Initiative). Buffs are stacking and persist until the mantra ends. Deity Yoga — The Gem That Grants All Prayers: All allies gain +25% to all stats. Buffs on allies cannot be dispelled or overwritten for the duration.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Reactive Shielding** `reactive_shielding`
   - desc: When a buffed ally takes damage, 15% chance that the buff absorbs 25% of the damage instead.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Dual Aspect** `dual_aspect`
   - desc: Buffs that affect a single stat also grant a +5% bonus to a related stat (Armor buff also grants Dodge; Attack buff also grants Initiative; etc.).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Sapping Touch** `sapping_touch` — when its spell lands: drains 5% of max mana
   - desc: Debuff spells also drain 5% of the target's max Mana or Stamina (whichever is lower).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Layered Enchantments** `layered_enchantments`
   - desc: You can maintain 1 additional concentration buff simultaneously.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Generous Spirit** `generous_spirit` — +1 tiles its single-target spells spread to (for buff spells) · +75% strength where they spread (for buff spells)
   - desc: Single-target buffs can be split between 2 targets at 75% effectiveness each.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Spreading Warmth** `spreading_warmth` — after generous_spirit · +2 tiles its single-target spells spread to (for buff spells) · +60% strength where they spread (for buff spells)
   - desc: Buffs you cast affect all allies within 2 tiles at 60% effectiveness.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Unraveling** `unraveling` — target: one enemy within 5 tiles · removes all positive effects · Cursed (2 turns), if it took anything off · costs nothing
   - desc: Active (4 Mana). Dispel one buff from an enemy. If successful, the buff's inverse is applied as a debuff for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Sympathetic Bond** `sympathetic_bond`
   - desc: When you cast a buff on an ally, you gain a 30%-strength version of that buff on yourself.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Mantra of the Binding Word** `mantra_of_the_binding_word` — mantra
   - desc:
     > Ongoing effect (line of sight): Each turn, enemies suffer a random minor debuff (-5% to a random stat). Debuffs are stacking and persist until the mantra ends. Deity Yoga — Nothing Escapes the Word: All enemies suffer -25% to all stats. Debuffs on enemies cannot be cleansed. All enemy buffs are suppressed for the duration.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Absolute Presence** `absolute_presence` — after spreading_warmth · target: allies in the area · area: Circle (radius 99, caster-centered) · shares the caster's positive effects (at most 2 turns), not on itself · costs nothing, once a fight
   - desc: Active (once per combat). All your currently active buffs are applied to all allies at full strength for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Masterwork** `masterwork` — target: one ally within 4 tiles · doubles all positive effects · costs nothing, once a fight
   - desc: Active (8 Mana, once per combat). Double the effectiveness of all active buffs on one ally for 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Binding Holds** `the_binding_holds` — +99 status turns (for buffs)
   - desc: Passive. Buffs you cast have no duration — they last until dispelled or the combat ends. Debuffs you cast cannot be cleansed by anything short of a dispel.
-  - flavour: An enchantment is a sentence the world has agreed to finish.
+  - flavor: An enchantment is a sentence the world has agreed to finish.
 
 ## Grace `grace`
 
@@ -4729,74 +4729,74 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Light on Your Feet** `light_on_your_feet` — crosses difficult ground as open ground
   - desc: Ignore difficult terrain movement penalties.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Slippery** `slippery` — grappled resistance +15% · entangled resistance +15% · rooted resistance +15% · held resistance +15%
   - desc: +15% chance to escape grapples, bindings, and movement-restricting effects at the start of your turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Tumble** `tumble` — target: yourself · Levitating (1 turn) · costs 2 stamina
   - desc: Active (2 Stamina). Move through enemy-occupied tiles without provoking reaction attacks this turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Flowing Evasion** `flowing_evasion` — when a melee blow misses it: Flowing (1 turn)
   - desc: After successfully dodging an attack, gain +10% Dodge until end of turn (stacks up to 3 times).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Terrain Mastery** `terrain_mastery` — +1 movement (on high ground)
   - desc: +1 Movement when starting your turn on elevated terrain.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Spring Step** `spring_step` — target: yourself · +2 movement (1 turn) · costs 3 stamina, a free action
   - desc: Active (3 Stamina). After taking an action, immediately move up to 2 tiles (free action, does not provoke).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Uncatchable** `uncatchable` — +15 dodge (against a foe with a ranged weapon)
   - desc: +15% Dodge against ranged attacks.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Read the Flow** `read_the_flow` — +15% to every save (against area spells)
   - desc: +15% to saves against AoE effects (dodging out of the blast).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Cat's Landing** `cats_landing`
   - desc: Fall damage reduced by 50%. When jumping down from height, gain +10% accuracy and +10% damage on your next attack.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Water Over Stone** `water_over_stone` — +5 dodge (with at least 2 enemies beside it) · +5 dodge (with at least 3 enemies beside it) · +5 dodge (with at least 4 enemies beside it) · +5 dodge (with at least 5 enemies beside it)
   - desc: For each enemy adjacent to you beyond the first, gain +5% Dodge (up to +20% with 5 adjacent enemies).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Momentum Shift** `momentum_shift` — when a melee blow misses it: moves itself 1 tile (withdraw)
   - desc: When you dodge a melee attack, you may immediately reposition 1 tile in any direction (free action).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Perfect Balance** `perfect_balance` — immune to knocked down
   - desc: Cannot be knocked prone, tripped, or knocked down. Immune to ice and slippery terrain effects.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Dance of the River** `dance_of_the_river` — target: yourself · +30 dodge, +3 movement (1 turn) · costs 6 stamina, once a fight
   - desc:
     > Active (once per combat, 6 Stamina). For 1 turn, all attacks against you suffer -30% accuracy and you may move freely between your actions (total movement equal to 2x your Movement).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Water Finds the Crack** `the_water_finds_the_crack` — moves without provoking reactions · cannot be flanked
   - desc: Passive. You cannot be flanked, surrounded, or caught in an AoE you can see — you always slip to the nearest safe tile. Movement never provokes reactions.
-  - flavour: You were not where the blow landed. You were not going to be.
+  - flavor: You were not where the blow landed. You were not going to be.
 
 ## Medicine `medicine`
 
@@ -4804,84 +4804,84 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Field Medic** `field_medic` — target: one ally within 1 tile · heals 25% of the caster's Awareness HP · costs nothing
   - desc: Active (1 action). Heal an adjacent ally for 25% of your Awareness as HP.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Steady Hands** `steady_hands`
   - desc: +20% success when stabilizing bleeding-out allies. Stabilized allies regain 5% of max HP.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Diagnosis** `diagnosis` — target: any one unit within 6 tiles · studies the target (you see its stats) · costs nothing, a free action
   - desc:
     > Active (free action). Examine an ally to reveal all active status effects and their remaining durations. Examining an enemy reveals their HP and any vulnerabilities.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Know the Symptoms** `know_the_symptoms` — after diagnosis
   - desc: After diagnosing an ally, gain +20% effectiveness when healing or curing that ally's conditions for the rest of combat.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Preventive Care** `preventive_care` — when it comes on (around it, within 99 tiles): restores 10% of max temporary HP
   - desc: At the start of combat, all allies gain a damage shield equal to 10% of their max HP.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Triage** `triage` — after field_medic
   - desc: Field Medic heals for 40% of Awareness and also removes 1 negative status effect.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Booster Shot** `booster_shot` — target: one ally within 4 tiles · +5 to every save (3 turns) · costs 4 stamina
   - desc: Active (4 Stamina). Grant an ally +25% resistance to the next status effect applied to them (lasts until triggered or 3 turns).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Anatomy Knowledge** `anatomy_knowledge` — blow power x1.1 (against a foe that is biological)
   - desc: +10% damage against biological enemies (does not apply to constructs, elementals, or undead).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Natural Remedies** `natural_remedies`
   - desc: Healing potions used by party members are 25% more effective.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Wound Specialist** `wound_specialist`
   - desc: Camp (Field Surgery): cures ALL wounds and diseases on the target regardless of their required Medicine level. Requires Field Surgery camp activity.
-  - flavour: Some cuts need more than a bandage.
+  - flavor: Some cuts need more than a bandage.
 - **Field Surgeon** `field_surgeon` — its medical items may also treat a wound
   - desc: Using a medicine item in combat triggers a Medicine skill check (d20 + Medicine vs DC 14). On success, one wound on the user is treated.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Combat Surgeon** `combat_surgeon` — after triage
   - desc: Field Medic becomes a free action once per turn (additional uses still cost an action).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Immune System** `immune_system` — aura: Immune System
   - desc: Allies within 2 tiles have a 15% passive chance each turn to shrug off poison, bleed, or disease effects.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Pressure Points** `pressure_points` — after anatomy_knowledge · when it hits (15% chance): one of Damage Debuff (2 turns), Dodge Debuff (2 turns), Slowed (2 turns), picked at random within 1 tiles if it is a biological
   - desc: Melee attacks against biological enemies have a 15% chance to apply a random debuff: -10% Attack, -10% Dodge, or -1 Movement for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Well-Rested** `well_rested`
   - desc: After a full rest, grants the party Awareness +3, Constitution +2, and Initiative +5 until the next combat ends.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Miraculous Recovery** `miraculous_recovery` — target: a fallen ally within 2 tiles · raises the fallen ally with 30% HP and cleanses them · costs nothing, once a fight
   - desc: Active (once per combat). Revive a bleeding-out ally to 30% HP and cleanse all negative status effects.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Physician of the Dead** `the_physician_of_the_dead` — when an ally falls (once a fight): raises the fallen
   - desc:
     > Passive. You can treat any wound or disease regardless of its cure level, in the field, without supplies. A party member who would bleed out in combat instead stabilises at 1 HP once per combat.
-  - flavour: There is no condition that cannot be attended to. There are only ones that cannot be reversed.
+  - flavor: There is no condition that cannot be attended to. There are only ones that cannot be reversed.
 
 ## Alchemy `alchemy`
 
@@ -4889,77 +4889,77 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Quick Brew** `quick_brew`
   - desc: Craft potions in half the normal time between encounters.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Bomb Maker** `bomb_maker`
   - desc: Can craft basic grenades (fire, acid, smoke) from common materials.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Transmuter's Eye** `transmuters_eye`
   - desc: Identify unknown potions and substances without risk. Salvage 50% more materials when breaking down items.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Potent Mixture** `potent_mixture`
   - desc: Potions you craft have +1 turn duration and +15% effectiveness beyond the base Consumable Power bonus.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Applied Toxicology** `applied_toxicology`
   - desc: Can craft weapon coatings: poison (DoT), paralysis (chance to stun), weakening (-10% Attack). Coatings last for 3 hits.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Emergency Flask** `emergency_flask`
   - desc: Once per combat, use a potion as a free action (instead of costing an action).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Experimental Batch** `experimental_batch`
   - desc: When crafting, 20% chance to create an enhanced version with a random bonus effect (extra healing, longer duration, splash radius, etc.).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Philosopher's Approach** `philosophers_approach`
   - desc: Can break down magical items into crafting components (reagents, essences, elemental residue).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Volatile Compounds** `volatile_compounds` — after bomb_maker
   - desc: Grenades gain +1 tile radius and +25% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Splash Zone** `splash_zone`
   - desc: Thrown potions (healing, buff) also affect allies within 1 tile of the target at 50% effectiveness.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Universal Solvent** `universal_solvent` — target: any tile within 3 tiles, aimed at an obstacle · brings down the obstacle there · costs nothing, once a fight
   - desc: Active (once per encounter). Destroy one magical barrier, lock, or environmental hazard using alchemical means.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Persistent Coating** `persistent_coating` — after applied_toxicology · oil attacks x1.25
   - desc: Weapon coatings last for 5 hits and their effects are 25% stronger.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Master Brewer** `master_brewer`
   - desc: Crafted potions have double duration and +25% effectiveness. Potions you craft never fail.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Chain Reaction** `chain_reaction` — after volatile_compounds
   - desc: When a grenade kills an enemy, 30% chance to trigger a secondary explosion at the same location for 50% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Perfected Solution** `the_perfected_solution`
   - desc:
     > Passive. Potions and bombs you brew are always one rarity tier higher and cost no reagents on a Logistics-conserved step. Consumables you use affect the whole party at half strength.
-  - flavour: Forty years of getting the proportions wrong, and then once of getting them right.
+  - flavor: Forty years of getting the proportions wrong, and then once of getting them right.
 
 ## Thievery `thievery`
 
@@ -4967,80 +4967,80 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Nimble Fingers** `nimble_fingers`
   - desc: Can attempt to pick locks. Success based on Finesse + Thievery vs lock difficulty.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Light Touch** `light_touch`
   - desc: Can attempt to pickpocket NPCs in dialogue. Success based on Finesse + Thievery vs target's Awareness.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Appraiser's Eye** `appraisers_eye`
   - desc: Identify the value of items at a glance. Detect hidden compartments in containers (20% chance to find bonus loot).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Trap Sense** `trap_sense`
   - desc: Passively detect traps within 3 tiles. Can attempt to disarm them (Finesse + Thievery vs trap difficulty).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Opportunistic Grab** `opportunistic_grab` — +20 loot chance pct
   - desc: When an enemy dies, 20% chance to find an additional item beyond normal loot.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Quick Escape** `quick_escape` — target: yourself · +3 movement (1 turn) · costs nothing, cooldown 3 turns, a free action
   - desc: Active (free action, 3-turn cooldown). Move up to 3 tiles immediately, ignoring reaction attacks and terrain penalties.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Sticky Fingers** `sticky_fingers` — after light_touch
   - desc: +20% pickpocketing success. Can steal equipped items (not just carried inventory) with a harder check.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Black Market Contacts** `black_market_contacts`
   - desc: Access a special merchant with rare and restricted items. Buying and selling prices are 15% better than normal merchants.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Master Locksmith** `master_locksmith` — after nimble_fingers
   - desc: +25% lockpicking success. Can attempt locks one tier above your normal skill level.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Turn the Tables** `turn_the_tables` — after trap_sense
   - desc: Disarmed traps can be re-armed facing the enemy. Enemies trigger your repositioned traps as if you placed them.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Fence** `fence` — after black_market_contacts
   - desc: Sell stolen goods at full price instead of the usual penalty. Black market merchant restocks more frequently.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Vanishing Act** `vanishing_act` — after quick_escape
   - desc: Quick Escape also grants stealth and removes all enemy targeting on you.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Fortune Favors** `fortune_favors`
   - desc: Once per encounter, guarantee a rare drop from a defeated enemy.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Nothing Is Locked** `nothing_is_locked` — after master_locksmith
   - desc: All locks below maximum difficulty are automatically opened. Maximum-difficulty locks gain +30% success.
-  - flavour: (empty)
+  - flavor: (empty)
 - **The Invisible Hand** `the_invisible_hand` — after sticky_fingers · target: one enemy within 1 tile · takes one thing it carries (a consumable first) · costs nothing, once a fight
   - desc: Active (once per combat). Steal one consumable item or minor piece of equipment from an enemy. Does not break stealth.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Everything Is Carried Loosely** `everything_is_carried_loosely`
   - desc:
     > Passive. Theft and lockpicking attempts cannot critically fail. Once per location, you may take one item you could not otherwise afford or reach, and nobody notices it is gone until you are elsewhere.
-  - flavour: It was not nailed down. Very few things are, on inspection.
+  - flavor: It was not nailed down. Very few things are, on inspection.
 
 ## Maces `maces`
 
@@ -5048,75 +5048,75 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Concussive Force** `concussive_force` — when it hits (20% chance): Dazed (1 turn) on the unit it hit
   - desc: Mace hits have a 20% chance to apply Dazed (-10% accuracy, -10% Dodge) for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Overwhelming Blow** `overwhelming_blow` — target: one enemy within 1 tile · strikes with its weapon, pushes it 1 tile first (+25% damage if it has nowhere to go) · costs 3 stamina, needs its weapon in hand
   - desc: Active (3 Stamina). Make an attack that pushes the enemy 1 tile. If they can't be pushed (wall, another unit), they take +25% damage instead.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Bone Breaker** `bone_breaker` — when it hits: Weighed Down (3 turns) on the unit it hit
   - desc: Enemies who fail a stun save from your mace attacks also suffer -1 Movement for 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Shieldbreaker** `shieldbreaker` — when it hits: Guard Broken (3 turns) on the unit it hit
   - desc: Mace attacks reduce target's Armor by 10% per hit (stacks, lasts 3 turns).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Ground Slam** `ground_slam` — target: enemies in the area within 1 tile · area: Circle (radius 1) · strikes with its weapon at 60% damage, no roll to hit · costs 5 stamina, needs its weapon in hand
   - desc: Active (5 Stamina). Strike the ground, dealing 60% damage to all enemies within 1 tile. Enemies must pass a Finesse save or be knocked prone.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Follow Through** `follow_through` — when it hits (around it, within 1 tiles, once a turn): makes a free attack against the other unit at 75% power
   - desc: If a mace attack reduces an enemy below 50% HP, immediately make a free attack against the same or an adjacent enemy at -25% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Thunderous Impact** `thunderous_impact` — crit: Knocked Down (1 turn) on the other unit, Dazed (2 turns) on the other unit
   - desc: Critical hits with maces knock the target prone (no save) and apply Dazed for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Relentless Advance** `relentless_advance` — when it hits: Advancing (1 turn)
   - desc: After hitting an enemy, gain +1 Movement for 1 turn. Taking damage does not reduce your Movement.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Skull Crack** `skull_crack` — blow damage x1.2 (with a mace, against a foe carrying Stunned or carrying Dazed)
   - desc: Stunned or Dazed enemies take +20% damage from all sources.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Earthquake** `earthquake` — after ground_slam · +1 tiles of spell area (for Maces spells)
   - desc: Ground Slam affects a 2-tile radius and creates difficult terrain for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Juggernaut** `juggernaut` — immune to slowed (above half HP) · immune to pushed (above half HP) · immune to rooted (above half HP)
   - desc: While at or above 50% HP, immune to slow, knockback, and forced movement from enemies.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Mountain Falls** `mountain_falls` — target: one enemy within 1 tile · strikes with its weapon at 200% damage · costs 10 stamina, once a fight, needs its weapon in hand
   - desc:
     > Active (10 Stamina, once per combat). Devastating overhead strike dealing 200% damage. Target must pass a Constitution save at -20% or be Stunned for 2 turns. All enemies within 1 tile take 50% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **The Immovable Object** `the_immovable_object` — when it takes damage (once a fight): Unyielding (3 turns)
   - desc: Once per combat, when reduced below 25% HP, gain +30% Armor, +30% Damage, and immunity to stun for 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Mountain Answers** `the_mountain_answers` — target: enemies in the area within 2 tiles · area: Circle (radius 2) · strikes with its weapon, no roll to hit · costs 8 stamina, needs its weapon in hand
   - desc:
     > Active (8 Stamina). Strike the ground rather than a target. Every enemy within 2 tiles is Knocked_Down and takes crushing damage equal to your Strength; structures and obstacles in the radius are destroyed outright.
-  - flavour: You do not argue with a mace. You are simply, eventually, agreed with.
+  - flavor: You do not argue with a mace. You are simply, eventually, agreed with.
 
 ## Armor `armor`
 
@@ -5124,90 +5124,90 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Heavy Armor Training** `heavy_armor_training` — armor penalty halved
   - desc: Reduce movement and dodge penalties from heavy armor by 50%.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Shield Mastery** `shield_mastery` — +10% of its base armor armor (with a shield in the off hand)
   - desc: Shields grant +10% more Armor than their base value.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Wear It Well** `wear_it_well` — at the start of its turn: restores 50% of the armour pieces worn (at most 2) stamina
   - desc: +5% Stamina recovery rate per piece of armor worn (up to +20% with 4 pieces).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Armored Skin** `armored_skin` — fire resistance +10% (in heavy armour) · ice resistance +10% (in heavy armour) · lightning resistance +10% (in heavy armour) · space resistance +10% (in heavy armour)
   - desc: When wearing heavy armor, gain +10% resistance to all elemental damage.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Shield Bash** `shield_bash` — target: one enemy within 1 tile · strikes with its weapon · −10 accuracy (2 turns), when the blow lands · pushes the target 1 tile, when the blow lands · costs 3 stamina
   - desc: Active (3 Stamina). Requires shield. Push an enemy 1 tile and apply -10% accuracy for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Deflection** `deflection` — after shield_mastery · when attacked (15% chance): the attack misses
   - desc: 15% chance to completely block an incoming attack (reduce damage to 0). Requires a shield.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Brace for Impact** `brace_for_impact` — target: yourself · +30 armor (1 turn) · costs nothing, cooldown 3 turns, a free action
   - desc: Active (free action, 3-turn cooldown). Until your next turn, reduce the next incoming hit by 30%.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Fortified** `fortified` — +15% of its base armor armor (in a full set of armour (head, chest and legs))
   - desc: +15% Armor when wearing a complete set (head, chest, and legs all equipped).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Damage Control** `damage_control` — +10% of its max hp damage taken off every hit
   - desc: When you take damage, reduce it by an additional flat amount equal to 10% of your max HP.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Hardened** `hardened` — needs constitution 14 · +50 wound ward pct
   - desc: Passive. When a critical hit would inflict a persistent wound, 50% chance the wound is negated entirely. Applies to every arm of a multi-arm attack.
-  - flavour: The body remembers every blow.
+  - flavor: The body remembers every blow.
 
 ### Level 6 `6`
 
 - **Tower Shield** `tower_shield` — after deflection · when attacked (12% chance): the attack misses, 30% of the source's Damage physical damage to the attacker
   - desc: Block chance increases to 25%. Blocked ranged attacks are reflected back at the attacker for 30% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Shield Wall** `shield_wall` — target: yourself · Shield Wall (1 turn) · costs nothing, ends the turn
   - desc: Active. End your turn. Until next turn, gain +25% Armor and adjacent allies gain +10% Armor.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Stone Body** `stone_body` — bleed resistance +25% · poison resistance +25%
   - desc: +25% resistance to bleed, poison, and other effects that bypass armor.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Armor of Faith** `armor_of_faith` — +10% of the caster's highest of Space, Air, Fire, Water, Earth armor
   - desc: Gain bonus Armor equal to 10% of your highest elemental affinity total.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Stalwart Guardian** `stalwart_guardian` — target: one ally within 1 tile · a blow at it may strike whoever guards it instead (1 turn) · Armored Minor (1 turn) · costs nothing
   - desc:
     > Active (1 action). Choose an adjacent ally. Until your next turn, attacks targeting that ally have a 50% chance of targeting you instead. You gain +15% Armor while guarding.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Stubborn Body** `stubborn_body` — after hardened · needs constitution 15 · +1 wound delay
   - desc: Passive. Every wound and disease that worsens with rest takes 1 additional untreated rest before it escalates to a worse form.
-  - flavour: It takes longer to break what refuses to stay broken.
+  - flavor: It takes longer to break what refuses to stay broken.
 
 ### Level 9 `9`
 
 - **Living Fortress** `living_fortress` — crit taken set to 0 (in heavy armour)
   - desc: While in heavy armor, immune to critical hits. All hits against you are treated as normal hits.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Last Man Standing** `last_man_standing` — +50% of its base armor armor (at 25% HP or less) · +25% to every save (at 25% HP or less)
   - desc: While at or below 25% HP, gain +50% Armor and +25% to all saves. Cannot be killed by damage-over-time effects.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Unbroken** `unbroken` — +1 wound downgrade · once a fight, stops at a quarter of its HP with its armour doubled
   - desc:
     > Passive. The first time each combat you would drop below 25% HP, you instead stop at 25% and all your Armor values double until end of turn. Wounds inflicted on you are downgraded one severity.
-  - flavour: Armour is a promise you make to the people standing behind you.
+  - flavor: Armour is a promise you make to the people standing behind you.
 
 ## Earth Magic `earth_magic`
 
@@ -5215,87 +5215,87 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Iron Shirt Training** `iron_shirt_training` — +15% spellpower (for Earth buff spells)
   - desc: Earth defensive spells (Stone Skin, Iron Will, etc.) gain +15% effectiveness.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Shared Strength** `shared_strength`
   - desc: Earth buff spells that target a single ally also grant +5% of the buff's value to adjacent allies.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Crystalline Edge** `crystalline_edge` — when its spell lands (20% chance): Crystallized (2 turns) on the unit it landed on
   - desc: Earth damage spells have a 20% chance to apply Brittle (-15% Armor) for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Earth Store Bodhisattva** `mantra_of_the_earth_store_bodhisattva` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, allies gain stacking +3% Armor and +3% physical damage resistance (stacks up to 5 times). The ground beneath allies becomes blessed, granting 2% max HP regeneration per turn. Deity Yoga — He Who Bears the Weight of All Worlds: All allies gain +40% Armor and immunity to all forced movement and knockdown. Enemies in contact with the ground take Earth damage (20% Spellpower) per turn. Allies cannot be reduced below 1 HP for the duration.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Undead Hunter** `undead_hunter` — immune to diseased (against a foe that is undead or that is diseased)
   - desc: Passive. Attacks from undead or diseased enemies cannot give you a disease or the Diseased status. Diseases from other sources still apply.
-  - flavour: Earth purifies what death corrupts.
+  - flavor: Earth purifies what death corrupts.
 
 ### Level 4 `4`
 
 - **Tremor** `tremor` — when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on
   - desc: Earth AoE spells have a 25% chance to knock enemies prone (Finesse save negates).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Weight of the Mountain** `weight_of_the_mountain` — when its spell lands: Weighed Down (2 turns) on the unit it landed on
   - desc: Enemies damaged by Earth spells suffer -1 Movement for 2 turns (stacks up to -3).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Raise Wall** `raise_wall` — target: any tile within 4 tiles · raises a pillar on each tile of: Wall (3 tiles across) for 4 turns (HP 150% of the caster's Spellpower, at least 10) · costs 6 mana
   - desc: Active (6 Mana). Create a stone wall (3 tiles long, blocks movement and line of sight). Destructible (moderate HP). Lasts 4 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Gravity Well** `gravity_well` — target: any tile within 4 tiles · area: Circle (radius 2) · lays a gravity well zone for 3 turns · costs 8 mana
   - desc: Active (8 Mana). Create a 2-tile radius zone for 3 turns. Enemies inside suffer -2 Movement and -15% Dodge.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Fortify Position** `fortify_position` — after raise_wall
   - desc: Allies adjacent to your stone walls gain +10% Armor and +10% resistance to ranged attacks.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Crumbling Avalanche** `crumbling_avalanche` — target: enemies in the area within 6 tiles, aimed at an obstacle it put up · area: Circle (radius 2) · brings down the obstacle there · 50% of the caster's Spellpower crushing damage · save (Constitution, DC 13): on a fail Knocked Down (1 turn) · costs nothing
   - desc:
     > Active. Destroy one of your stone walls. All enemies within 2 tiles take Earth damage (50% Spellpower) and are knocked prone (Constitution save negates knockdown).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Bedrock** `bedrock` — +5% of its base armor armor (on hills or on mountains or on ruins) · pushed resistance +5% (on hills or on mountains or on ruins)
   - desc: Passive. You and allies standing on earth or stone terrain gain +5% Armor and +5% resistance to forced movement.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Jeweled Mountain** `mantra_of_the_jeweled_mountain` — mantra
   - desc:
     > Ongoing effect: Each turn, crystal formations grow on 1 random tile within 3 tiles of the caster (blocks movement, has moderate HP). Allies adjacent to crystals gain +5% to all stats per adjacent crystal. Deity Yoga — The Mountain That Does Not Bend: Create a crystalline barrier encompassing all allies within 4 tiles. The barrier absorbs all incoming damage from outside (total HP = 200% of caster's Spellpower). While the barrier holds, allies inside gain +20% to all stats.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Crushing Gravity** `crushing_gravity` — after gravity_well
   - desc: Enemies in a Gravity Well also take 10% Spellpower as Earth damage per turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Petrify** `petrify` — target: one enemy within 6 tiles · Petrified (3 turns) · costs nothing, once a fight
   - desc:
     > Active (once per combat, 12 Mana). Target enemy must pass a Constitution save at -20% or be turned to stone for 3 turns (incapacitated, immune to damage, +50% Armor). On save, Slowed for 2 turns instead.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Roots of the World** `roots_of_the_world` — target: your whole party · +25 armor (3 turns) · Mental Immunity (3 turns) · costs nothing, once a fight
   - desc: Active (once per combat, 15 Mana). All allies gain +25% Armor, +25% to all saves, and immunity to knockdown and knockback for 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Root and Summit** `root_and_summit` — immune to pushed (on hills or on mountains or on ruins) · all damage resistance +30% (on hills or on mountains or on ruins)
   - desc:
     > Passive. While standing on earth, stone or ground you have shaped, you cannot be moved against your will and gain +30% to all Resistances. Your Earth spells treat the battlefield's terrain as one tier more favourable.
-  - flavour: The mountain is not stubborn. It simply has nowhere it would rather be.
+  - flavor: The mountain is not stubborn. It simply has nowhere it would rather be.
 
 ## Summoning `summoning`
 
@@ -5303,85 +5303,85 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Resilient Summons** `resilient_summons` — your summons: all damage resistance +10%
   - desc: Summons gain +10% damage resistance.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Guardian Instinct** `guardian_instinct`
   - desc: Summons within 2 tiles of you have a 25% chance to intercept attacks targeting you (redirecting the attack to themselves).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Summoner's Bond** `summoners_bond` — +5 dodge (with at least 1 summoned ally on the field)
   - desc: Gain +5% to all saves while you have at least one summon active.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Pack Tactics** `pack_tactics` — your summons: +10 accuracy (with at least 1 summoned ally beside it or within 1 tile)
   - desc: Summons gain +10% Attack when adjacent to another summon or to you.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Four Guardian Kings** `mantra_of_the_four_guardian_kings` — mantra
   - desc:
     > Ongoing effect (3-tile radius): Each turn, summon a minor spirit guardian (1 HP, high Dodge, non-attacking). Each guardian provides +3% Armor to the nearest ally. Up to 4 spirit guardians can exist simultaneously. Deity Yoga — The Four Walls of Heaven: Summon 4 powerful Guardian Kings at the cardinal points around the caster. Each has high HP, high Armor, moderate damage, and provides +10% Armor and +10% resistance to one element (one per King) for all allies within 3 tiles. They last until destroyed.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Empowered Creatures** `empowered_creatures` — your summons: +15 accuracy · your summons: damage x1.1
   - desc: Summons gain +15% Attack and +10% Damage.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Lasting Bond** `lasting_bond`
   - desc: Summons last 2 additional turns before expiring.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Summoner's Command** `summoners_command` — target: allies in the area · area: Circle (radius 8, caster-centered) · gives 1 extra action, even past its most to the nearest ally, not on itself, if it is a summon · costs nothing, a free action
   - desc: Active (free action). Direct one summon to immediately move up to its full Movement and make one attack.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Shared Vitality** `shared_vitality`
   - desc: When a summon dies, 20% of its max HP is distributed as healing to you and allies within 2 tiles.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Strength in Numbers** `strength_in_numbers`
   - desc: You may maintain 1 additional summon active simultaneously.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Elemental Infusion** `elemental_infusion`
   - desc: When casting a summoning spell, choose an element. The summon gains +20% damage of that element and +15% resistance to that element.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Coordinated Assault** `coordinated_assault` — after pack_tactics
   - desc: When you attack an enemy, all your summons gain +15% damage against that enemy until your next turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mantra of the Jeweled Pagoda** `mantra_of_the_jeweled_pagoda` — mantra
   - desc:
     > Ongoing effect: Each turn, the caster's Spellpower for summoning increases by +5% (stacks up to 5 times). All active summons gain +3% to all stats per stack. Deity Yoga — The Tower That Contains All Realms: Your next summoning spell calls the most powerful version of that creature. The summon has triple HP, double damage, and radiates an aura (2-tile radius) that grants allies +10% to all stats and inflicts enemies with -10% to all stats.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Horde Master** `horde_master` — after strength_in_numbers · −15% mana cost (for summon spells)
   - desc: You may maintain 2 additional summons. Summoning spells cost 15% less mana.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Apex Predator** `apex_predator`
   - desc: Your strongest active summon (highest base stats) gains +30% to all stats.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Alpha and Omega** `alpha_and_omega` — after horde_master
   - desc: When you have 3+ summons active, all summons gain +10% to all stats per summon beyond the second.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Host of the Faithful** `host_of_the_faithful`
   - desc:
     > Passive. You may maintain twice your normal number of summons. When a summon of yours dies, the next one you call this combat arrives with full HP and an extra action.
-  - flavour: They come because they were asked properly, and they stay for the same reason.
+  - flavor: They come because they were asked properly, and they stay for the same reason.
 
 ## Logistics `logistics`
 
@@ -5389,81 +5389,81 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Efficient Packing** `efficient_packing` — +20 weight limit
   - desc: Party weight capacity increased by 20%.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Scout Ahead** `scout_ahead`
   - desc: Active (overworld). Reveal nearby points of interest and dangers within a moderate radius.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Forage** `forage` — forage yield x1.5
   - desc: Active (overworld). Search the current area for supplies. Yield depends on terrain: food in forests, herbs in meadows, minerals in mountains.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Safe Campsite** `safe_campsite`
   - desc: Ambush chance during rest reduced by 30%. Party heals +15% more HP during rest.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Field Kitchen** `field_kitchen`
   - desc: Food items provide +10% bonus to their effects (healing, stat buffs, morale).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Extended March** `extended_march`
   - desc: Party can take one additional overworld action per day before fatigue penalties apply.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Sure Step** `sure_step`
   - desc: Broken ground no longer slows the party: forest, hills and ruins are crossed at open-road pace.
-  - flavour: Knowing where to put your feet is most of knowing where you are going.
+  - flavor: Knowing where to put your feet is most of knowing where you are going.
 
 ### Level 5 `5`
 
 - **Supply Cache** `supply_cache`
   - desc: Once per area, stash supplies that can be retrieved later. Stashed items don't count toward weight limit.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Quartermaster** `quartermaster` — −30% weapon wear
   - desc: Equipment degradation reduced by 30%. Consumables with limited uses gain +1 use.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Lay of the Land** `lay_of_the_land` — after scout_ahead
   - desc: Scouting also reveals terrain types, enemy compositions, and optimal routes. Entering a scouted encounter grants +3 Initiative to the party for the first round.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Tactical Assessment** `tactical_assessment`
   - desc: Before combat, see a summary of enemy types and approximate threat level. Choose your starting formation from 3 preset options.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Hurry Betrays Distraction** `hurry_betrays_distraction` — when it comes on (around it, within 99 tiles): restores 5% of max stamina, restores 5% of max mana
   - desc: At the start of combat, all allies begin with +5% Stamina and +5% Mana (from proper pre-battle preparation).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Strategic Withdrawal** `strategic_withdrawal` — target: yourself · falls back to its own side's back line · costs nothing, once a fight
   - desc:
     > Active. Once per encounter, the party may retreat from combat without penalty (no lost items, no reputation loss). Must be used before any ally begins bleeding out.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Prepared Ground** `prepared_ground` — target: any tile within 6 tiles · leaves a barricade where it struck for 6 turns (20 HP) · lays a caltrops zone for 6 turns · fills the area (Circle (radius 1)) with blessed for 6 turns, strength 5 · costs nothing, once a fight
   - desc: Active (once per combat, before first turn). Place 3 tiles of terrain: barricade (half cover), caltrops (movement damage), or blessed ground (minor healing).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Master of the Supply Line** `master_of_the_supply_line`
   - desc: All party consumables are 25% more effective. Once per day, refill one depleted basic supply (bandage, ration, torch).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **The Road Provides** `the_road_provides`
   - desc:
     > Passive. The party consumes no food on overworld movement. Rest restores an additional 25%, camp activities cost one fewer resource, and you always know the shortest safe route to any discovered location.
-  - flavour: Anyone can carry supplies. The art is needing fewer of them.
+  - flavor: Anyone can carry supplies. The art is needing fewer of them.
 
 ## Trade `trade`
 
@@ -5471,73 +5471,73 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Know the Market** `know_the_market`
   - desc: See the true value of all items. Overpriced items are highlighted in shops.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Hired Help** `hired_help` — −15% mercenary recruit cost
   - desc: Mercenary companions cost 15% less to recruit.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Appraiser** `appraiser`
   - desc: Identify magical properties of items without using scrolls or spells. Reveal hidden enchantments on equipment.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Bulk Discount** `bulk_discount`
   - desc: When buying 3+ items from a merchant, gain an additional 10% discount.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Patron of the Arts** `patron_of_the_arts`
   - desc: Donate gold to gain reputation. Higher reputation unlocks exclusive dialogue options, quests, and shop tiers.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Investment** `investment`
   - desc: Active (overworld). Invest gold in a settlement. Returns 150% of the invested amount after several in-game days.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Preferred Customer** `preferred_customer` — after know_the_market · +50% faster shop restocks
   - desc: Merchants restock faster and occasionally offer exclusive items to you.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Supply and Demand** `supply_and_demand`
   - desc: Active (overworld). Check available trade goods between known settlements. Buying low and selling high grants triple the normal gold difference.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Headhunter** `headhunter` — after hired_help
   - desc: Access to higher-quality mercenaries. Recruited companions start with 10% more XP.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Luxury Goods** `luxury_goods`
   - desc: Access to a special tier of high-quality equipment at each merchant not normally available.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Merchant Prince** `merchant_prince` — +10% off shop prices for the party
   - desc: All party members benefit from 10% better prices when trading, even when the Trade specialist isn't doing the talking.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Diversified Portfolio** `diversified_portfolio` — after investment · +2 investments at once · +50% investment return
   - desc: Maintain up to 3 investments simultaneously. Returns increased to 200%.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Golden Tongue** `golden_tongue` — after headhunter
   - desc: Once per settlement, recruit one mercenary for free.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Trade Empire** `trade_empire` — +3% of the party's gold earned each day · +50 gold a day at least
   - desc: Passive income: gain gold at the end of each in-game day equal to 3% of your current gold (minimum 50).
-  - flavour: (empty)
+  - flavor: (empty)
 
 ## Smithing `smithing`
 
@@ -5545,73 +5545,73 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Apprentice Smith** `apprentice_smith`
   - desc: Can craft basic weapons and armor from common materials.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Reinforce** `reinforce`
   - desc: Active (out of combat). Upgrade an existing piece of equipment, granting +10% to its primary stat permanently.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 2 `2`
 
 - **Field Repair** `field_repair` — target: one ally or yourself within 2 tiles · +25% of the target's base armor (at least 2) armor (3 turns) · costs nothing, cooldown 3 turns
   - desc: Active (1 action in combat, 3-turn cooldown). Restore 25% of an ally's Armor value, countering sunder effects.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 3 `3`
 
 - **Journeyman's Touch** `journeymans_touch`
   - desc: Crafted items gain a random minor bonus (+5% to one stat).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Salvage** `salvage`
   - desc: Break down unwanted items for materials, recovering 50% of the item's material value.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 4 `4`
 
 - **Improvised Barricade** `improvised_barricade` — target: a chosen tile within 1 tile · leaves a barricade where it struck for 3 turns (20 HP) · costs nothing
   - desc: Active (1 action). Create a 1-tile barricade at an adjacent position. Provides half cover (+15% Armor) for anyone behind it. Lasts 3 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 5 `5`
 
 - **Armor Specialist** `armor_specialist`
   - desc: Crafted armor gains +10% Armor and -10% Movement penalty.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Weapon Specialist** `weapon_specialist`
   - desc: Crafted weapons gain +10% Damage and +5% accuracy.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 6 `6`
 
 - **Socket** `socket`
   - desc: Add a gem socket to a piece of equipment. Sockets hold gems, charms, or essences for additional bonuses.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Trap Maker** `trap_maker` — target: a chosen tile within 1 tile · lays a snare trap zone for 6 turns · costs nothing
   - desc: Active (1 action). Place a trap on an adjacent tile. The first enemy to enter takes damage equal to 30% of your Focus and is immobilized for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 7 `7`
 
 - **Efficient Salvage** `efficient_salvage` — after salvage
   - desc: Recover 75% of material value and gain a 20% chance to extract a rare component.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 8 `8`
 
 - **Master Craftsman** `master_craftsman` — after journeymans_touch
   - desc: Choose the bonus on crafted items instead of random. Crafted items have +15% better stats overall.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 9 `9`
 
 - **Masterwork Enhancement** `masterwork_enhancement` — after socket
   - desc: Socketed items gain double the benefit from their gems and essences. Can add a second socket to one item.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Level 10 `10`
 
 - **Legendary Artisan** `legendary_artisan`
   - desc: Once per rest, craft an item of rare quality with a unique name and enhanced bonuses.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ## Cross-skill `cross`
 
@@ -5619,7 +5619,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Dual Discipline** `dual_discipline` — needs swords 5, daggers 3
   - desc: Can dual-wield a sword and dagger. Off-hand dagger attacks deal 50% damage. Switching between any weapons is a free action.
-  - flavour: Two blades, one thought.
+  - flavor: Two blades, one thought.
   - notes:
     > Cross-skill perks (from PERKS.md): Cross-skill perks reward characters who invest across multiple disciplines. They require minimum levels in two or more skills, which may be from the same or different elements. Any character meeting the requirements can unlock the perk.
     >
@@ -5627,208 +5627,208 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Phalanx Fighter** `phalanx_fighter` — needs spears 5, armor 5 · aura: Phalanx Fighter
   - desc:
     > While wielding a spear and shield, allies adjacent to you gain +15% Armor. Your spear reaction attacks also trigger when adjacent allies are targeted by melee attacks.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Weapon Master** `weapon_master` — also: any_5_weapon_skills_at_5 · +10% of its base damage damage
   - desc: +10% damage with all weapons. Switching weapons is a free action. +1 action on the first turn of combat.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Brawler's Grapple** `brawlers_grapple` — needs unarmed 5, might 5 · target: one enemy within 1 tile · grabs at the target (a hit roll, no damage) · Grappled (99 turns), when the blow lands · costs 5 stamina
   - desc:
     > Active (5 Stamina). Grab an adjacent enemy. They cannot move or attack until they pass a Strength check (your Strength + Unarmed vs their Strength + 10). Your unarmed attacks against a grappled target have +30% accuracy and cannot be Dodged.
-  - flavour: You're not going anywhere.
+  - flavor: You're not going anywhere.
 - **Skirmisher** `skirmisher` — needs ranged 5, grace 5 · moves without provoking reactions
   - desc: Ranged attacks suffer no accuracy penalty when made after moving. You can disengage as a free action once per turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Axe and Board** `axe_and_board` — needs axes 5, armor 3 · blow damage x1.1 (with an axe, against a foe carrying Stunned)
   - desc:
     > While wielding an axe and shield, your shield bash stuns for 1 extra turn and your axe attacks deal +10% damage against stunned targets. Shield is not required for axe damage bonus if target is already stunned.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Sentinel** `sentinel` — needs swords 5, martial_arts 3 · when an enemy leaves its reach (within 1 tile): makes a free attack against the other unit
   - desc: Reaction. When an enemy leaves your melee range (1 tile), make a free attack against them (sword or unarmed).
-  - flavour: Nothing walks away.
+  - flavor: Nothing walks away.
 
 ### Spellblade combinations `spellblade_combinations`
 
 - **Spellblade** `spellblade` — needs swords 5, enchantment 5
   - desc:
     > When you cast a self-targeting enchantment, your sword gains bonus elemental damage equal to 20% of your Spellpower for the buff's duration. Element matches the enchantment's school.
-  - flavour: The blade remembers what the hand commands.
+  - flavor: The blade remembers what the hand commands.
 - **Arcane Archer** `arcane_archer` — needs ranged 5 · also: any_elemental_magic_at_5 · target: yourself · loads its next arrow with the best single-target spell it knows (paid now) · costs 4 stamina, only with a ranged weapon
   - desc:
     > Active (4 Stamina + spell mana cost). Imbue your next ranged attack with a known single-target spell. The arrow delivers the spell on hit, using your ranged accuracy instead of spell accuracy.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Curseblade** `curseblade` — needs daggers 5, black_magic 3 · crit (30% chance): one of Weakened (2 turns), Blinded (2 turns), Slowed (2 turns), picked at random
   - desc:
     > Dagger attacks from stealth apply a random minor curse (Weakness, Blind, or Slow) for 2 turns. Dagger crits have a 30% chance to apply the same effect outside stealth.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Thunder Breaker** `thunder_breaker` — needs maces 5, air_magic 3 · when it hits: Silenced (1 turn) on the unit it hit
   - desc: Stun effects you inflict also Silence the target for 1 turn. Mace attacks against Silenced enemies deal +15% damage.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Flame Fist** `flame_fist` — needs unarmed 5, fire_magic 3 · crit: Burning (3 turns) on the other unit
   - desc: Unarmed attacks deal bonus fire damage equal to 15% of your Spellpower. On crit, the target burns for 3 turns.
-  - flavour: Every fist a forge.
+  - flavor: Every fist a forge.
 - **Frost Warden** `frost_warden` — needs spears 5, water_magic 3 · when an enemy comes within reach (within 3 tiles): Slowed (2 turns) on the enemy that came close · when an enemy comes within reach (within 2 tiles): Slowed (2 turns) on the enemy that came close
   - desc: Your zone-of-control reaction attacks Slow enemies for 1 turn. While you did not move this turn, your spear's reach extends by 1 tile.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Holy Smite** `holy_smite` — needs white_magic 3 · also: any_weapon_skill_at_5 · target: one enemy within 1 tile · strikes with its weapon at 130% damage · costs 4 stamina
   - desc:
     > Active (4 Stamina + 8 Mana). Channel divine energy into a weapon strike: +30% damage as Holy. Heals you for 25% of damage dealt. Double damage vs undead and demons.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Multi `multi`
 
 - **Elementalist** `elementalist` — also: any_5_elemental_magics_at_3 · spell damage x1.25 (target weak)
   - desc: Spells that target an enemy's elemental weakness deal +25% damage. You can identify elemental weaknesses without spending an action to scan.
-  - flavour: The universe speaks in five voices.
+  - flavor: The universe speaks in five voices.
 - **Necromancer** `necromancer` — needs black_magic 5, summoning 5 · kills (up to 2 times a fight): drains 10 mana
   - desc:
     > When an enemy dies, you may spend 10 Mana to raise it as an undead minion at 50% of its original stats. Maximum 2 undead active at once. Undead last until destroyed but cannot be healed.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Mystic Healer** `mystic_healer` — needs white_magic 5, enchantment 3 · when its spell lands: one of Strengthened (2 turns), Hasted (2 turns), Shielded (2 turns), Inspired (2 turns), picked at random
   - desc: Your single-target healing spells also apply a minor buff (Regen, +10% Armor, or +10% Dodge — chosen randomly) for 2 turns.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Metamagic** `metamagic` — needs sorcery 5, ritual 5
   - desc:
     > Once per combat, modify a spell as you cast it. Choose one: double range, split between 2 targets (75% damage each), or convert its element to another you have at 3+.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Storm Summoner** `storm_summoner` — needs summoning 3, air_magic 5 · aura: Storm Summoner
   - desc: Your summons gain a lightning aura: enemies ending their turn adjacent to a summon take air damage equal to 10% of your Spellpower.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Stone Covenant** `stone_covenant` — needs enchantment 5, earth_magic 5 · +2 status turns (for defensive spells)
   - desc:
     > Defensive enchantments (Stone Skin, etc.) gain +2 turns duration and provide knockback immunity. You may maintain one additional concentration enchantment beyond the normal limit.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Prepared Caster** `prepared_caster` — needs ritual 5, learning 5
   - desc: You can prepare 2 additional spells per rest. Mandala creation time reduced by 1 action.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Void Necromancy** `void_necromancy` — needs black_magic 5, space_magic 3 · +1 status turns (for debuffs)
   - desc: Your curses cannot be dispelled by normal means (requires a dispel of equal or higher level). Debuffs you inflict last 1 extra turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Monk spiritual `monk_spiritual`
 
 - **Diamond Body** `diamond_body` — needs martial_arts 5, yoga 5 · immune to poisoned (unarmoured) · immune to diseased (unarmoured) · debuffs resistance +25% (unarmoured)
   - desc: While unarmored, +25% resistance to all status effects. Immune to poison and disease. If you also have Iron Shirt Technique, its Armor bonus increases by 10%.
-  - flavour: The body is the first temple.
+  - flavor: The body is the first temple.
 - **One Mind, One Fist** `one_mind_one_fist` — needs unarmed 5, yoga 3
   - desc: You can make unarmed attacks while chanting a mantra without breaking the chant. Landing an unarmed hit during a mantra accelerates progress by 1 turn.
-  - flavour: Prayer through combat.
+  - flavor: Prayer through combat.
 - **Walking Meditation** `walking_meditation` — needs yoga 5, grace 3 · +2 movement (while chanting)
   - desc: Movement does not break concentration or mantra chanting. +2 Movement while chanting a mantra.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Dharma Warrior** `dharma_warrior` — needs yoga 5 · also: any_weapon_skill_at_5
   - desc:
     > Defeating an enemy during mantra chanting grants +1 bonus mantra turn of progress. Non-lethal victories (enemies surrender at 1 HP instead of dying) grant +2 karma and +10% XP from the encounter.
-  - flavour: The sword that spares cuts deeper.
+  - flavor: The sword that spares cuts deeper.
 - **Karmic Insight** `karmic_insight` — needs yoga 5, learning 3
   - desc:
     > You can sense the karma alignment of NPCs and enemies (hostile, neutral, virtuous). Dialogue options with karmic weight are highlighted. +15% XP from events resolved peacefully.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Rogue subterfuge `rogue_subterfuge`
 
 - **Shadow Strike** `shadow_strike` — needs daggers 5, guile 5
   - desc:
     > Attacks from stealth deal +50% damage and Silence the target for 1 turn. After attacking from stealth, 30% chance to immediately re-enter stealth if no enemies are adjacent.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Poisoner** `poisoner` — needs alchemy 5, thievery 3 · oil attacks x2
   - desc:
     > Weapon coatings last twice as long (double applications per dose). During events, you can poison food, drink, or supplies — targets are Weakened for their next encounter.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Cat Burglar** `cat_burglar` — needs thievery 5, grace 5
   - desc: Lockpicking and trap disarming are completely silent. Can pickpocket enemies in combat (steal one consumable). +25% chance to evade traps that trigger.
-  - flavour: Nothing rattles, nothing creaks.
+  - flavor: Nothing rattles, nothing creaks.
 - **Saboteur** `saboteur` — needs alchemy 3, guile 3, smithing 3
   - desc:
     > Can create trapped objects that deal damage and apply a status effect when enemies interact with them. During events, can sabotage enemy equipment — reducing their Attack or Armor by 15% for the next encounter.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Gentleman Thief** `gentleman_thief` — needs thievery 5, persuasion 3
   - desc: Shops never report theft. Can "case" shops through conversation to reveal hidden inventory. Persuasion checks involving deception gain +20%.
-  - flavour: It's only stealing if they notice.
+  - flavor: It's only stealing if they notice.
 - **Ambush Predator** `ambush_predator` — needs guile 5, ranged 3
   - desc:
     > If you attack from stealth with a ranged weapon, the target cannot take reactions until their next turn. Allies attacking a target you revealed from stealth gain +10% accuracy for 1 turn.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Leader support `leader_support`
 
 - **War Chant** `war_chant` — needs performance 5, leadership 3 · +1 status turns (for Performance spells)
   - desc: Bardic performances affect all allies regardless of range (normally area-limited). Performance buffs last 1 extra turn.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Field Commander** `field_commander` — needs leadership 5, logistics 3 · aura: Field Commander
   - desc: At the start of combat, all companions may reposition up to 2 tiles before the first turn. All companions gain +1 Movement for the first round.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Fool's Courage** `fools_courage` — needs comedy 5, leadership 3 · target: your whole party · restores 15% of the target's max stamina · air pressure +8 (toward wisdom) · space pressure +5 (toward wisdom) · costs nothing
   - desc: Active (1 action). Tell a joke that restores 15% Stamina to all allies within earshot. Outside of combat, removes Fear and restores low morale.
-  - flavour: "We're not going to die here. I haven't finished my bit."
+  - flavor: "We're not going to die here. I haven't finished my bit."
 - **Healer General** `healer_general` — needs medicine 5, leadership 3
   - desc:
     > Companions can use healing items on each other as a free action once per round (normally costs an action). Your Medicine bonuses apply to companion-administered healing at 50% effectiveness.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Sacred Authority** `sacred_authority` — needs leadership 5, white_magic 3 · spell healing x1.25 (for aoe spells) · when its spell lands: Emboldened (1 turn) on the unit it landed on
   - desc: Area-of-effect healing spells gain +25% effectiveness. When you heal an ally, they gain +10% damage on their next attack.
-  - flavour: Strength flows where faith leads.
+  - flavor: Strength flows where faith leads.
 - **Inspiring Sermon** `inspiring_sermon` — needs persuasion 5, yoga 3
   - desc:
     > Active (1 action, non-combat). Give a speech that grants all party members +10% to their next skill check and +5% damage for the next encounter. Stacks up to 2 times between rests.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Scholar knowledge `scholar_knowledge`
 
 - **Know Your Enemy** `know_your_enemy` — needs learning 5, guile 3 · aura: Know Your Enemy
   - desc: Scanning an enemy costs 0 actions (normally 1). Scanned enemies take +10% damage from all party members. Enemy information persists between encounters.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Theoretical Breakthrough** `theoretical_breakthrough` — needs learning 7 · also: any_magic_school_at_7
   - desc: Once per rest, cast a spell one level above your current ability from a school you have at 4+. The spell costs double mana.
-  - flavour: "I've only read about this, but..."
+  - flavor: "I've only read about this, but..."
 - **Battle Analyst** `battle_analyst` — needs learning 5 · also: any_weapon_skill_at_5
   - desc: +10% accuracy and +10% damage against enemy types you've previously defeated. After defeating 3+ of the same type, bonuses increase to +15%.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Living Library** `living_library` — needs learning 7
   - desc: Knowledge-based dialogue options are always available regardless of party composition. Events that reward knowledge grant +20% XP.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Tactical Adaptation** `tactical_adaptation` — needs learning 5, leadership 3 · aura: Tactical Adaptation
   - desc: After the first round of combat, you identify the enemy composition. All companions gain +5% accuracy and +5% Dodge for the remainder of the battle.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Crafter merchant `crafter_merchant`
 
 - **Supply Chain** `supply_chain` — needs logistics 5, trade 5 · +50% faster shop restocks
   - desc: Shops restock 50% faster. Bulk purchases (3+ of the same item) receive a 15% discount.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Field Workshop** `field_workshop` — needs smithing 5, logistics 3
   - desc: Can craft and repair during travel without stopping. Repair costs reduced by 50%.
-  - flavour: (empty)
+  - flavor: (empty)
 - **Witch Doctor** `witch_doctor` — needs medicine 5, alchemy 5
   - desc: Potions you brew or administer heal 50% more. After combat, you can brew one basic medicine from enemy loot at no material cost.
-  - flavour: Nothing is wasted when you know what to look for.
+  - flavor: Nothing is wasted when you know what to look for.
 - **Master Enchanter** `master_enchanter` — needs smithing 5, enchantment 5
   - desc:
     > Can permanently enchant one piece of equipment per rest. Adds a minor elemental bonus (+5% damage or +5% resistance of a chosen element). One enchantment per item.
-  - flavour: (empty)
+  - flavor: (empty)
 - **The Golden Word** `the_golden_word` — needs trade 7, persuasion 5
   - desc: Unlock exclusive shop tiers with rare items. Can hire elite mercenaries unavailable to others. +10% to both buy and sell prices on top of Trade bonuses.
-  - flavour: (empty)
+  - flavor: (empty)
 
 ### Elemental mastery `elemental_mastery`
 
 - **Void Adept** `void_adept` — also: space_affinity_25 · −15% mana cost (for Space spells)
   - desc:
     > Space magic mana costs reduced by 15% (multiplicative). +10% to all Space-element skill checks. Once per rest, cast your next Space spell as a free action (no action cost).
-  - flavour: You have touched the emptiness between things.
+  - flavor: You have touched the emptiness between things.
   - notes:
     > Elemental mastery (from PERKS.md): These unlock based on total element affinity — the sum of all your skill levels in that element's 7 skills. Reaching **40 affinity** requires deep specialization across multiple skills in that element (e.g., four skills at 7+, or a broad spread reaching 40 total). These are late-game capstones.
 - **Wind Adept** `wind_adept` — also: air_affinity_25 · +1 movement
   - desc: +1 permanent Movement Speed. Air damage +15%. Immune to Slow effects.
-  - flavour: The wind does not ask permission.
+  - flavor: The wind does not ask permission.
 - **Flame Adept** `flame_adept` — also: fire_affinity_25 · spell damage x1.15 (for fire damage) · immune to feared · immune to demoralized · +1 status turns (for Leadership spells)
   - desc: Fire damage +15%. Immune to fear and morale penalties. Leadership and Performance effect durations +1 turn.
-  - flavour: Passion is not consumed — it is shared.
+  - flavor: Passion is not consumed — it is shared.
 - **Tide Adept** `tide_adept` — also: water_affinity_25 · spell healing x1.15 · healing received x1.15 · ice resistance +20%
   - desc: All healing effects +15% (given and received). +20% resistance to water and ice damage. Can breathe underwater (event use).
-  - flavour: (empty)
+  - flavor: (empty)
 - **Stone Adept** `stone_adept` — also: earth_affinity_25 · +10% of its base armor armor
   - desc: +10% max HP. +10% Armor. Crafted items are one quality tier higher. Immune to knockback and forced movement.
-  - flavour: (empty)
+  - flavor: (empty)
 
 # Spells
 

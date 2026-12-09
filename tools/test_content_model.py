@@ -42,7 +42,7 @@ def sample_doc():
               fields=[Field("text", "Line one.\n\nLine two — with - dash\n- not a list",
                             "text", ("f", "x")),
                       Field("skills", ["swords", "yoga"], "list", ("f", "s")),
-                      Field("flavour", "", "text", ("f", "fl")),
+                      Field("flavor", "", "text", ("f", "fl")),
                       Field("cost", "140 gold", "context")],
               children=[choice], children_label="choices", notes="keep this")
     return Doc(inbox="raw idea: a goat oracle\n\n- with a list",
@@ -57,7 +57,7 @@ class FormatTests(unittest.TestCase):
         (entry,) = p.entries.values()
         self.assertEqual(entry.fields["text"], "Line one.\n\nLine two — with - dash\n- not a list")
         self.assertEqual(mdformat.split_list(entry.fields["skills"]), ["swords", "yoga"])
-        self.assertEqual(entry.fields["flavour"], "")
+        self.assertEqual(entry.fields["flavor"], "")
         self.assertEqual(entry.notes, "keep this")
         self.assertEqual(entry.children[0].fields["result"], "You learn nothing.")
         self.assertEqual(entry.children[0].tag, "grey")

@@ -198,8 +198,8 @@ func load_game(slot: int) -> bool:
 	return true
 
 
-## A save from before content editor phase 1 kept a companion's flavour text
-## as `flavor_text`; every entry's flavour is `flavor` now.
+## A save from before content editor phase 1 kept a companion's flavor text
+## as `flavor_text`; every entry's flavor is `flavor` now.
 static func migrate_character_fields(character: Dictionary) -> void:
 	if character.has("flavor_text"):
 		if not character.has("flavor"):

@@ -123,7 +123,7 @@ place: realms, births, companions, skills, perks, spells, statuses, traits,
 equipment, enemies, events and quests. Edit it there. The game itself only reads
 the JSON in `resources/data/`, and a sync keeps the two in agreement.
 
-- **Names, descriptions, flavour, bios and event text** are editable. Lines
+- **Names, descriptions, flavor, bios and event text** are editable. Lines
   after a `—` and fields like costs and requirements are shown for context and
   are not imported; edit numbers in the JSON. `(empty)` marks a gap waiting
   for text.

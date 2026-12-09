@@ -26,7 +26,7 @@ Olaf's one place to edit. The JSON in `resources/data/` is what the game reads;
   When he asks to integrate Inbox items, turn them into data in the JSON, run
   `python3 tools/content_sync.py --write` so they appear in their proper
   section, and delete them from the Inbox.
-- Writing fields (names, descriptions, flavour, bios, event text) edited in
+- Writing fields (names, descriptions, flavor, bios, event text) edited in
   `CONTENT.md` import into the JSON on `--write`. Numbers stay in the JSON.
 - `notes:` on any entry is kept in `tools/content_base.json` and never reaches
   the game.
@@ -139,9 +139,9 @@ both are kept current; this section is only a summary.**
   itself, never `= OtherClass.LIST` (a static var copied before the other
   class fills it is empty). No tool reads a value out of a `.gd` file
   (`tools/test_vocab.py`)
-- Flavour text is `flavor` on every entry (shown as `flavour:` in
-  `CONTENT.md`); `description` is the mechanics, player-facing (content
-  editor spec 5.2)
+- Flavor text is `flavor` on every entry; `description` is the mechanics,
+  player-facing (content editor spec 5.2). American spelling throughout
+  (Olaf, 2026-12-09): fix a British spelling where you meet it, no sweeps
 - Character trait/quirk lists live in `character["traits"]` (traits.json);
   the old QuirkSystem/quirks.json are gone
 - Statuses, auras and zones in `statuses.json`/`auras.json`/`zones.json` are
