@@ -138,7 +138,7 @@ def _entry(pid: str, p: dict, section: str, cross: bool) -> Entry:
         title_path=(FILE, section, pid, "name"), context=_context(p, cross),
         fields=[Field("desc", p.get("description", ""), "text",
                       (FILE, section, pid, "description")),
-                Field("flavor", p.get("flavor", ""), "text",
+                Field("flavour", p.get("flavor", ""), "text",
                       (FILE, section, pid, "flavor"))])
 
 

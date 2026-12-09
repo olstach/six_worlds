@@ -766,7 +766,7 @@ func _create_companion_panel(companion_id: String, def: Dictionary) -> void:
 
 	# Flavor text
 	var flavor_label = Label.new()
-	flavor_label.text = def.get("flavor_text", "")
+	flavor_label.text = def.get("flavor", "")
 	flavor_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	flavor_label.add_theme_font_size_override("font_size", 12)
 	flavor_label.add_theme_color_override("font_color", Color(0.7, 0.68, 0.65))

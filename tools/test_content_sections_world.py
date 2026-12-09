@@ -149,20 +149,35 @@ class CompanionSkillsImport(unittest.TestCase):
                           "martial_arts": 2, "might": 2})
 
     def test_filling_an_absent_field_creates_the_key(self):
-        # Remove flavor_text from one companion, rebuild the doc, then fill it in.
+        # Remove flavor from one companion, rebuild the doc, then fill it in.
         p = self.tmp / DATA / "companions.json"
         d = json.loads(p.read_text(encoding="utf-8"))
-        del d["companions"]["karnak"]["flavor_text"]
+        del d["companions"]["karnak"]["flavor"]
         p.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         sync.run(self.tmp, write=True)
         text = self.doc.read_text(encoding="utf-8")
         i = text.index("`karnak`")
-        j = text.index("- flavor: (empty)", i)
-        self.doc.write_text(text[:j] + "- flavor: Newly written." + text[j + len("- flavor: (empty)"):],
+        j = text.index("- flavour: (empty)", i)
+        self.doc.write_text(text[:j] + "- flavour: Newly written." + text[j + len("- flavour: (empty)"):],
                             encoding="utf-8")
         r = sync.run(self.tmp, write=True)
         self.assertEqual(r.exit_code, 0)
-        self.assertEqual(self.comps()["karnak"]["flavor_text"], "Newly written.")
+        self.assertEqual(self.comps()["karnak"]["flavor"], "Newly written.")
+
+    def test_old_flavor_label_still_imports(self):
+        # A line written under the old label `flavor:` (before it became
+        # `flavour:`) imports into the same field and comes back relabelled.
+        sync.run(self.tmp, write=True)
+        text = self.doc.read_text(encoding="utf-8")
+        i = text.index("`karnak`")
+        j = text.index("- flavour: ", i)
+        k = text.index("\n", j)
+        self.doc.write_text(text[:j] + "- flavor: Written under the old label." + text[k:],
+                            encoding="utf-8")
+        r = sync.run(self.tmp, write=True)
+        self.assertEqual(r.exit_code, 0)
+        self.assertEqual(self.comps()["karnak"]["flavor"], "Written under the old label.")
+        self.assertIn("- flavour: Written under the old label.", self.doc.read_text(encoding="utf-8"))
 
     def test_untouched_skills_never_rewrite_weights(self):
         before = json.dumps(self.comps(), sort_keys=True)

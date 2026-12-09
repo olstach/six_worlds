@@ -8,7 +8,7 @@ The grammar (see the plan, Task 2):
     # World
     ## Animal realm `animal`                 <- group heading, optional `ident`
     - **Name** `ident` — read-only context   <- entry
-      - flavor: one-line text                <- field
+      - flavour: one-line text               <- field
       - skills: swords, yoga                 <- list field
       - desc: (empty)                        <- empty field
       - bio:                                 <- block field (">" lines below)
@@ -487,10 +487,17 @@ def parse(text: str) -> ParsedDoc:
     return result
 
 
+# A field label renamed in the doc, read under its new name so a line Olaf
+# wrote under the old one is not lost (content editor phase 1: the American
+# `flavor` label became `flavour`; the JSON key stays `flavor`).
+LABEL_ALIASES = {"flavor": "flavour"}
+
+
 def _set_field(entry: ParsedEntry, key: str, value: str, is_block: bool) -> bool:
     """Store a field's value (always text). Returns False, storing nothing,
     if the entry already has a field with this key: the first value stays and
     the caller sends the repeated lines to `stray`."""
+    key = LABEL_ALIASES.get(key, key)
     if key in entry.fields:
         return False
     if value == EMPTY and not is_block:

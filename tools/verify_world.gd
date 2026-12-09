@@ -9,7 +9,7 @@ extends Node
 const SpellMeasure = preload("res://tools/spell_measure.gd")
 const StatusMeasure = preload("res://tools/status_measure.gd")
 
-const EXPECTED_CHECKS: int = 13
+const EXPECTED_CHECKS: int = 14
 
 var failures: int = 0
 var checks_run: int = 0
@@ -27,6 +27,7 @@ func _ready() -> void:
 	_check_world_dot_ticks()
 	_check_persistent_crosses_a_fight()
 	_check_old_save_statuses_migrate()
+	_check_old_save_flavor_text_migrates()
 	_check_map_buff_is_a_status()
 	_check_shrine_effects()
 	_check_world_values()
@@ -165,6 +166,18 @@ func _check_old_save_statuses_migrate() -> void:
 	if got.size() != 1 or int(got[0].get("value", 0)) != 5 or int(got[0].get("duration", 0)) != 4 \
 			or str(got[0].get("id", "")) == "":
 		_fail("an old map status migrated as %s" % [got])
+	_done()
+
+
+## An old save's companion kept its flavour as `flavor_text`; it loads as
+## `flavor` (content editor phase 1).
+func _check_old_save_flavor_text_migrates() -> void:
+	var c: Dictionary = _sheet()
+	c["flavor_text"] = "A red devil cast out of the Infernal Guard."
+	SaveManager.migrate_character_fields(c)
+	if c.has("flavor_text") or str(c.get("flavor", "")) != "A red devil cast out of the Infernal Guard.":
+		_fail("flavor_text migrated as flavor=%s, flavor_text kept: %s"
+			% [c.get("flavor", "<none>"), c.has("flavor_text")])
 	_done()
 
 

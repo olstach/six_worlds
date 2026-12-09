@@ -55,7 +55,7 @@ def build(ds) -> Group:
             bg = Group(clean(bname), 3, birth)
             for cid, c in items:
                 title, tpath = title_and_path(c, "name", cid, (FILE, "companions", cid, "name"))
-                fields = text_field("flavor", c, "flavor_text", (FILE, "companions", cid, "flavor_text"))
+                fields = text_field("flavour", c, "flavor", (FILE, "companions", cid, "flavor"))
                 fields.append(Field("skills", _skills(c), "list", (FILE, "companions", cid, "build_weights"),
                                     ids=skill_ids, ids_from=SKILLS))
                 fields.append(Field("traits", [str(t) for t in c.get("traits", [])], "list",

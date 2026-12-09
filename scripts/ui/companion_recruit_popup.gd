@@ -17,7 +17,7 @@ func show_companion(companion: Dictionary) -> void:
 	var bg_display: String = companion.get("background", "")
 	bg_display = bg_display.replace("_", " ").capitalize()
 	identity_label.text = birth_display + " · " + bg_display
-	flavor_label.text = companion.get("flavor_text", "")
+	flavor_label.text = companion.get("flavor", "")
 	show()
 
 

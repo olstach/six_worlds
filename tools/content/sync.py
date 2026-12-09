@@ -414,6 +414,11 @@ def _load_base(path: Path):
     base = json.loads(path.read_text(encoding="utf-8"))
     for k in ("fields", "notes", "rendered"):
         base.setdefault(k, {})
+    # A field label renamed since the base was written (mdformat.LABEL_ALIASES).
+    for key in list(base["fields"]):
+        entry, _, name = key.rpartition("#")
+        if name in mdformat.LABEL_ALIASES:
+            base["fields"][f"{entry}#{mdformat.LABEL_ALIASES[name]}"] = base["fields"].pop(key)
     return base
 
 

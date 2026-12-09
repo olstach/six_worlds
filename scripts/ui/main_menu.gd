@@ -2417,7 +2417,7 @@ func _build_character_selector() -> void:
 		btn.text = member.get("name", "Unknown")
 		btn.toggle_mode = true
 		btn.button_group = _selector_group
-		var flavor: String = member.get("flavor_text", "")
+		var flavor: String = member.get("flavor", "")
 		if flavor != "":
 			btn.tooltip_text = flavor
 		btn.pressed.connect(_on_character_selected.bind(member))

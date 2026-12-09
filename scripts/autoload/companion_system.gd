@@ -322,7 +322,7 @@ func recruit(companion_id: String, free: bool = false) -> Dictionary:
 
 	# 4. Companion-specific fields
 	companion["companion_id"] = companion_id
-	companion["flavor_text"] = def.get("flavor_text", "")
+	companion["flavor"] = def.get("flavor", "")
 	companion["portrait"] = def.get("portrait", "")
 	companion["build_weights"] = def.get("build_weights", {}).duplicate()
 	companion["autodevelop"] = false

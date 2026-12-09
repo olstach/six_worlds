@@ -190,11 +190,21 @@ func load_game(slot: int) -> bool:
 	for group in [CharacterSystem.get_party(), CharacterSystem.get_fallen()]:
 		for character in group:
 			migrate_character_statuses(character)
+			migrate_character_fields(character)
 			StatusRules.ensure_ids(character.get("statuses", []))
 
 	current_slot = slot
 	print("SaveManager: Game loaded from slot %d" % slot)
 	return true
+
+
+## A save from before content editor phase 1 kept a companion's flavour text
+## as `flavor_text`; every entry's flavour is `flavor` now.
+static func migrate_character_fields(character: Dictionary) -> void:
+	if character.has("flavor_text"):
+		if not character.has("flavor"):
+			character["flavor"] = character["flavor_text"]
+		character.erase("flavor_text")
 
 
 ## A save from before stage 5 kept a character's map statuses in
