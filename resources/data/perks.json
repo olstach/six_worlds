@@ -1420,7 +1420,18 @@
       "requires_perks": [],
       "description": "Illusion spells that target a single entity gain a 1-tile AoE around the target.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "tag": "illusion"
+          }
+        }
+      ]
     },
     "fractured_perception": {
       "name": "Fractured Perception",
@@ -1468,7 +1479,19 @@
       "requires_perks": [],
       "description": "Single-target teleport spells also affect allies within 1 tile of the original target.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "space",
+            "tag": "mobility"
+          }
+        }
+      ]
     },
     "forced_translation": {
       "name": "Forced Translation",
@@ -1520,7 +1543,19 @@
       "requires_perks": [],
       "description": "Single-target binding effects gain a 1-tile AoE.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "space",
+            "tag": "cc"
+          }
+        }
+      ]
     },
     "no_escape": {
       "name": "No Escape",
@@ -1608,7 +1643,27 @@
       "requires_perks": [],
       "description": "Single-target healing spells also affect allies within 1 tile of the target at 50% effectiveness.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "tag": "heal"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "stat.spell_splash_pct",
+          "mode": "fortify",
+          "amount": 50,
+          "applies_to": {
+            "tag": "heal"
+          }
+        }
+      ]
     },
     "universal_refuge": {
       "name": "Universal Refuge",
@@ -1665,7 +1720,27 @@
       "requires_perks": [],
       "description": "Single-target protection or blessing spells also affect allies within 1 tile of the target at 50% effectiveness.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "tag": "defensive"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "stat.spell_splash_pct",
+          "mode": "fortify",
+          "amount": 50,
+          "applies_to": {
+            "tag": "defensive"
+          }
+        }
+      ]
     },
     "breath_easy": {
       "name": "Breath Easy",
@@ -1771,7 +1846,29 @@
       "requires_perks": [],
       "description": "Passive. White healing spells cast on a target that currently has a negative status effect restore 15% more HP.",
       "flavor": "The suffering appreciate kindness more deeply.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_healing",
+          "mode": "multiply",
+          "amount": 1.15,
+          "applies_to": {
+            "school": "white"
+          },
+          "if": [
+            {
+              "against": [
+                {
+                  "target_status_count": {
+                    "at_least": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "burn_away_impurity": {
       "name": "Burn Away Impurity",
@@ -1828,7 +1925,26 @@
       "requires_perks": [],
       "description": "Enemies struck by White magic cannot benefit from invisibility, illusions, or stealth for 3 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "if": [
+            {
+              "spell_school": "white"
+            }
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Revealed",
+              "duration": 3,
+              "to": "source"
+            }
+          ]
+        }
+      ]
     },
     "lotus_refuge_mantra": {
       "name": "Lotus Refuge Mantra",
@@ -1973,7 +2089,45 @@
       "requires_perks": [],
       "description": "Enemies affected by 2+ Black debuffs must pass a Focus save or become Feared for 1 turn (once per enemy per combat).",
       "flavor": "Samsara does not need chains. The mind provides its own.",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "if": [
+            {
+              "spell_school": "black"
+            },
+            {
+              "spell_did": "status"
+            },
+            {
+              "none_of": [
+                {
+                  "source_has": "Feared"
+                }
+              ]
+            }
+          ],
+          "limit": {
+            "per": "turn",
+            "count": 1
+          },
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Feared",
+              "duration": 1,
+              "to": "source",
+              "save": {
+                "stat": "focus",
+                "tier": "medium"
+              },
+              "on_save": "fail"
+            }
+          ]
+        }
+      ]
     },
     "blood_pact": {
       "name": "Blood Pact",
@@ -2001,7 +2155,27 @@
       ],
       "description": "Vampiric/lifesteal buffs also affect allies within 2 tiles at 50% effectiveness.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 2,
+          "applies_to": {
+            "tag": "vampiric"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "stat.spell_splash_pct",
+          "mode": "fortify",
+          "amount": 50,
+          "applies_to": {
+            "tag": "vampiric"
+          }
+        }
+      ]
     },
     "soul_feast": {
       "name": "Soul Feast",
@@ -2010,7 +2184,41 @@
       "requires_perks": [],
       "description": "Damage from Black spells heals the caster for 15% and allies within 3 tiles for 10% of the damage dealt.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "if": [
+            {
+              "spell_school": "black"
+            },
+            {
+              "spell_did": "damage"
+            }
+          ],
+          "radius": 3,
+          "effects": [
+            {
+              "op": "heal",
+              "to": "caster",
+              "amount": {
+                "from": "event.damage",
+                "pct": 15,
+                "round": "down"
+              }
+            },
+            {
+              "op": "heal",
+              "to": "allies_in_area",
+              "amount": {
+                "from": "event.damage",
+                "pct": 10,
+                "round": "down"
+              }
+            }
+          ]
+        }
+      ]
     },
     "tough_flesh": {
       "name": "Tough Flesh",
@@ -2019,7 +2227,35 @@
       "requires_perks": [],
       "description": "Black summons gain +15% HP and +10% damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "summons.stat.max_hp",
+          "mode": "fortify",
+          "amount": {
+            "pct_of": "caster.sheet.max_hp",
+            "value": 15,
+            "round": "down"
+          },
+          "if": [
+            {
+              "summon_school": "black"
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "summons.stat.damage",
+          "mode": "multiply",
+          "amount": 1.1,
+          "if": [
+            {
+              "summon_school": "black"
+            }
+          ]
+        }
+      ]
     },
     "legion_tactics": {
       "name": "Legion Tactics",
@@ -2028,7 +2264,31 @@
       "requires_perks": [],
       "description": "Black summons gain +3 Initiative and +10% Attack.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "summons.stat.initiative",
+          "mode": "fortify",
+          "amount": 3,
+          "if": [
+            {
+              "summon_school": "black"
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "summons.stat.accuracy",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            {
+              "summon_school": "black"
+            }
+          ]
+        }
+      ]
     },
     "master_of_shadows": {
       "name": "Master of Shadows",
@@ -2037,7 +2297,31 @@
       "requires_perks": [],
       "description": "Black summons gain +20% Attack, +20% Damage, and a status effect on hit: poison (zombies), curse (skeletons), lifesteal (vetalas).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "summons.stat.accuracy",
+          "mode": "fortify",
+          "amount": 20,
+          "if": [
+            {
+              "summon_school": "black"
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "summons.stat.damage",
+          "mode": "multiply",
+          "amount": 1.2,
+          "if": [
+            {
+              "summon_school": "black"
+            }
+          ]
+        }
+      ]
     },
     "mantra_of_the_great_black_one": {
       "name": "Mantra of the Great Black One",
@@ -3644,7 +3928,80 @@
       "requires_perks": [],
       "description": "After casting a spell, regain 5-10% of the mana spent (random within range).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "casts",
+          "effects": [
+            {
+              "op": "pick_one",
+              "to": "caster",
+              "of": [
+                {
+                  "op": "modify",
+                  "value": "resource.mana",
+                  "mode": "restore",
+                  "amount": {
+                    "from": "event.mana_cost",
+                    "pct": 5,
+                    "round": "down"
+                  }
+                },
+                {
+                  "op": "modify",
+                  "value": "resource.mana",
+                  "mode": "restore",
+                  "amount": {
+                    "from": "event.mana_cost",
+                    "pct": 6,
+                    "round": "down"
+                  }
+                },
+                {
+                  "op": "modify",
+                  "value": "resource.mana",
+                  "mode": "restore",
+                  "amount": {
+                    "from": "event.mana_cost",
+                    "pct": 7,
+                    "round": "down"
+                  }
+                },
+                {
+                  "op": "modify",
+                  "value": "resource.mana",
+                  "mode": "restore",
+                  "amount": {
+                    "from": "event.mana_cost",
+                    "pct": 8,
+                    "round": "down"
+                  }
+                },
+                {
+                  "op": "modify",
+                  "value": "resource.mana",
+                  "mode": "restore",
+                  "amount": {
+                    "from": "event.mana_cost",
+                    "pct": 9,
+                    "round": "down"
+                  }
+                },
+                {
+                  "op": "modify",
+                  "value": "resource.mana",
+                  "mode": "restore",
+                  "amount": {
+                    "from": "event.mana_cost",
+                    "pct": 10,
+                    "round": "down"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "symbolic_weight": {
       "name": "Symbolic Weight",
@@ -3653,7 +4010,15 @@
       "requires_perks": [],
       "description": "Status effects applied by your spells last 1 additional turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns",
+          "mode": "fortify",
+          "amount": 1
+        }
+      ]
     },
     "continuous_recitation": {
       "name": "Continuous Recitation",
@@ -3674,7 +4039,43 @@
       "requires_perks": [],
       "description": "Spells that apply a status effect gain a secondary rider (choose one at time of casting): -1 Movement, -10% to one resistance, or -2 Initiative for 2 turns.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "if": [
+            {
+              "spell_did": "status"
+            }
+          ],
+          "effects": [
+            {
+              "op": "pick_one",
+              "to": "source",
+              "of": [
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Slowed",
+                  "duration": 2
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Unsettled",
+                  "duration": 2
+                },
+                {
+                  "op": "status",
+                  "action": "apply",
+                  "status": "Initiative_Debuff",
+                  "duration": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "dabbler": {
       "name": "Dabbler",
@@ -5768,7 +6169,19 @@
       "requires_perks": [],
       "description": "Fire enchantments (Burning Weapon, Bloodlust, Fan the Flames) gain a 1-tile AoE around the target.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "fire",
+            "tag": "buff"
+          }
+        }
+      ]
     },
     "circle_of_embers": {
       "name": "Circle of Embers",
@@ -5826,7 +6239,7 @@
           "mode": "fortify",
           "amount": 4,
           "applies_to": {
-            "tag": "mind"
+            "tag": "mental"
           }
         }
       ]
@@ -5879,7 +6292,31 @@
       "requires_perks": [],
       "description": "Fire summons gain +15% Attack and +1 Movement.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "summons.stat.accuracy",
+          "mode": "fortify",
+          "amount": 15,
+          "if": [
+            {
+              "summon_school": "fire"
+            }
+          ]
+        },
+        {
+          "op": "modify",
+          "value": "summons.stat.movement",
+          "mode": "fortify",
+          "amount": 1,
+          "if": [
+            {
+              "summon_school": "fire"
+            }
+          ]
+        }
+      ]
     },
     "spreading_flame": {
       "name": "Spreading Flame",
@@ -5947,7 +6384,29 @@
       "requires_perks": [],
       "description": "AoE Sorcery spells gain +1 tile radius but cost 25% more mana.",
       "flavor": "The spell doesn't expand. The caster stops pretending the boundary was ever there.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_area",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "sorcery",
+            "tag": "aoe"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "stat.mana_cost_pct",
+          "mode": "fortify",
+          "amount": 25,
+          "applies_to": {
+            "school": "sorcery",
+            "tag": "aoe"
+          }
+        }
+      ]
     },
     "no_warning": {
       "name": "No Warning",
@@ -5956,7 +6415,23 @@
       "requires_perks": [],
       "description": "Sorcery spells cast on your first turn of combat deal +30% damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_damage",
+          "mode": "multiply",
+          "amount": 1.3,
+          "if": [
+            {
+              "round_at_most": 1
+            }
+          ],
+          "applies_to": {
+            "school": "sorcery"
+          }
+        }
+      ]
     },
     "too_fast_to_react": {
       "name": "Too Fast to React",
@@ -6059,7 +6534,18 @@
       "requires_perks": [],
       "description": "Passive. Casting a spell without moving that turn grants +8% spellpower to the next spell this turn.",
       "flavor": "Rest is stored velocity.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spellpower_pct",
+          "mode": "fortify",
+          "amount": 8,
+          "if": [
+            "did_not_move"
+          ]
+        }
+      ]
     },
     "burn_the_breath": {
       "name": "Burn the Breath",
@@ -6187,7 +6673,18 @@
       "requires_perks": [],
       "description": "Instant movement spells (blink, short teleport) gain +2 tiles range.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_range",
+          "mode": "fortify",
+          "amount": 2,
+          "applies_to": {
+            "tag": "mobility"
+          }
+        }
+      ]
     },
     "now_im_there": {
       "name": "Now I'm There",
@@ -6196,7 +6693,26 @@
       "requires_perks": [],
       "description": "After casting an instant movement spell, gain +15% Dodge and +3 Initiative until next turn.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "casts",
+          "if": [
+            {
+              "spell_tag": "mobility"
+            }
+          ],
+          "effects": [
+            {
+              "op": "status",
+              "action": "apply",
+              "status": "Displaced",
+              "duration": 1,
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "sudden_silence": {
       "name": "Sudden Silence",
@@ -6236,7 +6752,18 @@
       "requires_perks": [],
       "description": "Passive. If a spell hits 2 or more targets in one cast, each additional target beyond the first takes +10% damage.",
       "flavor": "The resonance spreads across the web of causation.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_damage",
+          "mode": "multiply",
+          "amount": 1.1,
+          "applies_to": {
+            "tag": "aoe"
+          }
+        }
+      ]
     },
     "snap_decision": {
       "name": "Snap Decision",
@@ -6285,7 +6812,33 @@
       "requires_perks": [],
       "description": "Killing an enemy with a Sorcery spell refunds 50% of the mana cost.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "if": [
+            {
+              "spell_school": "sorcery"
+            },
+            {
+              "source_fell": true
+            }
+          ],
+          "effects": [
+            {
+              "op": "modify",
+              "value": "resource.mana",
+              "mode": "restore",
+              "amount": {
+                "from": "event.mana_cost",
+                "pct": 50,
+                "round": "down"
+              },
+              "to": "caster"
+            }
+          ]
+        }
+      ]
     },
     "spell_like_a_knife": {
       "name": "Spell Like a Knife",
@@ -8426,7 +8979,27 @@
       "requires_perks": [],
       "description": "Single-target buffs can be split between 2 targets at 75% effectiveness each.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "tag": "buff"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "stat.spell_splash_pct",
+          "mode": "fortify",
+          "amount": 75,
+          "applies_to": {
+            "tag": "buff"
+          }
+        }
+      ]
     },
     "spreading_warmth": {
       "name": "Spreading Warmth",
@@ -8437,7 +9010,27 @@
       ],
       "description": "Buffs you cast affect all allies within 2 tiles at 60% effectiveness.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 2,
+          "applies_to": {
+            "tag": "buff"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "stat.spell_splash_pct",
+          "mode": "fortify",
+          "amount": 60,
+          "applies_to": {
+            "tag": "buff"
+          }
+        }
+      ]
     },
     "absolute_presence": {
       "name": "Absolute Presence",
@@ -8514,7 +9107,30 @@
       "requires_perks": [],
       "description": "Debuff spells also drain 5% of the target's max Mana or Stamina (whichever is lower).",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "triggers": [
+        {
+          "on": "spell_lands",
+          "if": [
+            {
+              "spell_tag": "debuff"
+            }
+          ],
+          "effects": [
+            {
+              "op": "modify",
+              "value": "resource.mana",
+              "mode": "drain",
+              "to": "source",
+              "amount": {
+                "pct_of": "target.sheet.max_mana",
+                "value": 5,
+                "round": "down"
+              }
+            }
+          ]
+        }
+      ]
     },
     "unraveling": {
       "name": "Unraveling",
@@ -10957,7 +11573,29 @@
       "requires_perks": [],
       "description": "Earth buff spells that target a single ally also grant +5% of the buff's value to adjacent allies.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.spell_splash",
+          "mode": "fortify",
+          "amount": 1,
+          "applies_to": {
+            "school": "earth",
+            "tag": "buff"
+          }
+        },
+        {
+          "op": "modify",
+          "value": "stat.spell_splash_pct",
+          "mode": "fortify",
+          "amount": 5,
+          "applies_to": {
+            "school": "earth",
+            "tag": "buff"
+          }
+        }
+      ]
     },
     "bedrock": {
       "name": "Bedrock",
@@ -11118,7 +11756,15 @@
       "requires_perks": [],
       "description": "Summons gain +10% damage resistance.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "summons.resist.all",
+          "mode": "fortify",
+          "amount": 10
+        }
+      ]
     },
     "empowered_creatures": {
       "name": "Empowered Creatures",
@@ -11127,7 +11773,21 @@
       "requires_perks": [],
       "description": "Summons gain +15% Attack and +10% Damage.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "summons.stat.accuracy",
+          "mode": "fortify",
+          "amount": 15
+        },
+        {
+          "op": "modify",
+          "value": "summons.stat.damage",
+          "mode": "multiply",
+          "amount": 1.1
+        }
+      ]
     },
     "lasting_bond": {
       "name": "Lasting Bond",
@@ -11165,7 +11825,18 @@
       ],
       "description": "You may maintain 2 additional summons. Summoning spells cost 15% less mana.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.mana_cost_pct",
+          "mode": "fortify",
+          "amount": -15,
+          "applies_to": {
+            "tag": "summon"
+          }
+        }
+      ]
     },
     "alpha_and_omega": {
       "name": "Alpha and Omega",
@@ -11185,7 +11856,32 @@
       "requires_perks": [],
       "description": "Summons gain +10% Attack when adjacent to another summon or to you.",
       "flavor": "",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "summons.stat.accuracy",
+          "mode": "fortify",
+          "amount": 10,
+          "if": [
+            {
+              "any_of": [
+                {
+                  "units_near": {
+                    "side": "ally",
+                    "range": 1,
+                    "tag": "summoned",
+                    "at_least": 1
+                  }
+                },
+                {
+                  "target_within": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     "coordinated_assault": {
       "name": "Coordinated Assault",
@@ -12315,7 +13011,18 @@
       "requires_perks": [],
       "description": "Passive. Buffs you cast have no duration — they last until dispelled or the combat ends. Debuffs you cast cannot be cleansed by anything short of a dispel.",
       "flavor": "An enchantment is a sentence the world has agreed to finish.",
-      "is_mantra": false
+      "is_mantra": false,
+      "while_active": [
+        {
+          "op": "modify",
+          "value": "stat.status_turns",
+          "mode": "fortify",
+          "amount": 99,
+          "applies_to": {
+            "polarity": "positive"
+          }
+        }
+      ]
     },
     "host_of_the_faithful": {
       "name": "Host of the Faithful",

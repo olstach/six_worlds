@@ -1863,7 +1863,17 @@ system builds its perks with it.
 - [ ] `bestiary` — a record of enemy types met, examined and defeated, kept between fights and read at the next encounter. Waiting: nothing_surprises_me_twice, nihil_novi, battle_analyst.
 - [ ] `travel_fatigue` — a count of overworld actions per day with fatigue past it, and supply caches left on the map. Waiting: extended_march, supply_cache.
 - [ ] `spell_riders` — a perk adding to one named spell, zone or ground effect after it is cast (Gravity Well's damage, a wall's shelter, terrain that lasts longer, area spells that last longer, teleporting enemies). Waiting: crushing_gravity, forced_translation, waters_memory, this_place_is_fixed, fortify_position.
-- [ ] `spell_crits` — critical hits for spells, and what a spell crit does. Waiting: critical_combustion.
+- [ ] `spell_crits` — critical hits for spells, and what a spell crit does. Waiting: critical_combustion, short_words_sharp_meaning.
+- [ ] `summon_auras` — an owner's perk giving its summons an aura of their own (Air summons steadying allies, Fire summons burning nearby foes). Waiting: host_of_the_winds, spreading_flame.
+- [ ] `sight_targeting` — a spell reaching every enemy or ally in line of sight instead of its area. Waiting: dooming_presence, circle_of_embers, fractured_perception, universal_refuge.
+- [ ] `summon_rules` — how many summons a caster may keep, how long they last, what happens when one dies, a summon's element chosen at the cast, and summons answering their owner's attacks (there is no summon cap or lifetime today). Waiting: strength_in_numbers, lasting_bond, shared_vitality, elemental_infusion, alpha_and_omega, apex_predator, coordinated_assault, host_of_the_faithful, guardian_instinct.
+- [ ] `buff_rules` — buffs resisting dispels and overwrites, buffs absorbing damage, a buff lending a related stat or a weaker copy to its caster, and concentration buffs (there is no concentration limit today). Waiting: deep_roots, reactive_shielding, dual_aspect, layered_enchantments, sympathetic_bond.
+- [ ] `ritual_tools` — ritual circles, charged implements, charms aligned to a spell's element, and the spells a dabbler may learn. Waiting: prepared_implements, focused_diagram, perfect_correspondence, the_rite_completes_itself, dabbler.
+- [ ] `overcast_riders` — a secondary effect chosen when a spell is overcast. Waiting: say_it_louder.
+- [ ] `free_casts` — a spell cast once a fight with no cost and no failure. Waiting: the_word_and_the_silence.
+- [ ] `cast_interrupts` — a spell interrupted by damage taken while it is cast. Waiting: clear_light.
+- [ ] `karma_in_combat` — a spell in a fight moving hidden karma. Waiting: burn_away_impurity.
+- [ ] `healing_cures` — healing curing wounds and diseases in a fight. Waiting: nothing_is_beyond_mending.
 - [ ] `climbing` — falling and jumping down between heights in a fight (fall damage, a landing). Waiting: cats_landing.
 - [ ] `magic_weapons` — resistance to non-magical blows, and blows that count as magic against it. Waiting: hands_like_iron (and the second half of empty_hand_full_world).
 

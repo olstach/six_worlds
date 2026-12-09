@@ -2693,7 +2693,9 @@ const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_S
 	"intimidating_force", "point_control",
 	# Perks P3 Task 3.
 	"Flammable", "Unsettled", "conduit_of_rudra", "conduit_of_vayu", "choking_heat",
-	"blazing_mind", "where_there_is_smoke", "no_escape", "permafrost"]
+	"blazing_mind", "where_there_is_smoke", "no_escape", "permafrost",
+	# Perks P3 Task 4.
+	"Displaced"]
 
 ## Flags a status gained when a spell's `special` key became one: the key
 ## used to do on the spell what the flag now does on the status.

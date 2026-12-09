@@ -296,7 +296,7 @@ PERKS.update({
         apply("Flammable", 1, to="enemies_in_area", **{"if": [{"target_has_status": "Burning"}]})],
         {"source_has": "Burning"}, radius=2)]},
     "fire_sees_through_smoke": {"flags": ["see_through_smoke"]},
-    "the_sun_does_not_ask": {"while_active": [hold("stat.spell_dc", 4, applies_to={"tag": "mind"})]},
+    "the_sun_does_not_ask": {"while_active": [hold("stat.spell_dc", 4, applies_to={"tag": "mental"})]},
     "where_there_is_smoke": {"aura": "where_there_is_smoke"},
     "the_fire_that_does_not_consume": {
         "while_active": [hold("stat.status_turns", 3, applies_to={"status": "Burning"})],
@@ -366,6 +366,109 @@ AURAS.update({
                                          {"target_has_status": "Frozen"}, mode="multiply"),
                                     hold("stat.magic_damage_taken", 1.3,
                                          {"target_has_status": "Frozen"}, mode="multiply")]},
+})
+
+
+# ── Task 4: sorcery, enchantment, white, black, summoning, ritual ────────────
+def summons(value, amount, school=None, *conds, mode="fortify"):
+    """A summons. hold: lent to every summon the holder owns (narrowed by the
+    school of the spell that called it, when given)."""
+    cs = ([{"summon_school": school}] if school else []) + list(conds)
+    return hold("summons." + value, amount, *cs, mode=mode)
+
+
+def splash(tiles, share, **applies_to):
+    out = [hold("stat.spell_splash", tiles, applies_to=applies_to)]
+    if share != 100:
+        out.append(hold("stat.spell_splash_pct", share, applies_to=applies_to))
+    return out
+
+
+def restore_mana(pct_of_cost, **extra):
+    return {"op": "modify", "value": "resource.mana", "mode": "restore",
+            "amount": {"from": "event.mana_cost", "pct": pct_of_cost, "round": "down"},
+            "to": "caster", **extra}
+
+
+PERKS.update({
+    # Black
+    "tough_flesh": {"while_active": [summons("stat.max_hp", pct("caster.sheet.max_hp", 15), "black"),
+                                     summons("stat.damage", 1.1, "black", mode="multiply")]},
+    "legion_tactics": {"while_active": [summons("stat.initiative", 3, "black"),
+                                        summons("stat.accuracy", 10, "black")]},
+    "master_of_shadows": {"while_active": [summons("stat.accuracy", 20, "black"),
+                                           summons("stat.damage", 1.2, "black", mode="multiply")]},
+    "shared_hunger": {"while_active": splash(2, 50, tag="vampiric")},
+    "what_the_mind_clings_to": {"triggers": [on("spell_lands", [
+        apply("Feared", 1, to="source", save={"stat": "focus", "tier": "medium"}, on_save="fail")],
+        {"spell_school": "black"}, {"spell_did": "status"},
+        {"none_of": [{"source_has": "Feared"}]}, limit=ONCE_A_TURN)]},
+    "soul_feast": {"triggers": [on("spell_lands", [
+        {"op": "heal", "to": "caster", "amount": {"from": "event.damage", "pct": 15, "round": "down"}},
+        {"op": "heal", "to": "allies_in_area",
+         "amount": {"from": "event.damage", "pct": 10, "round": "down"}}],
+        {"spell_school": "black"}, {"spell_did": "damage"}, radius=3)]},
+    # Enchantment
+    "sapping_touch": {"triggers": [on("spell_lands", [
+        {"op": "modify", "value": "resource.mana", "mode": "drain", "to": "source",
+         "amount": pct("target.sheet.max_mana", 5)}],
+        {"spell_tag": "debuff"})]},
+    "generous_spirit": {"while_active": splash(1, 75, tag="buff")},
+    "spreading_warmth": {"while_active": splash(2, 60, tag="buff")},
+    "the_binding_holds": {"while_active": [hold("stat.status_turns", 99,
+                                                applies_to={"polarity": "positive"})]},
+    # Fire, Earth, Space (moved from Task 3): a single-target spell spreads
+    "shared_heat": {"while_active": splash(1, 100, school="fire", tag="buff")},
+    "shared_strength": {"while_active": splash(1, 5, school="earth", tag="buff")},
+    "hot_blooded": {"while_active": [summons("stat.accuracy", 15, "fire"),
+                                     summons("stat.movement", 1, "fire")]},
+    "deceptive_reach": {"while_active": splash(1, 100, tag="illusion")},
+    "shared_step": {"while_active": splash(1, 100, school="space", tag="mobility")},
+    "extended_binding": {"while_active": splash(1, 100, school="space", tag="cc")},
+    # Ritual
+    "residual_power": {"triggers": [on("casts", [{"op": "pick_one", "to": "caster", "of": [
+        {k: v for k, v in restore_mana(n).items() if k != "to"} for n in (5, 6, 7, 8, 9, 10)]}])]},
+    "symbolic_weight": {"while_active": [hold("stat.status_turns", 1)]},
+    "layered_meaning": {"triggers": [on("spell_lands", [{"op": "pick_one", "to": "source", "of": [
+        {k: v for k, v in apply(st, 2).items() if k != "to"}
+        for st in ("Slowed", "Unsettled", "Initiative_Debuff")]}], {"spell_did": "status"})]},
+    # Sorcery
+    "blink_reflex": {"while_active": [hold("stat.spell_range", 2, applies_to={"tag": "mobility"})]},
+    "now_im_there": {"triggers": [on("casts", [apply("Displaced", 1)], {"spell_tag": "mobility"})]},
+    "where_the_web_thins": {"while_active": [
+        hold("stat.spell_area", 1, applies_to={"school": "sorcery", "tag": "aoe"}),
+        hold("stat.mana_cost_pct", 25, applies_to={"school": "sorcery", "tag": "aoe"})]},
+    "calculated_intensity": {"while_active": [hold("stat.spellpower_pct", 8, "did_not_move")]},
+    "no_warning": {"while_active": [hold("stat.spell_damage", 1.3, {"round_at_most": 1},
+                                         mode="multiply", applies_to={"school": "sorcery"})]},
+    "cascading_effect": {"while_active": [hold("stat.spell_damage", 1.1, mode="multiply",
+                                               applies_to={"tag": "aoe"})]},
+    "no_followup_needed": {"triggers": [on("spell_lands", [restore_mana(50)],
+                                           {"spell_school": "sorcery"}, {"source_fell": True})]},
+    # Summoning
+    "resilient_summons": {"while_active": [summons("resist.all", 10)]},
+    "pack_tactics": {"while_active": [summons("stat.accuracy", 10, None, {"any_of": [
+        {"units_near": {"side": "ally", "range": 1, "tag": "summoned", "at_least": 1}},
+        {"target_within": 1}]})]},
+    "empowered_creatures": {"while_active": [summons("stat.accuracy", 15),
+                                             summons("stat.damage", 1.1, mode="multiply")]},
+    "horde_master": {"while_active": [hold("stat.mana_cost_pct", -15, applies_to={"tag": "summon"})]},
+    # White
+    "still_the_troubled_water": {"while_active": [hold("stat.spell_healing", 1.15, mode="multiply",
+        applies_to={"school": "white"},
+        **{"if": [{"against": [{"target_status_count": {"at_least": 1}}]}]})]},
+    "shared_shelter": {"while_active": splash(1, 50, tag="defensive")},
+    "widened_grace": {"while_active": splash(1, 50, tag="heal")},
+    "unavoidable_truth": {"triggers": [on("spell_lands", [apply("Revealed", 3, to="source")],
+                                          {"spell_school": "white"})]},
+})
+
+STATUSES.update({
+    "Displaced": {"icon": "💨", "polarity": "positive", "categories": ["magical"],
+                  "scope": "combat", "duration": {"kind": "turns", "base": 1},
+                  "stacking": {"mode": "refresh"},
+                  "while_active": [hold("stat.dodge", 15), hold("stat.initiative", 3)],
+                  "description": "Not where the blow was aimed."},
 })
 
 

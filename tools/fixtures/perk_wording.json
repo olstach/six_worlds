@@ -192,6 +192,9 @@
 	"blend_in": [
 		"stays hidden when an invisibility runs out"
 	],
+	"blink_reflex": [
+		"+2 tiles of spell range (for mobility spells)"
+	],
 	"blood_in_the_wind": [
 		"+1 movement (with at least 1 enemy on the field)"
 	],
@@ -254,6 +257,9 @@
 	"burning_blood": [
 		"when it takes damage: Fleet (1 turn)"
 	],
+	"calculated_intensity": [
+		"+8% spellpower (when it has not moved this turn)"
+	],
 	"call_the_shot": [
 		"target: one enemy within 6 tiles",
 		"marks the target",
@@ -264,6 +270,9 @@
 	],
 	"carry_the_world": [
 		"+30 weight limit"
+	],
+	"cascading_effect": [
+		"spell damage x1.1"
 	],
 	"centered_stance": [
 		"+10% of its base initiative initiative (with a sword)",
@@ -276,7 +285,7 @@
 		"when its spell lands (30% chance, around that unit, within 2 tiles): 50% of the damage dealt as lightning damage (at least 1)"
 	],
 	"chains_of_suffering": [
-		"spell damage x1.1 (against a foe carrying 1 of )"
+		"spell damage x1.1 (against a foe carrying a status)"
 	],
 	"cheap_shot": [
 		"+15 crit chance (on its first hit on each foe)"
@@ -388,6 +397,9 @@
 		"+30 dodge, +3 movement (1 turn)",
 		"costs 6 stamina, once a fight"
 	],
+	"deceptive_reach": [
+		"+1 tiles its single-target spells spread to (for illusion spells)"
+	],
 	"deep_freeze": [
 		"aura: Deep Freeze"
 	],
@@ -437,6 +449,10 @@
 	"elementalist": [
 		"spell damage x1.2 (target weak)"
 	],
+	"empowered_creatures": [
+		"your summons: +15 accuracy",
+		"your summons: damage x1.1"
+	],
 	"empty_center": [
 		"feared resistance +20%",
 		"charmed resistance +20%",
@@ -461,6 +477,9 @@
 	],
 	"exposed_target": [
 		"crit: Exposed (2 turns) on the other unit"
+	],
+	"extended_binding": [
+		"+1 tiles its single-target spells spread to (for Space spells)"
 	],
 	"fear_is_the_mindkiller": [
 		"when its spell lands: 60% chance of Feared (2 turns) on the unit it landed on, unless already Feared"
@@ -542,6 +561,10 @@
 		"+20 damage (1 turn)",
 		"costs 5 stamina"
 	],
+	"generous_spirit": [
+		"+1 tiles its single-target spells spread to (for buff spells)",
+		"+75% strength where they spread (for buff spells)"
+	],
 	"gentle_removal": [
 		"when its spell lands: heals 20% of the caster's Spellpower HP for the unit it landed on"
 	],
@@ -601,6 +624,13 @@
 		"target: one enemy within 1 tile",
 		"strikes with its weapon at 130% damage",
 		"costs 4 stamina"
+	],
+	"horde_master": [
+		"−15% mana cost (for summon spells)"
+	],
+	"hot_blooded": [
+		"your summons: +15 accuracy (for Fire summons)",
+		"your summons: +1 movement (for Fire summons)"
 	],
 	"hungry_flames": [
 		"aura: Hungry Flames"
@@ -682,6 +712,13 @@
 		"immune to feared",
 		"immune to demoralized"
 	],
+	"layered_meaning": [
+		"when its spell lands: one of Slowed (2 turns), Unsettled (2 turns), Initiative Debuff (2 turns), picked at random"
+	],
+	"legion_tactics": [
+		"your summons: +3 initiative (for Black summons)",
+		"your summons: +10 accuracy (for Black summons)"
+	],
 	"light_on_your_feet": [
 		"crosses difficult ground as open ground"
 	],
@@ -715,6 +752,10 @@
 		"target: one enemy within 4 tiles",
 		"save (Charm, DC 13, rolled 2 times): if every roll fails wins it over to the user's side; if some fail Pacified (3 turns)",
 		"costs nothing"
+	],
+	"master_of_shadows": [
+		"your summons: +20 accuracy (for Black summons)",
+		"your summons: damage x1.2 (for Black summons)"
 	],
 	"masterwork": [
 		"target: one ally within 4 tiles",
@@ -765,6 +806,9 @@
 	"no_follow_up_needed": [
 		"when its spell lands: restores 50% of the spell's mana cost mana"
 	],
+	"no_followup_needed": [
+		"when its spell lands: restores 50% of the spell's mana cost mana"
+	],
 	"no_one_left_behind": [
 		"aura: No One Left Behind"
 	],
@@ -775,6 +819,9 @@
 	],
 	"no_time_to_breathe": [
 		"when it hits: Breathless (2 turns) on the unit it hit"
+	],
+	"no_warning": [
+		"spell damage x1.3 (in the first round)"
 	],
 	"none_shall_pass": [
 		"target: yourself",
@@ -789,6 +836,9 @@
 	],
 	"nothing_wasted": [
 		"when it hits (around it, within 1 tiles): 50% of the damage dealt as crushing damage (at least 1)"
+	],
+	"now_im_there": [
+		"when it casts a spell: Displaced (1 turn)"
 	],
 	"now_you_see_me": [
 		"hides: removes statuses"
@@ -848,6 +898,9 @@
 		"target: one enemy within 6 tiles",
 		"Pacified (3 turns)",
 		"costs nothing"
+	],
+	"pack_tactics": [
+		"your summons: +10 accuracy (with at least 1 summoned ally beside it or within 1 tile)"
 	],
 	"pain_is_just_information": [
 		"stunned resistance +25%",
@@ -967,6 +1020,12 @@
 	"relentless_advance": [
 		"when it hits: Advancing (1 turn)"
 	],
+	"residual_power": [
+		"when it casts a spell: one of restores 5% of the spell's mana cost mana, restores 6% of the spell's mana cost mana, restores 7% of the spell's mana cost mana, restores 8% of the spell's mana cost mana, restores 9% of the spell's mana cost mana, restores 10% of the spell's mana cost mana, picked at random for itself"
+	],
+	"resilient_summons": [
+		"your summons: all damage resistance +10%"
+	],
 	"riposte": [
 		"when a melee blow misses it: Riposte Ready (2 turns)"
 	],
@@ -985,6 +1044,9 @@
 	],
 	"rousing_display": [
 		"when it comes on (around it, within 3 tiles): Roused (1 turn)"
+	],
+	"sapping_touch": [
+		"when its spell lands: drains 5% of max mana"
 	],
 	"scattering_gust": [
 		"when its spell lands (25% chance): Knocked Down (1 turn) on the unit it landed on"
@@ -1008,6 +1070,24 @@
 	],
 	"shady_dealings": [
 		"ranged attacks and spells do not break stealth unless spotted"
+	],
+	"shared_heat": [
+		"+1 tiles its single-target spells spread to (for Fire spells)"
+	],
+	"shared_hunger": [
+		"+2 tiles its single-target spells spread to (for vampiric spells)",
+		"+50% strength where they spread (for vampiric spells)"
+	],
+	"shared_shelter": [
+		"+1 tiles its single-target spells spread to (for defensive spells)",
+		"+50% strength where they spread (for defensive spells)"
+	],
+	"shared_step": [
+		"+1 tiles its single-target spells spread to (for Space spells)"
+	],
+	"shared_strength": [
+		"+1 tiles its single-target spells spread to (for Earth spells)",
+		"+5% strength where they spread (for Earth spells)"
 	],
 	"sharpened_aim": [
 		"target: yourself",
@@ -1058,11 +1138,18 @@
 	"soft_step": [
 		"+4 stealth dc"
 	],
+	"soul_feast": [
+		"when its spell lands (around it, within 3 tiles): heals 15% of that damage, heals 10% of that damage"
+	],
 	"spell_like_a_knife": [
 		"when its spell lands: Knife Ready (1 turn)"
 	],
 	"spreading_heat": [
 		"kills (around it, within 2 tiles): Flammable (1 turn)"
+	],
+	"spreading_warmth": [
+		"+2 tiles its single-target spells spread to (for buff spells)",
+		"+60% strength where they spread (for buff spells)"
 	],
 	"spring_of_life": [
 		"when an ally falls (once a fight): raises the fallen"
@@ -1097,6 +1184,9 @@
 	],
 	"still_standing": [
 		"when it comes on: Last Breath (99 turns)"
+	],
+	"still_the_troubled_water": [
+		"spell healing x1.1 (against a foe carrying a status)"
 	],
 	"stone_adept": [
 		"+10% of its base armor armor"
@@ -1147,6 +1237,9 @@
 	"swift_zephyr": [
 		"+10 dodge (caster has status Hasted or caster has status Fleet)"
 	],
+	"symbolic_weight": [
+		"+1 status turns"
+	],
 	"taunt": [
 		"target: yourself",
 		"enemies go for it first (2 turns)",
@@ -1165,6 +1258,9 @@
 		"target: one enemy within 6 tiles",
 		"Force Miss (2 turns)",
 		"costs nothing, once a fight"
+	],
+	"the_binding_holds": [
+		"+99 status turns"
 	],
 	"the_blade_decides": [
 		"when a melee blow misses it: Measured (99 turns)",
@@ -1230,7 +1326,7 @@
 		"+1 tiles of spell area (for Air spells)"
 	],
 	"the_sun_does_not_ask": [
-		"+4 to its spells' save DC (for mind spells)"
+		"+4 to its spells' save DC (for mental spells)"
 	],
 	"the_voice_carries_the_mind": [
 		"+25% of its spellpower damage (unarmed)"
@@ -1278,6 +1374,10 @@
 	"touch_the_flame": [
 		"when its spell lands (15% chance): Burning (2 turns) on the unit it landed on"
 	],
+	"tough_flesh": [
+		"your summons: +15% of its base max hp max HP (for Black summons)",
+		"your summons: damage x1.1 (for Black summons)"
+	],
 	"tower_shield": [
 		"when attacked (12% chance): the attack misses, 30% of the source's Damage physical damage to the attacker"
 	],
@@ -1296,6 +1396,9 @@
 	],
 	"two_hands_no_regret": [
 		"+15% of its base damage damage (with an axe, with a two-handed weapon)"
+	],
+	"unavoidable_truth": [
+		"when its spell lands: Revealed (3 turns) on the unit it landed on"
 	],
 	"unbroken": [
 		"+1 wound downgrade",
@@ -1373,8 +1476,15 @@
 		"immune to grappled",
 		"immune to knocked down"
 	],
+	"what_the_mind_clings_to": [
+		"when its spell lands (once a turn): Feared (1 turn) on the unit it landed on unless it passes a Focus save (medium)"
+	],
 	"where_i_meant_to_be": [
 		"unhides: Inspired (1 turn), Dodge Buff (1 turn)"
+	],
+	"where_the_web_thins": [
+		"+1 tiles of spell area (for Sorcery spells)",
+		"+25% mana cost (for Sorcery spells)"
 	],
 	"where_there_is_smoke": [
 		"aura: Where There Is Smoke"
@@ -1390,6 +1500,10 @@
 	],
 	"wide_arc": [
 		"when it hits (around it, within 1 tiles): 50% of the damage dealt as slashing damage (at least 1)"
+	],
+	"widened_grace": [
+		"+1 tiles its single-target spells spread to (for heal spells)",
+		"+50% strength where they spread (for heal spells)"
 	],
 	"widened_space": [
 		"+1 tiles of spell range (for Space spells)",

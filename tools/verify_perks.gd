@@ -26,7 +26,7 @@ const P3_TRIAGE_PATH: String = "res://tools/fixtures/p3_triage.json"
 const PERK_MECHANICS: Array[String] = ["effects", "while_active", "triggers", "flags",
 	"aura", "unlocks", "technique", "status"]
 
-const EXPECTED_CHECKS: int = 13
+const EXPECTED_CHECKS: int = 14
 
 var failures: int = 0
 var checks_run: int = 0
@@ -106,8 +106,9 @@ func _ready() -> void:
 		_check_p3_accounted()
 		_check_p3_weapons()
 		_check_p3_schools()
-		if checks_run != 3:
-			_fail("%d of 3 P3 checks completed — one aborted partway" % checks_run)
+		_check_p3_magic()
+		if checks_run != 4:
+			_fail("%d of 4 P3 checks completed — one aborted partway" % checks_run)
 		print("VERIFY %s (P3 checks only)" % ("OK" if failures == 0 else "FAILED"))
 		get_tree().quit(0 if failures == 0 else 1)
 		return
@@ -124,6 +125,7 @@ func _ready() -> void:
 	_check_p3_accounted()
 	_check_p3_weapons()
 	_check_p3_schools()
+	_check_p3_magic()
 
 	# Last, on purpose: it seeds the RNG before every measurement. On a fresh
 	# grid, as the baseline and --write-p3-changes measure (the blow checks
@@ -1249,6 +1251,76 @@ func _check_p3_schools() -> void:
 		_fail("Spring of Life: the first ally to fall did not rise")
 	if not second.is_bleeding_out:
 		_fail("Spring of Life raised a second ally in one fight")
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(held)
+	_done()
+
+
+## P3 Task 4: summons, spreading spells and refunds — what the probes cannot reach.
+func _check_p3_magic() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var P: int = CombatManager.Team.PLAYER
+	var E: int = CombatManager.Team.ENEMY
+	# Two summoning perks on one owner add, each narrowed by the summon's school:
+	# Empowered Creatures (+15 accuracy, all) and Legion Tactics (+10, Black).
+	SpellMeasure._clear_field(grid)
+	var owner: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["empowered_creatures", "legion_tactics"], "", [])
+	var dark: CombatUnit = _blow_unit(P, Vector2i(6, 5), [], "", [])
+	var bright: CombatUnit = _blow_unit(P, Vector2i(4, 5), [], "", [])
+	dark.summoner_id = owner.get_instance_id()
+	bright.summoner_id = owner.get_instance_id()
+	dark.set_meta("summon_schools", ["black", "summoning"])
+	bright.set_meta("summon_schools", ["fire", "summoning"])
+	CombatManager.all_units = [owner, dark, bright]
+	var plus_dark: int = int(ValuePaths.apply_to(dark, "stat.accuracy", 0.0, {}))
+	var plus_bright: int = int(ValuePaths.apply_to(bright, "stat.accuracy", 0.0, {}))
+	if plus_dark != 25 or plus_bright != 15:
+		_fail("summoning perks: a Black summon +%d accuracy, a Fire one +%d; wanted +25 and +15"
+			% [plus_dark, plus_bright])
+	# Residual Power: a cast gives back 5-10% of the mana it cost.
+	var ritualist: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["residual_power"], "", [])
+	CombatManager.all_units = [ritualist]
+	ritualist.max_mana = 500
+	var seen: Dictionary = {}
+	CombatManager.measure_mode = false  # pick_one takes the first in measure mode
+	for i in 30:
+		ritualist.current_mana = 0
+		CombatManager._announce_cast(ritualist, {"success": true, "spell": {"schools": []},
+			"mana_cost": 100})
+		seen[ritualist.current_mana] = true
+	CombatManager.measure_mode = true
+	for got in seen:
+		if int(got) < 5 or int(got) > 10:
+			_fail("Residual Power gave back %d of 100 mana; wanted 5-10" % int(got))
+	if seen.size() < 2:
+		_fail("Residual Power gave back the same %s every time; wanted a range" % str(seen.keys()))
+	# Widened Grace: a single-target heal also heals the ally beside the one
+	# aimed at, at half; an enemy beside it is not healed.
+	SpellMeasure._clear_field(grid)
+	var healer: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["widened_grace"], "", [])
+	var aimed: CombatUnit = _blow_unit(P, Vector2i(5, 7), [], "", [])
+	var beside: CombatUnit = _blow_unit(P, Vector2i(6, 7), [], "", [])
+	var foe: CombatUnit = _blow_unit(E, Vector2i(4, 7), [], "", [])
+	CombatManager.all_units = [healer, aimed, beside, foe]
+	var c: Dictionary = healer.character_data
+	c["skills"]["earth_magic"] = 1
+	c["skills"]["white_magic"] = 1
+	c["known_spells"] = ["herbal_remedy"]
+	CharacterSystem.update_derived_stats(c)
+	healer.max_mana = 200
+	healer.current_mana = 200
+	for u in [aimed, beside, foe]:
+		u.current_hp = 400
+	CombatManager.turn_order = [healer, foe]
+	CombatManager.current_unit_index = 0
+	healer.actions_remaining = 2
+	CombatManager.cast_spell(healer, "herbal_remedy", aimed.grid_position)
+	var healed_aimed: int = aimed.current_hp - 400
+	var healed_beside: int = beside.current_hp - 400
+	if healed_aimed <= 0 or healed_beside <= 0 or absi(healed_beside * 2 - healed_aimed) > 2 \
+			or foe.current_hp != 400:
+		_fail("Widened Grace: healed the aimed ally %d, the one beside %d, the enemy beside %d; wanted half beside, none to the enemy"
+			% [healed_aimed, healed_beside, foe.current_hp - 400])
 	SpellMeasure._clear_field(grid)
 	SpellMeasure._let_go(held)
 	_done()

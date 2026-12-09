@@ -69,7 +69,18 @@ SYSTEMS = {
     # Task 3 rulings.
     "spell_riders": ["crushing_gravity", "forced_translation", "waters_memory",
                      "this_place_is_fixed", "fortify_position"],
-    "spell_crits": ["critical_combustion"],
+    "spell_crits": ["critical_combustion", "short_words_sharp_meaning"],
+    # Task 4 rulings.
+    "summon_auras": ["host_of_the_winds", "spreading_flame"],
+    "sight_targeting": ["dooming_presence", "circle_of_embers", "fractured_perception", "universal_refuge"],
+    "summon_rules": ["strength_in_numbers", "lasting_bond", "shared_vitality", "elemental_infusion", "alpha_and_omega", "apex_predator", "coordinated_assault", "host_of_the_faithful", "guardian_instinct"],
+    "buff_rules": ["deep_roots", "reactive_shielding", "dual_aspect", "layered_enchantments", "sympathetic_bond"],
+    "ritual_tools": ["prepared_implements", "focused_diagram", "perfect_correspondence", "the_rite_completes_itself", "dabbler"],
+    "overcast_riders": ["say_it_louder"],
+    "free_casts": ["the_word_and_the_silence"],
+    "cast_interrupts": ["clear_light"],
+    "karma_in_combat": ["burn_away_impurity"],
+    "healing_cures": ["nothing_is_beyond_mending"],
 }
 SYSTEM_OF = {pid: name for name, ids in SYSTEMS.items() for pid in ids}
 

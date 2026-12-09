@@ -4048,7 +4048,8 @@ func spell_as_cast_by(caster: Node, spell: Dictionary) -> Dictionary:
 		return spell
 	var more_range: int = int(ValuePaths.apply_to(caster, "stat.spell_range", 0.0, spell))
 	var more_area: int = int(ValuePaths.apply_to(caster, "stat.spell_area", 0.0, spell))
-	if more_range == 0 and more_area == 0:
+	var splash_tiles: int = int(ValuePaths.apply_to(caster, "stat.spell_splash", 0.0, spell))
+	if more_range == 0 and more_area == 0 and splash_tiles <= 0:
 		return spell
 	var out: Dictionary = spell.duplicate(true)
 	if more_range != 0 and SpellInfo.delivery_kind(out) != "touch":
@@ -4061,7 +4062,46 @@ func spell_as_cast_by(caster: Node, spell: Dictionary) -> Dictionary:
 	if more_area != 0 and (area.get("size", null) is int or area.get("size", null) is float) \
 			and int(area["size"]) > 0:
 		area["size"] = maxi(1, int(area["size"]) + more_area)
+	_add_splash(caster, out)
 	return out
+
+
+## stat.spell_splash (perks P3 Task 4, Widened Grace, Spreading Warmth ...): a
+## single-target spell also lands on the units of its kind standing within
+## that many tiles of the one aimed at, at stat.spell_splash_pct of its
+## strength (100 when no hold names a share; never above 100). Written into
+## the cast copy as `splash: {tiles, share}`, read by _splash_targets.
+func _add_splash(caster: Node, spell: Dictionary) -> void:
+	if not str(spell.get("targeting", "single")) in ["single", "single_ally"]:
+		return
+	var tiles: int = int(ValuePaths.apply_to(caster, "stat.spell_splash", 0.0, spell))
+	if tiles <= 0:
+		return
+	var share: float = ValuePaths.apply_to(caster, "stat.spell_splash_pct", 0.0, spell)
+	if share <= 0.0 or share > 100.0:
+		share = 100.0
+	spell["splash"] = {"tiles": tiles, "share": share / 100.0}
+
+
+## The units a splashed spell (`splash`, _add_splash) also lands on: living,
+## on the aimed unit's side, within the splash's tiles of it, not already hit.
+func _splash_targets(spell: Dictionary, aimed: Node, already: Array) -> Array[Node]:
+	var out: Array[Node] = []
+	var splash: Dictionary = spell.get("splash", {})
+	if splash.is_empty() or aimed == null or not is_instance_valid(aimed):
+		return out
+	for unit in all_units:
+		if unit == null or not is_instance_valid(unit) or unit in already or not unit.is_alive() \
+				or unit.team != aimed.team:
+			continue
+		if _grid_distance(unit.grid_position, aimed.grid_position) <= int(splash.get("tiles", 0)):
+			out.append(unit)
+	return out
+
+
+## While a splashed spell lands on a unit it was not aimed at, its share
+## (SpellPipeline.damage / heal, a status's turns read this); 1 otherwise.
+var splash_share: float = 1.0
 
 
 ## Check if a unit can cast a specific spell
@@ -4109,7 +4149,8 @@ func _announce_cast(caster: Node, result: Dictionary) -> void:
 		var sub: String = str(spell.get("subschool", "")).to_lower()
 		if sub != "" and not sub in schools:
 			schools.append(sub)
-		_fire_status_event(caster, "casts", {"spell": spell, "schools": schools})
+		_fire_status_event(caster, "casts", {"spell": spell, "schools": schools,
+			"mana_cost": int(result.get("mana_cost", 0))})
 
 
 ## cast_spell() without the announcement to the caster's statuses: everything
@@ -4371,6 +4412,12 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 			if beam_reaches(caster.grid_position, unit.grid_position):
 				in_beam.append(unit)
 		targets = in_beam
+	# A splashed single-target spell (_add_splash) reaches the aimed unit's
+	# neighbours too, at its share.
+	var splashed: Array[Node] = []
+	if spell.has("splash") and targets.size() == 1:
+		splashed = _splash_targets(spell, targets[0], targets)
+		targets.append_array(splashed)
 	# ONE context for the whole cast (spell_effects_context): the cast's power
 	# (overcast, terrain and moon included), the tile it was aimed at, every
 	# target as its area, and one save cache, so a target is rolled for once
@@ -4511,7 +4558,9 @@ func _resolve_cast(caster: Node, spell: Dictionary, targets: Array[Node],
 	var is_offensive: bool = SpellInfo.is_offensive(spell)
 	for target in targets:
 		# The cast's one context, aimed at this target for now.
+		splash_share = float(spell["splash"].get("share", 1.0)) if target in splashed else 1.0
 		var effect_result = _apply_spell_effects(caster, target, spell, spellpower_bonus, cast_ctx)
+		splash_share = 1.0
 		results.append(effect_result)
 
 	# Effects whose `to` picks its own recipients (enemies_in_area, caster,
@@ -5442,6 +5491,10 @@ func _apply_status_effect(unit: Node, status: String, duration: int, value: int 
 			what["schools"] = source.casting_spell.get("schools", [])
 		what["categories"] = def.get("categories", [])
 		duration += int(ValuePaths.apply_to(source, "stat.status_turns", 0.0, what))
+	# A splashed spell's statuses on its neighbours last its share of the
+	# turns (perks P3 Task 4), at least one.
+	if duration > 0 and splash_share < 1.0:
+		duration = maxi(1, int(round(duration * splash_share)))
 	# Turns the RECIPIENT's stat.status_turns_taken holds add (perks P3:
 	# Welltempered's -1 on control); a status that lasts never drops below 1.
 	if duration > 0 and "effect_holds" in unit:

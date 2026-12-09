@@ -1067,6 +1067,8 @@ const STAT_WORDS: Dictionary = {
 	"spell_area": "tiles of spell area",
 	"spell_dc": "to its spells' save DC",
 	"push_tiles": "tiles to every push",
+	"spell_splash": "tiles its single-target spells spread to",
+	"spell_splash_pct": "% strength where they spread",
 }
 
 
@@ -1160,6 +1162,9 @@ static func condition_words(cond) -> String:
 		"target_is":
 			return "that is " + str(arg).replace("_", " ")
 		"target_status_count":
+			if (arg.get("names", []) as Array).is_empty():
+				var least: int = int(arg.get("at_least", 1))
+				return "carrying %s" % ("a status" if least == 1 else "%d statuses" % least)
 			return "carrying %d of %s" % [int(arg.get("at_least", 1)),
 				"/".join(PackedStringArray((arg.get("names", []) as Array).map(func(n): return str(n).replace("_", " "))))]
 		"target_hp_pct_at_most":
@@ -1188,6 +1193,10 @@ static func condition_words(cond) -> String:
 			return "after %d hits on the same foe" % int(arg)
 		"spell_tag":
 			return "with a %s spell" % str(arg).replace("_", " ")
+		"summon_school":
+			return "for %s summons" % str(arg).capitalize()
+		"round_at_most":
+			return "in the first round" if int(arg) == 1 else "in the first %d rounds" % int(arg)
 	return "%s %s" % [key.replace("_", " "), str(arg)]
 
 
@@ -1219,7 +1228,7 @@ static func _modify_sentence(effect: Dictionary, entry: Dictionary, note: String
 		var lent: Dictionary = effect.duplicate()
 		lent["value"] = value.substr(EffectVocab.SUMMONS_PREFIX.length())
 		var inner: String = _modify_sentence(lent, entry, note)
-		return "your summons: " + inner if inner != "" else ""
+		return "your summons: " + inner.substr(0, 1).to_lower() + inner.substr(1) if inner != "" else ""
 	var mode: String = str(effect.get("mode", ""))
 	var amount_raw = effect.get("amount", 0)
 	var ns: String = value.get_slice(".", 0)

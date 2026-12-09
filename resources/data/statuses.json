@@ -9883,6 +9883,37 @@
 				}
 			],
 			"description": "What it saw is still not sure it was there."
+		},
+		{
+			"name": "Displaced",
+			"icon": "💨",
+			"polarity": "positive",
+			"categories": [
+				"magical"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "turns",
+				"base": 1
+			},
+			"stacking": {
+				"mode": "refresh"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.dodge",
+					"mode": "fortify",
+					"amount": 15
+				},
+				{
+					"op": "modify",
+					"value": "stat.initiative",
+					"mode": "fortify",
+					"amount": 3
+				}
+			],
+			"description": "Not where the blow was aimed."
 		}
 	]
 }

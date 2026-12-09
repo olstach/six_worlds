@@ -1314,6 +1314,12 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 			made += 1
 			var creature: Node = spawned.get("unit", null)
 			if creature != null:
+				# The schools of the spell that called it (summon_school).
+				var schools: Array = []
+				if typeof(ctx.spell) == TYPE_DICTIONARY:
+					for school in ctx.spell.get("schools", []):
+						schools.append(str(school).to_lower())
+				creature.set_meta("summon_schools", schools)
 				# A lifetime, counted down at each round's end (_tick_decoys).
 				if effect.has("duration"):
 					creature.set_meta("summon_turns_left", CombatManager.zone_turns(effect, ctx.power))
@@ -1689,6 +1695,11 @@ static func _condition_met(cond, ctx: EffectContext, unit: Node) -> bool:
 			return str(ctx.event.get("damage_type", "")) == arg
 		"spell_area":
 			return bool(ctx.event.get("area", false)) == bool(cond[key])
+		"summon_school":
+			# Perks P3 Task 4: the one judged is a summon called by a spell of
+			# this school (a summons. hold lent to it: "Black summons gain").
+			return unit != null and is_instance_valid(unit) \
+				and arg.to_lower() in (unit.get_meta("summon_schools", []) as Array)
 		"spell_tag":
 			# Perks P3: the spell in the event (spell_lands, casts) carries the tag.
 			return arg in (ctx.event.get("spell", {}) as Dictionary).get("tags", [])

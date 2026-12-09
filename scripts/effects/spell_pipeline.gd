@@ -67,6 +67,9 @@ static func damage(ctx: EffectContext, target: Node, amount: float, type) -> int
 	# A chain's later jumps are weaker (delivery.propagation.chain.falloff).
 	if ctx.damage_mult != 1.0:
 		total_damage = int(total_damage * ctx.damage_mult)
+	# A splashed spell's neighbours take its share (perks P3 Task 4).
+	if CombatManager.splash_share < 1.0:
+		total_damage = int(total_damage * CombatManager.splash_share)
 
 	# Magic_Shield / Golden_Defense: 25% spell damage reduction
 	if spell_made and StatusRules.has_flag(target, "spell_damage_reduction"):
@@ -98,7 +101,14 @@ static func heal(ctx: EffectContext, target: Node, amount) -> int:
 	var total_heal: int = int(amount) + int(ctx.power * 0.5)
 	# The caster's stat.spell_healing multiplies (Healing Waters on water).
 	if caster != null and "effect_holds" in caster and ctx.container_kind == "spell":
+		# Aimed at the one healed, so an `against` hold judges it (perks P3:
+		# Still the Troubled Water).
+		var prev_aim: Node = CombatManager._aim_perks_at(caster, target)
 		total_heal = int(ValuePaths.apply_to(caster, "stat.spell_healing", float(total_heal), ctx.spell))
+		CombatManager._aim_perks_at(caster, prev_aim)
+	# A splashed spell's neighbours get its share (perks P3 Task 4).
+	if CombatManager.splash_share < 1.0:
+		total_heal = int(total_heal * CombatManager.splash_share)
 	target.heal(total_heal)
 	CombatManager.unit_healed.emit(target, total_heal)
 

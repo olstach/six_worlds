@@ -325,6 +325,11 @@ const STATS: Array[String] = [
 	#   spell_dc     added to the DC of its spells' saves
 	#   push_tiles   tiles added to every push it makes
 	"spell_range", "spell_area", "spell_dc", "push_tiles",
+	# Perks P3 Task 4, a caster's (narrowed by applies_to):
+	#   spell_splash      a single-target spell also lands on the aimed
+	#                     unit's side within this many tiles of it
+	#   spell_splash_pct  ... at this % of its strength (none: 100)
+	"spell_splash", "spell_splash_pct",
 ]
 
 ## Stats read as a plain number of points added to something else, never as a
@@ -333,7 +338,7 @@ const FLAT_ONLY_STATS: Array[String] = ["max_hp", "mana_cost_pct", "spellpower_p
 	"status_turns", "stealth_dc", "cast_burn_pct", "summon_budget_pct",
 	"damage_redirect_pct", "teleport_block", "xp_gain_pct", "loot_chance_pct",
 	"save_bonus", "status_turns_taken", "stamina_cost_pct", "cover_ignore_pct", "damage_soak",
-	"spell_range", "spell_area", "spell_dc", "push_tiles"]
+	"spell_range", "spell_area", "spell_dc", "push_tiles", "spell_splash", "spell_splash_pct"]
 
 ## Stats that ARE a multiplier (base 1): apply_damage multiplies the damage
 ## taken by them. Only `multiply` means anything here; a fortify of 0.2 would
@@ -610,7 +615,9 @@ const CONDITION_KEYS: Array[String] = ["target_has", "target_is", "target_lacks"
 	# the judged unit has been hit N times by the carrier this fight.
 	"damage_at_least_pct_of_hp", "hits_on_target_at_least",
 	# Perks P3 Task 3: the event's spell carries this tag.
-	"spell_tag"]
+	"spell_tag",
+	# Perks P3 Task 4: the one judged is a summon called by this school.
+	"summon_school"]
 const SPELL_DID: Array[String] = ["damage", "status", "heal", "push", "cleanse"]
 ## What `offhand_wielding` may name.
 const WEAPON_KINDS: Array[String] = ["sword", "axe", "mace", "spear", "dagger", "staff",
@@ -1728,7 +1735,8 @@ const APPLIES_TO_KEYS: Array[String] = ["school", "tag", "delivery", "attack", "
 	"category"]
 const APPLIES_TO_STATS: Array[String] = ["stat.mana_cost_pct", "stat.spellpower_pct",
 	"stat.spell_damage", "stat.spell_healing", "stat.status_turns", "stat.status_turns_taken",
-	"stat.spell_range", "stat.spell_area", "stat.spell_dc", "stat.push_tiles"]
+	"stat.spell_range", "stat.spell_area", "stat.spell_dc", "stat.push_tiles",
+	"stat.spell_splash", "stat.spell_splash_pct"]
 
 
 static func _validate_delivery(d, where: String, errs: Array[String]) -> void:
@@ -3299,6 +3307,10 @@ static func _condition_error(cond) -> String:
 				if typeof(cond[key]) == TYPE_STRING and str(cond[key]) != "":
 					return ""
 				return "spell_tag needs a tag name"
+			"summon_school":
+				if typeof(cond[key]) == TYPE_STRING and str(cond[key]) != "":
+					return ""
+				return "summon_school needs a school name"
 			"round_at_most":
 				if _is_number(cond[key]) and cond[key] >= 1:
 					return ""

@@ -122,6 +122,8 @@ STAT_WORDS = {"crit_chance": "crit chance", "max_hp": "max HP", "range": "ranged
               "spell_area": "tiles of spell area",
               "spell_dc": "to its spells' save DC",
               "push_tiles": "tiles to every push",
+              "spell_splash": "tiles its single-target spells spread to",
+              "spell_splash_pct": "% strength where they spread",
 }
 
 
@@ -331,6 +333,9 @@ def condition_words(cond) -> str:
     if key == "target_is":
         return "that is " + str(arg).replace("_", " ")
     if key == "target_status_count":
+        if not arg.get("names"):
+            least = int(arg.get("at_least", 1))
+            return "carrying " + ("a status" if least == 1 else f"{least} statuses")
         return "carrying %d of %s" % (int(arg.get("at_least", 1)),
                                       "/".join(str(n).replace("_", " ") for n in arg.get("names", [])))
     if key == "target_hp_pct_at_most":
@@ -359,6 +364,10 @@ def condition_words(cond) -> str:
         return f"after {int(arg)} hits on the same foe"
     if key == "spell_tag":
         return f"with a {str(arg).replace('_', ' ')} spell"
+    if key == "summon_school":
+        return f"for {str(arg).capitalize()} summons"
+    if key == "round_at_most":
+        return "in the first round" if int(arg) == 1 else f"in the first {int(arg)} rounds"
     return "%s %s" % (key.replace("_", " "), arg)
 
 
@@ -388,7 +397,7 @@ def _modify(e: dict) -> str:
     # said of them.
     if value.startswith("summons."):
         inner = _modify({**e, "value": value[len("summons."):]})
-        return f"your summons: {inner}" if inner else ""
+        return f"your summons: {inner[:1].lower()}{inner[1:]}" if inner else ""
     ns, _, name = value.partition(".")
     shown, note = _amount(amt), _note(amt)
     num = isinstance(amt, (int, float))

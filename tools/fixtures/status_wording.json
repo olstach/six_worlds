@@ -219,6 +219,10 @@
 		"−5 armor",
 		"−5 spellpower"
 	],
+	"Displaced": [
+		"+15 dodge",
+		"+3 initiative"
+	],
 	"Divine_Champion": [
 		"+8 initiative",
 		"+8 accuracy",

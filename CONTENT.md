@@ -2912,10 +2912,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Deceptive Reach** `deceptive_reach`
+- **Deceptive Reach** `deceptive_reach` — +1 tiles its single-target spells spread to (for illusion spells)
   - desc: Illusion spells that target a single entity gain a 1-tile AoE around the target.
   - flavor: (empty)
-- **Shared Step** `shared_step`
+- **Shared Step** `shared_step` — +1 tiles its single-target spells spread to (for Space spells)
   - desc: Single-target teleport spells also affect allies within 1 tile of the original target.
   - flavor: (empty)
 - **Lady of the Turquoise Mirror Mantra** `lady_of_the_turquoise_mirror_mantra` — mantra
@@ -2925,7 +2925,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Extended Binding** `extended_binding`
+- **Extended Binding** `extended_binding` — +1 tiles its single-target spells spread to (for Space spells)
   - desc: Single-target binding effects gain a 1-tile AoE.
   - flavor: (empty)
 
@@ -2983,7 +2983,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Clear Light** `clear_light`
   - desc: Passive. White spells you cast cannot be interrupted by damage on the turn they are cast. Any damage taken that turn resolves after the spell completes.
   - flavor: The light does not wait to be asked.
-- **Still the Troubled Water** `still_the_troubled_water`
+- **Still the Troubled Water** `still_the_troubled_water` — spell healing x1.1 (against a foe carrying a status)
   - desc: Passive. White healing spells cast on a target that currently has a negative status effect restore 15% more HP.
   - flavor: The suffering appreciate kindness more deeply.
 
@@ -3005,10 +3005,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Widened Grace** `widened_grace`
+- **Widened Grace** `widened_grace` — +1 tiles its single-target spells spread to (for heal spells) · +50% strength where they spread (for heal spells)
   - desc: Single-target healing spells also affect allies within 1 tile of the target at 50% effectiveness.
   - flavor: (empty)
-- **Shared Shelter** `shared_shelter`
+- **Shared Shelter** `shared_shelter` — +1 tiles its single-target spells spread to (for defensive spells) · +50% strength where they spread (for defensive spells)
   - desc: Single-target protection or blessing spells also affect allies within 1 tile of the target at 50% effectiveness.
   - flavor: (empty)
 
@@ -3030,7 +3030,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Unavoidable Truth** `unavoidable_truth`
+- **Unavoidable Truth** `unavoidable_truth` — when its spell lands: Revealed (3 turns) on the unit it landed on
   - desc: Enemies struck by White magic cannot benefit from invisibility, illusions, or stealth for 3 turns.
   - flavor: (empty)
 - **Immovable Light Mantra** `immovable_light_mantra` — mantra
@@ -3064,7 +3064,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Blood Pact** `blood_pact` — lifesteal pct x1.2
   - desc: Lifesteal effects heal 25% more HP.
   - flavor: (empty)
-- **Tough Flesh** `tough_flesh`
+- **Tough Flesh** `tough_flesh` — your summons: +15% of its base max hp max HP (for Black summons) · your summons: damage x1.1 (for Black summons)
   - desc: Black summons gain +15% HP and +10% damage.
   - flavor: (empty)
 
@@ -3082,7 +3082,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Shared Hunger** `shared_hunger` — after blood_pact
+- **Shared Hunger** `shared_hunger` — after blood_pact · +2 tiles its single-target spells spread to (for vampiric spells) · +50% strength where they spread (for vampiric spells)
   - desc: Vampiric/lifesteal buffs also affect allies within 2 tiles at 50% effectiveness.
   - flavor: (empty)
 - **Fear Is the Mindkiller** `fear_is_the_mindkiller` — when its spell lands: 60% chance of Feared (2 turns) on the unit it landed on, unless already Feared
@@ -3091,10 +3091,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Chains of Suffering** `chains_of_suffering` — spell damage x1.1 (against a foe carrying 1 of )
+- **Chains of Suffering** `chains_of_suffering` — spell damage x1.1 (against a foe carrying a status)
   - desc: Enemies currently affected by any debuff take +15% damage from Black spells.
   - flavor: (empty)
-- **Legion Tactics** `legion_tactics`
+- **Legion Tactics** `legion_tactics` — your summons: +3 initiative (for Black summons) · your summons: +10 accuracy (for Black summons)
   - desc: Black summons gain +3 Initiative and +10% Attack.
   - flavor: (empty)
 
@@ -3107,7 +3107,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **What the Mind Clings To** `what_the_mind_clings_to`
+- **What the Mind Clings To** `what_the_mind_clings_to` — when its spell lands (once a turn): Feared (1 turn) on the unit it landed on unless it passes a Focus save (medium)
   - desc: Enemies affected by 2+ Black debuffs must pass a Focus save or become Feared for 1 turn (once per enemy per combat).
   - flavor: Samsara does not need chains. The mind provides its own.
 
@@ -3123,7 +3123,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Dooming Presence** `dooming_presence` — after amplified_misfortune
   - desc: Debuff spells target all enemies in line of sight.
   - flavor: (empty)
-- **Master of Shadows** `master_of_shadows`
+- **Master of Shadows** `master_of_shadows` — your summons: +20 accuracy (for Black summons) · your summons: damage x1.2 (for Black summons)
   - desc: Black summons gain +20% Attack, +20% Damage, and a status effect on hit: poison (zombies), curse (skeletons), lifesteal (vetalas).
   - flavor: (empty)
 - **Mantra of the Lord of Death** `mantra_of_the_lord_of_death` — mantra
@@ -3133,7 +3133,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **Soul Feast** `soul_feast`
+- **Soul Feast** `soul_feast` — when its spell lands (around it, within 3 tiles): heals 15% of that damage, heals 10% of that damage
   - desc: Damage from Black spells heals the caster for 15% and allies within 3 tiles for 10% of the damage dealt.
   - flavor: (empty)
 
@@ -3526,7 +3526,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Residual Power** `residual_power`
+- **Residual Power** `residual_power` — when it casts a spell: one of restores 5% of the spell's mana cost mana, restores 6% of the spell's mana cost mana, restores 7% of the spell's mana cost mana, restores 8% of the spell's mana cost mana, restores 9% of the spell's mana cost mana, restores 10% of the spell's mana cost mana, picked at random for itself
   - desc: After casting a spell, regain 5-10% of the mana spent (random within range).
   - flavor: (empty)
 - **Attune Charm** `attune_charm` — target: yourself · one of, as its user picks — power: puts on a charm it carries, with +20% spellpower for that charm's school; duration: puts on a charm it carries, with +1 status turns for that charm's school; aim: puts on a charm it carries, with +10% spellpower for that charm's school · costs nothing, a free action
@@ -3535,7 +3535,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Symbolic Weight** `symbolic_weight`
+- **Symbolic Weight** `symbolic_weight` — +1 status turns
   - desc: Status effects applied by your spells last 1 additional turn.
   - flavor: (empty)
 
@@ -3572,7 +3572,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 7 `7`
 
-- **Layered Meaning** `layered_meaning`
+- **Layered Meaning** `layered_meaning` — when its spell lands: one of Slowed (2 turns), Unsettled (2 turns), Initiative Debuff (2 turns), picked at random
   - desc: Spells that apply a status effect gain a secondary rider (choose one at time of casting): -1 Movement, -10% to one resistance, or -2 Initiative for 2 turns.
   - flavor: (empty)
 - **Mantra of Multiplying** `mantra_of_multiplying` — mantra
@@ -4032,7 +4032,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Hot Blooded** `hot_blooded`
+- **Hot Blooded** `hot_blooded` — your summons: +15 accuracy (for Fire summons) · your summons: +1 movement (for Fire summons)
   - desc: Fire summons gain +15% Attack and +1 Movement.
   - flavor: (empty)
 
@@ -4054,7 +4054,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Feed the Fire** `feed_the_fire` — spell damage x1.2 (against a foe target has status Burning)
   - desc: Enemies suffering from Burning take +20% damage from Fire spells.
   - flavor: (empty)
-- **Shared Heat** `shared_heat`
+- **Shared Heat** `shared_heat` — +1 tiles its single-target spells spread to (for Fire spells)
   - desc: Fire enchantments (Burning Weapon, Bloodlust, Fan the Flames) gain a 1-tile AoE around the target.
   - flavor: (empty)
 
@@ -4107,7 +4107,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Ashes Remember Heat** `ashes_remember_heat`
   - desc: Enemies killed while burning leave behind a burning terrain effect (2 fire damage/turn for 3 turns) on their tile.
   - flavor: (empty)
-- **The Sun Does Not Ask** `the_sun_does_not_ask` — +4 to its spells' save DC (for mind spells)
+- **The Sun Does Not Ask** `the_sun_does_not_ask` — +4 to its spells' save DC (for mental spells)
   - desc: Dominate and Charm spells gain +20% success chance.
   - flavor: (empty)
 - **Where There Is Smoke** `where_there_is_smoke` — aura: Where There Is Smoke
@@ -4131,31 +4131,31 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Blink Reflex** `blink_reflex`
+- **Blink Reflex** `blink_reflex` — +2 tiles of spell range (for mobility spells)
   - desc: Instant movement spells (blink, short teleport) gain +2 tiles range.
   - flavor: (empty)
 
 ### Level 3 `3`
 
-- **Where the Web Thins** `where_the_web_thins`
+- **Where the Web Thins** `where_the_web_thins` — +1 tiles of spell area (for Sorcery spells) · +25% mana cost (for Sorcery spells)
   - desc: AoE Sorcery spells gain +1 tile radius but cost 25% more mana.
   - flavor: The spell doesn't expand. The caster stops pretending the boundary was ever there.
 - **Push the Words** `push_the_words` — target: yourself · +100% spellpower, +50% mana cost (for its next spell) · costs nothing
   - desc: Active. The next spell gains +100% Spellpower but costs 50% more mana. (Additive with other overcast effects.)
   - flavor: (empty)
-- **Now I'm There** `now_im_there`
+- **Now I'm There** `now_im_there` — when it casts a spell: Displaced (1 turn)
   - desc: After casting an instant movement spell, gain +15% Dodge and +3 Initiative until next turn.
   - flavor: (empty)
 
 ### Level 4 `4`
 
-- **Calculated Intensity** `calculated_intensity`
+- **Calculated Intensity** `calculated_intensity` — +8% spellpower (when it has not moved this turn)
   - desc: Passive. Casting a spell without moving that turn grants +8% spellpower to the next spell this turn.
   - flavor: Rest is stored velocity.
 
 ### Level 5 `5`
 
-- **No Warning** `no_warning`
+- **No Warning** `no_warning` — spell damage x1.3 (in the first round)
   - desc: Sorcery spells cast on your first turn of combat deal +30% damage.
   - flavor: (empty)
 - **Sudden Silence** `sudden_silence` — when its spell lands: Shaken Focus (1 turn) on the unit it landed on
@@ -4168,7 +4168,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Cascading Effect** `cascading_effect`
+- **Cascading Effect** `cascading_effect` — spell damage x1.1
   - desc: Passive. If a spell hits 2 or more targets in one cast, each additional target beyond the first takes +10% damage.
   - flavor: The resonance spreads across the web of causation.
 - **Short Words, Sharp Meaning** `short_words_sharp_meaning`
@@ -4183,7 +4183,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Snap Decision** `snap_decision` — when its spell lands: Startled (1 turn) on the unit it landed on
   - desc: Enemies hit by Sorcery spells suffer -25% Initiative for 1 turn.
   - flavor: (empty)
-- **No Follow-Up Needed** `no_followup_needed`
+- **No Follow-Up Needed** `no_followup_needed` — when its spell lands: restores 50% of the spell's mana cost mana
   - desc: Killing an enemy with a Sorcery spell refunds 50% of the mana cost.
   - flavor: (empty)
 - **No Follow-Up Needed** `no_follow_up_needed` — when its spell lands: restores 50% of the spell's mana cost mana
@@ -4676,7 +4676,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Dual Aspect** `dual_aspect`
   - desc: Buffs that affect a single stat also grant a +5% bonus to a related stat (Armor buff also grants Dodge; Attack buff also grants Initiative; etc.).
   - flavor: (empty)
-- **Sapping Touch** `sapping_touch`
+- **Sapping Touch** `sapping_touch` — when its spell lands: drains 5% of max mana
   - desc: Debuff spells also drain 5% of the target's max Mana or Stamina (whichever is lower).
   - flavor: (empty)
 - **Layered Enchantments** `layered_enchantments`
@@ -4685,13 +4685,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Generous Spirit** `generous_spirit`
+- **Generous Spirit** `generous_spirit` — +1 tiles its single-target spells spread to (for buff spells) · +75% strength where they spread (for buff spells)
   - desc: Single-target buffs can be split between 2 targets at 75% effectiveness each.
   - flavor: (empty)
 
 ### Level 7 `7`
 
-- **Spreading Warmth** `spreading_warmth` — after generous_spirit
+- **Spreading Warmth** `spreading_warmth` — after generous_spirit · +2 tiles its single-target spells spread to (for buff spells) · +60% strength where they spread (for buff spells)
   - desc: Buffs you cast affect all allies within 2 tiles at 60% effectiveness.
   - flavor: (empty)
 - **Unraveling** `unraveling` — target: one enemy within 5 tiles · removes all positive effects · Cursed (2 turns), if it took anything off · costs nothing
@@ -4719,7 +4719,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 10 `10`
 
-- **The Binding Holds** `the_binding_holds`
+- **The Binding Holds** `the_binding_holds` — +99 status turns
   - desc: Passive. Buffs you cast have no duration — they last until dispelled or the combat ends. Debuffs you cast cannot be cleansed by anything short of a dispel.
   - flavor: An enchantment is a sentence the world has agreed to finish.
 
@@ -5219,7 +5219,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Shared Strength** `shared_strength`
+- **Shared Strength** `shared_strength` — +1 tiles its single-target spells spread to (for Earth spells) · +5% strength where they spread (for Earth spells)
   - desc: Earth buff spells that target a single ally also grant +5% of the buff's value to adjacent allies.
   - flavor: (empty)
 
@@ -5301,7 +5301,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Resilient Summons** `resilient_summons`
+- **Resilient Summons** `resilient_summons` — your summons: all damage resistance +10%
   - desc: Summons gain +10% damage resistance.
   - flavor: (empty)
 - **Guardian Instinct** `guardian_instinct`
@@ -5316,7 +5316,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Pack Tactics** `pack_tactics`
+- **Pack Tactics** `pack_tactics` — your summons: +10 accuracy (with at least 1 summoned ally beside it or within 1 tile)
   - desc: Summons gain +10% Attack when adjacent to another summon or to you.
   - flavor: (empty)
 - **Mantra of the Four Guardian Kings** `mantra_of_the_four_guardian_kings` — mantra
@@ -5326,7 +5326,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Empowered Creatures** `empowered_creatures`
+- **Empowered Creatures** `empowered_creatures` — your summons: +15 accuracy · your summons: damage x1.1
   - desc: Summons gain +15% Attack and +10% Damage.
   - flavor: (empty)
 
@@ -5363,7 +5363,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Horde Master** `horde_master` — after strength_in_numbers
+- **Horde Master** `horde_master` — after strength_in_numbers · −15% mana cost (for summon spells)
   - desc: You may maintain 2 additional summons. Summoning spells cost 15% less mana.
   - flavor: (empty)
 
@@ -7501,6 +7501,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: The drum's beat builds with each spell cast. At three, the rhythm peaks.
 - **Damaru_Peak** `Damaru_Peak` — positive · casts 1 · −40% mana cost
   - desc: The rhythm at its peak: the next spell costs 40% less mana.
+- **Displaced** `Displaced` — positive · turns 1 · +15 dodge · +3 initiative
+  - desc: Not where the blow was aimed.
 
 ## Stealth `stealth`
 

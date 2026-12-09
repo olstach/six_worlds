@@ -1,7 +1,6 @@
 {
 	"_comment": "Perk normalization P3: every perk with no mechanics, as `build` (the task that builds it) or `system` (the system it waits on, listed in TODO §14). Written by tools/p3_triage.py; each build task takes its number out of open_tasks when its perks work.",
 	"open_tasks": [
-		4,
 		5,
 		6,
 		7
@@ -20,12 +19,12 @@
 			"task": 5
 		},
 		"alpha_and_omega": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "summon_rules"
 		},
 		"apex_predator": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "summon_rules"
 		},
 		"appraiser": {
 			"class": "system",
@@ -104,8 +103,8 @@
 			"task": 6
 		},
 		"burn_away_impurity": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "karma_in_combat"
 		},
 		"burning_blood": {
 			"class": "build",
@@ -148,12 +147,12 @@
 			"task": 3
 		},
 		"circle_of_embers": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "sight_targeting"
 		},
 		"clear_light": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "cast_interrupts"
 		},
 		"combat_surgeon": {
 			"class": "build",
@@ -184,8 +183,8 @@
 			"task": 3
 		},
 		"coordinated_assault": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "summon_rules"
 		},
 		"cosmic_banana_peel": {
 			"class": "build",
@@ -212,8 +211,8 @@
 			"task": 3
 		},
 		"dabbler": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "ritual_tools"
 		},
 		"damage_control": {
 			"class": "build",
@@ -224,8 +223,8 @@
 			"task": 4
 		},
 		"deep_roots": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "buff_rules"
 		},
 		"deflection": {
 			"class": "build",
@@ -248,12 +247,12 @@
 			"task": 2
 		},
 		"dooming_presence": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "sight_targeting"
 		},
 		"dual_aspect": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "buff_rules"
 		},
 		"dual_discipline": {
 			"class": "build",
@@ -272,8 +271,8 @@
 			"system": "crafting"
 		},
 		"elemental_infusion": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "summon_rules"
 		},
 		"emergency_flask": {
 			"class": "build",
@@ -348,8 +347,8 @@
 			"task": 2
 		},
 		"focused_diagram": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "ritual_tools"
 		},
 		"follow_through": {
 			"class": "build",
@@ -380,8 +379,8 @@
 			"task": 2
 		},
 		"fractured_perception": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "sight_targeting"
 		},
 		"friendly_aura": {
 			"class": "build",
@@ -408,8 +407,8 @@
 			"system": "dialogue_checks"
 		},
 		"guardian_instinct": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "summon_rules"
 		},
 		"gust_step": {
 			"class": "build",
@@ -460,12 +459,12 @@
 			"task": 4
 		},
 		"host_of_the_faithful": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "summon_rules"
 		},
 		"host_of_the_winds": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "summon_auras"
 		},
 		"hot_blooded": {
 			"class": "build",
@@ -524,16 +523,16 @@
 			"task": 2
 		},
 		"lasting_bond": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "summon_rules"
 		},
 		"lay_of_the_land": {
 			"class": "build",
 			"task": 6
 		},
 		"layered_enchantments": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "buff_rules"
 		},
 		"layered_meaning": {
 			"class": "build",
@@ -664,8 +663,8 @@
 			"system": "dialogue_checks"
 		},
 		"nothing_is_beyond_mending": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "healing_cures"
 		},
 		"nothing_is_locked": {
 			"class": "system",
@@ -716,8 +715,8 @@
 			"task": 2
 		},
 		"perfect_correspondence": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "ritual_tools"
 		},
 		"perfect_execution": {
 			"class": "system",
@@ -768,8 +767,8 @@
 			"system": "spell_preparation"
 		},
 		"prepared_implements": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "ritual_tools"
 		},
 		"pressure_before_impact": {
 			"class": "build",
@@ -792,8 +791,8 @@
 			"system": "crafting"
 		},
 		"reactive_shielding": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "buff_rules"
 		},
 		"read_the_flow": {
 			"class": "build",
@@ -848,8 +847,8 @@
 			"system": "dialogue_checks"
 		},
 		"say_it_louder": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "overcast_riders"
 		},
 		"say_something_stupid": {
 			"class": "system",
@@ -876,16 +875,16 @@
 			"task": 4
 		},
 		"shared_vitality": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "summon_rules"
 		},
 		"shield_mastery": {
 			"class": "build",
 			"task": 2
 		},
 		"short_words_sharp_meaning": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "spell_crits"
 		},
 		"shoulder_to_shoulder": {
 			"class": "build",
@@ -924,8 +923,8 @@
 			"task": 5
 		},
 		"spreading_flame": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "summon_auras"
 		},
 		"spreading_heat": {
 			"class": "build",
@@ -976,8 +975,8 @@
 			"task": 7
 		},
 		"strength_in_numbers": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "summon_rules"
 		},
 		"supply_and_demand": {
 			"class": "system",
@@ -1008,8 +1007,8 @@
 			"task": 4
 		},
 		"sympathetic_bond": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "buff_rules"
 		},
 		"tactical_adaptation": {
 			"class": "build",
@@ -1088,8 +1087,8 @@
 			"task": 5
 		},
 		"the_rite_completes_itself": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "ritual_tools"
 		},
 		"the_road_provides": {
 			"class": "build",
@@ -1128,8 +1127,8 @@
 			"task": 2
 		},
 		"the_word_and_the_silence": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "free_casts"
 		},
 		"the_word_that_turns": {
 			"class": "system",
@@ -1200,8 +1199,8 @@
 			"task": 2
 		},
 		"universal_refuge": {
-			"class": "build",
-			"task": 4
+			"class": "system",
+			"system": "sight_targeting"
 		},
 		"unmovable_object": {
 			"class": "build",

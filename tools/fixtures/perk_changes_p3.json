@@ -479,6 +479,71 @@
 				}
 			},
 			"ruling": "P3 Task 3: the elemental schools built from the vocabulary (description-only before); rulings in the P3 ledger."
+		},
+		"task4_magic": {
+			"entries": {
+				"soul_feast": {
+					"cast.black_magic.damage.ally.hp": 17.0,
+					"cast.black_magic.damage.caster.hp": 26.0,
+					"cast.black_magic.status.ally.hp": 17.0,
+					"cast.black_magic.status.caster.hp": 26.0
+				},
+				"unavoidable_truth": {
+					"cast.white_magic.damage.enemy.statuses": [
+						[
+							"Revealed",
+							3.0,
+							0.0,
+							2.0
+						]
+					],
+					"cast.white_magic.status.enemy.statuses": [
+						[
+							"Pacified",
+							10.0,
+							0.0,
+							1.0
+						],
+						[
+							"Revealed",
+							3.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"what_the_mind_clings_to": {
+					"cast.black_magic.damage.enemy.statuses": [
+						[
+							"Silenced",
+							10.0,
+							0.0,
+							1.0
+						],
+						[
+							"Feared",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.black_magic.status.enemy.statuses": [
+						[
+							"Silenced",
+							10.0,
+							0.0,
+							2.0
+						],
+						[
+							"Feared",
+							1.0,
+							0.0,
+							1.0
+						]
+					]
+				}
+			},
+			"ruling": "P3 Task 4: sorcery, enchantment, white, black, summoning and ritual perks built from the vocabulary (description-only before); rulings in the P3 ledger."
 		}
 	}
 }
