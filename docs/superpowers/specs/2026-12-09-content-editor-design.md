@@ -319,8 +319,8 @@ phase 7 needs only phases 1 and 2.
 
 - Ruled 2026-12-09: a stale description fails `verify_all`; token colours
   are placeholder yellow and blue (5.5).
-- Whether the "overpowered but earned" rule goes into `CLAUDE.md`'s Things
-  to Remember.
+- Ruled 2026-12-09: the "earned power" rule is `CLAUDE.md` Things to
+  Remember 10.
 
 ## 8. Constraints
 

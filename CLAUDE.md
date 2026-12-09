@@ -284,3 +284,10 @@ The largest remaining gaps, for orientation only:
    a `set` does not scale), no cap unless `max`. `stacking.mode: "refresh"`
    opts a status out for balance. An aura or zone keeping its own status up
    each round only refreshes it.
+10. **Earned power stays in** - the game rewards understanding the mechanics
+    and playing them to your benefit (Morrowind, Rift Wizard, Caves of Qud,
+    Heroes 3). A strong combination found by knowing the rules is the point;
+    don't nerf it. What isn't wanted is power without understanding: a cheap
+    spell that trivializes half a run because the dice handed it out. No
+    arbitrary caps either - a limit is either visible in the rules text or
+    it doesn't exist.
