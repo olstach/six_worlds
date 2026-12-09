@@ -5219,7 +5219,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 2 `2`
 
-- **Shared Strength** `shared_strength` — +1 tiles its single-target spells spread to (for Earth buff spells) · +5% strength where they spread (for Earth buff spells)
+- **Shared Strength** `shared_strength`
   - desc: Earth buff spells that target a single ally also grant +5% of the buff's value to adjacent allies.
   - flavor: (empty)
 

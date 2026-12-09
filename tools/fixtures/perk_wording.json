@@ -1195,10 +1195,6 @@
 	"shared_step": [
 		"+1 tiles its single-target spells spread to (for Space mobility spells)"
 	],
-	"shared_strength": [
-		"+1 tiles its single-target spells spread to (for Earth buff spells)",
-		"+5% strength where they spread (for Earth buff spells)"
-	],
 	"sharpened_aim": [
 		"target: yourself",
 		"+15 accuracy, +10 crit chance (2 turns)",

@@ -1287,7 +1287,7 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 			if "corpse_destroyed" in body and body.corpse_destroyed:
 				continue
 			var risen: Dictionary = CombatManager._spawn_summoned_unit(owner, what, body.grid_position,
-				level, bonus, budget_pct)
+				level, bonus, budget_pct, _spell_schools(ctx))
 			results.append(risen)
 			if risen.get("success", false):
 				made += 1
@@ -1308,18 +1308,12 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 			return _placed_entry("summon", what, false, "already %d serving" % serving, 0.0)
 	for i in count:
 		var spawned: Dictionary = CombatManager._spawn_summoned_unit(
-			owner, what, at, level, bonus, budget_pct)
+			owner, what, at, level, bonus, budget_pct, _spell_schools(ctx))
 		results.append(spawned)
 		if spawned.get("success", false):
 			made += 1
 			var creature: Node = spawned.get("unit", null)
 			if creature != null:
-				# The schools of the spell that called it (summon_school).
-				var schools: Array = []
-				if typeof(ctx.spell) == TYPE_DICTIONARY:
-					for school in ctx.spell.get("schools", []):
-						schools.append(str(school).to_lower())
-				creature.set_meta("summon_schools", schools)
 				# A lifetime, counted down at each round's end (_tick_decoys).
 				if effect.has("duration"):
 					creature.set_meta("summon_turns_left", CombatManager.zone_turns(effect, ctx.power))
@@ -1334,6 +1328,15 @@ static func _do_summon(effect: Dictionary, ctx: EffectContext) -> Dictionary:
 		"" if made > 0 else "no space for summon", float(made))
 	# What _spawn_summoned_unit answered for each, for the cast's report.
 	out["detail"] = {"spawned": results}
+	return out
+
+
+## The schools of the spell in `ctx`, lower case (a summon's summon_schools).
+static func _spell_schools(ctx: EffectContext) -> Array:
+	var out: Array = []
+	if typeof(ctx.spell) == TYPE_DICTIONARY:
+		for school in ctx.spell.get("schools", []):
+			out.append(str(school).to_lower())
 	return out
 
 

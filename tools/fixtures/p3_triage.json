@@ -625,6 +625,10 @@
 		"zazouken": {
 			"class": "system",
 			"system": "summon_rules"
+		},
+		"shared_strength": {
+			"class": "system",
+			"system": "buff_rules"
 		}
 	}
 }

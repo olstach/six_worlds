@@ -1752,8 +1752,10 @@ func _start_current_turn() -> void:
 	# Check if unit died from status effect or terrain damage
 	if unit.current_hp <= 0 and not unit.is_bleeding_out:
 		_start_bleed_out(unit)
-		_advance_turn()
-		return
+		# Raised on the spot (ally_downed): it takes the turn it was starting.
+		if unit.is_bleeding_out:
+			_advance_turn()
+			return
 
 	# Skip turn if incapacitated (frozen, stunned, knocked down). The turn
 	# still ends, so turn_end statuses tick.
@@ -3250,11 +3252,15 @@ func _start_bleed_out(unit: Node) -> void:
 	unit.is_bleeding_out = true
 	unit.bleed_out_turns = BLEED_OUT_TURNS
 	unit.current_hp = 0
-	_fire_ally_downed(unit)
 	# A fallen chanter's chant ends, and with it what it gave (its gifts
 	# last "until the mantra ends").
 	if "active_mantras" in unit and not unit.active_mantras.is_empty():
 		_interrupt_mantras(unit, "%s's chant falls silent." % unit.unit_name)
+	# Its side hears it fall (ally_downed: Spring of Life). One of them may
+	# raise it at once; then it is not bleeding out, and nothing says it is.
+	_fire_ally_downed(unit)
+	if not unit.is_bleeding_out:
+		return
 	AudioManager.play("debuff_apply")
 	unit_bleeding_out.emit(unit, BLEED_OUT_TURNS)
 
@@ -5146,7 +5152,7 @@ func summon_budget(caster: Node, level: int, spell_bonus: int, budget_pct: float
 ## built from summon_budget(caster, level, spell_bonus, budget_pct) by
 ## EnemySystem.build_summon (templates: resources/data/summon_templates.json).
 func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i, level: int,
-		spell_bonus: int, budget_pct: float = 100.0) -> Dictionary:
+		spell_bonus: int, budget_pct: float = 100.0, schools: Array = []) -> Dictionary:
 	var template: Dictionary = _summon_templates.get(summon_id, {})
 	if template.is_empty():
 		push_warning("CombatManager: No summon template for: " + summon_id)
@@ -5162,6 +5168,9 @@ func _spawn_summoned_unit(caster: Node, summon_id: String, target_pos: Vector2i,
 	summon_unit.summoner_id = caster.get_instance_id()  # Track ownership for mantra effects
 	summon_unit.set_meta("summon_template", summon_id)  # what a summon's max_owned counts
 	summon_unit.set_meta("summon_budget", budget)
+	# The schools of the spell that called it (summon_school), before any
+	# summons. hold is lent to it (take_lent_holds, below).
+	summon_unit.set_meta("summon_schools", schools)
 	summon_unit.init_as_enemy(summon_data)
 	summon_unit.team = caster.team  # Summon fights on the caster's side
 
@@ -7455,7 +7464,9 @@ func spell_reach(caster: Node, spell: Dictionary) -> int:
 
 ## Get valid target positions for a spell
 func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
-	var spell = get_spell(spell_id)
+	# As the caster casts it (spell_as_cast_by): its range and area grown by
+	# its holds, so the arena and the AI offer the tiles the cast will take.
+	var spell = spell_as_cast_by(caster, get_spell(spell_id))
 	if spell.is_empty():
 		return []
 	return spell_target_tiles(caster, spell)

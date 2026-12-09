@@ -73,7 +73,7 @@ SYSTEMS = {
     # Task 4 rulings.
     "sight_targeting": ["dooming_presence", "circle_of_embers", "fractured_perception", "universal_refuge"],
     "summon_rules": ["strength_in_numbers", "lasting_bond", "shared_vitality", "elemental_infusion", "alpha_and_omega", "apex_predator", "coordinated_assault", "host_of_the_faithful", "guardian_instinct", "zazouken"],
-    "buff_rules": ["deep_roots", "reactive_shielding", "dual_aspect", "layered_enchantments", "sympathetic_bond"],
+    "buff_rules": ["deep_roots", "reactive_shielding", "dual_aspect", "layered_enchantments", "sympathetic_bond", "shared_strength"],
     "ritual_tools": ["prepared_implements", "focused_diagram", "perfect_correspondence", "the_rite_completes_itself", "dabbler"],
     "overcast_riders": ["say_it_louder"],
     "free_casts": ["the_word_and_the_silence", "metamagic"],

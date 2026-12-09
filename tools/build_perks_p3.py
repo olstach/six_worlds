@@ -419,7 +419,6 @@ PERKS.update({
                                                 applies_to={"polarity": "positive"})]},
     # Fire, Earth, Space (moved from Task 3): a single-target spell spreads
     "shared_heat": {"while_active": splash(1, 100, school="fire", tag="buff")},
-    "shared_strength": {"while_active": splash(1, 5, school="earth", tag="buff")},
     "hot_blooded": {"while_active": [summons("stat.accuracy", 15, "fire"),
                                      summons("stat.movement", 1, "fire")]},
     "deceptive_reach": {"while_active": splash(1, 100, tag="illusion")},

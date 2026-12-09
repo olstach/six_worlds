@@ -26,7 +26,7 @@ const P3_TRIAGE_PATH: String = "res://tools/fixtures/p3_triage.json"
 const PERK_MECHANICS: Array[String] = ["effects", "while_active", "triggers", "flags",
 	"aura", "unlocks", "technique", "status"]
 
-const EXPECTED_CHECKS: int = 17
+const EXPECTED_CHECKS: int = 18
 
 var failures: int = 0
 var checks_run: int = 0
@@ -110,8 +110,9 @@ func _ready() -> void:
 		_check_p3_social()
 		_check_p3_world()
 		_check_p3_cross()
-		if checks_run != 7:
-			_fail("%d of 7 P3 checks completed — one aborted partway" % checks_run)
+		_check_p3_review()
+		if checks_run != 8:
+			_fail("%d of 8 P3 checks completed — one aborted partway" % checks_run)
 		print("VERIFY %s (P3 checks only)" % ("OK" if failures == 0 else "FAILED"))
 		get_tree().quit(0 if failures == 0 else 1)
 		return
@@ -132,6 +133,7 @@ func _ready() -> void:
 	_check_p3_social()
 	_check_p3_world()
 	_check_p3_cross()
+	_check_p3_review()
 
 	# Last, on purpose: it seeds the RNG before every measurement. On a fresh
 	# grid, as the baseline and --write-p3-changes measure (the blow checks
@@ -1515,6 +1517,114 @@ func _a_shield() -> String:
 		if str(ItemSystem.get_item(id).get("type", "")) == "shield":
 			return str(id)
 	return ""
+
+
+## P3 final review: each finding through the real path, not the hook alone.
+func _check_p3_review() -> void:
+	var held: Dictionary = SpellMeasure._hold_still(0)
+	var P: int = CombatManager.Team.PLAYER
+	var E: int = CombatManager.Team.ENEMY
+	# 1. The Sky Leans In reaches farther in get_spell_targets (what the arena
+	#    highlights and the AI aims with), not only in the cast.
+	var reach: Array[int] = []
+	for perks in [[], ["the_sky_leans_in"]]:
+		SpellMeasure._clear_field(grid)
+		var mage: CombatUnit = _blow_unit(P, Vector2i(10, 10), perks, "", [])
+		CombatManager.all_units = [mage]
+		reach.append(CombatManager.get_spell_targets(mage, "air_bomb").size())
+	if reach[1] <= reach[0]:
+		_fail("The Sky Leans In: get_spell_targets offers %d tiles with it, %d without; wanted more" % [reach[1], reach[0]])
+	# 2. one_source: a first Phalanx holder without a spear does not use up the
+	#    aura for a second holder who has spear and shield.
+	SpellMeasure._clear_field(grid)
+	var swordsman: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["phalanx_fighter"], "iron_sword", [])
+	ItemSystem._set_equipped_item(swordsman.character_data, "weapon_off", _a_shield())
+	var hoplite: CombatUnit = _blow_unit(P, Vector2i(7, 5), ["phalanx_fighter"], "wooden_spear", [])
+	ItemSystem._set_equipped_item(hoplite.character_data, "weapon_off", _a_shield())
+	var mate: CombatUnit = _blow_unit(P, Vector2i(6, 5), [], "", ["sheet_armor"])
+	var far: CombatUnit = _blow_unit(P, Vector2i(12, 5), [], "", ["sheet_armor"])
+	CombatManager.all_units = [swordsman, hoplite, mate, far]
+	if mate.get_armor() - far.get_armor() != 3:
+		_fail("Phalanx Fighter with two holders (sword first, spear second): the shared ally gets +%d armour; wanted +3"
+			% (mate.get_armor() - far.get_armor()))
+	# 3. Spring of Life through a real fall: the risen ally is not then put
+	#    bleeding out (no unit_bleeding_out for it after it rose).
+	SpellMeasure._clear_field(grid)
+	var healer: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["spring_of_life"], "", [])
+	var fallen: CombatUnit = _blow_unit(P, Vector2i(6, 5), [], "", [])
+	CombatManager.all_units = [healer, fallen]
+	var bled: Array = []
+	var on_bleed := func(u, _t): bled.append(u)
+	CombatManager.unit_bleeding_out.connect(on_bleed)
+	CombatManager.apply_damage(fallen, 5000, "physical", null)
+	CombatManager.unit_bleeding_out.disconnect(on_bleed)
+	if fallen.is_bleeding_out or fallen.current_hp <= 0 or fallen in bled:
+		_fail("Spring of Life on a real fall: bleeding out %s, HP %d, announced bleeding out %s; wanted risen and not announced"
+			% [fallen.is_bleeding_out, fallen.current_hp, fallen in bled])
+	# 4. Limits come back: once a fight returns in the next fight (a new unit
+	#    from the same sheet, as every fight builds them); once a turn returns
+	#    at the carrier's next turn.
+	var sheet: Dictionary = healer.character_data
+	var again: CombatUnit = CombatUnit.new()
+	add_child(again)
+	again.init_from_character(sheet, P)
+	StatusMeasure._place(again, grid, Vector2i(5, 7))
+	again.max_hp = 1000
+	again.current_hp = 1000
+	CombatManager.prepare_unit_for_combat(again)
+	var next_fallen: CombatUnit = _blow_unit(P, Vector2i(6, 7), [], "", [])
+	CombatManager.all_units = [again, next_fallen]
+	CombatManager.apply_damage(next_fallen, 5000, "physical", null)
+	if next_fallen.is_bleeding_out:
+		_fail("Spring of Life did not come back in the next fight")
+	SpellMeasure._clear_field(grid)
+	var dread: CombatUnit = _blow_unit(P, Vector2i(5, 5), ["what_the_mind_clings_to"], "", [])
+	var foes: Array[CombatUnit] = []
+	for i in 3:
+		foes.append(_blow_unit(E, Vector2i(7 + i, 5), [], "", []))
+	CombatManager.all_units = [dread, foes[0], foes[1], foes[2]]
+	var land := func(foe: CombatUnit) -> void:
+		CombatManager._fire_status_event(dread, "spell_lands", {"source": foe, "schools": ["black"],
+			"did": ["status"], "spell": {}})
+	land.call(foes[0])
+	land.call(foes[1])
+	CombatManager.turn_order = [dread]
+	CombatManager.current_unit_index = 0
+	CombatManager._start_current_turn()
+	land.call(foes[2])
+	var feared: Array = foes.map(func(f): return f.has_status("Feared"))
+	if feared != [true, false, true]:
+		_fail("What the Mind Clings To (once a turn): Feared on %s; wanted [true, false, true]" % str(feared))
+	# 5. A Black summon made by a real summoning spell has Tough Flesh's HP
+	#    from the moment it appears.
+	var hps: Array[int] = []
+	var owner_hp: int = 0
+	for perks in [[], ["tough_flesh"]]:
+		SpellMeasure._clear_field(grid)
+		var caller: CombatUnit = _blow_unit(P, Vector2i(5, 5), perks, "", [])
+		var c: Dictionary = caller.character_data
+		var spell: Dictionary = CombatManager.get_spell("skeleton")
+		c["skills"]["black_magic"] = maxi(1, int(spell.get("level", 1)))
+		c["skills"]["summoning"] = maxi(1, int(spell.get("level", 1)))
+		c["known_spells"] = ["skeleton"]
+		CharacterSystem.update_derived_stats(c)
+		owner_hp = int(c["derived"].get("max_hp", 0))
+		caller.max_mana = 999
+		caller.current_mana = 999
+		CombatManager.all_units = [caller]
+		CombatManager.turn_order = [caller]
+		CombatManager.current_unit_index = 0
+		caller.actions_remaining = 2
+		CombatManager.cast_spell(caller, "skeleton", Vector2i(7, 5))
+		var made: Array = CombatManager.all_units.filter(func(u): return u != caller and "summoner_id" in u \
+			and int(u.summoner_id) == caller.get_instance_id())
+		hps.append(made[0].max_hp if not made.is_empty() else -1)
+	if hps[0] < 0 or hps[1] - hps[0] != int(owner_hp * 0.15):
+		_fail("Tough Flesh on a real Black summon: max HP %d with, %d without; wanted +%d at once"
+			% [hps[1], hps[0], int(owner_hp * 0.15)])
+	SpellMeasure._clear_field(grid)
+	SpellMeasure._let_go(held)
+	_done()
 
 
 ## --write-p3-changes=<group>: measure the traced perks, those the changes

@@ -395,16 +395,21 @@ static func contributions(unit: Node) -> Array[Dictionary]:
 		for aura in auras:
 			if not reaches(aura, other, unit, dist):
 				continue
-			# `one_source`: counted once whoever else emits it too.
-			if bool(get_definition(str(aura.id)).get("one_source", false)):
-				if str(aura.id) in counted_once:
-					continue
-				counted_once.append(str(aura.id))
+			# `one_source`: counted once whoever else emits it too — once an
+			# emitter's modifies actually reach the unit (an emitter whose
+			# `if` fails does not use up the one place: Phalanx Fighter).
+			var once: bool = bool(get_definition(str(aura.id)).get("one_source", false))
+			if once and str(aura.id) in counted_once:
+				continue
 			var sign_mult: float = sign_for(aura, other, unit)
 			var label: String = "aura:%d:%s" % [other.get_instance_id(), aura.id]
+			var gave: bool = false
 			for e in aura.effects:
 				if str(e.get("op", "")) == "modify" and _inside_if_met(e, other, unit):
 					out.append(_contribution(e, unit, aura.status_entry, sign_mult, label))
+					gave = true
+			if once and gave:
+				counted_once.append(str(aura.id))
 	for zone in CombatManager.zones_at(unit.grid_position):
 		for e in zone.def.get("while_inside", []):
 			if str(e.get("op", "")) != "modify":

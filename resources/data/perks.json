@@ -11780,29 +11780,7 @@
       "requires_perks": [],
       "description": "Earth buff spells that target a single ally also grant +5% of the buff's value to adjacent allies.",
       "flavor": "",
-      "is_mantra": false,
-      "while_active": [
-        {
-          "op": "modify",
-          "value": "stat.spell_splash",
-          "mode": "fortify",
-          "amount": 1,
-          "applies_to": {
-            "school": "earth",
-            "tag": "buff"
-          }
-        },
-        {
-          "op": "modify",
-          "value": "stat.spell_splash_pct",
-          "mode": "fortify",
-          "amount": 5,
-          "applies_to": {
-            "school": "earth",
-            "tag": "buff"
-          }
-        }
-      ]
+      "is_mantra": false
     },
     "bedrock": {
       "name": "Bedrock",

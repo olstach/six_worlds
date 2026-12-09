@@ -689,10 +689,10 @@ func _on_tile_hovered(grid_pos: Vector2i) -> void:
 		var sel_type = selected_item.get("type", "")
 		if sel_type == "scroll":
 			var spell_id = selected_item.get("spell_id", "")
-			var spell = CombatManager.get_spell(spell_id)
+			var caster = CombatManager.get_current_unit()
+			var spell = CombatManager.spell_as_cast_by(caster, CombatManager.get_spell(spell_id))
 			if not spell.is_empty() and spell.get("targeting", "") == "aoe":
 				var aoe_def = spell.get("area", {"shape": "circle", "size": 2})
-				var caster = CombatManager.get_current_unit()
 				if caster:
 					combat_grid.show_aoe_shape_preview(aoe_def, caster.grid_position, grid_pos)
 				else:
@@ -1032,7 +1032,8 @@ func _on_spell_selected(spell: Dictionary) -> void:
 
 	# Self-targeting (and whole-party) spells cast immediately. The spell
 	# handed in is the raw entry, which has no `targeting`: ask get_spell.
-	var spell_data = CombatManager.get_spell(spell.id)
+	# As this caster casts it: range and area grown by its holds (perks P3).
+	var spell_data = CombatManager.spell_as_cast_by(unit, CombatManager.get_spell(spell.id))
 	if CombatManager.needs_no_aim(spell_data):
 		_try_cast_spell(unit.grid_position)
 		return
