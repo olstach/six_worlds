@@ -130,6 +130,18 @@ both are kept current; this section is only a summary.**
 - Realms with content: hell, hungry_ghost, animal (human/asura/god empty)
 
 ### Notable data conventions
+- The vocabulary of the data language (every list of ops, stats, flags,
+  triggers, shapes, the difficulty ladder ...) is `resources/data/vocab.json`,
+  grouped by the class that uses it. GDScript reads it through `VocabData`
+  (`static var OPS: Array[String] = VocabData.list("EffectVocab", "OPS")`, so
+  the code still writes `EffectVocab.OPS`); Python through `tools/vocab.py`.
+  A class that keeps its own name for another class's list reads the file
+  itself, never `= OtherClass.LIST` (a static var copied before the other
+  class fills it is empty). No tool reads a value out of a `.gd` file
+  (`tools/test_vocab.py`)
+- Flavour text is `flavor` on every entry (shown as `flavour:` in
+  `CONTENT.md`); `description` is the mechanics, player-facing (content
+  editor spec 5.2)
 - Character trait/quirk lists live in `character["traits"]` (traits.json);
   the old QuirkSystem/quirks.json are gone
 - Statuses, auras and zones in `statuses.json`/`auras.json`/`zones.json` are

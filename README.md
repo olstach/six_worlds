@@ -84,8 +84,14 @@ Systems worth knowing by name: `CharacterSystem` (stats, skills, party),
 skills), `PerkSystem`, `KarmaSystem`, `EventManager`, `EnemySystem` (procedural
 enemies from an XP budget), `PsychologySystem`, `TraitSystem`.
 
-Two files exist to stop vocabulary drift, and are worth reading before adding a
-stat or an area shape:
+Every vocabulary list of the data language (ops, stats, flags, triggers, area
+shapes, the difficulty ladder ...) lives in `resources/data/vocab.json`, grouped
+by the class that uses it. GDScript reads it through `VocabData` (the classes
+keep their names: `EffectVocab.OPS` is a static var filled from the file) and
+the Python tools through `tools/vocab.py`. A list is changed there, once.
+
+The classes behind those lists are worth reading before adding a stat or an
+area shape:
 
 - `scripts/combat/combat_stats.gd` — the one list of stat and targeting names,
   each annotated with what consumes it.
@@ -225,6 +231,10 @@ an XP budget, `CombatManager.summon_budget` — the spell level's base
 spends it. A hold on `summons.<path>` (a perk's, an item's) is lent to every
 summon its owner has, as it changes. A summon is worth half XP to the side
 that kills it, and no gold or loot.
+
+A summon's count has no cap: a count that grows with spellpower makes every
+creature the formula gives, and each takes the nearest free tile anywhere on
+the field. Only a full battlefield stops it.
 
 ### Camp activities
 

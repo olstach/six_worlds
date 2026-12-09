@@ -23,6 +23,29 @@ Companion documents:
 
 ## Where to pick up
 
+- [ ] **NEXT — the content editor.** Spec
+      `docs/superpowers/specs/2026-12-09-content-editor-design.md`: a local web
+      app (Python standard library, no Godot needed) to read and edit every
+      kind of content, with descriptions as generated MTG-style rules text and
+      live values in the game's tooltips. **Phase 1 built 2026-12-09** (plan
+      `docs/superpowers/plans/2026-12-09-content-editor-phase1.md`): the
+      vocabulary is `resources/data/vocab.json`, read by `VocabData` and
+      `tools/vocab.py`; no summon cap; `flavor_text` merged into `flavor`
+      (shown as `flavour:` in `CONTENT.md`). Next: phase 2, the generator.
+  - [ ] Olaf's review of `docs/rules-text-style.md` (DRAFT): its four open
+        questions (who a status's text speaks of, turns or rounds, British
+        spelling in player text, MTG habits to keep or avoid). The generator
+        is written against it.
+  - [ ] Content tables still written in GDScript, which the editor will want
+        as data: `WoundSystem.WOUND_TYPES` (names and descriptions),
+        `RelationshipSystem`'s bands, `GameState.WORLDS`. Each moves to a
+        data file of its own (not into the vocabulary) before the atlas
+        (phase 3) shows them; `tools/test_vocab.py` allows their Python
+        readers until then.
+  - [ ] Balance note: with no summon cap, Mirror Image by the strong
+        reference caster makes 39 images (2 + 1 per 40 spellpower). The knob
+        is the spell's `per_spellpower`, not a cap — worth a look in play.
+
 - [x] ~~**NEXT — one master content document, and a cleaner folder.**~~ —
       **built 2026-10-16.** `CONTENT.md` at the root holds all the writing:
       realms, births, companions, skills, perks, spells, statuses, traits,

@@ -333,3 +333,34 @@ phase 7 needs only phases 1 and 2.
 - Olaf's existing text is never rewritten without his say: the review
   queue is the only path.
 - Never stage `project.godot`; never write the real save folder.
+
+## 9. As built
+
+### Phase 1 (2026-12-09)
+
+Plan: `docs/superpowers/plans/2026-12-09-content-editor-phase1.md`.
+
+- `resources/data/vocab.json` holds 176 constants of 16 classes (the lists
+  `EffectVocab` held and the ones it borrowed, `Difficulty`, and the zone
+  turn numbers of `CombatManager`). `VocabData` and `tools/vocab.py` read it;
+  every former `const` is a `static var` of the same name. `verify_vocab`
+  checks each against a snapshot taken from the code before the move (types
+  included) and each alias against what it stands for.
+- Found on the way: a `static var` that copies another class's static var
+  (`= EffectVocab.IMMUNE_FLAG_PREFIX`) can run before that class has filled
+  it and stay empty. It broke the smoked lenses' immunity to Blinded until
+  every alias read the file itself. CLAUDE.md records the rule.
+- No Python tool reads a value from GDScript, except three content tables
+  still written in code (`WOUND_TYPES`, relationship bands, `WORLDS`, to move
+  to data files of their own), `FLAG_LABELS` (wording, phase 2) and one scan
+  of code; `tools/test_vocab.py` holds the list.
+- No summon cap, and no placement radius either (it was a second hidden cap:
+  48 tiles). Recorded in `spell_changes_3b.json` (Mirror Image, strong caster:
+  39 images).
+- `flavor_text` merged into `flavor`; `CONTENT.md` labels it `flavour:` and
+  still reads the old `flavor:` label (`mdformat.LABEL_ALIASES`). Old saves
+  migrate (`SaveManager.migrate_character_fields`).
+- `docs/rules-text-style.md`: the style guide, a DRAFT with four open
+  questions for Olaf.
+- Deferred as the plan said: field types (phase 5, with the effect builder
+  that reads them), wordings and the glossary (phase 2).
