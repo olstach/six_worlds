@@ -71,7 +71,8 @@ const SEED: int = 20261127
 ## so every Fire spell is measured with the +20% weekday bonus.
 const REFERENCE_HOUR: int = 0
 
-## Where each reference unit stands. Spell distance is Manhattan, so the first
+## Where each reference unit stands. Spell distance counts a diagonal as one
+## step (it was Manhattan until 2026-12-10); either way the first
 ## enemy, the ally, the corpse and the ground tile are one step from the
 ## caster. Aimed at `enemy`, the areas catch, for example:
 ##   circle 2   enemy, enemy_2, enemy_5        circle 3   all five

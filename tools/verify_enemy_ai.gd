@@ -25,7 +25,7 @@ var arena: Node
 ## Every check signs off by bumping this; a runtime error that aborts a check
 ## partway would otherwise let the scene report OK having verified nothing.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 20
+const EXPECTED_CHECKS: int = 21
 
 
 func _ready() -> void:
@@ -48,6 +48,7 @@ func _ready() -> void:
 	_check_healer_steps_into_range()
 	_check_buff_is_not_recast()
 	_check_curse_is_not_recast()
+	_check_diagonal_steps_cost_one()
 	_check_spell_range_counts_like_the_engine()
 	_check_bomb_range_counts_like_the_engine()
 	_check_targeting_prefers()
@@ -402,22 +403,50 @@ func _check_curse_is_not_recast() -> void:
 	_done()
 
 
-## Spell range has no diagonal shortcut. A target three tiles away diagonally
-## (six by spell count) is out of a range-4 Firebolt's reach, so the AI must not
-## pick it — it used to, and the cast then failed and the turn was wasted.
+## Walking: each of the eight directions is one step (Olaf, 2026-12-10). A
+## walker cannot squeeze diagonally between two obstacles touching at a
+## corner; a levitating unit passes over it.
+func _check_diagonal_steps_cost_one() -> void:
+	var here := Vector2i(10, 10)
+	var reach1: Array[Vector2i] = grid.get_reachable_tiles(here, 1)
+	_expect(reach1.size(), 8, "movement 1 reaches all eight neighbours")
+	if not Vector2i(11, 11) in reach1:
+		_fail("a diagonal neighbour is not one step away")
+	var diag_path: Array[Vector2i] = grid.find_path(here, Vector2i(13, 13))
+	var straight_path: Array[Vector2i] = grid.find_path(here, Vector2i(13, 10))
+	_expect(diag_path.size(), straight_path.size(), "three tiles diagonally is as far as three straight")
+	# Two rocks touching at a corner close the gap between them.
+	grid.set_tile_obstacle(Vector2i(11, 10), CombatGrid.ObstacleType.ROCK)
+	grid.set_tile_obstacle(Vector2i(10, 11), CombatGrid.ObstacleType.ROCK)
+	if Vector2i(11, 11) in grid.get_reachable_tiles(here, 1):
+		_fail("a walker squeezed between two rocks at a corner")
+	if not Vector2i(11, 11) in grid.get_reachable_tiles(here, 1, CombatGrid.MovementMode.LEVITATE):
+		_fail("a levitating unit could not pass over the corner")
+	# One rock alone leaves the corner open.
+	grid.remove_obstacle(Vector2i(10, 11))
+	if not Vector2i(11, 11) in grid.get_reachable_tiles(here, 1):
+		_fail("one rock closed a diagonal that has an open side")
+	grid.remove_obstacle(Vector2i(11, 10))
+	_done()
+
+
+## Spell range counts a diagonal as one step (Olaf, 2026-12-10), as walking
+## and reach do. A target `reach` tiles away diagonally is in a Firebolt's
+## range; one a step further is not, and the AI must not pick it (it used to
+## pick out-of-range targets; the cast then failed and the turn was wasted).
 func _check_spell_range_counts_like_the_engine() -> void:
 	var caster := _make_caster(Vector2i(5, 5), CombatManager.Team.ENEMY, "", ["firebolt"])
 	var reach: int = int(CombatManager.get_spell("firebolt").get("range", 1))
-	var diag := _make_unit(Vector2i(5 + reach - 1, 5 + reach - 1), CombatManager.Team.PLAYER)
+	var far := _make_unit(Vector2i(5 + reach + 1, 5 + reach), CombatManager.Team.PLAYER)
 	_give_turn(caster)
 	var spells := CombatManager.get_castable_spells(caster)
-	if arena._ai_try_cast_spell(caster, spells, _opponents([diag]), diag):
-		_fail("AI cast Firebolt at a diagonal target out of spell range")
-	_expect(caster.current_mana, 300, "nothing spent on the diagonal")
-	var straight := _make_unit(Vector2i(5 + reach, 5), CombatManager.Team.PLAYER)
-	if not arena._ai_try_cast_spell(caster, spells, _opponents([diag, straight]), diag):
-		_fail("AI did not cast Firebolt at a target in range")
-	_cleanup([caster, diag, straight])
+	if arena._ai_try_cast_spell(caster, spells, _opponents([far]), far):
+		_fail("AI cast Firebolt at a target out of spell range")
+	_expect(caster.current_mana, 300, "nothing spent on the far target")
+	var diag := _make_unit(Vector2i(5 + reach, 5 + reach), CombatManager.Team.PLAYER)
+	if not arena._ai_try_cast_spell(caster, spells, _opponents([far, diag]), far):
+		_fail("AI did not cast Firebolt at a diagonal target in range")
+	_cleanup([caster, far, diag])
 	_done()
 
 
@@ -426,17 +455,17 @@ func _check_bomb_range_counts_like_the_engine() -> void:
 	var thrower := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY, "grenadier")
 	thrower.combat_inventory = [{"item_id": "fire_bomb", "quantity": 2}]
 	var reach: int = ItemInfo.range_of(ItemSystem.get_item("fire_bomb"))
-	var diag := _make_unit(Vector2i(5 + reach - 1, 5 + reach - 1), CombatManager.Team.PLAYER)
+	var far := _make_unit(Vector2i(5 + reach + 1, 5 + reach + 1), CombatManager.Team.PLAYER)
 	_give_turn(thrower)
 	var knobs: Dictionary = EnemySystem.get_ai(thrower.character_data).get("items", {})
-	if arena._ai_try_use_bomb(thrower, _opponents([diag]), knobs):
-		_fail("grenadier threw at a diagonal target out of throw range")
-	_expect(_count(thrower, "fire_bomb"), 2, "diagonal: bombs kept")
-	_expect(thrower.actions_remaining, 2, "diagonal: no action spent")
-	var near := _make_unit(Vector2i(5 + reach - 2, 7), CombatManager.Team.PLAYER)
-	if not arena._ai_try_use_bomb(thrower, _opponents([diag, near]), knobs):
-		_fail("grenadier did not throw at a target in range")
-	_cleanup([thrower, diag, near])
+	if arena._ai_try_use_bomb(thrower, _opponents([far]), knobs):
+		_fail("grenadier threw at a target out of throw range")
+	_expect(_count(thrower, "fire_bomb"), 2, "out of range: bombs kept")
+	_expect(thrower.actions_remaining, 2, "out of range: no action spent")
+	var diag := _make_unit(Vector2i(5 + reach, 5 + reach), CombatManager.Team.PLAYER)
+	if not arena._ai_try_use_bomb(thrower, _opponents([far, diag]), knobs):
+		_fail("grenadier did not throw at a diagonal target in range")
+	_cleanup([thrower, far, diag])
 	_done()
 
 

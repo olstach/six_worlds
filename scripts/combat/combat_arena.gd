@@ -3378,8 +3378,8 @@ func _do_enemy_turn(unit: CombatUnit) -> void:
 			var best_tile: Vector2i = unit.grid_position
 
 			# Reach of the spells this unit would aim at opponents, and of the
-			# ones that help allies (for a hanging-back healer). Spell range is
-			# counted without the diagonal shortcut (CombatManager.spell_distance).
+			# ones that help allies (for a hanging-back healer). Spell range
+			# counts a diagonal as one step (CombatManager.spell_distance).
 			var max_spell_range := 0
 			var support_range := 0
 			for sp in castable_spells:
@@ -3900,8 +3900,7 @@ func _ai_try_use_bomb(unit: CombatUnit, player_units: Array[Node], knobs: Dictio
 			if not target.is_alive():
 				continue
 			# Throw range is counted like a spell's (CombatManager.spell_distance,
-			# no diagonal shortcut) — the blast radius below counts diagonals
-			# as one step, as _use_bomb does.
+			# a diagonal is one step), as _use_bomb checks it.
 			if CombatManager.spell_distance(unit.grid_position, target.grid_position) > bomb_range:
 				continue
 			# A bomb that hits everyone would catch our own side too

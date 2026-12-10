@@ -520,9 +520,11 @@ func get_reachable_tiles(start: Vector2i, movement: int, movement_mode: int = Mo
 		if cost >= movement:
 			continue
 
-		# Check neighbors (4-directional for now, can add diagonal later)
+		# Check neighbors: all eight directions, each one step (Olaf, 2026-12-10)
 		for neighbor in _get_neighbors(pos):
 			if not is_valid_position(neighbor):
+				continue
+			if _corner_blocked(pos, neighbor, movement_mode):
 				continue
 
 			var tile_data = tiles.get(neighbor)
@@ -570,14 +572,45 @@ func get_reachable_tiles(start: Vector2i, movement: int, movement_mode: int = Mo
 	return reachable
 
 
-## Get neighboring tiles (4-directional)
+## Get neighboring tiles: all eight directions. A diagonal step costs the
+## same as a straight one (Olaf, 2026-12-10: "movement in each of the eight
+## directions should cost the same"), the same rule ranges and reach use.
 func _get_neighbors(pos: Vector2i) -> Array[Vector2i]:
 	return [
 		pos + Vector2i(1, 0),
 		pos + Vector2i(-1, 0),
 		pos + Vector2i(0, 1),
-		pos + Vector2i(0, -1)
+		pos + Vector2i(0, -1),
+		pos + Vector2i(1, 1),
+		pos + Vector2i(1, -1),
+		pos + Vector2i(-1, 1),
+		pos + Vector2i(-1, -1)
 	]
+
+
+## True when a diagonal step from `from` to `to` would squeeze between two
+## blocked tiles touching at a corner (two boulders, the corner of a wall). A
+## walker cannot slip through that gap; a levitating or flying unit passes
+## over it, as it passes over the obstacles themselves. Straight steps and
+## diagonals with at least one open side are never blocked here. Units do not
+## close a corner — only the ground and obstacles do.
+func _corner_blocked(from: Vector2i, to: Vector2i, movement_mode: int) -> bool:
+	if from.x == to.x or from.y == to.y:
+		return false
+	if movement_mode != MovementMode.NORMAL:
+		return false
+	return _blocks_walker(Vector2i(to.x, from.y)) and _blocks_walker(Vector2i(from.x, to.y))
+
+
+## A tile a walker cannot stand on: off the grid, unwalkable, or holding an
+## obstacle other than a barricade (the same test get_reachable_tiles uses).
+func _blocks_walker(pos: Vector2i) -> bool:
+	if not is_valid_position(pos):
+		return true
+	var tile_data = tiles.get(pos)
+	if tile_data == null or not tile_data.walkable:
+		return true
+	return tile_data.obstacle != ObstacleType.NONE and tile_data.obstacle != ObstacleType.BARRICADE
 
 
 ## Get tiles within attack range (Chebyshev distance = square shape, diagonals count as 1)
@@ -598,7 +631,8 @@ func get_attack_range_tiles(start: Vector2i, min_range: int, max_range: int) -> 
 	return in_range
 
 
-## Get tiles in spell range (Manhattan/diamond distance — traditional for spells)
+## Get tiles in spell range (Chebyshev distance = square shape, diagonals count
+## as 1 step, as walking and weapon reach count them — Olaf, 2026-12-10)
 func get_spell_range_tiles(start: Vector2i, min_range: int, max_range: int) -> Array[Vector2i]:
 	var in_range: Array[Vector2i] = []
 
@@ -608,8 +642,8 @@ func get_spell_range_tiles(start: Vector2i, min_range: int, max_range: int) -> A
 			if not is_valid_position(pos):
 				continue
 
-			# Manhattan distance (diamond shape)
-			var dist = absi(x) + absi(y)
+			# Chebyshev distance (square shape — diagonals count as 1 step)
+			var dist = maxi(absi(x), absi(y))
 			if dist >= min_range and dist <= max_range:
 				in_range.append(pos)
 
@@ -644,6 +678,8 @@ func find_path(start: Vector2i, end: Vector2i, movement_mode: int = MovementMode
 
 		for neighbor in _get_neighbors(current):
 			if not is_valid_position(neighbor):
+				continue
+			if _corner_blocked(current, neighbor, movement_mode):
 				continue
 
 			var tile_data = tiles.get(neighbor)
@@ -685,9 +721,10 @@ func find_path(start: Vector2i, end: Vector2i, movement_mode: int = MovementMode
 	return []  # No path found
 
 
-## Heuristic for A* (Manhattan distance)
+## Heuristic for A*: Chebyshev distance, the fewest steps when a diagonal
+## counts as one (it never overestimates, so the path found is the shortest).
 func _heuristic(a: Vector2i, b: Vector2i) -> int:
-	return absi(a.x - b.x) + absi(a.y - b.y)
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))
 
 
 ## Reconstruct path from A* result

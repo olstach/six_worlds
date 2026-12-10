@@ -7482,11 +7482,11 @@ func get_spell_targets(caster: Node, spell_id: String) -> Array[Vector2i]:
 	return spell_target_tiles(caster, spell)
 
 
-## How far `b` is from `a` for `spell`'s reach: a diamond (spell_distance),
-## or for a weapon technique (`grid_reach`) the square grid, where a diagonal
-## neighbour is one step away.
-func reach_distance(spell: Dictionary, a: Vector2i, b: Vector2i) -> int:
-	return _grid_distance(a, b) if bool(spell.get("grid_reach", false)) else spell_distance(a, b)
+## How far `b` is from `a` for `spell`'s reach. Spells and weapon techniques
+## count alike now (a diagonal is one step); `spell` stays a parameter so a
+## future per-spell rule has one place to go.
+func reach_distance(_spell: Dictionary, a: Vector2i, b: Vector2i) -> int:
+	return spell_distance(a, b)
 
 
 ## The tiles `caster` may aim the spell-shaped `spell` at.
@@ -7501,7 +7501,7 @@ func spell_target_tiles(caster: Node, spell: Dictionary) -> Array[Vector2i]:
 			valid_positions.append(caster.grid_position)
 
 		"single", "single_any":
-			# Any enemy in range (Manhattan/diamond for spells), or anyone at
+			# Any enemy in range (a diagonal counts as one step), or anyone at
 			# all for single_any; `living_enemy` / `undead_enemy` filter.
 			# True sight: Divine Eye's True_Sight status.
 			var caster_true_sight: bool = StatusRules.has_flag(caster, "see_through_stealth")
@@ -7977,12 +7977,13 @@ func _get_facing_zone(from_pos: Vector2i, target_unit: Node) -> String:
 		return "flank"
 
 
-## Manhattan distance (diamond shape) — the range rule for spells, scrolls and
-## thrown bombs. Walking, weapon reach and blast radii count diagonals as one
-## step (_grid_distance) instead. Public so the enemy AI measures a throw or a
-## cast exactly the way this file will check it.
+## The range rule for spells, scrolls and thrown bombs: Chebyshev distance, a
+## diagonal counting as one step, the same as walking and weapon reach
+## (_grid_distance). It used to be Manhattan; unified on Olaf's ruling,
+## 2026-12-10. Public so the enemy AI measures a throw or a cast exactly the
+## way this file will check it.
 func spell_distance(a: Vector2i, b: Vector2i) -> int:
-	return absi(a.x - b.x) + absi(a.y - b.y)
+	return _grid_distance(a, b)
 
 
 ## Get all units on a specific team
@@ -8322,7 +8323,7 @@ func technique_spell(technique_id: String, source: Dictionary = {}) -> Dictionar
 		return {}
 	var spell: Dictionary = {"id": "technique:" + technique_id, "name": owner.get("name", technique_id),
 		"schools": [str(owner.get("skill", ""))] if str(owner.get("skill", "")) != "" else [],
-		"level": int(owner.get("required_level", 1)), "technique": true, "grid_reach": true}
+		"level": int(owner.get("required_level", 1)), "technique": true}
 	for k in ["target", "area", "save", "effects", "delivery"]:
 		if t.has(k):
 			spell[k] = t[k].duplicate(true) if t[k] is Dictionary or t[k] is Array else t[k]
