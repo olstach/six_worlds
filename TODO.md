@@ -37,8 +37,11 @@ Companion documents:
       glossary in `vocab.json`; a stale description fails `validate_data`.
       **Phase 3 built 2026-12-10** (plan `...-phase3.md`): the read-only
       atlas, `python3 tools/editor/serve.py` — tabs, links both ways, search
-      over the data, gaps, coverage, what changed. Next: phase 4, editing
-      and the review queue.
+      over the data, gaps, coverage, what changed. **Phase 4 built
+      2026-12-10** (plan `...-phase4.md`): editing numbers, descriptions and
+      flavor, every save checked and restored on failure; the review queue
+      (`#review/perk`), 1934 descriptions to triage. Next: phase 5, the
+      effect builder.
   - [ ] Found by the generator, for Olaf:
     - Flags whose numbers live only in code, so their text can only say
       "more" or "may": `attack_damage_buff_when_ally_dies`,

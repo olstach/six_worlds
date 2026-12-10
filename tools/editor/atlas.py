@@ -28,6 +28,8 @@ if TOOLS not in sys.path:
 
 from rules_text import catalog, check, containers, states, tokens  # noqa: E402
 
+import edit  # noqa: E402  (version and stored: what the page must send back)
+
 
 # ── Reading data, from the disk or from git HEAD ─────────────────────────────
 
@@ -323,6 +325,7 @@ class Atlas:
         out = {"kind": kind, "id": eid, "name": self.name(kind, eid), "data": e,
                "description": e.get("description", ""), "flavor": e.get("flavor", ""),
                "file": e.get("_file") or KIND[kind][2][0], "read_only": kind in READ_ONLY,
+               "version": edit.version(edit.stored(kind, e)), "editable": kind not in READ_ONLY,
                "uses": self._links(self.out.get(self._key(kind, eid), ())),
                "used_by": self._links(self.inn.get(self._key(kind, eid), ()))}
         if rk:
@@ -338,6 +341,34 @@ class Atlas:
     def _links(self, keys) -> list:
         return sorted(({"kind": k, "id": i, "name": self.name(k, i)} for k, i in keys),
                       key=lambda x: (x["kind"], x["name"]))
+
+    # ── the review queue ──
+    def review(self, kind: str) -> dict:
+        """The untriaged descriptions of one kind, each beside its draft
+        (spec 5.8). A perk that is only a description, waiting on a system
+        (p3_triage), says so: its text is the design, and keep is the
+        answer."""
+        waiting = self._waiting()
+        rows = []
+        for eid, e in self.data[kind].items():
+            if self.state(kind, eid) != states.UNTRIAGED:
+                continue
+            rows.append({"id": eid, "name": self.name(kind, eid), "description": e.get("description", ""),
+                         "flavor": e.get("flavor", ""), "draft": self.draft(kind, eid),
+                         "version": edit.version(edit.stored(kind, e)),
+                         "waits_on": waiting.get(eid, "") if KIND[kind][4] == "perk" else ""})
+        counts = {k: sum(1 for i in self.data[k] if self.state(k, i) == states.UNTRIAGED)
+                  for k, _l, _f, _ld, rk in KINDS if rk and k != "technique"}
+        return {"kind": kind, "entries": rows, "counts": counts}
+
+    @staticmethod
+    def _waiting() -> dict:
+        try:
+            with open(os.path.join(TOOLS, "fixtures", "p3_triage.json"), encoding="utf-8") as fh:
+                triage = json.load(fh).get("perks", {})
+        except OSError:
+            return {}
+        return {pid: t.get("system", "") for pid, t in triage.items() if t.get("class") == "system"}
 
     # ── search ──
     def search(self, query: str, limit: int = 500) -> dict:

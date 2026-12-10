@@ -49,6 +49,19 @@ class SyncTests(unittest.TestCase):
         self.assertEqual([(k, f) for k, f, _, _ in r.imported], [("traits:strong", "desc")])
         self.assertEqual(self.traits()["strong"]["description"], "Broad in the shoulder.")
 
+    def test_doc_description_edit_is_hand_written(self):
+        """Spec 5.2: an edit in CONTENT.md counts as hand-written, as one in
+        the editor does, so a round trip never re-marks it."""
+        sys.path.insert(0, str(ROOT / "tools"))
+        from rules_text import states
+        record = self.tmp / "tools" / "descriptions_record.json"
+        desc = self.traits()["strong"]["description"]
+        self.edit_doc(desc, "Broad in the shoulder.")
+        sync.run(self.tmp, write=True)
+        rec = states.load_record(str(record))
+        self.assertEqual(rec["trait"]["strong"], states.fingerprint(self.traits()["strong"]))
+        self.assertEqual(states.state("trait", "strong", self.traits()["strong"], rec), states.HAND)
+
     def test_json_edit_flows_into_doc(self):
         d = self.traits(); d["strong"]["description"] = "Changed by code."
         (self.tmp / TRAITS).write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")

@@ -1220,7 +1220,7 @@ func _build_item_tooltip(item: Dictionary) -> String:
 		lines.append("  " + TooltipText.technique_use_words(t).capitalize().left(1) + TooltipText.technique_use_words(t).substr(1))
 		lines.append("")
 
-	var desc = item.get("description", "")
+	var desc = TooltipText.rules_text(str(item.get("description", "")))
 	if desc != "":
 		lines.append("")
 		lines.append(desc)
@@ -1461,7 +1461,7 @@ func _show_skills_panel(unit: CombatUnit) -> void:
 				else:
 					btn.text += " [CD: %d]" % cd
 
-			btn.tooltip_text = skill_data.get("description", "")
+			btn.tooltip_text = TooltipText.rules_text(str(skill_data.get("description", "")))
 
 			var mantra_active = is_mantra and unit.active_mantras.has(perk_id)
 			if mantra_active:
@@ -1523,7 +1523,7 @@ func _get_active_skills(unit: CombatUnit) -> Array[Dictionary]:
 			result.append({
 				"id": perk_entry.get("id", ""),
 				"name": data.get("name", perk_entry.get("id", "???")),
-				"description": data.get("description", ""),
+				"description": TooltipText.rules_text(str(data.get("description", ""))),
 				"is_mantra": true,
 				"skill": data.get("skill", ""),
 			})
@@ -1542,7 +1542,7 @@ func _techniques_of(unit: CombatUnit) -> Array[Dictionary]:
 		if data.get("technique", {}).is_empty():
 			continue
 		out.append({"id": perk_entry.get("id", ""), "name": data.get("name", perk_entry.get("id", "???")),
-			"description": data.get("description", ""), "technique": data["technique"],
+			"description": TooltipText.rules_text(str(data.get("description", ""))), "technique": data["technique"],
 			"skill": data.get("skill", ""), "source": {}})
 	for slot in ["weapon_main", "weapon_off"]:
 		var item_id: String = ItemSystem.get_equipped_item(unit.character_data, slot)
@@ -1552,7 +1552,7 @@ func _techniques_of(unit: CombatUnit) -> Array[Dictionary]:
 		if item.get("technique", {}).is_empty():
 			continue
 		out.append({"id": item_id, "name": item.get("name", item_id),
-			"description": item.get("description", ""), "technique": item["technique"],
+			"description": TooltipText.rules_text(str(item.get("description", ""))), "technique": item["technique"],
 			"skill": "", "source": item})
 	return out
 

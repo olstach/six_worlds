@@ -874,7 +874,7 @@ func _update_perks_list(character: Dictionary) -> void:
 
 		# Short description
 		var desc_label = Label.new()
-		desc_label.text = perk_data.get("description", "")
+		desc_label.text = TooltipText.rules_text(str(perk_data.get("description", "")))
 		desc_label.add_theme_font_size_override("font_size", 11)
 		desc_label.add_theme_color_override("font_color", Color(0.6, 0.55, 0.5))
 		desc_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1493,7 +1493,7 @@ func _create_spell_card(spell_id: String, spell_data: Dictionary) -> PanelContai
 	card.tooltip_text = TooltipText.spell(spell_data)
 
 	# Description
-	var desc = spell_data.get("description", "")
+	var desc = TooltipText.rules_text(str(spell_data.get("description", "")))
 	if desc != "":
 		var desc_label = Label.new()
 		desc_label.text = desc
@@ -2084,7 +2084,7 @@ func _create_craft_row(row_info: Dictionary, reagents: int, craftable: bool) -> 
 	name_col.add_child(name_label)
 
 	# Item description (short)
-	var desc = item_data.get("description", "")
+	var desc = TooltipText.rules_text(str(item_data.get("description", "")))
 	if desc != "":
 		var desc_label = Label.new()
 		desc_label.text = desc
@@ -2336,7 +2336,7 @@ func _create_perk_card(perk_entry: Dictionary) -> PanelContainer:
 
 	# Description
 	var desc_label = RichTextLabel.new()
-	desc_label.text = data.get("description", "No description")
+	desc_label.text = TooltipText.rules_text(str(data.get("description", "No description")))
 	desc_label.fit_content = true
 	desc_label.custom_minimum_size = Vector2(176, 120)
 	desc_label.add_theme_font_size_override("normal_font_size", 12)

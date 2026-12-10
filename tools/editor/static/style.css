@@ -64,3 +64,18 @@ td.zero { background: #3a1d1d; color: var(--dim); }
 .diff { display: flex; gap: 1em; } .diff > div { flex: 1; min-width: 0; }
 details summary { cursor: pointer; color: var(--dim); }
 .hint { color: var(--dim); }
+
+/* editing (phase 4) */
+textarea { width: 100%; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  padding: .5em; font: inherit; }
+.text.preview { margin-top: .3em; font-size: .9em; }
+input.num { width: 6em; background: var(--panel); color: var(--value); border: 1px solid var(--line); }
+button { background: var(--indigo); color: var(--ink); border: 1px solid var(--gold); border-radius: 3px;
+  padding: .15em .7em; cursor: pointer; font: inherit; }
+button.primary { background: var(--red); }
+.banner { background: #2a2235; border: 1px solid var(--gold); padding: .5em .8em; margin: .6em 0; }
+.banner.bad { border-color: #ff8a80; color: #ffcdd2; }
+#contentmd { margin: 0; border-width: 0 0 1px; }
+.reviewtabs a { margin-right: .8em; color: var(--dim); } .reviewtabs a.on { color: var(--gold); }
+h3 button { font-size: .75em; margin-left: .6em; }
+#msg:not(:empty) { position: sticky; top: 0; z-index: 2; }

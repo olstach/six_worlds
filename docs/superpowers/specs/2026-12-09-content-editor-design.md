@@ -423,3 +423,21 @@ Plan: `docs/superpowers/plans/2026-12-10-content-editor-phase3.md`.
 - `WoundSystem.WOUND_TYPES`, `GameState.WORLDS` and
   `RelationshipSystem.BANDS` are data now (`wounds.json`, `worlds.json`,
   `relationships.json`), read through `VocabData.data_file`.
+
+### Phase 4 (2026-12-10)
+
+Plan: `docs/superpowers/plans/2026-12-10-content-editor-phase4.md`.
+
+- The editor edits numbers, description and flavor (`tools/editor/edit.py`).
+  Every save syncs `CONTENT.md` in, refuses an entry changed since the page
+  read it, writes through `jsonio`, keeps generated descriptions generated
+  (across entries: an aura's number moves the status that carries it),
+  records hand-written ones, runs `validate_data.py` and restores every
+  file if it fails, then syncs `CONTENT.md` out.
+- The review queue (`#review/<kind>`): keep, take the draft, move to flavor
+  and take the draft; "still true" for a stale entry. Nothing in bulk.
+- Tokens reach the data with the first draft taken, so the game shows them
+  as their words now (`TooltipText.rules_text`, the one function phase 7
+  changes). `CONTENT.md` shows them raw.
+- An edit in `CONTENT.md` now marks a description hand-written (5.2); phase
+  2 had left this out.

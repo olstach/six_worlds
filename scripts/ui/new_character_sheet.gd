@@ -211,7 +211,7 @@ func update_perks_list() -> void:
 	for perk_entry in character_perks:
 		var perk_data: Dictionary = perk_entry.get("data", {})
 		var perk_name: String = perk_data.get("name", perk_entry.get("id", "???"))
-		var perk_desc: String = perk_data.get("description", "")
+		var perk_desc: String = TooltipText.rules_text(str(perk_data.get("description", "")))
 
 		var label = Label.new()
 		label.text = perk_name

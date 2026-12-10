@@ -97,11 +97,14 @@ the glossary in `vocab.json` (`RulesText`, `Glossary`). `validate_data.py`
 fails on a description that went stale (`tools/descriptions_record.json`).
 
 To browse all of it: `python3 tools/editor/serve.py`, then
-http://127.0.0.1:8765 — the content atlas (read-only for now): every kind in
-a tab, each entry with its description, generated draft, data and what
-names it; search over the data (`op:damage type=fire`, `ref:Burning`); gaps,
-coverage grids, and what changed since the last commit. Standard library
-only, no Godot needed.
+http://127.0.0.1:8765 — the content editor: every kind in a tab, each entry
+with its description, generated draft, data and what names it; search over
+the data (`op:damage type=fire`, `ref:Burning`); gaps, coverage grids, and
+what changed since the last commit. It edits numbers, descriptions and
+flavor (each save is checked by `validate_data.py` and undone if it fails;
+`CONTENT.md` is synced both ways), and its review queue works through the
+descriptions written before the generator. Standard library only, no Godot
+needed.
 
 The classes behind those lists are worth reading before adding a stat or an
 area shape:

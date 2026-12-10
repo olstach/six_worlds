@@ -73,7 +73,7 @@ func show_item(item: Dictionary, global_pos: Vector2) -> void:
 
 	# Description — force minimum width so the label wraps correctly when floating on a CanvasLayer
 	description_label.custom_minimum_size.x = 260
-	description_label.text = item.get("description", "")
+	description_label.text = TooltipText.rules_text(str(item.get("description", "")))
 
 	# Clear old stats
 	for child in stats_container.get_children():

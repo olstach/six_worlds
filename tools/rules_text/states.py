@@ -42,15 +42,15 @@ def fingerprint(entry: dict) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
 
 
-def load_record() -> dict:
-    if not os.path.isfile(RECORD):
+def load_record(path: str = RECORD) -> dict:
+    if not os.path.isfile(path):
         return {}
-    with open(RECORD, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
 
-def save_record(record: dict) -> None:
-    with open(RECORD, "w", encoding="utf-8") as fh:
+def save_record(record: dict, path: str = RECORD) -> None:
+    with open(path, "w", encoding="utf-8") as fh:
         json.dump(record, fh, indent="\t", ensure_ascii=False, sort_keys=True)
         fh.write("\n")
 

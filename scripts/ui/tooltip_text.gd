@@ -45,6 +45,23 @@ static var SOURCE_WORDS: Dictionary = VocabData.dict("TooltipText", "SOURCE_WORD
 static var PERIODIC_WORDS: Dictionary = VocabData.dict("TooltipText", "PERIODIC_WORDS")
 
 
+## A description as the player reads it today. Rules text carries tokens
+## for its moving parts — {words|path}, {Burning|status:Burning},
+## {spell power|term:spell_power} (content editor spec 5.4) — and until the
+## game draws them live (phase 7, which changes only this function) each
+## token shows as its words. Every place that shows a description of a
+## status, spell, perk, technique, trait or item goes through here.
+static func rules_text(text: String) -> String:
+	if not "{" in text:
+		return text
+	if _token_re == null:
+		_token_re = RegEx.new()
+		_token_re.compile("\\{([^{}|]+)\\|([^{}|]+)\\}")
+	return _token_re.sub(text, "$1", true)
+
+static var _token_re: RegEx = null
+
+
 ## Full tooltip for ONE status on a unit.
 ##
 ## `status_name` is the statuses.json name ("Burning"). `entry` is the live
@@ -66,7 +83,7 @@ static func status(status_name: String, entry: Dictionary = {}, def: Dictionary 
 	lines.append(header)
 
 	# Description, where statuses.json has one (39 of 187 do).
-	var description: String = str(def.get("description", ""))
+	var description: String = rules_text(str(def.get("description", "")))
 	if description != "":
 		lines.append(description)
 
@@ -1741,7 +1758,7 @@ static func spell(spell: Dictionary, caster = null, header: bool = true) -> Stri
 	lines.append("Cost: %d mana" % SpellInfo.mana_cost(spell))
 	for line in spell_body(spell, caster):
 		lines.append(line)
-	var desc: String = str(spell.get("description", ""))
+	var desc: String = rules_text(str(spell.get("description", "")))
 	if desc != "":
 		lines.append("")
 		lines.append(desc)

@@ -2,18 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Six Worlds — content atlas</title>
+<title>Six Worlds — content editor</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <h1>Six Worlds <span>atlas</span></h1>
+  <h1>Six Worlds <span>content</span></h1>
   <form id="searchform"><input id="q" type="search" placeholder="search: op:damage type:fire · kind:perk flanked · ref:Burning · state:stale"></form>
   <nav id="views">
-    <a href="#gaps">Gaps</a><a href="#coverage">Coverage</a><a href="#changed">Changed</a><a href="#help">Help</a>
+    <a href="#review/perk">Review</a><a href="#gaps">Gaps</a><a href="#coverage">Coverage</a><a href="#changed">Changed</a><a href="#help">Help</a>
   </nav>
 </header>
 <nav id="tabs"></nav>
+<div id="contentmd" class="banner" hidden>CONTENT.md changed. Its edits come in on the next save, or <button id="importmd">import them now</button>.</div>
 <main>
   <aside id="side">
     <input id="filter" type="search" placeholder="filter this tab">

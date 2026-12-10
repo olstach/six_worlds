@@ -15,7 +15,7 @@ extends Node
 
 var failures: int = 0
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 25
+const EXPECTED_CHECKS: int = 26
 
 
 func _ready() -> void:
@@ -47,6 +47,8 @@ func _ready() -> void:
 	_check_every_spell_has_words()
 	_check_spell_wording_matches_fixture()
 	_check_perk_wording_matches_fixture()
+	# Content editor phase 4: a description's tokens read as their words.
+	_check_rules_text_tokens_show_their_words()
 
 	if checks_run != EXPECTED_CHECKS:
 		printerr("  FAIL: %d of %d checks completed — one aborted partway"
@@ -897,3 +899,15 @@ func _check_spell_wording_matches_fixture() -> void:
 				% [SPELL_WORDING_FIXTURE, differing.size(), differing.slice(0, 3)]
 				+ "godot --headless --path . tools/verify_tooltips.tscn -- --write-wording")
 	_done()
+
+
+func _check_rules_text_tokens_show_their_words() -> void:
+	var text := "It takes {5|periodic.effects.0.amount} fire damage and is {Burning|status:Burning} for the {spell duration|term:spell_duration}."
+	var want := "It takes 5 fire damage and is Burning for the spell duration."
+	var got := TooltipText.rules_text(text)
+	if got != want:
+		_fail("rules_text: %s" % got)
+	if TooltipText.rules_text("no tokens {here}") != "no tokens {here}":
+		_fail("rules_text changed a brace that is not a token")
+	_done()
+

@@ -72,6 +72,7 @@ def preview_change(old, new, width=60) -> list:
 @dataclass
 class Report:
     imported: list = field(default_factory=list)    # (key, field, old, new)
+    imported_paths: list = field(default_factory=list)  # the JSON address of each
     ignored: list = field(default_factory=list)     # (key, field)
     to_inbox: list = field(default_factory=list)    # (location, reason)
     conflicts: list = field(default_factory=list)   # (key, field, doc, json)
@@ -340,6 +341,7 @@ class _Merge:
                 # a section whose JSON holds other types needs import_field
                 self.ds.set_at(f.path, d)
             self.report.imported.append((entry.key, f.name, j, d))
+            self.report.imported_paths.append(f.path)
         elif key in self.base["fields"] and d == b:
             pass                     # only the JSON moved: it wins
         else:
@@ -522,4 +524,33 @@ def run(root: Path, write: bool, check: bool = False,
         ds.write_dirty()
         _write(doc_path, new_text)
         _write_base(base_path, new_doc, new_text, merge.notes)
+        _mark_hand_written(ds, report.imported_paths, root / "tools" / "descriptions_record.json")
     return report
+
+
+def _mark_hand_written(ds, paths, record_path: Path) -> None:
+    """A description edited in CONTENT.md is hand-written, exactly as one
+    edited in the editor (content editor spec 5.2): record the data it was
+    written against, unless the text is the generator's own draft."""
+    paths = [p for p in paths if p and p[-1] == "description"]
+    if not paths:
+        return
+    import sys
+    tools = str(Path(__file__).resolve().parent.parent)
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    from rules_text import catalog, states
+    record = states.load_record(str(record_path))
+    changed = False
+    for path in paths:
+        hit = catalog.locate(path[:-1], ds.get_at(path[:-1]))
+        if hit is None:
+            continue
+        kind, eid, entry = hit
+        if states.state(kind, eid, entry, {}) == states.GENERATED:
+            changed |= (record.get(kind) or {}).pop(eid, None) is not None
+        else:
+            states.mark_written(record, kind, eid, entry)
+            changed = True
+    if changed:
+        states.save_record(record, str(record_path))

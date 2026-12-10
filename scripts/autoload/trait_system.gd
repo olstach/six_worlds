@@ -283,7 +283,7 @@ func get_tooltip(trait_id: String) -> String:
 	if t.is_empty():
 		return ""
 	var effects := describe_effects(trait_id)
-	var flavour: String = str(t.get("description", "")).strip_edges()
+	var flavour: String = TooltipText.rules_text(str(t.get("description", ""))).strip_edges()
 	if effects.is_empty():
 		return flavour
 	if flavour.is_empty():

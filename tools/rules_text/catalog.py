@@ -46,3 +46,27 @@ def entries(kind: str, read=None) -> dict:
     if kind == "item":
         return _dicts(_read("items.json")["items"])
     raise KeyError(kind)
+
+
+# The file each kind lives in, and where in it (for locate()).
+FILES = {"statuses.json": "status", "auras.json": "aura", "zones.json": "zone",
+         "spells.json": "spell", "perks.json": "perk", "traits.json": "trait",
+         "upgrades.json": "upgrade", "items.json": "item"}
+
+
+def locate(path: tuple, entry: dict):
+    """(kind, id, entry) for the entry at a JSON address such as
+    ("resources/data/perks.json", "skill_perks", "parry"), given the entry
+    found there; None if no rules-text kind lives at that address."""
+    kind = FILES.get(str(path[0]).rsplit("/", 1)[-1])
+    if kind is None or not isinstance(entry, dict):
+        return None
+    if kind == "trait":
+        return (kind, path[1], entry) if len(path) == 2 else None
+    if len(path) != 3:
+        return None
+    if kind == "status":
+        return kind, entry.get("name"), entry
+    if path[1] in ("item_types", "rarities", "categories", "base_bonuses"):
+        return None
+    return kind, path[-1], entry

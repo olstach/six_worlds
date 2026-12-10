@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""The content editor's server (content editor phase 3: the atlas, read-only).
+"""The content editor's server (content editor phases 3-4: the atlas, and
+editing numbers, descriptions and flavor; the review queue).
 
     python3 tools/editor/serve.py            # then open http://127.0.0.1:8765
     python3 tools/editor/serve.py --port 9000
 
 Python standard library only, so it runs anywhere the repository is (WSL at
 work included), with no Godot and nothing to install. It listens on
-127.0.0.1 only. In this phase it writes nothing: every endpoint reads.
+127.0.0.1 only. Only the POST endpoints write, through tools/editor/edit.py
+(each save is checked by validate_data.py and put back if it fails; git is
+the undo).
 
     GET /api/kinds                       the tabs
     GET /api/list?kind=perk              one tab's entries
@@ -17,6 +20,15 @@ work included), with no Godot and nothing to install. It listens on
     GET /api/changed                     entries changed since HEAD
     GET /api/diff?kind=perk&id=parry     one entry in HEAD and now
     GET /api/glossary                    term -> its explanation (token hovers)
+    GET /api/review?kind=perk            the untriaged descriptions, with drafts
+    GET /api/status                      has CONTENT.md changed since the last sync?
+    POST /api/save   {kind, id, version, changes}   numbers, description, flavor
+    POST /api/review {kind, id, version, action}    keep | take | to_flavor | still_true
+    POST /api/sync                       content_sync --write now
+
+A POST must carry the header X-Six-Worlds: 1. A page on another site cannot
+send that header to this server without its permission, which it never
+gives, so only the editor's own page can write.
 
 The data is read again whenever a file under resources/data (or the
 descriptions record) changes, so an edit made elsewhere shows on the next
@@ -35,6 +47,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import atlas as atlas_mod  # noqa: E402
+import edit as edit_mod  # noqa: E402
+from content import sync as content_sync  # noqa: E402
 
 STATIC = os.path.join(HERE, "static")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -65,6 +79,28 @@ class Data:
 
 
 DATA = Data()
+EDITOR = edit_mod.Editor()
+WRITE_LOCK = threading.Lock()
+CONTENT_MD = os.path.join(atlas_mod.ROOT, "CONTENT.md")
+
+
+class Sync:
+    """When CONTENT.md was last synced, so the page can say it changed."""
+    stamp = 0.0
+
+    @classmethod
+    def run(cls):
+        report = content_sync.run(atlas_mod.ROOT, write=True)
+        cls.mark()
+        return report
+
+    @classmethod
+    def mark(cls):
+        cls.stamp = os.path.getmtime(CONTENT_MD) if os.path.exists(CONTENT_MD) else 0.0
+
+    @classmethod
+    def changed(cls) -> bool:
+        return os.path.exists(CONTENT_MD) and os.path.getmtime(CONTENT_MD) != cls.stamp
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -116,9 +152,47 @@ class Handler(BaseHTTPRequestHandler):
             return a.changed()
         if name == "glossary":
             return {k: v["description"] for k, v in a.data["glossary"].items()}
+        if name == "review":
+            return a.review(q["kind"])
+        if name == "status":
+            return {"content_md_changed": Sync.changed()}
         if name == "diff":
             return a.diff(q["kind"], q["id"])
         raise KeyError(name)
+
+    def do_POST(self):
+        url = urlparse(self.path)
+        if self.headers.get("X-Six-Worlds") != "1":
+            self._json({"error": "missing X-Six-Worlds header"}, 403)
+            return
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(length) or b"{}")
+        except ValueError:
+            self._json({"error": "the body is not JSON"}, 400)
+            return
+        with WRITE_LOCK:
+            try:
+                if url.path == "/api/save":
+                    out = EDITOR.save(body["kind"], body["id"], body["version"], dict(body.get("changes") or {}))
+                elif url.path == "/api/review":
+                    out = EDITOR.save(body["kind"], body["id"], body["version"], {"review": body["action"]})
+                elif url.path == "/api/sync":
+                    r = content_sync.run(atlas_mod.ROOT, write=True)
+                    out = {"imported": len(r.imported), "conflicts": [str(c) for c in r.conflicts],
+                           "message": r.message}
+                else:
+                    self._json({"error": "unknown %s" % url.path}, 404)
+                    return
+                Sync.mark()
+                self._json(out)
+            except edit_mod.EditError as e:
+                Sync.mark()
+                self._json({"error": str(e), "details": e.details}, e.code)
+            except KeyError as e:
+                self._json({"error": "missing %s" % e}, 400)
+            except Exception as e:
+                self._json({"error": "%s: %s" % (type(e).__name__, e)}, 500)
 
     def static(self, path: str):
         rel = "index.html" if path in ("", "/") else path.lstrip("/")
@@ -134,9 +208,16 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--port", type=int, default=8765)
     args = ap.parse_args()
+    # Edits made in CONTENT.md since the last sync come in first (spec 5.8).
+    report = Sync.run()
+    if report.conflicts or report.message:
+        print("content_sync: CONTENT.md and the data disagree; settle it with "
+              "tools/content_sync.py before saving from the editor")
+    elif report.imported:
+        print("content_sync: imported %d edit(s) from CONTENT.md" % len(report.imported))
     DATA.get()  # build once before the first click
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    print("Six Worlds content editor (read-only atlas): http://127.0.0.1:%d" % args.port)
+    print("Six Worlds content editor: http://127.0.0.1:%d" % args.port)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
