@@ -29,7 +29,8 @@ class_name TooltipText
 ## same dictionary for CONTENT.md, so a wording is changed here, once.
 ## In vocab.json; notes kept from the old literal:
 ##   Perks P3
-static var FLAG_LABELS: Dictionary = VocabData.dict("TooltipText", "FLAG_LABELS")
+## Filled with StatusRules.FLAG_NUMBERS: "[chance]% chance its hits stun" reads "25% ...".
+static var FLAG_LABELS: Dictionary = StatusRules.fill_flag_numbers(VocabData.dict("TooltipText", "FLAG_LABELS"))
 
 ## The word the header shows for each polarity.
 static var POLARITY_WORDS: Dictionary = VocabData.dict("TooltipText", "POLARITY_WORDS")

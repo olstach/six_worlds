@@ -8,6 +8,41 @@ extends RefCounted
 const SHEET_STATUS_PREFIXES: Array[String] = ["perk:", "upgrade:"]
 
 
+## The numbers behind flags whose rule is code (Electrified_Weapon's 25% stun,
+## Blurred's -20 to hit ...): {flag: {key: number}}, in vocab.json. The code
+## reads them with flag_number(); the words that describe a flag carry "[key]"
+## and get the same number from fill_flag_numbers(), so the two cannot drift.
+static var FLAG_NUMBERS: Dictionary = VocabData.dict("StatusRules", "FLAG_NUMBERS")
+
+
+## One number of a flag's rule: flag_number("stun_chance_on_hit", "chance") is 25.
+## A missing one is a loud error (and 0), never a silent default.
+static func flag_number(flag: String, key: String) -> float:
+	var numbers: Dictionary = FLAG_NUMBERS.get(flag, {})
+	if not numbers.has(key):
+		push_error("StatusRules: vocab.json StatusRules.FLAG_NUMBERS has no %s.%s" % [flag, key])
+		return 0.0
+	return float(numbers[key])
+
+
+## A table of flag words ({flag: text}) with each "[key]" replaced by that
+## flag's number: "[chance]% chance its hits stun" -> "25% chance its hits stun".
+## tools/vocab.py fill_flag_numbers is the Python twin.
+static func fill_flag_numbers(words: Dictionary) -> Dictionary:
+	# Read from the file, not FLAG_NUMBERS: TooltipText calls this while its
+	# own statics are set up, possibly before ours are (CLAUDE.md, vocab).
+	var table: Dictionary = VocabData.dict("StatusRules", "FLAG_NUMBERS")
+	var out: Dictionary = {}
+	for flag in words:
+		var text: String = str(words[flag])
+		var numbers: Dictionary = table.get(str(flag), {})
+		for key in numbers:
+			var n: float = float(numbers[key])
+			text = text.replace("[%s]" % key, str(int(n)) if n == floorf(n) else str(n))
+		out[flag] = text
+	return out
+
+
 static func is_sheet_status(status_name: String) -> bool:
 	for prefix in SHEET_STATUS_PREFIXES:
 		if status_name.begins_with(prefix):

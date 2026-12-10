@@ -7970,7 +7970,11 @@
           "op": "status",
           "action": "apply",
           "status": "Mantric_Armor",
-          "duration": "until_destroyed"
+          "duration": "until_destroyed",
+          "value": {
+            "base": 100,
+            "per_spellpower": 1
+          }
         }
       ],
       "description": "HP shield based on spellpower, 25% elemental resistance, must be destroyed before caster takes damage"

@@ -48,8 +48,12 @@ Companion documents:
       `increase_burning_damage_dealt`, `stun_chance_on_hit`,
       `attacks_have_miss_chance`, `charm_chance_on_enemy_melee_approach`,
       `prone_chance_on_movement`, `death_resistance`, `stealth_bonus`,
-      `crit_vulnerability`, `damage_on_move_attempt`, `guarded`. Each
-      number moves into the data or into the flag's wording.
+      `crit_vulnerability`, `damage_on_move_attempt`, `guarded`. **Done
+      2026-12-10:** the numbers are `vocab.json` `StatusRules.FLAG_NUMBERS`;
+      the code reads them (`StatusRules.flag_number`), the words carry
+      `[key]` and are filled from the same table (`fill_flag_numbers`, in
+      GDScript and `tools/vocab.py`), so "Its hits have a 25% chance to
+      stun". `death_resistance` has no number (once, at 1 HP).
     - A status op whose `duration` is `permanent`, `until_save` or
       `until_destroyed` gets 3 turns (`_calculate_status_duration`); three
       effects do this. Worth deciding what they should mean.
@@ -97,9 +101,9 @@ Companion documents:
           2026-12-10: they last until their own rule ends them (999, like
           `combat`). Dominate's control and Mantric Armor no longer wear off
           after three turns. `verify_combat_procs` checks it.
-    - [ ] Mantric Armor's shield is a flat 25 (the `hp_shield` default): its
-          description says "based on spellpower". Wants a `value` on the
-          spell's status op, and a number from Olaf.
+    - [x] ~~Mantric Armor's shield is a flat 25~~ — 2026-12-10: 100 + 1 per
+          spellpower (about 190 for a normal L7 caster, one L7 attack).
+          Olaf reviews spells soon.
     - [x] ~~`Air_Shield`'s hard-coded 25%~~ — 2026-12-10: a `resist.ranged`
           hold of 25 (`Resistance.DELIVERIES`); it adds to Silk's 10 instead
           of compounding. The `ranged_damage_reduction` flag is gone.
@@ -110,7 +114,11 @@ Companion documents:
     - [x] ~~Instant kills work on bosses~~ — stale: `kill` refuses bosses by
           default and a spell's fail-branch kill takes the pass branch
           (`verify_effects` checks three ways).
-    - [ ] Spell number tweaks, under- and overpowered (§16)
+    - [ ] Spell number tweaks, under- and overpowered (§16) — Olaf is
+          setting them on the review page,
+          https://claude.ai/artifact/5Cp71CxwhCirJwiYSWWXAU (edits saved
+          in its db, collection `edits`, one doc per spell, `changes` a list
+          of {f: data path, v: value})
     - [x] ~~Combat minors (§13a)~~ — 2026-12-10: auras seed once at fight
           start (`prepare_everyone_for_combat`); the paired aim restores in
           reverse; a `live` hold counts 0 inside its own working-out. Each
@@ -119,11 +127,11 @@ Companion documents:
           triggers since perk normalization P1; nothing is hard-coded.
     - [x] ~~A consumable floor for hell enemy kits~~ — 2026-12-10: an
           archetype with its own `consumables` list always carries one of
-          the cheapest thing on it. (The powder train is still set to `hard`
-          from before; it could go back to `normal`.)
+          the cheapest thing on it. The powder train is back at `medium`
+          (every grenadier carries bombs there now; 16 of 40 did before).
   - **A few hours each**
-    - [ ] 11 flags whose numbers live only in code → into the data (content
-          editor findings)
+    - [x] ~~11 flags whose numbers live only in code → into the data~~
+          (2026-12-10, `StatusRules.FLAG_NUMBERS`)
     - [ ] Spell duplicates to merge or give separate jobs (§16)
     - [ ] ~14 groups of identical statuses (§17)
     - [ ] Racial resistances — all 47 races are `{}` (§1)

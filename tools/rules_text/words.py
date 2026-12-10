@@ -15,7 +15,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from vocab import vocab_dict, vocab_list  # noqa: E402
+from vocab import fill_flag_numbers, vocab_dict, vocab_list  # noqa: E402
 
 IT, YOU = "it", "you"
 
@@ -72,7 +72,7 @@ def personal(template: str, person: str) -> str:
 
 def flag(name: str, person: str) -> str:
     """A flag as a sentence: 'It cannot move.' / 'You cannot move.'"""
-    return personal(_rules("FLAGS")[name], person)
+    return personal(fill_flag_numbers(name, _rules("FLAGS")[name]), person)
 
 
 def glossary() -> dict:

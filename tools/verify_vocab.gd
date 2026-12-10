@@ -279,7 +279,8 @@ func _pairs() -> Dictionary:
 	p["Ground.OBSTACLES"] = [Ground.OBSTACLES, VocabData.list("Ground", "OBSTACLES")]
 	p["DamageType.CATEGORIES"] = [DamageType.CATEGORIES, VocabData.list("DamageType", "CATEGORIES")]
 	p["DamageType.RESISTANCE_SCOPES"] = [DamageType.RESISTANCE_SCOPES, VocabData.list("DamageType", "RESISTANCE_SCOPES")]
-	p["TooltipText.FLAG_LABELS"] = [TooltipText.FLAG_LABELS, VocabData.dict("TooltipText", "FLAG_LABELS")]
+	p["TooltipText.FLAG_LABELS"] = [TooltipText.FLAG_LABELS,
+		StatusRules.fill_flag_numbers(VocabData.dict("TooltipText", "FLAG_LABELS"))]
 	p["TooltipText.POLARITY_WORDS"] = [TooltipText.POLARITY_WORDS, VocabData.dict("TooltipText", "POLARITY_WORDS")]
 	p["TooltipText.TRIGGER_WORDS"] = [TooltipText.TRIGGER_WORDS, VocabData.dict("TooltipText", "TRIGGER_WORDS")]
 	p["TooltipText.SOURCE_WORDS"] = [TooltipText.SOURCE_WORDS, VocabData.dict("TooltipText", "SOURCE_WORDS")]

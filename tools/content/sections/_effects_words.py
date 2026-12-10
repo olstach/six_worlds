@@ -34,6 +34,19 @@ def _words(name: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8")).get("TooltipText", {}).get(name, {})
 
 
+def _fill_flag(flag: str, text: str) -> str:
+    """A flag's words with StatusRules.FLAG_NUMBERS put in (tools/vocab.py
+    fill_flag_numbers does the same; unchanged in a copy without the game)."""
+    path = _ROOT / "resources/data/vocab.json"
+    if not path.is_file():
+        return text
+    numbers = json.loads(path.read_text(encoding="utf-8")).get("StatusRules", {}) \
+        .get("FLAG_NUMBERS", {}).get(flag, {})
+    for key, n in numbers.items():
+        text = text.replace("[%s]" % key, str(int(n) if float(n).is_integer() else n))
+    return text
+
+
 def _damage_names() -> dict:
     path = _ROOT / "resources/data/damage_types.json"
     if not path.is_file():
@@ -51,7 +64,9 @@ def _aura_names() -> dict:
     return {k: str(v.get("name", k)) for k, v in auras.items() if isinstance(v, dict)}
 
 
-FLAG_LABELS = _words("FLAG_LABELS")
+# Filled with StatusRules.FLAG_NUMBERS ("[chance]% chance its hits stun" ->
+# "25% ..."), as TooltipText.FLAG_LABELS is in the game.
+FLAG_LABELS = {k: _fill_flag(k, str(v)) for k, v in _words("FLAG_LABELS").items()}
 
 
 def _vocab_int(name: str, default: int) -> int:

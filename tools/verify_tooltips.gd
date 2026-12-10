@@ -618,6 +618,8 @@ func _check_every_flag_has_words() -> void:
 	for flag in EffectVocab.FLAGS:
 		if not TooltipText.FLAG_LABELS.has(flag):
 			_fail("flag '%s' has no words in TooltipText.FLAG_LABELS" % flag)
+		elif "[" in str(TooltipText.FLAG_LABELS[flag]):
+			_fail("flag '%s' words keep an unfilled [number]: add it to StatusRules.FLAG_NUMBERS" % flag)
 		elif str(TooltipText.FLAG_LABELS[flag]).strip_edges() == "":
 			_fail("flag '%s' has empty words" % flag)
 	for flag in TooltipText.FLAG_LABELS:

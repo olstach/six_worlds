@@ -5185,7 +5185,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 8 `8`
 
-- **Stalwart Guardian** `stalwart_guardian` — target: one ally within 1 tile · a blow at it may strike whoever guards it instead (1 turn) · Armored Minor (1 turn) · costs nothing
+- **Stalwart Guardian** `stalwart_guardian` — target: one ally within 1 tile · a blow at it may strike whoever guards it instead (within 2 tiles) (1 turn) · Armored Minor (1 turn) · costs nothing
   - desc:
     > Active (1 action). Choose an adjacent ally. Until your next turn, attacks targeting that ally have a 50% chance of targeting you instead. You gain +15% Armor while guarding.
   - flavor: (empty)
@@ -7206,7 +7206,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Suffocating** `Suffocating` — negative · spellpower · 30 physical damage (or the spell's value) at the start of each turn · cannot cast spells · save constitution
   - desc: (empty)
-- **Shadow_Pinned** `Shadow_Pinned` — negative · spellpower · rooted in place · takes damage when it tries to move
+- **Shadow_Pinned** `Shadow_Pinned` — negative · spellpower · rooted in place · takes 8 damage when it tries to move
   - desc: (empty)
 - **Wrathfully_Bound** `Wrathfully_Bound` — negative · spellpower · 25 space damage (or the spell's value) at the start of each turn · cannot teleport · cannot flee the fight
   - desc: (empty)
@@ -7322,7 +7322,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: -2 Focus.
 - **Initiative_Debuff** `Initiative_Debuff` — negative · spellpower · −5 initiative
   - desc: Reduced initiative, acts later in turn order.
-- **Marked_for_Death** `Marked_for_Death` — negative · spellpower · takes 25% more physical damage · takes 25% more magic damage · vulnerable to critical hits
+- **Marked_for_Death** `Marked_for_Death` — negative · spellpower · takes 25% more physical damage · takes 25% more magic damage · +25% critical chance against it
   - desc: Marked target takes 25% more damage and is more vulnerable to critical hits.
 - **Weakened** `Weakened` — negative · turns 2 · −10 accuracy · −5 damage
   - desc: (empty)
@@ -7355,9 +7355,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Fireshield** `Fireshield` — positive · spellpower · when struck in melee: 5 fire damage to the attacker (plus the spell's value)
   - desc: (empty)
-- **Fan_the_Flames** `Fan_the_Flames` — positive · spellpower · burning damage it deals is increased
+- **Fan_the_Flames** `Fan_the_Flames` — positive · spellpower · its Burning deals 50% more damage
   - desc: (empty)
-- **Electrified_Weapon** `Electrified_Weapon` — positive · spellpower · when it hits: 20% of the damage dealt as lightning damage (at least 1) to the unit it hit · its hits may stun
+- **Electrified_Weapon** `Electrified_Weapon` — positive · spellpower · when it hits: 20% of the damage dealt as lightning damage (at least 1) to the unit it hit · 25% chance its hits stun
   - desc: (empty)
 - **Levitating** `Levitating` — positive · spellpower · immune to ground effects · immune to terrain hazards
   - desc: (empty)
@@ -7371,9 +7371,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Poison_Skin** `Poison_Skin` — positive · spellpower · when struck in melee: Poisoned (3 turns) on the attacker, unless already Poisoned
   - desc: (empty)
-- **Chameleon** `Chameleon` — positive · spellpower · harder to spot
+- **Chameleon** `Chameleon` — positive · spellpower · +6 to the DC to spot it
   - desc: (empty)
-- **Blurred** `Blurred` — positive · spellpower · +15 dodge · its attacks may miss
+- **Blurred** `Blurred` — positive · spellpower · +15 dodge · attacks against it have −20 to hit
   - desc: (empty)
 - **Mirror_Images** `Mirror_Images` — positive · spellpower · its copies absorb attacks
   - desc: (empty)
@@ -7399,15 +7399,15 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Pain_Mirror** `Pain_Mirror` — positive · spellpower · when struck: reflects 50% of the damage taken as physical damage to the attacker
   - desc: (empty)
-- **Ancestral_Vengeance** `Ancestral_Vengeance` — positive · spellpower · hits harder when an ally dies
+- **Ancestral_Vengeance** `Ancestral_Vengeance` — positive · spellpower · gains Rage for 2 turns when an ally dies
   - desc: (empty)
 - **Karmic_Bond** `Karmic_Bond` — positive · spellpower · shares 75% of healing with its bond
   - desc: (empty)
 - **Eternal_Vow** `Eternal_Vow` — positive · spellpower · returns next turn if it dies
   - desc: (empty)
-- **Ancestors_Blessing** `Ancestors_Blessing` — positive · spellpower · +3 initiative · +5 accuracy · +5 dodge · +3 damage · +5 armor · +3 crit chance · +3 spellpower · resists death
+- **Ancestors_Blessing** `Ancestors_Blessing` — positive · spellpower · +3 initiative · +5 accuracy · +5 dodge · +3 damage · +5 armor · +3 crit chance · +3 spellpower · survives one killing blow at 1 HP
   - desc: (empty)
-- **Shadow_Cloaked** `Shadow_Cloaked` — positive · spellpower · +15 dodge · slips into stealth · harder to spot
+- **Shadow_Cloaked** `Shadow_Cloaked` — positive · spellpower · +15 dodge · slips into stealth · +6 to the DC to spot it
   - desc: (empty)
 - **Armored_Minor** `Armored_Minor` — positive · spellpower · physical resistance +25%
   - desc: (empty)
@@ -7594,7 +7594,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ## Aura `aura`
 
-- **Magnetizing_Aura** `Magnetizing_Aura` — positive · spellpower · may charm enemies that approach in melee
+- **Magnetizing_Aura** `Magnetizing_Aura` — positive · spellpower · 25% chance to charm a melee attacker
   - desc: (empty)
 - **Favorable_Wind** `Favorable_Wind` — positive · spellpower · aura: Favorable Wind
   - desc: (empty)
@@ -7628,7 +7628,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ## Negative `negative`
 
-- **Slippery_Terrain** `Slippery_Terrain` — negative · spellpower · may fall prone when moving
+- **Slippery_Terrain** `Slippery_Terrain` — negative · spellpower · 35% chance to fall prone when moving
   - desc: (empty)
 - **Force_Miss** `Force_Miss` — negative · turns 1 · its next attack misses
   - desc: The next attack made by this unit automatically misses.
@@ -7856,7 +7856,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Each dodge flows into the next.
 - **Unyielding** `Unyielding` — positive · turns 3 · +30% of its base armor armor · +30% of its base damage damage · immune to stunned
   - desc: Pressed to the edge, it will not be moved.
-- **Last_Breath** `Last_Breath` — positive · permanent · resists death
+- **Last_Breath** `Last_Breath` — positive · permanent · survives one killing blow at 1 HP
   - desc: Once, a killing blow leaves one breath.
 - **Ranging** `Ranging` — positive · turns 1 · +8 accuracy
   - desc: Each shot finds the range for the next.
