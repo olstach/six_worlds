@@ -1,0 +1,30 @@
+{
+  "_comment": "Opinion bands between two party members (RelationshipSystem). Order matters: a pair's band is the first, from the top, whose min its opinion (-100..100) reaches. Moved from RelationshipSystem.BANDS (content editor phase 3).",
+  "bands": [
+    {
+      "min": 60,
+      "id": "sworn",
+      "label": "Sworn"
+    },
+    {
+      "min": 25,
+      "id": "warm",
+      "label": "Warm"
+    },
+    {
+      "min": -24,
+      "id": "neutral",
+      "label": "Neutral"
+    },
+    {
+      "min": -59,
+      "id": "cool",
+      "label": "Cool"
+    },
+    {
+      "min": -100,
+      "id": "rival",
+      "label": "Rivals"
+    }
+  ]
+}

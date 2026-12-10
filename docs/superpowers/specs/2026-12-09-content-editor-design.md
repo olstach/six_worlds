@@ -405,3 +405,21 @@ Plan: `docs/superpowers/plans/2026-12-09-content-editor-phase2.md`.
     included.
   - shop discounts stop at 50%.
   - `spell_damage_reduction` and `ranged_damage_reduction` are 25%.
+
+### Phase 3 (2026-12-10)
+
+Plan: `docs/superpowers/plans/2026-12-10-content-editor-phase3.md`.
+
+- `python3 tools/editor/serve.py`, then http://127.0.0.1:8765. Standard
+  library only; the page is plain JS with no build step. Read-only.
+- `tools/editor/atlas.py` is the model: 25 tabs (spec 5.8's, plus
+  backgrounds, encounters, wounds, worlds and relationship bands), links
+  both ways, search over the data (`op:damage type=fire`, `kind:perk
+  flanked`, `ref:Burning`, `state:stale`), gaps, coverage grids, and what
+  changed per entry against `git show HEAD:`. Rules text, states and
+  problems come from `tools/rules_text`, as in `validate_data.py`.
+- References are read off the data by key (`atlas.REF_KEYS`); a test fails
+  on a key whose strings are ids and that the atlas does not classify.
+- `WoundSystem.WOUND_TYPES`, `GameState.WORLDS` and
+  `RelationshipSystem.BANDS` are data now (`wounds.json`, `worlds.json`,
+  `relationships.json`), read through `VocabData.data_file`.

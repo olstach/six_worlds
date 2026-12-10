@@ -17,11 +17,6 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 # Python files that still open a named .gd file, and why. Every other value a
 # tool needs comes from vocab.json. A new entry here needs a reason.
 GD_READERS_ALLOWED = {
-    # Content tables still written in GDScript; they move to data files of
-    # their own (TODO), not into the vocabulary.
-    ("effect_check.py", "scripts/autoload/game_state.gd"),          # WORLDS
-    ("validate_data.py", "scripts/autoload/relationship_system.gd"),  # bands
-    ("validate_data.py", "scripts/autoload/wound_system.gd"),       # WOUND_TYPES
     # A scan of code (the match arms), not a value read.
     ("test_effect_vocab.py", "scripts/autoload/aoe_resolver.gd"),
 }

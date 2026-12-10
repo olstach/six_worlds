@@ -24,14 +24,16 @@ extends Node
 ## The overworld shows a toast; events can key off the new band.
 signal relationship_changed(name_a: String, name_b: String, band: String)
 
-## Opinion bands. Order matters — get_band() walks these from the top down.
-const BANDS: Array[Dictionary] = [
-	{"min": 60, "id": "sworn", "label": "Sworn"},
-	{"min": 25, "id": "warm", "label": "Warm"},
-	{"min": -24, "id": "neutral", "label": "Neutral"},
-	{"min": -59, "id": "cool", "label": "Cool"},
-	{"min": -100, "id": "rival", "label": "Rivals"},
-]
+## Opinion bands, from resources/data/relationships.json. Order matters —
+## get_band() walks these from the top down.
+var BANDS: Array[Dictionary] = _load_bands()
+
+
+static func _load_bands() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for band in VocabData.data_file("relationships.json").get("bands", []):
+		out.append(band)
+	return out
 
 ## Trait-derived baseline weights.
 const SHARED_TAG_BONUS: int = 4          # per bond tag both characters carry

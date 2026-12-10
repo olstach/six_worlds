@@ -145,6 +145,11 @@ both are kept current; this section is only a summary.**
   rule the code applies that the draft cannot state is a gap to fix, not to
   hide. American spelling throughout
   (Olaf, 2026-12-09): fix a British spelling where you meet it, no sweeps
+- The content editor is `tools/editor/` (`serve.py`, stdlib; the model is
+  `atlas.py`). A new data field that names other entries goes in
+  `atlas.REF_KEYS` (`tools/test_editor.py` fails until it is classified).
+  Wounds, worlds and relationship bands are data (`wounds.json`,
+  `worlds.json`, `relationships.json`, read via `VocabData.data_file`)
 - Character trait/quirk lists live in `character["traits"]` (traits.json);
   the old QuirkSystem/quirks.json are gone
 - Statuses, auras and zones in `statuses.json`/`auras.json`/`zones.json` are

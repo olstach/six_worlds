@@ -63,6 +63,24 @@ static func text(owner: String, name: String) -> String:
 	return str(_lookup(owner, name))
 
 
+## Any data file under resources/data, parsed, with whole numbers as ints the
+## same way the vocabulary's are. For content tables that used to be GDScript
+## literals (wounds.json, worlds.json, relationships.json): the code that
+## used them expects ints where the literal had them.
+static func data_file(file_name: String) -> Dictionary:
+	var path := "res://resources/data/" + file_name
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("VocabData: cannot open %s" % path)
+		return {}
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("VocabData: %s is not a JSON object" % path)
+		return {}
+	return _ints(parsed)
+
+
 ## Every owner and its names, for tools that list the vocabulary.
 static func all() -> Dictionary:
 	_ensure_loaded()

@@ -142,45 +142,20 @@ var _quest_pool: Dictionary = {}
 # Reset on scene load; NOT saved to disk.
 var overworld_log: Array[String] = []
 
-# World definitions
-var WORLDS: Dictionary = {
-	"hell": {
-		"name": "Hell Realm",
-		"description": "A realm of suffering split between freezing cold and scorching heat",
-		"boss_defeated": false,
-		"next_world": "hungry_ghost"
-	},
-	"hungry_ghost": {
-		"name": "Hungry Ghost Realm", 
-		"description": "A realm of endless craving and dissatisfaction",
-		"boss_defeated": false,
-		"next_world": "animal"
-	},
-	"animal": {
-		"name": "Animal Realm",
-		"description": "A realm of instinct and survival",
-		"boss_defeated": false,
-		"next_world": "human"
-	},
-	"human": {
-		"name": "Human Realm",
-		"description": "A realm of potential and choice",
-		"boss_defeated": false,
-		"next_world": "asura"
-	},
-	"asura": {
-		"name": "Asura Realm",
-		"description": "A realm of conflict and jealousy",
-		"boss_defeated": false,
-		"next_world": "god"
-	},
-	"god": {
-		"name": "God Realm",
-		"description": "A realm of bliss and complacency",
-		"boss_defeated": false,
-		"next_world": null  # Final realm
-	}
-}
+# World definitions, from resources/data/worlds.json (name, description,
+# next_world). boss_defeated is run state, not data: it starts false here and
+# is saved with the run.
+var WORLDS: Dictionary = _load_worlds()
+
+
+static func _load_worlds() -> Dictionary:
+	var out: Dictionary = {}
+	var worlds: Dictionary = VocabData.data_file("worlds.json").get("worlds", {})
+	for world_id in worlds:
+		var info: Dictionary = (worlds[world_id] as Dictionary).duplicate()
+		info["boss_defeated"] = false
+		out[world_id] = info
+	return out
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color.BLACK)

@@ -96,6 +96,13 @@ drafted from the data by `tools/rules_text/` (`python3 tools/rules_text.py
 the glossary in `vocab.json` (`RulesText`, `Glossary`). `validate_data.py`
 fails on a description that went stale (`tools/descriptions_record.json`).
 
+To browse all of it: `python3 tools/editor/serve.py`, then
+http://127.0.0.1:8765 — the content atlas (read-only for now): every kind in
+a tab, each entry with its description, generated draft, data and what
+names it; search over the data (`op:damage type=fire`, `ref:Burning`); gaps,
+coverage grids, and what changed since the last commit. Standard library
+only, no Godot needed.
+
 The classes behind those lists are worth reading before adding a stat or an
 area shape:
 

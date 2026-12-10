@@ -1,0 +1,35 @@
+{
+  "_comment": "The six realms in the order a run climbs them (GameState.WORLDS). next_world is the realm a defeated boss unlocks; null for the last. Whether a boss is defeated is run state, added when the game loads this file, not data. Moved from GameState.WORLDS (content editor phase 3).",
+  "worlds": {
+    "hell": {
+      "name": "Hell Realm",
+      "description": "A realm of suffering split between freezing cold and scorching heat",
+      "next_world": "hungry_ghost"
+    },
+    "hungry_ghost": {
+      "name": "Hungry Ghost Realm",
+      "description": "A realm of endless craving and dissatisfaction",
+      "next_world": "animal"
+    },
+    "animal": {
+      "name": "Animal Realm",
+      "description": "A realm of instinct and survival",
+      "next_world": "human"
+    },
+    "human": {
+      "name": "Human Realm",
+      "description": "A realm of potential and choice",
+      "next_world": "asura"
+    },
+    "asura": {
+      "name": "Asura Realm",
+      "description": "A realm of conflict and jealousy",
+      "next_world": "god"
+    },
+    "god": {
+      "name": "God Realm",
+      "description": "A realm of bliss and complacency",
+      "next_world": null
+    }
+  }
+}

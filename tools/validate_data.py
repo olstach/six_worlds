@@ -90,12 +90,8 @@ KARMA_REALMS = {"hell", "hungry_ghost", "animal", "human", "asura", "god"}
 EVENT_TRIGGERS = {"camp", "trait", "relationship"}
 
 # Relationship bands, read from the system rather than restated here.
-_rel_src = open(os.path.join(ROOT, "scripts/autoload/relationship_system.gd"), encoding="utf-8").read()
-RELATIONSHIP_BANDS = set(re.findall(r'"id":\s*"(\w+)"', _rel_src))
-
-_wound_src = open(os.path.join(ROOT, "scripts/autoload/wound_system.gd"), encoding="utf-8").read()
-_m = re.search(r"const WOUND_TYPES: Dictionary = \{(.*?)\n\}", _wound_src, re.S)
-WOUND_TYPES = set(re.findall(r'^\t"([a-z_]+)":', _m.group(1), re.M)) if _m else set()
+RELATIONSHIP_BANDS = {b["id"] for b in json.load(open(os.path.join(ROOT, "resources/data/relationships.json"), encoding="utf-8"))["bands"]}
+WOUND_TYPES = set(json.load(open(os.path.join(ROOT, "resources/data/wounds.json"), encoding="utf-8"))["wounds"])
 
 errors = []
 

@@ -35,7 +35,10 @@ Companion documents:
       drafts a description for every status, aura, zone, spell, perk, trait,
       upgrade and item (`tools/rules_text.py --report perk`); wording and
       glossary in `vocab.json`; a stale description fails `validate_data`.
-      Next: phase 3, the atlas.
+      **Phase 3 built 2026-12-10** (plan `...-phase3.md`): the read-only
+      atlas, `python3 tools/editor/serve.py` — tabs, links both ways, search
+      over the data, gaps, coverage, what changed. Next: phase 4, editing
+      and the review queue.
   - [ ] Found by the generator, for Olaf:
     - Flags whose numbers live only in code, so their text can only say
       "more" or "may": `attack_damage_buff_when_ally_dies`,
@@ -57,12 +60,8 @@ Companion documents:
         2026-12-09: statuses speak of "it", durations in turns (zones and
         summon lifetimes in rounds, as the game counts them), American
         spelling, no MTG habits beyond the split of mechanics and flavor.
-  - [ ] Content tables still written in GDScript, which the editor will want
-        as data: `WoundSystem.WOUND_TYPES` (names and descriptions),
-        `RelationshipSystem`'s bands, `GameState.WORLDS`. Each moves to a
-        data file of its own (not into the vocabulary) before the atlas
-        (phase 3) shows them; `tools/test_vocab.py` allows their Python
-        readers until then.
+  - [x] ~~Content tables still written in GDScript~~ — moved 2026-12-10:
+        `wounds.json`, `worlds.json`, `relationships.json`.
   - [ ] Balance note: with no summon cap, Mirror Image by the strong
         reference caster makes 39 images (2 + 1 per 40 spellpower). The knob
         is the spell's `per_spellpower`, not a cap — worth a look in play.

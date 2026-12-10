@@ -1,0 +1,66 @@
+/* Thangka colors on a dark ground: deep red, gold, indigo. Tokens use the
+   game's two token colors (spec 5.4): yellow for live values, blue for
+   keywords. */
+:root {
+  --ground: #16131c; --panel: #1f1a28; --line: #3a2f45;
+  --ink: #e8e0d0; --dim: #9a8fa6; --red: #a8322d; --gold: #d4a84a;
+  --indigo: #3b3f8c; --value: #E6C040; --keyword: #7FB2E5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink);
+  font: 14px/1.45 system-ui, sans-serif; height: 100vh; display: flex; flex-direction: column; }
+a { color: var(--keyword); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header { display: flex; align-items: center; gap: 1em; padding: .4em 1em;
+  background: linear-gradient(90deg, var(--red), #5e1c1a); border-bottom: 2px solid var(--gold); }
+header h1 { margin: 0; font-size: 1.15em; color: var(--gold); letter-spacing: .05em; }
+header h1 span { color: var(--ink); font-weight: normal; }
+#searchform { flex: 1; }
+#q { width: 100%; padding: .35em .6em; background: var(--ground); color: var(--ink);
+  border: 1px solid var(--gold); border-radius: 3px; }
+#views a { margin-left: .8em; color: var(--ink); }
+#tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: .3em 1em; background: var(--panel);
+  border-bottom: 1px solid var(--line); }
+#tabs a { padding: .15em .55em; border-radius: 3px; color: var(--dim); }
+#tabs a.on { background: var(--indigo); color: var(--ink); }
+#tabs a small { opacity: .6; margin-left: .25em; }
+main { flex: 1; display: flex; min-height: 0; }
+#side { width: 300px; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+#filter { margin: .4em; padding: .3em .5em; background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
+#list { overflow-y: auto; flex: 1; padding-bottom: 2em; }
+#list h4 { margin: .6em .6em .2em; color: var(--gold); font-size: .8em; text-transform: uppercase; letter-spacing: .05em; }
+#list a { display: flex; justify-content: space-between; padding: .1em .8em; color: var(--ink); }
+#list a.on { background: var(--indigo); }
+#pane { flex: 1; overflow-y: auto; padding: 1em 2em 4em; }
+h2 { margin: 0 0 .1em; color: var(--gold); }
+h3 { color: var(--gold); border-bottom: 1px solid var(--line); margin: 1.4em 0 .5em; font-size: 1em; }
+.meta { color: var(--dim); font-size: .9em; }
+.text { background: var(--panel); border-left: 3px solid var(--gold); padding: .5em .8em; white-space: pre-wrap; }
+.text.flavor { font-style: italic; border-color: var(--red); }
+.text.draft { border-color: var(--indigo); }
+.text:empty::before { content: "(none)"; color: var(--dim); }
+.tok { border-radius: 2px; padding: 0 .1em; }
+.tok.value { color: var(--value); border-bottom: 1px dotted var(--value); cursor: help; }
+.tok.keyword { color: var(--keyword); cursor: help; }
+.state { font-size: .75em; padding: 0 .4em; border-radius: 8px; border: 1px solid var(--line); color: var(--dim); }
+.state.stale { color: #ff8a80; border-color: #ff8a80; }
+.state.untriaged { color: var(--gold); }
+.state.hand-written, .state.generated { color: #9ccc65; }
+.problems li { color: #ff8a80; }
+.links { columns: 3 220px; margin: 0; padding-left: 1.2em; }
+.links small { color: var(--dim); }
+ul.tree { list-style: none; padding-left: 1.2em; margin: 0; border-left: 1px dotted var(--line); }
+ul.tree.top { border: none; padding-left: 0; }
+.k { color: var(--gold); }
+.n { color: var(--value); }
+.s { color: #c5e1a5; }
+.b { color: var(--keyword); }
+pre { background: var(--panel); padding: .8em; overflow-x: auto; font-size: .85em; }
+table { border-collapse: collapse; margin: .5em 0; }
+td, th { border: 1px solid var(--line); padding: .15em .5em; text-align: right; }
+th { color: var(--gold); font-weight: normal; }
+td:first-child, th:first-child { text-align: left; }
+td.zero { background: #3a1d1d; color: var(--dim); }
+.diff { display: flex; gap: 1em; } .diff > div { flex: 1; min-width: 0; }
+details summary { cursor: pointer; color: var(--dim); }
+.hint { color: var(--dim); }

@@ -15,11 +15,17 @@ def _read(name: str):
         return json.load(fh)
 
 
+_reader = _read
+
+
 def _dicts(d: dict) -> dict:
     return {k: v for k, v in d.items() if isinstance(v, dict) and not k.startswith("_")}
 
 
-def entries(kind: str) -> dict:
+def entries(kind: str, read=None) -> dict:
+    """`read(name)` returns a data file parsed; the default reads the disk
+    (the atlas passes one that reads git HEAD, to see what changed)."""
+    _read = read or _reader
     if kind == "status":
         return {r["name"]: r for r in _read("statuses.json")["statuses"]}
     if kind == "aura":
