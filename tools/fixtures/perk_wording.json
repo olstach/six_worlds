@@ -225,10 +225,10 @@
 		"costs 4 stamina"
 	],
 	"borrowed_force": [
-		"when a melee blow misses it: Borrowed Force (1 turn)"
+		"when a melee blow misses it: Borrowed Force (1 attack)"
 	],
 	"borrowed_opening": [
-		"when a melee blow misses it: Seized Opening (1 turn)"
+		"when a melee blow misses it: Seized Opening (1 attack)"
 	],
 	"brace_for_impact": [
 		"target: yourself",
@@ -275,7 +275,7 @@
 		"costs nothing, once a turn, a free action"
 	],
 	"calm_mind": [
-		"+15 mental resistance pct"
+		"+15% mental resistance"
 	],
 	"carry_the_world": [
 		"+30 weight limit"
@@ -674,7 +674,7 @@
 		"−15% mercenary recruit cost"
 	],
 	"hit_back_harder": [
-		"when it takes damage: Hit Back (1 turn)"
+		"when it takes damage: Hit Back (1 attack)"
 	],
 	"hold_the_line": [
 		"pushed resistance +25%"
@@ -1153,7 +1153,7 @@
 	],
 	"sacred_authority": [
 		"spell healing x1.25 (for aoe spells)",
-		"when its spell lands: Emboldened (1 turn) on the unit it landed on"
+		"when its spell lands: Emboldened (1 attack) on the unit it landed on"
 	],
 	"sapping_touch": [
 		"when its spell lands: drains 5% of max mana"
@@ -1248,7 +1248,7 @@
 		"when its spell lands (around it, within 3 tiles): heals 15% of that damage, heals 10% of that damage"
 	],
 	"spell_like_a_knife": [
-		"when its spell lands: Knife Ready (1 turn)"
+		"when its spell lands: Knife Ready (1 cast)"
 	],
 	"spreading_flame": [
 		"aura: Spreading Flame"

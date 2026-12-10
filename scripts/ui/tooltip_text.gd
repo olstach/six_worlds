@@ -455,6 +455,12 @@ static func _effect_sentence(effect: Dictionary, entry: Dictionary, on: String, 
 				text = "%s as %s damage for each %s stack on the target" % [_scale_amount_words(sc.get("amount", 0)),
 					kind, str(sc["per"]).trim_prefix("status_stack:").replace("_", " ")]
 				scaled_already = true
+			elif typeof(amount) == TYPE_DICTIONARY and amount.has("pct_of"):
+				# A share already names its number ("25% of its base damage"),
+				# so it is dealt AS damage rather than followed by the word again.
+				text = "%s as %s damage" % [_amount_words(amount, entry), kind]
+				if who == "":
+					text += note
 			else:
 				text = "%s %s damage" % [_amount_words(amount, entry), kind]
 				if who == "":
@@ -778,7 +784,17 @@ static func _status_sentence(effect: Dictionary, who: String) -> String:
 	var duration = effect.get("duration", 1)
 	var turns_text: String
 	if typeof(duration) in [TYPE_INT, TYPE_FLOAT]:
-		turns_text = "%d turn%s" % [int(duration), "" if int(duration) == 1 else "s"]
+		# The number counts in the status's own clock: most count turns, but a
+		# few count the attacks or casts their holder makes ("2 attacks").
+		var clock: String = "turn"
+		if str(effect.get("status", "")) != "event.statuses":
+			var clock_kind: String = str(CombatManager.get_status_definition(
+				str(effect.get("status", ""))).get("duration", {}).get("kind", "turns"))
+			if clock_kind == "attacks":
+				clock = "attack"
+			elif clock_kind == "casts":
+				clock = "cast"
+		turns_text = "%d %s%s" % [int(duration), clock, "" if int(duration) == 1 else "s"]
 	elif str(duration) == "combat":
 		turns_text = "the whole fight"
 	elif str(duration) == "until_save":

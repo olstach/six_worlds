@@ -1,6 +1,6 @@
 # Six Worlds — TODO
 
-**Last updated:** 2026-11-25
+**Last updated:** 2026-12-10
 
 The open list. Organised as: **what to do next → what is still open → designs
 waiting to be built → what got done**. The full historical checklists (every
@@ -68,6 +68,66 @@ Companion documents:
   - [ ] Balance note: with no summon cap, Mirror Image by the strong
         reference caster makes 39 images (2 + 1 per 40 spellpower). The knob
         is the spell's `per_spellpower`, not a cap — worth a look in play.
+
+- [ ] **The open list, fastest first (2026-12-10).** Estimates are rough.
+      Each points at its full entry further down.
+  - **Minutes**
+    - [x] ~~Stale entries ticked: stat modifiers ticking twice, Oily Skin's
+          `cumulative`, the acid `Corroded`, Magnetizing Aura's `special`,
+          the two built §9 lines (item auras, ritual robes), the leech/drone note.~~
+    - [x] ~~`slashing_blade` placeholder description~~ — took the draft.
+    - [x] ~~Tooltip wording minors (§13a)~~ — "damage damage", "(1 turn)" on
+          attack/cast clocks, raw `_pct` stat names.
+    - [x] ~~`duration_at_most` unvalidated; `derived.armor_penalty` dead key (§13a)~~.
+    - [x] ~~Decide: Manhattan spell ranges~~ — **not deliberate** (Olaf,
+          2026-12-10): all eight directions cost the same. Fixing it is the
+          first item of the next group.
+    - [x] ~~Decide: the mana-cost anomalies~~ — **deliberate in principle**
+          (Olaf, 2026-12-10): stronger spells may cost a higher tier's mana;
+          the numbers want a lot of tinkering. In `school_notes.all`.
+  - **Under an hour each**
+    - [ ] Spell, scroll and bomb ranges count a diagonal as one step, like
+          walking, reach and blast radii (Olaf, 2026-12-10)
+    - [ ] `permanent` / `until_save` / `until_destroyed` on a status op get
+          3 turns — decide and fix the three effects (content editor findings)
+    - [ ] `Air_Shield`'s hard-coded 25% → a `ranged` resistance (§15)
+    - [ ] Heavy Armor Training's movement half: give heavy armour a movement
+          penalty (§15)
+    - [ ] Instant kills work on bosses — a boss check (§16)
+    - [ ] Spell number tweaks, under- and overpowered (§16)
+    - [ ] Combat minors (§13a): aura seeding rolls twice at fight start; the
+          paired-aim restore order; no recursion guard on `live` holds
+    - [ ] Axes' hard-coded cleave → `propagation.cleave` (§17)
+    - [ ] A consumable floor for hell enemy kits (§15)
+  - **A few hours each**
+    - [ ] 11 flags whose numbers live only in code → into the data (content
+          editor findings)
+    - [ ] Spell duplicates to merge or give separate jobs (§16)
+    - [ ] ~14 groups of identical statuses (§17)
+    - [ ] Racial resistances — all 47 races are `{}` (§1)
+    - [ ] AI rules for resurrections, party/global spells and Blink (§15)
+    - [ ] The grenadier, alchemist and tinkerer archetypes (§15)
+    - [ ] Olaf's design-call reviews: `Chilled`, mantras/Deity Yoga, stage 4
+          leftovers, stage 5 (§17)
+  - **About a day each**
+    - [ ] Content editor phase 5, the effect builder (above)
+    - [ ] Upgrade selection popup (§1)
+    - [ ] A default parley event for friendly groups (§2)
+    - [ ] Cursed items; `wound`/`sever_part` event rewards; realm wounds;
+          realm rest events (§2, §7)
+    - [ ] The three flags whose rule stays in code: `stands_fast`,
+          `treats_wounds`, `stays_hidden` (§13a)
+    - [ ] Duration as the applier's alone — 142 applications (§17)
+    - [ ] Wound icons, projectile sprites, Air/Water/Earth impact sounds —
+          need art and audio (§1)
+  - **Large or open-ended**
+    - [ ] The review queue: 1934 descriptions to triage
+    - [ ] The hell → hungry ghost → animal playthrough
+    - [ ] Olaf's prose pass; 53 grey-only events; 500 empty perk flavors (§7)
+    - [ ] Quests beyond hell's three; the unwritten hell event chains (§7)
+    - [ ] The 39 systems the P3 perks wait on (§14); the remaining 297 perks
+    - [ ] Yidam, Dharmapala, camp followers, the fallen, meta-progression
+    - [ ] Human, asura and god realms; music
 
 - [x] ~~**NEXT — one master content document, and a cleaner folder.**~~ —
       **built 2026-10-16.** `CONTENT.md` at the root holds all the writing:
@@ -1300,7 +1360,7 @@ but may not be what the game wants.
       - Blocked on this: `crafting_quality_pct`, `crafting_yield_pct`,
         `loot_quality_pct`.
 
-- [ ] ~~Item-granted auras have no consumer~~ — **built 2026-09-13**, as one
+- [x] ~~Item-granted auras have no consumer~~ — **built 2026-09-13**, as one
       system rather than the equip-time hook first sketched here. Auras are now
       declared in `resources/data/auras.json` and resolved by
       `scripts/combat/aura_system.gd`; equipment, statuses, perks and units all
@@ -1320,7 +1380,7 @@ but may not be what the game wants.
       - `radius: 99` on `avatar_of_the_storm` is how "party-wide" is currently
         spelled. It works, but a real `scope: party` would read better.
 
-- [ ] ~~Specialist ritual robes~~ — **built 2026-09-13.** Eight new graded
+- [x] ~~Specialist ritual robes~~ — **built 2026-09-13.** Eight new graded
       families (pandita robe, sage's, tantric, dreamer's, chodpa's, chodpa's
       eye covering, sorcerer's robe and hat), the black sorcerer's line renamed
       to black mantra, and the fabric ladder applied to all 108 graded
@@ -1715,7 +1775,7 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
 - [ ] **Three mechanics are flags whose rule stays in code** (the vocabulary
       cannot say them yet): `stands_fast` (Unbroken's floor), `treats_wounds`
       (Field Surgeon's mid-fight surgery), `stays_hidden` (Blend In).
-- [ ] **Wording minors:** a share reads "+25% of its base damage damage";
+- [x] **Wording minors** (fixed 2026-12-10 in `TooltipText`: a share is dealt "as" damage, an attack- or cast-counted status says attacks/casts, the five affinity `_pct` stats have `STAT_WORDS`)**:** a share reads "+25% of its base damage damage";
       a status counted in attacks or casts reads "(1 turn)"; "mental
       resistance pct" reads raw.
 - [ ] **Final review minors (deferred):** restore the defender's aim before
@@ -1726,8 +1786,8 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
       guard; (fixed in P3: an aura modify's `if` judges a plain word on the
       emitter — EMITTER_CONDITIONS — and refuses any other); fight-start aura seeding runs in
       both prepare_unit_for_combat and _begin_first_round, so a resisted aura
-      status gets a second roll; `duration_at_most` is not validated;
-      `derived.armor_penalty` is a dead key (ItemSystem reads static_modifies).
+      status gets a second roll; ~~`duration_at_most` is not validated~~ (2026-12-10: validated, and a `select` with an unknown key is refused);
+      ~~`derived.armor_penalty` is a dead key~~ (2026-12-10: already gone).
 - [x] **P2 — techniques** (built 2026-12-07; plan
       `docs/superpowers/plans/2026-12-06-perk-normalization-p2.md`): the 101
       active perks and every Kangling and Phurba are techniques run by the
@@ -1868,7 +1928,7 @@ Working effect types: `stat_bonus` (conditional and not), `stat_conversion`,
       condition on the attacker's weapon). Still blocked: `the_blade_decides`
       and `dont_lose_the_momentum` hear `parry_success` now but want stacks and
       a stamina-cost stat; `terrain_mastery` wants height, not ground.
-- [ ] **Stat modifiers tick twice per turn start.** `_process_status_effects`
+- [x] ~~**Stat modifiers tick twice per turn start.**~~ *Stale (checked 2026-12-10): `_start_current_turn` ticks them once; the second call is `_tick_durations_only`, a different path.* `_process_status_effects`
       calls `_process_stat_modifiers`, then `_process_turn_start_perks` ticks
       the same list again, so every timed buff and debuff lasts half its
       stated duration. Found 2026-10-15, not fixed — it changes every active
@@ -2255,10 +2315,10 @@ And still no race uses the plan.
       *Done 2026-10-15,* with their unread siblings that also only restated
       the status (`cannot_deal_physical`, `major_speed_boost`, `defense_bonus`,
       `short_duration`). Oily Skin keeps `cumulative: true` — see below.
-- [ ] **Oily Skin says `cumulative: true`** (`spells.json:~1380`) and nothing
+- [x] ~~**Oily Skin says `cumulative: true`**~~ *Stale (2026-12-10): the flag went with the 3b migration, and statuses stack by default.* (`spells.json:~1380`) and nothing
       reads it; Fire_Vulnerable is not `stackable`, so a second cast only
       refreshes. Make the status stack, or drop the flag.
-- [ ] **The acid bomb and flask apply `Corroded`, which is not a status**
+- [x] ~~**The acid bomb and flask apply `Corroded`, which is not a status**~~ *Stale (2026-12-10): both apply `Armor_Reduced` now.*
       (`items.json:~2690/~2993`), and the flask's `armor_reduction: 5` has no
       reader. "Eats through armour" is the item's whole point and does nothing
       beyond poison damage. Needs a Corroded status (armour down) to exist.
@@ -2366,8 +2426,8 @@ Done 2026-10-16 (branch `claude/round-3`), plus three new enemies:
 - [ ] Hell kit budgets are so small that a grenadier at `normal` buys no
       bombs (powder train set to `hard` for now). Consider a consumable floor.
 - [x] Chain Spark text says 50% damage, code deals 60%. (Now 50%, Olaf.)
-- [ ] Magnetizing Aura spell: `special.triggers_on` and
-      `special.effect: "charm_chance"` are unread.
+- [x] ~~Magnetizing Aura spell: `special.triggers_on` and
+      `special.effect: "charm_chance"` are unread.~~ *Stale (2026-12-10): `special` is gone; the spell applies the `Magnetizing_Aura` status.*
 - [x] Mirrored glove pairs count their stats on both hands — no: a pair is one item and counts once (Olaf). Done.
 - [x] AI templates: `_ai_try_cast_spell` does not know heal spells — the
       honey-keeper's `lesser_heal` is aimed at the nearest party member.
@@ -2395,11 +2455,11 @@ Done 2026-10-16 (branch `claude/round-3`), plus three new enemies:
       whole-field spells (`party`, `global`), or self-teleports (Blink, which
       the mindbender is guaranteed). Each needs its own "when is this worth
       it" rule.
-- [ ] Decision: spell, scroll and bomb ranges count without the diagonal
+- [ ] **Decided (Olaf, 2026-12-10): unify — a diagonal is one step everywhere.** Spell, scroll and bomb ranges count without the diagonal
       shortcut (Manhattan), while walking, weapon reach and blast radii count
       a diagonal as one step. Deliberate? A range-4 Firebolt cannot reach a
       target 3 tiles away diagonally.
-- [ ] `hg_swamp_leech` (support) and `animal_bhramara_drone` have no spells
+- [x] `hg_swamp_leech` (support) and `animal_bhramara_drone` have no spells
       worth a template of their own; the leech stays on `default`, the drone
       is an `enchanter` for its summons.
 - [x] Every enemy potion, bomb and oil was logged twice (the AI function and
@@ -3048,8 +3108,9 @@ a large cut to Ice Bolt, Lightning and Thunderclap in particular.
 - [ ] `surge` (L1, 5) and `geyser` (L7, 30) — low even for Water.
 - [ ] `death_bolt` (L3, 20) — below curve; its raise-on-kill is unwired.
 
-**Mana-cost anomalies** — deliberate domain surcharge or error? Decide, then
-write it in `school_notes`.
+**Mana-cost anomalies** — decided 2026-12-10: deliberate in principle (a
+stronger spell may cost a higher tier's mana), numbers to tinker with in play.
+Recorded in `school_notes.all`.
 - [ ] L5 at the L9 price (225): `mindmuck`, `rain_of_mud`, `vision_of_reality`.
 - [ ] L3 at the L5 price (75): `eerie_dirge`, `sonic_boom`, `metal_to_mud`,
       `globe_of_glass`, `heat_transfer`, `flash_of_radiance`, `fragrant_sauna`,
@@ -3077,7 +3138,7 @@ write it in `school_notes`.
       radius and no rider. Add bleed or armour-pierce.
 - [ ] `oily_skin` (L1) ⊂ `melt_armor` (L3) — fine as a ladder; oily_skin could
       instead make burning spread.
-- [ ] `slashing_blade` — description is still "Blade damage (+50% dmg/cost)".
+- [x] ~~`slashing_blade` — description is still "Blade damage (+50% dmg/cost)".~~ *2026-12-10: took the generated draft.*
 
 **Status mechanics never built** (found in the stage 2b status migration,
 `docs/plans/STATUS_MIGRATION_2026-11.md`). Each of these words sat in a

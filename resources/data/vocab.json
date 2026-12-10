@@ -2270,7 +2270,12 @@
 			"spell_dc": "to its spells' save DC",
 			"push_tiles": "tiles to every push",
 			"spell_splash": "tiles its single-target spells spread to",
-			"spell_splash_pct": "% strength where they spread"
+			"spell_splash_pct": "% strength where they spread",
+			"mental_resistance_pct": "% mental resistance",
+			"magic_resistance_pct": "% magic resistance",
+			"damage_reduction_pct": "% damage reduction",
+			"healing_pct": "% healing received",
+			"damage_pct": "% damage dealt"
 		},
 		"WORLD_WORDS": {
 			"food_use": "food eaten",

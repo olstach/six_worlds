@@ -119,6 +119,23 @@ def _status_display_names() -> list:
     return _STATUS_WORDS
 
 
+_STATUS_CLOCKS: dict = {}
+
+
+def _status_clock(name: str) -> str:
+    """The unit a status's duration counts in, as a word: "turn", or "attack"
+    / "cast" for the few that count their holder's attacks or casts
+    (TooltipText._status_sentence does the same)."""
+    if not _STATUS_CLOCKS:
+        path = _ROOT / "resources/data/statuses.json"
+        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+        for s in data.get("statuses", []):
+            if isinstance(s, dict):
+                _STATUS_CLOCKS[str(s.get("name", ""))] = str((s.get("duration") or {}).get("kind", "turns"))
+        _STATUS_CLOCKS.setdefault("", "turns")
+    return {"attacks": "attack", "casts": "cast"}.get(_STATUS_CLOCKS.get(name, "turns"), "turn")
+
+
 def _lc(text: str) -> str:
     """Lower-case the first letter ("Cannot move" -> "cannot move"), but never
     inside a status name: "Fire Resistance (..)" stays as it is. A status name
@@ -419,7 +436,8 @@ def _status_op(e: dict, who: str) -> str:
         return f"{verbs.get(action, action)} {what}"
     d = e.get("duration", 1)
     if isinstance(d, (int, float)):
-        turns = f"{int(d)} turn{'' if int(d) == 1 else 's'}"
+        clock = "turn" if e.get("status") == "event.statuses" else _status_clock(str(e.get("status", "")))
+        turns = f"{int(d)} {clock}{'' if int(d) == 1 else 's'}"
     else:
         turns = {"combat": "the whole fight", "until_save": "until it saves",
                  "permanent": "permanently",
@@ -466,6 +484,9 @@ def _effect(e: dict, on: str = "", when: str = "") -> str:
             text = (f"{_scale_amount(sc.get('amount', 0))} as {kind} damage for each "
                     f"{str(sc['per']).removeprefix('status_stack:').replace('_', ' ')} stack on the target")
             scaled_already = True
+        elif isinstance(a, dict) and "pct_of" in a:
+            # A share already names its number: dealt AS damage (TooltipText too).
+            text = f"{_amount(a)} as {kind} damage"
         else:
             text = f"{_amount(a)} {kind} damage"
         if who:

@@ -2859,7 +2859,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 5 `5`
 
-- **Borrowed Force** `borrowed_force` — when a melee blow misses it: Borrowed Force (1 turn)
+- **Borrowed Force** `borrowed_force` — when a melee blow misses it: Borrowed Force (1 attack)
   - desc: Passive trigger. When you Dodge a melee attack, your next attack gains +30% damage.
   - flavor: The enemy supplies the power.
 
@@ -3210,7 +3210,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 1 `1`
 
-- **Calm Mind** `calm_mind` — +15 mental resistance pct
+- **Calm Mind** `calm_mind` — +15% mental resistance
   - desc: +15% to all mental saving throws.
   - flavor: (empty)
 
@@ -3964,7 +3964,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 6 `6`
 
-- **Borrowed Opening** `borrowed_opening` — when a melee blow misses it: Seized Opening (1 turn)
+- **Borrowed Opening** `borrowed_opening` — when a melee blow misses it: Seized Opening (1 attack)
   - desc: Passive. When an enemy's melee attack misses you, your next unarmed attack gains +20% crit chance.
   - flavor: You learn the shape of the miss.
 
@@ -4204,7 +4204,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **One Perfect Sentence** `one_perfect_sentence` — target: yourself · +200% spellpower, +100% mana cost (for its next spell) · costs nothing, once a fight
   - desc: Active (once per combat). The next spell gains +200% Spellpower and costs double mana. (Additive with other overcast effects.)
   - flavor: (empty)
-- **Spell Like a Knife** `spell_like_a_knife` — after no_followup_needed · when its spell lands: Knife Ready (1 turn)
+- **Spell Like a Knife** `spell_like_a_knife` — after no_followup_needed · when its spell lands: Knife Ready (1 cast)
   - desc: If a single-target Sorcery spell kills the target, your next spell gains +50% Spellpower.
   - flavor: (empty)
 
@@ -4246,7 +4246,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 4 `4`
 
-- **Hit Back Harder** `hit_back_harder` — when it takes damage: Hit Back (1 turn)
+- **Hit Back Harder** `hit_back_harder` — when it takes damage: Hit Back (1 attack)
   - desc: After taking damage, your next melee attack deals +20% damage. Lasts until your next turn.
   - flavor: (empty)
 
@@ -5764,7 +5764,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Companions can use healing items on each other as a free action once per round (normally costs an action). Your Medicine bonuses apply to companion-administered healing at 50% effectiveness.
   - flavor: (empty)
-- **Sacred Authority** `sacred_authority` — needs leadership 5, white_magic 3 · spell healing x1.25 (for aoe spells) · when its spell lands: Emboldened (1 turn) on the unit it landed on
+- **Sacred Authority** `sacred_authority` — needs leadership 5, white_magic 3 · spell healing x1.25 (for aoe spells) · when its spell lands: Emboldened (1 attack) on the unit it landed on
   - desc: Area-of-effect healing spells gain +25% effectiveness. When you heal an ally, they gain +10% damage on their next attack.
   - flavor: Strength flows where faith leads.
 - **Inspiring Sermon** `inspiring_sermon` — needs persuasion 5, yoga 3
@@ -5906,7 +5906,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Damage and push enemies one tile, remains as obstacle
   - theme: stone
 - **Slashing Blade** `slashing_blade` — Earth + Space + Sorcery · L3 · 60 mana · target: one enemy · 53 slashing damage (plus spellpower)
-  - desc: Blade damage (+50% dmg/cost)
+  - desc: Costs 60 mana. Target: one enemy. The target takes 53 plus your {spell power|term:spell_power} slashing damage ({±15%|term:spell_variance}).
   - theme: blade
 - **Grounding** `grounding` — Earth + White · L3 · 40 mana · target: one ally · Constitution Buff (the spell's duration) · removes all negative effects
   - desc: Remove negative effects, buff Constitution
@@ -7162,6 +7162,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Major black damage in large AoE
   - theme: void
 
+## All `all`
+
+- **School notes** `notes`
+  - mana_cost_surcharge:
+    > Deliberate (Olaf, 2026-12-10): a spell stronger than its level may cost a higher tier's mana (mindmuck, rain_of_mud, vision_of_reality at the L9 price; eerie_dirge, sonic_boom and others at the L5 price). The exact numbers want tuning in play.
+
 # Statuses
 
 ## Control `control`
@@ -7497,7 +7503,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: The last spell killed; the next cuts deeper.
 - **Chod_Offering** `Chod_Offering` — positive · permanent · +0 spellpower (the spell's value)
   - desc: (empty)
-- **Damaru_Rhythm** `Damaru_Rhythm` — positive · permanent · when it casts a spell (at 3 stacks): Damaru Peak (1 turn), removes Damaru Rhythm
+- **Damaru_Rhythm** `Damaru_Rhythm` — positive · permanent · when it casts a spell (at 3 stacks): Damaru Peak (1 cast), removes Damaru Rhythm
   - desc: The drum's beat builds with each spell cast. At three, the rhythm peaks.
 - **Damaru_Peak** `Damaru_Peak` — positive · casts 1 · −40% mana cost
   - desc: The rhythm at its peak: the next spell costs 40% less mana.

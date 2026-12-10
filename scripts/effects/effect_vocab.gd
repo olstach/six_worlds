@@ -2559,6 +2559,15 @@ static func _validate_status(effect: Dictionary, where: String, errs: Array[Stri
 					errs.append("%s: select: %s" % [where, msg])
 			if sel.has("tag") and not StatusOps.is_tag(String(sel["tag"])):
 				errs.append("%s: select: %s" % [where, StatusOps.explain_unknown_tag(String(sel["tag"]))])
+			# The keys StatusOps reads off a selector; any other is silently ignored.
+			for k in sel:
+				if not str(k) in ["names", "tag", "count", "duration_at_most"]:
+					errs.append("%s: select: '%s' unknown (names, tag, count, duration_at_most)" % [where, k])
+			# duration_at_most: only entries with at most that many turns left.
+			if sel.has("duration_at_most") and not (typeof(sel["duration_at_most"]) in [TYPE_INT, TYPE_FLOAT]
+					and float(sel["duration_at_most"]) >= 0.0
+					and float(sel["duration_at_most"]) == floorf(float(sel["duration_at_most"]))):
+				errs.append("%s: select: duration_at_most must be a whole number of turns, 0 or more" % where)
 	# The fields one kind of status operation reads (see STATUS_TRANSFER_FIELDS
 	# and STATUS_CONVERT_FIELDS); on any other action they would be ignored.
 	for k in STATUS_TRANSFER_FIELDS:

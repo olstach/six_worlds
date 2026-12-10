@@ -1113,6 +1113,15 @@ def _validate_status(effect, where, errs):
             if "tag" in sel and str(sel["tag"]) not in STATUS_TAGS:
                 errs.append(f"{where}: select: '{sel['tag']}' is neither a status name nor a "
                             "StatusOps.TAGS group, so it selects nothing")
+            # The keys StatusOps reads off a selector; any other is silently ignored.
+            for k in sel:
+                if k not in ("names", "tag", "count", "duration_at_most"):
+                    errs.append(f"{where}: select: '{k}' unknown (names, tag, count, duration_at_most)")
+            # duration_at_most: only entries with at most that many turns left.
+            if "duration_at_most" in sel:
+                d = sel["duration_at_most"]
+                if not (_is_number(d) and d >= 0 and float(d).is_integer()):
+                    errs.append(f"{where}: select: duration_at_most must be a whole number of turns, 0 or more")
     # Fields one kind of status operation reads (EffectVocab._validate_status).
     for k in STATUS_TRANSFER_FIELDS:
         if k in effect:

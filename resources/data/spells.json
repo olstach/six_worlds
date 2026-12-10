@@ -35,6 +35,9 @@
     }
   },
   "school_notes": {
+    "all": {
+      "mana_cost_surcharge": "Deliberate (Olaf, 2026-12-10): a spell stronger than its level may cost a higher tier's mana (mindmuck, rain_of_mud, vision_of_reality at the L9 price; eerie_dirge, sonic_boom and others at the L5 price). The exact numbers want tuning in play."
+    },
     "earth": {
       "stone_spells": "Base physical damage",
       "blade_spells": "+50% damage, +50% cost (Earth/Space)",
@@ -1115,7 +1118,7 @@
           "type": "slashing"
         }
       ],
-      "description": "Blade damage (+50% dmg/cost)",
+      "description": "Costs 60 mana. Target: one enemy. The target takes 53 plus your {spell power|term:spell_power} slashing damage ({±15%|term:spell_variance}).",
       "notes": "cost_modifier 1.5 is already in the cost. damage_modifier 1.5 is already in the damage."
     },
     "earthen_cross": {
