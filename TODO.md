@@ -89,11 +89,10 @@ Companion documents:
     - [x] ~~Spell, scroll and bomb ranges count a diagonal as one step~~ —
           done 2026-12-10, and walking too (it was 4-way, not 8-way as the
           entry below claimed). Area shapes are still diamonds: see below.
-    - [ ] **Decide: area "circles" are still Manhattan diamonds**
-          (`AoeResolver._circle`, `CombatGrid.get_tiles_in_radius`). With
-          diagonals at one step everywhere else, a radius-2 blast reaches
-          (2,0) but not (2,2). Squares would nearly double every area
-          (radius 1: 5 → 9 tiles, radius 2: 13 → 25)
+    - [x] ~~Decide: area "circles" are Manhattan diamonds~~ — **they stay
+          diamonds** (Olaf, 2026-12-10): squares would nearly double every
+          area (radius 2: 13 → 25 tiles). Distance is Chebyshev, area shapes
+          are diamonds, on purpose.
     - [ ] `permanent` / `until_save` / `until_destroyed` on a status op get
           3 turns — decide and fix the three effects (content editor findings)
     - [ ] `Air_Shield`'s hard-coded 25% → a `ranged` resistance (§15)
@@ -2461,7 +2460,7 @@ Done 2026-10-16 (branch `claude/round-3`), plus three new enemies:
       whole-field spells (`party`, `global`), or self-teleports (Blink, which
       the mindbender is guaranteed). Each needs its own "when is this worth
       it" rule.
-- [x] **Decided (Olaf, 2026-12-10): unify — a diagonal is one step everywhere. Built 2026-12-10:** `CombatManager.spell_distance` is Chebyshev, the range highlight is a square, combat walking is 8-way (a walker cannot squeeze between two obstacles touching at a corner; `CombatGrid._corner_blocked`), A* uses a Chebyshev heuristic, and the technique-only `grid_reach` switch is gone. `verify_enemy_ai` checks all of it. Area shapes were left as diamonds, pending a decision. The original entry: spell, scroll and bomb ranges count without the diagonal
+- [x] **Decided (Olaf, 2026-12-10): unify — a diagonal is one step everywhere. Built 2026-12-10:** `CombatManager.spell_distance` is Chebyshev, the range highlight is a square, combat walking is 8-way (a walker cannot squeeze between two obstacles touching at a corner; `CombatGrid._corner_blocked`), A* uses a Chebyshev heuristic, and the technique-only `grid_reach` switch is gone. `verify_enemy_ai` checks all of it. Area shapes stay diamonds, on purpose (Olaf, 2026-12-10). The original entry: spell, scroll and bomb ranges count without the diagonal
       shortcut (Manhattan), while walking, weapon reach and blast radii count
       a diagonal as one step. Deliberate? A range-4 Firebolt cannot reach a
       target 3 tiles away diagonally.

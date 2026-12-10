@@ -305,7 +305,9 @@ static func _in_bounds(pos: Vector2i, grid_size: Vector2i) -> bool:
 
 # ─── Shape implementations ────────────────────────────────────────────────────
 
-## CIRCLE — Manhattan distance diamond centered on `center`.
+## CIRCLE — Manhattan distance diamond centered on `center`. Deliberately a
+## diamond although ranges and walking count a diagonal as one step: a square
+## would nearly double every area (Olaf, 2026-12-10).
 ## radius=1 → 5 tiles, radius=2 → 13 tiles, radius=3 → 25 tiles.
 static func _circle(center: Vector2i, radius: int, grid_size: Vector2i) -> Array[Vector2i]:
 	var tiles: Array[Vector2i] = []
