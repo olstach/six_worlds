@@ -12,7 +12,7 @@ var failures: int = 0
 ## which would then find no failures and report OK having verified nothing.
 ## Each check calls _done() as its last line; _ready() compares the count.
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 137
+const EXPECTED_CHECKS: int = 138
 
 var grid: CombatGrid
 
@@ -168,6 +168,7 @@ func _ready() -> void:
 	_check_ritual_dc_on_tier_saves()
 	_check_spell_save_dc_stat()
 	_check_kill_spares_bosses()
+	_check_a_live_hold_on_its_own_stat_ends()
 	_check_kill_gives_reward_and_finishes_bleeding_out()
 	_check_push_slam_uses_spell_type()
 	_check_split_keeps_every_point()
@@ -2637,7 +2638,7 @@ const FLAG_FOR_WORD: Dictionary = {
 	"prone_chance_on_movement": ["prone_chance_on_movement"],
 	"random_movement": ["random_movement"],
 	"random_target": ["random_target"],
-	"ranged_damage_reduction": ["ranged_damage_reduction"],
+	"ranged_damage_reduction": [],   # 2026-12-10: Air_Shield's resist.ranged hold, not a flag
 	"remove_all_debuffs": ["remove_all_debuffs"],
 	"return_on_death_next_turn": ["return_on_death_next_turn"],
 	"riposte_next_sword_attack": ["riposte_next_sword_attack"],
@@ -4467,6 +4468,23 @@ func _check_spell_save_dc_stat() -> void:
 
 ## A boss facing a fail-branch `kill` takes the pass branch instead (spec §7):
 ## alive, and hurt by the pass-branch damage. A non-boss falls.
+## A `live` hold whose amount reads the very stat it is held on (half its own
+## accuracy, on accuracy) would ask itself for its amount forever. It counts
+## 0 inside its own working-out, so it adds half the accuracy without it.
+func _check_a_live_hold_on_its_own_stat_ends() -> void:
+	var u := _make_unit(Vector2i(4, 4))
+	var before: float = float(u.get_accuracy())
+	ValuePaths.add_hold(u, "stat.accuracy", "fortify", 0.0, "probe:live_self", {}, [],
+		{"pct_of": "caster.accuracy", "value": 50, "live": true})
+	var after: float = float(u.get_accuracy())
+	if absf(after - before * 1.5) > 1.0:
+		_fail("a live hold on its own stat: accuracy %.1f before, %.1f after, expected about %.1f"
+			% [before, after, before * 1.5])
+	ValuePaths.release(u, "probe:live_self")
+	_cleanup([u])
+	_done()
+
+
 func _check_kill_spares_bosses() -> void:
 	var caster := _make_unit(Vector2i(2, 2), CombatManager.Team.PLAYER)
 	var boss := _make_unit(Vector2i(5, 5), CombatManager.Team.ENEMY)

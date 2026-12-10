@@ -16,7 +16,7 @@ extends Node
 var failures: int = 0
 var checks_run: int = 0
 var grid: CombatGrid
-const EXPECTED_CHECKS: int = 34
+const EXPECTED_CHECKS: int = 35
 
 
 func _ready() -> void:
@@ -39,6 +39,7 @@ func _ready() -> void:
 	_check_a_status_can_grant_and_take_away()
 	_check_statuses_declare_their_resistances()
 	_check_silk_turns_arrows()
+	_check_air_shield_adds_to_silk()
 	_check_you_cannot_buff_your_way_into_absorption()
 	_check_a_single_declaration_grants_immunity()
 	_check_absorption_heals()
@@ -739,6 +740,26 @@ func _check_silk_turns_arrows() -> void:
 			% [int(plain.get("damage", 0)), int(silked.get("damage", 0))])
 	_cleanup([archer, mark])
 	_done()
+
+
+## Air_Shield is a status hold on `resist.ranged` (it was a flag multiplying
+## the hit by 0.75 in the attack path until 2026-12-10). It adds to Silk's
+## innate 10 rather than compounding with it: 35, not 32.5.
+func _check_air_shield_adds_to_silk() -> void:
+	var unit := _make_unit(Vector2i(10, 12), 0)
+	unit.resistances["ranged"] = 10
+	_expect_near(Resistance.delivery(unit, "ranged"), 10.0, "silk alone")
+	CombatManager._apply_status_effect(unit, "Air_Shield", 5)
+	_expect_near(Resistance.delivery(unit, "ranged"), 35.0, "silk and Air_Shield")
+	_clear_statuses(unit)
+	_expect_near(Resistance.delivery(unit, "ranged"), 10.0, "Air_Shield gone")
+	_cleanup([unit])
+	_done()
+
+
+func _expect_near(got: float, want: float, what: String) -> void:
+	if absf(got - want) > 0.01:
+		_fail("%s: ranged resistance %.1f, expected %.1f" % [what, got, want])
 
 
 ## One attack under a fixed seed, so two calls differ only in what the test

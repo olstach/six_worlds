@@ -93,17 +93,34 @@ Companion documents:
           diamonds** (Olaf, 2026-12-10): squares would nearly double every
           area (radius 2: 13 → 25 tiles). Distance is Chebyshev, area shapes
           are diamonds, on purpose.
-    - [ ] `permanent` / `until_save` / `until_destroyed` on a status op get
-          3 turns — decide and fix the three effects (content editor findings)
-    - [ ] `Air_Shield`'s hard-coded 25% → a `ranged` resistance (§15)
-    - [ ] Heavy Armor Training's movement half: give heavy armour a movement
-          penalty (§15)
-    - [ ] Instant kills work on bosses — a boss check (§16)
+    - [x] ~~`permanent` / `until_save` / `until_destroyed` get 3 turns~~ —
+          2026-12-10: they last until their own rule ends them (999, like
+          `combat`). Dominate's control and Mantric Armor no longer wear off
+          after three turns. `verify_combat_procs` checks it.
+    - [ ] Mantric Armor's shield is a flat 25 (the `hp_shield` default): its
+          description says "based on spellpower". Wants a `value` on the
+          spell's status op, and a number from Olaf.
+    - [x] ~~`Air_Shield`'s hard-coded 25%~~ — 2026-12-10: a `resist.ranged`
+          hold of 25 (`Resistance.DELIVERIES`); it adds to Silk's 10 instead
+          of compounding. The `ranged_damage_reduction` flag is gone.
+    - [x] ~~Heavy Armor Training's movement half~~ — 2026-12-10: heavy body
+          armour costs 1 movement (the generated `armor` base, Chainmail,
+          Lamellar, Good Iron Armor; a light-material cuirass does not); the
+          perk gives it back. First-pass number, worth a look in play.
+    - [x] ~~Instant kills work on bosses~~ — stale: `kill` refuses bosses by
+          default and a spell's fail-branch kill takes the pass branch
+          (`verify_effects` checks three ways).
     - [ ] Spell number tweaks, under- and overpowered (§16)
-    - [ ] Combat minors (§13a): aura seeding rolls twice at fight start; the
-          paired-aim restore order; no recursion guard on `live` holds
-    - [ ] Axes' hard-coded cleave → `propagation.cleave` (§17)
-    - [ ] A consumable floor for hell enemy kits (§15)
+    - [x] ~~Combat minors (§13a)~~ — 2026-12-10: auras seed once at fight
+          start (`prepare_everyone_for_combat`); the paired aim restores in
+          reverse; a `live` hold counts 0 inside its own working-out. Each
+          has a check.
+    - [x] ~~Axes' hard-coded cleave~~ — stale: Cleave and Wide Arc are data
+          triggers since perk normalization P1; nothing is hard-coded.
+    - [x] ~~A consumable floor for hell enemy kits~~ — 2026-12-10: an
+          archetype with its own `consumables` list always carries one of
+          the cheapest thing on it. (The powder train is still set to `hard`
+          from before; it could go back to `normal`.)
   - **A few hours each**
     - [ ] 11 flags whose numbers live only in code → into the data (content
           editor findings)
@@ -1783,15 +1800,17 @@ behaviour was carried (spec 5.4c) and the difference is listed here.
 - [x] **Wording minors** (fixed 2026-12-10 in `TooltipText`: a share is dealt "as" damage, an attack- or cast-counted status says attacks/casts, the five affinity `_pct` stats have `STAT_WORDS`)**:** a share reads "+25% of its base damage damage";
       a status counted in attacks or casts reads "(1 turn)"; "mental
       resistance pct" reads raw.
-- [ ] **Final review minors (deferred):** restore the defender's aim before
+- [ ] **Final review minors (deferred; three fixed 2026-12-10 — the paired
+      aim, the `live` guard, the double aura seed — one left: the defender
+      aimed at its attacker):** ~~restore the defender's aim before
       the attacker's in the paired aim (a self-attack would stay aimed at
-      itself); the defender aimed at its attacker lets Parry's live share of
+      itself)~~; the defender aimed at its attacker lets Parry's live share of
       accuracy see target-dependent accuracy holds (+3 armour with Every
-      Opening vs a debuffed attacker); `live` hold amounts have no recursion
-      guard; (fixed in P3: an aura modify's `if` judges a plain word on the
-      emitter — EMITTER_CONDITIONS — and refuses any other); fight-start aura seeding runs in
+      Opening vs a debuffed attacker); ~~`live` hold amounts have no recursion
+      guard~~; (fixed in P3: an aura modify's `if` judges a plain word on the
+      emitter — EMITTER_CONDITIONS — and refuses any other); ~~fight-start aura seeding runs in
       both prepare_unit_for_combat and _begin_first_round, so a resisted aura
-      status gets a second roll; ~~`duration_at_most` is not validated~~ (2026-12-10: validated, and a `select` with an unknown key is refused);
+      status gets a second roll~~; ~~`duration_at_most` is not validated~~ (2026-12-10: validated, and a `select` with an unknown key is refused);
       ~~`derived.armor_penalty` is a dead key~~ (2026-12-10: already gone).
 - [x] **P2 — techniques** (built 2026-12-07; plan
       `docs/superpowers/plans/2026-12-06-perk-normalization-p2.md`): the 101
@@ -2343,7 +2362,7 @@ And still no race uses the plan.
       2026-10-15, plus the same 164 in wire_passive_perks.py's docstring, and
       a second fused pair: `_process_status_effects`'s doc had landed on
       `_dot_element`.
-- [ ] **Air_Shield's 25% is still a hard-coded effect string**
+- [x] **Air_Shield's 25% is still a hard-coded effect string** (done 2026-12-10: a `resist.ranged` hold)
       (`combat_manager.gd:~1710`). It could become a status `ranged`
       resistance, which would change its stacking from multiplicative to
       additive.
@@ -2428,7 +2447,7 @@ Done 2026-10-16 (branch `claude/round-3`), plus three new enemies:
       (`_ai_try_use_bomb`) and drinks potions only itself
       (`_ai_try_use_potion`), so the honey-keeper never heals allies and a
       lone target is never bombed.
-- [ ] Hell kit budgets are so small that a grenadier at `normal` buys no
+- [x] (Floor built 2026-12-10.) Hell kit budgets are so small that a grenadier at `normal` buys no
       bombs (powder train set to `hard` for now). Consider a consumable floor.
 - [x] Chain Spark text says 50% damage, code deals 60%. (Now 50%, Olaf.)
 - [x] ~~Magnetizing Aura spell: `special.triggers_on` and
@@ -2471,8 +2490,8 @@ Done 2026-10-16 (branch `claude/round-3`), plus three new enemies:
       `_on_item_used_in_combat`). Fixed.
 - [x] Medicine and herb items did nothing when clicked in combat. Fixed with
       potion handing.
-- [ ] Heavy Armor Training's movement half does nothing yet: no heavy
-      armour has a movement penalty.
+- [x] Heavy Armor Training's movement half does nothing yet: no heavy
+      armour has a movement penalty. (Done 2026-12-10: heavy body armour -1.)
 
 - [x] `generate_armor` ignores which item types a material allows ("Iron
       Robe", "Bone Hat"); the weapon generator checks.
@@ -3009,7 +3028,7 @@ Moving content onto one shared effect language. The design is at
       - [ ] Two parallel forms kept on purpose: the compact shrine reward
         `{type, value}` (saved maps hold it) and a choice's `cost` (the price
         the UI checks); both become effects where they are applied.
-      - [ ] The Axes perk's hard-coded cleave can become a
+      - [x] (Stale 2026-12-10: no hard-coded cleave is left.) The Axes perk's hard-coded cleave can become a
         `propagation.cleave` hold `applies_to: {weapon_type: axe}` in perk
         normalization.
 - [x] **Perk normalization**: the hard-coded `has_perk` branches (P1) and the
@@ -3082,7 +3101,7 @@ a large cut to Ice Bolt, Lightning and Thunderclap in particular.
       the duration at the all-enemies tier. **Latent:** spell upgrade tiers are
       not built — `upgrade_scaling` is read by nothing — so this bites only
       once they are.
-- [ ] Instant kills work on bosses — `midas_touch`, `deathfog`, `liberate`,
+- [x] ~~Instant kills work on bosses~~ (stale, 2026-12-10: built in 3b) — `midas_touch`, `deathfog`, `liberate`,
       and `doom` through `death_on_expire`. `on_failed_save.instant_kill` has
       no boss check. Bosses should take the pass branch, or a % of max HP.
 - [ ] Battlefield-wide spells beat every storm — `mudra_of_touching_the_earth`

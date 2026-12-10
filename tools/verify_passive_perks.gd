@@ -142,6 +142,24 @@ func _check_heavy_armor_training() -> void:
 	_grant(light_trained, "heavy_armor_training")
 	if light_plain.derived.get("dodge", 0) != light_trained.derived.get("dodge", 0):
 		_fail("heavy_armor_training: changed a LIGHT armour's Dodge penalty")
+	# The movement half (2026-12-10: heavy body armour costs 1 movement).
+	# Chainmail's -1 halves to 0, rounded in the wearer's favour; a light
+	# cuirass from the same base is not slowed at all.
+	var bare_move: int = int(_blank().derived.get("movement", 0))
+	var mail_move: int = int(plain.derived.get("movement", 0)) - bare_move
+	if mail_move != -1:
+		_fail("heavy_armor_training: chainmail costs %d movement, expected -1" % mail_move)
+	var trained_move: int = int(trained.derived.get("movement", 0)) - bare_move
+	if trained_move != 0:
+		_fail("heavy_armor_training: chainmail costs %d movement with the perk, expected 0"
+			% trained_move)
+	if int(light_plain.derived.get("movement", 0)) != bare_move:
+		_fail("heavy_armor_training: a LIGHT cuirass costs movement (%d)"
+			% (int(light_plain.derived.get("movement", 0)) - bare_move))
+	var iron: String = ItemSystem.generate_armor("armor", "common", "iron", "common")
+	if int(ItemSystem.get_item(iron).get("stats", {}).get("movement", 0)) != -1:
+		_fail("heavy_armor_training: a generated iron cuirass has no movement penalty (%s)"
+			% str(ItemSystem.get_item(iron).get("stats", {})))
 
 
 ## Armored Skin: "When wearing heavy armor, gain +10% resistance to all

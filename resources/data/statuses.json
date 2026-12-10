@@ -992,8 +992,13 @@
 			"duration": {
 				"kind": "spellpower"
 			},
-			"flags": [
-				"ranged_damage_reduction"
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "resist.ranged",
+					"mode": "fortify",
+					"amount": 25
+				}
 			]
 		},
 		{

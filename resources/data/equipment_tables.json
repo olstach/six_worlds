@@ -757,6 +757,7 @@
 			"heavy": true,
 			"armor": 6,
 			"dodge": -3,
+			"movement": -1,
 			"weight": 20,
 			"value": 100,
 			"slot": "chest"

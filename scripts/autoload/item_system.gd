@@ -1697,6 +1697,10 @@ func generate_armor(armor_type: String = "", rarity: String = "common",
 	if base.get("heavy", false) and not mat_info.get("light_material", false):
 		var bulk: int = int(float(base.get("weight", 5)) / 8.0)
 		requirements["strength"] = 6 + tier + bulk
+	elif int(final_stats.get("movement", 0)) < 0:
+		# A heavy base's movement penalty (body armour's -1) belongs to heavy
+		# pieces only: a cuirass cut from a light material does not slow you.
+		final_stats.erase("movement")
 
 	var item_data: Dictionary = {
 		"name": item_name,

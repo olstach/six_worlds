@@ -12,7 +12,7 @@ extends Node
 
 var failures: int = 0
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 17
+const EXPECTED_CHECKS: int = 18
 
 
 func _ready() -> void:
@@ -29,6 +29,7 @@ func _ready() -> void:
 	_check_on_hit_procs_spare_the_fallen()
 	_check_spell_riders_and_imbued_arrows_spare_the_fallen()
 	_check_enchantment_duration_counts_once()
+	_check_open_ended_durations_do_not_run_out()
 
 	_check_hardened()
 	_check_stubborn_body()
@@ -413,6 +414,21 @@ func _check_enchantment_duration_counts_once() -> void:
 				% [level, got] + "expected %d (base 2 + table %d) — counted twice?"
 				% [expected, table_turns])
 		u.queue_free()
+	_done()
+
+
+## "permanent", "until_save" and "until_destroyed" do not run out on their
+## own. They used to fall back to 3 turns, and the turn tick counted the
+## first and last down, so Dominate's control and Mantric Armor wore off
+## after three turns (fixed 2026-12-10). A save, a spent shield or the end of
+## the fight ends them.
+func _check_open_ended_durations_do_not_run_out() -> void:
+	var u: CombatUnit = _unit({})
+	for word in ["combat", "permanent", "until_save", "until_destroyed"]:
+		var got: int = CombatManager._calculate_status_duration(u, {"duration": word}, 0)
+		if got < 999:
+			_fail("a '%s' status lasts %d turns, expected the whole fight (999)" % [word, got])
+	u.queue_free()
 	_done()
 
 

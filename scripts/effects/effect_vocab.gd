@@ -398,7 +398,8 @@ static var SAVE_STATS: Array[String] = VocabData.list("EffectVocab", "SAVE_STATS
 
 ## `duration` besides a number of turns: spellpower scales it, the rest are
 ## open-ended until something happens.
-## "combat" lasts the fight (CombatManager._calculate_status_duration: 999).
+## "combat", "permanent", "until_save" and "until_destroyed" do not run out
+## on their own (CombatManager._calculate_status_duration: 999).
 static var DURATION_WORDS: Array[String] = VocabData.list("EffectVocab", "DURATION_WORDS")
 
 
@@ -2856,8 +2857,9 @@ static func _value_path_error(path: String) -> String:
 		"resist":
 			# resist.<Status name> (stage 4): the % chance a status is shrugged off.
 			if not (name in RESIST_GROUPS or DamageType.exists(name) or name in Resistance.AFFLICTIONS
+					or name in Resistance.DELIVERIES
 					or name in STATUS_RESIST_GROUPS or _status_error(name).is_empty()):
-				return "unknown resist '%s' in '%s' (a damage type, an affliction, a status, or %s)" % [name, path, ", ".join(RESIST_GROUPS)]
+				return "unknown resist '%s' in '%s' (a damage type, an affliction, a delivery (%s), a status, or %s)" % [name, path, ", ".join(Resistance.DELIVERIES), ", ".join(RESIST_GROUPS)]
 	return ""
 
 

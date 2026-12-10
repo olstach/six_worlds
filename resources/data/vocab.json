@@ -986,7 +986,6 @@
 			"random_movement",
 			"random_spells",
 			"random_target",
-			"ranged_damage_reduction",
 			"remove_all_debuffs",
 			"return_on_death_next_turn",
 			"reveals",
@@ -1980,6 +1979,9 @@
 			"bleed",
 			"poison",
 			"disease"
+		],
+		"DELIVERIES": [
+			"ranged"
 		]
 	},
 	"AuraSystem": {
@@ -2179,7 +2181,6 @@
 			"prone_chance_on_movement": "May fall prone when moving",
 			"random_movement": "Moves randomly",
 			"random_target": "Attacks random targets",
-			"ranged_damage_reduction": "Takes less damage from ranged attacks",
 			"remove_all_debuffs": "Removes every debuff when applied",
 			"return_on_death_next_turn": "Returns next turn if it dies",
 			"riposte_next_sword_attack": "Ripostes its next sword attack",
@@ -2878,7 +2879,6 @@
 			"prone_chance_on_movement": "<It> may fall prone when <it> move<s>.",
 			"random_movement": "<It> move<s> at random.",
 			"random_target": "<It> attack<s> random targets.",
-			"ranged_damage_reduction": "<It> take<s> 25% less damage from ranged attacks.",
 			"remove_all_debuffs": "When this comes on, <it> lose<s> every negative status.",
 			"return_on_death_next_turn": "If <it> die<s>, <it> return<s> next turn.",
 			"riposte_next_sword_attack": "<It> riposte<s> the next sword attack against <it>.",

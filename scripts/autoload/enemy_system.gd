@@ -328,8 +328,6 @@ func _generate_skill_consumables(skills: Dictionary, kit_budget: int,
 	# default share of whatever the gear left over is added on top.
 	var spend: int = reserve + int(round(float(kit_budget) * float(cfg.get("consumable_share", 0.25))))
 	var out: Array = []
-	if spend <= 0:
-		return out
 
 	# Pass 0: an archetype's own `consumables` list — what a grenadier,
 	# alchemist or tinkerer is FOR. Bought round-robin, one at a time, so a
@@ -348,8 +346,22 @@ func _generate_skill_consumables(skills: Dictionary, kit_budget: int,
 			spend -= own_cost
 			own_count += 1
 			progress = true
+	# The floor: an archetype whose list is what it is FOR carries at least
+	# one of the cheapest thing on it, whatever the budget. A hell grenadier
+	# at `normal` used to come out with no bombs at all (TODO §15).
+	if not own.is_empty() and own_count == 0:
+		var cheapest: String = ""
+		var cheapest_cost: int = 0
+		for own_id in own:
+			var c: int = maxi(1, int(ItemSystem.get_item(String(own_id)).get("value", 10)))
+			if cheapest == "" or c < cheapest_cost:
+				cheapest = String(own_id)
+				cheapest_cost = c
+		bought[cheapest] = 1
 	for own_id in bought:
 		out.append({"item_id": own_id, "quantity": bought[own_id]})
+	if spend <= 0:
+		return out
 
 	# Rank the skills that imply a consumable, best first.
 	var ranked: Array[Dictionary] = []

@@ -250,15 +250,30 @@ static func flat_sum(unit: Node, value: String, spell: Dictionary = {}) -> float
 	return sum
 
 
+## The `live` holds whose amount is being worked out right now.
+static var _live_in_progress: Array = []
+
+
 ## A hold's amount: the number it was given, or for a `live` hold its spec
 ## worked out now, on its holder.
+##
+## A live amount may read a stat this very hold feeds (a share of its own
+## accuracy, held on accuracy), which would ask the hold again, forever. So a
+## hold asked for its amount while that amount is being worked out counts 0
+## the second time: the stat is read as it stands without it.
 static func hold_amount(hold: Dictionary, unit: Node) -> float:
 	if not hold.has("live"):
 		return float(hold.amount)
+	for busy in _live_in_progress:
+		if is_same(busy, hold):
+			return 0.0
+	_live_in_progress.append(hold)
 	var ctx := EffectContext.new()
 	ctx.caster = unit
 	ctx.target = unit
-	return EffectResolver.magnitude(hold["live"], ctx, unit)
+	var amount: float = EffectResolver.magnitude(hold["live"], ctx, unit)
+	_live_in_progress.pop_back()
+	return amount
 
 
 ## Steps 2 and 3 alone: `base` times every multiply on `value`, then the

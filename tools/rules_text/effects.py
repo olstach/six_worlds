@@ -334,6 +334,8 @@ def _resist(name: str) -> str:
     dmg = _names("damage")
     if name in dmg:
         return dmg[name] + " damage"
+    if name == "ranged":        # Resistance.DELIVERIES: how the hit arrived
+        return "ranged attacks"
     return name.replace("_", " ")
 
 

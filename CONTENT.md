@@ -7363,7 +7363,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Precision** `Precision` — positive · spellpower · +10 accuracy · +8 crit chance · +2 ranged weapon range
   - desc: (empty)
-- **Air_Shield** `Air_Shield` — positive · spellpower · takes less damage from ranged attacks
+- **Air_Shield** `Air_Shield` — positive · spellpower · ranged resistance +25%
   - desc: (empty)
 - **Flying** `Flying` — positive · spellpower · can fly · immune to ground effects · immune to melee, except from flyers
   - desc: (empty)
@@ -10187,7 +10187,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Helmet** `helmet` — armor 2 · dodge 0 · weight 4 · value 40 · slot head
 - **Hat** `hat` — armor 0 · dodge 0 · weight 1 · value 20 · slot head · max_mana 5
-- **Armor** `armor` — armor 6 · dodge -3 · weight 20 · value 100 · slot chest
+- **Armor** `armor` — armor 6 · dodge -3 · movement -1 · weight 20 · value 100 · slot chest
 - **Robe** `robe` — armor 1 · dodge 0 · weight 3 · value 40 · slot chest · max_mana 10
 - **Gloves** `gloves` — armor 1 · dodge 0 · weight 2 · value 20 · slot hand_l
 - **Gauntlets** `gauntlets` — armor 2 · dodge 0 · weight 4 · value 45 · slot hand_l · damage 1

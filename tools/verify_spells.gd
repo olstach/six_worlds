@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 80
+const EXPECTED_CHECKS: int = 81
 
 
 func _ready() -> void:
@@ -82,6 +82,7 @@ func _ready() -> void:
 	_check_retaliation_respects_its_range()
 	_check_mirage_confusion_can_be_resisted()
 	_check_mirage_wears_out_against_whoever_resists_it()
+	_check_fight_start_seeds_an_aura_once()
 
 	_check_time_stops_for_everyone_but_the_caster()
 	_check_time_stopped_cannot_be_cleansed()
@@ -1209,6 +1210,28 @@ func _check_mirage_confusion_can_be_resisted() -> void:
 	_done()
 
 
+## A fight's start puts an aura's status on once, so a unit that resists it
+## makes one save, not two (prepare_unit_for_combat used to seed the auras and
+## the start seeded them again: a second roll, and a second pass counted).
+func _check_fight_start_seeds_an_aura_once() -> void:
+	var caster := _make_unit(Vector2i(5, 5), 0, 30)
+	var enemy := _make_unit(Vector2i(6, 5), 1)
+	enemy.character_data["attributes"]["focus"] = 200
+	CombatManager._apply_status_effect(caster, "Shining_Mirage", 9)
+	var most := 0
+	for _i in 10:
+		enemy.status_effects.clear()
+		enemy.aura_save_passes.clear()
+		CombatManager.prepare_everyone_for_combat()
+		most = maxi(most, int(enemy.aura_save_passes.get("shining_mirage", 0)))
+	if most > 1:
+		_fail("the fight's start rolled the mirage's save %d times for one enemy" % most)
+	if most == 0:
+		_fail("a focus-200 enemy never passed the mirage's save at the fight's start")
+	_cleanup([caster, enemy])
+	_done()
+
+
 ## And it wears out against anyone who keeps their head: each save they make
 ## drops the DC they personally face.
 func _check_mirage_wears_out_against_whoever_resists_it() -> void:
@@ -2043,6 +2066,17 @@ const SPELL_CHANGED_NUMBERS: Dictionary = {
 		"units.enemy_3.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
 		"units.enemy_4.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]],
 		"units.enemy_5.flags.effect_holds": [["stat.movement", "multiply", 0.5], ["stat.range", "drain", 2.0]]},
+	# 2026-12-10: a status op's `permanent` / `until_save` / `until_destroyed`
+	# lasts until its own rule ends it (999), not 3 turns; Air_Shield's 25% is
+	# a resist.ranged hold, no longer a flag.
+	"air_shield|normal": {"units.ally.flags.effect_holds": [["stat.movement","multiply",0.5],["resist.ranged","fortify",25.0]]},
+	"air_shield|strong": {"units.ally.flags.effect_holds": [["stat.movement","multiply",0.5],["resist.ranged","fortify",25.0]]},
+	"dominate@fail|normal": {"units.enemy.statuses": [["Burning",5.0,0.0,1.0],["Hasted",5.0,0.0,1.0],["Dominated",999.0,0.0,1.0]]},
+	"dominate@fail|strong": {"units.enemy.statuses": [["Burning",5.0,0.0,1.0],["Hasted",5.0,0.0,1.0],["Dominated",999.0,0.0,1.0]]},
+	"hands_of_the_drowned@fail|normal": {"units.enemy.statuses": [["Burning",5.0,0.0,1.0],["Hasted",5.0,0.0,1.0],["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_2.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_3.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_4.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_5.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]]},
+	"hands_of_the_drowned@fail|strong": {"units.enemy.statuses": [["Burning",5.0,0.0,1.0],["Hasted",5.0,0.0,1.0],["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_2.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_3.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_4.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_5.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]]},
+	"mantric_armor|normal": {"units.caster.statuses": [["Poisoned",5.0,0.0,1.0],["Mantric_Armor",999.0,0.0,1.0]]},
+	"mantric_armor|strong": {"units.caster.statuses": [["Poisoned",5.0,0.0,1.0],["Mantric_Armor",999.0,0.0,1.0]]},
 }
 
 

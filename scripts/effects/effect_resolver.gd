@@ -1071,8 +1071,9 @@ static func _do_pressure(unit: Node, element: String, mode: String, m: float) ->
 ## transfer, convert ... through CombatManager._apply_status_op).
 ##   {"op":"status","action":"apply","status":"Burning","duration":3}
 ##   {"op":"status","action":"remove","select":{"names":["Burning"]}}
-## `duration` is a number, "combat" or "spellpower" (the last two go through
-## _calculate_status_duration like a spell's). `stacks` repeats the apply.
+## `duration` is a number or a word ("spellpower", "combat", "permanent",
+## "until_save", "until_destroyed"), the words worked out by
+## _calculate_status_duration like a spell's. `stacks` repeats the apply.
 static func _do_status(effect: Dictionary, ctx: EffectContext, unit: Node) -> Dictionary:
 	var action: String = str(effect["action"])
 	if action == "apply":

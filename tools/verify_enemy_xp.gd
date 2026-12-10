@@ -480,8 +480,15 @@ func _check_own_consumables() -> void:
 	expect(total == EnemySystem.MAX_OWN_CONSUMABLES,
 		"a rich grenadier bought %d from its list, expected the cap of %d"
 		% [total, EnemySystem.MAX_OWN_CONSUMABLES])
+	# The floor (2026-12-10): a grenadier with no money still carries one of
+	# the cheapest thing on its list, and nothing else.
 	var broke: Array = EnemySystem._generate_skill_consumables({}, 0, grenadier, 1.0, 0)
-	expect(broke.is_empty(), "a grenadier with no money still bought %s" % [broke])
+	var cheapest: String = "fire_bomb" if int(ItemSystem.get_item("fire_bomb").get("value", 10)) \
+		<= int(ItemSystem.get_item("smoke_bomb").get("value", 10)) else "smoke_bomb"
+	expect(broke.size() == 1 and str(broke[0]["item_id"]) == cheapest and int(broke[0]["quantity"]) == 1,
+		"a grenadier with no money carries %s, expected one %s" % [broke, cheapest])
+	var plain: Array = EnemySystem._generate_skill_consumables({}, 0, {"roles": []}, 1.0, 0)
+	expect(plain.is_empty(), "an archetype with no list and no money bought %s" % [plain])
 
 
 func _check_equipment() -> void:

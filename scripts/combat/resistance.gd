@@ -45,6 +45,8 @@ const ABSORPTION_CAP: float = 200.0
 ## caught. `disease` and `poison` are read by WoundSystem; `bleed` is read by
 ## CombatManager when a status is applied.
 static var AFFLICTIONS: Array[String] = VocabData.list("Resistance", "AFFLICTIONS")
+## Resistances to how a hit arrived rather than what it is made of (delivery()).
+static var DELIVERIES: Array[String] = VocabData.list("Resistance", "DELIVERIES")
 
 ## The highest chance any affliction resistance may reach. Something must always
 ## be able to go wrong.
@@ -149,17 +151,35 @@ static func resists_affliction(unit: Node, affliction: String) -> bool:
 ## the only one so far: Silk armour turns arrows whatever their heads are made
 ## of. It is not a damage type — it sits in damage_types.json's
 ## `other_resistances` beside the afflictions — so total() never sees it, and
-## the attack path reads it here, next to Air_Shield's ranged_damage_reduction,
-## which is the same axis.
+## the attack path reads it here.
 ##
-## Read from the unit's own resistances only (race, traits, equipment and
-## material, perks). Clamped like any summed resistance: nothing turns every
-## arrow, and a vulnerability at most doubles the hit.
+## The unit's own resistance (race, traits, equipment and material, perks)
+## plus every fortify / drain on exactly `resist.<how>` — a status's hold
+## (Air_Shield's 25) or an aura's or zone's modify — as resists_affliction
+## counts them; a `set` hold replaces the total. Added, not multiplied: Silk's
+## 10 and Air_Shield's 25 turn 35% of an arrow (they compounded to 32.5% while
+## Air_Shield was a hard-coded flag, until 2026-12-10). Clamped like any summed
+## resistance: nothing turns every arrow, and a vulnerability at most doubles
+## the hit.
 static func delivery(unit: Node, how: String) -> float:
 	if unit == null or not is_instance_valid(unit):
 		return 0.0
-	return clampf(float(_own_resistances(unit).get(how, 0.0)),
-		VULNERABILITY_FLOOR, REDUCTION_CAP)
+	var value: String = "resist." + how
+	var pct: float = float(_own_resistances(unit).get(how, 0.0))
+	var has_set: bool = false
+	var set_to: float = 0.0
+	if "effect_holds" in unit:
+		for hold in ValuePaths.holds_on(unit, value):
+			match str(hold.mode):
+				"fortify": pct += float(hold.amount)
+				"drain": pct -= float(hold.amount)
+				"set":
+					has_set = true
+					set_to = float(hold.amount)   # the last one added wins
+	pct += AuraSystem.flat_total(unit, value)
+	if has_set:
+		pct = set_to
+	return clampf(pct, VULNERABILITY_FLOOR, REDUCTION_CAP)
 
 
 ## Resolve a hit of `damage_type` for `damage` points against this unit.

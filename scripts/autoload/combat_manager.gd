@@ -496,7 +496,12 @@ func start_combat(grid: Node, player_units: Array, enemy_units: Array) -> void:
 ## (`grants_statuses`). Run at the first round for everyone, party and enemies
 ## alike; run again, it first takes off what an earlier call put on, so gear
 ## changed between calls leaves nothing stale.
-func prepare_unit_for_combat(unit: Node) -> void:
+##
+## `seed_auras` false skips the aura seeding at the end: _begin_first_round
+## prepares everyone that way and then seeds once, when every emitter is in.
+## Seeding in both places gave a unit that resisted an aura's status a second
+## roll at it (fixed 2026-12-10).
+func prepare_unit_for_combat(unit: Node, seed_auras: bool = true) -> void:
 	if unit == null or not "status_effects" in unit or not "character_data" in unit:
 		return
 	var granted: Array = unit.get_meta("worn_granted", []) if unit.has_meta("worn_granted") else []
@@ -533,7 +538,8 @@ func prepare_unit_for_combat(unit: Node) -> void:
 		# Kept when already on: a re-run must not reset its once-a-fight limits.
 		if status_id != "" and not unit.has_status(status_id):
 			_apply_status_effect(unit, status_id, 999, 0, unit)
-	_seed_aura_statuses(unit)
+	if seed_auras:
+		_seed_aura_statuses(unit)
 
 
 ## The statuses the auras reaching `unit` keep up (Avatar of the Storm's
@@ -612,12 +618,7 @@ func apply_innate(unit: Node) -> void:
 ## by round 2 the buff had ticked away. Initiative only matters at the moment
 ## the order is sorted, so a round-1 initiative buff has to exist by then.
 func _begin_first_round() -> void:
-	# What everyone wears does its work for the fight (worn containers).
-	for unit in all_units:
-		prepare_unit_for_combat(unit)
-	# And the auras' statuses, now that every emitter is in.
-	for unit in all_units:
-		_seed_aura_statuses(unit)
+	prepare_everyone_for_combat()
 
 	# (A combat-start perk is its perk status's `applied` trigger: Rousing
 	# Display's +2 Initiative reaches allies as the fight begins, before round
@@ -630,6 +631,15 @@ func _begin_first_round() -> void:
 
 	# Start first turn
 	_start_current_turn()
+
+
+## What everyone wears does its work for the fight (worn containers), and
+## then the auras' statuses go on, once each, now that every emitter is in.
+func prepare_everyone_for_combat() -> void:
+	for unit in all_units:
+		prepare_unit_for_combat(unit, false)
+	for unit in all_units:
+		_seed_aura_statuses(unit)
 
 
 ## The status lists that cross between the map and a fight (stage 5).
@@ -2410,13 +2420,10 @@ func attack_unit(attacker: Node, defender: Node, reaction: bool = false) -> Dict
 		var damage_result = calculate_physical_damage(attacker, defender, weapon_dmg_type)
 		result.merge(damage_result, true)
 
-		# Air_Shield: ranged attacks deal 25% less damage to the defender
-		if is_ranged and StatusRules.has_flag(defender, "ranged_damage_reduction"):
-			result["damage"] = int(result["damage"] * 0.75)
-		# `ranged` resistance — Silk armour's +10 — is the same axis as Air_Shield:
-		# a resistance to how the hit arrived, not what it is made of. So it is
-		# read here, beside it, rather than by the damage-type resolver. A hit
-		# that was landing for something still lands for at least 1.
+		# `ranged` resistance — Silk armour's +10, Air_Shield's +25 (a status
+		# hold on resist.ranged) — is a resistance to how the hit arrived, not
+		# what it is made of. So it is read here rather than by the damage-type
+		# resolver. A hit that was landing for something still lands for at least 1.
 		if is_ranged and result["damage"] > 0:
 			var turned: float = Resistance.delivery(defender, "ranged")
 			if turned != 0.0:
@@ -2711,8 +2718,11 @@ func calculate_hit_chance(attacker: Node, defender: Node) -> float:
 	var previous: Node = _aim_perks_at(attacker, defender)
 	var previous_d: Node = _aim_perks_at(defender, attacker)
 	var chance: float = _calculate_hit_chance(attacker, defender)
-	_aim_perks_at(attacker, previous)
+	# Put back in reverse order: when a unit strikes itself (confused) both
+	# aims are the same unit, and undoing the defender's first lets the
+	# attacker's restore have the last word, leaving it aimed where it was.
 	_aim_perks_at(defender, previous_d)
+	_aim_perks_at(attacker, previous)
 	return chance
 
 
@@ -2720,8 +2730,8 @@ func calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String 
 	var previous: Node = _aim_perks_at(attacker, defender)
 	var previous_d: Node = _aim_perks_at(defender, attacker)
 	var result: Dictionary = _calculate_physical_damage(attacker, defender, dmg_type)
+	_aim_perks_at(defender, previous_d)   # reverse order, as calculate_hit_chance
 	_aim_perks_at(attacker, previous)
-	_aim_perks_at(defender, previous_d)
 	if "blow_is_crit" in attacker:
 		attacker.blow_is_crit = false
 	return result
@@ -4920,8 +4930,10 @@ func _calculate_spell_bonus(caster: Node, spell: Dictionary) -> int:
 ## unchanged (e.g. Blessed Shot = 1 turn, Searing Orb terrain = 4 turns).
 ## "combat": used by spells that last until combat ends (returns 999; status definition
 ## or special handler owns the real cleanup logic).
-## Other special strings ("permanent", "until_save", "until_destroyed") return 3 as a safe
-## fallback — those spells rely on their status definition's duration_type for actual expiry.
+## "permanent", "until_save" and "until_destroyed" do not run out on their own
+## either (999, like "combat"): a save, a spent shield pool or the end of the
+## fight takes them off. They used to fall back to 3 turns, so Dominate's
+## control and Mantric Armor wore off after three turns (fixed 2026-12-10).
 func _calculate_status_duration(caster: Node, spell: Dictionary, bonus: int) -> int:
 	var dur_field = spell.get("duration", null)
 
@@ -4929,8 +4941,10 @@ func _calculate_status_duration(caster: Node, spell: Dictionary, bonus: int) -> 
 	if dur_field is int or dur_field is float:
 		return int(dur_field)
 
-	# "combat": lasts the entire combat encounter
-	if dur_field == "combat":
+	# "combat": lasts the entire combat encounter. "permanent", "until_save"
+	# and "until_destroyed" never run out on their own: the status's own rule
+	# ends them (its save, its spent shield pool), or the end of the fight.
+	if dur_field in ["combat", "permanent", "until_save", "until_destroyed"]:
 		return 999
 
 	# "spellpower" or legacy "spellpower_turns" (or absent): unified scaling formula.
@@ -4951,8 +4965,7 @@ func _calculate_status_duration(caster: Node, spell: Dictionary, bonus: int) -> 
 		var sp_contribution: int = int(bonus / 15)
 		return maxi(1, 2 + enc_contribution + sp_contribution)
 
-	# Other special strings ("permanent", "until_save", "until_destroyed"):
-	# the status definition's duration_type field handles the real logic; return safe fallback
+	# An unknown word (EffectVocab.DURATION_WORDS refuses one in the data).
 	return 3
 
 

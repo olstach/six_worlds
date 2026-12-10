@@ -160,6 +160,6 @@
   "other_resistances": {
     "disease": "Afflictions, read by WoundSystem._resisted() as a chance to shrug one off. Never reduces damage.",
     "bleed": "An affliction, like disease: Stone Body's +25% is a chance not to start bleeding, not a discount on the damage once you are. NOTHING READS IT YET — PerkSystem writes it into derived.resistances and no code asks for it. Resistance.affliction() is where it belongs; recorded in TODO so it is not lost.",
-    "ranged": "How the damage arrived rather than what it was — Silk armour turns arrows whatever they are made of. The same axis as the Air_Shield status's ranged_damage_reduction, and read in the attack path rather than by damage type."
+    "ranged": "How the damage arrived rather than what it was — Silk armour turns arrows whatever they are made of. Air_Shield grants it as a status hold (resist.ranged). Read in the attack path rather than by damage type."
   }
 }

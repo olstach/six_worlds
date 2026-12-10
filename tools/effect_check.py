@@ -170,6 +170,7 @@ RESURRECT_TIERS = vocab_list("Resurrection", "TIERS")
 RESURRECT_SCOPES = vocab_list("Resurrection", "SCOPES")
 MAGIC_SCHOOLS = vocab_list("PerkSystem", "MAGIC_SCHOOLS")
 AFFLICTIONS = vocab_list("Resistance", "AFFLICTIONS")   # Resistance.AFFLICTIONS
+DELIVERIES = vocab_list("Resistance", "DELIVERIES")     # Resistance.DELIVERIES
 AURA_AFFECTS = vocab_list("AuraSystem", "AFFECTS")    # AuraSystem.AFFECTS
 ZONE_TRIGGERS = vocab_list("Zone", "TRIGGERS")                                # Zone.TRIGGERS
 ZONE_AFFECTS = vocab_list("Zone", "AFFECTS")
@@ -1370,9 +1371,10 @@ def _value_path_error(path):
     elif ns == "resist":
         # resist.<Status name> (stage 4): the % chance a status is shrugged off.
         if not (name in RESIST_GROUPS or name in DAMAGE_TYPES or name in AFFLICTIONS
+                or name in DELIVERIES
                 or name in STATUS_RESIST_GROUPS or not _status_error(name)):
             return (f"unknown resist '{name}' in '{path}' (a damage type, an affliction, "
-                    f"a status, or {_j(RESIST_GROUPS)})")
+                    f"a delivery ({_j(DELIVERIES)}), a status, or {_j(RESIST_GROUPS)})")
     return ""
 
 

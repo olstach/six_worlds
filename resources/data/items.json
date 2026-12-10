@@ -1374,7 +1374,8 @@
       },
       "stats": {
         "armor": 8,
-        "dodge": -5
+        "dodge": -5,
+        "movement": -1
       },
       "abilities": [],
       "material": "iron",
@@ -1396,7 +1397,8 @@
       },
       "stats": {
         "armor": 11,
-        "dodge": -6
+        "dodge": -6,
+        "movement": -1
       },
       "abilities": [],
       "material": "iron",
@@ -3371,7 +3373,8 @@
       },
       "stats": {
         "armor": 7,
-        "dodge": -3
+        "dodge": -3,
+        "movement": -1
       },
       "abilities": [],
       "random_generate": {
