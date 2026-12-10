@@ -19,10 +19,10 @@
 		"+5 armor",
 		"+3 crit chance",
 		"+3 spellpower",
-		"resists death"
+		"survives one killing blow at 1 HP"
 	],
 	"Ancestral_Vengeance": [
-		"hits harder when an ally dies"
+		"gains Rage for 2 turns when an ally dies"
 	],
 	"Anchored": [
 		"cannot teleport"
@@ -92,7 +92,7 @@
 	],
 	"Blurred": [
 		"+15 dodge",
-		"its attacks may miss"
+		"attacks against it have −20 to hit"
 	],
 	"Boiling_Blood": [
 		"15 fire damage (or the spell's value) at the start of each turn"
@@ -119,7 +119,7 @@
 	],
 	"Camels_Blessing": [],
 	"Chameleon": [
-		"harder to spot"
+		"+6 to the DC to spot it"
 	],
 	"Chaotic": [
 		"moves randomly",
@@ -261,7 +261,7 @@
 	],
 	"Electrified_Weapon": [
 		"when it hits: 20% of the damage dealt as lightning damage (at least 1) to the unit it hit",
-		"its hits may stun"
+		"25% chance its hits stun"
 	],
 	"Emboldened": [
 		"blow damage x1.1"
@@ -287,7 +287,7 @@
 		"grants an extra action"
 	],
 	"Fan_the_Flames": [
-		"burning damage it deals is increased"
+		"its Burning deals 50% more damage"
 	],
 	"Favorable_Wind": [],
 	"Feared": [
@@ -498,7 +498,7 @@
 		"loses 1 action"
 	],
 	"Last_Breath": [
-		"resists death"
+		"survives one killing blow at 1 HP"
 	],
 	"Lava_Walking": [],
 	"Law_Turned": [
@@ -535,7 +535,7 @@
 		"takes less damage from spells"
 	],
 	"Magnetizing_Aura": [
-		"may charm enemies that approach in melee"
+		"25% chance to charm a melee attacker"
 	],
 	"Major_Dodge": [
 		"+30 dodge"
@@ -793,7 +793,7 @@
 	"Marked_for_Death": [
 		"takes 25% more physical damage",
 		"takes 25% more magic damage",
-		"vulnerable to critical hits"
+		"+25% critical chance against it"
 	],
 	"Marshtread": [],
 	"Measured": [
@@ -962,11 +962,11 @@
 	"Shadow_Cloaked": [
 		"+15 dodge",
 		"slips into stealth",
-		"harder to spot"
+		"+6 to the DC to spot it"
 	],
 	"Shadow_Pinned": [
 		"rooted in place",
-		"takes damage when it tries to move"
+		"takes 8 damage when it tries to move"
 	],
 	"Shaken_Focus": [
 		"−25% of the target's spellpower spellpower"
@@ -984,7 +984,7 @@
 		"cannot cast spells"
 	],
 	"Slippery_Terrain": [
-		"may fall prone when moving"
+		"35% chance to fall prone when moving"
 	],
 	"Slowed": [
 		"movement halved"

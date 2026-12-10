@@ -2028,7 +2028,8 @@ func move_unit(unit: Node, target: Vector2i) -> bool:
 	# (movement is already blocked by the cannot_move / rooted flags; this fires for AI attempts or edge cases)
 	if not can_unit_move(unit):
 		if StatusRules.has_flag(unit, "damage_on_move_attempt"):
-			apply_damage(unit, 8, "physical")
+			var strain: int = int(StatusRules.flag_number("damage_on_move_attempt", "damage"))
+			apply_damage(unit, strain, "physical")
 			combat_log.emit("%s strains against the shadow pin and takes damage!" % unit.unit_name)
 		return false
 
@@ -2048,8 +2049,9 @@ func move_unit(unit: Node, target: Vector2i) -> bool:
 	use_action(1)
 	unit_moved.emit(unit, from, target)
 
-	# Slippery_Terrain: prone_chance_on_movement — 35% chance to fall prone after any move
-	if StatusRules.has_flag(unit, "prone_chance_on_movement") and randf() < 0.35:
+	# Slippery_Terrain: prone_chance_on_movement — a chance to fall prone after any move
+	if StatusRules.has_flag(unit, "prone_chance_on_movement") \
+			and randf() < StatusRules.flag_number("prone_chance_on_movement", "chance") / 100.0:
 		_apply_status_effect(unit, "Knocked_Down", 1, 0, null)
 		combat_log.emit("%s slips on the treacherous ground!" % unit.unit_name)
 
@@ -2793,9 +2795,9 @@ func _calculate_hit_chance(attacker: Node, defender: Node) -> float:
 			if ally.grid_position == left_flank or ally.grid_position == right_flank:
 				hit_chance -= 10.0
 
-	# Blurred: defender's blurred state causes an extra 20% miss chance on all attacks
+	# Blurred: attacks against the defender lose to-hit (FLAG_NUMBERS)
 	if StatusRules.has_flag(defender, "attacks_have_miss_chance"):
-		hit_chance -= 20.0
+		hit_chance -= StatusRules.flag_number("attacks_have_miss_chance", "pct")
 
 	# Clamp to 10-95%
 	return clampf(hit_chance, 10.0, 95.0)
@@ -2837,9 +2839,9 @@ func _calculate_physical_damage(attacker: Node, defender: Node, dmg_type: String
 	if _facing_zone == "rear":
 		crit_chance += 20.0
 
-	# Marked_for_Death: defender has crit_vulnerability (+25% crit chance against them)
+	# Marked_for_Death: crit_vulnerability, more crit chance against them (FLAG_NUMBERS)
 	if StatusRules.has_flag(defender, "crit_vulnerability"):
-		crit_chance += 25.0
+		crit_chance += StatusRules.flag_number("crit_vulnerability", "pct")
 
 	var crit = randf() * 100.0 <= crit_chance
 	# Living Fortress (Armor 9): in heavy armour no hit against you is a
@@ -3401,7 +3403,8 @@ func _kill_unit(unit: Node) -> void:
 			continue
 		if "team" in av_unit and av_unit.team == dead_team:
 			if StatusRules.has_flag(av_unit, "attack_damage_buff_when_ally_dies"):
-				_apply_status_effect(av_unit, "Rage", 2, 0, null)
+				_apply_status_effect(av_unit, "Rage",
+					int(StatusRules.flag_number("attack_damage_buff_when_ally_dies", "turns")), 0, null)
 				combat_log.emit("%s is filled with ancestral rage at the loss of %s!" % [av_unit.unit_name, unit.unit_name])
 
 	# Remove from turn order and fix the current index
@@ -6177,7 +6180,7 @@ func status_tick_damage(source: Node, element: String, damage: int) -> int:
 		if burn_pct > 0.0:
 			damage = int(damage * (1.0 + burn_pct / 100.0))
 		if StatusRules.has_flag(source, "increase_burning_damage_dealt"):
-			damage = int(damage * 1.5)
+			damage = int(damage * (1.0 + StatusRules.flag_number("increase_burning_damage_dealt", "pct") / 100.0))
 	return damage
 
 
@@ -6772,7 +6775,7 @@ func redirect_target(defender: Node, attacker: Node = null) -> Node:
 		var guard = entry.get("source")
 		if guard == null or not is_instance_valid(guard) or guard.is_dead or guard == defender:
 			continue
-		if _grid_distance(guard.grid_position, defender.grid_position) > 2:
+		if _grid_distance(guard.grid_position, defender.grid_position) > int(StatusRules.flag_number("guarded", "range")):
 			continue   # they have been separated
 		# And the blow has to be able to find them: stepping in front of
 		# somebody only works if you are somewhere the attacker could have struck.
@@ -6782,7 +6785,7 @@ func redirect_target(defender: Node, attacker: Node = null) -> Node:
 			if _grid_distance(attacker.grid_position, guard.grid_position) > reach:
 				continue
 		var chance: int = int(entry.get("value", 0))
-		if randf() > float(chance if chance > 0 else 50) / 100.0:
+		if randf() > float(chance if chance > 0 else int(StatusRules.flag_number("guarded", "chance"))) / 100.0:
 			return null
 		return guard
 	return null
@@ -7185,9 +7188,9 @@ func _process_reactive_statuses(attacker: Node, defender: Node, result: Dictiona
 		# charm it gives has no source, which a `status` op would set to the
 		# carrier (and so stop the charmed unit attacking it).
 		if StatusRules.def_has_flag(def, "charm_chance_on_enemy_melee_approach") and is_melee:
-			# 25% chance to charm the attacker for 1 turn, raised by Ritual
-			if randf() < ritual_chance(defender, 0.25):
-				_apply_status_effect(attacker, "Charmed", 1)
+			# A chance to charm the attacker (FLAG_NUMBERS), raised by Ritual
+			if randf() < ritual_chance(defender, StatusRules.flag_number("charm_chance_on_enemy_melee_approach", "chance") / 100.0):
+				_apply_status_effect(attacker, "Charmed", int(StatusRules.flag_number("charm_chance_on_enemy_melee_approach", "turns")))
 				status_effect_triggered.emit(defender, status_name, 0, "reactive")
 
 
@@ -8671,7 +8674,7 @@ func _run_stealth_detection(unit: Node) -> bool:
 			dc += 10
 		# Chameleon / Shadow_Cloaked: supernatural camouflage makes detection much harder
 		if StatusRules.has_flag(unit, "stealth_bonus"):
-			dc += 6
+			dc += int(StatusRules.flag_number("stealth_bonus", "dc"))
 
 		# The watcher's effective Awareness, boosts and drains included. (A
 		# combat unit has no `attributes` property, so this used to be 8 for
@@ -9548,9 +9551,11 @@ func _process_on_hit_perks(attacker: Node, defender: Node, result: Dictionary) -
 		var hid: int = defender.get_instance_id()
 		attacker.hits_on_target[hid] = int(attacker.hits_on_target.get(hid, 0)) + 1
 
-	# Electrified_Weapon: stun_chance_on_hit — 25% chance to Stun defender for 1 turn on any hit
-	if StatusRules.has_flag(attacker, "stun_chance_on_hit") and randf() < 0.25:
-		_apply_on_hit_status(defender, "Stunned", 1, 0, attacker)
+	# Electrified_Weapon: stun_chance_on_hit — a chance to Stun the defender on
+	# any hit (the chance and turns: StatusRules.FLAG_NUMBERS, vocab.json)
+	if StatusRules.has_flag(attacker, "stun_chance_on_hit") \
+			and randf() < StatusRules.flag_number("stun_chance_on_hit", "chance") / 100.0:
+		_apply_on_hit_status(defender, "Stunned", int(StatusRules.flag_number("stun_chance_on_hit", "turns")), 0, attacker)
 		result["electrified_stun"] = true
 
 	# --- Lifesteal (stat.lifesteal_pct): a talisman's, a weapon trait's, any

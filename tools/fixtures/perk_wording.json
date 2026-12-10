@@ -1273,7 +1273,7 @@
 	],
 	"stalwart_guardian": [
 		"target: one ally within 1 tile",
-		"a blow at it may strike whoever guards it instead (1 turn)",
+		"a blow at it may strike whoever guards it instead (within 2 tiles) (1 turn)",
 		"Armored Minor (1 turn)",
 		"costs nothing"
 	],

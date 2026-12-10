@@ -64,3 +64,15 @@ def vocab_text(owner, name):
 
 def vocab_all():
     return _load()
+
+
+def fill_flag_numbers(flag, text):
+    """A flag's words with its numbers put in: "[chance]% chance its hits stun"
+    reads "25% chance its hits stun". The numbers are StatusRules.FLAG_NUMBERS,
+    the same table the game's code reads, so the words cannot drift from the
+    rule (StatusRules.fill_flag_numbers is the GDScript twin)."""
+    numbers = (_load().get("StatusRules", {}).get("FLAG_NUMBERS", {}) or {}).get(str(flag), {})
+    for key, n in numbers.items():
+        shown = int(n) if float(n).is_integer() else n
+        text = text.replace("[%s]" % key, str(shown))
+    return text

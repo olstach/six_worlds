@@ -162,6 +162,8 @@ def words(spec, who: Who) -> str:
         if per <= 0:
             return number(spec["base"])
         step = 1 / per
+        if abs(step - 1.0) < 1e-9:      # one for one: "100 plus your spell power"
+            return "%s plus your spellpower" % number(spec["base"])
         return "%s, plus 1 per %s spellpower" % (number(spec["base"]), number(step))
     if "min" in spec and "max" in spec:
         return "%s–%s (rolled)" % (number(spec["min"]), number(spec["max"]))

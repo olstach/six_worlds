@@ -2455,7 +2455,7 @@
 				"attitude": 1,
 				"speed": 0.5,
 				"enemy_group": "yellow_devil_powder_train",
-				"difficulty": "hard",
+				"difficulty": "medium",
 				"weight": 2
 			}
 		]

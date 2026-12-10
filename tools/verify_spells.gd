@@ -2075,8 +2075,8 @@ const SPELL_CHANGED_NUMBERS: Dictionary = {
 	"dominate@fail|strong": {"units.enemy.statuses": [["Burning",5.0,0.0,1.0],["Hasted",5.0,0.0,1.0],["Dominated",999.0,0.0,1.0]]},
 	"hands_of_the_drowned@fail|normal": {"units.enemy.statuses": [["Burning",5.0,0.0,1.0],["Hasted",5.0,0.0,1.0],["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_2.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_3.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_4.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_5.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]]},
 	"hands_of_the_drowned@fail|strong": {"units.enemy.statuses": [["Burning",5.0,0.0,1.0],["Hasted",5.0,0.0,1.0],["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_2.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_3.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_4.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]], "units.enemy_5.statuses": [["Held",999.0,0.0,1.0],["Drowning",3.0,0.0,1.0]]},
-	"mantric_armor|normal": {"units.caster.statuses": [["Poisoned",5.0,0.0,1.0],["Mantric_Armor",999.0,0.0,1.0]]},
-	"mantric_armor|strong": {"units.caster.statuses": [["Poisoned",5.0,0.0,1.0],["Mantric_Armor",999.0,0.0,1.0]]},
+	"mantric_armor|normal": {"units.caster.statuses": [["Poisoned",5.0,0.0,1.0],["Mantric_Armor",999.0,226.0,1.0]]},
+	"mantric_armor|strong": {"units.caster.statuses": [["Poisoned",5.0,0.0,1.0],["Mantric_Armor",999.0,1605.0,1.0]]},
 }
 
 

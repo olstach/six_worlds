@@ -180,7 +180,7 @@ func _check_ritual_reaches_auras_retaliation_and_perk_procs() -> void:
 	var src := f.get_as_text() if f != null else ""
 	# (Put Your Weight Into It and Play Dirty are triggers with `ritual: true`
 	# since perk normalization P1; their check is below.)
-	for needle in ["ritual_chance(defender, 0.25)"]:
+	for needle in ["ritual_chance(defender, StatusRules.flag_number(\"charm_chance_on_enemy_melee_approach\", \"chance\")"]:
 		if not src.contains(needle):
 			_fail("combat_manager.gd no longer contains '%s' — a status roll "
 				% needle + "has slipped out from under Ritual")

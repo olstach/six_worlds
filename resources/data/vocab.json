@@ -2097,6 +2097,43 @@
 		"ZONE_TURNS_MIN": 2,
 		"ZONE_TURNS_MAX": 12
 	},
+	"StatusRules": {
+		"FLAG_NUMBERS": {
+			"attack_damage_buff_when_ally_dies": {
+				"turns": 2
+			},
+			"increase_burning_damage_dealt": {
+				"pct": 50
+			},
+			"stun_chance_on_hit": {
+				"chance": 25,
+				"turns": 1
+			},
+			"attacks_have_miss_chance": {
+				"pct": 20
+			},
+			"charm_chance_on_enemy_melee_approach": {
+				"chance": 25,
+				"turns": 1
+			},
+			"prone_chance_on_movement": {
+				"chance": 35
+			},
+			"stealth_bonus": {
+				"dc": 6
+			},
+			"crit_vulnerability": {
+				"pct": 25
+			},
+			"damage_on_move_attempt": {
+				"damage": 8
+			},
+			"guarded": {
+				"range": 2,
+				"chance": 50
+			}
+		}
+	},
 	"TooltipText": {
 		"FLAG_LABELS": {
 			"disengages": "Moves without provoking reactions",
@@ -2107,9 +2144,9 @@
 			"stands_fast": "Once a fight, stops at a quarter of its HP with its armor doubled",
 			"treats_wounds": "Its medical items may also treat a wound",
 			"attack_breaks_invisibility": "Breaks on attacking",
-			"attack_damage_buff_when_ally_dies": "Hits harder when an ally dies",
+			"attack_damage_buff_when_ally_dies": "Gains Rage for [turns] turns when an ally dies",
 			"attacks_closest_creature": "Attacks the closest creature",
-			"attacks_have_miss_chance": "Its attacks may miss",
+			"attacks_have_miss_chance": "Attacks against it have −[pct] to hit",
 			"breaks_concentration": "Breaks concentration",
 			"breaks_on_damage_from_source": "Ends if the one who caused it hurts it",
 			"breaks_on_offensive_action": "Breaks on any offensive action",
@@ -2126,15 +2163,15 @@
 			"cannot_target_enemies": "Cannot target enemies",
 			"cannot_target_spells": "Can aim spells only at touch range",
 			"cannot_use_ranged": "Cannot use ranged attacks",
-			"charm_chance_on_enemy_melee_approach": "May charm enemies that approach in melee",
+			"charm_chance_on_enemy_melee_approach": "[chance]% chance to charm a melee attacker",
 			"copies_absorb_attacks": "Its copies absorb attacks",
 			"counts_as_demoralized": "Counts as demoralized",
 			"taunting": "Draws enemies to it first",
-			"guarded": "A blow at it may strike whoever guards it instead",
+			"guarded": "A blow at it may strike whoever guards it instead (within [range] tiles)",
 			"spells_unresisted": "Its next spell answers to no resistance",
-			"crit_vulnerability": "Vulnerable to critical hits",
-			"damage_on_move_attempt": "Takes damage when it tries to move",
-			"death_resistance": "Resists death",
+			"crit_vulnerability": "+[pct]% critical chance against it",
+			"damage_on_move_attempt": "Takes [damage] damage when it tries to move",
+			"death_resistance": "Survives one killing blow at 1 HP",
 			"enters_stealth": "Slips into stealth",
 			"karma_sight": "Sees how choices weigh on karma",
 			"see_through_smoke": "Sees through smoke",
@@ -2171,14 +2208,14 @@
 			"immune_to_ranged": "Immune to ranged attacks",
 			"immune_to_terrain_hazards": "Immune to terrain hazards",
 			"immune_to_water_terrain": "Immune to water terrain",
-			"increase_burning_damage_dealt": "Burning damage it deals is increased",
+			"increase_burning_damage_dealt": "Its Burning deals [pct]% more damage",
 			"lifesteals_on_hit": "Heals from the damage it deals",
 			"loses_flight": "Cannot fly",
 			"must_attack_taunter": "Must attack whoever taunted it",
 			"next_attack_misses": "Its next attack misses",
 			"next_ranged_guaranteed_hit": "Its next ranged attack always hits",
 			"prevents_teleportation": "Cannot teleport",
-			"prone_chance_on_movement": "May fall prone when moving",
+			"prone_chance_on_movement": "[chance]% chance to fall prone when moving",
 			"random_movement": "Moves randomly",
 			"random_target": "Attacks random targets",
 			"remove_all_debuffs": "Removes every debuff when applied",
@@ -2189,10 +2226,10 @@
 			"skip_next_action": "Loses 1 action",
 			"skip_turn": "Skips next turn",
 			"spell_damage_reduction": "Takes less damage from spells",
-			"stealth_bonus": "Harder to spot",
+			"stealth_bonus": "+[dc] to the DC to spot it",
 			"reveals": "Pulled out of stealth",
 			"see_through_stealth": "Sees through stealth and invisibility",
-			"stun_chance_on_hit": "Its hits may stun",
+			"stun_chance_on_hit": "[chance]% chance its hits stun",
 			"treats_caster_as_ally": "Treats the caster as an ally",
 			"will_not_attack": "Will not attack",
 			"will_not_attack_caster": "Will not attack the caster"
@@ -2805,9 +2842,9 @@
 			"stands_fast": "Once per fight, <its> HP stops at a quarter of <its> maximum HP, and <its> armor is doubled.",
 			"treats_wounds": "<Its> medical items may also treat a wound.",
 			"attack_breaks_invisibility": "Attacking ends this.",
-			"attack_damage_buff_when_ally_dies": "<It> hit<s> harder when an ally dies.",
+			"attack_damage_buff_when_ally_dies": "When an ally dies, <it> gain<s> {Rage|status:Rage} for [turns] turns.",
 			"attacks_closest_creature": "<It> attack<s> the closest creature.",
-			"attacks_have_miss_chance": "<Its> attacks may miss.",
+			"attacks_have_miss_chance": "Attacks against <it> have −[pct] to hit.",
 			"breaks_concentration": "<It> lose<s> concentration.",
 			"breaks_on_damage_from_source": "It ends if <its> source deals damage to <it>.",
 			"breaks_on_offensive_action": "Any offensive action ends this.",
@@ -2824,15 +2861,15 @@
 			"cannot_target_enemies": "<It> cannot target enemies.",
 			"cannot_target_spells": "<It> can aim spells only at touch range.",
 			"cannot_use_ranged": "<It> cannot use ranged attacks.",
-			"charm_chance_on_enemy_melee_approach": "An enemy that comes into melee with <it> may be charmed.",
+			"charm_chance_on_enemy_melee_approach": "An enemy that attacks <it> in melee has a [chance]% chance to be charmed for [turns] turn (more with Ritual).",
 			"copies_absorb_attacks": "<Its> copies absorb attacks aimed at <it>.",
 			"counts_as_demoralized": "<It> count<s> as demoralized.",
 			"taunting": "Enemies must attack <it> first.",
-			"guarded": "A blow aimed at <it> may strike whoever guards <it> instead.",
+			"guarded": "A blow aimed at <it> may strike whoever guards <it> instead, while they stand within [range] tiles.",
 			"spells_unresisted": "<Its> next spell cannot be resisted.",
-			"crit_vulnerability": "<It> <is> vulnerable to critical hits.",
-			"damage_on_move_attempt": "<It> take<s> damage when <it> tr<ies> to move.",
-			"death_resistance": "<It> resist<s> death.",
+			"crit_vulnerability": "Attacks against <it> have +[pct]% critical chance.",
+			"damage_on_move_attempt": "<It> take<s> [damage] physical damage when <it> tr<ies> to move.",
+			"death_resistance": "Once, a blow that would kill <it> leaves <it> at 1 HP instead, and this ends.",
 			"enters_stealth": "<It> enter<s> stealth.",
 			"karma_sight": "<It> see<s> how choices weigh on karma.",
 			"see_through_smoke": "<It> see<s> through smoke.",
@@ -2869,14 +2906,14 @@
 			"immune_to_ranged": "<It> <is> immune to ranged attacks.",
 			"immune_to_terrain_hazards": "<It> <is> immune to terrain hazards.",
 			"immune_to_water_terrain": "<It> <is> immune to water terrain.",
-			"increase_burning_damage_dealt": "The {Burning|status:Burning} <it> cause<s> deals more damage.",
+			"increase_burning_damage_dealt": "The {Burning|status:Burning} <it> cause<s> deals [pct]% more damage.",
 			"lifesteals_on_hit": "<It> heal<s> from the damage <it> deal<s>.",
 			"loses_flight": "<It> cannot fly.",
 			"must_attack_taunter": "<It> must attack whoever taunted <it>.",
 			"next_attack_misses": "<Its> next attack misses.",
 			"next_ranged_guaranteed_hit": "<Its> next ranged attack always hits.",
 			"prevents_teleportation": "<It> cannot teleport.",
-			"prone_chance_on_movement": "<It> may fall prone when <it> move<s>.",
+			"prone_chance_on_movement": "<It> <has> a [chance]% chance to fall prone when <it> move<s>.",
 			"random_movement": "<It> move<s> at random.",
 			"random_target": "<It> attack<s> random targets.",
 			"remove_all_debuffs": "When this comes on, <it> lose<s> every negative status.",
@@ -2887,10 +2924,10 @@
 			"skip_next_action": "<It> lose<s> 1 action.",
 			"skip_turn": "<It> skip<s> <its> next turn.",
 			"spell_damage_reduction": "<It> take<s> 25% less damage from spells.",
-			"stealth_bonus": "<It> <is> harder to spot.",
+			"stealth_bonus": "<It> <is> harder to spot: +[dc] to the DC.",
 			"reveals": "<It> <is> pulled out of stealth.",
 			"see_through_stealth": "<It> see<s> through stealth and invisibility.",
-			"stun_chance_on_hit": "<Its> hits may stun.",
+			"stun_chance_on_hit": "<Its> hits have a [chance]% chance to stun the target for [turns] turn.",
 			"treats_caster_as_ally": "<It> treat<s> <its> source as an ally.",
 			"will_not_attack": "<It> will not attack.",
 			"will_not_attack_caster": "<It> will not attack <its> source."

@@ -416,12 +416,11 @@ def _duration(d, scene: Scene, path: str) -> str:
     if is_number(d):
         n = int(d)
         return "for %d turn%s" % (n, "" if n == 1 else "s")
-    if d == "combat":
-        return words.duration("combat")
-    # permanent / until_save / until_destroyed on an op: 3 turns
-    # (CombatManager._calculate_status_duration), the status's own duration
-    # kind deciding the rest. Stated as the code does it.
-    return "for 3 turns (%s)" % str(d).replace("_", " ")
+    if d in ("combat", "permanent", "until_save", "until_destroyed"):
+        # None of these runs out on its own (CombatManager.
+        # _calculate_status_duration: 999); the status's own rule ends it.
+        return words.duration(str(d))
+    return UNWORDED % ("duration %r" % (d,))
 
 
 def _select(sel: dict) -> str:
