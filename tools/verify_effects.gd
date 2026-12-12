@@ -2715,6 +2715,8 @@ const LEFTOVER_STATUSES: Array[String] = ["Binding_Bane_Dodge", "Binding_Bane_Ar
 
 const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_Shelled",
 	"Imprisoned", "vine_trap", "vajra_gate",
+	# Olaf's spell review (2026-12-11): Stinking Cloud leaves a cloud now.
+	"stinking_cloud",
 	# The spells' `special` keys, built (tools/migrate_special_3b.py):
 	"True_Sight", "Revealed", "Blazing_and_Dripping",
 	# The spells' Unbuilt notes, built:

@@ -10,7 +10,7 @@ from . import effects, words
 from .amounts import UNWORDED, Who, is_number, number
 from .effects import Scene, keyword, sentence, term
 from .words import IT, YOU
-from vocab import vocab_int, vocab_list
+from vocab import vocab_dict, vocab_int, vocab_list
 
 
 def _cap(text: str) -> str:
@@ -329,7 +329,49 @@ def spell(entry: dict, technique: bool = False, pre: str = "") -> str:
                 out.append("%s, %s." % (heads[side], "; ".join(by_side[side])))
     elif by_side:
         out.append(UNWORDED % "on_save without a save" + ".")
+    out += _propagation_sentences(entry)
     return " ".join(out)
+
+
+def _propagation_sentences(entry: dict) -> list:
+    """What a spell's delivery does after its first target (spec 10.9):
+    "It chains to 2 more enemies within 3 tiles, 15% weaker each jump." A
+    number left out is EffectVocab.PROPAGATION_DEFAULTS, as in the game."""
+    from . import amounts
+    prop = (entry.get("delivery") or {}).get("propagation") or {}
+    defaults = vocab_dict("EffectVocab", "PROPAGATION_DEFAULTS")
+    out = []
+    for kind, spec in prop.items():
+        spec = dict(defaults.get(kind, {}), **(spec if isinstance(spec, dict) else {}))
+        def n(key):
+            return amounts.words(spec.get(key, 0), Who.owner())
+        def pct(key):
+            return number(float(spec.get(key, 0)) * 100)
+        if kind == "chain":
+            line = "It chains to %s more enemies within %s tiles of the last" % (n("count"), n("range"))
+            if float(spec.get("falloff", 0) or 0) > 0:
+                line += ", %s%% weaker each jump" % pct("falloff")
+        elif kind == "pierce":
+            line = "It passes through %s enemies to the next in line" % n("count")
+        elif kind == "bounce":
+            line = "It bounces to %s more targets within %s tiles" % (n("count"), n("range"))
+        elif kind == "split":
+            line = "It splits into %s more, each at %s%% power" % (n("count"), pct("power"))
+        elif kind == "cleave":
+            line = "It also strikes %s enemies beside the target, at %s%% power" % (n("count"), pct("power"))
+        elif kind == "cascade":
+            line = "When it %s its target, it is cast again on an enemy within %s tiles" % (
+                "kills" if spec.get("on") == "kill" else "hits", n("range"))
+            if float(spec.get("max", 0) or 0) > 0:
+                line += ", %s times at most" % n("max")
+        elif kind == "linger":
+            line = "It leaves %s behind for %s rounds" % (str(spec.get("zone", "a zone")).replace("_", " "), n("turns"))
+        elif kind == "return":
+            line = "It returns to you, striking again on the way"
+        else:
+            line = UNWORDED % ("propagation " + kind)
+        out.append(line + ".")
+    return out
 
 
 # ── what a character has: perks, traits, upgrades, items ───────────────────

@@ -1703,11 +1703,15 @@
 				"effects": [
 					{
 						"op": "heal",
-						"amount": 5
+						"amount": {
+							"from": "status.value",
+							"default": 15
+						}
 					}
 				]
 			},
-			"aura": "soothing_presence"
+			"aura": "soothing_presence",
+			"description": "At the start of its turn, it regains {15|periodic.effects.0.amount} HP. Each ally within 2 tiles of it regains {15|aura:soothing_presence.while_inside.0.amount} HP."
 		},
 		{
 			"name": "Pacified",

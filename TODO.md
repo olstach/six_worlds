@@ -114,11 +114,22 @@ Companion documents:
     - [x] ~~Instant kills work on bosses~~ — stale: `kill` refuses bosses by
           default and a spell's fail-branch kill takes the pass branch
           (`verify_effects` checks three ways).
-    - [ ] Spell number tweaks, under- and overpowered (§16) — Olaf is
-          setting them on the review page,
-          https://claude.ai/artifact/5Cp71CxwhCirJwiYSWWXAU (edits saved
-          in its db, collection `edits`, one doc per spell, `changes` a list
-          of {f: data path, v: value})
+    - [x] ~~Spell number tweaks, under- and overpowered (§16)~~ — 2026-12-11,
+          Olaf's review page (https://claude.ai/artifact/5Cp71CxwhCirJwiYSWWXAU):
+          42 numbers, and his calls built — Stinking Cloud a cloud zone
+          (medium Constitution save when caught or entering, easy each turn
+          inside), Sunrise blinds (medium save, 2 turns: the spell duration
+          was 13), Wilting Curse radius 2, Second Wind single target only,
+          Rain of Revival no heal, Cloudform 2 turns, Vaporize ignores 50%
+          of resistance (`resist_ignore_pct` on a damage op), Black Lightning
+          chains to 3 enemies, Cauterize also burns out one disease (select
+          tag `disease`), Ember deals Firebolt's 15, Soothing Presence heals
+          15 a turn in its aura (no instant heal), Death Bolt raises the
+          slain. Flash of Radiance's "405" read as 40. The rules-text drafts
+          now word delivery propagation (chain, pierce, cascade ...).
+    - [ ] The content editor offers "take the draft" on zones and auras,
+          which have no `description` field: the save is refused by the
+          checks. Hide the review for kinds without one.
     - [x] ~~Combat minors (§13a)~~ — 2026-12-10: auras seed once at fight
           start (`prepare_everyone_for_combat`); the paired aim restores in
           reverse; a `live` hold counts 0 inside its own working-out. Each

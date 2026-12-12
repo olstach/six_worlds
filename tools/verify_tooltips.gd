@@ -330,7 +330,7 @@ func _check_status_tooltip_names_retaliation_aura_spread() -> void:
 		_fail("the Pain Mirror tooltip does not explain its reflection: %s" % mirror)
 	var soothing: String = TooltipText.status("Soothing_Presence", {"status": "Soothing_Presence", "duration": 2})
 	_sample("Soothing Presence (aura)", soothing)
-	for want in ["Aura: Soothing Presence", "allies within 2", "heals 5 each turn"]:
+	for want in ["Aura: Soothing Presence", "allies within 2", "heals 15 each turn"]:
 		if not want in soothing:
 			_fail("the Soothing Presence tooltip does not say '%s'" % want)
 	var burning: String = TooltipText.status("Burning", {"status": "Burning", "duration": 2})

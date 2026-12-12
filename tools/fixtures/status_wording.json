@@ -1012,7 +1012,7 @@
 		"when it hits: 20% of the damage dealt as fire damage (at least 1) to the unit it hit"
 	],
 	"Soothing_Presence": [
-		"heals 5 HP at the start of each turn"
+		"heals 15 HP (or the spell's value) at the start of each turn"
 	],
 	"Soul_Burning": [
 		"20 black damage (or the spell's value) at the start of each turn"

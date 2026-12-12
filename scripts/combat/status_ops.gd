@@ -111,6 +111,9 @@ static func matches(entry: Dictionary, selector: Dictionary, defs: Dictionary) -
 		"magical":
 			# A dispel does not care whose side an effect is on.
 			return magical
+		"disease":
+			# A sickness, whatever magic is in it (Cauterize burns one out).
+			return "disease" in def.get("categories", [])
 	return false
 
 

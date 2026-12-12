@@ -1335,7 +1335,7 @@
         "damage"
       ],
       "cost": {
-        "mana": 304
+        "mana": 150
       },
       "target": {
         "type": "single",
@@ -1344,7 +1344,7 @@
       "effects": [
         {
           "op": "damage",
-          "amount": 225,
+          "amount": 80,
           "type": "slashing"
         }
       ],
@@ -1733,7 +1733,7 @@
         "terrain"
       ],
       "cost": {
-        "mana": 225
+        "mana": 250
       },
       "target": {
         "type": "global",
@@ -1742,7 +1742,7 @@
       "effects": [
         {
           "op": "damage",
-          "amount": 150,
+          "amount": 130,
           "type": "crushing",
           "if": [
             {
@@ -1752,7 +1752,7 @@
         },
         {
           "op": "heal",
-          "amount": 150,
+          "amount": 130,
           "if": [
             {
               "target_side": "ally"
@@ -2624,7 +2624,7 @@
         "cc"
       ],
       "cost": {
-        "mana": 135
+        "mana": 160
       },
       "target": {
         "type": "aoe",
@@ -2712,8 +2712,8 @@
         {
           "op": "move",
           "mode": "push",
-          "tiles": 1,
-          "blocked_damage": 10
+          "tiles": 3,
+          "blocked_damage": 25
         }
       ],
       "description": "Push one enemy in melee 1 tile, minor damage",
@@ -3129,7 +3129,7 @@
         "Water",
         "Sorcery"
       ],
-      "level": 9,
+      "level": 8,
       "theme": "water",
       "tags": [
         "water",
@@ -3138,7 +3138,7 @@
         "aoe"
       ],
       "cost": {
-        "mana": 225
+        "mana": 200
       },
       "target": {
         "type": "aoe",
@@ -3360,10 +3360,6 @@
       },
       "effects": [
         {
-          "op": "heal",
-          "amount": 60
-        },
-        {
           "op": "status",
           "action": "apply",
           "status": "Encouraged"
@@ -3378,7 +3374,7 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "description": "Moderate heal, buff initiative, add one action in AoE"
+      "description": "Costs 135 mana. Target: allies in the area. Area: circle (radius 3). Each ally in the area is {Encouraged|status:Encouraged} for the {spell duration|term:spell_duration}. Each ally in the area gains {Extra Action|status:Extra_Action} for the {spell duration|term:spell_duration}."
     },
     "amrita": {
       "name": "Amrita",
@@ -3867,10 +3863,10 @@
         "curse"
       ],
       "cost": {
-        "mana": 225
+        "mana": 250
       },
       "target": {
-        "type": "global",
+        "type": "aoe",
         "eligible": "living_enemy"
       },
       "save": {
@@ -3879,7 +3875,7 @@
       "effects": [
         {
           "op": "damage",
-          "amount": 150,
+          "amount": 200,
           "type": "black",
           "on_save": "fail",
           "bonus_vs": {
@@ -3887,7 +3883,12 @@
           }
         }
       ],
-      "description": "Major damage on failed Constitution save to all living enemies by evaporating water; 2x damage to water creatures, no damage to fire elementals/undead/constructs"
+      "description": "Costs 250 mana. Target: any tile. Area: circle (radius 2). Each unit in the area must make a Constitution {save|term:save} (medium). On a fail, each unit in the area takes 200 plus your {spell power|term:spell_power} black damage ({±15%|term:spell_variance}) (2 times as much against water).",
+      "area": {
+        "shape": "circle",
+        "size": 2,
+        "origin": "target"
+      }
     },
     "plague_waters": {
       "name": "Plague Waters",
@@ -4841,6 +4842,11 @@
       },
       "effects": [
         {
+          "op": "damage",
+          "amount": 15,
+          "type": "fire"
+        },
+        {
           "op": "status",
           "action": "apply",
           "status": "Burning",
@@ -4851,7 +4857,7 @@
           ]
         }
       ],
-      "description": "Re-ignite enemies who were burning recently (within 2 turns)"
+      "description": "Costs 15 mana. Target: one enemy. The target takes 15 plus your {spell power|term:spell_power} fire damage ({±15%|term:spell_variance}). The target is {Burning|status:Burning} for the {spell duration|term:spell_duration} if the target has {Burning|status:Burning} now or within the last 2 rounds."
     },
     "smoke_cloud": {
       "name": "Smoke Cloud",
@@ -5392,7 +5398,7 @@
       "effects": [
         {
           "op": "damage",
-          "amount": 120,
+          "amount": 100,
           "type": "fire"
         },
         {
@@ -5422,7 +5428,7 @@
         "massive"
       ],
       "cost": {
-        "mana": 225
+        "mana": 250
       },
       "target": {
         "type": "single",
@@ -5431,11 +5437,12 @@
       "effects": [
         {
           "op": "damage",
-          "amount": 150,
-          "type": "fire"
+          "amount": 200,
+          "type": "fire",
+          "resist_ignore_pct": 50
         }
       ],
-      "description": "Massive fire damage to one target"
+      "description": "Costs 250 mana. Target: one enemy. The target takes 200 plus your {spell power|term:spell_power} fire damage ({±15%|term:spell_variance}), ignoring 50% of its resistance."
     },
     "cauterize": {
       "name": "Cauterize",
@@ -5474,9 +5481,17 @@
               "Poisoned"
             ]
           }
+        },
+        {
+          "op": "status",
+          "action": "remove",
+          "select": {
+            "tag": "disease"
+          },
+          "count": 1
         }
       ],
-      "description": "Seal wounds with sacred fire. Deals minor fire damage and removes Bleeding and Poisoned."
+      "description": "Costs 15 mana. Target: one ally. The target takes 5 plus your {spell power|term:spell_power} fire damage ({±15%|term:spell_variance}). Remove {Bleeding|status:Bleeding}, {Poisoned|status:Poisoned} from the target. Remove its diseases from the target."
     },
     "clarity": {
       "name": "Clarity",
@@ -5761,13 +5776,25 @@
       "effects": [
         {
           "op": "damage",
-          "amount": 120,
+          "amount": 80,
           "type": "solar",
           "if": [
             {
               "target_side": "enemy"
             }
           ]
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Blinded",
+          "on_save": "fail",
+          "if": [
+            {
+              "target_side": "enemy"
+            }
+          ],
+          "duration": 2
         },
         {
           "op": "heal",
@@ -5779,7 +5806,11 @@
           ]
         }
       ],
-      "description": "Major fire/white damage to all enemies, heal allies"
+      "description": "Costs 225 mana. Target: every unit. Each unit takes 80 plus your {spell power|term:spell_power} solar damage ({±15%|term:spell_variance}) if the target is an enemy. Each unit regains 100 HP, plus half your {spell power|term:spell_power} if the target is an ally. Each unit must make a Constitution {save|term:save} (medium). On a fail, each unit is {Blinded|status:Blinded} for the {spell duration|term:spell_duration} if the target is an enemy.",
+      "save": {
+        "stat": "constitution",
+        "tier": "medium"
+      }
     },
     "cursed_flame": {
       "name": "Cursed Flame",
@@ -6893,7 +6924,7 @@
       "effects": [
         {
           "op": "damage",
-          "amount": 60,
+          "amount": 70,
           "type": "lightning"
         },
         {
@@ -7429,12 +7460,11 @@
         "buff"
       ],
       "cost": {
-        "mana": 135
+        "mana": 150
       },
       "target": {
         "type": "single",
-        "eligible": "ally",
-        "upgrade_scaling": "single → aoe → all_allies"
+        "eligible": "ally"
       },
       "effects": [
         {
@@ -7443,7 +7473,7 @@
           "status": "Extra_Action"
         }
       ],
-      "description": "Grant one additional action this turn"
+      "description": "Costs 150 mana. Target: one ally. The target gains {Extra Action|status:Extra_Action} for the {spell duration|term:spell_duration}."
     },
     "breath_of_heaven": {
       "name": "Breath of Heaven",
@@ -7508,6 +7538,22 @@
           "op": "status",
           "action": "apply",
           "status": "Stunned",
+          "duration": 1,
+          "on_save": "fail",
+          "if": [
+            {
+              "target_side": "enemy"
+            }
+          ]
+        },
+        {
+          "op": "zone",
+          "zone": "stinking_cloud",
+          "aoe": {
+            "shape": "circle",
+            "size": 2,
+            "origin": "target"
+          },
           "duration": "spellpower"
         }
       ],
@@ -7515,7 +7561,11 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "description": "Cloud that stuns enemies inside"
+      "description": "Costs 15 mana. Target: a chosen tile. Area: circle (radius 2). You create a Stinking Cloud for rounds equal to your {spell power|term:spell_power} (2–12). Each unit in the area must make a Constitution {save|term:save} (medium). On a fail, each unit in the area is {Stunned|status:Stunned} for 1 turn if the target is an enemy.",
+      "save": {
+        "stat": "constitution",
+        "tier": "medium"
+      }
     },
     "steal_air": {
       "name": "Drain Vital Wind",
@@ -7973,11 +8023,11 @@
           "duration": "until_destroyed",
           "value": {
             "base": 100,
-            "per_spellpower": 1
+            "per_spellpower": 2.5
           }
         }
       ],
-      "description": "HP shield based on spellpower, 25% elemental resistance, must be destroyed before caster takes damage"
+      "description": "Costs 135 mana. Target: yourself. You gain {Mantric Armor|status:Mantric_Armor} until it is destroyed, of strength {100, plus 2.5 per spellpower|effects.0.value}."
     },
     "false_terrain": {
       "name": "False Terrain",
@@ -9530,17 +9580,14 @@
       "duration": "spellpower",
       "effects": [
         {
-          "op": "heal",
-          "amount": 5
-        },
-        {
           "op": "status",
           "action": "apply",
           "status": "Soothing_Presence",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "value": 15
         }
       ],
-      "description": "Aura that heals allies each turn"
+      "description": "Costs 40 mana. Target: yourself. You gain {Soothing Presence|status:Soothing_Presence} for the {spell duration|term:spell_duration}, of strength 15."
     },
     "pacify": {
       "name": "Pacify",
@@ -11430,12 +11477,13 @@
           "op": "damage",
           "amount": 20,
           "type": "black"
+        },
+        {
+          "op": "raise",
+          "hp_pct": 50
         }
       ],
-      "description": "Black damage, if it kills the target, raise them as allied zombie",
-      "on_kill": {
-        "raise": "Zombie"
-      },
+      "description": "Costs 40 mana. Target: one enemy. The target takes 20 plus your {spell power|term:spell_power} black damage ({±15%|term:spell_variance}). The body gets up on your side, at 50% of its maximum HP.",
       "delivery": {
         "kind": "bolt"
       }
@@ -11722,8 +11770,18 @@
           "status": "Blinded"
         }
       ],
-      "description": "Black damage + blind, like lightning but less damage",
-      "notes": "Lightning, but Black."
+      "description": "Costs 135 mana. Target: one enemy. The target takes 50 plus your {spell power|term:spell_power} black damage ({±15%|term:spell_variance}). The target is {Blinded|status:Blinded} for the {spell duration|term:spell_duration}. It chains to 2 more enemies within 3 tiles of the last, 15% weaker each jump.",
+      "notes": "Lightning, but Black.",
+      "delivery": {
+        "kind": "bolt",
+        "propagation": {
+          "chain": {
+            "count": 2,
+            "range": 3,
+            "falloff": 0.15
+          }
+        }
+      }
     },
     "voidstorm": {
       "name": "Voidstorm",
@@ -11781,7 +11839,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 75
+        "mana": 40
       },
       "target": {
         "type": "ground"
@@ -11813,7 +11871,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 75
+        "mana": 40
       },
       "target": {
         "type": "single",
@@ -11860,7 +11918,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 225
+        "mana": 75
       },
       "target": {
         "type": "aoe",
@@ -11930,7 +11988,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 225
+        "mana": 75
       },
       "target": {
         "type": "single",
@@ -12051,7 +12109,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 75
+        "mana": 40
       },
       "target": {
         "type": "single",
@@ -12309,14 +12367,14 @@
       },
       "area": {
         "shape": "line",
-        "size": 3,
+        "size": 5,
         "origin": "caster",
         "width": 1
       },
       "effects": [
         {
           "op": "damage",
-          "amount": 20,
+          "amount": 30,
           "type": "fire"
         }
       ],
@@ -12350,7 +12408,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 75
+        "mana": 40
       },
       "target": {
         "type": "aoe",
@@ -12418,21 +12476,21 @@
       },
       "area": {
         "shape": "cross",
-        "size": 1,
+        "size": 2,
         "origin": "target"
       },
       "effects": [
         {
           "op": "damage",
-          "amount": 30,
+          "amount": 50,
           "type": "fire"
         },
         {
           "op": "move",
           "mode": "push",
-          "tiles": 2,
-          "blocked_damage": 25,
-          "variance": 1,
+          "tiles": 4,
+          "blocked_damage": 100,
+          "variance": 2,
           "direction": "random"
         }
       ],
@@ -12555,28 +12613,28 @@
         "eligible": "ally",
         "upgrade_scaling": "single → aoe → all_allies"
       },
-      "duration": "spellpower",
+      "duration": 2,
       "effects": [
         {
           "op": "status",
           "action": "apply",
           "status": "Physical_Immune",
-          "duration": "spellpower"
+          "duration": 2
         },
         {
           "op": "status",
           "action": "apply",
           "status": "Water_Immune",
-          "duration": "spellpower"
+          "duration": 2
         },
         {
           "op": "status",
           "action": "apply",
           "status": "Fire_Vulnerable",
-          "duration": "spellpower"
+          "duration": 2
         }
       ],
-      "description": "The target's body disperses into cloud. Grants 100% immunity to physical and water damage; 50% vulnerability to fire damage. Duration scales with spellpower."
+      "description": "Costs 135 mana. Target: one ally. The target gains {Physical Immune|status:Physical_Immune} for 2 turns. The target gains {Water Immune|status:Water_Immune} for 2 turns. The target gains {Fire Vulnerable|status:Fire_Vulnerable} for 2 turns."
     },
     "cloud_serpent": {
       "name": "Cloud Serpent",
@@ -12779,7 +12837,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 225
+        "mana": 100
       },
       "target": {
         "type": "global",
@@ -12788,7 +12846,7 @@
       "effects": [
         {
           "op": "heal",
-          "amount": 30,
+          "amount": 40,
           "if": [
             {
               "target_side": "ally"
@@ -12809,9 +12867,9 @@
         },
         {
           "op": "damage",
-          "amount": 35,
+          "amount": 30,
           "type": "random_elemental",
-          "chance": 25,
+          "chance": 30,
           "if": [
             {
               "target_side": "enemy"
@@ -12946,7 +13004,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 75
+        "mana": 40
       },
       "target": {
         "type": "self"
@@ -12986,7 +13044,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 75
+        "mana": 40
       },
       "target": {
         "type": "self"
@@ -13126,7 +13184,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 75
+        "mana": 40
       },
       "target": {
         "type": "single",
@@ -13272,7 +13330,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 75
+        "mana": 40
       },
       "target": {
         "type": "single",
@@ -13315,7 +13373,7 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 75
+        "mana": 40
       },
       "target": {
         "type": "ground",

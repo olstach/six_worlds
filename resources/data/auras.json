@@ -86,7 +86,7 @@
           "op": "heal",
           "amount": {
             "from": "status.value",
-            "default": 5
+            "default": 15
           }
         }
       ]
