@@ -406,6 +406,35 @@
       "affects": "enemies",
       "hides_traps": true,
       "_comment": "What False Terrain leaves besides its walls: ground that looks other than it is. A trap laid by the caster's side inside it cannot be spotted."
+    },
+    "stinking_cloud": {
+      "name": "Stinking Cloud",
+      "affects": "enemies",
+      "cloud": true,
+      "on_enter": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Stunned",
+          "duration": 1,
+          "save": {
+            "stat": "constitution",
+            "tier": "medium"
+          }
+        }
+      ],
+      "turn_start_inside": [
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Stunned",
+          "duration": 1,
+          "save": {
+            "stat": "constitution",
+            "tier": "easy"
+          }
+        }
+      ]
     }
   }
 }

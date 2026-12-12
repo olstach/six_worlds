@@ -1140,7 +1140,8 @@
 				"amount",
 				"type",
 				"plain",
-				"drain"
+				"drain",
+				"resist_ignore_pct"
 			],
 			"heal": [
 				"amount"
@@ -1933,6 +1934,7 @@
 			"any_negative",
 			"any_positive",
 			"any_mental",
+			"disease",
 			"magical"
 		]
 	},
@@ -2425,7 +2427,8 @@
 			"positive": "positive effects",
 			"any_positive": "positive effects",
 			"any_negative": "negative effects",
-			"any_mental": "mental effects"
+			"any_mental": "mental effects",
+			"disease": "diseases"
 		}
 	},
 	"RulesText": {

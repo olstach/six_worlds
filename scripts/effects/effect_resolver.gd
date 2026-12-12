@@ -843,7 +843,11 @@ static func _do_damage(effect: Dictionary, ctx: EffectContext, unit: Node, m: fl
 			ctx.damage_dealt += float(maxi(0, hp_before - int(unit.current_hp)))
 		return _entry("damage", unit, true, "", float(int(m)))
 	if ctx.container_kind == "spell":
+		# `resist_ignore_pct`: that % of what resistance would take off is not
+		# taken (Vaporize), the same rule as a strike's (CombatManager.apply_damage).
+		CombatManager._resist_pierce_pct = float(effect.get("resist_ignore_pct", 0))
 		var dealt: int = SpellPipeline.damage(ctx, unit, m, type)
+		CombatManager._resist_pierce_pct = 0.0
 		ctx.damage_dealt += float(maxi(0, dealt))
 		# `drain`: the caster regains that % of what landed (Life Drain).
 		if effect.has("drain") and dealt > 0 and ctx.caster != null and _alive(ctx.caster):

@@ -5921,16 +5921,16 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Curse the ground. Nothing happens while you stand here — but an enemy that falls on it gets up again on your side. A trap rather than a hazard: its value is deciding where the fighting goes.
   - theme: undead
-- **Mudling** `mudling` — Earth + Water + Summoning · L3 · 75 mana · target: a chosen tile · summons Mudling x3
+- **Mudling** `mudling` — Earth + Water + Summoning · L3 · 40 mana · target: a chosen tile · summons Mudling x3
   - desc: Summon 3 Mudlings. High HP, physical resistance, slow on hit. Low damage.
   - theme: mud
-- **Metal to Mud** `metal_to_mud` — Earth + Water + Enchantment · L3 · 75 mana · target: one enemy · save (Constitution, medium): on a fail Damage Debuff (the spell's duration), Armor Reduced (the spell's duration)
+- **Metal to Mud** `metal_to_mud` — Earth + Water + Enchantment · L3 · 40 mana · target: one enemy · save (Constitution, medium): on a fail Damage Debuff (the spell's duration), Armor Reduced (the spell's duration)
   - desc: Metal corrodes into useless mud. On failed Constitution save: reduces target's damage output and armor.
   - theme: mud
 - **Powdered Glass** `powdered_glass` — Earth + Air + Sorcery · L3 · 40 mana · target: enemies in the area · area: Cone (length 3) · Blinded (3 turns)
   - desc: Scatter powdered glass in a cone in front of the caster. All enemies in the cone are Blinded for 3 turns.
   - theme: glass
-- **Globe of Glass** `globe_of_glass` — Earth + Air + Sorcery · L3 · 75 mana · target: one ally · Glass Globe (the spell's duration)
+- **Globe of Glass** `globe_of_glass` — Earth + Air + Sorcery · L3 · 40 mana · target: one ally · Glass Globe (the spell's duration)
   - desc:
     > Encase an ally in a globe of conjured glass. Provides minor armor. When the target takes any damage, the globe shatters outward: moderate slashing damage + guaranteed Bleeding to all enemies within 2 tiles.
   - theme: glass
@@ -5992,11 +5992,11 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Bone Spike** `bone_spike` — Earth + Black · L5 · 75 mana · target: one enemy · 50 piercing damage (x1.3 against living) (plus spellpower)
   - desc: Bone erupts from ground, physical damage, bonus vs living creatures
   - theme: undead
-- **Rain of Mud** `rain_of_mud` — Earth + Water + Sorcery · L5 · 225 mana · target: enemies in the area · area: Circle (radius 3) · lays a mud zone for the spell's duration · save (Finesse, medium): on a fail one of Blinded (the spell's duration), Slowed (the spell's duration), Disarmed (the spell's duration), picked at random
+- **Rain of Mud** `rain_of_mud` — Earth + Water + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 3) · lays a mud zone for the spell's duration · save (Finesse, medium): on a fail one of Blinded (the spell's duration), Slowed (the spell's duration), Disarmed (the spell's duration), picked at random
   - desc:
     > A torrent of mud. Each enemy failing a Finesse save is blinded or slowed, and the ground stays mud afterwards — for everyone, which is the interesting half of casting it.
   - theme: mud
-- **Mindmuck** `mindmuck` — Earth + Water + Enchantment · L5 · 225 mana · target: one enemy · Mindmucked (the spell's duration)
+- **Mindmuck** `mindmuck` — Earth + Water + Enchantment · L5 · 75 mana · target: one enemy · Mindmucked (the spell's duration)
   - desc: Flood a single mind with filth and confusion. Major debuff to Awareness and Focus. No save.
   - theme: mud
 
@@ -6023,7 +6023,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Shrapnel Blast** `shrapnel_blast` — Earth + Fire + Sorcery · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 100 burning debris damage (plus spellpower)
   - desc: Explosive stone shrapnel
   - theme: stone
-- **Golden Blade** `golden_blade` — Earth + Sorcery · L7 · 304 mana · target: one enemy · 225 slashing damage (plus spellpower)
+- **Golden Blade** `golden_blade` — Earth + Sorcery · L7 · 150 mana · target: one enemy · 80 slashing damage (plus spellpower)
   - desc: Strike with a blade of transmuted gold. Deals heavy physical damage. Kills leave the corpse gilded — adds bonus gold to post-combat loot.
   - theme: gold
 - **Golden Cage** `golden_cage` — Earth + Sorcery · L7 · 135 mana · target: one enemy · Caged (the spell's duration)
@@ -6069,7 +6069,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Midas Touch** `midas_touch` — Earth + Sorcery · L9 · 300 mana · target: one enemy · save (Constitution, hard): on a fail kills it outright (immune: boss)
   - desc: The target turns to soft gold from the inside. A hard Constitution save resists it entirely; failing it is death, and what is left is worth taking.
   - theme: gold
-- **Mudra of Touching the Earth** `mudra_of_touching_the_earth` — Earth + White · L9 · 225 mana · target: every unit · 150 crushing damage to enemies (plus spellpower) · heals 150 HP to allies (plus half of spellpower) · breaks 3 obstacles on the field
+- **Mudra of Touching the Earth** `mudra_of_touching_the_earth` — Earth + White · L9 · 250 mana · target: every unit · 130 crushing damage to enemies (plus spellpower) · heals 130 HP to allies (plus half of spellpower) · breaks 3 obstacles on the field
   - desc: Earthquake damages all enemies, heals all allies, destroys random obstacles
   - theme: stone
 - **Spore Explosion** `spore_explosion` — Earth + Black · L9 · 225 mana · target: everyone in the area · area: Circle (radius 4) · 150 crushing damage (plus spellpower) · Infected (the spell's duration) if it is a living · every body in the area rises as a Fungal Zombie
@@ -6099,7 +6099,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Sheets of Ice** `sheets_of_ice` — Water + Summoning · L1 · 15 mana · target: a chosen tile · summons Ice Sheet x3
   - desc: Three 1HP ice obstacles
   - theme: ice
-- **Surge** `surge` — Water + Sorcery · L1 · 15 mana · target: one enemy in melee reach · 5 crushing damage (plus spellpower) · pushes the target 1 tile, and 10 damage if it hits something
+- **Surge** `surge` — Water + Sorcery · L1 · 15 mana · target: one enemy in melee reach · 5 crushing damage (plus spellpower) · pushes the target 3 tiles, and 25 damage if it hits something
   - desc: Push one enemy in melee 1 tile, minor damage
   - theme: water
 - **Rain** `rain` — Water + Sorcery · L1 · 15 mana · target: everyone in the area · area: Circle (radius 3) · Slowed (the spell's duration) · Range Debuff (the spell's duration)
@@ -6151,10 +6151,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Festering Wound** `festering_wound` — Water + Black · L3 · 40 mana · target: one enemy · 5 poison damage (plus spellpower) · Festering (the spell's duration)
   - desc: Poison DoT that increases each turn
   - theme: poison
-- **Steam Jet** `steam_jet` — Water + Fire + Sorcery · L3 · 40 mana · target: enemies in the area (a beam: it stops at the first wall) · area: Line (length 3) · 20 fire damage (plus spellpower)
+- **Steam Jet** `steam_jet` — Water + Fire + Sorcery · L3 · 40 mana · target: enemies in the area (a beam: it stops at the first wall) · area: Line (length 5) · 30 fire damage (plus spellpower)
   - desc: Blast of scalding steam in a 3-tile line from the caster toward the cursor — moderate fire damage to all in the path
   - theme: steam
-- **Fragrant Sauna** `fragrant_sauna` — Water + Fire + White · L3 · 75 mana · target: allies in the area · area: Circle (radius 2) · heals 20 HP (plus half of spellpower) · removes Burning, Poisoned · restores 100% of the target's max stamina
+- **Fragrant Sauna** `fragrant_sauna` — Water + Fire + White · L3 · 40 mana · target: allies in the area · area: Circle (radius 2) · heals 20 HP (plus half of spellpower) · removes Burning, Poisoned · restores 100% of the target's max stamina
   - desc: Envelop allies in healing steam — remove Burning and Poisoned, restore all stamina, heal a little HP
   - theme: steam
 - **Cloudstep** `cloudstep` — Water + Air + Sorcery · L3 · 40 mana · target: a chosen tile within 5 tiles · teleports the caster up to 5 tiles
@@ -6212,7 +6212,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Naga Host** `naga_host` — Water + Summoning · L7 · 135 mana · target: a chosen tile · summons a Naga Host
   - desc: Summon multiple nagas
   - theme: water
-- **Ghost Shoal** `ghost_shoal` — Water + Summoning · L7 · 135 mana · target: enemies in the area · area: Band (thickness 4, full row/column) · 100 crushing damage (plus spellpower) · Confused (the spell's duration)
+- **Ghost Shoal** `ghost_shoal` — Water + Summoning · L7 · 160 mana · target: enemies in the area · area: Band (thickness 4, full row/column) · 100 crushing damage (plus spellpower) · Confused (the spell's duration)
   - desc: 3-4 tile wide band of ghost fish sweeps battlefield, water damage + Confusion
   - theme: water
 - **Blizzard** `blizzard` — Water + Sorcery · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4) · 70 ice damage (plus spellpower) · 30% chance of Frozen (the spell's duration)
@@ -6221,8 +6221,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Cone of Frost** `cone_of_frost` — Water + Sorcery · L7 · 135 mana · target: enemies in the area · area: Cone (length 4) · 80 ice damage (plus spellpower) · 30% chance of Frozen (the spell's duration)
   - desc: Ice damage + freeze chance in cone
   - theme: ice
-- **Rain of Revival** `rain_of_revival` — Water + White · L7 · 135 mana · target: allies in the area · area: Circle (radius 3) · heals 60 HP (plus half of spellpower) · Encouraged (the spell's duration) · Extra Action (the spell's duration)
-  - desc: Moderate heal, buff initiative, add one action in AoE
+- **Rain of Revival** `rain_of_revival` — Water + White · L7 · 135 mana · target: allies in the area · area: Circle (radius 3) · Encouraged (the spell's duration) · Extra Action (the spell's duration)
+  - desc:
+    > Costs 135 mana. Target: allies in the area. Area: circle (radius 3). Each ally in the area is {Encouraged|status:Encouraged} for the {spell duration|term:spell_duration}. Each ally in the area gains {Extra Action|status:Extra_Action} for the {spell duration|term:spell_duration}.
   - theme: water
 - **Hands of the Drowned** `hands_of_the_drowned` — Water + Black · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 25 black damage (plus spellpower) · save (Strength, medium): on a fail Held (until it saves), Drowning (3 turns); on a pass Slowed (2 turns)
   - desc: Hold enemies in AoE, water damage per turn, Strength save to escape, slowed after escape
@@ -6237,7 +6238,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Vajra Gate** `vajra_gate` — Water + Space · L7 · 135 mana · target: a chosen tile · opens a vajra gate gate between its tile and the aimed one for 3 turns
   - desc: Create a short-duration portal between two points marked by vajras
   - theme: vajra
-- **Geyser** `geyser` — Water + Fire + Sorcery · L7 · 135 mana · target: a chosen tile · area: Cross + (arm length 1) · 30 fire damage (plus spellpower) · pushes the target 2 tiles in a random direction (give or take 1), and 25 damage if it hits something
+- **Geyser** `geyser` — Water + Fire + Sorcery · L7 · 135 mana · target: a chosen tile · area: Cross + (arm length 2) · 50 fire damage (plus spellpower) · pushes the target 4 tiles in a random direction (give or take 2), and 100 damage if it hits something
   - desc:
     > Superheated geyser erupts at target location in a cross AoE — moderate fire damage and throws each target 2-3 tiles in a random direction; bonus damage if thrown into a wall
   - theme: steam
@@ -6245,8 +6246,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Summon a persistent cloud of scalding fog. Each turn a creature spends inside it, the damage grows: turn_in_fog × 5 fire damage — light at first, searing by the end
   - theme: steam
-- **Cloudform** `cloudform` — Water + Air + Enchantment · L7 · 135 mana · target: one ally · Physical Immune (the spell's duration) · Water Immune (the spell's duration) · Fire Vulnerable (the spell's duration)
-  - desc: The target's body disperses into cloud. Grants 100% immunity to physical and water damage; 50% vulnerability to fire damage. Duration scales with spellpower.
+- **Cloudform** `cloudform` — Water + Air + Enchantment · L7 · 135 mana · target: one ally · Physical Immune (2 turns) · Water Immune (2 turns) · Fire Vulnerable (2 turns)
+  - desc:
+    > Costs 135 mana. Target: one ally. The target gains {Physical Immune|status:Physical_Immune} for 2 turns. The target gains {Water Immune|status:Water_Immune} for 2 turns. The target gains {Fire Vulnerable|status:Fire_Vulnerable} for 2 turns.
   - theme: cloud
 - **Cloud Serpent** `cloud_serpent` — Water + Air + Summoning · L7 · 135 mana · target: a chosen tile · summons a Cloud Serpent
   - desc: Summon a cloud naga — a flying serpent of exceptional speed, initiative, and dodge. High damage output. Immune to ground effects.
@@ -6260,6 +6262,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
     > A naga's coil closes on one body. The offended water spirits answer as Tibetan medicine says they do — with illness, and with the strength gone out of your limbs.
   - theme: poison
 
+### Level 8 `8`
+
+- **Tsunami** `tsunami` — Water + Sorcery · L8 · 200 mana · target: enemies in the area · area: AoE (vertical_line, the whole battlefield) · 30 crushing damage (plus spellpower) · pushes the target 2 tiles, further with spellpower, and 70 damage if it hits something
+  - desc: Long vertical line, pushes far based on spellpower, moderate damage on obstacle hit
+  - theme: water
+
 ### Level 9 `9`
 
 - **Fluid Form** `fluid_form` — Water + Enchantment · L9 · 225 mana · target: yourself · Physical Immune (the spell's duration) · Water Immune (the spell's duration) · Fire Vulnerable (the spell's duration)
@@ -6268,18 +6276,15 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Naga Prince** `naga_prince` — Water + Summoning · L9 · 225 mana · target: a chosen tile · summons a Naga Prince
   - desc: Summon a powerful naga prince
   - theme: water
-- **Tsunami** `tsunami` — Water + Sorcery · L9 · 225 mana · target: enemies in the area · area: AoE (vertical_line, the whole battlefield) · 30 crushing damage (plus spellpower) · pushes the target 2 tiles, further with spellpower, and 70 damage if it hits something
-  - desc: Long vertical line, pushes far based on spellpower, moderate damage on obstacle hit
-  - theme: water
 - **Ice Age** `ice_age` — Water + Sorcery · L9 · 225 mana · target: all enemies · 100 ice damage (plus spellpower) · 50% chance of Frozen (the spell's duration)
   - desc: Global freeze and ice damage to all enemies
   - theme: ice
 - **Amrita** `amrita` — Water + White · L9 · 225 mana · target: one ally · heals 60 HP (plus half of spellpower) · Death Immunity (3 turns)
   - desc: Heal comparable to Greater Heal, death immunity for a few turns
   - theme: water
-- **Wilting Curse** `wilting_curse` — Water + Black · L9 · 225 mana · target: all living enemies · save (Constitution, medium): on a fail 150 black damage (x2 against water) (plus spellpower)
+- **Wilting Curse** `wilting_curse` — Water + Black · L9 · 250 mana · target: any tile · area: Circle (radius 2) · save (Constitution, medium): on a fail 200 black damage (x2 against water) (plus spellpower)
   - desc:
-    > Major damage on failed Constitution save to all living enemies by evaporating water; 2x damage to water creatures, no damage to fire elementals/undead/constructs
+    > Costs 250 mana. Target: any tile. Area: circle (radius 2). Each unit in the area must make a Constitution {save|term:save} (medium). On a fail, each unit in the area takes 200 plus your {spell power|term:spell_power} black damage ({±15%|term:spell_variance}) (2 times as much against water).
   - theme: water
 - **Plague Waters** `plague_waters` — Water + Black · L9 · 225 mana · target: enemies in the area · area: Circle (radius 3) · 40 poison damage (plus spellpower) · Plague (the spell's duration) · Poisoned (the spell's duration)
   - desc: Disease that spreads between adjacent enemies each turn, poison damage + diseased (stat penalties + DoT)
@@ -6318,8 +6323,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 3 `3`
 
-- **Soothing Presence** `soothing_presence` — White + Enchantment · L3 · 40 mana · target: yourself · heals 5 HP (plus half of spellpower) · Soothing Presence (the spell's duration)
-  - desc: Aura that heals allies each turn
+- **Soothing Presence** `soothing_presence` — White + Enchantment · L3 · 40 mana · target: yourself · Soothing Presence (the spell's duration)
+  - desc: Costs 40 mana. Target: yourself. You gain {Soothing Presence|status:Soothing_Presence} for the {spell duration|term:spell_duration}, of strength 15.
   - theme: heal
 - **Pacify** `pacify` — White + Enchantment · L3 · 40 mana · target: one enemy · save (Focus, medium): on a fail Pacified (the spell's duration)
   - desc: Chance to make enemy disengage from combat
@@ -6455,14 +6460,16 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Firebolt** `firebolt` — Fire + Sorcery · L1 · 15 mana · target: one enemy · 15 fire damage (plus spellpower) · Burning (the spell's duration)
   - desc: Fire damage + burning
   - theme: fire
-- **Ember** `ember` — Fire + Sorcery · L1 · 15 mana · target: one enemy · Burning (the spell's duration) if it has, or had in the last 2 turns, Burning
-  - desc: Re-ignite enemies who were burning recently (within 2 turns)
+- **Ember** `ember` — Fire + Sorcery · L1 · 15 mana · target: one enemy · 15 fire damage (plus spellpower) · Burning (the spell's duration) if it has, or had in the last 2 turns, Burning
+  - desc:
+    > Costs 15 mana. Target: one enemy. The target takes 15 plus your {spell power|term:spell_power} fire damage ({±15%|term:spell_variance}). The target is {Burning|status:Burning} for the {spell duration|term:spell_duration} if the target has {Burning|status:Burning} now or within the last 2 rounds.
   - theme: fire
 - **Smoke Cloud** `smoke_cloud` — Fire + Earth + Sorcery · L1 · 15 mana · target: a chosen tile within 4 tiles · area: Circle (radius 2) · fills the area with smoke for the spell's duration
   - desc: Blocks line of sight
   - theme: smoke
-- **Cauterize** `cauterize` — Fire + White · L1 · 15 mana · target: one ally · 5 fire damage (plus spellpower) · removes Bleeding, Poisoned
-  - desc: Seal wounds with sacred fire. Deals minor fire damage and removes Bleeding and Poisoned.
+- **Cauterize** `cauterize` — Fire + White · L1 · 15 mana · target: one ally · 5 fire damage (plus spellpower) · removes Bleeding, Poisoned · removes all diseases
+  - desc:
+    > Costs 15 mana. Target: one ally. The target takes 5 plus your {spell power|term:spell_power} fire damage ({±15%|term:spell_variance}). Remove {Bleeding|status:Bleeding}, {Poisoned|status:Poisoned} from the target. Remove its diseases from the target.
   - theme: fire
 - **Cursed Flame** `cursed_flame` — Fire + Black · L1 · 15 mana · target: one enemy · 15 hellfire damage (plus spellpower) · Burning (the spell's duration)
   - desc: 50% black magic damage + burning
@@ -6515,10 +6522,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Witch Fire** `witch_fire` — Fire + Black · L3 · 40 mana · target: one enemy · 20 fire damage (plus spellpower) · Witchfire (the spell's duration)
   - desc: Fire that spreads to nearby cursed/debuffed targets
   - theme: fire
-- **Heat Transfer** `heat_transfer` — Fire + Air + Sorcery · L3 · 75 mana · target: yourself · moves Burning from all allies onto all enemies
+- **Heat Transfer** `heat_transfer` — Fire + Air + Sorcery · L3 · 40 mana · target: yourself · moves Burning from all allies onto all enemies
   - desc: Transfer all burning stacks from all allies to enemies, distributed evenly. No stacks are lost.
   - theme: tummo
-- **Flash of Radiance** `flash_of_radiance` — Fire + Air + White · L3 · 75 mana · target: yourself · converts all negative effects into 12 white damage each (within 2 tiles) · save (Constitution, medium): on a fail Blinded (the spell's duration)
+- **Flash of Radiance** `flash_of_radiance` — Fire + Air + White · L3 · 40 mana · target: yourself · converts all negative effects into 12 white damage each (within 2 tiles) · save (Constitution, medium): on a fail Blinded (the spell's duration)
   - desc:
     > Remove all debuffs from self. Each debuff removed becomes a bolt of white radiance striking all enemies in a 2-tile radius for light white damage. CON save or blinded 1 turn.
   - theme: tummo
@@ -6526,7 +6533,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Clear all mental debuffs from target. Grant immunity to mental debuffs for 2–6 turns (scales with Enchantment skill and spellpower). Note: distinct from Clarity (Fire/White), which instead provides an Awareness buff.
   - theme: luminosity
-- **Divine Eye** `divine_eye` — Fire + Space + Enchantment · L3 · 75 mana · target: one ally · True Sight (the whole fight)
+- **Divine Eye** `divine_eye` — Fire + Space + Enchantment · L3 · 40 mana · target: one ally · True Sight (the whole fight)
   - desc:
     > Target sees through all stealth, invisibility, blur, and illusion for the rest of combat. +50% range for ranged attacks and spells. Note: distinct from Crystal Light (Earth/Space), which dispels these effects once battlefield-wide rather than granting ongoing personal vision.
   - theme: luminosity
@@ -6636,14 +6643,16 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Garuda** `garuda` — Fire + Air + Summoning · L9 · 225 mana · target: a chosen tile · summons a Garuda
   - desc: Summon a mighty Garuda
   - theme: fire
-- **Firestorm** `firestorm` — Fire + Sorcery · L9 · 225 mana · target: enemies in the area · area: Circle (radius 5) · 120 fire damage (plus spellpower) · Burning (the spell's duration)
+- **Firestorm** `firestorm` — Fire + Sorcery · L9 · 225 mana · target: enemies in the area · area: Circle (radius 5) · 100 fire damage (plus spellpower) · Burning (the spell's duration)
   - desc: Large AoE, major fire damage + burning
   - theme: fire
-- **Vaporize** `vaporize` — Fire + Sorcery · L9 · 225 mana · target: one enemy · 150 fire damage (plus spellpower)
-  - desc: Massive fire damage to one target
+- **Vaporize** `vaporize` — Fire + Sorcery · L9 · 250 mana · target: one enemy · 200 fire damage (plus spellpower)
+  - desc:
+    > Costs 250 mana. Target: one enemy. The target takes 200 plus your {spell power|term:spell_power} fire damage ({±15%|term:spell_variance}), ignoring 50% of its resistance.
   - theme: fire
-- **Sunrise** `sunrise` — Fire + White · L9 · 225 mana · target: every unit · 120 solar damage to enemies (plus spellpower) · heals 100 HP to allies (plus half of spellpower)
-  - desc: Major fire/white damage to all enemies, heal allies
+- **Sunrise** `sunrise` — Fire + White · L9 · 225 mana · target: every unit · 80 solar damage to enemies (plus spellpower) · heals 100 HP to allies (plus half of spellpower) · save (Constitution, medium): on a fail Blinded (2 turns) to enemies
+  - desc:
+    > Costs 225 mana. Target: every unit. Each unit takes 80 plus your {spell power|term:spell_power} solar damage ({±15%|term:spell_variance}) if the target is an enemy. Each unit regains 100 HP, plus half your {spell power|term:spell_power} if the target is an ally. Each unit must make a Constitution {save|term:save} (medium). On a fail, each unit is {Blinded|status:Blinded} for the {spell duration|term:spell_duration} if the target is an enemy.
   - theme: solar
 - **Hellfire** `hellfire` — Fire + Black · L9 · 225 mana · target: enemies in the area · area: Circle (radius 4) · 120 hellfire damage (plus spellpower) · Burning (the spell's duration) · Blinded (the spell's duration)
   - desc: 50% black magic damage + burning + blinding
@@ -6679,8 +6688,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Gentle Breeze** `gentle_breeze` — Air + White · L1 · 15 mana · target: one ally · heals 15 HP (plus half of spellpower) · restores 100% of the target's max stamina
   - desc: Minor heal, restore Stamina
   - theme: wind
-- **Stinking Cloud** `stinking_cloud` — Air + Black · L1 · 15 mana · target: a chosen tile · area: Circle (radius 2) · Stunned (the spell's duration)
-  - desc: Cloud that stuns enemies inside
+- **Stinking Cloud** `stinking_cloud` — Air + Black · L1 · 15 mana · target: a chosen tile · area: Circle (radius 2) · lays a stinking cloud zone for the spell's duration · save (Constitution, medium): on a fail Stunned (1 turn) to enemies
+  - desc:
+    > Costs 15 mana. Target: a chosen tile. Area: circle (radius 2). You create a Stinking Cloud for rounds equal to your {spell power|term:spell_power} (2–12). Each unit in the area must make a Constitution {save|term:save} (medium). On a fail, each unit in the area is {Stunned|status:Stunned} for 1 turn if the target is an enemy.
   - theme: wind
 - **Wayfinding** `wayfinding` — Air + Sorcery · L1 · 15 mana · target: yourself
   - desc: Find the nearest shelter — a town, a shop, a teahouse — however far it lies, and which way to walk.
@@ -6718,10 +6728,10 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Battle Chant** `battle_chant` — Air + Space + Enchantment · L3 · 40 mana · target: one ally · Strength Up (the spell's duration) · Finesse Up (the spell's duration)
   - desc: +2 STR and +2 FIN for spellpower-based duration. A resonant chant that sharpens the body for combat.
   - theme: sound
-- **Eerie Dirge** `eerie_dirge` — Air + Space + Enchantment · L3 · 75 mana · target: one enemy · Constitution Down (the spell's duration) · Focus Down (the spell's duration)
+- **Eerie Dirge** `eerie_dirge` — Air + Space + Enchantment · L3 · 40 mana · target: one enemy · Constitution Down (the spell's duration) · Focus Down (the spell's duration)
   - desc: -2 CON and -2 FCS for spellpower-based duration. A low, sourceless tone that unsettles the body and mind.
   - theme: sound
-- **Sonic Boom** `sonic_boom` — Air + Space + Sorcery · L3 · 75 mana · target: a chosen tile · area: Circle (radius 2, caster-centered) · 35 physical damage (plus spellpower) · save (Constitution, medium): on a fail Stunned (the spell's duration)
+- **Sonic Boom** `sonic_boom` — Air + Space + Sorcery · L3 · 40 mana · target: a chosen tile · area: Circle (radius 2, caster-centered) · 35 physical damage (plus spellpower) · save (Constitution, medium): on a fail Stunned (the spell's duration)
   - desc: Moderate space damage in a 2-tile radius around the caster. CON save or stunned 1 turn.
   - theme: sound
 - **Sense Danger** `sense_danger` — Air + Sorcery · L3 · 40 mana · target: yourself
@@ -6745,7 +6755,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Gust of Wind** `gust_of_wind` — Air + Sorcery · L5 · 75 mana · target: enemies in the area · area: Cone (length 4) · pushes the target 1 tile, further with spellpower, and 40 damage if it hits something
   - desc: Push enemies in cone, physical damage on obstacle impact
   - theme: wind
-- **Lightning** `lightning` — Air + Sorcery · L5 · 75 mana · target: one enemy · 60 lightning damage (plus spellpower) · 25% chance of Stunned (the spell's duration)
+- **Lightning** `lightning` — Air + Sorcery · L5 · 75 mana · target: one enemy · 70 lightning damage (plus spellpower) · 25% chance of Stunned (the spell's duration)
   - desc: High air damage with stun chance
   - theme: lightning
 - **Phase Wind** `phase_wind` — Air + Space · L5 · 75 mana · target: a chosen tile · area: Circle (radius 3) · Phase Wind (the spell's duration)
@@ -6791,8 +6801,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Dimensional Rift** `dimensional_rift` — Air + Space · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · scatters the target up to 5 tiles
   - desc: Tear in space scatters enemies to random locations
   - theme: wind
-- **Second Wind** `second_wind` — Air + White · L7 · 135 mana · target: one ally · Extra Action (the spell's duration)
-  - desc: Grant one additional action this turn
+- **Second Wind** `second_wind` — Air + White · L7 · 150 mana · target: one ally · Extra Action (the spell's duration)
+  - desc: Costs 150 mana. Target: one ally. The target gains {Extra Action|status:Extra_Action} for the {spell duration|term:spell_duration}.
   - theme: wind
 - **Suffocate** `suffocate` — Air + Black · L7 · 135 mana · target: one enemy · 30 physical damage (plus spellpower) · save (Constitution, medium): on a fail Silenced (the spell's duration), Suffocating (the spell's duration)
   - desc: Silence + physical damage over time, Constitution save
@@ -6939,7 +6949,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Sanctuary** `sanctuary` — Space + White · L5 · 75 mana · target: one ally · Sanctuary (the spell's duration)
   - desc: Target can't be targeted or target enemies, breaks on offensive action
   - theme: space
-- **A Vision of Reality** `vision_of_reality` — Space + White · L5 · 225 mana · target: every unit · heals 30 HP to allies (plus half of spellpower) · removes all negative effects from allies · 35 random element damage (25% chance) to enemies (plus spellpower) · 25% chance of Blinded (the spell's duration) to enemies · 25% chance of Confused (the spell's duration) to enemies · 25% chance of Charmed (the spell's duration) to enemies
+- **A Vision of Reality** `vision_of_reality` — Space + White · L5 · 100 mana · target: every unit · heals 40 HP to allies (plus half of spellpower) · removes all negative effects from allies · 30 random element damage (30% chance) to enemies (plus spellpower) · 25% chance of Blinded (the spell's duration) to enemies · 25% chance of Confused (the spell's duration) to enemies · 25% chance of Charmed (the spell's duration) to enemies
   - desc:
     > A flash of pure awareness. All allies receive a light heal and have all debuffs lifted. All enemies simultaneously receive the Rainbow Orb — each of its four effects rolling independently per target.
   - theme: rainbow
@@ -6957,7 +6967,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Chance to reflect spells back to caster (spellpower vs spellpower)
   - theme: space
 - **Mantric Armor** `mantric_armor` — Space + Enchantment · L7 · 135 mana · target: yourself · Mantric Armor (until destroyed)
-  - desc: HP shield based on spellpower, 25% elemental resistance, must be destroyed before caster takes damage
+  - desc:
+    > Costs 135 mana. Target: yourself. You gain {Mantric Armor|status:Mantric_Armor} until it is destroyed, of strength {100, plus 2.5 per spellpower|effects.0.value}.
   - theme: space
 - **False Terrain** `false_terrain` — Space + Enchantment · L7 · 135 mana · target: a chosen tile · area: Circle (radius 4) · summons Illusory Wall x4 for the spell's duration · lays a false terrain zone for the spell's duration
   - desc: The ground lies: illusory walls rise that block the way until struck, and traps your side laid there cannot be spotted.
@@ -7076,8 +7087,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Vampire Bats** `vampire_bats` — Black + Summoning · L3 · 40 mana · target: a chosen tile · summons a Vampire Bats
   - desc: Summon a swarm of vampire bats
   - theme: vampiric
-- **Death Bolt** `death_bolt` — Black + Sorcery · L3 · 40 mana · target: one enemy (a bolt: the first unit or wall in its way stops it) · 20 black damage (plus spellpower) · if it kills: the body rises as a Zombie on your side
-  - desc: Black damage, if it kills the target, raise them as allied zombie
+- **Death Bolt** `death_bolt` — Black + Sorcery · L3 · 40 mana · target: one enemy (a bolt: the first unit or wall in its way stops it) · 20 black damage (plus spellpower)
+  - desc:
+    > Costs 40 mana. Target: one enemy. The target takes 20 plus your {spell power|term:spell_power} black damage ({±15%|term:spell_variance}). The body gets up on your side, at 50% of its maximum HP.
   - theme: undead
 - **Behind You** `behind_you` — Black + Sorcery · L3 · 40 mana · target: one enemy · teleports behind the target
   - desc: Teleport directly behind target enemy. 'While you sit here making plans, the Lord of Death stands behind you, smacking his lips.'
@@ -7140,8 +7152,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Death Shock** `death_shock` — Black + Sorcery · L7 · 135 mana · target: one enemy · 80 black damage (plus spellpower) · if it kills, it strikes on at the nearest enemy within 4 tiles (up to 3 times)
   - desc: Major black damage, if it kills, same damage to next nearest enemy
   - theme: void
-- **Black Lightning** `black_lightning` — Black + Sorcery · L7 · 135 mana · target: one enemy · 50 black damage (plus spellpower) · Blinded (the spell's duration)
-  - desc: Black damage + blind, like lightning but less damage
+- **Black Lightning** `black_lightning` — Black + Sorcery · L7 · 135 mana · target: one enemy (a bolt: the first unit or wall in its way stops it) · 50 black damage (plus spellpower) · Blinded (the spell's duration) · chains to 2 more enemies within 3 tiles, 15% weaker each jump
+  - desc:
+    > Costs 135 mana. Target: one enemy. The target takes 50 plus your {spell power|term:spell_power} black damage ({±15%|term:spell_variance}). The target is {Blinded|status:Blinded} for the {spell duration|term:spell_duration}. It chains to 2 more enemies within 3 tiles of the last, 15% weaker each jump.
   - theme: void
 
 ### Level 9 `9`
@@ -7600,8 +7613,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Shield_Wall** `Shield_Wall` — positive · turns 1 · aura: Shield Wall · aura: Shield Wall (cover)
   - desc: (empty)
-- **Soothing_Presence** `Soothing_Presence` — positive · spellpower · heals 5 HP at the start of each turn · aura: Soothing Presence
-  - desc: (empty)
+- **Soothing_Presence** `Soothing_Presence` — positive · spellpower · heals 15 HP (or the spell's value) at the start of each turn · aura: Soothing Presence
+  - desc:
+    > At the start of its turn, it regains {15|periodic.effects.0.amount} HP. Each ally within 2 tiles of it regains {15|aura:soothing_presence.while_inside.0.amount} HP.
 - **Aura_of_Blessing** `Aura_of_Blessing` — positive · spellpower · aura: Aura of Blessing
   - desc: (empty)
 - **Dampening_Aura** `Dampening_Aura` — positive · spellpower · aura: Dampening Aura

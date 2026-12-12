@@ -107,9 +107,10 @@
 		"save (Focus, medium): on a fail Silenced (the spell's duration)"
 	],
 	"black_lightning": [
-		"target: one enemy",
+		"target: one enemy (a bolt: the first unit or wall in its way stops it)",
 		"50 black damage (plus spellpower)",
-		"Blinded (the spell's duration)"
+		"Blinded (the spell's duration)",
+		"chains to 2 more enemies within 3 tiles, 15% weaker each jump"
 	],
 	"blade_barrier": [
 		"target: enemies in the area",
@@ -220,7 +221,8 @@
 	"cauterize": [
 		"target: one ally",
 		"5 fire damage (plus spellpower)",
-		"removes Bleeding, Poisoned"
+		"removes Bleeding, Poisoned",
+		"removes all diseases"
 	],
 	"chain_lightning": [
 		"target: one enemy",
@@ -290,9 +292,9 @@
 	],
 	"cloudform": [
 		"target: one ally",
-		"Physical Immune (the spell's duration)",
-		"Water Immune (the spell's duration)",
-		"Fire Vulnerable (the spell's duration)"
+		"Physical Immune (2 turns)",
+		"Water Immune (2 turns)",
+		"Fire Vulnerable (2 turns)"
 	],
 	"cloudstep": [
 		"target: a chosen tile within 5 tiles",
@@ -368,8 +370,7 @@
 	],
 	"death_bolt": [
 		"target: one enemy (a bolt: the first unit or wall in its way stops it)",
-		"20 black damage (plus spellpower)",
-		"if it kills: the body rises as a Zombie on your side"
+		"20 black damage (plus spellpower)"
 	],
 	"death_rites": [
 		"target: a fallen ally",
@@ -481,6 +482,7 @@
 	],
 	"ember": [
 		"target: one enemy",
+		"15 fire damage (plus spellpower)",
 		"Burning (the spell's duration) if it has, or had in the last 2 turns, Burning"
 	],
 	"encourage": [
@@ -542,7 +544,7 @@
 	"firestorm": [
 		"target: enemies in the area",
 		"area: Circle (radius 5)",
-		"120 fire damage (plus spellpower)",
+		"100 fire damage (plus spellpower)",
 		"Burning (the spell's duration)"
 	],
 	"flash_freeze": [
@@ -631,9 +633,9 @@
 	],
 	"geyser": [
 		"target: a chosen tile",
-		"area: Cross + (arm length 1)",
-		"30 fire damage (plus spellpower)",
-		"pushes the target 2 tiles in a random direction (give or take 1), and 25 damage if it hits something"
+		"area: Cross + (arm length 2)",
+		"50 fire damage (plus spellpower)",
+		"pushes the target 4 tiles in a random direction (give or take 2), and 100 damage if it hits something"
 	],
 	"ghost_shoal": [
 		"target: enemies in the area",
@@ -668,7 +670,7 @@
 	],
 	"golden_blade": [
 		"target: one enemy",
-		"225 slashing damage (plus spellpower)"
+		"80 slashing damage (plus spellpower)"
 	],
 	"golden_cage": [
 		"target: one enemy",
@@ -889,7 +891,7 @@
 	],
 	"lightning": [
 		"target: one enemy",
-		"60 lightning damage (plus spellpower)",
+		"70 lightning damage (plus spellpower)",
 		"25% chance of Stunned (the spell's duration)"
 	],
 	"lightning_form": [
@@ -1018,8 +1020,8 @@
 	],
 	"mudra_of_touching_the_earth": [
 		"target: every unit",
-		"150 crushing damage to enemies (plus spellpower)",
-		"heals 150 HP to allies (plus half of spellpower)",
+		"130 crushing damage to enemies (plus spellpower)",
+		"heals 130 HP to allies (plus half of spellpower)",
 		"breaks 3 obstacles on the field"
 	],
 	"murder_vines": [
@@ -1181,7 +1183,6 @@
 	"rain_of_revival": [
 		"target: allies in the area",
 		"area: Circle (radius 3)",
-		"heals 60 HP (plus half of spellpower)",
 		"Encouraged (the spell's duration)",
 		"Extra Action (the spell's duration)"
 	],
@@ -1389,7 +1390,6 @@
 	],
 	"soothing_presence": [
 		"target: yourself",
-		"heals 5 HP (plus half of spellpower)",
 		"Soothing Presence (the spell's duration)"
 	],
 	"soul_burn": [
@@ -1437,8 +1437,8 @@
 	],
 	"steam_jet": [
 		"target: enemies in the area (a beam: it stops at the first wall)",
-		"area: Line (length 3)",
-		"20 fire damage (plus spellpower)"
+		"area: Line (length 5)",
+		"30 fire damage (plus spellpower)"
 	],
 	"steel_skin": [
 		"target: one ally",
@@ -1447,7 +1447,8 @@
 	"stinking_cloud": [
 		"target: a chosen tile",
 		"area: Circle (radius 2)",
-		"Stunned (the spell's duration)"
+		"lays a stinking cloud zone for the spell's duration",
+		"save (Constitution, medium): on a fail Stunned (1 turn) to enemies"
 	],
 	"stone_guardian": [
 		"target: a chosen tile",
@@ -1500,13 +1501,14 @@
 	],
 	"sunrise": [
 		"target: every unit",
-		"120 solar damage to enemies (plus spellpower)",
-		"heals 100 HP to allies (plus half of spellpower)"
+		"80 solar damage to enemies (plus spellpower)",
+		"heals 100 HP to allies (plus half of spellpower)",
+		"save (Constitution, medium): on a fail Blinded (2 turns) to enemies"
 	],
 	"surge": [
 		"target: one enemy in melee reach",
 		"5 crushing damage (plus spellpower)",
-		"pushes the target 1 tile, and 10 damage if it hits something"
+		"pushes the target 3 tiles, and 25 damage if it hits something"
 	],
 	"survey_the_land": [
 		"target: yourself"
@@ -1629,7 +1631,7 @@
 	],
 	"vaporize": [
 		"target: one enemy",
-		"150 fire damage (plus spellpower)"
+		"200 fire damage (plus spellpower)"
 	],
 	"venomous_tide": [
 		"target: enemies in the area",
@@ -1652,9 +1654,9 @@
 	],
 	"vision_of_reality": [
 		"target: every unit",
-		"heals 30 HP to allies (plus half of spellpower)",
+		"heals 40 HP to allies (plus half of spellpower)",
 		"removes all negative effects from allies",
-		"35 random element damage (25% chance) to enemies (plus spellpower)",
+		"30 random element damage (30% chance) to enemies (plus spellpower)",
 		"25% chance of Blinded (the spell's duration) to enemies",
 		"25% chance of Confused (the spell's duration) to enemies",
 		"25% chance of Charmed (the spell's duration) to enemies"
@@ -1700,8 +1702,9 @@
 		"summons a Will o wisp"
 	],
 	"wilting_curse": [
-		"target: all living enemies",
-		"save (Constitution, medium): on a fail 150 black damage (x2 against water) (plus spellpower)"
+		"target: any tile",
+		"area: Circle (radius 2)",
+		"save (Constitution, medium): on a fail 200 black damage (x2 against water) (plus spellpower)"
 	],
 	"witch_fire": [
 		"target: one enemy",

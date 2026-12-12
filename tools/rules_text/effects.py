@@ -195,6 +195,8 @@ def _damage(e, scene, path):
         text = "%s %s %s" % (who, _verb(who, "take", "takes"), _how_much(e, scene, path, kind + " damage"))
     for tag, mult in (e.get("bonus_vs") or {}).items():
         text += " (%s times as much against %s)" % (number(mult), str(tag).replace("_", " "))
+    if "resist_ignore_pct" in e:
+        text += ", ignoring %s%% of its resistance" % number(e["resist_ignore_pct"])
     if "splash" in e:
         text += ", and so does each unit on its side within %s tiles of it" % number(e["splash"])
     return text
