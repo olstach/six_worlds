@@ -1188,7 +1188,7 @@ def _validate_grant(effect, where, errs):
     if "amount" in effect:
         a = effect["amount"]
         tokens_ok = what in ("gold", "supply") and isinstance(a, str) and a in GRANT_TOKENS
-        if isinstance(a, dict) and what in ("xp", "supply"):
+        if isinstance(a, dict) and what in ("xp", "supply", "gold"):
             _validate_magnitude(effect, "amount", False, where, errs)
         elif not (_is_number(a) or tokens_ok):
             errs.append(f"{where}: grant amount must be a number"
@@ -1255,7 +1255,15 @@ def _validate_borrow(m, field, where, errs):
     msg = borrow_source_error(str(m["from"]))
     if msg:
         errs.append(f"{where}: {msg}")
+    # `pct` may itself be borrowed (Golden Armor's gold rate is its value).
+    if isinstance(m.get("pct"), dict):
+        if "from" not in m["pct"]:
+            errs.append(f"{where}: {field} borrowed pct object must be {{from, ...}}")
+        else:
+            _validate_borrow(m["pct"], field + ".pct", where, errs)
     for k in ("pct", "default", "add", "min", "cap"):
+        if k == "pct" and isinstance(m.get(k), dict):
+            continue
         if k in m and not _is_number(m[k]):
             errs.append(f"{where}: {field} borrowed '{k}' must be a number")
     if "round" in m and m["round"] not in ROUNDINGS:
@@ -1500,9 +1508,9 @@ def _condition_error(cond):
             return f"target_in_terrain '{arg}' is not a terrain ({_j(TERRAIN_NAMES)})"
         if key == "units_near":
             u = cond[key]
-            if not isinstance(u, dict) or str(u.get("side", "")) not in TARGET_SIDES \
+            if not isinstance(u, dict) or str(u.get("side", "")) not in TARGET_SIDES + ["any"] \
                     or not _is_number(u.get("range")):
-                return "units_near needs {side: ally|enemy, range, at_least?, at_most?, tag?}"
+                return "units_near needs {side: ally|enemy|any, range, at_least?, at_most?, tag?}"
             for k in u:
                 if k not in ("side", "range", "at_least", "at_most", "tag", "status"):
                     return f"units_near: unknown key '{k}'"
@@ -1909,6 +1917,15 @@ def check_spell(spell, where):
 
     if "target" in spell:
         _check_target(spell["target"], where + ".target", errs)
+    # `requires`: conditions on the caster, as a technique's.
+    if "requires" in spell:
+        if not isinstance(spell["requires"], list):
+            errs.append(f"{where}: requires must be a list of conditions")
+        else:
+            for cond in spell["requires"]:
+                bad = _condition_error(cond)
+                if bad:
+                    errs.append(f"{where}: requires: {bad}")
     if "delivery" in spell:
         _check_delivery(spell["delivery"], where + ".delivery", errs)
         dl = spell["delivery"] if isinstance(spell["delivery"], dict) else {}

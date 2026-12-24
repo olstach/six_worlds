@@ -652,6 +652,171 @@
 				}
 			},
 			"ruling": "P3 Task 7: the cross perks built from the vocabulary, with summon-worn auras (Task 4's summon auras too); rulings in the P3 ledger."
+		},
+		"task8_spell_dupes_2026_12_13": {
+			"entries": {
+				"crystalline_edge": {
+					"cast.earth_magic.damage.enemy.statuses": [
+						[
+							"Bleeding",
+							5.0,
+							0.0,
+							1.0
+						],
+						[
+							"Crystallized",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.earth_magic.status.enemy.statuses": [
+						[
+							"Bleeding",
+							5.0,
+							0.0,
+							2.0
+						],
+						[
+							"Crystallized",
+							2.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"touch_of_gloom": {
+					"cast.black_magic.damage.enemy.statuses": [
+						[
+							"Silenced",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Gloom_Touched",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.black_magic.status.enemy.statuses": [
+						[
+							"Silenced",
+							3.0,
+							0.0,
+							2.0
+						],
+						[
+							"Gloom_Touched",
+							2.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"void_necromancy": {
+					"cast.black_magic.damage.enemy.statuses": [
+						[
+							"Silenced",
+							4.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.black_magic.status.enemy.statuses": [
+						[
+							"Silenced",
+							4.0,
+							0.0,
+							2.0
+						]
+					],
+					"cast.space_magic.damage.enemy.statuses": [
+						[
+							"Silenced",
+							4.0,
+							0.0,
+							2.0
+						]
+					],
+					"cast.space_magic.status.enemy.statuses": [
+						[
+							"Silenced",
+							4.0,
+							0.0,
+							2.0
+						],
+						[
+							"Feared",
+							12.0,
+							0.0,
+							1.0
+						]
+					]
+				},
+				"weight_of_the_mountain": {
+					"cast.earth_magic.damage.enemy.statuses": [
+						[
+							"Bleeding",
+							8.0,
+							0.0,
+							1.0
+						],
+						[
+							"Weighed_Down",
+							2.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.earth_magic.status.enemy.statuses": [
+						[
+							"Bleeding",
+							8.0,
+							0.0,
+							2.0
+						],
+						[
+							"Weighed_Down",
+							2.0,
+							0.0,
+							2.0
+						]
+					]
+				},
+				"what_the_mind_clings_to": {
+					"cast.black_magic.damage.enemy.statuses": [
+						[
+							"Silenced",
+							3.0,
+							0.0,
+							1.0
+						],
+						[
+							"Feared",
+							1.0,
+							0.0,
+							1.0
+						]
+					],
+					"cast.black_magic.status.enemy.statuses": [
+						[
+							"Silenced",
+							3.0,
+							0.0,
+							2.0
+						],
+						[
+							"Feared",
+							1.0,
+							0.0,
+							1.0
+						]
+					]
+				}
+			},
+			"ruling": "Olaf's duplicate-spell verdicts (2026-12-13): the perk probes cast Bitter Word, whose Silenced now lasts a fixed 3 turns (perks still add theirs), and an earth spell that now bleeds (Shrapnel Blast: 120 and Bleeding for 3 turns)."
 		}
 	}
 }

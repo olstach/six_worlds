@@ -2976,12 +2976,16 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 	var pierced: bool = source != null and is_instance_valid(source) and "status_effects" in source \
 		and (StatusRules.has_flag(source, "pierces_all_resistance") \
 		or (StatusRules.has_flag(source, "pierces_magic_resistance") and DamageType.is_magic(damage_type)))
+	# What resistance stopped of this hit, for the `damaged` event (Golden
+	# Armor turns it into gold).
+	var resisted_amount: int = 0
 	if damage > 0 and (_ignoring_resistance or pierced):
 		# Too Fast to React: this one spell answers to nothing. The flag is
 		# consumed by cast_spell, not here, because a spell that hits five
 		# targets should ignore resistance on all five.
 		pass
 	elif damage > 0:
+		var damage_before_resist: int = damage
 		var resisted: Dictionary = Resistance.resolve(unit, damage, damage_type)
 		if int(resisted.healed) > 0:
 			# The unit is not hurt by this, it is fed: a fire elemental drinks
@@ -2998,6 +3002,7 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 			damage = int(resisted.damage) + int((damage - int(resisted.damage)) * _resist_pierce_pct / 100.0)
 		else:
 			damage = int(resisted.damage)
+		resisted_amount = maxi(0, damage_before_resist - damage)
 		if damage <= 0:
 			unit_damaged.emit(unit, 0, damage_type)
 			return
@@ -3145,7 +3150,7 @@ func apply_damage(unit: Node, damage: int, damage_type: String, source: Node = n
 	# (`cured_by: {damage}`: fire thaws Frozen).
 	if damage > 0:
 		_fire_status_event(unit, "damaged", {"source": source, "damage": damage,
-			"damage_type": damage_type})
+			"damage_type": damage_type, "resisted": resisted_amount})
 		_cure_statuses(unit, "damage", damage_type)
 		_fire_enemy_damaged(unit, damage, damage_type)
 
@@ -4145,7 +4150,26 @@ func _can_cast_spell(unit: Node, spell: Dictionary, skills: Dictionary) -> Dicti
 	if not CharacterSystem.meets_spell_skill({"skills": skills}, spell):
 		return {"success": false, "reason": "Insufficient skill level"}
 
+	# What its caster must be (`requires`: conditions judged on the caster, as
+	# a technique's are). Get Out is only cast with a foe at arm's length.
+	var refusal: String = spell_requirement_refusal(unit, spell)
+	if refusal != "":
+		return {"success": false, "reason": refusal}
+
 	return {"success": true}
+
+
+## Why `unit` may not cast `spell` now by its `requires`, or "" when it may.
+func spell_requirement_refusal(unit: Node, spell: Dictionary) -> String:
+	if not spell.has("requires"):
+		return ""
+	var judge := EffectContext.new()
+	judge.caster = unit
+	judge.container_kind = "spell"
+	for cond in spell["requires"]:
+		if not EffectResolver._condition_met(cond, judge, unit):
+			return "Needs: %s" % TooltipText.condition_words(cond)
+	return ""
 
 
 ## Cast a spell
@@ -4245,6 +4269,9 @@ func _cast_spell_resolve(caster: Node, spell_id: String, target_pos: Vector2i) -
 		var distance = spell_distance(caster.grid_position, target_pos)
 		if distance > spell_range:
 			return {"success": false, "reason": "Target out of range"}
+		if bool(spell.get("target", {}).get("requires_los", false)) and combat_grid \
+				and not combat_grid.has_line_of_sight(caster.grid_position, target_pos):
+			return {"success": false, "reason": "Cannot see that tile"}
 
 	# Get targets based on targeting type
 	var targets = _get_spell_targets(caster, spell, target_pos)
@@ -7593,6 +7620,14 @@ func spell_target_tiles(caster: Node, spell: Dictionary) -> Array[Vector2i]:
 						var dist = reach_distance(spell, caster.grid_position, pos)
 						if dist <= spell_range and combat_grid.is_valid_position(pos) and not combat_grid.is_occupied(pos):
 							valid_positions.append(pos)
+
+	# `requires_los`: only a tile the caster can see (Blink).
+	if bool(spell.get("target", {}).get("requires_los", false)) and combat_grid:
+		var seen: Array[Vector2i] = []
+		for pos in valid_positions:
+			if combat_grid.has_line_of_sight(caster.grid_position, pos):
+				seen.append(pos)
+		valid_positions = seen
 
 	# `aim_holds`: only a tile with an obstacle (or one this caster put up).
 	var holds: String = str(spell.get("target", {}).get("aim_holds", ""))

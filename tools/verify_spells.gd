@@ -16,7 +16,7 @@ var failures: int = 0
 var grid: CombatGrid
 
 var checks_run: int = 0
-const EXPECTED_CHECKS: int = 81
+const EXPECTED_CHECKS: int = 82
 
 
 func _ready() -> void:
@@ -120,6 +120,7 @@ func _ready() -> void:
 	_check_status_words_built_in_3b()
 	_check_delivery_and_propagation_3c()
 	_check_a_min_max_magnitude_is_measured()
+	_check_duplicate_verdicts_2026_12_13()
 
 	# Last, on purpose: it seeds the RNG before every cast, which would change
 	# the rolls every check after it sees.
@@ -2178,14 +2179,71 @@ func _changes_3b_entries() -> Dictionary:
 	return _changes_3b
 
 
+## Olaf's duplicate-spell verdicts (2026-12-13): Golden Armor pays the party
+## gold for what its resistance stops, Oiled catches fire beside a burning
+## unit, Armor_Melted halves armor, Blink needs sight of its tile.
+func _check_duplicate_verdicts_2026_12_13() -> void:
+	var ally := _make_unit(Vector2i(2, 8), 0)
+	var foe := _make_unit(Vector2i(6, 8), 1)
+	# Golden Defense: 25% physical resistance, value 100 = all of it in gold.
+	CombatManager._apply_status_effect(ally, "Golden_Defense", 3, 100, ally)
+	CombatManager._apply_status_effect(foe, "Golden_Defense", 3, 100, foe)
+	var gold_before: int = GameState.gold
+	CombatManager.apply_damage(ally, 40, "slashing")
+	var earned: int = GameState.gold - gold_before
+	if earned != 10:
+		_fail("Golden Defense paid %d gold for a 40 slashing hit, wanted 10 (25%% stopped)" % earned)
+	gold_before = GameState.gold
+	CombatManager.apply_damage(foe, 40, "slashing")
+	if GameState.gold != gold_before:
+		_fail("an enemy's Golden Defense paid the party %d gold" % (GameState.gold - gold_before))
+	GameState.gold = gold_before - earned
+	# Oiled: at the start of its turn, beside a burning unit, it catches fire.
+	var oiled := _make_unit(Vector2i(5, 8), 1)
+	CombatManager._apply_status_effect(oiled, "Oiled", 3, 0, ally)
+	CombatManager._apply_status_effect(foe, "Burning", 3, 0, ally)
+	CombatManager._process_status_effects(oiled)
+	if not oiled.has_status("Burning"):
+		_fail("an Oiled unit beside a burning one did not catch fire")
+	# Armor_Melted halves armor.
+	var target := _make_unit(Vector2i(9, 8), 1)
+	target.character_data["derived"]["armor"] = 20
+	var armor_before: int = target.get_armor()
+	CombatManager._apply_status_effect(target, "Armor_Melted", 3, 0, ally)
+	if armor_before <= 0 or target.get_armor() != armor_before / 2:
+		_fail("Armor_Melted took armor %d to %d, wanted half" % [armor_before, target.get_armor()])
+	# Blink: a tile out of sight is not offered (Cloudstep's still is).
+	var blink: Dictionary = CombatManager.get_spell("blink")
+	if not bool(blink.get("target", {}).get("requires_los", false)):
+		_fail("Blink should need line of sight")
+	if bool(CombatManager.get_spell("cloudstep").get("target", {}).get("requires_los", true)):
+		_fail("Cloudstep should not need line of sight")
+	_cleanup([ally, foe, oiled, target])
+	_done()
+
+
 ## Stage 3b's targeting, cast the real way: Get Out blinks to a tile, a lone
 ## enemy takes every tongue of Tongues of Fire, and a Karmic Bond links only
 ## the pair it was cast on.
 func _check_targeting_built_in_3b() -> void:
 	var caster := _make_unit(Vector2i(3, 3), 0, 12)
-	var r := _cast_as(caster, "get_out", Vector2i(6, 3))
-	if caster.grid_position != Vector2i(6, 3):
-		_fail("Get Out left the caster at %s, wanted (6, 3)" % [caster.grid_position])
+	# Get Out (Olaf, 2026-12-13) is cast only with a foe beside the caster,
+	# and lands two tiles beyond any foe's reach (3 from the nearest).
+	var close_foe := _make_unit(Vector2i(4, 3), 1)
+	_cast_as(caster, "get_out", caster.grid_position)
+	var nearest: int = 99
+	for u in CombatManager.all_units:
+		if u.team != caster.team:
+			nearest = mini(nearest, CombatManager.spell_distance(caster.grid_position, u.grid_position))
+	if nearest != 3:
+		_fail("Get Out left the caster %d from the nearest foe, wanted 3" % nearest)
+	_cleanup([close_foe])
+	var refused: Dictionary = CombatManager._can_cast_spell(caster, CombatManager.get_spell("get_out"),
+		caster.character_data.get("skills", {}))
+	if bool(refused.get("success", true)):
+		_fail("Get Out could be cast with no foe beside the caster")
+	# Back to where the rest of this check expects the caster.
+	CombatManager.reposition(caster, {"mode": "teleport", "self": true}, caster, Vector2i(6, 3))
 	var foe := _make_unit(Vector2i(8, 3), 1)
 	foe.max_hp = 100000
 	foe.current_hp = 100000

@@ -258,7 +258,9 @@ static func borrow(spec: Dictionary, ctx: EffectContext, recipient: Node) -> flo
 				and CombatManager.roll_under(fmod(raw, per) / per * 100.0):
 			whole += 1.0
 		raw = whole
-	var v: float = raw * float(spec.get("pct", 100)) / 100.0
+	var pct = spec.get("pct", 100)
+	var pct_n: float = borrow(pct, ctx, recipient) if typeof(pct) == TYPE_DICTIONARY else float(pct)
+	var v: float = raw * pct_n / 100.0
 	if raw <= 0.0 and spec.has("default"):
 		v = float(spec["default"])
 	v += float(spec.get("add", 0))
@@ -285,6 +287,9 @@ static func _borrowed_raw(source: String, ctx: EffectContext, recipient: Node) -
 			return float(ctx.event.get("damage", 0))
 		"event.heal":
 			return float(ctx.event.get("heal", 0))
+		"event.resisted":
+			# What the carrier's resistance stopped of the hit (`damaged`).
+			return float(ctx.event.get("resisted", 0))
 		"allies.count":
 			# The recipient's living allies, itself left out.
 			if recipient == null or not "team" in recipient:
@@ -1574,8 +1579,12 @@ static func _resource_drain(unit: Node, resource: String, amount: int) -> int:
 static func _units_near_met(spec: Dictionary, unit: Node) -> bool:
 	if unit == null or not "grid_position" in unit or not "team" in unit:
 		return false
-	var near: Array[Node] = CombatManager._get_allies_in_range(unit, int(spec["range"])) \
-		if str(spec["side"]) == "ally" else CombatManager._get_enemies_in_range(unit, int(spec["range"]))
+	var near: Array[Node] = []
+	# side "any": both sides (Oiled catches from a burning friend or foe).
+	if str(spec["side"]) in ["ally", "any"]:
+		near.append_array(CombatManager._get_allies_in_range(unit, int(spec["range"])))
+	if str(spec["side"]) in ["enemy", "any"]:
+		near.append_array(CombatManager._get_enemies_in_range(unit, int(spec["range"])))
 	var n: int = 0
 	for other in near:
 		if spec.has("tag") and not str(spec["tag"]) in other.character_data.get("tags", []):

@@ -2006,17 +2006,6 @@
       "spell_bonus": 0,
       "slot": "inventory"
     },
-    "scroll_voidbolt": {
-      "name": "Scroll of Voidbolt",
-      "type": "scroll",
-      "rarity": "common",
-      "weight": 0,
-      "value": 45,
-      "description": "A scroll imbued with space magic. The ink seems to shift when you're not looking at it.",
-      "spell_id": "voidbolt",
-      "spell_bonus": 0,
-      "slot": "inventory"
-    },
     "scroll_shocking_grasp": {
       "name": "Scroll of Shocking Grasp",
       "type": "scroll",

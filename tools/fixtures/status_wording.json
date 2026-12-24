@@ -30,6 +30,9 @@
 	"Armor_Debuff": [
 		"−20 armor"
 	],
+	"Armor_Melted": [
+		"armor halved"
+	],
 	"Armor_Reduced": [
 		"−10 armor"
 	],
@@ -379,8 +382,8 @@
 		"counts as demoralized"
 	],
 	"Golden_Defense": [
-		"physical resistance +50%",
-		"takes less damage from spells"
+		"physical resistance +25%",
+		"when it takes damage: +a share (the spell's value, in %) of the damage resistance stopped gold"
 	],
 	"Grappled": [
 		"−15 dodge",
@@ -830,6 +833,10 @@
 	],
 	"None_Shall_Pass": [
 		"when an enemy comes within reach (within 2 tiles, up to 3 times a turn): makes a free attack against the enemy that came close, Slowed (1 turn) on the enemy that came close"
+	],
+	"Oiled": [
+		"fire resistance −50%",
+		"Burning (3 turns) at the start of each turn"
 	],
 	"Opening": [
 		"+25 accuracy"

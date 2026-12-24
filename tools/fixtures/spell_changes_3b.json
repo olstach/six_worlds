@@ -9915,20 +9915,6 @@
             ]
           ]
         },
-        "clarity|normal": {
-          "log": [
-            "ally:status",
-            "ally:cleanse",
-            "ally:cleanse"
-          ]
-        },
-        "clarity|strong": {
-          "log": [
-            "ally:status",
-            "ally:cleanse",
-            "ally:cleanse"
-          ]
-        },
         "draw_out_the_venom|normal": {
           "units.enemy.flags.effect_holds": [
             [
@@ -13610,6 +13596,541 @@
                   15.0
                 ]
               ]
+            ]
+          ]
+        }
+      }
+    },
+    "spell_dupes_2026_12_13": {
+      "why": "Olaf's duplicate-spell verdicts (2026-12-13). Clarity is the old Clear Mind (the old Clarity is cut, with its 3b cure entry). Cleanse is L6 and hits a radius-1 diamond of allies (the caster beside the ally too). Cloudstep is L4 (the normal caster's skill 3 cannot cast it) with range 6. Get Out lands 3 from the nearest foe. Bitter Word silences for 3 turns. Golden Defense is 25% physical. Melt Armor: Focus save or Armor_Melted. Oily Skin applies Oiled. Shrapnel Blast 120 and Bleeding 3 turns; Earthquake 70 over radius 5.",
+      "entries": {
+        "bitter_word@fail|strong": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Silenced",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "clarity|normal": {
+          "log": [
+            "ally:status",
+            "ally:cleanse"
+          ]
+        },
+        "clarity|strong": {
+          "log": [
+            "ally:status",
+            "ally:cleanse"
+          ]
+        },
+        "cleanse|normal": {
+          "log": [
+            "caster:cleanse",
+            "ally:cleanse"
+          ],
+          "mana_spent": 13.0,
+          "units.caster.mana_delta": -13.0,
+          "units.caster.statuses": []
+        },
+        "cleanse|strong": {
+          "log": [
+            "caster:cleanse",
+            "ally:cleanse"
+          ],
+          "mana_spent": 10.0,
+          "units.caster.mana_delta": -10.0,
+          "units.caster.statuses": []
+        },
+        "cloudstep|normal": {
+          "log": [],
+          "mana_spent": 0.0,
+          "moved": [],
+          "reason": "Insufficient skill level",
+          "success": false,
+          "units.caster.flags.actions_remaining": null,
+          "units.caster.flags.facing": null,
+          "units.caster.mana_delta": 0.0
+        },
+        "cloudstep|strong": {
+          "mana_spent": 6.0,
+          "units.caster.mana_delta": -6.0
+        },
+        "earthquake|normal": {
+          "units.enemy.hp_delta": -193.0,
+          "units.enemy_2.hp_delta": -193.0,
+          "units.enemy_3.hp_delta": -193.0,
+          "units.enemy_4.hp_delta": -193.0,
+          "units.enemy_5.hp_delta": -193.0
+        },
+        "earthquake|strong": {
+          "units.enemy.hp_delta": -1575.0,
+          "units.enemy_2.hp_delta": -1575.0,
+          "units.enemy_3.hp_delta": -1575.0,
+          "units.enemy_4.hp_delta": -1575.0,
+          "units.enemy_5.hp_delta": -1575.0
+        },
+        "get_out|normal": {
+          "log": [
+            "caster:reposition"
+          ],
+          "mana_spent": 10.0,
+          "moved": [
+            [
+              "caster",
+              [
+                20.0,
+                15.0
+              ],
+              [
+                18.0,
+                10.0
+              ]
+            ]
+          ],
+          "reason": "",
+          "rolls": [
+            [
+              "pick",
+              36.0,
+              0.0
+            ]
+          ],
+          "success": true,
+          "units.caster.flags.actions_remaining": 1.0
+        },
+        "get_out|strong": {
+          "log": [
+            "caster:reposition"
+          ],
+          "mana_spent": 2.0,
+          "moved": [
+            [
+              "caster",
+              [
+                20.0,
+                15.0
+              ],
+              [
+                18.0,
+                10.0
+              ]
+            ]
+          ],
+          "reason": "",
+          "rolls": [
+            [
+              "pick",
+              36.0,
+              0.0
+            ]
+          ],
+          "success": true,
+          "units.caster.flags.actions_remaining": 1.0
+        },
+        "golden_armor|normal": {
+          "units.ally.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ],
+            [
+              "resist.physical",
+              "fortify",
+              25.0
+            ]
+          ],
+          "units.ally.statuses": [
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Confused",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Golden_Defense",
+              8.0,
+              485.0,
+              1.0
+            ]
+          ]
+        },
+        "golden_armor|strong": {
+          "units.ally.flags.effect_holds": [
+            [
+              "stat.movement",
+              "multiply",
+              0.5
+            ],
+            [
+              "resist.physical",
+              "fortify",
+              25.0
+            ]
+          ],
+          "units.ally.statuses": [
+            [
+              "Poisoned",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Slowed",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Confused",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Golden_Defense",
+              107.0,
+              7525.0,
+              1.0
+            ]
+          ]
+        },
+        "melt_armor|normal": {
+          "log": [
+            "enemy:save",
+            "enemy:status"
+          ],
+          "rolls": [
+            [
+              "dc",
+              "focus",
+              "medium",
+              0.0,
+              22.0
+            ],
+            [
+              "save",
+              "focus",
+              22.0
+            ]
+          ],
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.initiative",
+              "fortify",
+              5.0
+            ],
+            [
+              "stat.movement",
+              "fortify",
+              2.0
+            ],
+            [
+              "stat.armor",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Armor_Melted",
+              5.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "melt_armor|strong": {
+          "log": [
+            "enemy:save",
+            "enemy:status"
+          ],
+          "rolls": [
+            [
+              "dc",
+              "focus",
+              "medium",
+              6.0,
+              36.0
+            ],
+            [
+              "save",
+              "focus",
+              36.0
+            ]
+          ],
+          "units.enemy.flags.effect_holds": [
+            [
+              "stat.initiative",
+              "fortify",
+              5.0
+            ],
+            [
+              "stat.movement",
+              "fortify",
+              2.0
+            ],
+            [
+              "stat.armor",
+              "multiply",
+              0.5
+            ]
+          ],
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Armor_Melted",
+              127.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "oily_skin|normal": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Oiled",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "oily_skin|strong": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Oiled",
+              107.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "shrapnel_blast|normal": {
+          "log": [
+            "enemy:damage",
+            "enemy:status",
+            "enemy_2:damage",
+            "enemy_2:status",
+            "enemy_3:damage",
+            "enemy_3:status",
+            "enemy_4:damage",
+            "enemy_4:status",
+            "enemy_5:damage",
+            "enemy_5:status"
+          ],
+          "units.enemy.hp_delta": -267.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_2.hp_delta": -267.0,
+          "units.enemy_2.statuses": [
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_3.hp_delta": -267.0,
+          "units.enemy_3.statuses": [
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_4.hp_delta": -267.0,
+          "units.enemy_4.statuses": [
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_5.hp_delta": -267.0,
+          "units.enemy_5.statuses": [
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "shrapnel_blast|strong": {
+          "log": [
+            "enemy:damage",
+            "enemy:status",
+            "enemy_2:damage",
+            "enemy_2:status",
+            "enemy_3:damage",
+            "enemy_3:status",
+            "enemy_4:damage",
+            "enemy_4:status",
+            "enemy_5:damage",
+            "enemy_5:status"
+          ],
+          "units.enemy.hp_delta": -1950.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_2.hp_delta": -1950.0,
+          "units.enemy_2.statuses": [
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_3.hp_delta": -1950.0,
+          "units.enemy_3.statuses": [
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_4.hp_delta": -1950.0,
+          "units.enemy_4.statuses": [
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "units.enemy_5.hp_delta": -1950.0,
+          "units.enemy_5.statuses": [
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
             ]
           ]
         }

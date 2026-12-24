@@ -80,11 +80,11 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - description: A fortified post where demonic soldiers hire out between assignments. Their equipment is functional, their prices are fair, their loyalty is negotiable.
 - **Veterans' Camp** `hell_veterans_camp` — veteran_camp · prices x1.0 · 1 items
   - description: A camp of soldiers who survived long enough to have something to teach. They charge for lessons — nothing is free in hell.
-- **Yogini Circle** `hell_yogini_circle` — yogini_circle · prices x1.15 · 18 items
+- **Yogini Circle** `hell_yogini_circle` — yogini_circle · prices x1.15 · 17 items
   - description: A circle of Dakinis — fierce, half-wild tantric practitioners. They trade knowledge for gold and ask no questions about what you plan to do with it.
 - **Town** `hell_town_weapons` — town · prices x1.1 · 21 items
   - description: A cluster of hovels that qualifies as a settlement. The main trade here is war.
-- **Town** `hell_town_magic` — town · prices x1.15 · 17 items
+- **Town** `hell_town_magic` — town · prices x1.15 · 16 items
   - description: A settlement that has drawn more than its share of sorcerers and wandering scholars. The apothecary is always busy.
 - **Town** `hell_town_supplies` — town · prices x1.05 · 13 items
   - description: A trading post that survives on practicality. The sign reads: FOOD. TOOLS. NO CREDIT. It is the most honest thing you have seen in hell.
@@ -309,7 +309,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Mirror Lake** `animal_mirror_lake` — spell_guild · prices x1.2 · guild Enchantment · 10 items
   - description:
     > The surface shows things that aren't there — or rather, things that are there but not yet. Followers of the Goddess of Illusion use this as a training ground: if you can hold your mind still enough to see clearly in a place that specializes in confusion, you can do it anywhere.
-- **Yogini Circle** `animal_yogini_circle` — yogini_circle · prices x1.1 · 19 items
+- **Yogini Circle** `animal_yogini_circle` — yogini_circle · prices x1.1 · 18 items
   - description:
     > Sixty-four Yoginis carved in relief on an inward-facing ring of stone, no ceiling, no door. The practitioners who gather here are a rougher assembly than the hidden gompa — interested in results more than elegance, and willing to discuss the dangerous schools.
 - **Medicinal Garden** `animal_medicinal_garden` — spell_guild · prices x1.1 · guild White · 9 items
@@ -354,7 +354,7 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Places `places`
 
-- **Infernal Magister** `demon_sorcerer` — spell_trainer · prices x1.3 · 13 items
+- **Infernal Magister** `demon_sorcerer` — spell_trainer · prices x1.3 · 12 items
   - description: A powerful demon who teaches the dark arts... for a price.
 - **Wandering Sage** `wandering_sage` — skill_trainer · prices x0.9 · 6 items
   - description: A mysterious figure who can unlock your hidden potential.
@@ -5845,9 +5845,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Bark Skin** `bark_skin` — Earth + Enchantment · L1 · 15 mana · target: one ally · Armored Minor (the spell's duration)
   - desc: Minor armor buff
   - theme: plant
-- **Crushing Hand** `crushing_hand` — Earth + Enchantment · L1 · 15 mana · target: one enemy in melee reach · 15 crushing damage (plus spellpower)
-  - desc: Physical damage in melee range
-  - theme: stone
 - **Tangleroot** `tangleroot` — Earth + Enchantment · L1 · 15 mana · target: one enemy · save (Finesse, medium): on a fail Rooted (the spell's duration)
   - desc: Root enemy, Finesse resist
   - theme: plant
@@ -5866,8 +5863,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Herbal Remedy** `herbal_remedy` — Earth + White · L1 · 15 mana · target: one ally · heals 15 HP (plus half of spellpower) · removes Bleeding, Poisoned, Festering, Diseased
   - desc: Heal minor HP, remove bleeding and poison
   - theme: plant
-- **Oily Skin** `oily_skin` — Earth + Black · L1 · 15 mana · target: one enemy · Fire Vulnerable (the spell's duration)
-  - desc: 50% fire vulnerability, cumulative with resistances
+- **Oily Skin** `oily_skin` — Earth + Black · L1 · 15 mana · target: one enemy · Oiled (the spell's duration)
+  - desc: Costs 15 mana. Target: one enemy. The target is {Oiled|status:Oiled} for the {spell duration|term:spell_duration}.
   - theme: plant
 - **Glass Shard** `glass_shard` — Earth + Air + Sorcery · L1 · 15 mana · target: one enemy in melee reach · 10 slashing damage (plus spellpower) · Bleeding (the spell's duration)
   - desc: Conjure a shard of glass and drive it into an enemy at melee range. Light slashing damage, guaranteed Bleeding.
@@ -5880,9 +5877,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 - **Karmic Burden** `slow` — Earth + Enchantment · L3 · 40 mana · target: one enemy · Slowed (the spell's duration)
   - desc: The weight of accumulated karma drags on the target's limbs. Reduces movement speed. (Displays: Slowed)
-  - theme: stone
-- **Adamantine Stance** `bulwark` — Earth + Enchantment · L3 · 40 mana · target: one ally · Fortified (the spell's duration)
-  - desc: Defense buff
   - theme: stone
 - **Vine Trap** `vine_trap` — Earth + Enchantment · L3 · 40 mana · target: a chosen tile · lays a vine trap zone for the spell's duration
   - desc: Create a trap that roots enemies
@@ -5960,7 +5954,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: Trap enemy for turns based on spellpower
   - theme: stone
 - **Golden Armor** `golden_armor` — Earth + Enchantment · L5 · 75 mana · target: one ally · Golden Defense (the spell's duration)
-  - desc: Defense buff
+  - desc:
+    > Costs 75 mana. Target: one ally. The target gains {Golden Defense|status:Golden_Defense} for the {spell duration|term:spell_duration}, of strength {5 per spellpower|effects.0.value}.
   - theme: gold
 - **Mountain Hermit** `bear` — Earth + Summoning · L5 · 75 mana · target: a chosen tile · summons a Mountain Hermit
   - desc: Summon a great shaggy bear that has dwelt alone in the high peaks long enough to grow strange. High HP and physical damage; regenerates 1% max HP per turn.
@@ -6017,11 +6012,13 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Stone Prison** `stone_prison` — Earth + Summoning · L7 · 135 mana · target: one enemy · Held (3 turns)
   - desc: Imprison enemy in stone
   - theme: stone
-- **Earthquake** `earthquake` — Earth + Sorcery · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4) · 100 crushing damage (plus spellpower)
-  - desc: Physical damage in large area
+- **Earthquake** `earthquake` — Earth + Sorcery · L7 · 135 mana · target: enemies in the area · area: Circle (radius 5) · 70 crushing damage (plus spellpower)
+  - desc:
+    > Costs 135 mana. Target: enemies in the area. Area: circle (radius 5). Each enemy in the area takes 70 plus your {spell power|term:spell_power} crushing damage ({±15%|term:spell_variance}).
   - theme: stone
-- **Shrapnel Blast** `shrapnel_blast` — Earth + Fire + Sorcery · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 100 burning debris damage (plus spellpower)
-  - desc: Explosive stone shrapnel
+- **Shrapnel Blast** `shrapnel_blast` — Earth + Fire + Sorcery · L7 · 135 mana · target: enemies in the area · area: Circle (radius 3) · 120 burning debris damage (plus spellpower) · Bleeding (3 turns)
+  - desc:
+    > Costs 135 mana. Target: enemies in the area. Area: circle (radius 3). Each enemy in the area takes 120 plus your {spell power|term:spell_power} burning debris damage ({±15%|term:spell_variance}). Each enemy in the area is {Bleeding|status:Bleeding} for the {spell duration|term:spell_duration}.
   - theme: stone
 - **Golden Blade** `golden_blade` — Earth + Sorcery · L7 · 150 mana · target: one enemy · 80 slashing damage (plus spellpower)
   - desc: Strike with a blade of transmuted gold. Deals heavy physical damage. Kills leave the corpse gilded — adds bonus gold to post-combat loot.
@@ -6157,13 +6154,16 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Fragrant Sauna** `fragrant_sauna` — Water + Fire + White · L3 · 40 mana · target: allies in the area · area: Circle (radius 2) · heals 20 HP (plus half of spellpower) · removes Burning, Poisoned · restores 100% of the target's max stamina
   - desc: Envelop allies in healing steam — remove Burning and Poisoned, restore all stamina, heal a little HP
   - theme: steam
-- **Cloudstep** `cloudstep` — Water + Air + Sorcery · L3 · 40 mana · target: a chosen tile within 5 tiles · teleports the caster up to 5 tiles
-  - desc: Step through cloud. Instantly teleport to any tile within 5 tiles, ignoring height difference and line of sight. Cannot teleport into occupied tiles.
-  - theme: cloud
 - **Draw Out the Venom** `draw_out_the_venom` — Water + White · L3 · 40 mana · target: one ally · moves all negative effects from target onto nearest enemy
   - desc:
     > Every affliction on an ally is drawn out whole and pressed into the nearest enemy — a cure that costs somebody else. Tibetan medicine holds that illness has an owner; this spell disagrees about who.
   - theme: poison
+
+### Level 4 `4`
+
+- **Cloudstep** `cloudstep` — Water + Air + Sorcery · L4 · 55 mana · target: a chosen tile within 6 tiles · teleports the caster up to 6 tiles
+  - desc: Costs 55 mana. Target: a chosen tile within 6 tiles. You are teleported up to 6 tiles.
+  - theme: cloud
 
 ### Level 5 `5`
 
@@ -6270,9 +6270,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 
 ### Level 9 `9`
 
-- **Fluid Form** `fluid_form` — Water + Enchantment · L9 · 225 mana · target: yourself · Physical Immune (the spell's duration) · Water Immune (the spell's duration) · Fire Vulnerable (the spell's duration)
-  - desc: Immunity to physical and water damage, vulnerable to fire
-  - theme: water
 - **Naga Prince** `naga_prince` — Water + Summoning · L9 · 225 mana · target: a chosen tile · summons a Naga Prince
   - desc: Summon a powerful naga prince
   - theme: water
@@ -6391,11 +6388,14 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: When an ally dies, gain attack and damage buff for several turns
   - theme: ancestral
 
+### Level 6 `6`
+
+- **Cleanse** `cleanse` — White + Sorcery · L6 · 100 mana · target: allies in the area · area: Circle (radius 1) · removes all negative effects
+  - desc: Costs 100 mana. Target: allies in the area. Area: circle (radius 1). Remove its negative effects from each ally in the area.
+  - theme: heal
+
 ### Level 7 `7`
 
-- **Cleanse** `cleanse` — White + Sorcery · L7 · 135 mana · target: one ally · removes all negative effects
-  - desc: Remove all negative effects
-  - theme: heal
 - **Song of Peace** `song_of_peace` — White + Enchantment · L7 · 135 mana · target: enemies in the area · area: Circle (radius 4, caster-centered) · save (Focus, medium): on a fail Pacified (the spell's duration)
   - desc: Strong pacify effect on all enemies in range
   - theme: buff
@@ -6510,14 +6510,12 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Blinding Light** `blinding_light` — Fire + White · L3 · 40 mana · target: enemies in the area · area: Circle (radius 3) · Blinded (the spell's duration)
   - desc: Blind enemies in AoE
   - theme: solar
-- **Clarity** `clarity` — Fire + White · L3 · 40 mana · target: one ally · Awareness Buff (the spell's duration) · removes all mental negative effects · removes Blinded
-  - desc: Remove negative mental effects, boost Awareness
-  - theme: solar
 - **Sunbeam** `sunbeam` — Fire + White · L3 · 40 mana · target: enemies in the area (a beam: it stops at the first wall) · area: Line (length 5) · 30 solar damage (plus spellpower) · Burning (the spell's duration)
   - desc: Line damage (50% fire, 50% white) + burning
   - theme: solar
-- **Melt Armor** `melt_armor` — Fire + Black · L3 · 40 mana · target: one enemy · Armor Reduced (the spell's duration) · Fire Vulnerable (the spell's duration)
-  - desc: Reduce armor, fire vulnerability
+- **Melt Armor** `melt_armor` — Fire + Black · L3 · 40 mana · target: one enemy · save (Focus, medium): on a fail Armor Melted (the spell's duration)
+  - desc:
+    > Costs 40 mana. Target: one enemy. The target must make a Focus {save|term:save} (medium). On a fail, the target is {Armor Melted|status:Armor_Melted} for the {spell duration|term:spell_duration}.
   - theme: fire
 - **Witch Fire** `witch_fire` — Fire + Black · L3 · 40 mana · target: one enemy · 20 fire damage (plus spellpower) · Witchfire (the spell's duration)
   - desc: Fire that spreads to nearby cursed/debuffed targets
@@ -6529,9 +6527,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc:
     > Remove all debuffs from self. Each debuff removed becomes a bolt of white radiance striking all enemies in a 2-tile radius for light white damage. CON save or blinded 1 turn.
   - theme: tummo
-- **Clear Mind** `clear_mind` — Fire + Space + White · L3 · 40 mana · target: one ally · Mental Immunity (the spell's duration) · removes all mental negative effects
+- **Clarity** `clarity` — Fire + Space + White · L3 · 40 mana · target: one ally · Mental Immunity (the spell's duration) · removes all mental negative effects
   - desc:
-    > Clear all mental debuffs from target. Grant immunity to mental debuffs for 2–6 turns (scales with Enchantment skill and spellpower). Note: distinct from Clarity (Fire/White), which instead provides an Awareness buff.
+    > Costs 40 mana. Target: one ally. The target gains {Mental Immunity|status:Mental_Immunity} for the {spell duration|term:spell_duration}. Remove its mental negative effects from the target.
   - theme: luminosity
 - **Divine Eye** `divine_eye` — Fire + Space + Enchantment · L3 · 40 mana · target: one ally · True Sight (the whole fight)
   - desc:
@@ -6558,8 +6556,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Choking Smoke** `choking_smoke` — Fire + Earth + Sorcery · L5 · 75 mana · target: enemies in the area · area: Circle (radius 2) · 30 fire damage (plus spellpower) · 30 fire damage if it stands in smoke (plus spellpower) · Silenced (the spell's duration)
   - desc: Damage + silence in smoke areas
   - theme: smoke
-- **Flash Step** `flash_step` — Fire + Sorcery · L5 · 75 mana · target: a chosen tile within 5 tiles · area: Circle (radius 1, caster-centered) · 25 fire damage (plus spellpower) · teleports the caster up to 5 tiles
-  - desc: Short-range teleport, leave fire damage at departure point
+- **Flash Step** `flash_step` — Fire + Sorcery · L5 · 75 mana · target: a chosen tile within 4 tiles · area: Circle (radius 1, caster-centered) · 25 fire damage (plus spellpower) · teleports the caster up to 4 tiles
+  - desc:
+    > Costs 75 mana. Target: a chosen tile within 4 tiles. Area: circle (radius 1, caster-centered). Each unit in the area takes 25 plus your {spell power|term:spell_power} fire damage ({±15%|term:spell_variance}). You are teleported up to 4 tiles.
   - theme: fire
 - **Solar Spear** `solar_spear` — Fire + White · L5 · 75 mana · target: one enemy (a bolt: the first unit or wall in its way stops it) · 60 solar damage (plus spellpower) · pierces 1 more unit on its line
   - desc: Solar damage, single target
@@ -6675,9 +6674,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - theme: lightning
 - **Unseen Servant** `unseen_servant` — Air + Space + Summoning · L1 · 15 mana · target: a chosen tile · summons a Unseen Servant
   - desc: Summon an invisible servant for utility tasks
-  - theme: wind
-- **Jump** `jump` — Air + Sorcery · L1 · 15 mana · target: a chosen tile · teleports the caster up to 4 tiles
-  - desc: Leap to target location, ignoring terrain
   - theme: wind
 - **Shocking Grasp** `shocking_grasp` — Air + Sorcery · L1 · 15 mana · target: one enemy in melee reach · 20 lightning damage (plus spellpower) · 35% chance of Stunned (the spell's duration)
   - desc: Melee-range air damage with stun chance
@@ -6860,8 +6856,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Trickster Mask** `trickster_mask` — Space + Summoning · L1 · 15 mana · target: a chosen tile · summons a Trickster Mask
   - desc: Summon floating mask - low HP, high dodge, blinks around casting CC and mental spells
   - theme: illusion
-- **Get Out** `get_out` — Space + Sorcery · L1 · 15 mana · target: a chosen tile within 3 tiles · teleports the caster up to 3 tiles
-  - desc: Blink out of melee range
+- **Get Out** `get_out` — Space + Sorcery · L1 · 15 mana · target: yourself · teleports to a random free tile 3 tiles from the nearest foe
+  - desc:
+    > Costs 15 mana. Target: yourself. Only while at least 1 enemies stand within 1 tiles of you. You are teleported to a random free tile 3 tiles from the nearest foe (farther, if no tile is that far).
   - theme: space
 - **Magic Missile** `magic_missile` — Space + Sorcery · L1 · 15 mana · target: one enemy · 15 space damage (plus spellpower)
   - desc: Reliable space damage, guaranteed hit
@@ -6890,8 +6887,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Nail the Shadow** `nail_the_shadow` — Space + Sorcery · L3 · 40 mana · target: one enemy · 15 space damage (plus spellpower) · Shadow Pinned (the spell's duration)
   - desc: Pin enemy's shadow - rooted, takes damage if they try to move
   - theme: dagger
-- **Blink** `blink` — Space + Sorcery · L3 · 40 mana · target: a chosen tile · teleports the caster up to 6 tiles
-  - desc: Teleport oneself medium distance
+- **Blink** `blink` — Space + Sorcery · L3 · 40 mana · target: a chosen tile, in line of sight · teleports the caster up to 6 tiles
+  - desc: Costs 40 mana. Target: a chosen tile, in line of sight. You are teleported up to 6 tiles.
   - theme: space
 - **Mana Flare** `mana_flare` — Space + Sorcery · L3 · 40 mana · target: one enemy · 25 space damage (plus spellpower) · 50% of the target's Mana (at most 40) space damage · takes mana from the target equal to 50% of the target's Mana (at most 40)
   - desc: Remove some mana and deal space damage
@@ -7068,12 +7065,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
 - **Imp** `imp` — Black + Summoning · L1 · 15 mana · target: a chosen tile · summons a Imp
   - desc: Summon an imp - flying, high dodge, low damage, annoying
   - theme: demon
-- **Voidbolt** `voidbolt` — Black + Sorcery · L1 · 15 mana · target: one enemy (a bolt: the first unit or wall in its way stops it) · 15 black damage (plus spellpower)
-  - desc: Fire a bolt of void-darkness at the target. Reliable single-target black damage.
-  - theme: void
-- **Bitter Word** `bitter_word` — Black + Sorcery · L1 · 15 mana · target: one enemy · 12 black damage (plus spellpower) · save (Focus, medium): on a fail Silenced (the spell's duration)
+- **Bitter Word** `bitter_word` — Black + Sorcery · L1 · 15 mana · target: one enemy · 12 black damage (plus spellpower) · save (Focus, medium): on a fail Silenced (3 turns)
   - desc:
-    > Speak a syllable of pure negation. Minor black damage; 50% chance to Silence for 1 turn (Focus save to resist). Against casters, this is harassment. Against mantras already in progress, it may be devastating.
+    > Costs 15 mana. Target: one enemy. The target takes 12 plus your {spell power|term:spell_power} black damage ({±15%|term:spell_variance}). The target must make a Focus {save|term:save} (medium). On a fail, the target is {Silenced|status:Silenced} for 3 turns.
   - theme: void
 
 ### Level 3 `3`
@@ -7295,6 +7289,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Fire_Vulnerable** `Fire_Vulnerable` — negative · spellpower · fire resistance −50%
   - desc: 50% extra damage from fire attacks.
+- **Oiled** `Oiled` — negative · spellpower · fire resistance −50% · Burning (3 turns) at the start of each turn
+  - desc:
+    > It has −50% resistance to fire damage. At the start of its turn, it is {Burning|status:Burning} for 3 turns while at least 1 units with {Burning|status:Burning} stand within 1 tiles of it.
 - **Water_Vulnerable_Minor** `Water_Vulnerable_Minor` — negative · spellpower · ice resistance −25%
   - desc: (empty)
 - **Gloomy** `Gloomy` — negative · spellpower · −1 movement · −10 armor · counts as demoralized
@@ -7309,6 +7306,8 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Armor_Reduced** `Armor_Reduced` — negative · spellpower · −10 armor
   - desc: (empty)
+- **Armor_Melted** `Armor_Melted` — negative · spellpower · armor halved
+  - desc: It has −50% armor.
 - **Damage_Debuff** `Damage_Debuff` — negative · spellpower · −5 damage
   - desc: (empty)
 - **Dodge_Debuff** `Dodge_Debuff` — negative · spellpower · −15 dodge
@@ -7440,8 +7439,9 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - desc: (empty)
 - **Fortified** `Fortified` — positive · spellpower · +10 armor · physical resistance +25%
   - desc: (empty)
-- **Golden_Defense** `Golden_Defense` — positive · spellpower · physical resistance +50% · takes less damage from spells
-  - desc: (empty)
+- **Golden_Defense** `Golden_Defense` — positive · spellpower · physical resistance +25% · when it takes damage: +a share (the spell's value, in %) of the damage resistance stopped gold
+  - desc:
+    > It has +25% resistance to physical damage. When it takes damage, your party gains gold equal to {the value its source set, as a percentage, of the damage its resistance stopped|triggers.0.effects.0.amount} (none when an enemy has it).
 - **Keen_Weapon** `Keen_Weapon` — positive · spellpower · +10 accuracy · +10 crit chance
   - desc: (empty)
 - **Lucky** `Lucky` — positive · spellpower · +15 crit chance
@@ -9658,8 +9658,6 @@ Every birth can take the 33 universal backgrounds (and most some shared ones); t
   - description: A scroll inscribed with a healing prayer. Usable by anyone.
 - **Scroll of Magic Missile** `scroll_magic_missile` — common · inventory · value 35
   - description: A scroll of pure force. Usable by anyone.
-- **Scroll of Voidbolt** `scroll_voidbolt` — common · inventory · value 45
-  - description: A scroll imbued with space magic. The ink seems to shift when you're not looking at it.
 - **Scroll of Shocking Grasp** `scroll_shocking_grasp` — common · inventory · value 40
   - description: A crackling scroll of air energy. Usable by anyone.
 - **Scroll of Stone Spike** `scroll_stone_spike` — common · inventory · value 40
