@@ -106,6 +106,7 @@ def source(path: str, who: Who) -> str:
         "status.value": "the value its source set",
         "status.stacks": "its stacks",
         "event.heal": "the HP healed",
+        "event.resisted": "the damage its resistance stopped",
         "event.mana_cost": "the spell's mana cost",
         "allies.count": "the number of its living allies",
         "allies.hp_lost_pct": "the share of HP its allies have lost",
@@ -164,6 +165,8 @@ def words(spec, who: Who) -> str:
         step = 1 / per
         if abs(step - 1.0) < 1e-9:      # one for one: "100 plus your spell power"
             return "%s plus your spellpower" % number(spec["base"])
+        if per > 1.0 and float(spec["base"]) == 0:   # "5 per spellpower"
+            return "%s per spellpower" % number(per)
         if per > 1.0:                   # more than one a point: "plus 2.5 per spellpower"
             return "%s, plus %s per spellpower" % (number(spec["base"]), number(per))
         return "%s, plus 1 per %s spellpower" % (number(spec["base"]), number(step))
@@ -202,7 +205,10 @@ def _borrow(spec: dict, who: Who) -> str:
         text = "1 per %s points of %s" % (number(spec["per"]), of)
         if spec.get("chance_rest"):
             text += ", and a chance of 1 more for what is left over"
-    if "pct" in spec:
+    if isinstance(spec.get("pct"), dict):
+        # A borrowed share (Golden Armor: its value is the gold rate).
+        text = "%s, as a percentage, of %s" % (_borrow(spec["pct"], who), text)
+    elif "pct" in spec:
         text = _times(float(spec["pct"]), text)
     if "default" in spec:
         text += " (%s if that is 0)" % number(spec["default"])

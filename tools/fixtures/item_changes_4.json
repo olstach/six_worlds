@@ -2778,6 +2778,283 @@
           "units.enemy.stats.get_movement": 4.0
         }
       }
+    },
+    "spell_dupes_2026_12_13": {
+      "why": "Olaf's duplicate-spell verdicts (2026-12-13): the black charms cast Bitter Word, whose Silenced now lasts a fixed 3 turns; the earth charms cast Shrapnel Blast, now 120 damage and Bleeding for 3 turns.",
+      "entries": {
+        "black_charm_common|strong": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Silenced",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "black_charm_middling|strong": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Silenced",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "black_charm_rare|strong": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Silenced",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "black_charm_unique|strong": {
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Silenced",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "earth_charm_common|normal": {
+          "units.enemy.hp_delta": -29.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "earth_charm_common|strong": {
+          "units.enemy.hp_delta": -1535.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Bleeding",
+              108.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "earth_charm_middling|normal": {
+          "units.enemy.hp_delta": -29.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "earth_charm_middling|strong": {
+          "units.enemy.hp_delta": -1535.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Bleeding",
+              108.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "earth_charm_rare|normal": {
+          "units.enemy.hp_delta": -30.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "earth_charm_rare|strong": {
+          "units.enemy.hp_delta": -1687.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Bleeding",
+              118.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "earth_charm_unique|normal": {
+          "units.enemy.hp_delta": -32.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Bleeding",
+              3.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "earth_charm_unique|strong": {
+          "units.enemy.hp_delta": -1840.0,
+          "units.enemy.statuses": [
+            [
+              "Burning",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Hasted",
+              5.0,
+              0.0,
+              1.0
+            ],
+            [
+              "Bleeding",
+              129.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      }
     }
   }
 }

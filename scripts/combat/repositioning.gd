@@ -40,6 +40,9 @@ class_name Repositioning
 ##   Lunge). CombatManager.dash_toward moves it, not reposition().
 ##   withdraw: placed, to the first free tile of its own side's back line
 ##   (perks P2: Strategic Withdrawal)
+##   escape: placed, to a random free tile `clear` steps from the nearest
+##   foe (Get Out: 3, two tiles beyond melee reach); farther if no tile is
+##   exactly that far
 static var MODES: Array[String] = VocabData.list("Repositioning", "MODES")
 
 ## Modes that cross the ground between origin and destination, and so can be
@@ -158,6 +161,12 @@ static func destination(mode: String, unit: Node, source: Node, spec: Dictionary
 					return {"ok": true, "tile": tile, "swap_with": null, "reason": ""}
 			return fail.call("no safe position to fall back to")
 
+		"escape":
+			var tile_out: Variant = _escape_tile(unit, maxi(1, int(spec.get("clear", 3))), grid)
+			if tile_out == null:
+				return fail.call("nowhere far enough from the foe")
+			return {"ok": true, "tile": tile_out, "swap_with": null, "reason": ""}
+
 		"scatter":
 			var reach: int = maxi(1, int(spec.get("range", 2)))
 			var options: Array[Vector2i] = _free_ring(
@@ -186,6 +195,41 @@ static func _free_ring(centre: Vector2i, radius: int, grid: CombatGrid,
 				continue
 			out.append(tile)
 	return out
+
+
+## Where `escape` lands: a free tile whose nearest foe is `clear` steps away,
+## at random. With no such tile, the free tiles at the next distance out, and
+## so on. Null when every free tile is nearer than `clear` (or there are no
+## foes to get away from).
+static func _escape_tile(unit: Node, clear: int, grid: CombatGrid) -> Variant:
+	var foes: Array[Vector2i] = []
+	for other in CombatManager.all_units:
+		if other != null and is_instance_valid(other) and other.is_alive() \
+				and int(other.get("team")) != int(unit.get("team")):
+			foes.append(other.grid_position)
+	if foes.is_empty():
+		return null
+	var best: int = -1
+	var options: Array[Vector2i] = []
+	for x in range(grid.grid_size.x):
+		for y in range(grid.grid_size.y):
+			var tile := Vector2i(x, y)
+			if not grid.is_valid_position(tile) or not grid.is_tile_walkable(tile) \
+					or grid.get_unit_at(tile) != null:
+				continue
+			var near: int = 1 << 30
+			for f in foes:
+				near = mini(near, _chebyshev(tile, f))
+			if near < clear:
+				continue
+			if best == -1 or near < best:
+				best = near
+				options.clear()
+			if near == best:
+				options.append(tile)
+	if options.is_empty():
+		return null
+	return options[CombatManager.pick_index(options.size())]
 
 
 static func _chebyshev(a: Vector2i, b: Vector2i) -> int:

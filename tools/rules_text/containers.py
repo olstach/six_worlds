@@ -297,6 +297,11 @@ def spell(entry: dict, technique: bool = False, pre: str = "") -> str:
     t = entry.get("target") or {}
     if t:
         out.append("Target: %s." % port._target_words(t))
+    # `requires`: what the caster must be to cast it (Get Out: a foe adjacent).
+    req = [effects.condition(c, Scene(Who.owner(), "you", spell=not technique))
+           for c in entry.get("requires") or [] if not technique]
+    if req:
+        out.append("Only %s." % " and ".join(req))
     area = entry.get("area")
     if isinstance(area, dict) and area:
         aoe = port._aoe_words(area)

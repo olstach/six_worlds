@@ -797,6 +797,7 @@
 			"status.stacks",
 			"event.damage",
 			"event.heal",
+			"event.resisted",
 			"event.mana_cost",
 			"allies.count",
 			"trigger.damage_dealt",
@@ -1176,7 +1177,8 @@
 				"blocked_damage",
 				"variance",
 				"direction",
-				"per_spellpower"
+				"per_spellpower",
+				"clear"
 			],
 			"kill": [
 				"immune"
@@ -1948,7 +1950,8 @@
 			"behind",
 			"adjacent",
 			"dash",
-			"withdraw"
+			"withdraw",
+			"escape"
 		]
 	},
 	"Resurrection": {

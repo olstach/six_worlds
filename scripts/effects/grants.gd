@@ -43,7 +43,15 @@ static func apply(effect: Dictionary, ctx: EffectContext, unit: Node) -> Diction
 			return given_xp
 		"gold":
 			var spend: bool = bool(effect.get("spend", false))
-			var n: int = gold_amount(effect.get("amount", 0), spend)
+			# Gold is the party's: a unit on the other side earns none (an
+			# enemy wearing Golden Armor fills nobody's purse).
+			if unit != null and "team" in unit and int(unit.get("team")) != CombatManager.Team.PLAYER:
+				return _not(what, unit, "not the party's")
+			var raw = effect.get("amount", 0)
+			# A borrowed amount (Golden Armor: a share of the damage stopped).
+			if typeof(raw) == TYPE_DICTIONARY:
+				raw = int(EffectResolver.magnitude(raw, ctx, unit))
+			var n: int = gold_amount(raw, spend)
 			if n <= 0:
 				return _not(what, unit, "nothing to give")
 			if spend:

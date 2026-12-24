@@ -200,6 +200,10 @@ def _amount(a) -> str:
             return text
         if a.get("from") in ("status.value", "status.stacks"):
             return _num(float(a.get("default", 0)) + float(a.get("add", 0)))
+        if a.get("from") == "event.resisted":
+            share = "a share (the spell's value, in %)" if isinstance(a.get("pct"), dict) \
+                else f"{int(a.get('pct', 100))}%"
+            return f"{share} of the damage resistance stopped"
         if a.get("from") == "event.damage":
             return f"{int(a.get('pct', 100))}% of the damage"
         if a.get("from") == "trigger.damage_dealt":
@@ -837,6 +841,8 @@ def _target_words(target) -> str:
     reach = target.get("range")
     if _is_number(reach):
         text += f" within {int(reach)} tile{'' if int(reach) == 1 else 's'}"
+    if target.get("requires_los") is True:
+        text += ", in line of sight"
     holds = target.get("aim_holds")
     if holds == "obstacle":
         text += ", aimed at an obstacle"
@@ -900,6 +906,8 @@ def _move(e: dict) -> str:
         return "runs up to " + tile_text + " to the target"
     if mode == "withdraw":
         return "falls back to its own side's back line"
+    if mode == "escape":
+        return f"teleports to a random free tile {int(e.get('clear', 3))} tiles from the nearest foe"
     text = f"{'pulls' if mode == 'pull' else 'pushes'} the target {tile_text}"
     if e.get("direction") == "random":
         text += " in a random direction"

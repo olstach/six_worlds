@@ -120,39 +120,6 @@
       ],
       "description": "Minor armor buff"
     },
-    "crushing_hand": {
-      "name": "Crushing Hand",
-      "subschool": "Enchantment",
-      "schools": [
-        "Earth",
-        "Enchantment"
-      ],
-      "level": 1,
-      "theme": "stone",
-      "tags": [
-        "stone",
-        "damage",
-        "melee"
-      ],
-      "cost": {
-        "mana": 15
-      },
-      "target": {
-        "type": "single",
-        "eligible": "enemy"
-      },
-      "effects": [
-        {
-          "op": "damage",
-          "amount": 15,
-          "type": "crushing"
-        }
-      ],
-      "description": "Physical damage in melee range",
-      "delivery": {
-        "kind": "touch"
-      }
-    },
     "tangleroot": {
       "name": "Tangleroot",
       "subschool": "Enchantment",
@@ -222,39 +189,6 @@
         }
       ],
       "description": "The weight of accumulated karma drags on the target's limbs. Reduces movement speed. (Displays: Slowed)"
-    },
-    "bulwark": {
-      "name": "Adamantine Stance",
-      "subschool": "Enchantment",
-      "schools": [
-        "Earth",
-        "Enchantment"
-      ],
-      "level": 3,
-      "theme": "stone",
-      "tags": [
-        "stone",
-        "buff",
-        "defense"
-      ],
-      "cost": {
-        "mana": 40
-      },
-      "target": {
-        "type": "single",
-        "eligible": "ally",
-        "upgrade_scaling": "single → aoe → all_allies"
-      },
-      "duration": "spellpower",
-      "effects": [
-        {
-          "op": "status",
-          "action": "apply",
-          "status": "Fortified",
-          "duration": "spellpower"
-        }
-      ],
-      "description": "Defense buff"
     },
     "vine_trap": {
       "name": "Vine Trap",
@@ -491,10 +425,14 @@
           "op": "status",
           "action": "apply",
           "status": "Golden_Defense",
-          "duration": "spellpower"
+          "duration": "spellpower",
+          "value": {
+            "base": 0,
+            "per_spellpower": 5
+          }
         }
       ],
-      "description": "Defense buff"
+      "description": "Costs 75 mana. Target: one ally. The target gains {Golden Defense|status:Golden_Defense} for the {spell duration|term:spell_duration}, of strength {5 per spellpower|effects.0.value}."
     },
     "petrify": {
       "name": "Petrify",
@@ -1263,13 +1201,13 @@
       },
       "area": {
         "shape": "circle",
-        "size": 4,
+        "size": 5,
         "origin": "target"
       },
       "effects": [
         {
           "op": "damage",
-          "amount": 100,
+          "amount": 70,
           "type": "crushing"
         }
       ],
@@ -1277,7 +1215,7 @@
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "description": "Physical damage in large area"
+      "description": "Costs 135 mana. Target: enemies in the area. Area: circle (radius 5). Each enemy in the area takes 70 plus your {spell power|term:spell_power} crushing damage ({±15%|term:spell_variance})."
     },
     "shrapnel_blast": {
       "name": "Shrapnel Blast",
@@ -1310,15 +1248,21 @@
       "effects": [
         {
           "op": "damage",
-          "amount": 100,
+          "amount": 120,
           "type": "physical_fire"
+        },
+        {
+          "op": "status",
+          "action": "apply",
+          "status": "Bleeding",
+          "duration": 3
         }
       ],
       "upgrades": {
         "upgradeable": true,
         "upgrade_scaling": "+1_radius_per_tier"
       },
-      "description": "Explosive stone shrapnel"
+      "description": "Costs 135 mana. Target: enemies in the area. Area: circle (radius 3). Each enemy in the area takes 120 plus your {spell power|term:spell_power} burning debris damage ({±15%|term:spell_variance}). Each enemy in the area is {Bleeding|status:Bleeding} for the {spell duration|term:spell_duration}."
     },
     "golden_blade": {
       "name": "Golden Blade",
@@ -1424,10 +1368,8 @@
           "type": "crushing"
         }
       ],
-      "requires": [
-        "Sorcery 5"
-      ],
-      "description": "Massive single-target damage, scales heavily with spellpower"
+      "description": "Massive single-target damage, scales heavily with spellpower",
+      "notes": "Had \"requires\": [\"Sorcery 5\"], which nothing read; dropped when spell `requires` became caster conditions (2026-12-13)."
     },
     "meteor_shower": {
       "name": "Meteor Shower",
@@ -1764,10 +1706,8 @@
           "break_obstacles": 3
         }
       ],
-      "requires": [
-        "Sorcery 5"
-      ],
-      "description": "Earthquake damages all enemies, heals all allies, destroys random obstacles"
+      "description": "Earthquake damages all enemies, heals all allies, destroys random obstacles",
+      "notes": "Had \"requires\": [\"Sorcery 5\"], which nothing read; dropped when spell `requires` became caster conditions (2026-12-13)."
     },
     "oily_skin": {
       "name": "Oily Skin",
@@ -1796,11 +1736,11 @@
         {
           "op": "status",
           "action": "apply",
-          "status": "Fire_Vulnerable",
+          "status": "Oiled",
           "duration": "spellpower"
         }
       ],
-      "description": "50% fire vulnerability, cumulative with resistances"
+      "description": "Costs 15 mana. Target: one enemy. The target is {Oiled|status:Oiled} for the {spell duration|term:spell_duration}."
     },
     "insect_swarm": {
       "name": "Insect Swarm",
@@ -2365,49 +2305,6 @@
         }
       ],
       "description": "Infuse the target with seeping cold. Reduces Dodge and Initiative — the chill reaches the marrow, slowing reflex and reaction alike."
-    },
-    "fluid_form": {
-      "name": "Fluid Form",
-      "subschool": "Enchantment",
-      "schools": [
-        "Water",
-        "Enchantment"
-      ],
-      "level": 9,
-      "theme": "water",
-      "tags": [
-        "water",
-        "transformation",
-        "immunity"
-      ],
-      "cost": {
-        "mana": 225
-      },
-      "target": {
-        "type": "self"
-      },
-      "duration": "spellpower",
-      "effects": [
-        {
-          "op": "status",
-          "action": "apply",
-          "status": "Physical_Immune",
-          "duration": "spellpower"
-        },
-        {
-          "op": "status",
-          "action": "apply",
-          "status": "Water_Immune",
-          "duration": "spellpower"
-        },
-        {
-          "op": "status",
-          "action": "apply",
-          "status": "Fire_Vulnerable",
-          "duration": "spellpower"
-        }
-      ],
-      "description": "Immunity to physical and water damage, vulnerable to fire"
     },
     "frog": {
       "name": "Nagaraja's Attendant",
@@ -3304,7 +3201,7 @@
         "White",
         "Sorcery"
       ],
-      "level": 7,
+      "level": 6,
       "theme": "heal",
       "tags": [
         "cleanse",
@@ -3312,12 +3209,17 @@
         "out_of_combat"
       ],
       "cost": {
-        "mana": 135
+        "mana": 100
       },
       "target": {
-        "type": "single",
+        "type": "aoe",
         "eligible": "ally",
-        "upgrade_scaling": "single → aoe → all_allies"
+        "upgrade_scaling": "aoe → all_allies"
+      },
+      "area": {
+        "shape": "circle",
+        "size": 1,
+        "origin": "target"
       },
       "effects": [
         {
@@ -3328,7 +3230,7 @@
           }
         }
       ],
-      "description": "Remove all negative effects"
+      "description": "Costs 100 mana. Target: allies in the area. Area: circle (radius 1). Remove its negative effects from each ally in the area."
     },
     "rain_of_revival": {
       "name": "Rain of Revival",
@@ -5259,7 +5161,7 @@
       "target": {
         "type": "ground",
         "eligible": "enemy",
-        "range": 5
+        "range": 4
       },
       "effects": [
         {
@@ -5271,10 +5173,10 @@
           "op": "move",
           "to": "caster",
           "mode": "teleport",
-          "tiles": 5
+          "tiles": 4
         }
       ],
-      "description": "Short-range teleport, leave fire damage at departure point",
+      "description": "Costs 75 mana. Target: a chosen tile within 4 tiles. Area: circle (radius 1, caster-centered). Each unit in the area takes 25 plus your {spell power|term:spell_power} fire damage ({±15%|term:spell_variance}). You are teleported up to 4 tiles.",
       "area": {
         "shape": "circle",
         "size": 1,
@@ -5492,53 +5394,6 @@
         }
       ],
       "description": "Costs 15 mana. Target: one ally. The target takes 5 plus your {spell power|term:spell_power} fire damage ({±15%|term:spell_variance}). Remove {Bleeding|status:Bleeding}, {Poisoned|status:Poisoned} from the target. Remove its diseases from the target."
-    },
-    "clarity": {
-      "name": "Clarity",
-      "subschool": "White",
-      "schools": [
-        "Fire",
-        "White"
-      ],
-      "level": 3,
-      "theme": "solar",
-      "tags": [
-        "solar",
-        "cleanse",
-        "buff"
-      ],
-      "cost": {
-        "mana": 40
-      },
-      "target": {
-        "type": "single",
-        "eligible": "ally",
-        "upgrade_scaling": "single → aoe → all_allies"
-      },
-      "effects": [
-        {
-          "op": "status",
-          "action": "apply",
-          "status": "Awareness_Buff"
-        },
-        {
-          "op": "status",
-          "action": "remove",
-          "select": {
-            "tag": "mental_negative"
-          }
-        },
-        {
-          "op": "status",
-          "action": "remove",
-          "select": {
-            "names": [
-              "Blinded"
-            ]
-          }
-        }
-      ],
-      "description": "Remove negative mental effects, boost Awareness"
     },
     "sunbeam": {
       "name": "Sunbeam",
@@ -5868,22 +5723,21 @@
         "eligible": "enemy",
         "upgrade_scaling": "single → aoe → all_enemies"
       },
+      "save": {
+        "stat": "focus",
+        "tier": "medium"
+      },
       "duration": "spellpower",
       "effects": [
         {
           "op": "status",
           "action": "apply",
-          "status": "Armor_Reduced",
-          "duration": "spellpower"
-        },
-        {
-          "op": "status",
-          "action": "apply",
-          "status": "Fire_Vulnerable",
-          "duration": "spellpower"
+          "status": "Armor_Melted",
+          "duration": "spellpower",
+          "on_save": "fail"
         }
       ],
-      "description": "Reduce armor, fire vulnerability"
+      "description": "Costs 40 mana. Target: one enemy. The target must make a Focus {save|term:save} (medium). On a fail, the target is {Armor Melted|status:Armor_Melted} for the {spell duration|term:spell_duration}."
     },
     "witch_fire": {
       "name": "Witch Fire",
@@ -6668,35 +6522,6 @@
         }
       ],
       "description": "Summon the Wild Host (Rudragana)"
-    },
-    "jump": {
-      "name": "Jump",
-      "subschool": "Sorcery",
-      "schools": [
-        "Air",
-        "Sorcery"
-      ],
-      "level": 1,
-      "theme": "wind",
-      "tags": [
-        "wind",
-        "mobility"
-      ],
-      "cost": {
-        "mana": 15
-      },
-      "target": {
-        "type": "ground"
-      },
-      "effects": [
-        {
-          "op": "move",
-          "to": "caster",
-          "mode": "teleport",
-          "tiles": 4
-        }
-      ],
-      "description": "Leap to target location, ignoring terrain"
     },
     "shocking_grasp": {
       "name": "Shocking Grasp",
@@ -8367,19 +8192,27 @@
         "mana": 15
       },
       "target": {
-        "type": "ground",
-        "range": 3
+        "type": "self"
       },
+      "requires": [
+        {
+          "units_near": {
+            "side": "enemy",
+            "range": 1,
+            "at_least": 1
+          }
+        }
+      ],
       "effects": [
         {
           "op": "move",
           "to": "caster",
-          "mode": "teleport",
-          "tiles": 3
+          "mode": "escape",
+          "clear": 3
         }
       ],
-      "description": "Blink out of melee range",
-      "notes": "3b: was aimed at the caster, so the teleport had no tile; now aimed at the ground like Jump and Blink."
+      "description": "Costs 15 mana. Target: yourself. Only while at least 1 enemies stand within 1 tiles of you. You are teleported to a random free tile 3 tiles from the nearest foe (farther, if no tile is that far).",
+      "notes": "Olaf 2026-12-13: only in melee; lands on a random tile two beyond any foe's reach."
     },
     "magic_missile": {
       "name": "Magic Missile",
@@ -8465,7 +8298,8 @@
         "mana": 40
       },
       "target": {
-        "type": "ground"
+        "type": "ground",
+        "requires_los": true
       },
       "effects": [
         {
@@ -8475,7 +8309,7 @@
           "tiles": 6
         }
       ],
-      "description": "Teleport oneself medium distance"
+      "description": "Costs 40 mana. Target: a chosen tile, in line of sight. You are teleported up to 6 tiles."
     },
     "mana_flare": {
       "name": "Mana Flare",
@@ -11420,38 +11254,6 @@
       "description": "Summon an imp collector that constantly spawns imps",
       "notes": "It keeps spawning Imps."
     },
-    "voidbolt": {
-      "name": "Voidbolt",
-      "subschool": "Sorcery",
-      "schools": [
-        "Black",
-        "Sorcery"
-      ],
-      "level": 1,
-      "theme": "void",
-      "tags": [
-        "void",
-        "damage"
-      ],
-      "cost": {
-        "mana": 15
-      },
-      "target": {
-        "type": "single",
-        "eligible": "enemy"
-      },
-      "effects": [
-        {
-          "op": "damage",
-          "amount": 15,
-          "type": "black"
-        }
-      ],
-      "description": "Fire a bolt of void-darkness at the target. Reliable single-target black damage.",
-      "delivery": {
-        "kind": "bolt"
-      }
-    },
     "death_bolt": {
       "name": "Death Bolt",
       "subschool": "Sorcery",
@@ -12559,7 +12361,7 @@
         "Air",
         "Sorcery"
       ],
-      "level": 3,
+      "level": 4,
       "theme": "cloud",
       "domain": "cloud",
       "tags": [
@@ -12569,11 +12371,11 @@
         "domain_spell"
       ],
       "cost": {
-        "mana": 40
+        "mana": 55
       },
       "target": {
         "type": "ground",
-        "range": 5,
+        "range": 6,
         "requires_los": false
       },
       "effects": [
@@ -12581,11 +12383,11 @@
           "op": "move",
           "to": "caster",
           "mode": "teleport",
-          "tiles": 5
+          "tiles": 6
         }
       ],
-      "description": "Step through cloud. Instantly teleport to any tile within 5 tiles, ignoring height difference and line of sight. Cannot teleport into occupied tiles.",
-      "notes": "3b: the teleport was in an unread special block. Line of sight and height are not checked by any teleport, so those promises hold."
+      "description": "Costs 55 mana. Target: a chosen tile within 6 tiles. You are teleported up to 6 tiles.",
+      "notes": "Any tile in range, line of sight or not."
     },
     "cloudform": {
       "name": "Cloudform",
@@ -13121,8 +12923,8 @@
       ],
       "description": "+75% fire and water resistance, +3 FCS and +3 AWR for duration. The inner fire blazes from the secret chakra; the crown amrita melts and drips down into it, renewing the body."
     },
-    "clear_mind": {
-      "name": "Clear Mind",
+    "clarity": {
+      "name": "Clarity",
       "subschool": "White",
       "schools": [
         "Fire",
@@ -13163,7 +12965,7 @@
           }
         }
       ],
-      "description": "Clear all mental debuffs from target. Grant immunity to mental debuffs for 2–6 turns (scales with Enchantment skill and spellpower). Note: distinct from Clarity (Fire/White), which instead provides an Awareness buff."
+      "description": "Costs 40 mana. Target: one ally. The target gains {Mental Immunity|status:Mental_Immunity} for the {spell duration|term:spell_duration}. Remove its mental negative effects from the target."
     },
     "divine_eye": {
       "name": "Divine Eye",
@@ -13491,10 +13293,11 @@
           "op": "status",
           "action": "apply",
           "status": "Silenced",
-          "on_save": "fail"
+          "on_save": "fail",
+          "duration": 3
         }
       ],
-      "description": "Speak a syllable of pure negation. Minor black damage; 50% chance to Silence for 1 turn (Focus save to resist). Against casters, this is harassment. Against mantras already in progress, it may be devastating."
+      "description": "Costs 15 mana. Target: one enemy. The target takes 12 plus your {spell power|term:spell_power} black damage ({±15%|term:spell_variance}). The target must make a Focus {save|term:save} (medium). On a fail, the target is {Silenced|status:Silenced} for 3 turns."
     },
     "mark_for_death": {
       "name": "Mark for Death",

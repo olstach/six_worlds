@@ -903,6 +903,10 @@ static func _borrowed_words(amount: Dictionary, entry: Dictionary) -> String:
 		ctx.status_entry = entry
 		var spec: Dictionary = amount.duplicate()
 		return _num(float(EffectResolver.magnitude(spec, ctx, null)))
+	if from == "event.resisted":
+		var share: String = "a share (the spell's value, in %)" if typeof(amount.get("pct", 100)) == TYPE_DICTIONARY \
+			else "%d%%" % int(amount.get("pct", 100))
+		return "%s of the damage resistance stopped" % share
 	if from == "event.damage":
 		return "%d%% of the damage" % int(amount.get("pct", 100))
 	if from == "trigger.damage_dealt":
@@ -1077,8 +1081,8 @@ static func _units_near_words(u: Dictionary) -> String:
 	var where: String = " beside it" if r == 1 else (" on the field" if r >= 99 else " within %d tiles" % r)
 	var side: String = str(u.get("side", "ally"))
 	var tag: String = (str(u["tag"]) + " ") if u.has("tag") else ""
-	var one: String = tag + side
-	var many: String = tag + ("allies" if side == "ally" else "enemies")
+	var one: String = tag + ("unit" if side == "any" else side)
+	var many: String = tag + ({"ally": "allies", "any": "units"}.get(side, "enemies") as String)
 	var lo: int = int(u.get("at_least", -1))
 	var hi: int = int(u.get("at_most", -1))
 	if hi == 0 and lo <= 0:
@@ -1907,6 +1911,8 @@ static func _spell_target_words(target) -> String:
 	var reach = target.get("range", null)
 	if typeof(reach) in [TYPE_INT, TYPE_FLOAT]:
 		text += " within %d tile%s" % [int(reach), "" if int(reach) == 1 else "s"]
+	if target.get("requires_los", false) == true:
+		text += ", in line of sight"
 	match str(target.get("aim_holds", "")):
 		"obstacle":
 			text += ", aimed at an obstacle"
@@ -2237,6 +2243,8 @@ static func _spell_move_text(effect: Dictionary) -> String:
 			return "runs up to " + tile_text + " to the target"
 		"withdraw":
 			return "falls back to its own side's back line"
+		"escape":
+			return "teleports to a random free tile %d tiles from the nearest foe" % int(effect.get("clear", 3))
 	var text: String = "%s the target %s" % ["pulls" if mode == "pull" else "pushes", tile_text]
 	if str(effect.get("direction", "")) == "random":
 		text += " in a random direction"

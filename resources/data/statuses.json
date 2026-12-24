@@ -475,6 +475,48 @@
 			"description": "50% extra damage from fire attacks."
 		},
 		{
+			"name": "Oiled",
+			"icon": "🔥↓",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"cleansable"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "spellpower"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "resist.fire",
+					"mode": "drain",
+					"amount": 50
+				}
+			],
+			"periodic": {
+				"when": "turn_start",
+				"effects": [
+					{
+						"op": "status",
+						"action": "apply",
+						"status": "Burning",
+						"duration": 3,
+						"if": [
+							{
+								"units_near": {
+									"side": "any",
+									"range": 1,
+									"status": "Burning"
+								}
+							}
+						]
+					}
+				]
+			},
+			"description": "It has −50% resistance to fire damage. At the start of its turn, it is {Burning|status:Burning} for 3 turns while at least 1 units with {Burning|status:Burning} stand within 1 tiles of it."
+		},
+		{
 			"name": "Blessed",
 			"icon": "✨",
 			"polarity": "positive",
@@ -2314,6 +2356,28 @@
 			]
 		},
 		{
+			"name": "Armor_Melted",
+			"icon": "🛡↓",
+			"polarity": "negative",
+			"categories": [
+				"magical",
+				"cleansable"
+			],
+			"scope": "combat",
+			"duration": {
+				"kind": "spellpower"
+			},
+			"while_active": [
+				{
+					"op": "modify",
+					"value": "stat.armor",
+					"mode": "multiply",
+					"amount": 0.5
+				}
+			],
+			"description": "It has −50% armor."
+		},
+		{
 			"name": "Awareness_Buff",
 			"icon": "👁↑",
 			"polarity": "positive",
@@ -2600,17 +2664,33 @@
 			"duration": {
 				"kind": "spellpower"
 			},
-			"flags": [
-				"spell_damage_reduction"
-			],
 			"while_active": [
 				{
 					"op": "modify",
 					"value": "resist.physical",
 					"mode": "fortify",
-					"amount": 50
+					"amount": 25
 				}
-			]
+			],
+			"triggers": [
+				{
+					"on": "damaged",
+					"effects": [
+						{
+							"op": "grant",
+							"what": "gold",
+							"amount": {
+								"from": "event.resisted",
+								"pct": {
+									"from": "status.value"
+								},
+								"round": "down"
+							}
+						}
+					]
+				}
+			],
+			"description": "It has +25% resistance to physical damage. When it takes damage, your party gains gold equal to {the value its source set, as a percentage, of the damage its resistance stopped|triggers.0.effects.0.amount} (none when an enemy has it)."
 		},
 		{
 			"name": "Grounded",

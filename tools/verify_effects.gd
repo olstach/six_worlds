@@ -2331,6 +2331,12 @@ const STATUS_TAGS_PATH: String = "res://tools/fixtures/status_tags.json"
 ## no other movement bonus that is the same number, so these rows equal the
 ## baseline; they are listed so the rule they follow is stated here.
 const STATUS_CHANGED_NUMBERS: Dictionary = {
+	# Olaf, 2026-12-13: Golden Armor is 25% physical resistance (it pays
+	# gold for what that stops instead of being as strong as Stone Skin).
+	"Golden_Defense": {"party": {"resist.crushing": 25.0, "resist.physical": 25.0,
+		"resist.piercing": 25.0, "resist.slashing": 25.0},
+		"enemy": {"resist.crushing": 25.0, "resist.physical": 25.0,
+		"resist.piercing": 25.0, "resist.slashing": 25.0}},
 	"Strength_Up": {"party": {"damage": 2.0}, "enemy": {"damage": 2.0}},
 	"Finesse_Up": {"party": {"dodge": 2.0, "initiative": 2.0, "movement": 1.0},
 		"enemy": {"dodge": 2.0, "initiative": 2.0, "crit_chance": 1.0}},
@@ -2717,6 +2723,8 @@ const ADDED_AFTER_BASELINE: Array[String] = ["Scalded", "scalding_fog", "Stone_S
 	"Imprisoned", "vine_trap", "vajra_gate",
 	# Olaf's spell review (2026-12-11): Stinking Cloud leaves a cloud now.
 	"stinking_cloud",
+	# Olaf's duplicate verdicts (2026-12-13): Oily Skin's and Melt Armor's own statuses.
+	"Oiled", "Armor_Melted",
 	# The spells' `special` keys, built (tools/migrate_special_3b.py):
 	"True_Sight", "Revealed", "Blazing_and_Dripping",
 	# The spells' Unbuilt notes, built:
@@ -2814,6 +2822,13 @@ const BUILT_IN_3B: Dictionary = {
 }
 
 
+## Flags an owner ruling changed after the old words were captured.
+const RULED_FLAGS: Dictionary = {
+	# Olaf, 2026-12-13: Golden Armor no longer cuts spell damage.
+	"Golden_Defense": [],
+}
+
+
 ## For every status, `flags` is exactly what its old yes/no words (plus the
 ## hard-coded name lists) say, `effects` is gone (Task 6), and a
 ## status that had a word nothing read says so in `notes`.
@@ -2848,6 +2863,8 @@ func _check_flags_match_old_words() -> void:
 				+ FLAGS_FROM_STAGE_5.get(name, []):
 			if not f in want_flags:
 				want_flags.append(f)
+		if RULED_FLAGS.has(name):
+			want_flags = RULED_FLAGS[name].duplicate()
 		var got_flags: Array = defs[name].get("flags", [])
 		var got_effects: Array = defs[name].get("effects", [])
 		var a: Array = want_flags.duplicate()

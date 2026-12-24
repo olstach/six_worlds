@@ -104,7 +104,7 @@
 	"bitter_word": [
 		"target: one enemy",
 		"12 black damage (plus spellpower)",
-		"save (Focus, medium): on a fail Silenced (the spell's duration)"
+		"save (Focus, medium): on a fail Silenced (3 turns)"
 	],
 	"black_lightning": [
 		"target: one enemy (a bolt: the first unit or wall in its way stops it)",
@@ -156,7 +156,7 @@
 		"Blinded (the spell's duration)"
 	],
 	"blink": [
-		"target: a chosen tile",
+		"target: a chosen tile, in line of sight",
 		"teleports the caster up to 6 tiles"
 	],
 	"blizzard": [
@@ -200,10 +200,6 @@
 	"breath_of_heaven": [
 		"target: all fallen allies",
 		"raises every fallen ally with 30% HP"
-	],
-	"bulwark": [
-		"target: one ally",
-		"Fortified (the spell's duration)"
 	],
 	"burning_weapon": [
 		"target: one ally",
@@ -258,12 +254,12 @@
 	],
 	"clarity": [
 		"target: one ally",
-		"Awareness Buff (the spell's duration)",
-		"removes all mental negative effects",
-		"removes Blinded"
+		"Mental Immunity (the spell's duration)",
+		"removes all mental negative effects"
 	],
 	"cleanse": [
-		"target: one ally",
+		"target: allies in the area",
+		"area: Circle (radius 1)",
 		"removes all negative effects"
 	],
 	"cleansing_fire": [
@@ -277,11 +273,6 @@
 		"target: any tile",
 		"area: Circle (radius 4)",
 		"clears smoke and poison from the area, and disperses clouds"
-	],
-	"clear_mind": [
-		"target: one ally",
-		"Mental Immunity (the spell's duration)",
-		"removes all mental negative effects"
 	],
 	"cloud_gate": [
 		"target: yourself"
@@ -297,8 +288,8 @@
 		"Fire Vulnerable (2 turns)"
 	],
 	"cloudstep": [
-		"target: a chosen tile within 5 tiles",
-		"teleports the caster up to 5 tiles"
+		"target: a chosen tile within 6 tiles",
+		"teleports the caster up to 6 tiles"
 	],
 	"coil_of_the_naga": [
 		"target: one enemy",
@@ -319,10 +310,6 @@
 		"target: one ally",
 		"Fire Resistance (the spell's duration)",
 		"removes Burning"
-	],
-	"crushing_hand": [
-		"target: one enemy in melee reach",
-		"15 crushing damage (plus spellpower)"
 	],
 	"crustacean_knight": [
 		"target: a chosen tile",
@@ -460,8 +447,8 @@
 	],
 	"earthquake": [
 		"target: enemies in the area",
-		"area: Circle (radius 4)",
-		"100 crushing damage (plus spellpower)"
+		"area: Circle (radius 5)",
+		"70 crushing damage (plus spellpower)"
 	],
 	"eerie_dirge": [
 		"target: one enemy",
@@ -558,20 +545,14 @@
 		"save (Constitution, medium): on a fail Blinded (the spell's duration)"
 	],
 	"flash_step": [
-		"target: a chosen tile within 5 tiles",
+		"target: a chosen tile within 4 tiles",
 		"area: Circle (radius 1, caster-centered)",
 		"25 fire damage (plus spellpower)",
-		"teleports the caster up to 5 tiles"
+		"teleports the caster up to 4 tiles"
 	],
 	"flock_of_eagles": [
 		"target: a chosen tile",
 		"summons a Flock of Eagles"
-	],
-	"fluid_form": [
-		"target: yourself",
-		"Physical Immune (the spell's duration)",
-		"Water Immune (the spell's duration)",
-		"Fire Vulnerable (the spell's duration)"
 	],
 	"fly": [
 		"target: one ally",
@@ -628,8 +609,8 @@
 		"restores 100% of the target's max stamina"
 	],
 	"get_out": [
-		"target: a chosen tile within 3 tiles",
-		"teleports the caster up to 3 tiles"
+		"target: yourself",
+		"teleports to a random free tile 3 tiles from the nearest foe"
 	],
 	"geyser": [
 		"target: a chosen tile",
@@ -848,10 +829,6 @@
 		"target: one ally",
 		"Invulnerable (3 turns)"
 	],
-	"jump": [
-		"target: a chosen tile",
-		"teleports the caster up to 4 tiles"
-	],
 	"karmic_bond": [
 		"target: an ally and yourself",
 		"Karmic Bond (the spell's duration)"
@@ -967,8 +944,7 @@
 	],
 	"melt_armor": [
 		"target: one enemy",
-		"Armor Reduced (the spell's duration)",
-		"Fire Vulnerable (the spell's duration)"
+		"save (Focus, medium): on a fail Armor Melted (the spell's duration)"
 	],
 	"metal_to_mud": [
 		"target: one enemy",
@@ -1056,7 +1032,7 @@
 	],
 	"oily_skin": [
 		"target: one enemy",
-		"Fire Vulnerable (the spell's duration)"
+		"Oiled (the spell's duration)"
 	],
 	"pacify": [
 		"target: one enemy",
@@ -1307,7 +1283,8 @@
 	"shrapnel_blast": [
 		"target: enemies in the area",
 		"area: Circle (radius 3)",
-		"100 burning debris damage (plus spellpower)"
+		"120 burning debris damage (plus spellpower)",
+		"Bleeding (3 turns)"
 	],
 	"shroud_of_darkness": [
 		"target: a chosen tile",
@@ -1670,10 +1647,6 @@
 		"target: one enemy",
 		"15 space damage (plus spellpower)",
 		"save (Focus, medium): on a fail Feared (the spell's duration)"
-	],
-	"voidbolt": [
-		"target: one enemy (a bolt: the first unit or wall in its way stops it)",
-		"15 black damage (plus spellpower)"
 	],
 	"voidstorm": [
 		"target: enemies in the area",

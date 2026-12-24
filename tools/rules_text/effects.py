@@ -451,6 +451,8 @@ def _move(e, scene, path):
         "behind": "%s %s placed on the far side of the target" % (who, _verb(who, "are", "is")),
         "adjacent": "%s %s placed on a free tile beside the target" % (who, _verb(who, "are", "is")),
         "scatter": "%s %s scattered up to %s" % (who, _verb(who, "are", "is"), tiles),
+        "escape": "%s %s teleported to a random free tile %s tiles from the nearest foe "
+                  "(farther, if no tile is that far)" % (who, _verb(who, "are", "is"), number(e.get("clear", 3))),
     }
     return verbs.get(mode, UNWORDED % ("move " + mode))
 
@@ -656,7 +658,15 @@ def _simple(you_text: str, other_text: str):
     return fn
 
 
+def _grant(e, scene, path):
+    # In a fight only gold is granted (Golden Armor); the party's, not a foe's.
+    if str(e.get("what", "")) == "gold" and not e.get("spend"):
+        return "your party gains gold equal to %s (none when an enemy has it)" % _amount(e, scene, path, "amount")
+    return UNWORDED % ("op grant " + str(e.get("what", "")))
+
+
 _OPS = {
+    "grant": _grant,
     "terrain": _terrain, "resurrect": _resurrect, "raise": _raise, "corpse": _corpse,
     "action": _action, "choose": _choose, "attune": _attune,
     "examine": _simple("you study yourself", "<me> study <who>, learning its numbers"),
@@ -799,7 +809,7 @@ def _school(a) -> str:
 
 
 def _units_near(a: dict, s: Scene) -> str:
-    side = "allies" if a.get("side") == "ally" else "enemies"
+    side = {"ally": "allies", "any": "units"}.get(a.get("side"), "enemies")
     if a.get("tag"):
         side = "%s %s" % (str(a["tag"]).replace("_", " "), side)
     if a.get("status"):

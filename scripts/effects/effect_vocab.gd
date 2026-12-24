@@ -1334,6 +1334,15 @@ static func validate_spell(spell: Dictionary, where: String) -> Array[String]:
 
 	if spell.has("target"):
 		_validate_target(spell["target"], where + ".target", errs)
+	# `requires`: conditions on the caster, as a technique's.
+	if spell.has("requires"):
+		if typeof(spell["requires"]) != TYPE_ARRAY:
+			errs.append("%s: requires must be a list of conditions" % where)
+		else:
+			for cond in spell["requires"]:
+				var bad: String = _condition_error(cond)
+				if bad != "":
+					errs.append("%s: requires: %s" % [where, bad])
 	if spell.has("area"):
 		_validate_area(spell["area"], where + ".area", errs)
 	if spell.has("delivery"):
@@ -2663,7 +2672,7 @@ static func _validate_grant(effect: Dictionary, where: String, errs: Array[Strin
 	if effect.has("amount"):
 		var a = effect["amount"]
 		var tokens_ok: bool = what in ["gold", "supply"] and typeof(a) == TYPE_STRING and a in GRANT_TOKENS
-		if typeof(a) == TYPE_DICTIONARY and what in ["xp", "supply"]:
+		if typeof(a) == TYPE_DICTIONARY and what in ["xp", "supply", "gold"]:
 			_validate_magnitude(effect, "amount", false, where, errs)
 		elif not (_is_number(a) or tokens_ok):
 			errs.append("%s: grant amount must be a number%s" % [where,
@@ -2747,7 +2756,16 @@ static func _validate_borrow(m: Dictionary, field: String, where: String, errs: 
 		errs.append("%s: %s borrowed per must be a number above 0" % [where, field])
 	if m.has("chance_rest") and typeof(m["chance_rest"]) != TYPE_BOOL:
 		errs.append("%s: %s borrowed chance_rest is true or false" % [where, field])
+	# `pct` may itself be borrowed (Golden Armor: the status's value is the
+	# share of the stopped damage that turns into gold).
+	if m.has("pct") and typeof(m["pct"]) == TYPE_DICTIONARY:
+		if not m["pct"].has("from"):
+			errs.append("%s: %s borrowed pct object must be {from, ...}" % [where, field])
+		else:
+			_validate_borrow(m["pct"], field + ".pct", where, errs)
 	for k in ["pct", "default", "add", "min", "cap"]:
+		if k == "pct" and m.has(k) and typeof(m[k]) == TYPE_DICTIONARY:
+			continue
 		if m.has(k) and not _is_number(m[k]):
 			errs.append("%s: %s borrowed '%s' must be a number" % [where, field, k])
 	if m.has("round") and not m["round"] in ROUNDINGS:
@@ -3008,9 +3026,9 @@ static func _condition_error(cond) -> String:
 				return "target_in_terrain '%s' is not a terrain (%s)" % [arg, ", ".join(TERRAIN_NAMES)]
 			"units_near":
 				var u = cond[key]
-				if typeof(u) != TYPE_DICTIONARY or not str(u.get("side", "")) in TARGET_SIDES \
+				if typeof(u) != TYPE_DICTIONARY or not (str(u.get("side", "")) in TARGET_SIDES or str(u.get("side", "")) == "any") \
 						or not _is_number(u.get("range", null)):
-					return "units_near needs {side: ally|enemy, range, at_least?, at_most?, tag?}"
+					return "units_near needs {side: ally|enemy|any, range, at_least?, at_most?, tag?}"
 				for k in u:
 					if not k in ["side", "range", "at_least", "at_most", "tag", "status"]:
 						return "units_near: unknown key '%s'" % k
